@@ -1,0 +1,535 @@
+# Tài liệu Kỹ thuật: Live Translate
+
+Phiên bản 1.0 · Mốc dữ liệu 19/10/2026 · Thay thế toàn bộ bản 0.4
+
+Tài liệu này chốt các lựa chọn kỹ thuật cho phạm vi mới của dự án: một công cụ dịch phụ đề trực tiếp, đóng gói thành bộ cài, cài và chạy ổn định trên máy văn phòng Windows phổ biến, không cần card đồ họa rời. Mỗi lựa chọn đi kèm lý do, phương án thay thế và điều kiện để chuyển sang phương án thay thế. Cách đo các điều kiện đó nằm trong tài liệu Quy trình.
+
+---
+
+## Phần 1. Phạm vi kỹ thuật
+
+### 1.1. Công cụ làm gì
+
+Người dùng mở ứng dụng trên máy Windows, chọn ngôn ngữ người nói và ngôn ngữ cần dịch, rồi nói vào micro. Ứng dụng nghe, chuyển lời nói thành chữ, dịch sang ngôn ngữ còn lại và hiện hai dòng phụ đề (chữ gốc và bản dịch) trong cửa sổ của chính nó. Mọi xử lý diễn ra trên máy, không gửi âm thanh hay chữ ra ngoài.
+
+**Bảng 1.1. Phạm vi của phiên bản này**
+
+| Được thiết kế để | Chưa thiết kế để |
+|---|---|
+| Chạy trên Windows 10 22H2 và Windows 11, bản 64 bit | macOS, Linux, Android, iOS |
+| Chạy hoàn toàn bằng CPU trên máy văn phòng phổ biến | Dùng card đồ họa rời, card đồ họa tích hợp hoặc NPU để tăng tốc |
+| Cài bằng bộ cài, không cần quyền quản trị (admin), không cần mạng | Cập nhật tự động, ký số bộ cài |
+| Thu âm từ một micro, mỗi lượt một người nói | Thu âm thanh từ ứng dụng khác (Zoom, Teams), nhiều micro, phân biệt người nói |
+| Cặp ngôn ngữ đầu tiên là tiếng Anh và tiếng Việt, chọn chiều bằng tay | Tự nhận biết ngôn ngữ, người nói đổi ngôn ngữ giữa câu |
+| Thêm, gỡ ngôn ngữ bằng gói ngôn ngữ, không sửa code nếu dùng loại mô hình đã hỗ trợ | Ngôn ngữ thứ ba trong bản phát hành đầu |
+| Bộ thuật ngữ do người dùng nhập, dịch đúng theo bộ thuật ngữ | Tự học thuật ngữ mới |
+| Ghi nhật ký để đo độ trễ và chất lượng | Lưu âm thanh hoặc nội dung cuộc họp khi chạy bình thường |
+
+### 1.2. Nguyên tắc chọn công nghệ
+
+| Nguyên tắc | Nghĩa cụ thể |
+|---|---|
+| Hiện đại | Được phát hành hoặc cập nhật trong 1 đến 3 năm gần đây. Công nghệ cũ hơn chỉ được chọn nếu vẫn có bản phát hành trong 12 tháng gần nhất |
+| Phù hợp | Chạy đủ nhanh bằng CPU của máy văn phòng, có mô hình tốt cho tiếng Việt và tiếng Anh |
+| Tương thích | Có bản cài sẵn (wheel, tức gói Python đã biên dịch) cho Windows 64 bit và Python 3.11, không cần tự biên dịch |
+| Ổn định | Có người dùng thật ngoài dự án, có lịch sử sửa lỗi trên Windows, không phụ thuộc chéo nhiều thư viện |
+| Giấy phép | Cho phép phân phát miễn phí. Gói mặc định chỉ chứa thành phần có giấy phép cho phép doanh nghiệp sử dụng, vì công cụ được dùng nội bộ trong doanh nghiệp, trong các cuộc họp công việc |
+
+---
+
+## Phần 2. Máy mục tiêu
+
+### 2.1. Máy văn phòng phổ biến hiện nay
+
+Máy để bàn văn phòng bán nhiều nhất trong năm 2025 và 2026 tại các chuỗi bán lẻ lớn có cấu hình gần như giống nhau: Intel Core i5-12400 hoặc i5-12500 (6 nhân, 12 luồng), card đồ họa tích hợp UHD 730, một thanh RAM 8 GB, ổ SSD, giá khoảng 11 đến 13 triệu đồng. Laptop văn phòng giá 19 đến 27 triệu đồng dùng các CPU như Core 5 120U, i5-1334U, Ryzen 5 7530U, phần lớn có 16 GB RAM. Tại Việt Nam, Windows 11 chiếm khoảng 76% và Windows 10 khoảng 23% số máy Windows truy cập web (tháng 9/2026), nên vẫn phải hỗ trợ Windows 10.
+
+Ba đặc điểm của các máy này quyết định cách chọn mô hình:
+
+- CPU từ thế hệ 12 của Intel chỉ có tập lệnh AVX2 và AVX-VNNI (hai tập lệnh giúp CPU tính nhiều số cùng lúc), không có AVX-512. Mọi mô hình phải chạy tốt với AVX2.
+- Máy chỉ có một thanh RAM chạy ở chế độ kênh đơn (single-channel), băng thông bộ nhớ bằng khoảng một nửa so với hai thanh (dual-channel). Việc sinh từng từ của mô hình nhận dạng và mô hình dịch phụ thuộc nhiều vào băng thông bộ nhớ, nên đây là trường hợp chậm nhất dù CPU khá mạnh.
+- Card đồ họa tích hợp UHD 730 quá yếu để tăng tốc mô hình. Vì vậy phiên bản này chỉ dùng CPU.
+
+### 2.2. Bốn mức máy
+
+Máy cũ còn nhiều trong doanh nghiệp (i3 hai nhân, máy 4 GB RAM, ổ cứng HDD) không đủ sức vừa nhận dạng vừa dịch trực tiếp. Mức tối thiểu vì vậy được nâng lên trên mức máy cũ, nhưng vẫn bao phủ mọi máy văn phòng mua trong 3 đến 4 năm gần đây.
+
+**Bảng 2.1. Các mức máy**
+
+| Mục | Dưới mức tối thiểu | Mức tối thiểu | Mức khuyến nghị |
+|---|---|---|---|
+| CPU | 2 nhân, 4 luồng (ví dụ i3-1115G4, i3-10110U, Pentium, Celeron) | 4 nhân, 8 luồng, có AVX2 (ví dụ i5-10400, i5-1135G7, i3-12100, Ryzen 5 5500U) | 6 nhân trở lên, Intel thế hệ 12 trở lên hoặc Ryzen 5 7530U trở lên |
+| RAM | 4 GB hoặc 8 GB | 8 GB, còn trống ít nhất 3,5 GB khi ứng dụng chạy | 16 GB, hai thanh |
+| Ổ đĩa | HDD | SSD, trống ít nhất 3 GB | SSD NVMe, trống ít nhất 5 GB |
+| Hệ điều hành | Windows 10 hoặc 11 | Windows 10 22H2 hoặc Windows 11, 64 bit | Windows 11 |
+| Cam kết | Cho chạy thử ở chế độ nhẹ nhất nếu bước kiểm tra máy cho kết quả đạt, không cam kết | Phụ đề dịch hiện chậm nhất 3 giây sau khi người nói dứt câu, với 95% số câu | Phụ đề dịch hiện chậm nhất 2 giây sau khi người nói dứt câu, với 95% số câu |
+
+Một mức thứ tư, dùng card đồ họa tích hợp đời mới (Intel Arc, Radeon 680M) hoặc NPU để tăng tốc, được để lại cho phiên bản sau. Lý do: chưa có số đo đáng tin trên các card tích hợp phổ biến ở văn phòng, và thêm đường tăng tốc sẽ thêm một loại lỗi theo từng hãng.
+
+Máy 8 GB một thanh RAM được khuyên lắp thêm một thanh 8 GB. Các máy để bàn nói trên còn một khe trống, chi phí thấp, và gấp đôi cả dung lượng lẫn băng thông.
+
+### 2.3. Máy phát triển không phải máy mục tiêu
+
+Máy dùng để phát triển có card đồ họa rời. Mọi phép đo chất lượng và độ trễ của sản phẩm phải chạy ở chế độ chỉ dùng CPU, và phải được xác nhận lại trên máy thử thuộc mức tối thiểu và mức khuyến nghị. Kết quả đo trên máy phát triển chỉ dùng để thử nhanh trong lúc viết code.
+
+---
+
+## Phần 3. Kiến trúc tổng thể
+
+### 3.1. Ba layer
+
+Hệ thống chia thành ba layer (một layer là một phần có code và vòng đời riêng). Ranh giới giữa các layer được khai báo trong hợp đồng của dự án.
+
+**Bảng 3.1. Ba layer**
+
+| Layer | Viết bằng | Làm gì | Có trong bộ cài |
+|---|---|---|---|
+| engine | Python 3.11 | Thu âm, lọc tiếng nói, nhận dạng, chốt kết quả, dịch, quản lý gói ngôn ngữ, kiểm tra máy, ghi nhật ký, phục vụ giao diện | Có |
+| ui | React và TypeScript | Hiển thị phụ đề, cài đặt, quản lý gói ngôn ngữ, màn hình kiểm tra máy, màn hình giấy phép | Có, dưới dạng trang web đã biên dịch |
+| bench | Python 3.11 | Phát lại bộ dữ liệu thử, đọc nhật ký, tính chỉ số chất lượng và độ trễ, chuẩn bị gói mô hình | Không, chỉ dùng trên máy phát triển |
+
+Tách bench khỏi engine vì bench cần PyTorch để tính điểm chất lượng dịch và để chuyển đổi mô hình. Nếu PyTorch lọt vào bộ cài, bộ cài sẽ nặng thêm hàng trăm MB. Engine khi chạy không được cần PyTorch.
+
+### 3.2. Luồng dữ liệu
+
+```mermaid
+flowchart LR
+    MIC["Micro"] --> CAP["Thu âm<br/>(chuẩn hóa về 16 kHz, 1 kênh)"]
+    CAP --> VAD["Lọc tiếng nói (VAD)<br/>(mở và đóng đoạn nói)"]
+    VAD --> ASR["Nhận dạng (ASR)<br/>(chữ tạm và chữ chốt)"]
+    ASR --> COM["Chốt kết quả<br/>(chọn phần chữ ổn định, tách câu)"]
+    COM --> PUN["Dấu câu và thuật ngữ"]
+    PUN --> MT["Dịch (MT)"]
+    COM --> UI["Cửa sổ phụ đề"]
+    MT --> UI
+    PACK["Gói ngôn ngữ"] -.-> ASR
+    PACK -.-> MT
+    CAP -.-> LOG["Nhật ký"]
+    VAD -.-> LOG
+    ASR -.-> LOG
+    COM -.-> LOG
+    MT -.-> LOG
+    UI -.-> LOG
+```
+
+Đường liền là dữ liệu chính. Đường đứt là nạp mô hình từ gói ngôn ngữ và ghi nhật ký.
+
+### 3.3. Cách các phần chạy trong một tiến trình
+
+Toàn bộ ứng dụng là một tiến trình (process) duy nhất, chia việc cho các luồng (thread). Thư viện nhận dạng và thư viện dịch đã chọn đều nhả khóa GIL của Python khi tính toán (GIL là khóa chỉ cho một luồng Python chạy tại một thời điểm), nên các luồng chạy song song được trên nhiều nhân CPU.
+
+**Bảng 3.2. Các luồng**
+
+| Luồng | Việc | Ghi chú |
+|---|---|---|
+| Luồng âm thanh | Nhận khối âm thanh từ driver, chép vào hàng đợi | Không xử lý gì khác, để không làm mất âm thanh |
+| Luồng nhận dạng | Chuẩn hóa âm thanh, chạy VAD, chạy ASR, chốt kết quả | Dùng một số nhân CPU cố định theo mức máy |
+| Luồng dịch | Thêm dấu câu, che thuật ngữ, dịch, trả thuật ngữ | Chỉ nhận câu đã chốt; dùng số nhân còn lại |
+| Luồng máy chủ cục bộ | Máy chủ web chỉ mở cho chính máy này, gửi phụ đề tới cửa sổ qua WebSocket (kết nối hai chiều, giữ mở liên tục) | Chạy vòng lặp bất đồng bộ (asyncio) |
+| Luồng chính | Mở và giữ cửa sổ ứng dụng | Thư viện cửa sổ yêu cầu chạy ở luồng chính |
+
+Giữa các luồng là hàng đợi có giới hạn kích thước. Khi hàng đợi phụ đề tạm đầy, bản cũ bị thay bằng bản mới nhất. Câu đã chốt thì không bao giờ bị bỏ.
+
+---
+
+## Phần 4. Lựa chọn công nghệ theo từng khâu
+
+Mỗi khâu dưới đây ghi lựa chọn chính, lý do, phương án thay thế và điều kiện chuyển. Ngưỡng ở cột "điều kiện chuyển" là ngưỡng đo trên máy thử, theo cách đo trong tài liệu Quy trình.
+
+### 4.1. Thu âm
+
+| Mục | Lựa chọn |
+|---|---|
+| Thư viện | sounddevice 0.5.x, dựa trên PortAudio (thư viện âm thanh đa nền tảng, đi kèm sẵn trong gói cài) |
+| Chế độ Windows | WASAPI chế độ dùng chung (shared), để các ứng dụng khác vẫn dùng được micro |
+| Tần số lấy mẫu | Mở micro ở tần số gốc của thiết bị (thường 48 kHz), rồi tự chuyển về 16 kHz một kênh bằng thư viện soxr |
+| Kích thước khối | 30 ms mỗi khối, khớp với VAD |
+| Lưu thiết bị | Lưu theo tên thiết bị kèm loại driver, không lưu theo số thứ tự, vì số thứ tự đổi khi cắm rút |
+| Phát hiện lỗi | Thu thử 1 đến 2 giây khi khởi động và đo độ lớn tín hiệu. Nếu tín hiệu bằng 0 tuyệt đối, báo người dùng rằng quyền micro có thể đang bị tắt và mở thẳng trang cài đặt quyền micro của Windows |
+| Cắm rút | Có nút làm mới danh sách thiết bị; khi luồng thu báo lỗi thì tự mở lại; đếm số lần mất khối âm thanh và ghi vào nhật ký |
+| Tai nghe Bluetooth | Ghi tần số gốc vào nhật ký. Khi tai nghe Bluetooth dùng micro, Windows chuyển sang chế độ chất lượng thấp (8 hoặc 16 kHz), ứng dụng hiện cảnh báo nhẹ |
+
+Lý do chọn sounddevice: trưởng thành, đã dùng ở bản trước, bản cài cho Windows có sẵn PortAudio. Phương án thay thế là thư viện soundcard, dùng khi sounddevice không mở được thiết bị trên một máy cụ thể. soundcard cũng hỗ trợ thu âm thanh hệ thống, có ích cho phiên bản sau.
+
+### 4.2. Lọc tiếng nói (VAD)
+
+| Mục | Lựa chọn |
+|---|---|
+| Mô hình | Silero VAD (mô hình nhỏ khoảng 2 MB, chạy dưới 1 ms cho mỗi khối 30 ms trên một nhân CPU) |
+| Cách chạy | Bản Silero tích hợp trong sherpa-onnx, chạy liên tục theo dòng âm thanh và giữ trạng thái giữa các khối |
+| Mở đoạn | Xác suất có tiếng nói từ 0,5; đoạn nói ngắn nhất 250 ms |
+| Đóng đoạn (dứt câu) | Im lặng liên tục 400 đến 500 ms |
+| Cắt cưỡng bức | Đoạn nói dài quá 8 đến 10 giây thì cắt ở điểm âm lượng thấp nhất gần đó |
+
+Không dùng bộ lọc VAD có sẵn bên trong faster-whisper. Bộ lọc đó xử lý cả đoạn âm thanh một lần, xóa trạng thái mỗi lần gọi và mặc định chờ 2 giây im lặng, nên không dùng được cho phụ đề trực tiếp. Không dùng TEN VAD vì giấy phép có điều khoản cấm dùng theo cách cạnh tranh với công ty phát hành.
+
+Phương án thay thế là VAD theo năng lượng âm thanh, chỉ dùng cho máy dưới mức tối thiểu nếu Silero làm chậm luồng nhận dạng.
+
+### 4.3. Nhận dạng tiếng nói (ASR)
+
+**Thư viện chạy mô hình.** Chọn sherpa-onnx 1.13.7 trở lên (giấy phép Apache-2.0). Đây là thư viện chạy mô hình nhận dạng trên ONNX Runtime (bộ chạy mô hình của Microsoft), có bản cài sẵn cho Windows và Python 3.11. Lý do chọn:
+
+- Một giao diện lập trình chung cho VAD, nhận dạng theo dòng và nhận dạng theo đoạn.
+- Hỗ trợ sẵn các mô hình tốt nhất trên CPU cho tiếng Việt và tiếng Anh.
+- Bản 1.13.7 (9/2026) sửa lỗi không nạp được mô hình khi đường dẫn có ký tự không phải tiếng Anh, ví dụ thư mục người dùng tên `Nghĩa`.
+- Có bản cho Android và iOS, nên đường lên ứng dụng di động sau này không phải đổi mô hình.
+
+**Vì sao không dùng họ Whisper làm lõi.** Whisper đa ngôn ngữ chạy trên CPU văn phòng hoặc quá chậm, hoặc quá kém với tiếng Việt. Trên một CPU 8 nhân đời 2020, Whisper large-v3-turbo chỉ xử lý nhanh gấp 1,4 lần thời gian thực, không đủ để chạy lại nhiều lần cho phụ đề tạm. Whisper small đủ nhanh nhưng tỷ lệ lỗi từ tiếng Việt khoảng 22,5% trên bộ thử FLEURS. Các mô hình chuyên cho một ngôn ngữ vừa nhanh hơn vừa chính xác hơn trên CPU.
+
+**Bảng 4.1. Mô hình nhận dạng mặc định**
+
+| Ngôn ngữ | Mô hình | Kích thước | Giấy phép | Lý do |
+|---|---|---|---|---|
+| Tiếng Việt | Zipformer tiếng Việt bản int8 ngày 20/04/2025, do sherpa-onnx cung cấp | Khoảng 74 MB | Apache-2.0 | Huấn luyện trên khoảng 70.000 giờ tiếng Việt; rất nhẹ (xử lý 1 giây âm thanh mất khoảng 0,06 giây trên máy mẫu của nhà phát hành) |
+| Tiếng Anh | Parakeet TDT 0.6B v2 của NVIDIA, bản int8 | Khoảng 0,7 GB | CC-BY-4.0 | Tỷ lệ lỗi từ tiếng Anh khoảng 4,1%, nhanh gấp khoảng 14 lần thời gian thực trên CPU 8 nhân đời 2020; có sẵn dấu câu và chữ hoa |
+
+"int8" nghĩa là trọng số của mô hình được lưu bằng số nguyên 8 bit thay vì số thực, làm mô hình nhỏ và nhanh hơn mà chất lượng giảm không đáng kể.
+
+**Bảng 4.2. Phương án thay thế và điều kiện chuyển**
+
+| Khâu | Phương án thay thế | Chuyển khi |
+|---|---|---|
+| Tiếng Việt | PhoWhisper-small của VinAI (BSD-3-Clause), chỉ chạy một lần khi chốt câu, không dùng cho chữ tạm | Tỷ lệ lỗi tiếng Việt của Zipformer trên bộ thử nội bộ vượt 15%, hoặc không xác nhận được giấy phép Apache-2.0 bằng văn bản giấy phép gốc |
+| Tiếng Anh trên máy tối thiểu | Mô hình tiếng Anh nhẹ hơn do sherpa-onnx hỗ trợ: Moonshine streaming small (MIT) hoặc Parakeet 110M | Trên máy tối thiểu, phụ đề dịch hiện chậm hơn 3 giây sau khi dứt câu với hơn 5% số câu |
+| Ngôn ngữ thứ ba (phiên bản sau) | Qwen3-ASR 0.6B (Apache-2.0, khoảng 30 ngôn ngữ), chỉ chạy khi chốt câu, chỉ trên máy khuyến nghị | Khi cần một ngôn ngữ mà chưa có mô hình chuyên |
+
+Ba mô hình tiếng Việt nhanh hơn trên giấy không được làm mặc định vì giấy phép không cho doanh nghiệp sử dụng: Zipformer tiếng Việt 30M (CC-BY-NC-ND, cấm dùng thương mại và cấm sửa đổi), moonshine-base-vi (giấy phép cộng đồng của Moonshine, chỉ miễn phí cho dùng phi thương mại) và các mô hình ChunkFormer.
+
+### 4.4. Chốt kết quả theo dòng âm thanh
+
+sherpa-onnx không có mô hình tiếng Việt chạy theo dòng âm thanh thật (mô hình nghe tới đâu nhả chữ tới đó). Cả hai mô hình mặc định đều nhận một đoạn âm thanh rồi trả chữ. Vì vậy cảm giác "chữ chạy theo người nói" được tạo bằng cách chạy lại mô hình trên đoạn đang nói.
+
+**Bảng 4.3. Chính sách chốt kết quả**
+
+| Bước | Cách làm |
+|---|---|
+| Mở đoạn | VAD báo có tiếng nói |
+| Chữ tạm | Trong lúc đoạn còn mở, chạy lại mô hình trên toàn bộ đoạn. Khoảng cách giữa hai lần chạy bằng hai lần thời gian của lần chạy trước, giới hạn trong khoảng 0,3 đến 1,5 giây. Máy càng chậm thì chữ tạm cập nhật càng thưa, không làm nghẽn CPU |
+| Phần ổn định | Phần đầu giống nhau giữa hai lần chạy liên tiếp được coi là ổn định và hiện đậm; phần đuôi còn thay đổi hiện nhạt |
+| Chốt câu | Khi VAD báo dứt câu hoặc đoạn bị cắt cưỡng bức, chạy mô hình lần cuối, chốt câu và gửi sang khâu dịch |
+| Máy dưới mức tối thiểu | Không hiện chữ tạm, chỉ hiện câu đã chốt |
+
+Mỗi gói ngôn ngữ khai báo một trong ba chế độ: chạy theo dòng thật (dành cho mô hình hỗ trợ), chạy lại theo đoạn (mặc định) và chỉ chốt câu. Nhờ vậy, khi thêm một mô hình chạy theo dòng thật, logic phụ đề không phải viết lại.
+
+Không dùng whisper_streaming và cách chốt LocalAgreement chạy trên Whisper như bản 0.4, vì ngay trên card đồ họa máy chủ, cách đó đã có độ trễ khoảng 3,3 giây, và chính tác giả ghi rằng dự án đang lỗi thời.
+
+### 4.5. Dấu câu và chữ hoa
+
+Mô hình tiếng Việt mặc định có khả năng trả chữ thường, không dấu câu. Văn bản thiếu dấu câu làm khâu dịch kém đi.
+
+| Mục | Lựa chọn |
+|---|---|
+| Mặc định | Quy tắc đơn giản: mỗi đoạn VAD là một câu, viết hoa chữ đầu, thêm dấu chấm cuối |
+| Điều kiện thêm mô hình dấu câu | Trên bộ thử dịch, văn bản qua quy tắc cho điểm chrF++ (điểm giống nhau theo cụm ký tự giữa bản dịch máy và bản dịch đúng) thấp hơn văn bản gốc có dấu từ 3 điểm trở lên |
+| Tiếng Anh | Parakeet đã trả dấu câu và chữ hoa, không cần bước này |
+
+### 4.6. Dịch máy (MT)
+
+**Thư viện chạy mô hình.** Chọn CTranslate2 4.8.3 trở lên (MIT). Thư viện này chạy mô hình dịch dạng mã hóa và giải mã (encoder-decoder) rất nhanh trên CPU, có bản cài sẵn cho Windows và Python 3.11. Bản 4.8.3 (13/10/2026) sửa lỗi treo và rò bộ nhớ khi chạy CPU trên Windows.
+
+**Bảng 4.4. Mô hình dịch**
+
+| Vai trò | Mô hình | Kích thước | Giấy phép | Ghi chú |
+|---|---|---|---|---|
+| Mặc định | envit5-translation của VietAI, chuyển sang CTranslate2 bản int8 | Khoảng 275 triệu tham số, khoảng 0,3 GB | OpenRAIL | Một mô hình dịch cả hai chiều Anh sang Việt và Việt sang Anh. Trên bộ thử FLORES-200 đạt chrF 60,9 (Anh sang Việt) và 64,9 (Việt sang Anh). Dịch bằng cách chọn từ có xác suất cao nhất ở mỗi bước (greedy), vì cách tìm nhiều nhánh (beam) làm bản dịch lệch nghĩa |
+| Thay thế | OPUS-MT en-vi và vi-en của Helsinki-NLP, chuyển sang CTranslate2 | Mỗi chiều khoảng 0,1 GB | Apache-2.0 | Nhỏ và nhanh hơn, chất lượng thấp hơn |
+
+Điều kiện chuyển sang OPUS-MT: thời gian dịch một câu vượt 0,8 giây với hơn 5% số câu trên máy đang chạy, hoặc trên bộ thử nội bộ OPUS-MT cho điểm chất lượng cao hơn envit5.
+
+Mô hình envit5 được tự chuyển đổi từ bản gốc của VietAI bằng công cụ chuyển đổi của CTranslate2 trong layer bench, không dùng bản chuyển đổi sẵn của cá nhân trên mạng. Đầu vào phải có tiền tố `en: ` hoặc `vi: `; đầu ra có thể lặp lại tiền tố này và phải được cắt bỏ.
+
+**Mô hình ngôn ngữ lớn không dùng cho phụ đề trực tiếp.** Đo trên CPU laptop i5, mô hình 0,6 tỷ tham số sinh khoảng 35 từ con (token) mỗi giây, mô hình 3,8 tỷ tham số khoảng 7 token mỗi giây. Một câu phụ đề tiếng Việt cần 25 đến 35 token, tức mất 1 đến 7 giây. Các mô hình như TranslateGemma 4B, Qwen hay Gemma vì vậy không dùng cho phụ đề trực tiếp trên máy văn phòng.
+
+**Không dùng:** NLLB-200 (giấy phép cấm dùng thương mại, nhà phát hành ghi không dành cho sản phẩm), VinAI Translate (giấy phép AGPL-3.0 buộc toàn bộ ứng dụng theo giấy phép này), HY-MT của Tencent (giấy phép loại trừ một số khu vực).
+
+### 4.7. Bộ thuật ngữ
+
+| Mục | Lựa chọn |
+|---|---|
+| Cách làm | Trước khi dịch, thay mỗi thuật ngữ trong câu bằng một ký hiệu giữ chỗ; dịch; rồi thay ký hiệu bằng bản dịch đã định trong bộ thuật ngữ |
+| Lưu trữ | Mỗi gói dịch có một bộ thuật ngữ mặc định; người dùng thêm bộ thuật ngữ riêng dạng bảng hai cột |
+| Kiểm soát | Đếm số ký hiệu giữ chỗ bị mô hình làm hỏng. Nếu hỏng, dịch lại câu không che thuật ngữ và ghi vào nhật ký |
+
+Không đưa bộ thuật ngữ vào câu lệnh của mô hình ngôn ngữ lớn, vì phiên bản này không dùng mô hình ngôn ngữ lớn.
+
+### 4.8. Giao diện và cửa sổ ứng dụng
+
+| Mục | Lựa chọn |
+|---|---|
+| Giao diện | React và TypeScript, biên dịch bằng Vite thành trang web tĩnh |
+| Cửa sổ | pywebview, thư viện Python mở trang web trong cửa sổ riêng bằng WebView2 (bộ hiển thị web của Microsoft Edge, có sẵn trên hầu hết máy Windows 10 và 11) |
+| Kết nối với engine | Máy chủ web FastAPI chạy trong engine, chỉ nhận kết nối từ chính máy (địa chỉ 127.0.0.1), cổng chọn ngẫu nhiên khi khởi động, kèm mã phiên ngẫu nhiên để trang web khác trên máy không điều khiển được engine |
+| Gửi phụ đề | WebSocket; mỗi bản tin có số thứ tự để giao diện bỏ bản tin cũ và nối lại sau khi mất kết nối |
+| Xác nhận đã hiển thị | Giao diện gửi lại thời điểm đã vẽ phụ đề lên màn hình, để đo độ trễ tới mắt người xem |
+| Thiếu WebView2 | Bộ cài kiểm tra và cài WebView2 bản độc lập đi kèm. Nếu vẫn không mở được, ứng dụng mở giao diện trong trình duyệt mặc định |
+
+Lý do chọn pywebview thay vì Tauri hay Electron: chỉ một tiến trình, chỉ một lần đóng gói, giữ nguyên React và kết nối WebSocket đã thiết kế, không thêm ngôn ngữ Rust hay Node.js vào bộ cài. Tauri là phương án cho giai đoạn sau, khi cần cửa sổ phụ đề nổi trên ứng dụng khác hoặc khi chuyển lõi sang mã máy.
+
+### 4.9. Nhật ký và chẩn đoán
+
+| Mục | Lựa chọn |
+|---|---|
+| Định dạng | JSON Lines: mỗi dòng là một sự kiện dạng JSON |
+| Nội dung mỗi sự kiện | Tên khâu, loại sự kiện, mã câu, thời điểm trong dòng âm thanh, thời điểm theo đồng hồ máy |
+| Đồng hồ | Khoảng thời gian đo bằng đồng hồ đơn điệu (không bị lùi khi đổi giờ máy); mốc so với giao diện dùng đồng hồ hệ thống |
+| Chế độ bình thường | Chỉ ghi thời điểm và số đo, không ghi chữ và âm thanh |
+| Chế độ đo | Bật bằng tay, ghi thêm chữ nhận dạng, bản dịch và tệp âm thanh, để bench tính chỉ số |
+| Thông tin môi trường | Đầu mỗi phiên ghi phiên bản ứng dụng, phiên bản thư viện, gói ngôn ngữ đang dùng, thông tin CPU và RAM, mức máy được chọn |
+| Chẩn đoán | Nút "Xuất chẩn đoán" gom nhật ký, cấu hình và kết quả kiểm tra máy thành một tệp zip, không kèm âm thanh |
+| Vị trí | `%LOCALAPPDATA%\LiveTranslate\logs`, giữ tối đa một dung lượng cố định, tự xóa nhật ký cũ |
+
+### 4.10. Gói ngôn ngữ
+
+Gói ngôn ngữ là cách hiện thực yêu cầu "thêm, gỡ ngôn ngữ như ghép lego". Ranh giới khớp với cách chia của kiến trúc dự án: phần code đọc và chạy mô hình là adapter, phần dữ liệu mô tả mô hình là cấu hình.
+
+**Bảng 4.5. Hai thứ cần phân biệt**
+
+| Thứ | Là gì | Khi thêm cái mới |
+|---|---|---|
+| Loại mô hình | Một adapter trong engine biết cách chạy một họ mô hình, ví dụ: mô hình nhận dạng theo đoạn của sherpa-onnx, mô hình nhận dạng theo dòng của sherpa-onnx, mô hình dịch của CTranslate2 | Phải viết adapter mới |
+| Gói | Một thư mục chứa mô hình của một ngôn ngữ hoặc một chiều dịch, kèm tệp mô tả | Chỉ chép thư mục vào, không sửa code, nếu gói dùng loại mô hình đã có |
+
+**Bảng 4.6. Nội dung tệp mô tả gói (`manifest.json`)**
+
+| Trường | Ý nghĩa |
+|---|---|
+| Mã gói, phiên bản | Định danh duy nhất và phiên bản của gói |
+| Loại | Lọc tiếng nói, nhận dạng hoặc dịch |
+| Ngôn ngữ | Với gói nhận dạng: ngôn ngữ nghe được. Với gói dịch: danh sách các chiều dịch, ví dụ envit5 khai cả Anh sang Việt và Việt sang Anh |
+| Loại mô hình | Adapter nào chạy gói này |
+| Chế độ chốt | Chạy theo dòng thật, chạy lại theo đoạn, hoặc chỉ chốt câu |
+| Cần thêm dấu câu | Có hoặc không |
+| Mức máy tối thiểu | Gói chỉ được chọn trên máy từ mức này trở lên |
+| Số luồng khuyến nghị | Số nhân CPU nên dùng |
+| Danh sách tệp | Tên tệp và mã kiểm tra SHA-256 của từng tệp (mã để phát hiện tệp hỏng hoặc bị sửa) |
+| Giấy phép | Tên giấy phép, câu ghi nguồn bắt buộc, đường dẫn tới nguồn gốc |
+| Phiên bản engine tối thiểu | Engine cũ hơn thì từ chối nạp gói |
+
+**Chọn đường dịch.** Nếu có gói dịch trực tiếp giữa hai ngôn ngữ thì dùng. Nếu không, dịch qua tiếng Anh làm trung gian, tối đa một lần trung gian.
+
+**Phân phối gói.** Bộ cài chứa sẵn gói Anh và Việt đủ cho mức tối thiểu, để ứng dụng chạy ngay khi không có mạng (mạng doanh nghiệp có thể chặn trang tải mô hình). Gói khác được tải trong ứng dụng hoặc nhập từ tệp zip (ví dụ chép qua USB). Khi tải: tải tiếp được phần đang dở, kiểm tra mã SHA-256, giải nén vào thư mục tạm rồi mới đổi tên sang thư mục chính thức, để gói hỏng không bao giờ nằm trong thư mục gói. Gói lấy từ Hugging Face được ghim theo mã phiên bản cụ thể, không theo tên nhánh.
+
+**Bảng 4.7. Gói trong bộ cài**
+
+| Gói | Kích thước ước tính |
+|---|---|
+| Silero VAD | Khoảng 2 MB |
+| Nhận dạng tiếng Việt (Zipformer) | Khoảng 74 MB |
+| Nhận dạng tiếng Anh (Parakeet 0.6B int8) | Khoảng 0,7 GB |
+| Dịch Anh và Việt (envit5 int8) | Khoảng 0,3 GB |
+| Tổng bộ cài, kèm thư viện và WebView2 bản độc lập | Khoảng 1,3 đến 1,5 GB |
+
+Nếu điều kiện chuyển ở Bảng 4.2 xảy ra cho tiếng Anh, gói tiếng Anh nhẹ được đưa vào bộ cài và Parakeet 0.6B trở thành gói tải thêm cho máy khuyến nghị.
+
+### 4.11. Kiểm tra máy và chọn mức
+
+Thông số tĩnh (số nhân, dung lượng RAM) không đoán trước được việc nhận dạng và dịch tranh nhau CPU. Vì vậy ứng dụng chọn mức bằng hai bước.
+
+**Bảng 4.8. Hai bước kiểm tra**
+
+| Bước | Kiểm tra gì | Khi nào |
+|---|---|---|
+| Kiểm tra tĩnh | Phiên bản Windows; CPU có AVX2 hay không; số nhân thật; dung lượng RAM và số thanh RAM (đọc qua WMI, công cụ truy vấn phần cứng của Windows) để biết máy có chạy kênh đơn không; dung lượng ổ trống; WebView2; tín hiệu micro; mã SHA-256 của các gói | Mỗi lần khởi động |
+| Hiệu chuẩn | Chạy toàn bộ chuỗi nhận dạng và dịch cùng lúc trên một đoạn âm thanh tiếng Việt và một đoạn tiếng Anh, mỗi đoạn 10 giây, đi kèm bộ cài; đo tốc độ nhận dạng, thời gian chốt câu, thời gian dịch | Lần chạy đầu, khi đổi gói, khi đổi giữa cắm sạc và chạy pin, hoặc khi người dùng yêu cầu |
+
+Kết quả hiệu chuẩn quyết định mức máy, số luồng cho từng khâu và có hiện chữ tạm hay không. Người dùng có thể chọn mức bằng tay. Máy có một thanh RAM 8 GB được hiện lời khuyên lắp thêm thanh RAM nếu phép đo trên máy thử cho thấy hai thanh nhanh hơn rõ rệt.
+
+**Bảng 4.9. Cấu hình theo mức máy**
+
+| Mục | Dưới mức tối thiểu | Mức tối thiểu | Mức khuyến nghị |
+|---|---|---|---|
+| Chữ tạm | Tắt | Cập nhật mỗi 0,5 đến 1,5 giây | Cập nhật mỗi 0,3 đến 0,8 giây |
+| Luồng nhận dạng / dịch | 2 / 1 | 2 đến 3 / 1 đến 2 | 3 đến 4 / 2 |
+| Nhận dạng tiếng Anh | Gói tiếng Anh nhẹ | Parakeet 0.6B, hoặc gói nhẹ nếu không đạt ngưỡng | Parakeet 0.6B |
+| Dịch | envit5, hoặc OPUS-MT nếu quá chậm | envit5 | envit5 |
+| Bộ nhớ ứng dụng dùng, ước tính | 1,2 đến 1,6 GB | 1,5 đến 2 GB | 2 đến 3 GB |
+
+### 4.12. Đóng gói và cài đặt
+
+| Mục | Lựa chọn |
+|---|---|
+| Đóng gói engine | PyInstaller 6.22 trở lên, chế độ một thư mục (onedir: chương trình và thư viện nằm trong một thư mục, không tự giải nén mỗi lần chạy) |
+| Không dùng | Chế độ một tệp duy nhất (onefile) và công cụ nén UPX, vì cả hai hay bị phần mềm diệt virus nhận nhầm là mã độc |
+| Thư viện native trong bộ cài | Chỉ hai họ: sherpa-onnx (có ONNX Runtime bên trong) và CTranslate2. Không cài thêm gói onnxruntime riêng để tránh hai bản thư viện trùng nhau |
+| Bộ cài | Inno Setup 6, cài theo người dùng hiện tại vào `%LOCALAPPDATA%\Programs\LiveTranslate`, không cần quyền admin |
+| Thư viện Visual C++ | Ba tệp thư viện chạy Visual C++ mà ONNX Runtime và CTranslate2 cần được đặt ngay cạnh tệp chạy, vì bộ cài chính thức của Microsoft đòi quyền admin |
+| WebView2 | Kèm bản cài độc lập, chỉ cài khi máy chưa có |
+| Dữ liệu người dùng | `%LOCALAPPDATA%\LiveTranslate\` chứa gói ngôn ngữ, cài đặt, nhật ký; tách khỏi thư mục chương trình để cập nhật hay cài lại không mất dữ liệu |
+| Gỡ cài đặt | Hỏi người dùng có xóa gói ngôn ngữ và nhật ký hay không |
+| Bản dự phòng | Bản nén zip chạy trực tiếp không cần cài, cho máy bị chính sách doanh nghiệp chặn chạy chương trình từ thư mục người dùng |
+| Ký số | Không ký số. Lần chạy đầu Windows hiện cảnh báo SmartScreen; tài liệu cài đặt có hình hướng dẫn chọn "More info" rồi "Run anyway" |
+| Cập nhật | Không có cập nhật tự động; bản mới cài đè lên bản cũ |
+
+Lý do chọn PyInstaller: được duy trì đều, có ứng dụng nhận dạng giọng nói thật trên Windows đã phát hành theo đúng cách này (Buzz dùng Python, PyInstaller và Inno Setup, cũng không ký số). Nuitka cũng bị phần mềm diệt virus nhận nhầm và cần thêm trình biên dịch C. Phương án thay thế: dùng bản Python nhúng của python.org kèm thư viện dựng sẵn, chạy bằng lệnh `pythonw -m`, khi PyInstaller gặp lỗi không khắc phục được với một thư viện native.
+
+---
+
+## Phần 5. Môi trường phát triển và dựng bản phát hành
+
+### 5.1. Phiên bản phần mềm
+
+**Bảng 5.1. Môi trường chung**
+
+| Hạng mục | Phiên bản |
+|---|---|
+| Hệ điều hành phát triển | Windows 11 64 bit |
+| Python | 3.11 (cài trực tiếp trên máy phát triển; bản phát hành và script đo dùng môi trường ảo riêng, xem mục 5.2) |
+| Node.js (chỉ để biên dịch giao diện) | Bản hỗ trợ dài hạn (LTS) hiện hành |
+
+**Bảng 5.2. Thư viện của engine (có trong bộ cài)**
+
+| Thư viện | Phiên bản tối thiểu | Việc |
+|---|---|---|
+| sherpa-onnx | 1.13.7 | VAD, nhận dạng |
+| ctranslate2 | 4.8.3 | Dịch |
+| sentencepiece | 0.2 | Tách từ cho mô hình dịch |
+| sounddevice | 0.5 | Thu âm |
+| soxr | Bản ổn định hiện hành | Chuyển tần số lấy mẫu |
+| numpy | Bản tương thích với sherpa-onnx và ctranslate2 | Xử lý mảng âm thanh |
+| fastapi, uvicorn | Bản ổn định hiện hành | Máy chủ cục bộ, WebSocket |
+| pywebview | Bản ổn định hiện hành | Cửa sổ ứng dụng |
+| pyinstaller | 6.22 | Đóng gói |
+
+Phiên bản cụ thể của từng thư viện được ghim (ghi chính xác số phiên bản) trong tệp danh sách thư viện của engine ở lần dựng bản đầu tiên, và chỉ đổi khi có lý do ghi trong nhật ký thay đổi.
+
+**Bảng 5.3. Thư viện của bench (không có trong bộ cài)**
+
+| Thư viện | Việc |
+|---|---|
+| jiwer | Tính tỷ lệ lỗi từ của nhận dạng |
+| sacrebleu | Tính điểm chrF++ của bản dịch |
+| unbabel-comet, PyTorch bản CPU | Tính điểm COMET (điểm chất lượng dịch do một mô hình chấm), dùng mô hình wmt22-comet-da (Apache-2.0) |
+| transformers | Chuyển đổi mô hình dịch sang CTranslate2 |
+
+### 5.2. Quy tắc dựng bản phát hành
+
+Máy phát triển dùng chung một bản Python cho cả engine và bench, nên trong đó có PyTorch và các thư viện của bench. PyInstaller gom mọi thư viện mà engine nhập vào, nên chỉ cần một lệnh nhập gián tiếp là PyTorch lọt vào bộ cài.
+
+| Quy tắc | Cách kiểm |
+|---|---|
+| Bản phát hành chỉ dựng từ một môi trường ảo Python (venv, tức một bản Python riêng có bộ thư viện riêng, không ảnh hưởng tới Python của máy) chỉ chứa thư viện ở Bảng 5.2 | Môi trường ảo được tạo mới từ tệp danh sách thư viện đã ghim mỗi lần dựng bản phát hành. Các script khảo sát và đo cũng chạy trong môi trường ảo riêng của chúng, để kết quả đo lặp lại được |
+| Engine không được cần PyTorch | Khi khởi động ở chế độ kiểm tra, engine báo lỗi nếu nhập được PyTorch; danh sách thư viện trong thư mục bộ cài được so với danh sách cho phép |
+| Mỗi bản dựng phải kiểm được nguồn gốc | Ghi mã phiên bản của mã nguồn, danh sách thư viện và mã SHA-256 của các gói ngôn ngữ vào tệp thông tin bản dựng |
+
+---
+
+## Phần 6. Giấy phép và nghĩa vụ
+
+Dự án không thương mại và công cụ không được bán; nó được dùng nội bộ trong doanh nghiệp, trong các cuộc họp công việc. Các giấy phép cấm dùng thương mại (loại NC, non-commercial) thường được hiểu là cấm cả việc một doanh nghiệp dùng vào hoạt động của mình, dù không bán gì; cách hiểu này còn tranh cãi và tài liệu này không phải ý kiến pháp lý. Để không phụ thuộc vào cách hiểu đó, gói mặc định chỉ chứa thành phần cho phép doanh nghiệp sử dụng. Việc này không làm giảm chất lượng, vì mỗi khâu đều có lựa chọn tốt với giấy phép mở.
+
+**Bảng 6.1. Thành phần và nghĩa vụ**
+
+| Thành phần | Giấy phép | Nghĩa vụ khi phân phát | Vai trò |
+|---|---|---|---|
+| sherpa-onnx | Apache-2.0 | Kèm văn bản giấy phép và tệp NOTICE | Mặc định |
+| ONNX Runtime (bên trong sherpa-onnx) | MIT | Kèm thông báo bản quyền | Mặc định |
+| CTranslate2 | MIT | Kèm thông báo bản quyền | Mặc định |
+| Silero VAD | MIT | Kèm văn bản giấy phép | Mặc định |
+| Zipformer tiếng Việt bản 20/04/2025 | Apache-2.0 | Kèm văn bản giấy phép, ghi nguồn và ghi rõ đã chuyển đổi | Mặc định |
+| Parakeet TDT 0.6B v2 | CC-BY-4.0 | Ghi tên tác giả, ghi rõ đã chuyển sang int8 | Mặc định |
+| envit5-translation | OpenRAIL | Chuyển nguyên các điều khoản giới hạn sử dụng của giấy phép tới người dùng, trong màn hình giấy phép và tệp thông báo | Mặc định |
+| OPUS-MT en-vi, vi-en | Apache-2.0 | Kèm văn bản giấy phép | Thay thế |
+| PhoWhisper | BSD-3-Clause | Kèm thông báo bản quyền | Thay thế |
+| Qwen3-ASR | Apache-2.0 | Kèm văn bản giấy phép | Gói tải thêm |
+| PyInstaller, pywebview, FastAPI, sounddevice, PortAudio, Inno Setup | GPL kèm ngoại lệ cho chương trình đóng gói, BSD, MIT, MIT, MIT, giấy phép riêng của Inno Setup | Kèm thông báo | Công cụ |
+| WebView2, thư viện Visual C++ | Điều khoản phân phát lại của Microsoft | Phân phát đúng theo hướng dẫn của Microsoft | Đi kèm bộ cài |
+| Zipformer tiếng Việt 30M, moonshine-base-vi | CC-BY-NC-ND-4.0; giấy phép cộng đồng Moonshine | Cấm dùng thương mại | Không dùng |
+| NLLB-200 | CC-BY-NC-4.0 | Cấm dùng thương mại | Chỉ dùng trong bench để so sánh |
+| TEN VAD | Apache-2.0 kèm điều khoản không cạnh tranh | | Không dùng |
+| VinAI Translate | AGPL-3.0 | Buộc toàn bộ ứng dụng theo AGPL | Không dùng |
+
+Bộ cài kèm tệp `THIRD_PARTY_NOTICES` tổng hợp mọi giấy phép. Ứng dụng có màn hình "Giấy phép", lấy nội dung từ tệp mô tả của từng gói đang cài, nên khi người dùng thêm hay gỡ gói, phần ghi nguồn tự cập nhật theo.
+
+Mọi giấy phép ở cột "Mặc định" phải được đối chiếu với văn bản giấy phép gốc tại đúng phiên bản sẽ đóng gói, và lưu bản chụp văn bản đó cùng ngày đối chiếu trong kho mã. Nếu văn bản gốc khác với bảng này, thành phần đó chuyển sang phương án thay thế của nó.
+
+---
+
+## Phần 7. Tiêu chí kỹ thuật
+
+**Bảng 7.1. Tiêu chí bắt buộc**
+
+| STT | Tiêu chí |
+|---|---|
+| 1 | Cài, chạy và gỡ được trên Windows 10 22H2 và Windows 11 sạch, bằng tài khoản không có quyền admin, kể cả khi tên tài khoản có dấu tiếng Việt |
+| 2 | Không cần mạng để cài và chạy với gói Anh và Việt |
+| 3 | Chỉ dùng CPU; không yêu cầu card đồ họa |
+| 4 | Engine chạy không cần PyTorch |
+| 5 | Phần mềm diệt virus mặc định của Windows (Microsoft Defender) không cảnh báo bản phát hành |
+| 6 | Thêm hoặc gỡ một gói dùng loại mô hình đã hỗ trợ mà không sửa code; gói hỏng hoặc sai mã kiểm tra bị từ chối |
+| 7 | Mọi lỗi thường gặp (micro bị tắt quyền, thiếu WebView2, thiếu thư viện, máy dưới mức tối thiểu) được báo bằng thông điệp dễ hiểu, không treo ứng dụng |
+| 8 | Chạy bình thường không lưu âm thanh và nội dung cuộc họp |
+| 9 | Mọi khâu ghi nhật ký đủ để đo độ trễ và chất lượng |
+
+**Bảng 7.2. Ngưỡng dùng để chốt các lựa chọn ở Phần 4**
+
+Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong lúc máy mở thêm một trình duyệt và một ứng dụng họp. "p95" là giá trị mà 95% số lần đo không vượt quá.
+
+| Chỉ số | Mức tối thiểu | Mức khuyến nghị |
+|---|---|---|
+| Thời gian từ khi người nói dứt câu đến khi bản dịch hiện, p95 | Không quá 3 giây | Không quá 2 giây |
+| Thời gian từ khi người nói dứt câu đến khi câu gốc được chốt, p95 | Không quá 1,5 giây | Không quá 1 giây |
+| Thời gian từ khi bắt đầu nói đến khi chữ tạm đầu tiên hiện, p95 | Không quá 1,5 giây | Không quá 1 giây |
+| Thời gian dịch một câu, p95 | Không quá 0,5 giây | Không quá 0,3 giây |
+| Tỷ lệ lỗi từ tiếng Việt, micro gần | Không quá 15% | Không quá 15% |
+| Tỷ lệ lỗi từ tiếng Anh, micro gần | Không quá 12% | Không quá 12% |
+| Tổng CPU ứng dụng dùng, p95 | Không quá 60% | Không quá 40% |
+| Bộ nhớ ứng dụng dùng, đỉnh | Không quá 2 GB | Không quá 3 GB |
+| Khởi động lần đầu đến khi sẵn sàng | Không quá 25 giây | Không quá 20 giây |
+| Chạy liên tục 3 giờ | Không lỗi dừng; độ trễ cuối phiên không tăng quá 20% so với đầu phiên; bộ nhớ không tăng quá 10% | Như mức tối thiểu |
+
+---
+
+## Phần 8. Rủi ro kỹ thuật chính
+
+**Bảng 8.1. Rủi ro**
+
+| Mức | Rủi ro | Cách giảm |
+|---|---|---|
+| Nghiêm trọng | Chất lượng nhận dạng tiếng Việt trên giọng họp thật, micro laptop, có chêm tiếng Anh thấp hơn kỳ vọng | Đo trên âm thanh họp thật ngay hai tuần đầu; giữ PhoWhisper-small làm phương án thay thế |
+| Nghiêm trọng | Nhận dạng và dịch tranh nhau CPU và băng thông bộ nhớ trên máy 4 nhân một thanh RAM | Chia số luồng cố định cho từng khâu; khâu dịch chỉ nhận câu đã chốt; chữ tạm cập nhật thưa dần khi máy chậm; hiệu chuẩn chọn mức |
+| Cao | Thiếu dấu câu làm bản dịch kém | Quy tắc tách câu theo đoạn nói; đo chênh lệch; thêm mô hình dấu câu nếu vượt ngưỡng |
+| Cao | Phần mềm diệt virus hoặc chính sách doanh nghiệp chặn chương trình | Đóng gói một thư mục, không nén; gửi mẫu cho Microsoft kiểm tra mỗi bản phát hành; có bản zip chạy trực tiếp |
+| Cao | Văn bản giấy phép gốc khác với thông tin hiện có | Đối chiếu văn bản gốc trước khi đóng gói; mỗi thành phần mặc định có phương án thay thế |
+| Trung bình | Thiếu thư viện Visual C++ hoặc hai bản ONNX Runtime trùng nhau | Đặt thư viện cạnh tệp chạy; chỉ một bản ONNX Runtime; thử trên Windows sạch |
+| Trung bình | Micro bị chính sách tắt quyền, tai nghe Bluetooth chất lượng thấp, cắm rút giữa phiên | Kiểm tra tín hiệu khi khởi động; cảnh báo rõ; tự mở lại luồng thu |
+| Trung bình | Máy Windows 10 không có WebView2 và không có mạng | Kèm bản cài WebView2 độc lập; dự phòng mở bằng trình duyệt |
+| Thấp | Windows 10 hết được cập nhật bảo mật | Thử trên Windows 10 22H2 sạch trong mọi đợt kiểm tra |
+
+---
+
+## Thuật ngữ
+
+| Thuật ngữ | Nghĩa |
+|---|---|
+| ASR | Nhận dạng tiếng nói: chuyển âm thanh thành chữ |
+| VAD | Lọc tiếng nói: phát hiện đoạn có người nói và điểm người nói dứt câu |
+| MT | Dịch máy |
+| Chữ tạm, câu chốt | Chữ còn có thể thay đổi khi người nói chưa nói xong; câu đã ổn định, không thay đổi nữa |
+| Độ trễ | Thời gian từ lúc người nói dứt câu đến lúc phụ đề hiện trên màn hình |
+| Tỷ lệ lỗi từ | Tỷ lệ từ bị nghe sai, thiếu hoặc thừa so với bản chép đúng. Với tiếng Việt, mỗi tiếng được tính là một từ |
+| chrF++, COMET | Hai điểm chất lượng dịch: chrF++ so bản dịch máy với bản dịch đúng theo cụm ký tự và cụm từ; COMET do một mô hình học máy chấm |
+| int8 | Lưu trọng số mô hình bằng số nguyên 8 bit để mô hình nhỏ và nhanh hơn |
+| Gói ngôn ngữ | Thư mục chứa mô hình của một ngôn ngữ hoặc một chiều dịch, kèm tệp mô tả |
+| Adapter | Phần code trong engine biết cách chạy một họ mô hình |
+
+---
+
+## Nguồn chính
+
+| Nội dung | Nguồn |
+|---|---|
+| Cấu hình máy văn phòng bán lẻ | fptshop.com.vn, phongvu.vn, thegioididong.com (truy cập 10/2026) |
+| Tỷ lệ phiên bản Windows tại Việt Nam | gs.statcounter.com, mục Windows version, Việt Nam, tháng 9/2026 |
+| Tốc độ và tỷ lệ lỗi các mô hình nhận dạng trên CPU | models.handy.computer (trang Anh và Việt) |
+| sherpa-onnx, danh sách mô hình | github.com/k2-fsa/sherpa-onnx và k2-fsa.github.io/sherpa/onnx |
+| Zipformer tiếng Việt | huggingface.co/zzasdf/viet_iter3_pseudo_label |
+| Bảng xếp hạng nhận dạng tiếng Việt | vietaudio-team-vietnamese-asr-leaderboard.hf.space |
+| Silero VAD | github.com/snakers4/silero-vad |
+| Giới hạn của whisper_streaming | arXiv 2307.14743; github.com/ufal/whisper_streaming |
+| envit5-translation | huggingface.co/VietAI/envit5-translation |
+| CTranslate2 | pypi.org/project/ctranslate2; opennmt.net/CTranslate2 |
+| Tốc độ mô hình ngôn ngữ lớn trên CPU | itsfoss.com, bài thử mô hình ngôn ngữ chạy không cần GPU |
+| Đóng gói và ứng dụng tham chiếu | pyinstaller.org; github.com/chidiwilliams/buzz |
+| WebView2 | learn.microsoft.com, mục WebView2 distribution |
+| Inno Setup cài không cần admin | jrsoftware.org, mục PrivilegesRequired |
+| Thu âm WASAPI | python-sounddevice.readthedocs.io |
+| Quyền micro trên máy do tổ chức quản lý | support.microsoft.com, mục camera, microphone and privacy |

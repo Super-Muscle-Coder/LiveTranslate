@@ -1,0 +1,6 @@
+{"model": "large-v3", "compute_type": "float16", "gpu_base_mib": 0, "after_load_mib": 3849, "peak_mib": 4187, "model_delta_mib": 3849, "peak_delta_mib": 4187, "load_s": 162.48, "decode_30s_noise_s": 0.75}
+{"model": "large-v3", "compute_type": "int8_float16", "gpu_base_mib": 0, "after_load_mib": 1993, "peak_mib": 2331, "model_delta_mib": 1993, "peak_delta_mib": 2331, "load_s": 8.36, "decode_30s_noise_s": 0.63}
+{"model": "large-v3-turbo", "compute_type": "float16", "gpu_base_mib": 0, "after_load_mib": 2089, "peak_mib": 2235, "model_delta_mib": 2089, "peak_delta_mib": 2235, "load_s": 127.88, "decode_30s_noise_s": 0.67}
+{"model": "large-v3-turbo", "compute_type": "int8_float16", "gpu_base_mib": 0, "after_load_mib": 1097, "peak_mib": 1211, "model_delta_mib": 1097, "peak_delta_mib": 1211, "load_s": 5.41, "decode_30s_noise_s": 0.68}
+{"model": "distil-large-v3", "compute_type": "float16", "gpu_base_mib": 0, "after_load_mib": 1961, "peak_mib": 2203, "model_delta_mib": 1961, "peak_delta_mib": 2203, "load_s": 125.1, "decode_30s_noise_s": 1.08}
+{"model": "distil-large-v3", "compute_type": "int8_float16", "gpu_base_mib": 0, "after_load_mib": 1033, "peak_mib": 1243, "model_delta_mib": 1033, "peak_delta_mib": 1243, "load_s": 5.09, "decode_30s_noise_s": 1.22}
