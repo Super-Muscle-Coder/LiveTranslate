@@ -1,0 +1,99 @@
+# Roadmap — Live Translate
+
+Phiên bản 1.0 · 20/10/2026 · Orchestrator · Chính thức. Sửa khi một cổng đổi, một phiên đổi phạm vi, hoặc hợp đồng đổi phiên bản.
+
+Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duyệt, đã khóa); lịch 11 tuần ở Bảng 2.1 tài liệu 03 (bản 1.1). **Thứ tự lớn: chuỗi xử lý → ứng dụng web chạy trên trình duyệt → độ bền → đóng gói thành ứng dụng và phát hành sau cùng.**
+
+## Quy tắc đọc roadmap
+
+- Mỗi phiên = một coding agent, một layer, một plan (`.plans/<layer>/session<NNN>_plan.md`) và một prompt mở đầu. Sau mỗi phiên Orchestrator audit (tự chạy lại phép đo ít nhất 3 lần) rồi mới viết plan phiên kế.
+- Cột "Phụ thuộc" là điều kiện để **viết** plan phiên đó, không chỉ để chạy.
+- Cổng là điều kiện cứng để sang chặng sau. Chưa đạt thì không sang, trừ khi chủ dự án quyết định cắt theo danh sách cắt ở cuối tệp.
+- Hai phiên chỉ chạy song song khi ghi vào hai layer khác nhau và không phụ thuộc nhau; mặc định chạy tuần tự.
+- Mã phiên: `S` khảo sát (`scripts/`), `E` engine, `B` bench, `U` ui, `P` đóng gói, `O` việc của Orchestrator, `D` việc của chủ dự án.
+
+## Chặng 0 — Thiết kế và khảo sát (tuần 1-2)
+
+| Mã | Việc | Layer | Phụ thuộc | Trạng thái |
+|---|---|---|---|---|
+| O-1 | Tài liệu 01-04, hợp đồng, CLAUDE.md, roadmap | Orchestrator | — | Xong (20/10) |
+| O-2 | Hợp đồng 1.0.0 duyệt và khóa | Chủ dự án + Orchestrator | O-1 | Xong (20/10) |
+| D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` (venv, mô hình, dữ liệu thử, `build/`, `dist/`, `node_modules/`) | Chủ dự án | — | Chờ |
+| S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Plan sẵn sàng |
+| D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |
+| S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật, trên máy thử | `scripts/survey` | S-001 audit xong, D-1, máy thử | Chưa viết plan |
+| O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 nếu đổi | Orchestrator + chủ dự án | S-001, S-002 | — |
+
+**Cổng chặng 0:** hợp đồng đã duyệt (đạt); mô hình mặc định cho từng mức máy đã chốt; giấy phép gốc của thành phần mặc định đã đối chiếu.
+
+## Chặng 1 — Chuỗi xử lý, chạy không giao diện (tuần 3-5)
+
+Engine chạy ở chế độ `cli`; bench đo bằng phát lại.
+
+| Mã | Việc | Layer | Phụ thuộc |
+|---|---|---|---|
+| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng chặng 0, D-0 |
+| E-002 | `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
+| B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ mô hình đã chốt | bench | E-002 |
+| E-003 | `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |
+| E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003, gói từ B-001 |
+| E-005 | `translate_text` + `manage_glossary` | engine | E-002, gói từ B-001 |
+| E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 |
+| B-002 | `validate_dataset`, `run_replay` | bench | E-006, D-1 |
+| B-003 | `score_run`, `summarize_runs` | bench | B-002 |
+| P-000 | Dựng thử PyInstaller một lần (spike, không phải sản phẩm): biết sớm thư viện native nào khó đóng gói; ghi kết quả, không giữ code | (đóng gói) | E-006 |
+
+**Cổng chặng 1:** chạy đầu-cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine, bench tính) đạt ngưỡng mức tối thiểu ở Bảng 7.2 tài liệu 02; kết quả P-000 đã ghi.
+
+## Chặng 2 — Ứng dụng web (tuần 6-7)
+
+Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt. Giao diện theo iWCA (giai đoạn I1 làm một lần ở đầu chặng).
+
+| Mã | Việc | Layer | Phụ thuộc |
+|---|---|---|---|
+| E-007 | Main chế độ `web`: FastAPI 127.0.0.1, cổng, token, kiểm Host/Origin, phục vụ trang tĩnh, mở trình duyệt; các điểm giao tiếp http/websocket của `translate_live`, `publish_subtitles` (nhiều giao diện, `client_id`, nối lại), `manage_packs` (tải lên), `manage_settings` | engine | E-006 |
+| U-001 | iWCA I1-I2: phân rã giao diện, khung layer ui, kết nối engine (token từ URL, phiên hiện hành, WebSocket) | ui | E-007 |
+| U-002 | Màn hình phụ đề (một giao diện và giao diện chỉ phụ đề cho màn hình phụ/lớp phủ), chọn micro, chọn chiều kể cả chỉ phụ đề | ui | U-001 |
+| U-003 | Màn hình gói ngôn ngữ (tải zip lên, gỡ, giấy phép), cài đặt, thuật ngữ | ui | U-001 |
+| B-004 | Đo độ trễ tới màn hình: bench đọc mốc `ui_rendered` của đúng một giao diện | bench | U-002 |
+
+**Cổng chặng 2:** chạy đầu-cuối với micro thật qua trình duyệt trên máy mức tối thiểu; ba đại lượng độ trễ (tới lúc giao diện vẽ) đạt ngưỡng mức tối thiểu; phép kiểm tra W1-W4 ở Bảng 6.1 tài liệu 03 đạt.
+
+## Chặng 3 — Độ bền, vẫn ở chế độ web (tuần 8-9)
+
+| Mã | Việc | Layer | Phụ thuộc |
+|---|---|---|---|
+| E-008 | `inspect_hardware` + `assess_machine` (hiệu chuẩn, chọn mức, lời khuyên RAM) + `translate_live.run_calibration` | engine | E-007 |
+| E-009 | Lỗi micro và cắm rút (thông báo, tự thu lại), `export_diagnostics` (tải về) | engine | E-007 |
+| U-004 | Màn hình kiểm tra máy, chẩn đoán, thông báo lỗi dễ hiểu, liên kết trang quyền micro | ui | E-008, E-009 |
+| B-005 | Chạy liên tục 3 giờ, bài thử im lặng và nhiễu, bài thử hai thanh RAM | bench | U-004 |
+
+**Cổng chặng 3:** phép kiểm tra 5-8, 11, 12 ở Bảng 6.1 tài liệu 03 đạt ở chế độ web; chạy liên tục 3 giờ đạt.
+
+## Chặng 4 — Đóng gói thành ứng dụng và phát hành (tuần 10-11, sau cùng)
+
+| Mã | Việc | Layer | Phụ thuộc |
+|---|---|---|---|
+| E-010 | Main chế độ `desktop`: cửa sổ pywebview, `native_dialogs`, chuyển sang chế độ web khi thiếu WebView2 | engine | Cổng chặng 3 |
+| U-005 | Dùng `native_dialogs` khi có (chọn tệp, nơi lưu, mở trang quyền micro) | ui | E-010 |
+| P-001 | PyInstaller onedir từ môi trường ảo sạch; DLL Visual C++ cạnh tệp chạy; bản zip chạy trực tiếp | (đóng gói) | E-010 |
+| P-002 | Inno Setup cài theo người dùng; WebView2 bản độc lập; `THIRD_PARTY_NOTICES`; gỡ cài đặt | (đóng gói) | P-001 |
+| O-4 | Đo chất lượng cuối trên phần kiểm tra (40%, dùng một lần); tài liệu cài đặt có hình; điền Phần 9 tài liệu 03; danh sách phát hành Bảng 8.1 | Orchestrator + chủ dự án | P-002 |
+
+**Cổng chặng 4 (phát hành 1.0.0):** phép kiểm tra 1-4, 9, 10 đạt trên Windows 10 và 11 sạch; phép kiểm tra 5, 6, 11 chạy lại ở chế độ ứng dụng; toàn bộ Bảng 8.1 tài liệu 03.
+
+## Rủi ro lịch cần theo dõi
+
+| Rủi ro | Dấu hiệu | Hành động |
+|---|---|---|
+| Dữ liệu thử thật chưa có | D-1 chưa xong khi S-001 audit xong | S-002, B-002 bị chặn; chủ dự án ưu tiên D-1 |
+| Máy thử chưa có | Chưa có ba máy ở tuần 2 | Giả lập bằng giới hạn nhân, ghi rõ là giả lập; không thay được phép đo trên máy thật trước phát hành |
+| Đóng gói dồn cuối nên lỗi lộ muộn | P-000 thấy thư viện native khó gom | Xử lý ngay ở chặng 1; nếu chặng 4 trễ, phát hành bản zip chạy trực tiếp trước, bộ cài sau |
+| `translate_live` phình | Plan E-006 hoặc E-008 vượt một phiên | Tách hiệu chuẩn thành workflow riêng (thay đổi mở rộng, mở Điều khoản theo quy trình) |
+| Chất lượng tiếng Việt thấp | WER Zipformer vượt 15% | Chuyển PhoWhisper-small theo Bảng 4.2 tài liệu 02 |
+
+## Danh sách cắt khi trễ
+
+Cắt theo thứ tự: (1) gói nhận dạng nhiều ngôn ngữ cho ngôn ngữ thứ ba → (2) chữ tạm trên máy mức tối thiểu → (3) cấu hình riêng mức khuyến nghị → (4) bộ thuật ngữ người dùng nhập (`manage_glossary`) → (5) bộ cài Inno Setup (phát hành bản zip chạy trực tiếp).
+
+**Không được cắt:** chạy được trên máy sạch không cần quyền admin, kiểm tra micro và báo lỗi dễ hiểu, hiệu chuẩn chọn mức máy, màn hình giấy phép và tệp thông báo giấy phép, chạy liên tục 3 giờ, bảo vệ máy chủ cục bộ (token, Host, Origin).

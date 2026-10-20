@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="Backend/Backend.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="f8a0ccc9-48da-4955-9d5d-57443ed1724f">
+  <Project Path="engine/engine.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="edcfe6b1-9b6c-4699-9cad-5d01da6edac5">
     <Build Project="false" />
   </Project>
 </Solution>

@@ -1,8 +1,8 @@
 # Tài liệu Quy trình triển khai: Live Translate
 
-Phiên bản 1.0 · Mốc dữ liệu 19/10/2026 · Thay thế toàn bộ bản 0.4
+Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
 
-Tài liệu này mô tả cách đi từ tài liệu Kỹ thuật tới một bộ cài chạy được trên máy văn phòng: làm theo thứ tự nào, thử trên máy nào, đo bằng dữ liệu nào, đo ra sao, khi nào được đi tiếp và khi nào được phát hành. Các lựa chọn công nghệ và ngưỡng chốt nằm trong tài liệu Kỹ thuật; tài liệu này chỉ nói cách kiểm chứng chúng.
+Tài liệu này mô tả cách đi từ tài liệu Kỹ thuật tới một công cụ chạy được trên máy tính phổ thông, trước ở chế độ web, sau cùng bằng bộ cài: làm theo thứ tự nào, thử trên máy nào, đo bằng dữ liệu nào, đo ra sao, khi nào được đi tiếp và khi nào được phát hành. Các lựa chọn công nghệ và ngưỡng chốt nằm trong tài liệu Kỹ thuật; tài liệu này chỉ nói cách kiểm chứng chúng.
 
 ---
 
@@ -14,11 +14,11 @@ Sản phẩm được coi là đạt khi trả lời "có" cho sáu câu hỏi d
 
 | STT | Câu hỏi | Trả lời bằng |
 |---|---|---|
-| 1 | Cài được lên máy văn phòng khác và chạy ngay, không cần quyền admin, không cần mạng? | Phép kiểm tra cài đặt ở Phần 6 |
+| 1 | Chạy được ngay trên máy khác: trước ở chế độ web, sau cùng bằng bộ cài không cần quyền admin, không cần mạng? | Phép kiểm tra W1 đến W4 (chế độ web) và phép kiểm tra cài đặt (chế độ ứng dụng) ở Phần 6 |
 | 2 | Phụ đề có theo kịp người nói trên máy mức tối thiểu và mức khuyến nghị? | Ba đại lượng độ trễ ở mục 5.2, so với Bảng 7.2 của tài liệu Kỹ thuật |
 | 3 | Lời nói được chép lại và dịch đủ đúng? | Tỷ lệ lỗi từ, điểm dịch tự động, điểm người chấm, tỷ lệ thuật ngữ đúng ở mục 5.3 và 5.4 |
 | 4 | Phụ đề có dễ đọc, ít nhấp nháy, không tự sinh khi im lặng? | Độ nhấp nháy, quy ước hiển thị, bài thử im lặng ở mục 5.5 |
-| 5 | Chạy liên tục một buổi họp dài có ổn định? | Bài chạy liên tục ở Phần 6 |
+| 5 | Chạy liên tục nhiều giờ có ổn định? | Bài chạy liên tục ở Phần 6 |
 | 6 | Thêm, gỡ ngôn ngữ có đúng như thiết kế? | Bài thử gói ngôn ngữ ở Phần 6 |
 
 ---
@@ -39,10 +39,10 @@ Sản phẩm được coi là đạt khi trả lời "có" cho sáu câu hỏi d
 | Tuần | Chặng | Việc chính | Cổng để đi tiếp |
 |---|---|---|---|
 | 1 đến 2 | Thiết kế và khảo sát | Soạn và duyệt hợp đồng; chuẩn bị bộ dữ liệu thử; khảo sát nhanh các mô hình mặc định và phương án thay thế trên ba máy thử bằng script đo riêng (không thuộc layer nào, không vào bộ cài); đối chiếu văn bản giấy phép gốc | Hợp đồng đã duyệt; mô hình mặc định cho từng mức máy đã chốt theo Phần 7; giấy phép mặc định đã đối chiếu |
-| 3 đến 5 | Chuỗi xử lý | Engine: thu âm, VAD, nhận dạng, chốt kết quả, dấu câu, thuật ngữ, dịch, quản lý gói, nhật ký. Giao diện: màn hình phụ đề. Bench: phát lại dữ liệu, tính chỉ số | Chạy đầu cuối trên máy mức tối thiểu; ba đại lượng độ trễ đạt ngưỡng mức tối thiểu |
-| 6 đến 7 | Đóng gói | Dựng bản bằng PyInstaller; cửa sổ pywebview; bộ cài Inno Setup; thư viện Visual C++ đặt cạnh tệp chạy; WebView2; nhập gói từ tệp zip | Các phép kiểm tra cài đặt 1 đến 4 và 9 đến 10 ở Bảng 6.1 đạt trên Windows 10 và Windows 11 sạch |
-| 8 đến 9 | Độ bền | Kiểm tra máy và hiệu chuẩn; xử lý lỗi micro; nút xuất chẩn đoán; màn hình giấy phép; giao diện cài đặt và gói ngôn ngữ | Các phép kiểm tra 5 đến 8 và 11 ở Bảng 6.1 đạt; chạy liên tục 3 giờ đạt |
-| 10 đến 11 | Hoàn thiện | Sửa lỗi; đo chất lượng cuối trên tập kiểm tra; tài liệu cài đặt có hình; điền bảng kết quả Phần 9 | Bản phát hành qua toàn bộ danh sách ở Phần 8 |
+| 3 đến 5 | Chuỗi xử lý | Engine: thu âm, VAD, nhận dạng, chốt kết quả, dấu câu, thuật ngữ, dịch, quản lý gói, nhật ký; chạy không giao diện bằng lệnh phát lại. Bench: tạo gói, phát lại dữ liệu, tính chỉ số. Một lần dựng thử PyInstaller (không phải sản phẩm) để biết sớm thư viện native nào khó đóng gói | Chạy đầu cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine) đạt ngưỡng mức tối thiểu |
+| 6 đến 7 | Ứng dụng web | Engine: máy chủ cục bộ, WebSocket, phục vụ trang giao diện, mở trình duyệt, kiểm tra mã phiên, Host và Origin. Giao diện: màn hình phụ đề, chọn micro và chiều dịch, nhập gói (tải tệp zip lên), cài đặt, thuật ngữ | Chạy đầu cuối với micro thật qua trình duyệt trên máy mức tối thiểu; ba đại lượng độ trễ (tính tới lúc giao diện vẽ) đạt ngưỡng mức tối thiểu; phép kiểm tra W1 đến W4 ở Bảng 6.1 đạt |
+| 8 đến 9 | Độ bền | Kiểm tra máy và hiệu chuẩn; xử lý lỗi micro; xuất chẩn đoán; màn hình kiểm tra máy và giấy phép; tất cả ở chế độ web | Các phép kiểm tra 5 đến 8, 11 và 12 ở Bảng 6.1 đạt ở chế độ web; chạy liên tục 3 giờ đạt |
+| 10 đến 11 | Đóng gói và phát hành | Cửa sổ pywebview và hộp thoại hệ điều hành; PyInstaller; bộ cài Inno Setup; thư viện Visual C++ đặt cạnh tệp chạy; WebView2; bản zip chạy trực tiếp; đo chất lượng cuối trên tập kiểm tra; tài liệu cài đặt có hình; điền Phần 9 | Các phép kiểm tra cài đặt 1 đến 4, 9 và 10 đạt trên Windows 10 và Windows 11 sạch; phép kiểm tra 5, 6, 11 chạy lại ở chế độ ứng dụng; bản phát hành qua toàn bộ Phần 8 |
 
 ### 2.3. Khi bị trễ
 
@@ -50,11 +50,12 @@ Nếu một cổng không đạt đúng hạn, cắt việc theo thứ tự dư�
 
 | Cắt trước (theo thứ tự) | Không được cắt |
 |---|---|
-| 1. Gói nhận dạng nhiều ngôn ngữ cho ngôn ngữ thứ ba | Cài đặt không cần admin trên Windows sạch |
+| 1. Gói nhận dạng nhiều ngôn ngữ cho ngôn ngữ thứ ba | Chạy được trên máy sạch không cần quyền admin (bằng bộ cài, hoặc bằng bản zip chạy trực tiếp nếu bộ cài bị cắt) |
 | 2. Chữ tạm trên máy mức tối thiểu (chỉ hiện câu đã chốt) | Kiểm tra micro và báo lỗi dễ hiểu |
 | 3. Cấu hình riêng cho mức khuyến nghị (mọi máy dùng cấu hình mức tối thiểu) | Hiệu chuẩn chọn mức máy |
 | 4. Bộ thuật ngữ do người dùng nhập (chỉ giữ bộ mặc định) | Màn hình giấy phép và tệp thông báo giấy phép |
-| | Chạy liên tục 3 giờ |
+| 5. Bộ cài Inno Setup (phát hành bản zip chạy trực tiếp thay thế) | Chạy liên tục 3 giờ |
+| | Bảo vệ máy chủ cục bộ (mã phiên, Host, Origin) |
 
 ---
 
@@ -64,8 +65,8 @@ Nếu một cổng không đạt đúng hạn, cắt việc theo thứ tự dư�
 
 | Máy | Thông số chính | Mức dự kiến | Mục đích |
 |---|---|---|---|
-| Máy để bàn i5-12400, một thanh RAM 8 GB | 6 nhân, 12 luồng, kênh đơn | Tối thiểu | Đại diện máy văn phòng phổ biến nhất; đo lại sau khi lắp thêm thanh RAM thứ hai để biết lợi ích của hai thanh |
-| Laptop Ryzen 5 7530U | 6 nhân, 12 luồng | Khuyến nghị nếu có 16 GB, tối thiểu nếu 8 GB | Đại diện laptop văn phòng bán chạy |
+| Máy để bàn i5-12400, một thanh RAM 8 GB | 6 nhân, 12 luồng, kênh đơn | Tối thiểu | Đại diện máy để bàn phổ thông bán chạy nhất; đo lại sau khi lắp thêm thanh RAM thứ hai để biết lợi ích của hai thanh |
+| Laptop Ryzen 5 7530U | 6 nhân, 12 luồng | Khuyến nghị nếu có 16 GB, tối thiểu nếu 8 GB | Đại diện laptop phổ thông bán chạy |
 | Laptop i3-1115G4 | 2 nhân, 4 luồng | Dưới mức tối thiểu | Xác định ranh giới: chạy được ở chế độ nhẹ nhất hay không |
 | Máy ảo Windows 10 22H2 sạch | Chưa cài gì thêm | Không đo hiệu năng | Kiểm tra cài đặt |
 | Máy ảo Windows 11 sạch, hoặc Windows Sandbox | Chưa cài gì thêm | Không đo hiệu năng | Kiểm tra cài đặt |
@@ -76,7 +77,8 @@ Nếu không có đủ ba máy thật, máy phát triển được dùng để g
 
 | Yếu tố | Quy định |
 |---|---|
-| Tải nền | Mở thêm một trình duyệt có 5 thẻ và một ứng dụng họp, đúng như một buổi họp thật |
+| Tải nền | Mở thêm một trình duyệt có 5 thẻ và một ứng dụng gọi video, đại diện cho tải nền thường gặp khi dùng công cụ |
+| Giao diện khi đo (chế độ web) | Microsoft Edge bản hiện hành, đúng một thẻ giao diện ở phía trước; phép đo chỉ dùng xác nhận vẽ của thẻ đó |
 | Nguồn điện | Đo hai lần: cắm sạc ở chế độ năng lượng mặc định, và chạy pin ở chế độ cân bằng |
 | Nhiệt độ | Máy chạy không tải 10 phút trước khi đo; bỏ lượt chạy đầu tiên |
 | Số lần chạy | Mỗi cấu hình chạy 3 lần; báo cáo giá trị giữa (trung vị) của các lần chạy và p95 trong từng lần |
@@ -94,24 +96,24 @@ Nếu không có đủ ba máy thật, máy phát triển được dùng để g
 
 | Bộ | Nội dung | Cách tạo | Đáp án | Dùng để đo |
 |---|---|---|---|---|
-| Câu hội thoại | Khoảng 100 câu tiếng Việt và 100 câu tiếng Anh theo kịch bản hội thoại công việc, từ 3 người nói trở lên | Người nói đọc kịch bản hư cấu, không lấy nội dung của khách hay cuộc họp thật | Chữ đúng (kịch bản đã nghe lại để sửa) và bản dịch đúng do người viết | Tỷ lệ lỗi từ, chất lượng dịch, độ trễ, độ nhấp nháy |
-| Micro khác nhau | 30 câu mỗi ngôn ngữ, thu cùng lúc bằng micro laptop, tai nghe có dây và tai nghe Bluetooth đặt cạnh nhau | Một lần đọc, ba micro thu đồng thời trên một hoặc nhiều máy, căn chỉnh theo thời gian | Như bộ câu hội thoại | Chênh lệch chất lượng giữa các micro |
+| Câu theo kịch bản | Khoảng 100 câu tiếng Việt và 100 câu tiếng Anh, trải đều nhiều thể loại (hội thoại đời thường, giảng giải, thuyết trình, trao đổi công việc), từ 3 người nói trở lên | Người nói đọc kịch bản hư cấu, không chứa thông tin cá nhân hay thông tin thật của tổ chức nào | Chữ đúng (kịch bản đã nghe lại để sửa) và bản dịch đúng do người viết | Tỷ lệ lỗi từ, chất lượng dịch, độ trễ, độ nhấp nháy |
+| Micro khác nhau | 30 câu mỗi ngôn ngữ, thu cùng lúc bằng micro laptop, tai nghe có dây và tai nghe Bluetooth đặt cạnh nhau | Một lần đọc, ba micro thu đồng thời trên một hoặc nhiều máy, căn chỉnh theo thời gian | Như bộ câu theo kịch bản | Chênh lệch chất lượng giữa các micro |
 | Thuật ngữ | Khoảng 50 thuật ngữ chuyên ngành, mỗi thuật ngữ nằm trong một câu | Soạn cùng kịch bản | Bản dịch đúng của từng thuật ngữ, kèm các cách dịch chấp nhận được | Tỷ lệ thuật ngữ đúng, độ bền của ký hiệu giữ chỗ |
-| Họp thật | 30 phút âm thanh một buổi họp nội bộ có sự đồng ý của mọi người tham gia, có chêm tiếng Anh | Ghi bằng micro laptop | Chữ đúng do người chép | Tỷ lệ lỗi từ trên giọng nói tự nhiên |
-| Im lặng và nhiễu | 5 phút gồm im lặng, tiếng điều hòa, gõ phím, nhạc nền nhỏ | Thu tại phòng họp | Không có phụ đề nào | Phụ đề tự sinh |
+| Lời nói tự nhiên | 30 phút lời nói không theo kịch bản, ví dụ một buổi họp, một tiết học hoặc một cuộc trò chuyện, có sự đồng ý của mọi người nói, có chêm ngôn ngữ khác | Ghi bằng micro laptop | Chữ đúng do người chép | Tỷ lệ lỗi từ trên giọng nói tự nhiên |
+| Im lặng và nhiễu | 5 phút gồm im lặng, tiếng điều hòa, gõ phím, nhạc nền nhỏ | Thu tại nơi dùng thật (phòng họp, lớp học, phòng làm việc) | Không có phụ đề nào | Phụ đề tự sinh |
 | Bản ghi dài | 3 giờ ghép từ các bộ trên, xen khoảng lặng | Ghép bằng script | Không cần | Độ ổn định khi chạy lâu |
-| Hiệu chuẩn | Một đoạn tiếng Việt và một đoạn tiếng Anh, mỗi đoạn 10 giây | Chọn từ bộ câu hội thoại | Không cần | Đi kèm bộ cài, dùng cho bước hiệu chuẩn |
+| Hiệu chuẩn | Một đoạn tiếng Việt và một đoạn tiếng Anh, mỗi đoạn 10 giây | Chọn từ bộ câu theo kịch bản | Không cần | Đi kèm bộ cài, dùng cho bước hiệu chuẩn |
 
 ### 4.2. Chia dữ liệu
 
-Bộ câu hội thoại được chia ngẫu nhiên theo từng người nói thành hai phần: phần chọn lựa (khoảng 60%) dùng trong tuần 1 đến 9 để chọn mô hình và chỉnh tham số, và phần kiểm tra (khoảng 40%) chỉ dùng một lần ở tuần 10 đến 11 để báo cáo kết quả cuối. Nếu chọn lựa và báo cáo trên cùng một phần dữ liệu, kết quả sẽ đẹp hơn thực tế.
+Bộ câu theo kịch bản được chia ngẫu nhiên theo từng người nói thành hai phần: phần chọn lựa (khoảng 60%) dùng trong tuần 1 đến 9 để chọn mô hình và chỉnh tham số, và phần kiểm tra (khoảng 40%) chỉ dùng một lần ở tuần 10 đến 11 để báo cáo kết quả cuối. Nếu chọn lựa và báo cáo trên cùng một phần dữ liệu, kết quả sẽ đẹp hơn thực tế.
 
 ### 4.3. Đồng ý và bảo vệ dữ liệu
 
 | Quy định | Nội dung |
 |---|---|
 | Phiếu đồng ý | Mỗi người nói ký phiếu ghi rõ mục đích, nơi lưu, thời gian lưu, quyền rút lui; nếu âm thanh được gửi lên dịch vụ đám mây để so sánh thì ghi rõ tên dịch vụ |
-| Nội dung | Kịch bản hư cấu; buổi họp thật không bàn thông tin nhạy cảm |
+| Nội dung | Kịch bản hư cấu; bản ghi lời nói tự nhiên không chứa thông tin nhạy cảm |
 | Lưu trữ | Dữ liệu thử không đưa vào kho mã công khai và không đưa vào bộ cài, trừ hai đoạn hiệu chuẩn đã được người nói đồng ý |
 
 ---
@@ -132,7 +134,7 @@ Mọi độ trễ được tính từ các mốc thời gian mà engine và giao
 | Câu gốc chốt | Giao diện | Lúc câu gốc đã chốt được vẽ |
 | Bản dịch | Giao diện | Lúc bản dịch được vẽ |
 
-Âm thanh phát lại theo đúng tốc độ thật, nên vị trí trong dòng âm thanh quy đổi được sang đồng hồ máy. Giao diện ghi thời điểm vẽ theo đồng hồ của trình duyệt; engine đo độ lệch giữa hai đồng hồ bằng một lượt hỏi đáp đầu phiên và hiệu chỉnh lại. Vì giao diện ghi thời điểm ngay trước khi màn hình được vẽ lại, sai số khoảng một khung hình (khoảng 16 ms) là chấp nhận được.
+Âm thanh phát lại theo đúng tốc độ thật, nên vị trí trong dòng âm thanh quy đổi được sang đồng hồ máy. Giao diện ghi thời điểm vẽ theo đồng hồ của trình duyệt; engine đo độ lệch giữa hai đồng hồ bằng một lượt hỏi đáp đầu phiên và hiệu chỉnh lại. Vì giao diện ghi thời điểm ngay trước khi màn hình được vẽ lại, sai số khoảng một khung hình (khoảng 16 ms) là chấp nhận được. Khi nhiều giao diện cùng mở (nhiều thẻ, màn hình chiếu), mỗi giao diện gửi kèm mã riêng của nó; phép đo chỉ dùng xác nhận vẽ của một giao diện đã chọn.
 
 ### 5.2. Độ trễ
 
@@ -159,7 +161,7 @@ Chỉ dùng "thời gian từ khi dứt câu" thì không phát hiện được 
 
 | Mục | Quy định |
 |---|---|
-| Điểm tự động | chrF++ (sacrebleu) và COMET (mô hình wmt22-comet-da), tính trên chữ đúng của bộ câu hội thoại để lỗi nhận dạng không lẫn vào lỗi dịch; tính thêm một lần trên chữ do hệ thống nhận dạng để biết chất lượng thực tế |
+| Điểm tự động | chrF++ (sacrebleu) và COMET (mô hình wmt22-comet-da), tính trên chữ đúng của bộ câu theo kịch bản để lỗi nhận dạng không lẫn vào lỗi dịch; tính thêm một lần trên chữ do hệ thống nhận dạng để biết chất lượng thực tế |
 | Ảnh hưởng của dấu câu | Dịch cùng một bộ câu ở ba dạng: chữ đúng có dấu câu, chữ đúng qua quy tắc dấu câu của engine, chữ đúng bỏ hết dấu câu |
 | Thuật ngữ | Một thuật ngữ được tính là đúng khi bản dịch chứa một trong các cách dịch chấp nhận được trong đáp án; báo cáo tỷ lệ đúng và số ký hiệu giữ chỗ bị hỏng |
 | Người chấm | Ít nhất 2 người, chấm 50 câu mỗi chiều dịch, không biết bản dịch đến từ cấu hình nào; thang 1 đến 5 cho đúng nghĩa và tự nhiên; gắn nhãn lỗi (sai nghĩa, sai thuật ngữ, sai xưng hô, sót ý); báo cáo mức đồng thuận giữa hai người chấm |
@@ -186,7 +188,7 @@ Hai cấu hình được so sánh trên cùng các câu. Hiệu số của một
 
 ### 5.8. Mốc tham chiếu
 
-Để đặt kết quả vào bối cảnh, bộ câu hội thoại được chạy thêm trên hai mốc. Hai mốc này không phải điều kiện đạt.
+Để đặt kết quả vào bối cảnh, bộ câu theo kịch bản được chạy thêm trên hai mốc. Hai mốc này không phải điều kiện đạt.
 
 | Mốc | Cấu hình | Dùng để |
 |---|---|---|
@@ -205,14 +207,18 @@ Hai cấu hình được so sánh trên cùng các câu. Hiệu số của một
 | 2 | Tên tài khoản có dấu | Cài và chạy bằng tài khoản tên có dấu tiếng Việt | Nạp được mọi gói |
 | 3 | Không có mạng | Rút mạng trước khi cài | Cài và chạy được với gói Anh và Việt |
 | 4 | Phần mềm diệt virus | Microsoft Defender quét toàn bộ thư mục cài | Không cảnh báo |
-| 5 | Quyền micro bị tắt | Tắt quyền micro cho ứng dụng desktop trong cài đặt Windows | Ứng dụng báo trong vòng 3 giây và mở đúng trang cài đặt |
+| 5 | Quyền micro bị tắt | Tắt quyền micro cho ứng dụng desktop trong cài đặt Windows | Giao diện báo trong vòng 3 giây và đưa người dùng tới đúng trang cài đặt (chế độ web: liên kết mở trang cài đặt; chế độ ứng dụng: mở trực tiếp) |
 | 6 | Cắm rút micro | Rút và cắm lại micro USB và tai nghe Bluetooth giữa phiên | Ứng dụng báo rõ và tự thu lại khi thiết bị trở lại |
 | 7 | Hiệu chuẩn | Chạy hiệu chuẩn trên ba máy thử, so với mức tốt nhất đo bằng tay | Chọn đúng mức trên cả ba máy; không chọn mức cao hơn khả năng thật |
 | 8 | Dưới mức tối thiểu | Chạy trên máy i3 hai nhân | Ứng dụng tự chuyển sang chế độ nhẹ nhất hoặc báo rõ máy không đủ, không treo |
-| 9 | Thêm và gỡ gói | Nhập gói từ tệp zip khi không có mạng; tải gói bị ngắt giữa chừng rồi tải tiếp; nhập gói có tệp bị sửa | Không phải sửa code; gói sai mã kiểm tra bị từ chối; gỡ gói không để lại tệp |
-| 10 | Thiếu WebView2 | Gỡ WebView2 trên máy ảo Windows 10 | Bộ cài tự cài lại; nếu không được thì ứng dụng mở bằng trình duyệt |
+| 9 | Thêm và gỡ gói | Nhập gói từ tệp zip khi không có mạng (tải tệp lên ở chế độ web, chọn tệp ở chế độ ứng dụng); nhập tệp zip bị cắt cụt; nhập gói có tệp bị sửa | Không phải sửa code; gói sai mã kiểm tra bị từ chối; gỡ gói không để lại tệp |
+| 10 | Thiếu WebView2 | Gỡ WebView2 trên máy ảo Windows 10 | Bộ cài tự cài lại; nếu không được thì ứng dụng chuyển sang chế độ web |
 | 11 | Chạy liên tục | Phát bản ghi 3 giờ trên máy mức tối thiểu | Không lỗi dừng; độ trễ cuối phiên không tăng quá 20% so với đầu; bộ nhớ không tăng quá 10%; không mất âm thanh |
 | 12 | Lợi ích của hai thanh RAM | So máy i5-12400 với một thanh và hai thanh RAM | Ghi tỷ lệ; nếu nhanh hơn từ 1,3 lần thì đưa lời khuyên lắp thêm RAM vào màn hình kiểm tra máy |
+| W1 | Khởi động chế độ web | Trên máy sạch có Python 3.11 (hoặc từ bản zip chạy trực tiếp), chạy đúng một lệnh | Trình duyệt mặc định tự mở giao diện; phụ đề hiện khi nói; không lỗi thiếu thư viện |
+| W2 | Bảo vệ máy chủ cục bộ | Từ một trang web khác mở trong cùng trình duyệt, gọi API và mở WebSocket của engine: không có mã phiên; có mã phiên nhưng Origin lạ; tiêu đề Host lạ | Mọi lời gọi bị từ chối; không có thay đổi trạng thái nào |
+| W3 | Tải lại trang và nhiều giao diện | Giữa phiên: tải lại trang; mở thêm một thẻ giao diện thứ hai; đóng thẻ đầu | Giao diện thấy phiên đang chạy; phụ đề nối tiếp không mất câu đã chốt; hai thẻ cùng nhận phụ đề |
+| W4 | Trình duyệt | Chạy phiên trên Edge và Chrome bản hiện hành | Hiển thị đúng, không lỗi trong bảng điều khiển của trình duyệt |
 
 ---
 
@@ -243,7 +249,7 @@ Mỗi quyết định chốt được ghi thành một dòng: khâu, lựa chọ
 | 1 | Dựng bản từ môi trường dựng riêng, chỉ chứa thư viện đã ghim của engine | Danh sách thư viện trong thư mục bộ cài khớp với danh sách cho phép; không có PyTorch |
 | 2 | Tệp thông tin bản dựng | Có phiên bản mã nguồn, danh sách thư viện, mã SHA-256 của từng gói |
 | 3 | Giấy phép | Tệp `THIRD_PARTY_NOTICES` đầy đủ; màn hình giấy phép hiện đủ mọi gói đang cài; văn bản giấy phép gốc đã đối chiếu |
-| 4 | Kiểm tra cài đặt | Phép kiểm tra 1 đến 6 và 9 đến 10 ở Bảng 6.1 đạt trên bản dựng cuối |
+| 4 | Kiểm tra cài đặt | Phép kiểm tra 1 đến 6, 9, 10 và W1 đến W4 ở Bảng 6.1 đạt trên bản dựng cuối |
 | 5 | Phần mềm diệt virus | Defender không cảnh báo; gửi tệp chạy cho Microsoft kiểm tra nếu có cảnh báo nhầm |
 | 6 | Hiệu năng | Ngưỡng ở Bảng 7.2 tài liệu Kỹ thuật đạt trên máy mức tối thiểu và mức khuyến nghị |
 | 7 | Tài liệu cài đặt | Có hình hướng dẫn vượt cảnh báo SmartScreen, yêu cầu máy, cách nhập gói ngôn ngữ, cách xuất chẩn đoán |
@@ -288,7 +294,7 @@ Các bảng dưới đây để trống, điền sau khi đo. Mỗi ô ghi trung
 
 | STT | Câu hỏi ở Bảng 1.1 | Kết quả | Đạt hay không |
 |---|---|---|---|
-| 1 | Cài được trên máy khác | | |
+| 1 | Chạy được trên máy khác (chế độ web, bộ cài) | | |
 | 2 | Phụ đề theo kịp người nói | | |
 | 3 | Chép và dịch đủ đúng | | |
 | 4 | Dễ đọc, không tự sinh | | |

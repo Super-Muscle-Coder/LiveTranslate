@@ -1,0 +1,619 @@
+# =============================================================================
+# API CONTRACT — LIVE TRANSLATE
+# =============================================================================
+# Trạng thái: ĐÃ DUYỆT (approved), mọi Điều khoản đã khóa (locked).
+# Cùng quy ước Clause như data_schema.yaml (A = chung, B = engine, C = bench).
+# Layer ui là bên gọi `external`, không có Điều khoản.
+#
+# Quy ước nhãn kết quả (mã trạng thái HTTP, dùng cho mọi hình thức):
+#   200 thành công · 400 đầu vào sai định dạng · 404 không tìm thấy / thiếu gói
+#   409 xung đột trạng thái · 422 dữ liệu hợp lệ về định dạng nhưng không dùng được
+#   424 thiết bị/phụ thuộc không sẵn sàng · 502 tiến trình con thất bại · 503 chưa sẵn sàng
+#   401 và 500 áp dụng ngầm cho mọi điểm giao tiếp (xem mandatory_rules của data_schema).
+#
+# Changelog:
+#   v0.1.0 — [Toàn tệp, THÊM] Khởi tạo bản nháp: Clause A, Clause B (engine),
+#            Clause C (bench), cross_cutting native_dialogs.
+#   v1.0.0 — [Toàn tệp, SỬA] Duyệt và khóa hợp đồng — chủ dự án yêu cầu chốt trước khi code.
+#   v1.0.0 — [Clause A, THÊM] endpoint_forms http_upload, http_download — chế độ web
+#            không có hộp thoại hệ điều hành, tệp đi qua tải lên/tải về.
+#   v1.0.0 — [Clause A, SỬA] native_dialogs chỉ có ở chế độ 'desktop' (chặng đóng gói).
+#   v1.0.0 — [Clause B, THÊM] manage_packs.import_pack_upload, translate_live.get_session_state,
+#            export_diagnostics.download_bundle — phục vụ chế độ web.
+#   v1.0.0 — [Clause B, SỬA] publish_subtitles.subtitle_stream nhận subscribe_request thay
+#            resume_request — nhiều giao diện cùng nhận phụ đề, mỗi giao diện có client_id.
+# =============================================================================
+
+api_version: 1.0.0
+contract_state: approved
+
+# =============================================================================
+# CLAUSE A — CHUNG
+# =============================================================================
+clause_a_common:
+  lock_status: locked
+
+  endpoint_forms:
+    http: "Gọi qua mạng cục bộ tới cổng của engine, kèm token phiên trong header X-LT-Token. address: '<METHOD> <path>'. Với GET, các trường của input đi trong query string; với POST/PUT, thân JSON có đúng các trường của input. Thân phản hồi là JSON có đúng các trường của kiểu tương ứng."
+    http_upload: "Tải tệp lên engine qua mạng cục bộ, kèm token trong header X-LT-Token. address: 'POST <path>'. Thân là multipart/form-data: mỗi trường của input là một phần cùng tên; trường kiểu bytes là phần tệp (tên tệp gốc đi trong trường file_name). Phản hồi là JSON như form http."
+    http_download: "Tải tệp từ engine về qua mạng cục bộ. address: 'GET <path>'; các trường của input đi trong query string, token trong query string tham số token (để trình duyệt tải trực tiếp được). Nhãn 200 với kiểu có hai trường file_name và content: thân phản hồi là đúng các byte của content, file_name đi trong tiêu đề Content-Disposition. Nhãn lỗi: thân JSON error_body."
+    websocket: "Kết nối WebSocket giữ mở tới engine, token trong query string. address: 'WS <path>'. Input là tham số mở kết nối (query string); output là chuỗi bản tin JSON do engine gửi về trên kết nối, mỗi bản tin đúng hình dạng của kiểu được ref."
+    ws_message: "Bản tin do bên gọi gửi lên trong một kết nối websocket đã mở. address: 'WS-MSG <loại tin>'. Thân JSON có đúng các trường của input. Không có phản hồi (nhãn 200 với ref none chỉ có nghĩa là engine đã nhận và hợp lệ; bản tin sai định dạng bị bỏ và ghi nhật ký)."
+    in_process: "Gọi hàm Routers trong cùng tiến trình. address là tên hàm. Lời gọi có thể chặn cho tới khi xong; đối số là các input cùng tên."
+    cli: "Chạy như lệnh con của chương trình dòng lệnh. address: '<chương_trình> <lệnh_con>'. Input truyền bằng tệp JSON (--input <đường_dẫn>) có đúng các trường của input, hoặc cờ --<tên_trường> cho trường đơn giản. Kết quả: đúng một dòng JSON ra stdout (nhãn 200: đối tượng của kiểu được ref; nhãn lỗi: error_body); mã thoát 0 ứng với nhãn 200, khác 0 ứng với nhãn lỗi. Engine nhận thêm --data-root <thư_mục> và luôn chạy không cửa sổ ở form này."
+    js_bridge: "Ui (trang web trong cửa sổ pywebview) gọi hàm Python do Main mở qua window.pywebview.api. address là tên hàm. Chỉ dùng cho lối vào của hạ tầng cắt ngang."
+
+  error_codes:
+    - code: ERR_VALIDATION
+      meaning: "Đầu vào thiếu trường, thừa trường hoặc sai kiểu / ràng buộc"
+    - code: ERR_UNAUTHORIZED
+      meaning: "Thiếu hoặc sai token phiên"
+    - code: ERR_NOT_FOUND
+      meaning: "Không tìm thấy tài nguyên được chỉ định (phiên, gói, thư mục, tệp)"
+    - code: ERR_CONFLICT
+      meaning: "Trạng thái hiện tại không cho phép thao tác (ví dụ đã có phiên đang chạy, phiên đã kết thúc, gói đang được dùng)"
+    - code: ERR_NOT_READY
+      meaning: "Chưa có hồ sơ máy hợp lệ; cần chạy kiểm tra máy trước khi bắt đầu phiên"
+    - code: ERR_PACK_MISSING
+      meaning: "Không có gói (hoặc đường dịch) cho chiều được yêu cầu"
+    - code: ERR_PACK_INVALID
+      meaning: "Gói hỏng: sai SHA-256, manifest sai hình dạng, engine quá cũ, hoặc không nạp được mô hình"
+    - code: ERR_DEVICE_UNAVAILABLE
+      meaning: "Không mở được thiết bị thu âm hoặc tệp âm thanh"
+    - code: ERR_DATASET_INVALID
+      meaning: "Bộ dữ liệu thử không đạt kiểm tra (xem dataset_report)"
+    - code: ERR_ENGINE_FAILED
+      meaning: "Tiến trình engine do bench khởi chạy thoát với lỗi hoặc quá hạn"
+    - code: ERR_INTERNAL
+      meaning: "Lỗi nội bộ không lường trước"
+  error_body: "object { code: string, message: string, details: string|null }"
+
+  cross_cutting:
+    native_dialogs:
+      layer: clause_b_engine
+      trigger: "Khi ui gọi một lối vào trong lúc cửa sổ pywebview đang mở; chỉ tồn tại ở chế độ 'desktop' (chặng đóng gói). Không bao giờ tự chạy."
+      description: "Mở hộp thoại hệ điều hành mà trang web không tự làm được (chọn tệp zip gói, chọn nơi lưu tệp chẩn đoán) và mở trang cài đặt quyền micro của Windows. Chỉ trình bày: không đọc, không ghi, không diễn giải nội dung tệp; đường dẫn trả về đi vào workflow như dữ liệu từ end_user qua điểm giao tiếp của chính workflow đó."
+      entries:
+        pick_pack_archive:
+          form: js_bridge
+          address: "pick_pack_archive"
+          called_by: [external]
+          input: none
+          output:
+            200: { type: "object { path: string|null }" }
+            500: { code: ERR_INTERNAL }
+        pick_save_path:
+          form: js_bridge
+          address: "pick_save_path"
+          called_by: [external]
+          input: { suggested_name: "string" }
+          output:
+            200: { type: "object { path: string|null }" }
+            500: { code: ERR_INTERNAL }
+        open_system_settings:
+          form: js_bridge
+          address: "open_system_settings"
+          called_by: [external]
+          input: { target: "'microphone_privacy'" }
+          output:
+            200: { type: none }
+            500: { code: ERR_INTERNAL }
+
+# =============================================================================
+# CLAUSE B — LAYER ENGINE
+# =============================================================================
+clause_b_engine:
+  lock_status: locked
+  # prepare_runtime không xuất hiện: workflow nền tảng không có Routers,
+  # chỉ Main kích hoạt một lần khi khởi động và trao event_log cho các workflow dùng nó.
+
+  inspect_hardware:
+    tag: "[Clause B]"
+    endpoints:
+      get_report_http:
+        form: http
+        address: "GET /machine/hardware"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: hardware_report }
+      get_report_local:
+        form: in_process
+        address: "get_hardware_report"
+        called_by: [assess_machine]
+        input: none
+        output:
+          200: { ref: hardware_report }
+
+  inspect_audio_input:
+    tag: "[Clause B]"
+    endpoints:
+      list_devices:
+        form: http
+        address: "GET /audio/devices"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: "list[audio_device]" }
+      probe_device:
+        form: http
+        address: "POST /audio/probe"
+        called_by: [external]
+        input: [probe_request]
+        output:
+          200: { ref: mic_probe_result }
+          400: { code: ERR_VALIDATION }
+          424: { code: ERR_DEVICE_UNAVAILABLE }
+
+  assess_machine:
+    tag: "[Clause B]"
+    endpoints:
+      run_assessment:
+        form: http
+        address: "POST /machine/assess"
+        called_by: [external]
+        input: [assessment_request]
+        output:
+          200: { ref: machine_profile }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_PACK_MISSING }
+          409: { code: ERR_CONFLICT }
+      get_profile:
+        form: http
+        address: "GET /machine/profile"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: machine_profile }
+          404: { code: ERR_NOT_FOUND }
+      set_tier:
+        form: http
+        address: "PUT /machine/tier"
+        called_by: [external]
+        input: [tier_choice]
+        output:
+          200: { ref: machine_profile }
+          400: { code: ERR_VALIDATION }
+          409: { code: ERR_CONFLICT }
+
+  manage_packs:
+    tag: "[Clause B]"
+    endpoints:
+      list_installed_http:
+        form: http
+        address: "GET /packs"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: "list[installed_pack]" }
+      list_installed_local:
+        form: in_process
+        address: "list_installed_packs"
+        called_by: [assess_machine]
+        input: none
+        output:
+          200: { ref: "list[installed_pack]" }
+      verify_installed:
+        form: http
+        address: "POST /packs/verify"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: "list[pack_check_report]" }
+      import_pack_http:
+        form: http
+        address: "POST /packs/import"
+        called_by: [external]
+        input: [import_order]
+        output:
+          200: { ref: pack_import_result }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_PACK_INVALID }
+      import_pack_upload:
+        form: http_upload
+        address: "POST /packs/upload"
+        called_by: [external]
+        input: [pack_upload]
+        output:
+          200: { ref: pack_import_result }
+          400: { code: ERR_VALIDATION }
+          422: { code: ERR_PACK_INVALID }
+      import_pack_cli:
+        form: cli
+        address: "engine import-pack"
+        called_by: [run_replay]
+        input: [import_order]
+        output:
+          200: { ref: pack_import_result }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_PACK_INVALID }
+      remove_pack:
+        form: http
+        address: "POST /packs/remove"
+        called_by: [external]
+        input: [removal_order]
+        output:
+          200: { ref: none }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          409: { code: ERR_CONFLICT }
+      resolve_route:
+        form: in_process
+        address: "resolve_pack_route"
+        called_by: [translate_live]
+        input: [route_query]
+        output:
+          200: { ref: pack_route }
+          404: { code: ERR_PACK_MISSING }
+          422: { code: ERR_PACK_INVALID }
+      list_licenses:
+        form: http
+        address: "GET /packs/licenses"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: "list[license_entry]" }
+
+  manage_settings:
+    tag: "[Clause B]"
+    endpoints:
+      get_settings:
+        form: http
+        address: "GET /settings"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: user_settings }
+      save_settings:
+        form: http
+        address: "PUT /settings"
+        called_by: [external]
+        input: [new_settings]
+        output:
+          200: { ref: user_settings }
+          400: { code: ERR_VALIDATION }
+      get_settings_local:
+        form: in_process
+        address: "get_user_settings"
+        called_by: [export_diagnostics]
+        input: none
+        output:
+          200: { ref: user_settings }
+
+  manage_glossary:
+    tag: "[Clause B]"
+    endpoints:
+      get_glossary_http:
+        form: http
+        address: "GET /glossary"
+        called_by: [external]
+        input: [glossary_query]
+        output:
+          200: { ref: glossary_table }
+          400: { code: ERR_VALIDATION }
+      save_glossary:
+        form: http
+        address: "PUT /glossary"
+        called_by: [external]
+        input: [glossary_update]
+        output:
+          200: { ref: glossary_table }
+          400: { code: ERR_VALIDATION }
+      get_glossary_local:
+        form: in_process
+        address: "get_glossary_table"
+        called_by: [translate_text]
+        input: [glossary_query]
+        output:
+          200: { ref: glossary_table }
+
+  export_diagnostics:
+    tag: "[Clause B]"
+    endpoints:
+      export_bundle:
+        form: http
+        address: "POST /diagnostics/export"
+        called_by: [external]
+        input: [export_request]
+        output:
+          200: { ref: diagnostic_bundle }
+          400: { code: ERR_VALIDATION }
+      download_bundle:
+        form: http_download
+        address: "GET /diagnostics/download"
+        called_by: [external]
+        input: [bundle_ref]
+        output:
+          200: { ref: diagnostic_file }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+
+  capture_audio:
+    tag: "[Clause B]"
+    endpoints:
+      start_capture:
+        form: in_process
+        address: "start_capture"
+        called_by: [translate_live]
+        input: [capture_start]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+          424: { code: ERR_DEVICE_UNAVAILABLE }
+      stop_capture:
+        form: in_process
+        address: "stop_capture"
+        called_by: [translate_live]
+        input: [capture_stop]
+        output:
+          200: { ref: capture_report }
+          404: { code: ERR_NOT_FOUND }
+
+  recognize_speech:
+    tag: "[Clause B]"
+    endpoints:
+      begin_recognition:
+        form: in_process
+        address: "begin_recognition"
+        called_by: [translate_live]
+        input: [recognition_begin]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+          422: { code: ERR_PACK_INVALID }
+      accept_audio:
+        form: in_process
+        address: "accept_audio_chunk"
+        called_by: [capture_audio]
+        input: [audio_chunk]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+      end_recognition:
+        form: in_process
+        address: "end_recognition"
+        called_by: [translate_live]
+        input: [recognition_end]
+        output:
+          200: { ref: none }
+          404: { code: ERR_NOT_FOUND }
+
+  translate_text:
+    tag: "[Clause B]"
+    endpoints:
+      begin_translation:
+        form: in_process
+        address: "begin_translation"
+        called_by: [translate_live]
+        input: [translation_begin]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+          422: { code: ERR_PACK_INVALID }
+      translate_sentence:
+        form: in_process
+        address: "translate_sentence"
+        called_by: [translate_live]
+        input: [translation_request]
+        output:
+          200: { ref: translated_segment }
+          409: { code: ERR_CONFLICT }
+      end_translation:
+        form: in_process
+        address: "end_translation"
+        called_by: [translate_live]
+        input: [translation_end]
+        output:
+          200: { ref: none }
+          404: { code: ERR_NOT_FOUND }
+
+  translate_live:
+    tag: "[Clause B]"
+    endpoints:
+      get_session_state:
+        form: http
+        address: "GET /session/current"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: session_state }
+      start_session:
+        form: http
+        address: "POST /session/start"
+        called_by: [external]
+        input: [session_request]
+        output:
+          200: { ref: session_started }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_PACK_MISSING }
+          409: { code: ERR_CONFLICT }
+          422: { code: ERR_PACK_INVALID }
+          424: { code: ERR_DEVICE_UNAVAILABLE }
+          503: { code: ERR_NOT_READY }
+      stop_session:
+        form: http
+        address: "POST /session/stop"
+        called_by: [external]
+        input: [session_ref]
+        output:
+          200: { ref: session_summary }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+      run_file_session:
+        form: cli
+        address: "engine replay"
+        called_by: [run_replay]
+        input: [file_session_request]
+        output:
+          200: { ref: session_summary }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_PACK_MISSING }
+          422: { code: ERR_PACK_INVALID }
+          424: { code: ERR_DEVICE_UNAVAILABLE }
+      run_calibration:
+        form: in_process
+        address: "run_calibration"
+        called_by: [assess_machine]
+        input: [calibration_request]
+        output:
+          200: { ref: calibration_result }
+          404: { code: ERR_PACK_MISSING }
+          409: { code: ERR_CONFLICT }
+          422: { code: ERR_PACK_INVALID }
+      apply_profile:
+        form: in_process
+        address: "apply_machine_profile"
+        called_by: [assess_machine]
+        input: [machine_profile]
+        output:
+          200: { ref: none }
+          400: { code: ERR_VALIDATION }
+      on_partial_segment:
+        form: in_process
+        address: "on_partial_segment"
+        called_by: [recognize_speech]
+        input: [partial_segment]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+      on_final_segment:
+        form: in_process
+        address: "on_final_segment"
+        called_by: [recognize_speech]
+        input: [final_segment]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+      on_capture_notice:
+        form: in_process
+        address: "on_capture_notice"
+        called_by: [capture_audio]
+        input: [capture_notice]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+
+  publish_subtitles:
+    tag: "[Clause B]"
+    endpoints:
+      subtitle_stream:
+        form: websocket
+        address: "WS /ws/subtitles"
+        called_by: [external]
+        input: [subscribe_request]
+        output:
+          200: { ref: stream_message }
+          400: { code: ERR_VALIDATION }
+      acknowledge_render:
+        form: ws_message
+        address: "WS-MSG render_ack"
+        called_by: [external]
+        input: [render_ack]
+        output:
+          200: { ref: none }
+      probe_clock:
+        form: http
+        address: "POST /clock/probe"
+        called_by: [external]
+        input: [clock_probe]
+        output:
+          200: { ref: clock_probe_reply }
+          400: { code: ERR_VALIDATION }
+      publish_item:
+        form: in_process
+        address: "publish_display_item"
+        called_by: [translate_live]
+        input: [display_item]
+        output:
+          200: { ref: none }
+      publish_notice:
+        form: in_process
+        address: "publish_session_notice"
+        called_by: [translate_live]
+        input: [session_notice]
+        output:
+          200: { ref: none }
+
+# =============================================================================
+# CLAUSE C — LAYER BENCH
+# =============================================================================
+clause_c_bench:
+  lock_status: locked
+
+  validate_dataset:
+    tag: "[Clause C]"
+    endpoints:
+      validate_cli:
+        form: cli
+        address: "bench validate-dataset"
+        called_by: [external]
+        input: [dataset_check_order]
+        output:
+          200: { ref: dataset_report }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+
+  build_pack:
+    tag: "[Clause C]"
+    endpoints:
+      build_cli:
+        form: cli
+        address: "bench build-pack"
+        called_by: [external]
+        input: [pack_build_order]
+        output:
+          200: { ref: pack_archive }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+
+  run_replay:
+    tag: "[Clause C]"
+    endpoints:
+      run_cli:
+        form: cli
+        address: "bench run"
+        called_by: [external]
+        input: [replay_order]
+        output:
+          200: { ref: "list[run_manifest]" }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
+          502: { code: ERR_ENGINE_FAILED }
+      read_run:
+        form: in_process
+        address: "read_run_manifest"
+        called_by: [score_run]
+        input: [run_query]
+        output:
+          200: { ref: run_manifest }
+          404: { code: ERR_NOT_FOUND }
+
+  score_run:
+    tag: "[Clause C]"
+    endpoints:
+      score_in_process:
+        form: in_process
+        address: "score_run"
+        called_by: [summarize_runs]
+        input: [score_query]
+        output:
+          200: { ref: run_score }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
+
+  summarize_runs:
+    tag: "[Clause C]"
+    endpoints:
+      summarize_cli:
+        form: cli
+        address: "bench summarize"
+        called_by: [external]
+        input: [summary_order]
+        output:
+          200: { ref: findings_report }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
