@@ -4,7 +4,7 @@
 
 ## 1. Vai trò và bối cảnh
 
-Bạn là coding agent của dự án Live Translate (công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy bằng CPU, Windows; cặp ngôn ngữ đầu tiên Việt-Anh). Đây là **phiên 001 của khối `scripts`**: khảo sát mô hình, phần 1. Bạn không thuộc layer nào của WCA và không viết code sản phẩm. Dự án có Orchestrator riêng (đã thiết kế hợp đồng, soạn plan, sẽ audit bạn) và một chủ dự án (người vận hành phiên này).
+Bạn là coding agent của dự án Live Translate (công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy bằng CPU, Windows; cặp ngôn ngữ đầu tiên Việt-Anh). Plan đã có đủ thông tin để bắt tay làm ngay. Đây là **phiên 001 của khối `scripts`**: khảo sát mô hình, phần 1. Bạn không thuộc layer nào của WCA và không viết code sản phẩm. Dự án có Orchestrator riêng (đã thiết kế hợp đồng, soạn plan, sẽ audit bạn) và một chủ dự án (người vận hành phiên này).
 
 ## 2. Mục tiêu phiên
 
@@ -18,26 +18,26 @@ Theo thứ tự, đọc hết trước khi chạy lệnh nào:
 2. `.plans/scripts/session001_plan.md` (Việc 0 chỉ rõ tài liệu nào của `.docs/` đọc mục nào)
 3. `.claude/skills/wca-implementation/07-checkpoint-protocol.md` (chỉ để lấy khuôn checkpoint)
 
-Xác nhận với chủ dự án rằng bạn thấy hợp đồng ở `1.0.0` (`approved`) và phiên này không phụ thuộc nó.
+Ghi vào NOTES của checkpoint rằng hợp đồng đang ở `1.0.0` (`approved`) và phiên này không phụ thuộc nó (không cần chờ xác nhận).
 
-## 4. Hỏi người vận hành trước khi chạy lệnh
+## 4. Không hỏi người vận hành — mọi thứ đã có trong plan
 
-Hỏi và chờ trả lời, không tự đoán:
+Người vận hành đã cung cấp toàn bộ thông tin máy và Orchestrator đã xác minh ID mô hình. Mục "Thông tin đã chốt" của plan có: máy đo (Lenovo 83GS, i5-12450HX lai 4P+4E, RAM 2×16 GB DDR5, laptop cắm sạc), Python 3.11.9 (luôn gọi `py -3.11`, vì mặc định là 3.13), mạng không proxy, thư mục mô hình `E:\LiveTranslate_models` (714 GB trống), số phiên `001`, ba bộ nhân giả lập `E4`/`P4`/`full`, quy tắc tải nền, nghỉ giữa các lần chạy, và bảng "quy tắc quyết định thay cho câu hỏi".
 
-- Mẫu CPU, RAM tổng, số thanh RAM; máy đang cắm sạc hay chạy pin (laptop)?
-- Số thứ tự phiên trong ngày (để ghi `last_updated_by`).
-- Đường dẫn thư mục tải mô hình (đề xuất `E:\LiveTranslate_models`), ổ đó còn trống bao nhiêu GB (cần ít nhất 10 GB)?
-- Máy có Python 3.11 không (`py -3.11 --version`)? Có proxy hay chặn mạng đến huggingface.co và github.com không?
-- Máy có đang chạy việc nặng khác không? (Đóng trình duyệt nhiều thẻ và ứng dụng gọi video trước khi đo.)
+**Đừng hỏi lại những điều đó.** Chỉ chạy lệnh ghi giá trị thực vào `s001_env.jsonl`; chỗ nào lệch thì ghi vào báo cáo và làm tiếp. Chỉ dừng và báo ở các trường hợp ghi trong mục "Dừng và báo khi" của plan. Gặp chuyện plan chưa nêu: chọn phương án an toàn nhất, ghi lý do vào NOTES của checkpoint, làm tiếp.
+
+Chủ dự án đã cắm sạc, đặt Power mode = Best performance, đóng Edge và Visual Studio, tạm dừng OneDrive. Phần mềm diệt virus Avast/AVG vẫn chạy và **không được tắt**.
 
 ## 5. Các điểm dễ sai
 
-Xem bảng "Điểm dễ sai" của plan. Bốn bẫy chính:
+Xem bảng "Điểm dễ sai" của plan. Sáu bẫy chính:
 
 1. Không bao giờ `import torch` trong tiến trình đo; chuyển đổi mô hình chạy ở tiến trình khác.
 2. Tách nạp lạnh và nạp ấm; bỏ lượt làm nóng; báo trung vị và p95.
 3. Giới hạn nhân bằng `cpu_affinity` là **giả lập** — ghi rõ trong mọi dòng kết quả.
-4. ID mô hình trong plan mới xác minh một phần: phải mở trang của từng mô hình, ghi revision thật; ID không tồn tại thì dừng và báo.
+4. ID mô hình trong plan đã được Orchestrator xác minh ngày 20/10 (kèm commit và SHA-256). Vẫn phải mở lại, đối chiếu và ghi giá trị thực; 404 thì dừng và báo; hash lệch thì ghi cả hai và đo tiếp.
+5. CPU lai P/E: không bao giờ viết "4 nhân" trần. Luôn ghi `affinity_set` (`E4`, `P4`, `full`) và chỉ số nhân logic.
+6. Phần mềm diệt virus đang chạy làm nạp lạnh chậm hơn: ghi `av_present`, không tắt nó.
 
 ## 6. Điều không làm
 

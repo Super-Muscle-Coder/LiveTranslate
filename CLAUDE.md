@@ -58,18 +58,18 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `.reviews/prompts/<layer>/` | Prompt mở đầu từng phiên | Orchestrator | Đọc |
 | `.reviews/audits/<layer>/` | Biên bản audit từng phiên | Orchestrator | Không đọc trước khi phiên kết thúc (tránh viết cho qua audit) |
 | `.reviews/orchestrator_reports/` | Báo cáo của Orchestrator cho chủ dự án | Orchestrator | Không đọc |
-| `engine/` | Code layer engine (hiện còn tên `Backend/`, chờ đổi tên) | Coding agent engine | **Ghi**, chỉ khi plan của phiên giao layer engine |
+| `engine/` | Code layer engine (đã đổi tên từ `Backend/` ngày 20/10) | Coding agent engine | **Ghi**, chỉ khi plan của phiên giao layer engine |
 | `ui/` | Code layer giao diện (Vite, React, TypeScript; `node_modules/` không vào git) | Coding agent ui | **Ghi**, chỉ khi plan giao layer ui |
 | `bench/` | Code layer bench | Coding agent bench | **Ghi**, chỉ khi plan giao layer bench |
 | `scripts/` | Script khảo sát mô hình (`scripts/survey/`), venv riêng `scripts/survey/.venv/` | Coding agent khảo sát | **Ghi**, chỉ trong `scripts/survey/` và chỉ khi plan giao phiên khảo sát. Các tệp cũ trong `scripts/` (`requirements-all.txt`, `verify_env.py`) là di sản GPU, không dùng |
 | `results/` | Số đo thô (`*.jsonl`, báo cáo) — đầu ra của khảo sát và bench | Agent chạy phép đo; không sửa tay | Ghi thêm tệp mới theo plan; **không sửa hay xóa số đo cũ** |
-| `LiveTranslate.slnx`, `Backend/Backend.pyproj` | Di sản từ khung Visual Studio cũ | — | Không động tới |
+| `LiveTranslate.slnx`, `engine/engine.pyproj` | Khung Visual Studio | — | Không động tới |
 | `.gitignore`, `.gitattributes` | Cấu hình git | Chủ dự án | Đọc |
 
 Hai quy tắc đi kèm:
 
 - **Một phiên, một layer.** Agent chỉ ghi trong thư mục của layer được giao. Cần sửa ngoài phạm vi (đặc biệt `.contracts/`) thì dừng và báo.
-- **Dữ liệu thử và mô hình không vào git.** Âm thanh thử, phiếu đồng ý, trọng số mô hình, venv, `build/`, `dist/` nằm ngoài kho (xem `.gitignore`; chủ dự án đang bổ sung quy tắc). Nếu thấy chúng sắp bị `git add`, dừng và báo.
+- **Dữ liệu thử và mô hình không vào git.** Âm thanh thử, phiếu đồng ý, trọng số mô hình, venv, `build/`, `dist/` nằm ngoài kho (xem `.gitignore` bản 1.0 ngày 20/10). Nếu thấy chúng sắp bị `git add`, dừng và báo.
 
 ## 5. Quy ước bắt buộc
 
@@ -89,6 +89,7 @@ Hai quy tắc đi kèm:
 | 12 | Giao diện không lưu cấu hình bằng localStorage; dùng `manage_settings` của engine. Token giữ trong sessionStorage | Cổng cục bộ đổi mỗi lần chạy nên origin đổi, localStorage mất |
 | 13 | Mọi điểm giao tiếp HTTP/WebSocket kiểm token, Host và Origin ở Routers; chỉ bind 127.0.0.1 | Ở chế độ web, trang web lạ trong cùng trình duyệt có thể gọi vào máy chủ cục bộ |
 | 14 | Code chạy được ở chế độ `web` không được phụ thuộc pywebview hay `native_dialogs`; tệp đi qua tải lên/tải về | Web làm trước, đóng gói sau cùng; chế độ ứng dụng chỉ thêm vỏ |
+| 15 | **Commit do chủ dự án làm, sau khi phiên coding xong và Orchestrator audit xong.** Mỗi phiên tối đa hai commit: `CAC: <tóm tắt>` (thư mục agent ghi: `engine/`, `ui/`, `bench/`, `scripts/`, `results/`) rồi `OAC: <tóm tắt>` (thư mục Orchestrator ghi: `.contracts/`, `.plans/`, `.reviews/`, `.docs/`, `CLAUDE.md`, `.gitignore`). Tiền tố: CAC = Coding Agent Commit, OAC = Orchestrator Agent Commit. Agent không `git add`/`commit`/`push` | Mốc git sạch sau mỗi lần audit; lịch sử tách rõ ai viết gì; phục vụ truy vết |
 
 ## 6. Điều cấm
 
@@ -112,13 +113,13 @@ Hai quy tắc đi kèm:
 
 > Mục duy nhất cập nhật mỗi phiên. Chỉ ghi số tự chạy lại.
 
-- **Ngày:** 20/10/2026.
+- **Ngày:** 21/10/2026.
 - **Hợp đồng:** `data_schema` 1.0.0, `api_contract` 1.0.0 — `approved`, mọi Điều khoản `locked`. 18 workflow, 52 điểm giao tiếp. Bộ kiểm `.contracts/tools/check_contract.py`: 0 lỗi.
 - **Chặng:** 0 — thiết kế và khảo sát (tuần 1-2). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
 - **Số kiểm thử:** 0 (chưa có code sản phẩm).
-- **Việc vừa xong:** tài liệu 01-03 bản 1.1 (tổng quát hóa, web trước); tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; plan và prompt phiên khảo sát S-001.
-- **Tồn đọng chính:** đổi tên `Backend/` thành `engine/`, bổ sung `.gitignore` (D-0); dữ liệu thử thật (D-1); máy thử.
-- **Việc kế tiếp:** chạy phiên khảo sát S-001; audit; sau cổng chặng 0 mới viết plan E-001.
+- **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện còn mở duy nhất: 2 giấy phép (Zipformer-vi, envit5) chưa có văn bản gốc của tác giả.
+- **Tồn đọng chính:** gỡ `.venv/` (3261 tệp, 263 MB) khỏi git và đẩy bản sạch lên GitHub (kiểm tra 21/10: đang bị theo dõi và đã push); dọn tệp GPU cũ trong `scripts/` và `results/vram.jsonl` (tùy chủ dự án); dữ liệu thử thật (D-1); máy thử. Đã xong: đổi tên `.reviews/*/backend` thành `engine`.
+- **Việc kế tiếp:** chủ dự án commit S-001, rồi mở phiên S-001b (thử chia luồng: tổng luồng vượt số CPU của tập làm dịch chậm từ 7 s tới hơn 60 s mỗi câu ở bộ 4 nhân); hỏi tác giả về giấy phép; Orchestrator soạn bộ khung vận hành song song (khung plan/prompt/audit v2, `ownership`, `lanes`, `check_scope`) và plan thử nghiệm E-001..E-003; sau cổng chặng 0 mới phát hành E-001.
 
 ## 8. Bản đồ tài liệu
 

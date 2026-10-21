@@ -18,13 +18,14 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 |---|---|---|---|---|
 | O-1 | Tài liệu 01-04, hợp đồng, CLAUDE.md, roadmap | Orchestrator | — | Xong (20/10) |
 | O-2 | Hợp đồng 1.0.0 duyệt và khóa | Chủ dự án + Orchestrator | O-1 | Xong (20/10) |
-| D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` (venv, mô hình, dữ liệu thử, `build/`, `dist/`, `node_modules/`) | Chủ dự án | — | Chờ |
-| S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Plan sẵn sàng |
+| D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` | Chủ dự án + Orchestrator | — | Xong (20/10); đổi tên `.reviews/*/backend` xong (21/10); còn gỡ `.venv/` khỏi git |
+| S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Agent xong 20/10; audit bản cuối 21/10: **Đạt có điều kiện** (còn mở: giấy phép Zipformer-vi, envit5) |
+| S-001b | Khảo sát phần 1b: quy tắc chia luồng CPU (số luồng so với số nhân, thời gian CPU, tắt chờ bận), 5 bộ nhân giả lập; sinh đề xuất quy tắc cho Configs của engine | `scripts/survey` | S-001 audit xong (đạt 21/10) | Plan sẵn sàng (21/10); mở sau khi chủ dự án commit S-001 |
 | D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |
 | S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật, trên máy thử | `scripts/survey` | S-001 audit xong, D-1, máy thử | Chưa viết plan |
 | O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 nếu đổi | Orchestrator + chủ dự án | S-001, S-002 | — |
 
-**Cổng chặng 0:** hợp đồng đã duyệt (đạt); mô hình mặc định cho từng mức máy đã chốt; giấy phép gốc của thành phần mặc định đã đối chiếu.
+**Cổng chặng 0:** hợp đồng đã duyệt (đạt); mô hình mặc định cho từng mức máy đã chốt; giấy phép gốc của thành phần mặc định đã đối chiếu; quy tắc chia luồng CPU đã có số đo (S-001b).
 
 ## Chặng 1 — Chuỗi xử lý, chạy không giao diện (tuần 3-5)
 
@@ -32,7 +33,7 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại.
 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
-| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng chặng 0, D-0 |
+| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng chặng 0, D-0, S-001b |
 | E-002 | `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
 | B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ mô hình đã chốt | bench | E-002 |
 | E-003 | `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |
