@@ -32,8 +32,8 @@ Mã trong roadmap: S-001b-3 (phần 3/3 của S-001b) · Soạn: Orchestrator, 2
 
 Làm theo mô tả Việc 5 của `session002_plan.md`, với **thứ tự cố định**:
 
-1. 15 cấu hình `default`: bộ nhân `P2HT`, `P4`, `E4` × cặp (luồng ASR, luồng MT) = (2,1), (3,1), (2,2), (3,2), (4,2).
-2. 15 cấu hình với `best_variant` của `s001b_best_variant.json` (bỏ qua bộ nhân có `best_variant = "default"`).
+1. 24 cấu hình `default`: bộ nhân `P2HT`, `P4`, `E4` × 8 cặp (luồng ASR, luồng MT) = (1,1), (1,2), (1,3), (2,1), (3,1), (2,2), (3,2), (4,2). Ba cặp ASR 1 luồng là bổ sung sau audit nhẹ phần 1 và 2: nhận dạng 1 luồng không chờ bận (`cpu_over_wall` ≈ 1,0) còn dịch tốt nhất ở 3-4 luồng, nên đây là ứng viên chia luồng hợp lý nhất mà bảng cũ bỏ sót. Chạy các cặp ASR 1 luồng trước.
+2. Cấu hình với `best_variant` của `s001b_best_variant.json`: phiên 003 cho `best_variant = "default"` ở cả ba bộ nhân, nên **bước này không có cấu hình nào**; chỉ ghi một dòng trong NOTES. Nếu tệp khác đi thì bỏ qua bộ nhân có `best_variant = "default"` như cũ.
 3. **Tùy chọn, làm cuối nếu còn thời gian:** lặp lại ô (3,2) thêm 2 lần ở mỗi bộ nhân (6 lượt) để đo độ bất ổn của vùng quá tải.
 
 Bổ sung so với `session002_plan.md` (rút ra từ audit S-001 bản 2):
@@ -55,7 +55,7 @@ Làm theo mô tả Việc 6 của `session002_plan.md`, tổng hợp cả ba ph�
 
 Orchestrator chạy lại một tập con (khoảng 30-40 phút máy, ít nhất 3 lần mỗi ô, chênh lệch trung vị ≤ 15% hoặc giải thích được) ở audit cuối.
 
-- [ ] `s001b_concurrent_threads.jsonl`: đủ 15 cấu hình `default` và các cấu hình `best_variant`; mọi dòng có `torch_imported: false`, `affinity_set`, `affinity_cpus`, `core_limit_simulated`, `total_threads`, `logical_cpus_available`, `cpu_over_wall`, `baseline_cpu_pct`, `noisy_baseline`, `low_sample`, `audio_source`, `text_source`.
+- [ ] `s001b_concurrent_threads.jsonl`: đủ 24 cấu hình `default` (và cấu hình `best_variant` nếu có); mọi dòng có `torch_imported: false`, `affinity_set`, `affinity_cpus`, `core_limit_simulated`, `total_threads`, `logical_cpus_available`, `cpu_over_wall`, `baseline_cpu_pct`, `noisy_baseline`, `low_sample`, `audio_source`, `text_source`.
 - [ ] `s001b_report.md` và `s001b_report_tables.md`: mọi con số truy được tới `tệp:dòng`; có mục "Đề xuất quy tắc chia luồng" kèm bằng chứng; có kết quả kiểm tùy chọn tắt chờ bận.
 - [ ] `git status --short -- scripts results` chỉ thấy tệp mới `s001b_*` hoặc tệp `s001b_*` được bổ sung; không tệp S-001 hay tệp phiên 002, 003 nào bị sửa.
 - [ ] Khối checkpoint cập nhật lần cuối (EXPERIENCES, UNSOLVED_PROBLEMS, EVIDENCE, NOTES có `written_at`).
@@ -63,7 +63,7 @@ Orchestrator chạy lại một tập con (khoảng 30-40 phút máy, ít nhất
 
 ## Thời gian
 
-Chuẩn bị khoảng 15 phút; đo khoảng 55-85 phút (15 cấu hình `default` ≈ 28 phút; 15 cấu hình `best_variant` ≈ 28 phút; tùy chọn 6 lượt ≈ 13 phút); báo cáo khoảng 20 phút (máy dùng được). Chạy nền, ghi tiến độ vào `results/survey/_s001b_run.log`. Dừng bất cứ lúc nào được.
+Chuẩn bị khoảng 15 phút; đo khoảng 45-60 phút (24 cấu hình `default` ≈ 45 phút; tùy chọn 6 lượt ≈ 13 phút); báo cáo khoảng 20 phút (máy dùng được). Chạy nền, ghi tiến độ vào `results/survey/_s001b_run.log`. Dừng bất cứ lúc nào được.
 
 ## Báo cáo cuối phiên (cho cả S-001b)
 

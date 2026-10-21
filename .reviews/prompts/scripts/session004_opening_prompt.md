@@ -8,7 +8,7 @@ Bạn là coding agent của dự án Live Translate (công cụ phụ đề và
 
 ## 2. Mục tiêu phiên
 
-**Làm Việc 5 (đo đồng thời Zipformer-vi + envit5, 3 bộ nhân × 5 cặp luồng, mặc định rồi `best_variant`) và Việc 6 (báo cáo tổng hợp, bảng "đề xuất quy tắc chia luồng").** **Không làm Việc 1-4**, không chọn mô hình, không đo chất lượng. Chi tiết ở `.plans/scripts/session004_plan.md` (và `session002_plan.md` cho phần dùng chung).
+**Làm Việc 5 (đo đồng thời Zipformer-vi + envit5, 3 bộ nhân × 8 cặp luồng, mặc định; `best_variant` = `default` nên không đo biến thể) và Việc 6 (báo cáo tổng hợp, bảng "đề xuất quy tắc chia luồng").** **Không làm Việc 1-4**, không chọn mô hình, không đo chất lượng. Chi tiết ở `.plans/scripts/session004_plan.md` (và `session002_plan.md` cho phần dùng chung).
 
 ## 3. Việc đọc đầu tiên
 
@@ -53,7 +53,7 @@ Xem bảng "Điểm dễ sai" của `session002_plan.md`. Chính yếu:
 
 ## 7. Ghi chú bàn giao
 
-Cập nhật khối checkpoint lần cuối ở đầu `scripts/survey/s001b_main.py` (thêm phase `conc`, `report`; `last_updated_by: coding-agent@<ngày từ đồng hồ>#001`; thời điểm từ đồng hồ máy bằng lệnh; EXPERIENCES chỉ gồm điều đã đúc kết từ vấn đề đã giải; UNSOLVED_PROBLEMS chỉ thêm lượt thử; EVIDENCE mỗi khẳng định một mục kèm lệnh kiểm). Chạy nền, ghi tiến độ vào `results/survey/_s001b_run.log`. Thời gian: chuẩn bị 15 phút, đo 55-85 phút, báo cáo 20 phút (máy dùng được khi viết báo cáo).
+Cập nhật khối checkpoint lần cuối ở đầu `scripts/survey/s001b_main.py` (thêm phase `conc`, `report`; `last_updated_by: coding-agent@<ngày từ đồng hồ>#001`; thời điểm từ đồng hồ máy bằng lệnh; EXPERIENCES chỉ gồm điều đã đúc kết từ vấn đề đã giải; UNSOLVED_PROBLEMS chỉ thêm lượt thử; EVIDENCE mỗi khẳng định một mục kèm lệnh kiểm). Chạy nền, ghi tiến độ vào `results/survey/_s001b_run.log`. Thời gian: chuẩn bị 15 phút, đo 45-60 phút, báo cáo 20 phút (máy dùng được khi viết báo cáo).
 
 ## 8. Báo cáo cuối phiên
 
