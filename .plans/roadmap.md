@@ -18,7 +18,7 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 |---|---|---|---|---|
 | O-1 | Tài liệu 01-04, hợp đồng, CLAUDE.md, roadmap | Orchestrator | — | Xong (20/10) |
 | O-2 | Hợp đồng 1.0.0 duyệt và khóa | Chủ dự án + Orchestrator | O-1 | Xong (20/10) |
-| D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` | Chủ dự án + Orchestrator | — | Xong (20/10); đổi tên `.reviews/*/backend` xong (21/10); còn gỡ `.venv/` khỏi git |
+| D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` | Chủ dự án + Orchestrator | — | Xong (21/10): `engine/` và `.reviews/*/engine` đã đổi tên; `.gitignore` 1.1; `.venv/` đã gỡ khỏi git và lịch sử GitHub; di sản GPU đã dọn |
 | S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Agent xong 20/10; audit bản cuối 21/10: **Đạt có điều kiện** (còn mở: giấy phép Zipformer-vi, envit5) |
 | S-001b | Khảo sát phần 1b: quy tắc chia luồng CPU (số luồng so với số nhân, thời gian CPU, tắt chờ bận), 5 bộ nhân giả lập; sinh đề xuất quy tắc cho Configs của engine | `scripts/survey` | S-001 audit xong (đạt 21/10) | Plan sẵn sàng (21/10); mở sau khi chủ dự án commit S-001 |
 | D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |

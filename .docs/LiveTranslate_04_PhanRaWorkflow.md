@@ -122,7 +122,7 @@ Các câu hỏi mở của bản nháp 0.1 được chốt theo đề xuất m�
 
 | STT | Vấn đề | Quyết định | Việc kèm theo |
 |---|---|---|---|
-| 1 | Tên thư mục layer | `engine/`, `ui/`, `bench/` ở gốc repo; `Backend/` cũ đổi tên hoặc bỏ | Chủ dự án đổi tên trước phiên engine 001 |
+| 1 | Tên thư mục layer | `engine/`, `ui/`, `bench/` ở gốc repo; `Backend/` cũ đã đổi tên thành `engine/` | Xong (20/10) |
 | 2 | Định dạng `session_id` | `s` + `yyyymmddThhmmss` (UTC) + `-` + 4 hex | Đã ghi ở `formats.id` |
 | 3 | Tải gói qua mạng | Không có trong bản đầu; chỉ nhập từ tệp zip (đường dẫn hoặc tải lên) | Thêm sau là thay đổi mở rộng |
 | 4 | Hiệu chuẩn lại khi đổi nguồn điện | Để phiên bản sau (cần một thành phần hạ tầng cắt ngang mới) | — |

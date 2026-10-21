@@ -61,7 +61,7 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `engine/` | Code layer engine (đã đổi tên từ `Backend/` ngày 20/10) | Coding agent engine | **Ghi**, chỉ khi plan của phiên giao layer engine |
 | `ui/` | Code layer giao diện (Vite, React, TypeScript; `node_modules/` không vào git) | Coding agent ui | **Ghi**, chỉ khi plan giao layer ui |
 | `bench/` | Code layer bench | Coding agent bench | **Ghi**, chỉ khi plan giao layer bench |
-| `scripts/` | Script khảo sát mô hình (`scripts/survey/`), venv riêng `scripts/survey/.venv/` | Coding agent khảo sát | **Ghi**, chỉ trong `scripts/survey/` và chỉ khi plan giao phiên khảo sát. Các tệp cũ trong `scripts/` (`requirements-all.txt`, `verify_env.py`) là di sản GPU, không dùng |
+| `scripts/` | Script khảo sát mô hình (`scripts/survey/`), venv riêng `scripts/survey/.venv/` | Coding agent khảo sát | **Ghi**, chỉ trong `scripts/survey/` và chỉ khi plan giao phiên khảo sát. |
 | `results/` | Số đo thô (`*.jsonl`, báo cáo) — đầu ra của khảo sát và bench | Agent chạy phép đo; không sửa tay | Ghi thêm tệp mới theo plan; **không sửa hay xóa số đo cũ** |
 | `LiveTranslate.slnx`, `engine/engine.pyproj` | Khung Visual Studio | — | Không động tới |
 | `.gitignore`, `.gitattributes` | Cấu hình git | Chủ dự án | Đọc |
@@ -118,8 +118,9 @@ Hai quy tắc đi kèm:
 - **Chặng:** 0 — thiết kế và khảo sát (tuần 1-2). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
 - **Số kiểm thử:** 0 (chưa có code sản phẩm).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện còn mở duy nhất: 2 giấy phép (Zipformer-vi, envit5) chưa có văn bản gốc của tác giả.
-- **Tồn đọng chính:** gỡ `.venv/` (3261 tệp, 263 MB) khỏi git và đẩy bản sạch lên GitHub (kiểm tra 21/10: đang bị theo dõi và đã push); dọn tệp GPU cũ trong `scripts/` và `results/vram.jsonl` (tùy chủ dự án); dữ liệu thử thật (D-1); máy thử. Đã xong: đổi tên `.reviews/*/backend` thành `engine`.
-- **Việc kế tiếp:** chủ dự án commit S-001, rồi mở phiên S-001b (thử chia luồng: tổng luồng vượt số CPU của tập làm dịch chậm từ 7 s tới hơn 60 s mỗi câu ở bộ 4 nhân); hỏi tác giả về giấy phép; Orchestrator soạn bộ khung vận hành song song (khung plan/prompt/audit v2, `ownership`, `lanes`, `check_scope`) và plan thử nghiệm E-001..E-003; sau cổng chặng 0 mới phát hành E-001.
+- **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; giấy phép Zipformer-vi và envit5. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
+- **Git:** nhánh `master` = `origin/master`; quy ước commit ở mục 5 số 15 (`CAC:`/`OAC:`); mỗi lần commit sau audit, mốc sạch kiểm bằng `git status --short` trống. Sau S-001: 1 commit `CAC` và các commit `OAC`.
+- **Việc kế tiếp:** chủ dự án mở phiên S-001b (thử chia luồng: tổng luồng vượt số CPU của tập làm dịch chậm từ 7 s tới hơn 60 s mỗi câu ở bộ 4 nhân); hỏi tác giả về giấy phép; Orchestrator soạn bộ khung vận hành song song (khung plan/prompt/audit v2, `ownership`, `lanes`, `check_scope`) và plan thử nghiệm E-001..E-003; sau cổng chặng 0 mới phát hành E-001.
 
 ## 8. Bản đồ tài liệu
 
