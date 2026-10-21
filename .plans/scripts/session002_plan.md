@@ -1,6 +1,25 @@
-# Plan phiên 002 — scripts (khảo sát phần 1b: quy tắc chia luồng CPU)
+# Plan phiên 002 — scripts (khảo sát phần 1b-1: công cụ đo, kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng)
 
-Mã trong roadmap: S-001b · Soạn: Orchestrator, 21/10/2026 · Bản 1.0 · Trạng thái: chính thức (căn cứ: hợp đồng 1.0.0, roadmap 1.0, biên bản audit S-001 điểm D1)
+Mã trong roadmap: S-001b-1 (phần 1/3 của S-001b) · Soạn: Orchestrator, 21/10/2026 · Bản 1.1 (chia thành 3 phiên) · Trạng thái: chính thức (căn cứ: hợp đồng 1.0.0, roadmap, biên bản audit S-001 bản 2 điểm D1)
+
+## Chia phiên (bản 1.1)
+
+Chủ dự án chỉ để máy yên được khoảng 1-1,5 giờ mỗi lần, nên S-001b chia thành ba phiên chạy **tuần tự** (không bao giờ song song: hai phép đo cùng lúc làm sai nhau):
+
+| Phiên | Mã | Việc | Máy phải yên | Đầu vào cần có |
+|---|---|---|---|---|
+| **002 (phiên này)** | S-001b-1 | Việc 1 (công cụ thời gian CPU), Việc 2 (kiểm tùy chọn tắt chờ bận), Việc 3 (quét luồng nhận dạng) | khoảng 70-100 phút | — |
+| 003 | S-001b-2 | Việc 4 (quét luồng dịch) | khoảng 45-60 phút | `s001b_common.py`, `s001b_spin_api_check.json` |
+| 004 | S-001b-3 | Việc 5 (đồng thời), Việc 6 (báo cáo) | khoảng 55 phút đo + 20 phút báo cáo | `s001b_mt_threads.jsonl` |
+
+**Phiên này chỉ làm Việc 1, 2, 3.** Mô tả Việc 4-6 vẫn nằm trong tệp này để phiên 003, 004 dùng chung, nhưng bạn không làm và không viết mã cho chúng.
+
+**Cách làm để chủ dự án để máy yên đúng lúc:**
+
+- Trước mỗi đợt đo dài (hơn 10 phút), gửi một thông báo ngắn trong cuộc trò chuyện: "ĐO BẮT ĐẦU HH:MM, N cấu hình, dự kiến M phút, xin để máy yên"; khi xong gửi "ĐO XONG HH:MM, có thể dùng máy". Giờ lấy từ đồng hồ máy bằng lệnh.
+- Giai đoạn viết mã (Việc 1, 2) máy dùng bình thường được; trong lúc đó không chạy phép đo thật, chỉ thử nghiệm ngắn.
+- Chủ dự án có thể dừng bất cứ lúc nào (đóng phiên, tắt máy). Cơ chế bỏ qua cấu hình đã ghi (mục Ràng buộc) lo phần còn lại; khi được bảo "tiếp tục", chạy lại đúng lệnh cũ.
+- Người vận hành xem tiến độ qua `results/survey/_s001b_run.log`, không bấm vào cửa sổ lệnh (bấm vào làm treo tiến trình).
 
 ## Bối cảnh và phạm vi
 
@@ -24,7 +43,7 @@ Mã trong roadmap: S-001b · Soạn: Orchestrator, 21/10/2026 · Bản 1.0 · Tr
 
 Máy và điều kiện đo **giống hệt phiên S-001** (xem mục "Thông tin đã chốt" của `.plans/scripts/session001_plan.md`, bản 1.1): Lenovo 83GS, i5-12450HX (4P có siêu phân luồng + 4E), 2×16 GB DDR5, Windows 11 10.0.26300, Python 3.11.9 gọi bằng `py -3.11`, Avast/AVG chạy và **không tắt**, cắm sạc, Power mode = Best performance, đã đóng Edge/Visual Studio, tạm dừng OneDrive. Thư mục mô hình `E:\LiveTranslate_models\`, kết quả `results/survey/`. Số phiên trong ngày: `001`. `last_updated_by`: `coding-agent@<ngày từ đồng hồ>#001`.
 
-**Điều kiện bắt đầu:** chủ dự án đã chạy xong bộ lệnh audit S-001 (không chạy hai bộ đo cùng lúc). Phiên này được mở **sau** việc đó; không cần agent kiểm.
+**Điều kiện bắt đầu:** audit S-001 đã xong (21/10, "Đạt có điều kiện"); không chạy hai bộ đo cùng lúc, kể cả ở phiên khác. Không cần agent kiểm.
 
 ### Các bộ nhân (đặt tên cố định, chỉ số nhân logic)
 
@@ -108,11 +127,13 @@ Mô hình: `zipformer_vi` (đoạn 10 s, giải mã cả đoạn, như S-001) v�
 
 (zipformer 27 cấu hình, parakeet 10 cấu hình.) Mỗi dòng: các trường chung của S-001 (`common_fields`), `num_threads`, `logical_cpus_available = len(affinity_cpus)`, `physical_cores_in_set`, `rtf_stats`, `decode_seconds_stats`, `cpu_seconds_total`, `wall_seconds_total`, `cpu_over_wall`, RSS đỉnh.
 
-Nếu Việc 2 cho `sherpa_spin_option_reachable_from_python: true`, chạy lại `zipformer_vi` trên `P4` và `E4` với `num_threads` 2, 3, 4, 6 và tùy chọn tắt chờ bận bật (trường `spin_disabled: true`).
+Nếu Việc 2 cho `sherpa_spin_option_reachable_from_python: true`, chạy lại `zipformer_vi` trên `P4` và `E4` với `num_threads` 2, 3, 4, 6 và tùy chọn tắt chờ bận bật (trường `spin_disabled: true`; 8 cấu hình).
 
-**Xong khi:** đủ cấu hình; mỗi dòng có `torch_imported: false`, `cpu_over_wall`; không dòng nào thiếu trường.
+**Thứ tự chạy (cố định):** (i) `zipformer_vi` mặc định, 27 cấu hình; (ii) `zipformer_vi` tắt chờ bận, nếu áp dụng, 8 cấu hình; (iii) `parakeet_tdt_0.6b_v2`, 10 cấu hình, **chạy cuối**. Nếu chủ dự án báo hết giờ khi đang ở (iii), dừng, ghi cấu hình Parakeet chưa đo vào NOTES; phần còn lại không chặn phiên 003, 004.
 
-### Việc 4 (phần B) — Quét số luồng, dịch
+**Xong khi:** đủ cấu hình (trừ Parakeet nếu hết giờ, có ghi chú); mỗi dòng có `torch_imported: false`, `cpu_over_wall`; không dòng nào thiếu trường.
+
+### Việc 4 (phần B) — Quét số luồng, dịch  **[phiên 003 làm; phiên 002 KHÔNG làm]**
 
 Viết `scripts/survey/s001b_mt_threads.py`. Kết quả: `results/survey/s001b_mt_threads.jsonl`.
 
@@ -125,7 +146,7 @@ Mỗi dòng: trường chung, `env_variant`, `variant_applicable`, thời gian d
 
 **Xong khi:** mọi cấu hình có dòng; dòng của biến thể nào không áp dụng ghi `variant_applicable: false`.
 
-### Việc 5 (phần D) — Chạy đồng thời, các cách chia luồng
+### Việc 5 (phần D) — Chạy đồng thời, các cách chia luồng  **[phiên 004 làm; phiên 002 KHÔNG làm]**
 
 Viết `scripts/survey/s001b_concurrent_threads.py` (dùng lại `bench_concurrent.child`, bổ sung bộ nhân bằng cách cập nhật `survey_common.SETS` **trong tiến trình con**, không sửa tệp). Kết quả: `results/survey/s001b_concurrent_threads.jsonl`.
 
@@ -136,7 +157,7 @@ Viết `scripts/survey/s001b_concurrent_threads.py` (dùng lại `bench_concurre
 
 **Xong khi:** mọi cấu hình có dòng; `torch_imported: false`.
 
-### Việc 6 — Báo cáo
+### Việc 6 — Báo cáo  **[phiên 004 làm; phiên 002 KHÔNG làm]**
 
 Viết `results/survey/s001b_report.md` (tiếng Việt, thuật ngữ kỹ thuật tiếng Anh) và bảng sinh tự động bằng `scripts/survey/s001b_make_report.py` (`results/survey/s001b_report_tables.md`). Mọi số truy được tới `tệp:dòng`.
 
@@ -170,32 +191,33 @@ Viết `results/survey/s001b_report.md` (tiếng Việt, thuật ngữ kỹ thu�
 - Mô hình ở `E:\LiveTranslate_models\` thiếu hoặc `verify_models.py` báo lệch hash trước khi bắt đầu.
 - Máy không cắm sạc sau 10 phút chờ.
 - Cần ghi ngoài phạm vi "Được ghi" hoặc cần sửa một tệp S-001.
+- Chủ dự án báo hết giờ: lưu mọi thứ đã đo, ghi checkpoint, dừng; không đo vội để kịp.
 - Phát hiện cần sửa hợp đồng, CLAUDE.md hay tài liệu.
 - Kết quả mâu thuẫn rõ rệt không giải thích được sau 30 phút (ví dụ cùng cấu hình chạy hai lần lệch hơn 3 lần).
 
-## Tiêu chí hoàn tất
+## Tiêu chí hoàn tất (phiên 002)
 
-Orchestrator sẽ tự chạy lại một tập con (ít nhất 3 lần mỗi ô, chênh lệch trung vị ≤ 15% hoặc phải giải thích được).
+Orchestrator kiểm toàn vẹn dữ liệu ngay sau phiên (audit nhẹ: đếm dòng, đọc trường, tính lại thống kê từ mảng thô) trước khi cho mở phiên 003. Chạy lại một tập con phép đo (ít nhất 3 lần mỗi ô, chênh lệch trung vị ≤ 15% hoặc giải thích được) làm ở audit cuối sau phiên 004.
 
-- [ ] `s001b_spin_api_check.json` có ba mục (sherpa, ORT, runtime OpenMP của CTranslate2), mỗi mục kèm nguồn.
-- [ ] `s001b_asr_threads.jsonl` đủ 37 cấu hình (+ cấu hình tắt chờ bận nếu áp dụng); `s001b_mt_threads.jsonl` đủ 15 + biến thể; `s001b_concurrent_threads.jsonl` đủ 15 + biến thể; mọi dòng có `torch_imported: false`, `affinity_set`, `affinity_cpus`, `core_limit_simulated`, `cpu_over_wall`, `baseline_cpu_pct`, `noisy_baseline`, `audio_source` hoặc `text_source`.
-- [ ] `s001b_report.md`: mọi con số truy được; có mục "Đề xuất quy tắc chia luồng" kèm bằng chứng.
-- [ ] `git status --short` chỉ thấy tệp mới trong `scripts/survey/` (tên `s001b_*`, `README_s001b.md`, tùy chọn `requirements-s001b-extra.txt`) và `results/survey/s001b_*`; **không tệp S-001 nào bị sửa** (`git diff --stat` trên `scripts/survey/*.py` cũ trống).
-- [ ] Khối checkpoint ghi ở đầu `scripts/survey/s001b_main.py` theo "Ghi chú bàn giao".
+- [ ] `s001b_common.py` chạy được; thử nghiệm ngắn ghi ra dòng có `cpu_seconds_total`, `wall_seconds_total`, `cpu_over_wall`.
+- [ ] `s001b_spin_api_check.json` có ba mục (sherpa, ORT, runtime OpenMP của CTranslate2), mỗi mục kèm nguồn; có `ct2_env_variants_applicable` (đầu vào của phiên 003).
+- [ ] `s001b_asr_threads.jsonl`: đủ 27 cấu hình Zipformer-vi (+ 8 cấu hình tắt chờ bận nếu áp dụng) và 10 cấu hình Parakeet. Parakeet được phép dở dang nếu hết giờ; báo cáo ghi chính xác cấu hình nào chưa đo. Mọi dòng có `torch_imported: false`, `affinity_set`, `affinity_cpus`, `core_limit_simulated`, `cpu_over_wall`, `baseline_cpu_pct`, `noisy_baseline`, `audio_source`.
+- [ ] `git status --short -- scripts results` chỉ thấy tệp mới trong `scripts/survey/` (tên `s001b_*`, `README_s001b.md`, tùy chọn `requirements-s001b-extra.txt`) và `results/survey/s001b_*`; `git diff --stat -- scripts/survey` trên các tệp S-001 cũ trống. (Thay đổi ở `.plans/`, `.reviews/`, `CLAUDE.md` là của Orchestrator, không tính.)
+- [ ] Khối checkpoint ở đầu `scripts/survey/s001b_main.py` theo "Ghi chú bàn giao".
 - [ ] Không có bước nào dùng GPU hay thay đổi cài đặt máy.
 
 ## Ghi chú bàn giao
 
-- Khối checkpoint theo khuôn giao thức 07 ở đầu `scripts/survey/s001b_main.py` (tệp điều phối gọi tuần tự Việc 2-6): `workflow: survey`, `clause: none`, `component: main`. Sai lệch có chủ đích so với bảng giá trị mở rộng của giao thức 07 giống S-001, Orchestrator chấp nhận riêng cho phiên khảo sát. `last_updated_by`: `coding-agent@<ngày từ đồng hồ>#001`; `last_updated_at` lấy từ đồng hồ máy bằng lệnh, không ghi tay.
-- EXPERIENCES chỉ gồm điều đã đúc kết từ vấn đề đã giải; UNSOLVED_PROBLEMS chỉ thêm lượt thử; EVIDENCE mỗi khẳng định một mục kèm lệnh kiểm; NOTES có `written_at`.
+- Khối checkpoint theo khuôn giao thức 07 ở đầu `scripts/survey/s001b_main.py` (tệp điều phối: phiên này viết khung gọi Việc 2-3 qua tham số `--phase`; phiên 003, 004 thêm phase `mt`, `conc`, `report` và cập nhật checkpoint): `workflow: survey`, `clause: none`, `component: main`. Sai lệch có chủ đích so với bảng giá trị mở rộng của giao thức 07 giống S-001, Orchestrator chấp nhận riêng cho phiên khảo sát. `last_updated_by`: `coding-agent@<ngày từ đồng hồ>#001`; `last_updated_at` lấy từ đồng hồ máy bằng lệnh, không ghi tay.
+- EXPERIENCES chỉ gồm điều đã đúc kết từ vấn đề đã giải; UNSOLVED_PROBLEMS chỉ thêm lượt thử; EVIDENCE mỗi khẳng định một mục kèm lệnh kiểm; NOTES có `written_at` và ghi rõ: cấu hình nào đã đo / chưa đo, lệnh để chạy tiếp, giờ bắt đầu và kết thúc từng đợt đo.
 - Tạo `scripts/survey/README_s001b.md` ngắn: thứ tự chạy, ý nghĩa mỗi tệp đầu ra.
-- Ước tính thời gian máy: khoảng 3 giờ (ASR ~60 phút, dịch ~50 phút, đồng thời ~50-70 phút). Chạy nền; ghi tiến độ từng cấu hình vào `results/survey/_s001b_run.log`.
+- Ước tính thời gian (phiên này): viết mã khoảng 30-60 phút (máy dùng được); đo khoảng 70-100 phút (Zipformer 27 cấu hình ≈ 45 phút; tắt chờ bận 8 cấu hình ≈ 15 phút; Parakeet 10 cấu hình ≈ 40 phút). Chạy nền; ghi tiến độ từng cấu hình vào `results/survey/_s001b_run.log` (tệp này đã nằm trong `.gitignore`).
 
 ## Báo cáo
 
 Agent gửi lại đúng khuôn (ngắn, không kể lại các bước):
 
-1. **Kết luận một dòng:** làm được những việc nào trong 6 việc; việc nào chưa.
+1. **Kết luận một dòng:** làm được những việc nào trong Việc 1-3 (phiên này); việc nào chưa; số cấu hình ASR đã đo / chưa đo.
 2. **Phát hiện đáng chú ý nhất** (tối đa 5 dòng): số luồng bắt đầu xấu đi ở đâu; biến thể tắt chờ bận có tác dụng không; sherpa-onnx có phơi tùy chọn không.
 3. **Bảng đối chiếu tiêu chí hoàn tất:** từng ô kèm lệnh đã chạy và kết quả thật dán nguyên văn.
 4. **Câu hỏi và điều chưa chắc.**

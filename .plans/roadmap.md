@@ -20,7 +20,9 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | O-2 | Hợp đồng 1.0.0 duyệt và khóa | Chủ dự án + Orchestrator | O-1 | Xong (20/10) |
 | D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` | Chủ dự án + Orchestrator | — | Xong (21/10): `engine/` và `.reviews/*/engine` đã đổi tên; `.gitignore` 1.1; `.venv/` đã gỡ khỏi git và lịch sử GitHub; di sản GPU đã dọn |
 | S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Agent xong 20/10; audit bản cuối 21/10: **Đạt có điều kiện** (còn mở: giấy phép Zipformer-vi, envit5) |
-| S-001b | Khảo sát phần 1b: quy tắc chia luồng CPU (số luồng so với số nhân, thời gian CPU, tắt chờ bận), 5 bộ nhân giả lập; sinh đề xuất quy tắc cho Configs của engine | `scripts/survey` | S-001 audit xong (đạt 21/10) | Plan sẵn sàng (21/10); mở sau khi chủ dự án commit S-001 |
+| S-001b-1 | Khảo sát 1b-1: công cụ thời gian CPU (`cpu_over_wall`), kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng trên 5 bộ nhân giả lập (Zipformer-vi rồi Parakeet) | `scripts/survey` | S-001 audit xong (đạt 21/10) | Plan sẵn sàng (21/10); máy yên 70-100 phút |
+| S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ | Plan sẵn sàng (21/10); máy yên 45-60 phút |
+| S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ | Plan sẵn sàng (21/10); máy yên 55-85 phút + 20 phút báo cáo |
 | D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |
 | S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật, trên máy thử | `scripts/survey` | S-001 audit xong, D-1, máy thử | Chưa viết plan |
 | O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 nếu đổi | Orchestrator + chủ dự án | S-001, S-002 | — |
@@ -33,7 +35,7 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại.
 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
-| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng chặng 0, D-0, S-001b |
+| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng chặng 0, D-0, S-001b-3 (xong cả ba phần) |
 | E-002 | `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
 | B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ mô hình đã chốt | bench | E-002 |
 | E-003 | `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |

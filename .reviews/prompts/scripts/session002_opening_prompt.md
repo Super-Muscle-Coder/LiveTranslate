@@ -1,14 +1,14 @@
-# Prompt mở đầu — phiên 002, scripts (khảo sát phần 1b: quy tắc chia luồng CPU)
+# Prompt mở đầu — phiên 002, scripts (khảo sát phần 1b-1: công cụ đo, tắt chờ bận, quét luồng nhận dạng)
 
-> Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate`. Ngắn, trỏ tới tệp. **Chỉ mở sau khi chủ dự án chạy xong bộ lệnh audit S-001** (không chạy hai bộ đo cùng lúc).
+> Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate`. Ngắn, trỏ tới tệp. Audit S-001 đã xong nên mở được ngay. Đây là **phần 1/3** của S-001b; không chạy hai phiên đo cùng lúc.
 
 ## 1. Vai trò và bối cảnh
 
-Bạn là coding agent của dự án Live Translate (công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy bằng CPU, Windows). Đây là **phiên 002 của khối `scripts`** (mã S-001b): khảo sát quy tắc chia luồng CPU. Bạn không thuộc layer nào của WCA và không viết code sản phẩm. Phiên S-001 trước đó đo thấy tăng số luồng làm chậm đi khi vượt số nhân; phiên này tìm hiểu vì sao và nên chia luồng thế nào. Plan đã có đủ thông tin để bắt tay làm ngay.
+Bạn là coding agent của dự án Live Translate (công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy bằng CPU, Windows). Đây là **phiên 002 của khối `scripts`** (mã S-001b-1, phần 1/3 của S-001b): khảo sát quy tắc chia luồng CPU. Bạn không thuộc layer nào của WCA và không viết code sản phẩm. Phiên S-001 trước đó đo thấy tăng số luồng làm chậm đi khi vượt số nhân; phiên này tìm hiểu vì sao và nên chia luồng thế nào. Plan đã có đủ thông tin để bắt tay làm ngay. Phiên 003 (dịch) và 004 (đồng thời + báo cáo) làm tiếp sau, ở các phiên riêng.
 
 ## 2. Mục tiêu phiên
 
-Đo ảnh hưởng của số luồng lên tốc độ nhận dạng, dịch và chạy đồng thời trên 5 bộ nhân giả lập (`P2`, `P2HT`, `P4`, `P4HT`, `E4`), có thêm thời gian CPU thực tế (`cpu_over_wall`) và thử các cách tắt chờ bận; viết báo cáo truy được số đo kèm bảng "đề xuất quy tắc chia luồng". **Không chọn mô hình, không đo chất lượng.** Chi tiết ở `.plans/scripts/session002_plan.md`.
+**Chỉ làm Việc 1, 2, 3 của plan:** (1) công cụ đo thêm thời gian CPU (`cpu_over_wall`); (2) kiểm xem có cách tắt chờ bận không (sherpa-onnx/ONNX Runtime, runtime OpenMP của CTranslate2); (3) đo tốc độ nhận dạng theo số luồng trên 5 bộ nhân giả lập (`P2`, `P2HT`, `P4`, `P4HT`, `E4`), Zipformer-vi trước rồi Parakeet. **Không làm Việc 4-6, không viết mã cho chúng, không chọn mô hình, không đo chất lượng.** Chi tiết ở `.plans/scripts/session002_plan.md` (mục "Chia phiên").
 
 ## 3. Việc đọc đầu tiên
 
@@ -26,6 +26,8 @@ Theo thứ tự, đọc hết trước khi chạy lệnh nào:
 Máy, điều kiện đo, đường dẫn mô hình, số phiên (`001`), năm bộ nhân và bảng "quy tắc quyết định thay cho câu hỏi" đều ở plan. Chỉ chạy lệnh ghi giá trị thực; chỗ nào lệch thì ghi vào báo cáo và làm tiếp. Dừng và báo **chỉ** ở các trường hợp trong mục "Dừng và báo khi" của plan. Gặp chuyện plan chưa nêu: chọn phương án an toàn nhất, ghi lý do vào NOTES của checkpoint, làm tiếp.
 
 Máy đang cắm sạc, Power mode Best performance, Edge và Visual Studio đã đóng, OneDrive tạm dừng; Avast/AVG vẫn chạy và **không được tắt**.
+
+**Thông báo cho người vận hành** (người vận hành chỉ để máy yên được khoảng 1-1,5 giờ): trước mỗi đợt đo dài hơn 10 phút, gửi một dòng "ĐO BẮT ĐẦU HH:MM, N cấu hình, dự kiến M phút, xin để máy yên"; khi xong gửi "ĐO XONG HH:MM, có thể dùng máy". Người vận hành có thể dừng bất cứ lúc nào; sau đó chạy tiếp được nhờ cơ chế bỏ qua cấu hình đã ghi.
 
 ## 5. Các điểm dễ sai
 
@@ -48,8 +50,8 @@ Xem bảng "Điểm dễ sai" của plan. Chính yếu:
 
 ## 7. Ghi chú bàn giao
 
-Ghi khối checkpoint (khuôn giao thức 07) ở đầu `scripts/survey/s001b_main.py` với `workflow: survey`, `clause: none`, `component: main`, `last_updated_by: coding-agent@<ngày từ đồng hồ>#001`. Thời điểm lấy từ đồng hồ máy bằng lệnh. Chi tiết ở mục "Ghi chú bàn giao" của plan. Chạy nền, ghi tiến độ vào `results/survey/_s001b_run.log` (khoảng 3 giờ máy).
+Ghi khối checkpoint (khuôn giao thức 07) ở đầu `scripts/survey/s001b_main.py` với `workflow: survey`, `clause: none`, `component: main`, `last_updated_by: coding-agent@<ngày từ đồng hồ>#001`. Thời điểm lấy từ đồng hồ máy bằng lệnh. Chi tiết ở mục "Ghi chú bàn giao" của plan. Chạy nền, ghi tiến độ vào `results/survey/_s001b_run.log`. Thời gian: viết mã 30-60 phút, đo 70-100 phút (Parakeet đo cuối; được phép dở nếu người vận hành báo hết giờ, khi đó ghi cấu hình chưa đo vào NOTES).
 
 ## 8. Báo cáo cuối phiên
 
-Theo mục "Báo cáo" của plan: kết luận một dòng, phát hiện chính, bảng đối chiếu tiêu chí với kết quả lệnh dán nguyên văn, câu hỏi, đường dẫn tệp, điều đã thử không thành. Báo cáo là lời khai: Orchestrator sẽ tự chạy lại một tập con phép đo (ít nhất 3 lần) trước khi chấp nhận.
+Theo mục "Báo cáo" của plan (cho Việc 1-3): kết luận một dòng, phát hiện chính, bảng đối chiếu tiêu chí với kết quả lệnh dán nguyên văn, câu hỏi, đường dẫn tệp, điều đã thử không thành. Báo cáo là lời khai: Orchestrator sẽ tự chạy lại một tập con phép đo (ít nhất 3 lần) trước khi chấp nhận.
