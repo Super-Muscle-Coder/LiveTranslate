@@ -20,8 +20,8 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | O-2 | Hợp đồng 1.0.0 duyệt và khóa | Chủ dự án + Orchestrator | O-1 | Xong (20/10) |
 | D-0 | Đổi `Backend/` thành `engine/`; bổ sung `.gitignore` | Chủ dự án + Orchestrator | — | Xong (21/10): `engine/` và `.reviews/*/engine` đã đổi tên; `.gitignore` 1.1; `.venv/` đã gỡ khỏi git và lịch sử GitHub; di sản GPU đã dọn |
 | S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Agent xong 20/10; audit bản cuối 21/10: **Đạt có điều kiện** (còn mở: giấy phép Zipformer-vi, envit5) |
-| S-001b-1 | Khảo sát 1b-1: công cụ thời gian CPU (`cpu_over_wall`), kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng trên 5 bộ nhân giả lập (Zipformer-vi rồi Parakeet) | `scripts/survey` | S-001 audit xong (đạt 21/10) | Plan sẵn sàng (21/10); máy yên 70-100 phút |
-| S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ | Plan sẵn sàng (21/10); máy yên 45-60 phút |
+| S-001b-1 | Khảo sát 1b-1: công cụ thời gian CPU (`cpu_over_wall`), kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng trên 5 bộ nhân giả lập (Zipformer-vi rồi Parakeet) | `scripts/survey` | S-001 audit xong (đạt 21/10) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part1.md`) |
+| S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ (đạt) | Plan sẵn sàng (21/10); mở được; máy yên 45-60 phút |
 | S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ | Plan sẵn sàng (21/10); máy yên 55-85 phút + 20 phút báo cáo |
 | D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |
 | S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật, trên máy thử | `scripts/survey` | S-001 audit xong, D-1, máy thử | Chưa viết plan |

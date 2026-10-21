@@ -8,7 +8,7 @@ Bạn là coding agent của dự án Live Translate (công cụ phụ đề và
 
 ## 2. Mục tiêu phiên
 
-**Chỉ làm Việc 4 của plan:** quét số luồng dịch envit5 (vi-en) trên ba bộ nhân (`P2HT`, `P4`, `E4`), biến thể mặc định trước rồi các biến thể tắt chờ bận CTranslate2 mà phiên 002 đã xác định áp dụng được; ghi `results/survey/s001b_best_variant.json`. **Không làm Việc 1-3, 5, 6**, không chọn mô hình, không đo chất lượng. Chi tiết ở `.plans/scripts/session003_plan.md` (và `session002_plan.md` cho phần dùng chung).
+**Làm Việc 4a (đếm luồng hệ điều hành của sherpa, 3 phút) rồi Việc 4 của plan:** quét số luồng dịch envit5 (vi-en) trên ba bộ nhân (`P2HT`, `P4`, `E4`), biến thể mặc định trước rồi các biến thể tắt chờ bận CTranslate2 mà phiên 002 đã xác định áp dụng được; ghi `results/survey/s001b_best_variant.json`. **Không làm Việc 1-3, 5, 6**, không chọn mô hình, không đo chất lượng. Chi tiết ở `.plans/scripts/session003_plan.md` (và `session002_plan.md` cho phần dùng chung).
 
 ## 3. Việc đọc đầu tiên
 
