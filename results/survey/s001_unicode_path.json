@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "text_chars": 52,
+ "path_tested": "E:\\LiveTranslate_models\\_test_Nghĩa_đường_dẫn\\zipformer",
+ "sherpa_onnx": "1.13.8",
+ "torch_imported": false,
+ "recorded_at": "2026-10-20T19:12:06.513265+07:00"
+}

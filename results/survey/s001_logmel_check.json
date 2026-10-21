@@ -1,0 +1,12 @@
+{
+ "check": "logmel_numpy_vs_transformers",
+ "max_abs_diff": 1.1444091796875e-05,
+ "tolerance": 0.001,
+ "ok": true,
+ "shape": [
+  1,
+  80,
+  3000
+ ],
+ "audio": "E:\\LiveTranslate_models\\zipformer_vi_int8_2025_04_20\\sherpa-onnx-zipformer-vi-int8-2025-04-20\\test_wavs\\0.wav"
+}

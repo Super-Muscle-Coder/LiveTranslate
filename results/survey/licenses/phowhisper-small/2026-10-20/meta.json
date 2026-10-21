@@ -1,0 +1,18 @@
+[
+ {
+  "file": "README.md",
+  "url": "https://huggingface.co/vinai/PhoWhisper-small/raw/a86b604c346caf7148c37512eafe783a16420adb/README.md",
+  "fetched_at": "2026-10-20T14:28:29.171093+07:00",
+  "http_status": 200,
+  "bytes": 1021,
+  "sha256": "736bfe608f0cf60fd942fbf734b10e0df70659ab5b9504f8bf2e194365e0c0a1"
+ },
+ {
+  "file": "LICENSE_github",
+  "url": "https://raw.githubusercontent.com/VinAIResearch/PhoWhisper/main/LICENSE",
+  "fetched_at": "2026-10-20T14:28:29.644453+07:00",
+  "http_status": 200,
+  "bytes": 1492,
+  "sha256": "6ba6977f0a21f70170fac152bb5d7ef9c136ee708007f49efb9a8729883b60cd"
+ }
+]

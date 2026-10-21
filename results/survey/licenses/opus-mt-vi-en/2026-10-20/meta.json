@@ -1,0 +1,18 @@
+[
+ {
+  "file": "README.md",
+  "url": "https://huggingface.co/Helsinki-NLP/opus-mt-vi-en/raw/c8d2853e77f5fae31124d993e0b35176b1c8914e/README.md",
+  "fetched_at": "2026-10-20T14:28:31.105283+07:00",
+  "http_status": 200,
+  "bytes": 2084,
+  "sha256": "a01298b73b38800792c820bd3a649a7f8d6580f6a3cd1c95c4f1743acbc0da5e"
+ },
+ {
+  "file": "apache-2.0.txt",
+  "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+  "fetched_at": "2026-10-20T14:28:31.571355+07:00",
+  "http_status": 200,
+  "bytes": 11358,
+  "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+ }
+]

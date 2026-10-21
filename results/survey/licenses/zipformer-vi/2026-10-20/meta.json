@@ -1,0 +1,18 @@
+[
+ {
+  "file": "README.md",
+  "url": "https://huggingface.co/zzasdf/viet_iter3_pseudo_label/raw/e827965a37aab92a4455566fac49c0e80a23afef/README.md",
+  "fetched_at": "2026-10-20T14:28:26.266170+07:00",
+  "http_status": 200,
+  "bytes": 31,
+  "sha256": "4bcf87ecfbbb8e07a01b21415a970c8b53a5283bf6872b657040d3f45c9241f7"
+ },
+ {
+  "file": "apache-2.0.txt",
+  "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+  "fetched_at": "2026-10-20T14:28:26.818102+07:00",
+  "http_status": 200,
+  "bytes": 11358,
+  "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "file": "README_nvidia.md",
+  "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2/raw/ae9ad07059c7c739ffaf932226a8fe64ae2620b0/README.md",
+  "fetched_at": "2026-10-20T14:28:27.296056+07:00",
+  "http_status": 200,
+  "bytes": 23599,
+  "sha256": "e2d10f955eb14a871092de134d2e82a59f494f001a181111fb95c74805763c65"
+ },
+ {
+  "file": "README_sherpa_conversion.md",
+  "url": "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/raw/1ab9323565ddb038682214b292f588070a538ce2/README.md",
+  "fetched_at": "2026-10-20T14:28:27.798131+07:00",
+  "http_status": 200,
+  "bytes": 26,
+  "sha256": "78b5ec9637b7d9bd11932027ad5a9224fd7b38b913e8b6478b8b272810cd1030"
+ },
+ {
+  "file": "cc-by-4.0-legalcode.txt",
+  "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+  "fetched_at": "2026-10-20T14:28:28.279811+07:00",
+  "http_status": 200,
+  "bytes": 18657,
+  "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+ }
+]
