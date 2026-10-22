@@ -1,0 +1,18 @@
+# Cấu hình công cụ thu dữ liệu thử. Mọi con số có tên.
+
+[level]
+# Đỉnh thấp hơn mức này (dBFS) thì cảnh báo "quá nhỏ".
+too_quiet_peak_dbfs = -30.0
+# Tỷ lệ mẫu chạm trần (|mẫu| >= clip_sample_abs) lớn hơn mức này thì cảnh báo "vỡ tiếng".
+clip_fraction_limit = 0.001
+clip_sample_abs = 32767
+# Thời gian thu thử trước khi thu theo kịch bản.
+precheck_seconds = 5.0
+
+[record]
+# Giữ thêm sau khi bấm Enter dừng, để không cắt cụt đuôi câu.
+tail_seconds = 0.3
+
+[noise]
+countdown_seconds = 3
+default_language = "vi"
