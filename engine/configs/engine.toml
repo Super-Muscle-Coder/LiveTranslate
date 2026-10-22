@@ -1,0 +1,36 @@
+# Cấu hình cấp layer engine. Chỉ Main đọc tệp này.
+
+[environment_config]
+log_max_total_mb = 100
+engine_version = "0.1.0"
+app_version = "0.1.0"
+
+# Mặc định của data_root khi không có --data-root: <biến môi trường>\<thư mục con>.
+data_root_env_var = "LOCALAPPDATA"
+data_root_subdir = "LiveTranslate"
+
+# Tên thành phần dưới data_root (hoặc dưới thư mục chứa main.py với calibration_clips_dir).
+[environment_config.paths]
+log_dir = "logs"
+packs_dir = "packs"
+profile_file = "machine_profile.json"
+settings_file = "settings.json"
+glossary_file = "glossary.json"
+exports_dir = "exports"
+calibration_clips_dir = "calibration"
+
+[runtime_guard]
+forbidden_modules = ["torch", "faster_whisper", "whisper"]
+
+# Nhãn kết quả của api_contract -> mã thoát tiến trình ở chế độ cli.
+[cli_exit_codes]
+200 = 0
+500 = 1
+400 = 2
+404 = 3
+409 = 4
+422 = 5
+424 = 6
+502 = 7
+503 = 8
+401 = 9

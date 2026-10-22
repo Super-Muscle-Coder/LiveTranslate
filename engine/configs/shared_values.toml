@@ -1,0 +1,20 @@
+# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (1.0.0). Không thêm, không bớt.
+log_schema_version = 1
+
+[audio_pcm_format]
+sample_rate_hz = 16000
+channels = 1
+sample_format = "int16_le"
+chunk_ms = 30
+
+[log_event_names]
+session = ["session_start", "session_end", "session_error", "clock_offset_estimated"]
+machine = ["hardware_inspected", "calibration_run", "tier_chosen"]
+pack = ["pack_verified", "pack_imported", "pack_rejected", "pack_removed", "pack_loaded"]
+capture = ["device_opened", "device_lost", "device_recovered", "chunk_dropped", "source_ended"]
+vad = ["speech_start", "speech_end", "forced_cut"]
+asr = ["partial_emitted", "final_emitted"]
+commit = ["partial_revised"]
+mt = ["translate_done", "placeholder_broken", "fallback_model_switched"]
+publish = ["message_sent", "queue_replaced"]
+ui = ["ui_rendered"]

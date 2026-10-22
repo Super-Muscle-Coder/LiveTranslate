@@ -1,0 +1,2 @@
+# Thư viện chạy của engine, ghim chính xác. Ở phiên E-001 engine không có thư viện ngoài nào (chỉ thư viện chuẩn Python 3.11).
+# Phiên sau thêm từng dòng khi cần (sherpa-onnx, ctranslate2...), mỗi dòng ghi số phiên bản chính xác.
