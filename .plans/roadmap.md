@@ -1,6 +1,8 @@
 # Roadmap — Live Translate
 
-Phiên bản 1.0 · 20/10/2026 · Orchestrator · Chính thức. Sửa khi một cổng đổi, một phiên đổi phạm vi, hoặc hợp đồng đổi phiên bản.
+Phiên bản 1.1 · 22/10/2026 · Orchestrator · Chính thức. Sửa khi một cổng đổi, một phiên đổi phạm vi, hoặc hợp đồng đổi phiên bản.
+
+> **Thay đổi 1.1 (22/10, chủ dự án ủy quyền Orchestrator quyết định):** tách Cổng chặng 0 thành **0a (kỹ thuật)** và **0b (mô hình)**. Code engine bắt đầu ngay sau 0a với bộ mô hình tạm (Zipformer-vi, envit5, Parakeet, Silero VAD) vì mô hình là dữ liệu của gói, không phải code (quy ước 5); nếu O-3 đổi mô hình thì chỉ dựng lại gói (B-001), không sửa engine. Thêm S-003 (công cụ thu dữ liệu), O-5 (kịch bản dữ liệu thử), O-6 (khung vận hành song song); D-1 chia D-1a (đủ cho S-002) và D-1b (bổ sung trước chặng 3).
 
 Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duyệt, đã khóa); lịch 11 tuần ở Bảng 2.1 tài liệu 03 (bản 1.1). **Thứ tự lớn: chuỗi xử lý → ứng dụng web chạy trên trình duyệt → độ bền → đóng gói thành ứng dụng và phát hành sau cùng.**
 
@@ -9,7 +11,7 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 - Mỗi phiên = một coding agent, một layer, một plan (`.plans/<layer>/session<NNN>_plan.md`) và một prompt mở đầu. Sau mỗi phiên Orchestrator audit (tự chạy lại phép đo ít nhất 3 lần) rồi mới viết plan phiên kế.
 - Cột "Phụ thuộc" là điều kiện để **viết** plan phiên đó, không chỉ để chạy.
 - Cổng là điều kiện cứng để sang chặng sau. Chưa đạt thì không sang, trừ khi chủ dự án quyết định cắt theo danh sách cắt ở cuối tệp.
-- Hai phiên chỉ chạy song song khi ghi vào hai layer khác nhau và không phụ thuộc nhau; mặc định chạy tuần tự.
+- Hai phiên chỉ chạy song song khi ghi vào hai thư mục khác nhau, không phụ thuộc nhau và không phiên nào cần máy yên để đo; mặc định chạy tuần tự. Từ E-002 trở đi, chạy song song theo khung O-6.
 - Mã phiên: `S` khảo sát (`scripts/`), `E` engine, `B` bench, `U` ui, `P` đóng gói, `O` việc của Orchestrator, `D` việc của chủ dự án.
 
 ## Chặng 0 — Thiết kế và khảo sát (tuần 1-2)
@@ -23,22 +25,28 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | S-001b-1 | Khảo sát 1b-1: công cụ thời gian CPU (`cpu_over_wall`), kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng trên 5 bộ nhân giả lập (Zipformer-vi rồi Parakeet) | `scripts/survey` | S-001 audit xong (đạt 21/10) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part1.md`) |
 | S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ (đạt) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part2.md`) |
 | S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ (đạt) | Xong 21/10; audit cuối 22/10: Đạt có điều kiện (`audit_scripts_s001b.md`) |
-| D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |
-| S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật, trên máy thử | `scripts/survey` | S-001 audit xong, D-1, máy thử | Chưa viết plan |
-| O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 nếu đổi | Orchestrator + chủ dự án | S-001, S-002 | — |
+| O-5 | Soạn kịch bản dữ liệu thử: 100 câu tiếng Việt, 100 câu tiếng Anh nhiều thể loại, 50 thuật ngữ nằm trong câu, bản dịch tham chiếu; chủ dự án đọc duyệt và sửa | Orchestrator + chủ dự án | Kế hoạch D-1 | Chưa làm |
+| S-003 | Công cụ thu dữ liệu thử: đọc kịch bản, thu từng câu theo người nói, nghe lại, ghi lại câu thực nói, dựng `dataset_manifest`; chế độ thu im lặng/nhiễu; chặn thu khi chưa có phiếu đồng ý | `scripts/dataset_tools` | Kế hoạch D-1 | Plan sẵn sàng (22/10); chạy song song được với E-001 |
+| D-1a | Thu phần đủ cho S-002: câu theo kịch bản (≥ 5 người nói), thuật ngữ, im lặng và nhiễu, hai đoạn hiệu chuẩn (kế hoạch `.plans/owner/d001_data_collection.md`) | Chủ dự án | O-5, S-003 | Chờ |
+| D-1b | Thu phần bổ sung: micro khác nhau, lời nói tự nhiên 30 phút có bản chép | Chủ dự án | D-1a | Chờ (trước chặng 3) |
+| S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật (phần chọn lựa), tốc độ trên máy thử nếu có | `scripts/survey` | S-001 audit xong, D-1a; máy thử nếu có (không thì giả lập, ghi rõ) | Chưa viết plan |
+| O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 (Bảng 4.2, bảng chia luồng theo R1-R6) | Orchestrator + chủ dự án | S-001, S-001b, S-002 | — |
+| O-6 | Khung vận hành song song: `.plans/ownership.md`, `.plans/lanes.md`, `check_scope.py`, khung plan/prompt/audit bản 2, mục "Vận hành song song" trong CLAUDE.md | Orchestrator | — | Làm trong lúc E-001 chạy; xong trước E-002/E-003 |
 
-**Cổng chặng 0:** hợp đồng đã duyệt (đạt); mô hình mặc định cho từng mức máy đã chốt; giấy phép gốc của thành phần mặc định đã đối chiếu; quy tắc chia luồng CPU đã có số đo (S-001b: **xong 22/10**, quy tắc R1-R6 ở audit mục 5). Giấy phép: chủ dự án chấp nhận theo thẻ model card (22/10, doc 04 Phần 5 số 13), không hỏi tác giả. Còn thiếu: mô hình mặc định (O-3).
+**Cổng chặng 0a (kỹ thuật) — đạt 22/10:** hợp đồng đã duyệt; quy tắc chia luồng CPU có số đo (S-001b, R1-R6 ở `audit_scripts_s001b.md` mục 5); giấy phép thành phần mặc định đã xử lý (chấp nhận theo thẻ model card, tài liệu 04 Phần 5 số 13). Mở: E-001..E-006, B-001 với bộ mô hình tạm.
+
+**Cổng chặng 0b (mô hình):** O-3 đã chốt mô hình mặc định từng mức máy. Là điều kiện cho kết luận của B-002/B-003 và cho Cổng chặng 1; không chặn việc viết code engine.
 
 ## Chặng 1 — Chuỗi xử lý, chạy không giao diện (tuần 3-5)
 
-Engine chạy ở chế độ `cli`; bench đo bằng phát lại.
+Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng mặc định (`session_tuning`) đặt trong Configs theo R1-R6 (audit S-001b mục 5) cho tới khi E-008 hiệu chuẩn theo máy; R1-R6 đo ở tải bão hòa nên E-006 phải đo lại ở nhịp thời gian thực trước khi nới.
 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
-| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng chặng 0, D-0, S-001b-3 (xong cả ba phần) |
-| E-002 | `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
-| B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ mô hình đã chốt | bench | E-002 |
-| E-003 | `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |
+| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng 0a (đạt 22/10) — **plan sẵn sàng 22/10** |
+| E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
+| B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ bộ mô hình tạm (dựng lại sau O-3 nếu đổi) | bench | E-002 |
+| E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |
 | E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003, gói từ B-001 |
 | E-005 | `translate_text` + `manage_glossary` | engine | E-002, gói từ B-001 |
 | E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 |
@@ -46,7 +54,7 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại.
 | B-003 | `score_run`, `summarize_runs` | bench | B-002 |
 | P-000 | Dựng thử PyInstaller một lần (spike, không phải sản phẩm): biết sớm thư viện native nào khó đóng gói; ghi kết quả, không giữ code | (đóng gói) | E-006 |
 
-**Cổng chặng 1:** chạy đầu-cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine, bench tính) đạt ngưỡng mức tối thiểu ở Bảng 7.2 tài liệu 02; kết quả P-000 đã ghi.
+**Cổng chặng 1:** Cổng 0b đạt; chạy đầu-cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine, bench tính) đạt ngưỡng mức tối thiểu ở Bảng 7.2 tài liệu 02; kết quả P-000 đã ghi.
 
 ## Chặng 2 — Ứng dụng web (tuần 6-7)
 
@@ -89,7 +97,8 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 
 | Rủi ro | Dấu hiệu | Hành động |
 |---|---|---|
-| Dữ liệu thử thật chưa có | D-1 chưa xong khi S-001 audit xong | S-002, B-002 bị chặn; chủ dự án ưu tiên D-1 |
+| Dữ liệu thử thật chưa có | D-1a chưa xong khi E-006 xong | S-002, B-002 bị chặn; chủ dự án ưu tiên D-1a; công cụ S-003 giảm thời gian thu |
+| Quy tắc chia luồng sai ở tải thật | E-006 đo nhịp thời gian thực khác xa R1-R6 | Sửa Configs theo số đo mới, ghi vào audit; không đổi hợp đồng |
 | Máy thử chưa có | Chưa có ba máy ở tuần 2 | Giả lập bằng giới hạn nhân, ghi rõ là giả lập; không thay được phép đo trên máy thật trước phát hành |
 | Đóng gói dồn cuối nên lỗi lộ muộn | P-000 thấy thư viện native khó gom | Xử lý ngay ở chặng 1; nếu chặng 4 trễ, phát hành bản zip chạy trực tiếp trước, bộ cài sau |
 | `translate_live` phình | Plan E-006 hoặc E-008 vượt một phiên | Tách hiệu chuẩn thành workflow riêng (thay đổi mở rộng, mở Điều khoản theo quy trình) |

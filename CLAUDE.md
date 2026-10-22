@@ -31,6 +31,25 @@ Dự án theo WCA (Workflow-Centric Architecture); giao diện theo iWCA. Skill 
 - Engine có ba chế độ do Main chọn: `cli` (không giao diện, cho bench), `web` (mặc định: máy chủ cục bộ + mở trình duyệt), `desktop` (cửa sổ pywebview + `native_dialogs`, chỉ từ chặng đóng gói). **Workflow giống hệt nhau ở cả ba chế độ**; chế độ chỉ ảnh hưởng Main và hạ tầng cắt ngang.
 - **Engine không bao giờ cần PyTorch.** PyTorch và thư viện chấm điểm chỉ có ở bench và script khảo sát.
 
+**Bố cục engine (chốt 22/10 trước phiên code đầu tiên, giữ nhất quán về sau):**
+
+```
+engine/
+  main.py                    # Main: tham số dòng lệnh, đọc cấu hình, kiểm cấm PyTorch, ráp nối, chọn chế độ
+  configs/                   # cấu hình cấp layer, định dạng TOML (đọc bằng tomllib của Python 3.11)
+    engine.toml              #   giá trị environment_config mặc định, phiên bản, mã thoát cli
+    shared_values.toml       #   bản sao đúng nguyên văn shared_values của hợp đồng (test đối chiếu)
+  workflows/<tên_workflow>/  # theo workflow trước, theo lớp sau
+    configs.toml  entities.py  adapters.py  services.py  routers.py   # khối checkpoint ở đầu services.py
+  cross_cutting/             # native_dialogs (chặng 4)
+  tests/                     # pytest; tests/contract/ đối chiếu hình dạng với hợp đồng
+  requirements.txt           # thư viện chạy, ghim chính xác (vào bộ cài)
+  requirements-dev.txt       # pytest, pyyaml... (không vào bộ cài)
+  .venv/                     # môi trường ảo của engine (không vào git)
+```
+
+Chạy: `engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--data-root DIR] <lệnh_con> ...`. `engine/engine.py` và `engine/engine.pyproj` là khung Visual Studio, không động tới. Workflow nền tảng không có `routers.py`.
+
 ## 3. Nguồn sự thật và thứ bậc
 
 Khi hai nguồn mâu thuẫn, nguồn đứng trên thắng:
@@ -61,7 +80,7 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `engine/` | Code layer engine (đã đổi tên từ `Backend/` ngày 20/10) | Coding agent engine | **Ghi**, chỉ khi plan của phiên giao layer engine |
 | `ui/` | Code layer giao diện (Vite, React, TypeScript; `node_modules/` không vào git) | Coding agent ui | **Ghi**, chỉ khi plan giao layer ui |
 | `bench/` | Code layer bench | Coding agent bench | **Ghi**, chỉ khi plan giao layer bench |
-| `scripts/` | Script khảo sát mô hình (`scripts/survey/`), venv riêng `scripts/survey/.venv/` | Coding agent khảo sát | **Ghi**, chỉ trong `scripts/survey/` và chỉ khi plan giao phiên khảo sát. |
+| `scripts/` | Script khảo sát mô hình (`scripts/survey/`) và công cụ thu dữ liệu thử (`scripts/dataset_tools/`), mỗi thư mục một venv riêng | Coding agent khảo sát | **Ghi**, chỉ trong thư mục con mà plan của phiên giao. |
 | `results/` | Số đo thô (`*.jsonl`, báo cáo) — đầu ra của khảo sát và bench | Agent chạy phép đo; không sửa tay | Ghi thêm tệp mới theo plan; **không sửa hay xóa số đo cũ** |
 | `LiveTranslate.slnx`, `engine/engine.pyproj` | Khung Visual Studio | — | Không động tới |
 | `.gitignore`, `.gitattributes` | Cấu hình git | Chủ dự án | Đọc |
@@ -115,13 +134,13 @@ Hai quy tắc đi kèm:
 
 - **Ngày:** 22/10/2026.
 - **Hợp đồng:** `data_schema` 1.0.0, `api_contract` 1.0.0 — `approved`, mọi Điều khoản `locked`. 18 workflow, 52 điểm giao tiếp. Bộ kiểm `.contracts/tools/check_contract.py`: 0 lỗi.
-- **Chặng:** 0 — thiết kế và khảo sát (tuần 1-2). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
+- **Chặng:** 0 → 1. Cổng 0a (kỹ thuật) **đạt 22/10**; Cổng 0b (mô hình, O-3) chờ D-1a và S-002. Code engine bắt đầu với bộ mô hình tạm (roadmap 1.1). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
 - **Số kiểm thử:** 0 (chưa có code sản phẩm).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện giấy phép (Zipformer-vi, envit5) đã đóng bằng quyết định 22/10: chấp nhận theo thẻ model card, không hỏi tác giả (doc 04 Phần 5 số 13).
 - **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; O-3 (mô hình mặc định). Rủi ro chấp nhận: giấy phép Zipformer-vi và envit5 chỉ theo thẻ, xác minh lại trước phát hành doanh nghiệp. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
 - **Git:** nhánh `master` = `origin/master`; quy ước commit ở mục 5 số 15 (`CAC:`/`OAC:`); mỗi lần commit sau audit, mốc sạch kiểm bằng `git status --short` trống. Sau S-001: 1 commit `CAC` và các commit `OAC`.
-- **Việc kế tiếp:** chủ dự án commit `CAC:` cho S-001b rồi `OAC:` cho phán quyết; O-3 (chọn mô hình mặc định từng mức máy, sửa Bảng 4.2 doc 02, ghi quy tắc chia luồng); Orchestrator soạn bộ khung vận hành song song và plan thử nghiệm E-001..E-003; sau cổng chặng 0 mới phát hành E-001.
+- **Việc kế tiếp:** chạy song song hai phiên đã có plan (22/10): **E-001** (khung engine, `.plans/engine/session001_plan.md`) và **S-003** (công cụ thu dữ liệu, `.plans/scripts/session005_plan.md`). Chủ dự án: chuẩn bị D-1a theo `.plans/owner/d001_data_collection.md` (mời người nói, phiếu đồng ý). Orchestrator: O-5 (kịch bản), O-6 (khung song song) trước E-002 ∥ E-003.
 
 ## 8. Bản đồ tài liệu
 
