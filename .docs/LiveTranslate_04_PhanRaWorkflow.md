@@ -134,3 +134,4 @@ Các câu hỏi mở của bản nháp 0.1 được chốt theo đề xuất m�
 | 10 | Dữ liệu thử thật | Chủ dự án cung cấp; không ai tạo âm thanh giả để thay | Chặn S-002 và B-002 cho tới khi có |
 | 11 | Thứ tự làm | Chế độ web trước, đóng gói thành ứng dụng sau cùng | Roadmap, tài liệu 02 mục 4.8 và 4.12, tài liệu 03 Bảng 2.1 |
 | 12 | Phạm vi ứng dụng | Tổng quát cho mọi tình huống có người nói; không có nhánh riêng cho tình huống nào | Luật chung cuối cùng trong `mandatory_rules` |
+| 13 | Giấy phép Zipformer-vi (kho nguồn `zzasdf/viet_iter3_pseudo_label`) và envit5 (`VietAI/envit5-translation`) | Chủ dự án quyết định (22/10/2026) **không hỏi tác giả**; chấp nhận theo thẻ model card (`apache-2.0`, `openrail`), chưa có văn bản gốc. Rủi ro đã biết: nguồn dữ liệu huấn luyện Zipformer-vi không rõ; danh sách hạn chế sử dụng của envit5 chưa công bố | Xác minh lại trước chặng 4 nếu phát hành cho doanh nghiệp; quy tắc 7.1 bước 1 coi hai thành phần này là hợp lệ ở mức thẻ |
