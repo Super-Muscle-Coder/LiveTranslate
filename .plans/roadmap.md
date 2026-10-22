@@ -26,7 +26,7 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ (đạt) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part2.md`) |
 | S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ (đạt) | Xong 21/10; audit cuối 22/10: Đạt có điều kiện (`audit_scripts_s001b.md`) |
 | O-5 | Soạn kịch bản dữ liệu thử: 100 câu tiếng Việt, 100 câu tiếng Anh nhiều thể loại, 50 thuật ngữ nằm trong câu, bản dịch tham chiếu; chủ dự án đọc duyệt và sửa | Orchestrator + chủ dự án | Kế hoạch D-1 | Chưa làm |
-| S-003 | Công cụ thu dữ liệu thử: đọc kịch bản, thu từng câu theo người nói, nghe lại, ghi lại câu thực nói, dựng `dataset_manifest`; chế độ thu im lặng/nhiễu; chặn thu khi chưa có phiếu đồng ý | `scripts/dataset_tools` | Kế hoạch D-1 | Plan sẵn sàng (22/10); chạy song song được với E-001 |
+| S-003 | Công cụ thu dữ liệu thử: đọc kịch bản, thu từng câu theo người nói, nghe lại, ghi lại câu thực nói, dựng `dataset_manifest`; chế độ thu im lặng/nhiễu; chặn thu khi chưa có phiếu đồng ý | `scripts/dataset_tools` | Kế hoạch D-1 | Xong 22/10, audit Đạt có điều kiện (`audit_scripts_session005.md`: micro phải thu được tiếng khi nói) |
 | D-1a | Thu phần đủ cho S-002: câu theo kịch bản (≥ 5 người nói), thuật ngữ, im lặng và nhiễu, hai đoạn hiệu chuẩn (kế hoạch `.plans/owner/d001_data_collection.md`) | Chủ dự án | O-5, S-003 | Chờ |
 | D-1b | Thu phần bổ sung: micro khác nhau, lời nói tự nhiên 30 phút có bản chép | Chủ dự án | D-1a | Chờ (trước chặng 3) |
 | S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật (phần chọn lựa), tốc độ trên máy thử nếu có | `scripts/survey` | S-001 audit xong, D-1a; máy thử nếu có (không thì giả lập, ghi rõ) | Chưa viết plan |
@@ -43,7 +43,7 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng 
 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
-| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng 0a (đạt 22/10) — **plan sẵn sàng 22/10** |
+| E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng 0a (đạt 22/10) — **xong 22/10, audit Đạt** (`audit_engine_session001.md`; F1-F2 sang E-002, F3 sang B-001) |
 | E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
 | B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ bộ mô hình tạm (dựng lại sau O-3 nếu đổi) | bench | E-002 |
 | E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |

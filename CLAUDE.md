@@ -109,6 +109,7 @@ Hai quy tắc đi kèm:
 | 13 | Mọi điểm giao tiếp HTTP/WebSocket kiểm token, Host và Origin ở Routers; chỉ bind 127.0.0.1 | Ở chế độ web, trang web lạ trong cùng trình duyệt có thể gọi vào máy chủ cục bộ |
 | 14 | Code chạy được ở chế độ `web` không được phụ thuộc pywebview hay `native_dialogs`; tệp đi qua tải lên/tải về | Web làm trước, đóng gói sau cùng; chế độ ứng dụng chỉ thêm vỏ |
 | 15 | **Commit do chủ dự án làm, sau khi phiên coding xong và Orchestrator audit xong.** Mỗi phiên tối đa hai commit: `CAC: <tóm tắt>` (thư mục agent ghi: `engine/`, `ui/`, `bench/`, `scripts/`, `results/`) rồi `OAC: <tóm tắt>` (thư mục Orchestrator ghi: `.contracts/`, `.plans/`, `.reviews/`, `.docs/`, `CLAUDE.md`, `.gitignore`). Tiền tố: CAC = Coding Agent Commit, OAC = Orchestrator Agent Commit. Agent không `git add`/`commit`/`push` | Mốc git sạch sau mỗi lần audit; lịch sử tách rõ ai viết gì; phục vụ truy vết |
+| 16 | Cài thư viện vào venv bằng pip của Python hệ thống, đích là venv: `py -3.11 -m pip --python <venv>\Scripts\python.exe install -r <requirements>`. Không dùng `--trusted-host`, không tắt kiểm chứng chỉ | Diệt virus trên máy phát triển chặn HTTPS bằng chứng chỉ riêng; pip cũ trong venv báo `CERTIFICATE_VERIFY_FAILED` (E-001, S-003) |
 
 ## 6. Điều cấm
 
@@ -135,12 +136,13 @@ Hai quy tắc đi kèm:
 - **Ngày:** 22/10/2026.
 - **Hợp đồng:** `data_schema` 1.0.0, `api_contract` 1.0.0 — `approved`, mọi Điều khoản `locked`. 18 workflow, 52 điểm giao tiếp. Bộ kiểm `.contracts/tools/check_contract.py`: 0 lỗi.
 - **Chặng:** 0 → 1. Cổng 0a (kỹ thuật) **đạt 22/10**; Cổng 0b (mô hình, O-3) chờ D-1a và S-002. Code engine bắt đầu với bộ mô hình tạm (roadmap 1.1). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
-- **Số kiểm thử:** 0 (chưa có code sản phẩm).
+- **Số kiểm thử:** engine 69 (tự chạy lại 3/3, 22/10); công cụ thu dữ liệu 27.
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện giấy phép (Zipformer-vi, envit5) đã đóng bằng quyết định 22/10: chấp nhận theo thẻ model card, không hỏi tác giả (doc 04 Phần 5 số 13).
 - **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; O-3 (mô hình mặc định). Rủi ro chấp nhận: giấy phép Zipformer-vi và envit5 chỉ theo thẻ, xác minh lại trước phát hành doanh nghiệp. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
 - **Git:** nhánh `master` = `origin/master`; quy ước commit ở mục 5 số 15 (`CAC:`/`OAC:`); mỗi lần commit sau audit, mốc sạch kiểm bằng `git status --short` trống. Sau S-001: 1 commit `CAC` và các commit `OAC`.
-- **Việc kế tiếp:** chạy song song hai phiên đã có plan (22/10): **E-001** (khung engine, `.plans/engine/session001_plan.md`) và **S-003** (công cụ thu dữ liệu, `.plans/scripts/session005_plan.md`). Chủ dự án: chuẩn bị D-1a theo `.plans/owner/d001_data_collection.md` (mời người nói, phiếu đồng ý). Orchestrator: O-5 (kịch bản), O-6 (khung song song) trước E-002 ∥ E-003.
+- **E-001 và S-003 (22/10):** chạy song song lần đầu, không xung đột. Audit: E-001 **Đạt** (`audit_engine_session001.md`; F1-F3 chuyển phiên sau: nhật ký không được làm sập chuỗi xử lý khi lỗi đĩa, test khóa luồng, bench gọi `--mode cli`); S-003 **Đạt có điều kiện** (`audit_scripts_session005.md`; điều kiện: micro phải thu được tiếng khi nói, đỉnh ≥ −30 dBFS).
+- **Việc kế tiếp:** chủ dự án commit hai `CAC:` (engine, dataset_tools) rồi `OAC:`; kiểm micro bằng `level-check` khi nói; mời người nói (D-1a). Orchestrator: O-5 (kịch bản), O-6 (khung song song), plan E-002 ∥ E-003.
 
 ## 8. Bản đồ tài liệu
 
