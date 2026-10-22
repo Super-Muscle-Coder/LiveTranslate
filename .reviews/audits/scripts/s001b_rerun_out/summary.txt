@@ -1,0 +1,14 @@
+kind | config | agent | reruns | max rel diff | threshold | verdict
+asr | asr_zipformer_vi_E4_2 | 0.0357 | 0.0353, 0.0367, 0.0362 | 2.7% (spread 4%) | 15% | PASS
+asr | asr_zipformer_vi_P4_2 | 0.0149 | 0.0170, 0.0156, 0.0151 | 14.3% (spread 12%) | 15% | PASS
+asr | asr_zipformer_vi_P4_3 | 0.0238 | 0.0338, 0.0351, 0.0288 | 47.3% (spread 19%) | 40% | FAIL - must be explained
+conc | conc_1_3_E4 | 0.1634 | 0.1681, 0.1694, 0.1684 | 3.7% (spread 1%) | 15% | PASS
+conc | conc_1_3_P4 | 0.0991 | 0.0957, 0.0966, 0.0969 | 3.5% (spread 1%) | 15% | PASS
+conc | conc_2_1_P4 | 0.3144 | 0.2317, 0.2451, 0.2450 | 26.3% (spread 5%) | 15% | FAIL - must be explained
+conc | conc_2_2_P4 | degenerate (7 sentences) | rerun sentences: 103, 59, 55 | - | - | FAIL - must be explained
+mt | mt_E4_2_default | 0.1618 | 0.1710, 0.1690, 0.1690 | 5.7% (spread 1%) | 15% | PASS
+mt | mt_P4_2_PASSIVE | 0.1353 | 0.1415, 0.1425, 0.1389 | 5.3% (spread 3%) | 15% | PASS
+mt | mt_P4_4_default | 0.0718 | 0.0791, 0.0792, 0.0779 | 10.3% (spread 2%) | 15% | PASS
+
+cells failing or incomplete: 3
+BITE noisy_baseline= True baseline_cpu_pct= 85.92 baseline_wait_seconds= 130.4

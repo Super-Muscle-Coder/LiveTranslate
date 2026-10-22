@@ -22,12 +22,12 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | S-001 | Khảo sát phần 1: nạp và chạy thử mô hình mặc định và thay thế, đo tốc độ, bộ nhớ, thời gian nạp, chạy đồng thời; bản chụp giấy phép gốc | `scripts/survey` | CLAUDE.md, plan S-001 | Agent xong 20/10; audit bản cuối 21/10: **Đạt có điều kiện** (còn mở: giấy phép Zipformer-vi, envit5) |
 | S-001b-1 | Khảo sát 1b-1: công cụ thời gian CPU (`cpu_over_wall`), kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng trên 5 bộ nhân giả lập (Zipformer-vi rồi Parakeet) | `scripts/survey` | S-001 audit xong (đạt 21/10) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part1.md`) |
 | S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ (đạt) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part2.md`) |
-| S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ (đạt) | Plan sẵn sàng (21/10, sửa sau audit phần 2); mở được; máy yên 45-60 phút + 20 phút báo cáo |
+| S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ (đạt) | Xong 21/10; audit cuối 22/10: Đạt có điều kiện (`audit_scripts_s001b.md`) |
 | D-1 | Thu bộ dữ liệu thử: phiếu đồng ý, kịch bản nhiều thể loại, âm thanh, lời nói tự nhiên, im lặng và nhiễu | Chủ dự án | — | Chờ |
 | S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật, trên máy thử | `scripts/survey` | S-001 audit xong, D-1, máy thử | Chưa viết plan |
 | O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 nếu đổi | Orchestrator + chủ dự án | S-001, S-002 | — |
 
-**Cổng chặng 0:** hợp đồng đã duyệt (đạt); mô hình mặc định cho từng mức máy đã chốt; giấy phép gốc của thành phần mặc định đã đối chiếu; quy tắc chia luồng CPU đã có số đo (S-001b).
+**Cổng chặng 0:** hợp đồng đã duyệt (đạt); mô hình mặc định cho từng mức máy đã chốt; giấy phép gốc của thành phần mặc định đã đối chiếu; quy tắc chia luồng CPU đã có số đo (S-001b: **xong 22/10**, quy tắc R1-R6 ở audit mục 5). Còn thiếu: mô hình mặc định (O-3) và giấy phép.
 
 ## Chặng 1 — Chuỗi xử lý, chạy không giao diện (tuần 3-5)
 

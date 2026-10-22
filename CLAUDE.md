@@ -113,14 +113,15 @@ Hai quy tắc đi kèm:
 
 > Mục duy nhất cập nhật mỗi phiên. Chỉ ghi số tự chạy lại.
 
-- **Ngày:** 21/10/2026.
+- **Ngày:** 22/10/2026.
 - **Hợp đồng:** `data_schema` 1.0.0, `api_contract` 1.0.0 — `approved`, mọi Điều khoản `locked`. 18 workflow, 52 điểm giao tiếp. Bộ kiểm `.contracts/tools/check_contract.py`: 0 lỗi.
 - **Chặng:** 0 — thiết kế và khảo sát (tuần 1-2). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
 - **Số kiểm thử:** 0 (chưa có code sản phẩm).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện còn mở duy nhất: 2 giấy phép (Zipformer-vi, envit5) chưa có văn bản gốc của tác giả.
+- **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; giấy phép Zipformer-vi và envit5. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
 - **Git:** nhánh `master` = `origin/master`; quy ước commit ở mục 5 số 15 (`CAC:`/`OAC:`); mỗi lần commit sau audit, mốc sạch kiểm bằng `git status --short` trống. Sau S-001: 1 commit `CAC` và các commit `OAC`.
-- **Việc kế tiếp:** S-001b-1 và S-001b-2 (phiên 002, 003) đã xong và qua audit nhẹ (21/10); chủ dự án mở S-001b-3 (phiên 004: đồng thời + báo cáo), mỗi phần 1-1,5 giờ máy yên, tuần tự không song song; hỏi tác giả về giấy phép; Orchestrator audit nhẹ sau mỗi phần, soạn bộ khung vận hành song song và plan thử nghiệm E-001..E-003; sau cổng chặng 0 mới phát hành E-001.
+- **Việc kế tiếp:** chủ dự án commit `CAC:` cho S-001b rồi `OAC:` cho phán quyết; hỏi tác giả về giấy phép; O-3 (chọn mô hình mặc định từng mức máy, sửa Bảng 4.2 doc 02, ghi quy tắc chia luồng); Orchestrator soạn bộ khung vận hành song song và plan thử nghiệm E-001..E-003; sau cổng chặng 0 mới phát hành E-001.
 
 ## 8. Bản đồ tài liệu
 
