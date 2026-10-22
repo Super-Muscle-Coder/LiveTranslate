@@ -1,0 +1,107 @@
+{
+ "session": "S-001b-1",
+ "recorded_at": "2026-10-21T18:48:50.793157+07:00",
+ "rule": "best_variant = variant (incl. default) with lowest per-sentence p95 at num_threads=2, per core set",
+ "source_file": "results/survey/s001b_mt_threads.jsonl",
+ "sets": {
+  "P2HT": {
+   "best_variant": "default",
+   "best_jsonl_line": 2,
+   "comparison": [
+    {
+     "env_variant": "default",
+     "jsonl_line": 2,
+     "p95": 0.13011390000247047,
+     "median": 0.09714429999985441,
+     "max": 0.2033725000001141,
+     "cpu_over_wall": 1.959,
+     "noisy_baseline": false
+    },
+    {
+     "env_variant": "OMP_WAIT_POLICY=PASSIVE",
+     "jsonl_line": 16,
+     "p95": 0.17908689999603666,
+     "median": 0.1315817499998957,
+     "max": 0.3625109999993583,
+     "cpu_over_wall": 1.436,
+     "noisy_baseline": false
+    },
+    {
+     "env_variant": "KMP_BLOCKTIME=0",
+     "jsonl_line": 25,
+     "p95": 0.17666779999854043,
+     "median": 0.13277124999876833,
+     "max": 0.33346419999725185,
+     "cpu_over_wall": 1.464,
+     "noisy_baseline": false
+    }
+   ]
+  },
+  "P4": {
+   "best_variant": "default",
+   "best_jsonl_line": 7,
+   "comparison": [
+    {
+     "env_variant": "default",
+     "jsonl_line": 7,
+     "p95": 0.107046299999638,
+     "median": 0.08943519999957061,
+     "max": 0.18332760000339476,
+     "cpu_over_wall": 1.967,
+     "noisy_baseline": false
+    },
+    {
+     "env_variant": "OMP_WAIT_POLICY=PASSIVE",
+     "jsonl_line": 19,
+     "p95": 0.18436839999776566,
+     "median": 0.13527650000105496,
+     "max": 0.3067473999981303,
+     "cpu_over_wall": 1.437,
+     "noisy_baseline": false
+    },
+    {
+     "env_variant": "KMP_BLOCKTIME=0",
+     "jsonl_line": 28,
+     "p95": 0.1615479999964009,
+     "median": 0.13337809999939054,
+     "max": 0.33997359999921173,
+     "cpu_over_wall": 1.466,
+     "noisy_baseline": false
+    }
+   ]
+  },
+  "E4": {
+   "best_variant": "default",
+   "best_jsonl_line": 12,
+   "comparison": [
+    {
+     "env_variant": "default",
+     "jsonl_line": 12,
+     "p95": 0.1993369999981951,
+     "median": 0.16181425000468153,
+     "max": 0.3336060000001453,
+     "cpu_over_wall": 1.919,
+     "noisy_baseline": false
+    },
+    {
+     "env_variant": "OMP_WAIT_POLICY=PASSIVE",
+     "jsonl_line": 22,
+     "p95": 0.38897119999455754,
+     "median": 0.2893925999997009,
+     "max": 0.6418550000016694,
+     "cpu_over_wall": 1.186,
+     "noisy_baseline": false
+    },
+    {
+     "env_variant": "KMP_BLOCKTIME=0",
+     "jsonl_line": 31,
+     "p95": 0.35711430000083055,
+     "median": 0.27426474999811035,
+     "max": 0.5633624000038253,
+     "cpu_over_wall": 1.173,
+     "noisy_baseline": false
+    }
+   ]
+  }
+ }
+}

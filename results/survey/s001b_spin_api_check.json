@@ -1,0 +1,123 @@
+{
+ "session": "S-001b-1",
+ "recorded_at": "2026-10-21T14:46:18.989975+07:00",
+ "torch_imported": false,
+ "sherpa": {
+  "sherpa_onnx_version": "1.13.8",
+  "sherpa_onnx_core_version": "1.13.8",
+  "python_signatures": {
+   "from_transducer": "(encoder: str, decoder: str, joiner: str, tokens: str, num_threads: int = 1, sample_rate: int = 16000, feature_dim: int = 80, dither: float = 0.0, decoding_method: str = 'greedy_search', max_active_paths: int = 4, hotwords_file: str = '', hotwords_score: float = 1.5, blank_penalty: float = 0.0, modeling_unit: str = 'cjkchar', bpe_vocab: str = '', debug: bool = False, provider: str = 'cpu', model_type: str = 'transducer', rule_fsts: str = '', rule_fars: str = '', lm: str = '', lm_scale: float = 0.1, hr_dict_dir: str = '', hr_rule_fsts: str = '', hr_lexicon: str = '', lodr_fst: str = '', lodr_scale: float = 0.0)",
+   "from_moonshine": "(preprocessor: str, encoder: str, uncached_decoder: str, cached_decoder: str, tokens: str, num_threads: int = 1, decoding_method: str = 'greedy_search', debug: bool = False, provider: str = 'cpu', rule_fsts: str = '', rule_fars: str = '', hr_dict_dir: str = '', hr_rule_fsts: str = '', hr_lexicon: str = '')"
+  },
+  "python_params_matching_spin_wait_affinity_session": {
+   "from_transducer": [],
+   "from_moonshine": []
+  },
+  "python_package_text_hits_spin_session_intra_op": [],
+  "strings_in_binaries": {
+   "_sherpa_onnx.cp311-win_amd64.pyd": {
+    "session.intra_op.allow_spinning": {
+     "ascii": false,
+     "utf16": false
+    },
+    "session.inter_op.allow_spinning": {
+     "ascii": false,
+     "utf16": false
+    },
+    "session.intra_op_thread_affinities": {
+     "ascii": false,
+     "utf16": false
+    }
+   },
+   "sherpa-onnx-c-api.dll": {
+    "session.intra_op.allow_spinning": {
+     "ascii": false,
+     "utf16": false
+    },
+    "session.inter_op.allow_spinning": {
+     "ascii": false,
+     "utf16": false
+    },
+    "session.intra_op_thread_affinities": {
+     "ascii": false,
+     "utf16": false
+    }
+   }
+  },
+  "how": "inspect.signature of OfflineRecognizer.from_transducer / from_moonshine; regex over sherpa_onnx/**/*.py; byte search (ascii + utf-16-le) in _sherpa_onnx*.pyd and sherpa-onnx-c-api.dll",
+  "ort_dll": "E:\\LiveTranslate\\scripts\\survey\\.venv\\Lib\\site-packages\\sherpa_onnx\\lib\\onnxruntime.dll",
+  "ort_dll_size_bytes": 17799168,
+  "ort_dll_file_version": null,
+  "ort_version_strings_in_dll": [
+   "1.13.0",
+   "1.28.2"
+  ],
+  "ort_dll_contains_config_keys": {
+   "session.intra_op.allow_spinning": {
+    "ascii": true,
+    "utf16": false
+   },
+   "session.inter_op.allow_spinning": {
+    "ascii": true,
+    "utf16": false
+   },
+   "session.intra_op_thread_affinities": {
+    "ascii": true,
+    "utf16": false
+   }
+  }
+ },
+ "ct2": {
+  "ctranslate2_version": "4.8.3",
+  "omp_dlls_loaded_in_process_after_Translator": [
+   "libiomp5md.dll"
+  ],
+  "how_loaded": "psutil.Process().memory_maps() after creating ctranslate2.Translator (envit5_ct2_int8)",
+  "dlls_in_ctranslate2_package_dir": [
+   "ctranslate2.dll",
+   "cudnn64_9.dll",
+   "libiomp5md.dll"
+  ],
+  "runtime_binary_contains_env_names": {
+   "libiomp5md.dll": {
+    "KMP_BLOCKTIME": {
+     "ascii": true,
+     "utf16": false
+    },
+    "OMP_WAIT_POLICY": {
+     "ascii": true,
+     "utf16": false
+    },
+    "KMP_LIBRARY": {
+     "ascii": true,
+     "utf16": false
+    },
+    "GOMP_SPINCOUNT": {
+     "ascii": false,
+     "utf16": false
+    }
+   }
+  },
+  "loaded_dll_count": 63
+ },
+ "sherpa_spin_option_reachable_from_python": false,
+ "ort_has_allow_spinning_key": true,
+ "ct2_openmp_runtime": [
+  "libiomp5md.dll"
+ ],
+ "ct2_env_names_found_in_runtime_binary": {
+  "KMP_BLOCKTIME": true,
+  "OMP_WAIT_POLICY": true,
+  "KMP_LIBRARY": true,
+  "GOMP_SPINCOUNT": false
+ },
+ "ct2_env_variants_applicable": [
+  "OMP_WAIT_POLICY",
+  "KMP_BLOCKTIME"
+ ],
+ "doc_sources_to_cite": [
+  "onnxruntime: include/onnxruntime/core/session/onnxruntime_session_options_config_keys.h (kOrtSessionOptionsConfigAllowIntraOpSpinning = session.intra_op.allow_spinning)",
+  "Intel OpenMP runtime: KMP_BLOCKTIME and OMP_WAIT_POLICY documented in the OpenMP spec and Intel oneAPI docs"
+ ],
+ "notes": "A string found in a binary shows the runtime knows the name; it does not show the effect. The effect is measured by the MT sweep (S-001b-2)."
+}
