@@ -45,8 +45,8 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
 | E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng 0a (đạt 22/10) — **xong 22/10, audit Đạt** (`audit_engine_session001.md`; F1-F2 sang E-002, F3 sang B-001) |
-| E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack`; kèm F1-F2 của E-001 | engine | E-001 — **xong 23/10, audit Đạt có điều kiện** (`audit_engine_session002.md`; F1-F2 sang E-002b) |
-| E-002b | Sửa F1 (gói đã gỡ sống lại) và F2 (zip có mục thư mục) của `manage_packs`; test khóa phép cắn sống sót (symlink, casefold, xả hàng đợi khi mất thiết bị) | engine | E-002, E-003 — **plan và prompt xong 23/10** (`session002b_plan.md`), chờ chạy; chạy một mình, trước B-001 |
+| E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack`; kèm F1-F2 của E-001 | engine | E-001 — **xong 23/10, audit Đạt có điều kiện** (`audit_engine_session002.md`), điều kiện đóng ở E-002b |
+| E-002b | Sửa F1 (gói đã gỡ sống lại) và F2 (zip có mục thư mục) của `manage_packs`; test khóa phép cắn sống sót (symlink, casefold, xả hàng đợi khi mất thiết bị) | engine | E-002, E-003 — **xong 23/10, audit Đạt** (`audit_engine_session002b.md`); F1-F2 đóng |
 | B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ bộ mô hình tạm (dựng lại sau O-3 nếu đổi) | bench | E-002 |
 | E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` + thư viện chạy `sounddevice`/`soxr`/`numpy` | engine | E-001 — **xong 23/10, audit Đạt** (`audit_engine_session003.md`; tích hợp: `audit_engine_integration_e002_e003.md`) |
 | E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003, gói từ B-001 |
