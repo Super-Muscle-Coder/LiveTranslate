@@ -1,0 +1,46 @@
+# Phân quyền tệp cho các làn (engine)
+
+Orchestrator · Bản 1.0 · 23/10/2026 · Căn cứ: `lanes.md`, `lanes.toml`, bố cục engine ở CLAUDE.md mục 2.
+
+## 1. Nguyên tắc
+
+- Mặc định **mỗi workflow là của một làn**: `engine/workflows/<tên>/**`, `engine/tests/<tên>/**`, `engine/tests/contract/test_<tên>*.py`.
+- Tệp **dùng chung** (không thuộc workflow nào) có **một chủ** cho mỗi đợt song song. Chủ đổi theo đợt, ghi ở mục 3.
+- Cấu hình của workflow nằm ở `workflows/<tên>/configs.toml` (của làn), nên hầu như không có lý do sửa `engine/configs/engine.toml`: tệp này chỉ chứa `environment_config` của hợp đồng và mã thoát, **không làn nào sửa** trừ khi plan nêu từng giá trị.
+- `engine/configs/shared_values.toml` và `engine/tests/contract/` (khung dùng chung của E-001: `conftest`, bộ đối chiếu hợp đồng) là **chỉ đọc** với mọi làn. Cần fixture mới: đặt trong thư mục test của làn mình.
+
+## 2. Bảng chủ — đợt E-002 ∥ E-003
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/workflows/manage_packs/**`, `engine/tests/manage_packs/**`, `engine/tests/contract/test_manage_packs*.py` | E-002 | |
+| `engine/workflows/prepare_runtime/**`, `engine/tests/prepare_runtime/**` | E-002 | Làm F1, F2 (audit E-001). E-003 chỉ **dùng** `event_log` do Main trao, không import mã của `prepare_runtime` |
+| `engine/main.py`, `engine/tests/main/**` | E-002 | Thêm lệnh con `import-pack`, ráp `manage_packs`. E-003 **không** cần Main: `capture_audio` và `inspect_audio_input` được ráp ở E-004/E-006 khi có nơi gọi |
+| `engine/README_dev.md` | E-002 | |
+| `engine/workflows/capture_audio/**`, `engine/workflows/inspect_audio_input/**`, test tương ứng | E-003 | |
+| `engine/requirements.txt`, `engine/requirements-dev.txt`, `pip install` vào `engine\.venv` | E-003 | `sounddevice`, `soxr`, `numpy` nếu cần; E-002 chỉ dùng thư viện chuẩn (`zipfile`, `hashlib`, `json`) |
+| `engine/configs/engine.toml`, `engine/configs/shared_values.toml`, `engine/tests/conftest.py`, `engine/tests/contract/` (khung chung), `engine/pytest.ini` | **Không làn nào** | Chỉ đọc |
+| `.contracts/**`, `.docs/**`, `.plans/**`, `.reviews/**`, `CLAUDE.md`, `.claude/**`, `results/**`, `ui/**`, `bench/**`, `scripts/**` | **Không làn engine nào** | Vùng Orchestrator hoặc layer khác |
+
+Kiểm: `py -3.11 .reviews\tools\check_scope.py lint` → `ok: true`.
+
+## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
+
+| Từ → Đến | Nội dung | Cách xử lý |
+|---|---|---|
+| E-003 → E-002 | Cần thêm dòng vào Main (nếu sau này phát sinh) | Ghi NOTES "Cần từ làn khác"; Orchestrator giao cho E-004/E-006 hoặc phiên tích hợp |
+| E-002 → E-003 | Cần thư viện ngoài | Ghi NOTES; E-003 chỉ thêm khi plan E-003 đã nêu (hiện không có) |
+| Cả hai → Orchestrator | Mâu thuẫn hợp đồng, nghi ngờ giá trị | Dừng và báo (mục "Dừng và báo" của plan) |
+
+Hai workflow này **không gọi nhau** theo hợp đồng (`manage_packs` được `translate_live` gọi; `capture_audio` được `translate_live` gọi), nên không có giao diện hàm giữa hai làn.
+
+## 4. Ai sở hữu việc nào khi audit
+
+Audit làn E-002: các tệp theo `check_scope.py paths --lane E-002`. Audit làn E-003: tương tự. Bước tích hợp (Orchestrator): chạy cả bộ test 3 lần trên cây gộp, kiểm Main ráp `manage_packs` đúng và không ráp gì thừa, kiểm `requirements.txt` đủ cho cả hai làn, `check_contract.py` 0 lỗi, `engine import-pack` chạy được từ dòng lệnh thật.
+
+## 5. Khi thêm đợt song song mới
+
+1. Liệt kê workflow của từng làn và tệp dùng chung mà **ít nhất một** làn cần.
+2. Gán mỗi tệp dùng chung cho đúng một làn (làn cần nó nhiều nhất); làn còn lại nhận yêu cầu qua bàn giao.
+3. Ghi vào mục 2 của tệp này (bảng mới, giữ bảng cũ làm lịch sử) và `lanes.toml`; chạy `lint`.
+4. Nếu tệp dùng chung cần sửa bởi cả hai làn cho phần việc lõi (ví dụ cả hai đều cần thêm lệnh con vào Main) thì **không song song**: chạy tuần tự hoặc tách một phiên tích hợp nhỏ trước.

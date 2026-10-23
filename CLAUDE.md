@@ -73,7 +73,7 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `.claude/` | Skill WCA/iWCA, cấu hình agent | Chủ dự án (Orchestrator chỉ đề xuất, chủ dự án duyệt) | Đọc. **Không bao giờ sửa** |
 | `.docs/` | Tài liệu thiết kế bản 1.1: 01 Tổng quan, 02 Kỹ thuật, 03 Quy trình; 04 Phân rã workflow bản 1.0 | Orchestrator | Đọc |
 | `.contracts/` | `data_schema.yaml`, `api_contract.yaml`, `tools/check_contract.py` | Orchestrator | Đọc. **Không sửa, kể cả khi thấy lỗi** — báo cáo |
-| `.plans/` | `roadmap.md`; `.plans/<layer>/session<NNN>_plan.md`; khung `plan_skeleton.md` | Orchestrator | Đọc plan của phiên mình |
+| `.plans/` | `roadmap.md`; `.plans/<layer>/session<NNN>_plan.md`; khung `plan_skeleton.md` và `plan_skeleton_v2.md`; `lanes.md`, `lanes.toml`, `ownership.md` (vận hành song song) | Orchestrator | Đọc plan của phiên mình |
 | `.reviews/prompts/<layer>/` | Prompt mở đầu từng phiên | Orchestrator | Đọc |
 | `.reviews/audits/<layer>/` | Biên bản audit từng phiên | Orchestrator | Không đọc trước khi phiên kết thúc (tránh viết cho qua audit) |
 | `.reviews/orchestrator_reports/` | Báo cáo của Orchestrator cho chủ dự án | Orchestrator | Không đọc |
@@ -89,6 +89,16 @@ Hai quy tắc đi kèm:
 
 - **Một phiên, một layer.** Agent chỉ ghi trong thư mục của layer được giao. Cần sửa ngoài phạm vi (đặc biệt `.contracts/`) thì dừng và báo.
 - **Dữ liệu thử và mô hình không vào git.** Âm thanh thử, phiếu đồng ý, trọng số mô hình, venv, `build/`, `dist/` nằm ngoài kho (xem `.gitignore` bản 1.0 ngày 20/10). Nếu thấy chúng sắp bị `git add`, dừng và báo.
+
+## 4b. Vận hành song song (từ E-002)
+
+Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** với tập đường dẫn ghi riêng, không giao nhau. Quy tắc đầy đủ: `.plans/lanes.md`; phân quyền tệp: `.plans/ownership.md`; cấu hình máy đọc: `.plans/lanes.toml`.
+
+- Đang ở trong một làn: chỉ ghi trong `allow` của plan; tệp dùng chung (Main, `requirements*.txt`, `engine/configs/`) chỉ làn chủ được sửa; làn khác ghi "Cần từ làn khác" vào NOTES thay vì tự sửa.
+- Chỉ chạy pytest trên thư mục test của làn mình; không `pip install` nếu không phải chủ `requirements`; không dọn dẹp, định dạng lại cả kho hay `git stash/checkout/reset/clean`.
+- Không đọc hay sửa thư mục workflow của làn kia khi nó đang chạy.
+- Người vận hành chụp `check_scope.py snapshot` trước khi mở hai phiên và chạy `check_scope.py check` sau khi cả hai xong; Orchestrator audit từng làn rồi audit tích hợp.
+- Phiên coding phải chạy **cục bộ trên máy Windows** (Windows Terminal trong `E:\LiveTranslate`), không phải phiên đám mây: mã chỉ có ở đám mây thì không kiểm được ở Windows/Python 3.11 và không vào cây làm việc (bài học S-004).
 
 ## 5. Quy ước bắt buộc
 
@@ -110,6 +120,7 @@ Hai quy tắc đi kèm:
 | 14 | Code chạy được ở chế độ `web` không được phụ thuộc pywebview hay `native_dialogs`; tệp đi qua tải lên/tải về | Web làm trước, đóng gói sau cùng; chế độ ứng dụng chỉ thêm vỏ |
 | 15 | **Commit do chủ dự án làm, sau khi phiên coding xong và Orchestrator audit xong.** Mỗi phiên tối đa hai commit: `CAC: <tóm tắt>` (thư mục agent ghi: `engine/`, `ui/`, `bench/`, `scripts/`, `results/`) rồi `OAC: <tóm tắt>` (thư mục Orchestrator ghi: `.contracts/`, `.plans/`, `.reviews/`, `.docs/`, `CLAUDE.md`, `.gitignore`). Tiền tố: CAC = Coding Agent Commit, OAC = Orchestrator Agent Commit. Agent không `git add`/`commit`/`push` | Mốc git sạch sau mỗi lần audit; lịch sử tách rõ ai viết gì; phục vụ truy vết |
 | 16 | Cài thư viện vào venv bằng pip của Python hệ thống, đích là venv: `py -3.11 -m pip --python <venv>\Scripts\python.exe install -r <requirements>`. Không dùng `--trusted-host`, không tắt kiểm chứng chỉ | Diệt virus trên máy phát triển chặn HTTPS bằng chứng chỉ riêng; pip cũ trong venv báo `CERTIFICATE_VERIFY_FAILED` (E-001, S-003) |
+| 17 | Phiên coding chạy **cục bộ** trên máy Windows của chủ dự án, kết quả nằm trong cây làm việc `E:\LiveTranslate`. Không dùng phiên đám mây cho phiên viết mã; nếu lỡ, mã chỉ được audit sau khi vào cây cục bộ | S-004: agent chạy trên Linux/Python 3.13 trong container, mã không có trên máy; không kiểm được ở môi trường thật |
 
 ## 6. Điều cấm
 
@@ -133,17 +144,19 @@ Hai quy tắc đi kèm:
 
 > Mục duy nhất cập nhật mỗi phiên. Chỉ ghi số tự chạy lại.
 
-- **Ngày:** 22/10/2026.
+- **Ngày:** 23/10/2026.
 - **Hợp đồng:** `data_schema` 1.0.0, `api_contract` 1.0.0 — `approved`, mọi Điều khoản `locked`. 18 workflow, 52 điểm giao tiếp. Bộ kiểm `.contracts/tools/check_contract.py`: 0 lỗi.
 - **Chặng:** 0 → 1. Cổng 0a (kỹ thuật) **đạt 22/10**; Cổng 0b (mô hình, O-3) chờ D-1a và S-002. Code engine bắt đầu với bộ mô hình tạm (roadmap 1.1). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
-- **Số kiểm thử:** engine 69 (tự chạy lại 3/3, 22/10); công cụ thu dữ liệu 27.
+- **Số kiểm thử:** engine 69 (tự chạy lại 3/3, 22/10); công cụ thu dữ liệu 43 (tự chạy lại 3/3 trên Python 3.11, 23/10).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện giấy phép (Zipformer-vi, envit5) đã đóng bằng quyết định 22/10: chấp nhận theo thẻ model card, không hỏi tác giả (doc 04 Phần 5 số 13).
 - **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; O-3 (mô hình mặc định). Rủi ro chấp nhận: giấy phép Zipformer-vi và envit5 chỉ theo thẻ, xác minh lại trước phát hành doanh nghiệp. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
 - **Git:** nhánh `master` = `origin/master`; quy ước commit ở mục 5 số 15 (`CAC:`/`OAC:`); mỗi lần commit sau audit, mốc sạch kiểm bằng `git status --short` trống. Sau S-001: 1 commit `CAC` và các commit `OAC`.
 - **E-001 và S-003 (22/10):** chạy song song lần đầu, không xung đột. Audit: E-001 **Đạt** (`audit_engine_session001.md`; F1-F3 chuyển phiên sau: nhật ký không được làm sập chuỗi xử lý khi lỗi đĩa, test khóa luồng, bench gọi `--mode cli`); S-003 **Đạt có điều kiện** (`audit_scripts_session005.md`; điều kiện: micro phải thu được tiếng khi nói, đỉnh ≥ −30 dBFS).
 - **D-1a (22/10 16:09):** kịch bản 200 câu (`.plans/owner/d001_script.jsonl`) chủ dự án đã duyệt; thu **một người nói, nhiều sắc thái** (kế hoạch D-1 mục 11); phần chọn lựa/kiểm tra tách theo câu. Kết luận O-3 sẽ chỉ chắc cho một giọng (rủi ro trong roadmap, D-1b thu thêm người).
-- **Việc kế tiếp:** chủ dự án commit hai `CAC:` rồi `OAC:`; chạy `level-check` khi nói. Chạy phiên scripts S-004 (`session006_plan.md`) **trước khi thu thật**. Orchestrator: O-6 (khung song song), plan E-002 ∥ E-003.
+- **S-004 (23/10):** audit **Đạt** (`audit_scripts_session006.md`): 43 test ×3 trên Python 3.11, số liệu chia 60/40 tự tính lại khớp, 11/14 phép cắn bị bắt (F-a, F-b nhẹ). Agent chạy ở đám mây; chủ dự án cho push nhánh phụ `claude/dataset-tools-session-006-7ftabi`; Orchestrator ghi 6 tệp đã audit vào cây cục bộ. Quy ước 17 từ đây.
+- **O-6 (23/10):** khung vận hành song song xong: `.plans/lanes.md`, `lanes.toml`, `ownership.md`, `plan_skeleton_v2.md`, prompt và audit khung v2, công cụ `.reviews/tools/check_scope.py` (12 test, 3 phép cắn bị bắt). Mục 4b.
+- **Việc kế tiếp:** chủ dự án chạy lại pytest bằng venv Windows, commit `CAC:` S-004, `level-check` khi nói, ký phiếu `spk01`, rồi thu D-1a theo README mục 8. Orchestrator: plan E-002 ∥ E-003 theo O-6.
 
 ## 8. Bản đồ tài liệu
 
