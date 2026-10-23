@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-22#001
-# last_updated_at: 2026-10-22T16:10:00+07:00
+# last_updated_by: coding-agent@2026-10-23#002
+# last_updated_at: 2026-10-23T10:15:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -28,7 +28,7 @@
 #       nhận (args: list[str], context: EngineContext) và trả (nhãn: int, thân: dict); nhãn là nhãn kết quả
 #       của api_contract (200, 400...), thân là đối tượng kiểu được ref hoặc error_body. Main in thân bằng
 #       đúng một lần gọi print_result và thoát bằng cli_exit_codes[nhãn]. Hàm lệnh con không tự print.
-#       Bảng đang rỗng: import-pack thuộc E-002, replay thuộc E-006.
+#       Bảng hiện có import-pack (E-002); replay thuộc E-006.
 #     written_at: 2026-10-22
 #   - content: >
 #       Nhận event_log: Main tạo một đối tượng duy nhất (prepare_runtime) và trao qua EngineContext.event_log
@@ -43,6 +43,13 @@
 #       mã thoát 2. stdout của chế độ cli chỉ có một dòng JSON ASCII (ensure_ascii) để không phụ thuộc
 #       bảng mã của bảng điều khiển; thông báo người đọc ra stderr (đã reconfigure UTF-8).
 #     written_at: 2026-10-22
+#   - content: >
+#       import-pack (E-002): Main chỉ ánh xạ đối số (--input <json> hoặc --archive_path <đường dẫn>, loại trừ
+#       nhau; cả hai hay không cái nào, hoặc tệp JSON không đọc được/không phải đối tượng -> nhãn 400) thành
+#       import_order rồi gọi ManagePacksRouter.import_pack_cli; mọi kiểm tra còn lại ở Routers. Workflow
+#       manage_packs được ráp theo ngày giờ gọi lệnh (lazy import) với EngineConfig.packs_dir, engine_version và
+#       event_log của Main. Chưa ráp capture_audio và inspect_audio_input (E-003, thuộc E-004/E-006).
+#     written_at: 2026-10-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -61,10 +68,12 @@ ENGINE_DIR = Path(__file__).resolve().parent
 ENGINE_TOML = ENGINE_DIR / "configs" / "engine.toml"
 SHARED_VALUES_TOML = ENGINE_DIR / "configs" / "shared_values.toml"
 PREPARE_RUNTIME_TOML = ENGINE_DIR / "workflows" / "prepare_runtime" / "configs.toml"
+MANAGE_PACKS_TOML = ENGINE_DIR / "workflows" / "manage_packs" / "configs.toml"
 
 LABEL_OK = 200
 LABEL_VALIDATION = 400
 LABEL_INTERNAL = 500
+ERR_VALIDATION = "ERR_VALIDATION"
 MODES = ("cli", "web", "desktop")
 DEFAULT_MODE = "web"
 NOT_AVAILABLE_MESSAGES = {
@@ -190,6 +199,49 @@ def build_event_log(config: EngineConfig):
         **read_toml(PREPARE_RUNTIME_TOML),
     )
     return PrepareRuntimeService(runtime_config, LogFiles(), SystemClock()).prepare()
+
+
+def build_manage_packs_router(context: EngineContext):
+    from workflows.manage_packs.adapters import PackFiles, SystemClock, ZipOpener
+    from workflows.manage_packs.entities import ManagePacksConfig
+    from workflows.manage_packs.routers import ManagePacksRouter
+    from workflows.manage_packs.services import ManagePacksService
+
+    config = ManagePacksConfig.from_toml(
+        context.config.packs_dir, context.config.engine_version, read_toml(MANAGE_PACKS_TOML)
+    )
+    service = ManagePacksService(config, PackFiles(), ZipOpener(), SystemClock(), context.event_log)
+    return ManagePacksRouter(service, config)
+
+
+def parse_import_pack_args(args: list[str]) -> dict:
+    parser = _Parser(prog="engine import-pack", add_help=False, allow_abbrev=False)
+    parser.add_argument("--input", dest="input_path", default=None)
+    parser.add_argument("--archive_path", dest="archive_path", default=None)
+    parsed = parser.parse_args(args)
+    if (parsed.input_path is None) == (parsed.archive_path is None):
+        raise UsageError("give exactly one of --input and --archive_path")
+    if parsed.archive_path is not None:
+        return {"archive_path": parsed.archive_path}
+    try:
+        with open(parsed.input_path, encoding="utf-8-sig") as handle:
+            order = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise UsageError(f"--input cannot be read as JSON: {type(exc).__name__}") from exc
+    if not isinstance(order, dict):
+        raise UsageError("--input must contain a JSON object")
+    return order
+
+
+def import_pack_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
+    try:
+        order = parse_import_pack_args(args)
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return build_manage_packs_router(context).import_pack_cli(order)
+
+
+CLI_COMMANDS["import-pack"] = import_pack_command
 
 
 def run(argv: list[str]) -> int:

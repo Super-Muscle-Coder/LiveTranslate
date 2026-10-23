@@ -26,7 +26,7 @@ Test không ghi vào `%LOCALAPPDATA%\LiveTranslate`: tiến trình con chạy v�
 engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--data-root DIR] <lệnh_con> ...
 ```
 
-Ở phiên E-001 chỉ chế độ `cli` chạy được và bảng lệnh con rỗng: không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Chế độ `web` (E-007) và `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr.
+Chỉ chế độ `cli` chạy được (E-001, E-002); lệnh con hiện có: `import-pack`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Chế độ `web` (E-007) và `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr.
 
 Main từ chối chạy (mã thoát 1) nếu `torch`, `faster_whisper` hoặc `whisper` import được.
 
@@ -52,3 +52,77 @@ event_log.current_path();  event_log.dropped_count;  event_log.close()
 ## Mở rộng `environment_config`
 
 Thêm khóa vào `configs/engine.toml`, thêm trường vào `EngineConfig` và `build_config` trong `main.py`. Cổng, token, origin phát triển thuộc E-007.
+
+
+## Chạy kiểm thử theo làn (vận hành song song)
+
+Mỗi làn chỉ chạy test của mình, không chạy cả `engine	ests` (luật L2 của `.plans/lanes.md`). Làn E-002:
+
+```
+engine\.venv\Scripts\python -m pytest engine\tests\manage_packs engine\tests\contract\test_manage_packs_contract.py engine\tests\prepare_runtime engine\tests\main -q
+```
+
+Test dựng gói giả bằng `engine/tests/manage_packs/mp_support.py` (`make_pack`) trong thư mục tạm; không bao giờ ghi vào `%LOCALAPPDATA%`.
+
+## `engine import-pack`
+
+```
+engine\.venv\Scripts\python engine\main.py --mode cli --data-root DIR import-pack --archive_path <zip>
+engine\.venv\Scripts\python engine\main.py --mode cli --data-root DIR import-pack --input <order.json>
+```
+
+`--input` là tệp JSON `{"archive_path": "<zip>"}`. Đúng một trong hai cách; cả hai hay không cái nào, hoặc tệp JSON không đọc được, không phải đối tượng, có trường thừa: `ERR_VALIDATION`. Stdout là đúng một dòng JSON (`pack_import_result` hoặc `error_body`); mã thoát: 200 -> 0, 400 -> 2, 404 -> 3, 422 -> 5, 500 -> 1. Gói được cài vào `<data-root>\packs\<pack_id>\` (bản cũ cùng `pack_id` bị thay, `replaced_version` cho biết phiên bản cũ).
+
+## Cấu trúc zip của gói (B-001 dựng theo mục này)
+
+Hợp đồng (`data_schema` mandatory_rules) và `manage_packs` (D1-D2, D4, D6):
+
+- Zip có **đúng một thư mục gốc** tên `<pack_id>-<version>/`, trùng `pack_id` và `version` trong manifest. Mọi mục nằm dưới thư mục gốc; không có mục thư mục riêng, không mã hóa, không liên kết tượng trưng.
+- `<pack_id>-<version>/manifest.json` (UTF-8, có thể có BOM) đúng 15 khóa của `pack_manifest`.
+- Tập tệp dưới thư mục gốc (trừ `manifest.json`) **bằng đúng** tập `files[].path`. `license.license_text_file` và `glossary_file` (nếu khác `null`) phải nằm trong `files`.
+- Tên: `pack_id` gồm `a-z 0-9 . _ -`, 1-64 ký tự, không bắt đầu bằng dấu chấm, không kết thúc bằng dấu chấm, không phải tên dành riêng của Windows (`CON`, `NUL`...). `version` khớp `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`. Đường dẫn tệp chỉ gồm `A-Za-z0-9._-` và `/`, mỗi thành phần không rỗng, không `.`/`..`, không kết thúc bằng dấu chấm, không phải tên dành riêng của Windows; không tên trùng khi bỏ phân biệt hoa thường; không có tệp trùng tên thư mục của tệp khác.
+- Giới hạn: tối đa 200 mục, 4096 MiB tổng, 2048 MiB mỗi tệp, tỷ lệ nén tối đa 200 với tệp lớn hơn 1 MiB.
+- Mỗi tệp trong `files` có `sha256` (64 ký tự hex thường) và `size_bytes` đúng với nội dung.
+
+```json
+{
+  "manifest_version": 1,
+  "pack_id": "example-mt",
+  "version": "1.0.0",
+  "kind": "mt",
+  "languages": ["aa", "bb"],
+  "directions": [{"source_lang": "aa", "target_lang": "bb"}, {"source_lang": "bb", "target_lang": "aa"}],
+  "engine_type": "ct2_seq2seq",
+  "commit_mode": null,
+  "needs_punctuation": false,
+  "min_tier": "minimum",
+  "recommended_threads": 2,
+  "min_engine_version": "0.1.0",
+  "files": [
+    {"path": "model.bin", "sha256": "<64 hex>", "size_bytes": 123},
+    {"path": "LICENSE.txt", "sha256": "<64 hex>", "size_bytes": 45},
+    {"path": "glossary.json", "sha256": "<64 hex>", "size_bytes": 2}
+  ],
+  "license": {"name": "...", "attribution_text": "...", "license_text_file": "LICENSE.txt",
+              "upstream_url": "https://...", "upstream_revision": "..."},
+  "glossary_file": "glossary.json"
+}
+```
+
+Ràng buộc của manifest (rút gọn từ D7, D8):
+
+| Trường | Ràng buộc |
+|---|---|
+| `manifest_version` | bằng `1` |
+| `kind` / `engine_type` | `vad` <-> `silero_vad`; `asr` <-> `sherpa_offline_transducer` hoặc `sherpa_streaming`; `mt` <-> `ct2_seq2seq` |
+| `vad` | `languages = []`, `directions = []`, `commit_mode = null` |
+| `asr` | `languages` không rỗng, `directions = []`, `commit_mode` khác `null` (`streaming`, `segment_redecode`, `final_only`) |
+| `mt` | `directions` không rỗng, `languages` = đúng tập mọi ngôn ngữ trong `directions`, `commit_mode = null` |
+| `directions[]` | `source_lang != target_lang`; mã ngôn ngữ khớp `^[a-z]{2}$` |
+| `min_tier` | `below_minimum`, `minimum` hoặc `recommended` |
+| `recommended_threads` | số nguyên >= 1 |
+| `min_engine_version` | các số cách nhau dấu chấm; lớn hơn phiên bản engine hiện hành -> `ERR_PACK_INVALID` |
+| `files` | không rỗng; `size_bytes >= 0` |
+| `license` | đủ 5 chuỗi; `attribution_text` và `license_text_file` không rỗng |
+
+Khóa thừa hoặc thiếu ở bất kỳ cấp nào của manifest -> `ERR_PACK_INVALID`.

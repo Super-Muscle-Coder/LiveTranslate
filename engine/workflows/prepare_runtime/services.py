@@ -2,8 +2,8 @@
 # workflow: prepare_runtime
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-22#001
-# last_updated_at: 2026-10-22T16:10:00+07:00
+# last_updated_by: coding-agent@2026-10-23#002
+# last_updated_at: 2026-10-23T10:15:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -32,9 +32,20 @@
 #       Quyết định nội bộ plan chưa chốt: end_session khi không có phiên là no-op; value_ms phải hữu hạn
 #       (NaN/inf không phải JSON hợp lệ); client_id chỉ kiểm kiểu chuỗi (hợp đồng chưa có ràng buộc ngoài
 #       ghi chú formats); sự kiện làm tệp đang ghi vượt ngưỡng thì bị bỏ (tệp không bao giờ vượt ngưỡng);
-#       xóa tệp thất bại (OSError) thì bỏ qua tệp đó; lỗi ghi đĩa (OSError khi ghi) chưa được xử lý, truyền
-#       lên bên gọi.
+#       xóa tệp thất bại (OSError) thì bỏ qua tệp đó.
 #     written_at: 2026-10-22
+#   - content: >
+#       F1 (E-002, đã xử lý): OSError khi mở, ghi hay đóng tệp nhật ký không bao giờ truyền lên bên gọi. Sự kiện
+#       bị bỏ và tính vào dropped_count, một cảnh báo stderr cho mỗi loại lỗi (tên lớp + errno); handle hỏng
+#       được bỏ và mở lại ở lần ghi sau (kích thước đọc lại từ đĩa). Phiên đang mở mà handle hỏng vẫn ghi vào
+#       tệp phiên (định tuyến theo session_id, không theo handle). Lỗi dọn nhật ký (prune) cũng chỉ cảnh báo.
+#       EventShapeError và EventLogStateError vẫn ném.
+#     written_at: 2026-10-23
+#   - content: >
+#       F2 (E-002, đã xử lý): test khóa luồng ở tests/prepare_runtime/test_prepare_runtime_resilience.py dùng
+#       sys.setswitchinterval(1e-6) để GIL không che lỗi; bộ đếm byte nội bộ _process_size được so với kích
+#       thước tệp thật.
+#     written_at: 2026-10-23
 #   - content: >
 #       Dọn nhật ký chỉ xét tệp trực tiếp trong log_dir khớp process_file_pattern hoặc session_file_pattern;
 #       tệp đang ghi (tiến trình, phiên) được tính vào tổng dung lượng nhưng không bao giờ bị xóa.
@@ -46,6 +57,7 @@ import json
 import math
 import os
 import re
+import sys
 import threading
 from dataclasses import asdict
 from typing import TextIO
@@ -118,6 +130,7 @@ class EventLog:
         self._log_text = False
         self._closed = False
         self._dropped = 0
+        self._warned: set[tuple[str, int | None]] = set()
 
     @property
     def dropped_count(self) -> int:
@@ -174,20 +187,27 @@ class EventLog:
                 raise EventShapeError(f"log_text must be bool: {log_text!r}")
             if self._session_id is not None:
                 raise EventLogStateError(f"session {self._session_id} is still open")
-            prune_logs(self._config, self._files, self._clock, self._active_paths())
+            try:
+                prune_logs(self._config, self._files, self._clock, self._active_paths())
+            except OSError as exc:
+                self._warn_once(exc)
             path = os.path.join(self._config.log_dir, session_id + self._config.log_file_suffix)
-            self._session_handle = self._files.open_append(path)
-            self._session_size = self._files.size_of(path)
             self._session_path = path
             self._session_id = session_id
             self._log_text = log_text
+            self._session_handle = None
+            self._session_size = 0
+            try:
+                self._session_handle = self._files.open_append(path)
+                self._session_size = self._files.size_of(path)
+            except OSError as exc:
+                self._abandon_handle(session=True)
+                self._warn_once(exc)
             return path
 
     def end_session(self) -> None:
         with self._lock:
-            if self._session_handle is not None:
-                self._files.close(self._session_handle)
-            self._session_handle = None
+            self._abandon_handle(session=True)
             self._session_path = None
             self._session_id = None
             self._session_size = 0
@@ -199,11 +219,8 @@ class EventLog:
 
     def close(self) -> None:
         with self._lock:
-            for handle in (self._session_handle, self._process_handle):
-                if handle is not None:
-                    self._files.close(handle)
-            self._session_handle = None
-            self._process_handle = None
+            self._abandon_handle(session=True)
+            self._abandon_handle(session=False)
             self._session_path = None
             self._session_id = None
             self._log_text = False
@@ -252,21 +269,62 @@ class EventLog:
 
     def _write(self, line: str) -> None:
         line_bytes = len((line + "\n").encode("utf-8", errors="replace"))
-        if self._session_handle is not None:
+        try:
+            if self._session_id is not None:
+                self._write_session(line, line_bytes)
+            else:
+                self._write_process(line, line_bytes)
+        except OSError as exc:
+            self._dropped += 1
+            self._warn_once(exc)
+
+    def _write_session(self, line: str, line_bytes: int) -> None:
+        try:
+            if self._session_handle is None:
+                self._session_handle = self._files.open_append(self._session_path)
+                self._session_size = self._files.size_of(self._session_path)
             if self._session_size + line_bytes > self._active_cap:
                 self._dropped += 1
                 return
             self._session_size += self._files.write_line(self._session_handle, line)
+        except OSError:
+            self._abandon_handle(session=True)
+            raise
+
+    def _write_process(self, line: str, line_bytes: int) -> None:
+        try:
+            if self._process_handle is None:
+                if self._process_path is None:
+                    name = f"{self._config.process_file_prefix}{self._clock.utc_stamp()}-{self._clock.process_id()}"
+                    self._process_path = os.path.join(self._config.log_dir, name + self._config.log_file_suffix)
+                self._process_handle = self._files.open_append(self._process_path)
+                self._process_size = self._files.size_of(self._process_path)
+            if self._process_size + line_bytes > self._active_cap:
+                self._dropped += 1
+                return
+            self._process_size += self._files.write_line(self._process_handle, line)
+        except OSError:
+            self._abandon_handle(session=False)
+            raise
+
+    def _abandon_handle(self, *, session: bool) -> None:
+        handle = self._session_handle if session else self._process_handle
+        if session:
+            self._session_handle = None
+        else:
+            self._process_handle = None
+        if handle is not None:
+            try:
+                self._files.close(handle)
+            except OSError:
+                pass
+
+    def _warn_once(self, exc: OSError) -> None:
+        key = (type(exc).__name__, exc.errno)
+        if key in self._warned:
             return
-        if self._process_size + line_bytes > self._active_cap:
-            self._dropped += 1
-            return
-        if self._process_handle is None:
-            name = f"{self._config.process_file_prefix}{self._clock.utc_stamp()}-{self._clock.process_id()}"
-            self._process_path = os.path.join(self._config.log_dir, name + self._config.log_file_suffix)
-            self._process_handle = self._files.open_append(self._process_path)
-            self._process_size = self._files.size_of(self._process_path)
-        self._process_size += self._files.write_line(self._process_handle, line)
+        self._warned.add(key)
+        sys.stderr.write(f"event_log: {type(exc).__name__} (errno {exc.errno}) while writing the log; events are dropped\n")
 
 
 class PrepareRuntimeService:
@@ -276,5 +334,8 @@ class PrepareRuntimeService:
         self._clock = clock
 
     def prepare(self) -> EventLog:
-        prune_logs(self._config, self._files, self._clock, protected=set())
+        try:
+            prune_logs(self._config, self._files, self._clock, protected=set())
+        except OSError as exc:
+            sys.stderr.write(f"event_log: {type(exc).__name__} (errno {exc.errno}) while pruning logs\n")
         return EventLog(self._config, self._files, self._clock)

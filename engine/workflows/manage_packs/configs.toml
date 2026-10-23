@@ -1,0 +1,50 @@
+# Giá trị nội bộ của manage_packs (không có trong hợp đồng, trừ pivot_language: hợp đồng ghi
+# "dịch qua tiếng Anh làm trung gian"). Main đọc tệp này và trao vào ManagePacksConfig.
+pivot_language = "en"
+supported_manifest_version = 1
+
+pack_id_pattern = '^[a-z0-9_-][a-z0-9._-]{0,63}$'
+version_pattern = '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
+language_pattern = '^[a-z]{2}$'
+path_pattern = '^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'
+engine_version_pattern = '^[0-9]+(\.[0-9]+)*$'
+sha256_pattern = '^[0-9a-f]{64}$'
+
+# Giới hạn giải nén (D6). Kiểm trên số byte thực đọc.
+max_entries = 200
+max_total_uncompressed_mb = 4096
+max_file_mb = 2048
+max_manifest_kb = 1024
+max_compression_ratio = 200
+ratio_check_min_bytes = 1048576
+chunk_bytes = 1048576
+bytes_per_mb = 1048576
+
+rename_retries = 5
+rename_retry_ms = 100
+
+max_license_text_kb = 256
+truncated_marker = "[truncated]"
+detail_max_chars = 200
+
+staging_dir_name = ".staging"
+old_suffix = ".old"
+manifest_name = "manifest.json"
+zip_suffix = ".zip"
+upload_temp_suffix = ".upload.zip"
+
+windows_reserved_names = [
+  "CON", "PRN", "AUX", "NUL",
+  "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+  "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+]
+
+# Thứ tự mức máy, thấp đến cao (tier_name của hợp đồng).
+tier_order = ["below_minimum", "minimum", "recommended"]
+commit_modes = ["streaming", "segment_redecode", "final_only"]
+
+# Loại mô hình (engine_type của hợp đồng) hợp lệ cho từng loại gói (pack_kind).
+[kind_engine_types]
+vad = ["silero_vad"]
+asr = ["sherpa_offline_transducer", "sherpa_streaming"]
+mt = ["ct2_seq2seq"]

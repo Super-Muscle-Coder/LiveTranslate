@@ -39,7 +39,7 @@ def test_cli_unknown_subcommand_is_validation_error(run_main, data_root):
     assert_error_body(one_json_line(result), "ERR_VALIDATION")
 
 
-def test_cli_import_pack_is_still_unknown_in_this_session(run_main, data_root):
+def test_cli_import_pack_with_unreadable_input_is_validation_error(run_main, data_root):
     result = run_main("--mode", "cli", "--data-root", str(data_root), "import-pack", "--input", "x.json")
     assert result.returncode == 2
     assert_error_body(one_json_line(result), "ERR_VALIDATION")
