@@ -336,7 +336,9 @@ def test_symbolic_link_entry(router, packs_dir, tmp_path):
 
 
 def test_directory_entry(router, packs_dir, tmp_path):
-    assert_rejected(router, packs_dir, make_pack(tmp_path, "vad-a", "1.0.0", "vad", extra=[("vad-a-1.0.0/dir/", b"")]))
+    # E-002b (F2): đổi từ "bị từ chối" sang "được bỏ qua" — zip thật (Explorer, 7-Zip, zip -r) có mục thư mục.
+    import_ok(router, make_pack(tmp_path, "vad-a", "1.0.0", "vad", extra=[("vad-a-1.0.0/dir/", b"")]))
+    assert not (packs_dir / "vad-a" / "dir").exists()
 
 
 def test_zip_bomb_by_compression_ratio(router, packs_dir, tmp_path):

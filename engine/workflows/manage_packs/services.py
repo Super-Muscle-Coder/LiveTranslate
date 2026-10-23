@@ -3,7 +3,7 @@
 # clause: clause_b_engine
 # component: services
 # last_updated_by: coding-agent@2026-10-23#002
-# last_updated_at: 2026-10-23T10:15:00+07:00
+# last_updated_at: 2026-10-23T10:57:23+07:00
 #
 # EXPERIENCES: []
 #
@@ -21,6 +21,15 @@
 #     recorded_at: 2026-10-23T10:15:00+07:00
 #
 # NOTES:
+#   - content: >
+#       E-002b. F1 (gỡ không sống lại): gỡ đổi tên sang <pack_id>.<uuid>.removed (configs removed_suffix), không
+#       dùng .old nữa; _clean_staging luôn xóa mục .removed, chỉ .old theo D5 mới được khôi phục; xóa lỗi chỉ in
+#       một cảnh báo stderr (_discard) và lần khởi tạo sau thử lại; đổi tên lỗi -> gói còn nguyên, 500.
+#       F2 (mục thư mục trong zip): mục `x/` (file_size 0, không mã hóa, không symlink) qua check_relative_path
+#       với tên bỏ '/' cuối, tính vào max_entries và vào trùng tên không phân biệt hoa thường (cả với tệp),
+#       bị bỏ qua khi so tập tệp và không tạo trên đĩa. __MACOSX/, .DS_Store, Thumbs.db không được miễn trừ.
+#       Test cũ test_directory_entry đổi từ "bị từ chối" sang "được bỏ qua" (hành vi cũ là lỗi D6).
+#     written_at: 2026-10-23
 #   - content: >
 #       Quyết định nội bộ (plan E-002, D1-D16, đã sửa 23/10 theo hợp đồng). D1: zip có đúng một thư mục gốc
 #       <pack_id>-<version>/ chứa manifest.json; tên khớp manifest; thư mục gốc không được lưu, thư mục cài là
@@ -54,6 +63,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import threading
 from dataclasses import dataclass, field
 
@@ -320,6 +330,9 @@ class ManagePacksService:
         suffix = self._c.old_suffix
         for name in self._files.list_dir_names(self._staging):
             path = os.path.join(self._staging, name)
+            if name.endswith(self._c.removed_suffix):
+                self._discard(path)
+                continue
             if name.endswith(suffix) and "." in name[: -len(suffix)]:
                 pack_id = name[: -len(suffix)].rsplit(".", 1)[0]
                 target = os.path.join(self._c.packs_dir, pack_id)
@@ -329,10 +342,14 @@ class ManagePacksService:
                         continue
                     except OSError:
                         pass
-            try:
-                self._files.remove_tree(path)
-            except OSError:
-                pass
+            self._discard(path)
+
+    def _discard(self, path: str) -> None:
+        """Xóa một mục trong .staging; lỗi (antivirus giữ handle) chỉ cảnh báo, lần khởi tạo sau thử lại."""
+        try:
+            self._files.remove_tree(path)
+        except OSError as exc:
+            print(f"manage_packs: cannot delete {os.path.basename(path)}: {type(exc).__name__}", file=sys.stderr)
 
     def _id_is_valid(self, pack_id: str) -> bool:
         try:
@@ -456,13 +473,10 @@ class ManagePacksService:
             target = os.path.join(self._c.packs_dir, pack_id)
             if not self._files.is_dir(target):
                 raise PackNotFoundError("pack is not installed", pack_id)
-            old = os.path.join(self._staging, f"{pack_id}.{self._clock.new_id()}{self._c.old_suffix}")
+            gone = os.path.join(self._staging, f"{pack_id}.{self._clock.new_id()}{self._c.removed_suffix}")
             self._files.make_dirs(self._staging)
-            self._rename(target, old)
-            try:
-                self._files.remove_tree(old)
-            except OSError:
-                pass
+            self._rename(target, gone)
+            self._discard(gone)
             self._integrity.pop(pack_id, None)
             self._refresh()
             self._emit("pack_removed", pack_id)
@@ -512,7 +526,7 @@ class ManagePacksService:
                     self._check_manifest_against_engine(manifest)
                     if root != f"{manifest.pack_id}-{manifest.version}":
                         raise PackInvalidError("root directory name does not match pack_id and version", root)
-                    self._check_file_set(manifest, root, {e.name for e in entries})
+                    self._check_file_set(manifest, root, {e.name for e in entries if not e.is_dir})
                     self._files.make_dirs(staged)
                     self._extract(source, entries, root, manifest, manifest_bytes, staged)
             except BadArchiveError as exc:
@@ -533,18 +547,19 @@ class ManagePacksService:
         seen: set[str] = set()
         for entry in entries:
             name = entry.name
-            if entry.is_dir:
-                raise PackInvalidError("archive has a directory entry", name)
             if entry.encrypted:
                 raise PackInvalidError("archive has an encrypted entry", name)
             if entry.is_symlink:
                 raise PackInvalidError("archive has a symbolic link", name)
-            self._validator.check_relative_path(name, "zip entry")
-            if name.casefold() in seen:
+            if entry.is_dir and entry.file_size > 0:
+                raise PackInvalidError("archive has a directory entry with data", name)
+            path = name[:-1] if entry.is_dir else name  # mục thư mục: kiểm tên bỏ dấu '/' cuối như mọi đường dẫn
+            self._validator.check_relative_path(path, "zip entry")
+            if path.casefold() in seen:
                 raise PackInvalidError("archive has duplicate entry names", name)
-            seen.add(name.casefold())
-            parts = name.split("/")
-            if len(parts) < 2:
+            seen.add(path.casefold())
+            parts = path.split("/")
+            if len(parts) < 2 and not entry.is_dir:
                 raise PackInvalidError("entry is outside the single root directory", name)
             roots.add(parts[0])
         if len(roots) != 1:

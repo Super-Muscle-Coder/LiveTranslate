@@ -72,6 +72,7 @@ class ManagePacksConfig:
     detail_max_chars: int
     staging_dir_name: str
     old_suffix: str
+    removed_suffix: str
     manifest_name: str
     zip_suffix: str
     upload_temp_suffix: str

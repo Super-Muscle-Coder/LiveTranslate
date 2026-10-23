@@ -28,7 +28,8 @@ truncated_marker = "[truncated]"
 detail_max_chars = 200
 
 staging_dir_name = ".staging"
-old_suffix = ".old"
+old_suffix = ".old"        # bản cũ chờ thay của nhập thay thế (khôi phục được nếu bị ngắt)
+removed_suffix = ".removed"  # gói đã gỡ chờ xóa (không bao giờ khôi phục)
 manifest_name = "manifest.json"
 zip_suffix = ".zip"
 upload_temp_suffix = ".upload.zip"

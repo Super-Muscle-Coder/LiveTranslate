@@ -82,7 +82,7 @@ def make_manifest(pack_id: str, version: str, kind: str, contents: dict[str, byt
 def make_pack(tmp: Path, pack_id: str = "pk-one", version: str = "1.0.0", kind: str = "vad", *,
               languages=(), directions=(), commit_mode=None, glossary: bool = False, contents=None,
               root: str | None = None, tamper: dict | None = None, omit=(), extra=(), mutate=None,
-              zip_name: str | None = None, **over) -> PackZip:
+              zip_name: str | None = None, dir_entries: bool = False, **over) -> PackZip:
     contents = dict(contents) if contents is not None else default_contents(glossary)
     engine_types = {"vad": "silero_vad", "asr": "sherpa_offline_transducer", "mt": "ct2_seq2seq"}
     dirs = [{"source_lang": a, "target_lang": b} for a, b in directions]
@@ -99,13 +99,21 @@ def make_pack(tmp: Path, pack_id: str = "pk-one", version: str = "1.0.0", kind: 
     zip_dir.mkdir(parents=True, exist_ok=True)
     path = zip_dir / (zip_name or f"{pack_id}-{version}.zip")
     write_zip(path, manifest, {**contents, **(tamper or {})}, root=root if root is not None else f"{pack_id}-{version}",
-              omit=omit, extra=extra)
+              omit=omit, extra=extra, dir_entries=dir_entries)
     return PackZip(path, manifest, contents)
 
 
-def write_zip(path: Path, manifest: dict, contents: dict[str, bytes], *, root: str | None, omit=(), extra=()) -> None:
+def write_zip(path: Path, manifest: dict, contents: dict[str, bytes], *, root: str | None, omit=(), extra=(),
+              dir_entries: bool = False) -> None:
     prefix = f"{root}/" if root else ""
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        if dir_entries:
+            dirs = [prefix] if prefix else []
+            for name in contents:
+                parts = name.split("/")[:-1]
+                dirs += [prefix + "/".join(parts[:i + 1]) + "/" for i in range(len(parts))]
+            for d in dict.fromkeys(dirs):
+                z.writestr(d, b"")
         z.writestr(prefix + "manifest.json", json.dumps(manifest))
         for name, data in contents.items():
             if name not in omit:

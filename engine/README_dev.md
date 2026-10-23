@@ -77,12 +77,13 @@ engine\.venv\Scripts\python engine\main.py --mode cli --data-root DIR import-pac
 
 Hợp đồng (`data_schema` mandatory_rules) và `manage_packs` (D1-D2, D4, D6):
 
-- Zip có **đúng một thư mục gốc** tên `<pack_id>-<version>/`, trùng `pack_id` và `version` trong manifest. Mọi mục nằm dưới thư mục gốc; không có mục thư mục riêng, không mã hóa, không liên kết tượng trưng.
+- Zip có **đúng một thư mục gốc** tên `<pack_id>-<version>/`, trùng `pack_id` và `version` trong manifest. Mọi mục nằm dưới thư mục gốc; không mã hóa, không liên kết tượng trưng. **Mục thư mục được phép** (zip từ Explorer, 7-Zip, `zip -r`, `Compress-Archive` có chúng): tên kết thúc `/`, không dữ liệu; chúng qua cùng luật tên, đếm vào giới hạn mục, bị bỏ qua khi so tập tệp và không bao giờ được tạo riêng trên đĩa (thư mục rỗng không được cài). `__MACOSX/`, `.DS_Store`, `Thumbs.db` **không** được miễn trừ: zip có chúng bị từ chối (thư mục gốc thứ hai hoặc tệp thừa), hãy dọn trước khi nén.
 - `<pack_id>-<version>/manifest.json` (UTF-8, có thể có BOM) đúng 15 khóa của `pack_manifest`.
 - Tập tệp dưới thư mục gốc (trừ `manifest.json`) **bằng đúng** tập `files[].path`. `license.license_text_file` và `glossary_file` (nếu khác `null`) phải nằm trong `files`.
 - Tên: `pack_id` gồm `a-z 0-9 . _ -`, 1-64 ký tự, không bắt đầu bằng dấu chấm, không kết thúc bằng dấu chấm, không phải tên dành riêng của Windows (`CON`, `NUL`...). `version` khớp `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`. Đường dẫn tệp chỉ gồm `A-Za-z0-9._-` và `/`, mỗi thành phần không rỗng, không `.`/`..`, không kết thúc bằng dấu chấm, không phải tên dành riêng của Windows; không tên trùng khi bỏ phân biệt hoa thường; không có tệp trùng tên thư mục của tệp khác.
 - Giới hạn: tối đa 200 mục, 4096 MiB tổng, 2048 MiB mỗi tệp, tỷ lệ nén tối đa 200 với tệp lớn hơn 1 MiB.
 - Mỗi tệp trong `files` có `sha256` (64 ký tự hex thường) và `size_bytes` đúng với nội dung.
+- Vận hành: gỡ gói đổi tên thư mục sang `.staging\<pack_id>.<uuid>.removed` rồi xóa; xóa lỗi (antivirus giữ handle) chỉ cảnh báo stderr, gói vẫn coi là đã gỡ và lần khởi tạo sau thử xóa lại. Mục `.removed` không bao giờ được khôi phục; chỉ `.old` (bản cũ của nhập thay thế bị ngắt) được khôi phục khi `<pack_id>` không còn.
 
 ```json
 {
