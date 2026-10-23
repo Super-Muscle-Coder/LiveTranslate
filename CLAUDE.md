@@ -157,7 +157,8 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **S-004 (23/10):** audit **Đạt** (`audit_scripts_session006.md`): 43 test ×3 trên Python 3.11, số liệu chia 60/40 tự tính lại khớp, 11/14 phép cắn bị bắt (F-a, F-b nhẹ). Agent chạy ở đám mây; chủ dự án cho push nhánh phụ `claude/dataset-tools-session-006-7ftabi`; Orchestrator ghi 6 tệp đã audit vào cây cục bộ. Quy ước 17 từ đây.
 - **O-6 (23/10):** khung vận hành song song xong: `.plans/lanes.md`, `lanes.toml`, `ownership.md`, `plan_skeleton_v2.md`, prompt và audit khung v2, công cụ `.reviews/tools/check_scope.py` (12 test, 3 phép cắn bị bắt). Mục 4b.
 - **S-004 đã commit và push (23/10)**; pytest trên Windows: 43 passed. Chủ dự án chốt: lần sau chạy cục bộ; cloud khi nào dùng sẽ báo trước.
-- **Việc kế tiếp:** chủ dự án `level-check` khi nói, ký phiếu `spk01`, thu D-1a (README mục 8). **Plan + prompt E-002 ∥ E-003 đã xong (23/10)**: chủ dự án chạy hai phiên cục bộ song song theo `.plans/lanes.md` mục 3; Orchestrator audit từng làn rồi tích hợp, sau đó O-3 chuẩn bị.
+- **E-002 ∥ E-003 (23/10):** chạy song song cục bộ lần đầu. Audit: E-003 **Đạt** (`audit_engine_session003.md`); E-002 **Đạt có điều kiện** (`audit_engine_session002.md`: F1 gói đã gỡ sống lại sau khởi động lại, F2 zip có mục thư mục bị từ chối — đã tái hiện); tích hợp **Đạt có điều kiện** (`audit_engine_integration_e002_e003.md`). Tự chạy lại: E-002 260 ×3, E-003 136 + 2 skipped ×3, cả bộ 408 + 2 skipped; `engine import-pack` thật chạy được; 34 phép cắn Orchestrator: 30 bị bắt, 4 sống sót (đã phân loại).
+- **Việc kế tiếp:** chủ dự án xử lý `engine.pyproj` (Visual Studio đổi, không phải agent), commit `CAC:` mỗi làn rồi `OAC:`; chạy `level-check` khi nói theo từng host API (WASAPI toàn số 0, MME −96,7 dBFS trên Realtek), ký phiếu `spk01`, thu D-1a. **Phiên E-002b** (sửa F1-F2, khóa phép cắn; `session002b_plan.md`) chạy một mình, rồi B-001 và E-004.
 
 ## 8. Bản đồ tài liệu
 
