@@ -26,7 +26,7 @@ Test không ghi vào `%LOCALAPPDATA%\LiveTranslate`: tiến trình con chạy v�
 engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--data-root DIR] <lệnh_con> ...
 ```
 
-Chỉ chế độ `cli` chạy được (E-001, E-002); lệnh con hiện có: `import-pack`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Chế độ `web` (E-007) và `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr.
+Chỉ chế độ `cli` chạy được (E-001, E-002, E-006); lệnh con hiện có: `import-pack`, `replay`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Chế độ `web` (E-007) và `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr.
 
 Main từ chối chạy (mã thoát 1) nếu `torch`, `faster_whisper` hoặc `whisper` import được.
 
@@ -56,7 +56,7 @@ Thêm khóa vào `configs/engine.toml`, thêm trường vào `EngineConfig` và 
 
 ## Chạy kiểm thử theo làn (vận hành song song)
 
-Mỗi làn chỉ chạy test của mình, không chạy cả `engine	ests` (luật L2 của `.plans/lanes.md`). Làn E-002:
+Mỗi làn chỉ chạy test của mình, không chạy cả `engine\tests` (luật L2 của `.plans/lanes.md`). Làn E-002:
 
 ```
 engine\.venv\Scripts\python -m pytest engine\tests\manage_packs engine\tests\contract\test_manage_packs_contract.py engine\tests\prepare_runtime engine\tests\main -q
@@ -127,3 +127,37 @@ Ràng buộc của manifest (rút gọn từ D7, D8):
 | `license` | đủ 5 chuỗi; `attribution_text` và `license_text_file` không rỗng |
 
 Khóa thừa hoặc thiếu ở bất kỳ cấp nào của manifest -> `ERR_PACK_INVALID`.
+
+
+## `engine replay` (E-006)
+
+```
+engine\.venv\Scripts\python engine\main.py --mode cli --data-root DIR replay --input <file_session_request.json>
+```
+
+`--input` là tệp JSON đúng 4 khóa của `file_session_request`: `source` (`kind` phải là `file`), `direction`, `log_text`, `tuning`. Gói cần có sẵn trong `<data-root>\packs` (nhập bằng `import-pack`). Chặn tới khi phiên kết thúc (nguồn hết hoặc lỗi), rồi in đúng một dòng JSON: `session_summary` (kể cả khi `ended_reason` là `error`, lỗi nằm ở `error_code`) hoặc `error_body`. Mã thoát: 200 -> 0, 400 -> 2, 404 (thiếu gói) -> 3, 422 (gói hỏng) -> 5, 424 (không mở được tệp) -> 6, 500 -> 1. Ctrl+C dừng phiên đúng thứ tự rồi in `ERR_INTERNAL` "interrupted" (mã 1). Nhật ký phiên ở `<data-root>\logs\<session_id>.jsonl`; `session_start.detail` bắt đầu bằng `engine_version=<x>`; mỗi bản tin tới giao diện có một `message_sent` (`count` = `seq`).
+
+### Sơ đồ nối dây (Main, `build_session_router`)
+
+```
+capture_audio --chunk--> recognize_speech --partial/final/failure--> translate_live --publish_item/notice--> publish_subtitles
+      |  notice ------------------------------------------------------^   |  begin/translate/end_translation --> translate_text --> manage_glossary
+      +--------------------------- start/stop_capture, begin/end_recognition, resolve_route (manage_packs) <---+
+```
+
+Main dựng theo thứ tự `manage_packs`, `manage_glossary`, `translate_text`, `publish_subtitles`, `recognize_speech`, `capture_audio`, `translate_live`. Ba đầu nhận của nhận dạng và đầu nhận thông báo của thu âm trỏ tới `TranslateLiveRouter` qua `_LateBound` (dựng sau, cắt vòng). Chỉ `replay` ráp chuỗi; `import-pack` thì không (không nạp sounddevice/sherpa-onnx/ctranslate2).
+
+## Kiểm thử của làn E-006
+
+```
+engine\.venv\Scripts\python -m pytest engine\tests\translate_live engine\tests\publish_subtitles engine\tests\main engine\tests\contract\test_translate_live_contract.py engine\tests\contract\test_publish_subtitles_contract.py -q
+```
+
+Test dùng cổng giả ghi lại thứ tự lời gọi (`tests\translate_live\tl_support.py`) nên không cần mô hình. Test đầu-cuối thật (đánh dấu `e2e`, bỏ qua mặc định) chạy `engine replay` trong tiến trình con trên `test_wavs` của nhà phát hành, ghép thành WAV trong thư mục tạm (xóa sau test):
+
+```
+$env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"
+engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q
+```
+
+Cần bốn gói `vad-silero`, `asr-vi-zipformer`, `asr-en-parakeet`, `mt-envit5` (`*-1.0.0.zip`) trong `LT_PACKS_DIR`; mất khoảng 1 phút, chủ yếu nhập gói. `-s` in `session_summary` và số tham khảo.

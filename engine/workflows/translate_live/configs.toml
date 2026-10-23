@@ -1,0 +1,10 @@
+# Giá trị nội bộ của translate_live (mỗi số có tên). Giá trị ranh giới (chunk_ms từ shared_values.audio_pcm_format,
+# engine_version và app_version từ environment_config) KHÔNG nằm ở đây: lấy qua cấu hình truyền vào.
+session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'
+language_code_pattern = '^[a-z]{2}$'
+# Thời gian tối đa chờ luồng dịch xả hết hàng đợi lúc dừng phiên (L4).
+drain_timeout_ms = 60000
+# Nhịp thức dậy của vòng chờ phiên tệp kết thúc (để Ctrl+C ngắt được trên Windows).
+wait_poll_ms = 200
+# Giới hạn độ dài detail của sự kiện session_start (khớp max_detail_chars của event_log).
+detail_max_chars = 200

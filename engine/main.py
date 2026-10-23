@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-23#002
-# last_updated_at: 2026-10-23T10:15:00+07:00
+# last_updated_by: coding-agent@2026-10-23#006
+# last_updated_at: 2026-10-23T18:40:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -21,6 +21,16 @@
 #       {"code":"ERR_INTERNAL","message":"forbidden module importable: torch","details":null} exit 1;
 #       không --mode: stdout rỗng, exit 1.
 #     recorded_at: 2026-10-22T16:10:00+07:00
+#   - claim: >
+#       engine replay chạy thật qua Main với bốn gói thật trên test_wavs của nhà phát hành; import-pack không nạp thư viện âm
+#       thanh/mô hình; bảng lệnh con đúng {import-pack, replay}.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\main -q (47 test); và với LT_PACKS_DIR, LT_MODELS_DIR đặt:
+#       engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q
+#     result: >
+#       47 passed; e2e 4 passed: mã thoát 0, session_summary source_ended, final_segment_count 3, translated_segment_count 3
+#       (vi->en), 0 bản dịch (vi->vi), mọi text null khi log_text=false, en->vi 2 câu chốt 2 bản dịch.
+#     recorded_at: 2026-10-23T18:25:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -28,7 +38,7 @@
 #       nhận (args: list[str], context: EngineContext) và trả (nhãn: int, thân: dict); nhãn là nhãn kết quả
 #       của api_contract (200, 400...), thân là đối tượng kiểu được ref hoặc error_body. Main in thân bằng
 #       đúng một lần gọi print_result và thoát bằng cli_exit_codes[nhãn]. Hàm lệnh con không tự print.
-#       Bảng hiện có import-pack (E-002); replay thuộc E-006.
+#       Bảng hiện có import-pack (E-002) và replay (E-006).
 #     written_at: 2026-10-22
 #   - content: >
 #       Nhận event_log: Main tạo một đối tượng duy nhất (prepare_runtime) và trao qua EngineContext.event_log
@@ -49,6 +59,21 @@
 #       import_order rồi gọi ManagePacksRouter.import_pack_cli; mọi kiểm tra còn lại ở Routers. Workflow
 #       manage_packs được ráp theo ngày giờ gọi lệnh (lazy import) với EngineConfig.packs_dir, engine_version và
 #       event_log của Main. Chưa ráp capture_audio và inspect_audio_input (E-003, thuộc E-004/E-006).
+#     written_at: 2026-10-23
+#   - content: >
+#       replay (E-006): --input <tệp JSON file_session_request> (bắt buộc; thiếu, không đọc được, không phải đối tượng, cờ lạ
+#       -> nhãn 400). build_session_router chỉ nối dây, theo thứ tự: manage_packs, manage_glossary, translate_text (glossary_lookup
+#       = ManageGlossaryRouter.get_glossary_local), publish_subtitles, recognize_speech (ba đầu nhận = phương thức của
+#       TranslateLiveRouter qua _LateBound vì translate_live dựng sau), capture_audio (chunk_sink = RecognizeSpeechRouter.accept_audio,
+#       trả (nhãn, thân) nên capture đếm khối rơi theo nhãn; notice_sink qua _LateBound), cuối cùng translate_live với PipelinePorts.
+#       Import muộn trong hàm: import-pack không nạp sounddevice/sherpa-onnx/ctranslate2 (có test). Cấu hình mỗi workflow đọc
+#       bằng read_workflow_configs của chính nó; shared_values.toml cấp audio_pcm_format và pack_file_layouts; engine_version và
+#       app_version từ EngineConfig. Ctrl+C: run_file_session dừng phiên rồi ném lại KeyboardInterrupt, run() in ERR_INTERNAL
+#       "interrupted" (mã thoát 1).
+#     written_at: 2026-10-23
+#   - content: >
+#       Còn lại cho E-007/E-008: chế độ web (máy chủ, token, Host/Origin), run_calibration và assess_machine (hồ sơ máy ->
+#       TranslateLiveRouter.apply_profile). Chưa ráp inspect_audio_input (không thuộc chuỗi replay).
 #     written_at: 2026-10-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
@@ -214,6 +239,17 @@ def build_manage_packs_router(context: EngineContext):
     return ManagePacksRouter(service, config)
 
 
+def read_input_object(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            order = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise UsageError(f"--input cannot be read as JSON: {type(exc).__name__}") from exc
+    if not isinstance(order, dict):
+        raise UsageError("--input must contain a JSON object")
+    return order
+
+
 def parse_import_pack_args(args: list[str]) -> dict:
     parser = _Parser(prog="engine import-pack", add_help=False, allow_abbrev=False)
     parser.add_argument("--input", dest="input_path", default=None)
@@ -223,14 +259,78 @@ def parse_import_pack_args(args: list[str]) -> dict:
         raise UsageError("give exactly one of --input and --archive_path")
     if parsed.archive_path is not None:
         return {"archive_path": parsed.archive_path}
-    try:
-        with open(parsed.input_path, encoding="utf-8-sig") as handle:
-            order = json.load(handle)
-    except (OSError, ValueError) as exc:
-        raise UsageError(f"--input cannot be read as JSON: {type(exc).__name__}") from exc
-    if not isinstance(order, dict):
-        raise UsageError("--input must contain a JSON object")
-    return order
+    return read_input_object(parsed.input_path)
+
+
+def parse_replay_args(args: list[str]) -> dict:
+    parser = _Parser(prog="engine replay", add_help=False, allow_abbrev=False)
+    parser.add_argument("--input", dest="input_path", default=None)
+    parsed = parser.parse_args(args)
+    if parsed.input_path is None:
+        raise UsageError("give --input <file_session_request.json>")
+    return read_input_object(parsed.input_path)
+
+
+class _LateBound:
+    """Cắt vòng nối dây: nhận dạng và thu âm gọi translate_live, translate_live gọi lại chúng. Router đích gán sau."""
+
+    def __init__(self) -> None:
+        self.target = None
+
+    def sink(self, method: str) -> Callable:
+        return lambda payload: getattr(self.target, method)(payload)
+
+
+def build_session_router(context: EngineContext):
+    """Ráp chuỗi xử lý (E-006, L1). Chỉ nối dây: không chọn gói, không tính tuning. Import muộn để import-pack không nạp thư viện âm thanh/mô hình."""
+    from workflows.capture_audio import adapters as capture_adapters
+    from workflows.capture_audio.entities import CaptureAudioConfig
+    from workflows.capture_audio.routers import CaptureAudioRouter
+    from workflows.manage_glossary import adapters as glossary_adapters
+    from workflows.manage_glossary.entities import ManageGlossaryConfig
+    from workflows.manage_glossary.routers import ManageGlossaryRouter
+    from workflows.publish_subtitles import adapters as publish_adapters
+    from workflows.publish_subtitles.entities import PublishSubtitlesConfig
+    from workflows.publish_subtitles.routers import PublishSubtitlesRouter
+    from workflows.recognize_speech import adapters as recognize_adapters
+    from workflows.recognize_speech.entities import RecognizeSpeechConfig
+    from workflows.recognize_speech.routers import RecognizeSpeechRouter
+    from workflows.translate_live import adapters as live_adapters
+    from workflows.translate_live.adapters import PipelinePorts
+    from workflows.translate_live.entities import TranslateLiveConfig
+    from workflows.translate_live.routers import TranslateLiveRouter
+    from workflows.translate_text import adapters as text_adapters
+    from workflows.translate_text.entities import TranslateTextConfig
+    from workflows.translate_text.routers import TranslateTextRouter
+
+    shared = read_toml(SHARED_VALUES_TOML)
+    pcm, layouts, log, env = shared["audio_pcm_format"], shared["pack_file_layouts"], context.event_log, context.config
+    packs = build_manage_packs_router(context)
+    glossary = ManageGlossaryRouter(ManageGlossaryConfig.from_values(env.glossary_file, glossary_adapters.read_workflow_configs()))
+    translate = TranslateTextRouter(
+        TranslateTextConfig.from_values(layouts, text_adapters.read_workflow_configs()), log, glossary.get_glossary_local,
+    )
+    publish = PublishSubtitlesRouter(PublishSubtitlesConfig.from_values(publish_adapters.read_workflow_configs()), log)
+    live = _LateBound()
+    recognize = RecognizeSpeechRouter(
+        RecognizeSpeechConfig.from_values(pcm, layouts, recognize_adapters.read_workflow_configs()), log,
+        live.sink("on_partial_segment"), live.sink("on_final_segment"), live.sink("on_recognition_failure"),
+    )
+    capture = CaptureAudioRouter(
+        CaptureAudioConfig.from_values(pcm, capture_adapters.read_workflow_configs()), log,
+        recognize.accept_audio, live.sink("on_capture_notice"),
+    )
+    ports = PipelinePorts(
+        resolve_route=packs.resolve_route, start_capture=capture.start_capture, stop_capture=capture.stop_capture,
+        begin_recognition=recognize.begin_recognition, end_recognition=recognize.end_recognition,
+        begin_translation=translate.begin_translation, translate_sentence=translate.translate_sentence,
+        end_translation=translate.end_translation, publish_item=publish.publish_item, publish_notice=publish.publish_notice,
+    )
+    live.target = TranslateLiveRouter(
+        TranslateLiveConfig.from_values(pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs()),
+        log, ports,
+    )
+    return live.target
 
 
 def import_pack_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
@@ -242,6 +342,17 @@ def import_pack_command(args: list[str], context: EngineContext) -> tuple[int, d
 
 
 CLI_COMMANDS["import-pack"] = import_pack_command
+
+
+def replay_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
+    try:
+        order = parse_replay_args(args)
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return build_session_router(context).run_file_session(order)
+
+
+CLI_COMMANDS["replay"] = replay_command
 
 
 def run(argv: list[str]) -> int:

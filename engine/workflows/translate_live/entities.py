@@ -1,0 +1,228 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+# Khóa đúng như object_keys của hợp đồng (data_schema).
+DIRECTION_KEYS = ("source_lang", "target_lang")
+AUDIO_SOURCE_KEYS = ("kind", "device_name", "host_api", "file_path", "realtime_factor")
+SESSION_TUNING_KEYS = ("asr_threads", "mt_threads", "partials_enabled", "partial_interval_min_ms", "partial_interval_max_ms")
+SESSION_REQUEST_KEYS = ("source", "direction", "log_text")
+FILE_SESSION_REQUEST_KEYS = ("source", "direction", "log_text", "tuning")
+SESSION_REF_KEYS = ("session_id",)
+MACHINE_PROFILE_KEYS = ("tier", "tier_source", "tuning", "measurements", "advice", "calibrated_wall_ms", "pack_fingerprint")
+MEASUREMENT_KEYS = ("asr_rtf", "finalize_ms", "translate_ms")
+PARTIAL_SEGMENT_KEYS = ("session_id", "segment_id", "language", "text", "stable_prefix_chars", "start_stream_ms", "update_index")
+FINAL_SEGMENT_KEYS = ("session_id", "segment_id", "language", "text", "start_stream_ms", "end_stream_ms", "forced_cut")
+RECOGNITION_FAILURE_KEYS = ("session_id", "detail", "stream_ms")
+CAPTURE_NOTICE_KEYS = ("session_id", "code", "detail", "stream_ms")
+CAPTURE_REPORT_KEYS = ("session_id", "chunks_total", "chunks_dropped", "native_sample_rate")
+TRANSLATED_SEGMENT_KEYS = ("session_id", "segment_id", "target_lang", "text")
+PACK_ROUTE_KEYS = ("direction", "pivot_used", "vad_pack", "asr_pack", "mt_hops")
+ROUTE_HOP_KEYS = ("hop_direction", "pack")
+PACK_RUNTIME_INFO_KEYS = (
+    "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode", "needs_punctuation",
+    "recommended_threads", "files_dir", "glossary_file",
+)
+SESSION_STARTED_KEYS = ("session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path")
+SESSION_SUMMARY_KEYS = (
+    "session_id", "ended_reason", "error_code", "audio_duration_ms", "final_segment_count",
+    "translated_segment_count", "chunks_dropped", "log_path",
+)
+
+SOURCE_MICROPHONE = "microphone"
+SOURCE_FILE = "file"
+TIER_NAMES = ("below_minimum", "minimum", "recommended")
+TIER_SOURCES = ("calibration", "manual")
+ADVICE_CODES = ("add_second_ram_stick", "use_light_mode", "machine_unsupported", "plug_in_power")
+NOTICE_CODES = (
+    "session_ready", "source_ended", "mic_silent", "mic_lost", "mic_recovered", "audio_dropped",
+    "low_quality_microphone", "partials_paused_overload", "mt_fallback_active", "recognition_failed",
+    "translation_failed",
+)
+TIER_NONE = "none"  # chỉ trong session_start.detail của phiên tệp (không có hồ sơ máy)
+
+ENDED_USER_STOP = "user_stop"
+ENDED_SOURCE = "source_ended"
+ENDED_ERROR = "error"
+ERROR_CODE_INTERNAL = "ERR_INTERNAL"
+
+LEVEL_INFO = "info"
+LEVEL_WARN = "warn"
+LEVEL_ERROR = "error"
+# L8: mức của thông báo thu âm; mã không có trong bảng coi là cảnh báo.
+CAPTURE_NOTICE_LEVELS = {
+    "source_ended": LEVEL_INFO,
+    "mic_recovered": LEVEL_INFO,
+    "mic_silent": LEVEL_WARN,
+    "mic_lost": LEVEL_WARN,
+    "audio_dropped": LEVEL_WARN,
+    "low_quality_microphone": LEVEL_WARN,
+}
+
+KIND_PARTIAL = "source_partial"
+KIND_FINAL = "source_final"
+KIND_TRANSLATION = "translation"
+
+
+class SessionConflict(Exception):
+    """Đang có phiên (start) hoặc trạng thái không cho phép."""
+
+
+class SessionNotFound(Exception):
+    """Không có phiên khớp session_id."""
+
+
+class NotReady(Exception):
+    """Chưa có hồ sơ máy (ERR_NOT_READY)."""
+
+
+class RouteInvalid(Exception):
+    """Đường gói do manage_packs trả không đúng hình dạng hợp đồng."""
+
+
+@dataclass(frozen=True)
+class TranslateLiveConfig:
+    # Giá trị ranh giới.
+    chunk_ms: int
+    engine_version: str
+    app_version: str
+    # Giá trị nội bộ (configs.toml).
+    session_id_pattern: str
+    language_code_pattern: str
+    drain_timeout_ms: int
+    wait_poll_ms: int
+    detail_max_chars: int
+
+    @classmethod
+    def from_values(cls, audio_pcm_format: dict, engine_version: str, app_version: str, internal: dict) -> "TranslateLiveConfig":
+        config = cls(chunk_ms=audio_pcm_format["chunk_ms"], engine_version=engine_version, app_version=app_version, **internal)
+        if config.chunk_ms <= 0 or config.drain_timeout_ms <= 0 or config.wait_poll_ms <= 0:
+            raise ValueError("chunk_ms, drain_timeout_ms and wait_poll_ms must be positive")
+        return config
+
+
+@dataclass(frozen=True)
+class Direction:
+    source_lang: str
+    target_lang: str
+
+    def as_dict(self) -> dict:
+        return {"source_lang": self.source_lang, "target_lang": self.target_lang}
+
+
+@dataclass(frozen=True)
+class SessionTuning:
+    asr_threads: int
+    mt_threads: int
+    partials_enabled: bool
+    partial_interval_min_ms: int
+    partial_interval_max_ms: int
+
+    def as_dict(self) -> dict:
+        return {k: getattr(self, k) for k in SESSION_TUNING_KEYS}
+
+
+@dataclass(frozen=True)
+class AudioSource:
+    kind: str
+    device_name: str | None
+    host_api: str | None
+    file_path: str | None
+    realtime_factor: float
+
+    def as_dict(self) -> dict:
+        return {k: getattr(self, k) for k in AUDIO_SOURCE_KEYS}
+
+
+@dataclass(frozen=True)
+class SessionStartRequest:
+    """session_request hoặc file_session_request (tuning None = lấy từ hồ sơ máy)."""
+
+    source: AudioSource
+    direction: Direction
+    log_text: bool
+    tuning: SessionTuning | None
+
+
+@dataclass(frozen=True)
+class MachineProfile:
+    tier: str
+    tier_source: str
+    tuning: SessionTuning
+    measurements: dict | None
+    advice: tuple
+    calibrated_wall_ms: int
+    pack_fingerprint: str
+
+
+@dataclass(frozen=True)
+class PackRoute:
+    """Đường gói như translate_live cần: gói ở dạng dict đúng các khóa pack_runtime_info để chuyển nguyên cho workflow khác."""
+
+    direction: Direction
+    pivot_used: bool
+    vad_pack: dict
+    asr_pack: dict
+    mt_hops: tuple
+
+
+def _pack_dict(raw, what: str) -> dict:
+    if not isinstance(raw, dict) or not set(PACK_RUNTIME_INFO_KEYS) <= set(raw):
+        raise RouteInvalid(f"{what} is not a pack_runtime_info")
+    return {k: raw[k] for k in PACK_RUNTIME_INFO_KEYS}
+
+
+def _direction_dict(raw, what: str) -> dict:
+    if not isinstance(raw, dict) or not set(DIRECTION_KEYS) <= set(raw):
+        raise RouteInvalid(f"{what} is not a direction")
+    return {k: raw[k] for k in DIRECTION_KEYS}
+
+
+def parse_pack_route(raw) -> PackRoute:
+    """Bên tiêu thụ output: bỏ qua trường thừa, chỉ giữ đúng các khóa của hợp đồng."""
+    if not isinstance(raw, dict) or not set(PACK_ROUTE_KEYS) <= set(raw):
+        raise RouteInvalid("pack_route has missing keys")
+    if not isinstance(raw["mt_hops"], list):
+        raise RouteInvalid("mt_hops is not a list")
+    hops = []
+    for item in raw["mt_hops"]:
+        if not isinstance(item, dict) or not set(ROUTE_HOP_KEYS) <= set(item):
+            raise RouteInvalid("route_hop has missing keys")
+        hops.append({"hop_direction": _direction_dict(item["hop_direction"], "hop_direction"), "pack": _pack_dict(item["pack"], "hop pack")})
+    d = _direction_dict(raw["direction"], "direction")
+    return PackRoute(
+        direction=Direction(d["source_lang"], d["target_lang"]), pivot_used=bool(raw["pivot_used"]),
+        vad_pack=_pack_dict(raw["vad_pack"], "vad_pack"), asr_pack=_pack_dict(raw["asr_pack"], "asr_pack"),
+        mt_hops=tuple(hops),
+    )
+
+
+def make_session_started(session_id: str, direction: Direction, pivot_used: bool, partials_enabled: bool, tier: str, log_path: str) -> dict:
+    return {
+        "session_id": session_id, "direction": direction.as_dict(), "pivot_used": pivot_used,
+        "partials_enabled": partials_enabled, "tier": tier, "log_path": log_path,
+    }
+
+
+def make_session_summary(
+    session_id: str, ended_reason: str, error_code: str | None, audio_duration_ms: int, final_segment_count: int,
+    translated_segment_count: int, chunks_dropped: int, log_path: str,
+) -> dict:
+    return {
+        "session_id": session_id, "ended_reason": ended_reason, "error_code": error_code,
+        "audio_duration_ms": audio_duration_ms, "final_segment_count": final_segment_count,
+        "translated_segment_count": translated_segment_count, "chunks_dropped": chunks_dropped, "log_path": log_path,
+    }
+
+
+def make_display_item(
+    session_id: str, kind: str, segment_id: int, language: str, text: str, stable_prefix_chars: int | None, stream_ms: int,
+) -> dict:
+    return {
+        "session_id": session_id, "kind": kind, "segment_id": segment_id, "language": language, "text": text,
+        "stable_prefix_chars": stable_prefix_chars, "stream_ms": stream_ms,
+    }
+
+
+def make_session_notice(session_id: str, level: str, code: str, detail: str | None, stream_ms: int | None) -> dict:
+    return {"session_id": session_id, "level": level, "code": code, "detail": detail, "stream_ms": stream_ms}

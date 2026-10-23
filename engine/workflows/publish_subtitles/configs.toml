@@ -1,0 +1,6 @@
+# Giá trị nội bộ của publish_subtitles (mỗi số có tên).
+history_max = 2000
+subscriber_queue_max = 200
+session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'
+language_code_pattern = '^[a-z]{2}$'
+client_id_pattern = '^[a-z0-9-]{1,64}$'

@@ -25,10 +25,11 @@ def run_import(run_main, data_root, *args):
     return run_main("--mode", "cli", "--data-root", str(data_root), "import-pack", *args)
 
 
-def test_command_table_has_exactly_import_pack():
+def test_command_table_has_import_pack_and_replay():
+    # E-006 thêm `replay` (plan E-006, Việc 4); import-pack giữ nguyên.
     import main
 
-    assert set(main.CLI_COMMANDS) == {"import-pack"}
+    assert set(main.CLI_COMMANDS) == {"import-pack", "replay"}
 
 
 def test_import_valid_pack_by_flag(run_main, data_root, tmp_path):
