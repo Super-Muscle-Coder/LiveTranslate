@@ -54,7 +54,7 @@ Chạy: `engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--
 
 Khi hai nguồn mâu thuẫn, nguồn đứng trên thắng:
 
-1. `.contracts/data_schema.yaml` và `.contracts/api_contract.yaml` — bản 1.0.0, `approved`, mọi Điều khoản `locked`. Thay đổi phá vỡ chỉ được làm sau khi Orchestrator mở lại Điều khoản và chủ dự án đồng ý.
+1. `.contracts/data_schema.yaml` và `.contracts/api_contract.yaml` — bản **1.1.0** (23/10, thay đổi mở rộng của 1.0.0), `approved`, mọi Điều khoản `locked`. Thay đổi phá vỡ chỉ được làm sau khi Orchestrator mở lại Điều khoản và chủ dự án đồng ý.
 2. Plan của phiên (`.plans/<layer>/session<NNN>_plan.md`) — trong phạm vi hợp đồng cho phép.
 3. `CLAUDE.md` (tệp này) và các skill ở `.claude/skills/`.
 4. `.docs/` — **bản thiết kế nháp**, giải thích ý đồ; không phải nguồn sự thật. Nếu `.docs` mâu thuẫn hợp đồng, hợp đồng đúng; báo Orchestrator.
@@ -73,7 +73,7 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `.claude/` | Skill WCA/iWCA, cấu hình agent | Chủ dự án (Orchestrator chỉ đề xuất, chủ dự án duyệt) | Đọc. **Không bao giờ sửa** |
 | `.docs/` | Tài liệu thiết kế bản 1.1: 01 Tổng quan, 02 Kỹ thuật, 03 Quy trình; 04 Phân rã workflow bản 1.0 | Orchestrator | Đọc |
 | `.contracts/` | `data_schema.yaml`, `api_contract.yaml`, `tools/check_contract.py` | Orchestrator | Đọc. **Không sửa, kể cả khi thấy lỗi** — báo cáo |
-| `.plans/` | `roadmap.md`; `.plans/<layer>/session<NNN>_plan.md`; khung `plan_skeleton.md` và `plan_skeleton_v2.md`; `lanes.md`, `lanes.toml`, `ownership.md` (vận hành song song) | Orchestrator | Đọc plan của phiên mình |
+| `.plans/` | `roadmap.md`; `.plans/<layer>/session<NNN>_plan.md`; khung `plan_skeleton.md` và `plan_skeleton_v2.md`; `lanes.md`, `lanes.toml`, `lanes/wave<N>.toml`, `ownership.md` (vận hành song song) | Orchestrator | Đọc plan của phiên mình |
 | `.reviews/prompts/<layer>/` | Prompt mở đầu từng phiên | Orchestrator | Đọc |
 | `.reviews/audits/<layer>/` | Biên bản audit từng phiên | Orchestrator | Không đọc trước khi phiên kết thúc (tránh viết cho qua audit) |
 | `.reviews/orchestrator_reports/` | Báo cáo của Orchestrator cho chủ dự án | Orchestrator | Không đọc |
@@ -145,9 +145,9 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 > Mục duy nhất cập nhật mỗi phiên. Chỉ ghi số tự chạy lại.
 
 - **Ngày:** 23/10/2026.
-- **Hợp đồng:** `data_schema` 1.0.0, `api_contract` 1.0.0 — `approved`, mọi Điều khoản `locked`. 18 workflow, 52 điểm giao tiếp. Bộ kiểm `.contracts/tools/check_contract.py`: 0 lỗi.
+- **Hợp đồng:** `data_schema` 1.1.0, `api_contract` 1.1.0 (23/10, mở rộng: `shared_values.pack_file_layouts`, kiểu `ct2_options`, định dạng `glossary_file`, `recognition_failure` + `translate_live.on_recognition_failure`; `validate_dataset` coi người nói ở cả hai phần là cảnh báo) — `approved`, mọi Điều khoản `locked`. 18 workflow, 53 điểm giao tiếp, 97 kiểu. `check_contract.py`: 0 lỗi (thử bỏ điểm mới: bắt được).
 - **Chặng:** 0 → 1. Cổng 0a (kỹ thuật) **đạt 22/10**; Cổng 0b (mô hình, O-3) chờ D-1a và S-002. Code engine bắt đầu với bộ mô hình tạm (roadmap 1.1). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
-- **Số kiểm thử:** engine 69 (tự chạy lại 3/3, 22/10); công cụ thu dữ liệu 43 (tự chạy lại 3/3 trên Python 3.11, 23/10).
+- **Số kiểm thử:** engine 437 + 2 bỏ qua (tự chạy lại 3/3 sau E-002b, 23/10; với hợp đồng 1.1.0 có 1 test đối chiếu `shared_values.toml` đỏ cho tới khi E-004 cập nhật); công cụ thu dữ liệu 43 (tự chạy lại 3/3 trên Python 3.11, 23/10).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện giấy phép (Zipformer-vi, envit5) đã đóng bằng quyết định 22/10: chấp nhận theo thẻ model card, không hỏi tác giả (doc 04 Phần 5 số 13).
 - **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; O-3 (mô hình mặc định). Rủi ro chấp nhận: giấy phép Zipformer-vi và envit5 chỉ theo thẻ, xác minh lại trước phát hành doanh nghiệp. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
@@ -159,7 +159,8 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **S-004 đã commit và push (23/10)**; pytest trên Windows: 43 passed. Chủ dự án chốt: lần sau chạy cục bộ; cloud khi nào dùng sẽ báo trước.
 - **E-002 ∥ E-003 (23/10):** chạy song song cục bộ lần đầu. Audit: E-003 **Đạt** (`audit_engine_session003.md`); E-002 **Đạt có điều kiện** (`audit_engine_session002.md`: F1 gói đã gỡ sống lại sau khởi động lại, F2 zip có mục thư mục bị từ chối — đã tái hiện); tích hợp **Đạt có điều kiện** (`audit_engine_integration_e002_e003.md`). Tự chạy lại: E-002 260 ×3, E-003 136 + 2 skipped ×3, cả bộ 408 + 2 skipped; `engine import-pack` thật chạy được; 34 phép cắn Orchestrator: 30 bị bắt, 4 sống sót (đã phân loại).
 - **E-002b (23/10):** audit **Đạt** (`audit_engine_session002b.md`): F1 và F2 đóng; tự chạy lại cả bộ ×3 = 437 passed + 2 skipped; 10/12 phép cắn bị bắt, 2 sống sót đều tương đương; `import-pack` thật với zip có mục thư mục chạy được. Điều kiện của E-002 hết hiệu lực.
-- **Việc kế tiếp:** chủ dự án commit `CAC:` E-002b rồi `OAC:`; `level-check` khi nói theo từng host API (WASAPI toàn số 0, MME −96,7 dBFS trên Realtek), ký phiếu `spk01`, thu D-1a. Orchestrator: plan B-001 (zip bằng Python `zipfile`, không PowerShell 5.1) và E-004.
+- **Soạn trước chặng 1 (23/10, chủ dự án yêu cầu):** plan + prompt B-001, E-004 (đợt 1), E-005, B-002 (đợt 2), E-006, B-003 (đợt 3), S-002, P-000; lịch đợt ở roadmap 1.2. Orchestrator đã chạy thật sherpa-onnx 1.13.8 với Zipformer-vi, Parakeet, Silero trong sandbox: `model_type` mặc định `'transducer'` làm Parakeet hủy tiến trình, phải truyền `model_type=""`; `max_speech_duration` của VAD không cắt cứng; numpy 1.26.4 dùng được (ghi trong plan E-004).
+- **Việc kế tiếp:** chủ dự án commit `OAC:` (hợp đồng 1.1.0, plan, prompt), chạy đợt 1 (B-001 ∥ E-004); `level-check` khi nói theo từng host API (WASAPI toàn số 0, MME −96,7 dBFS trên Realtek), ký phiếu `spk01`, thu D-1a ngày 25/10. Orchestrator: audit đợt 1, rà plan đợt 2-3 theo kết quả audit. Khi chủ dự án báo đóng phiên Orchestrator (sau khi có dữ liệu thu âm): viết báo cáo tổng hợp vào `.reviews/orchestrator_reports/`.
 
 ## 8. Bản đồ tài liệu
 
