@@ -1,0 +1,25 @@
+{
+  "source_dir": "E:\\LiveTranslate_models\\silero_vad",
+  "output_dir": "E:\\LiveTranslate_models\\packs",
+  "pack_id": "vad-silero",
+  "version": "1.0.0",
+  "kind": "vad",
+  "languages": [],
+  "directions": [],
+  "engine_type": "silero_vad",
+  "commit_mode": null,
+  "needs_punctuation": false,
+  "min_tier": "below_minimum",
+  "recommended_threads": 1,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "MIT",
+    "attribution_text": "Silero VAD, Copyright (c) 2020-present Silero Team, MIT License (https://github.com/snakers4/silero-vad). ONNX file as distributed in the k2-fsa sherpa-onnx asr-models release.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\silero-vad\\2026-10-20\\LICENSE",
+    "upstream_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
+    "upstream_revision": "asr-models (sha256 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6)"
+  },
+  "glossary_source_file": null,
+  "convert_from": "none",
+  "quantization": "none"
+}

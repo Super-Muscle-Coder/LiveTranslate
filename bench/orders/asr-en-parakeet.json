@@ -1,0 +1,27 @@
+{
+  "source_dir": "E:\\LiveTranslate_models\\parakeet_tdt_0.6b_v2_int8\\sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
+  "output_dir": "E:\\LiveTranslate_models\\packs",
+  "pack_id": "asr-en-parakeet",
+  "version": "1.0.0",
+  "kind": "asr",
+  "languages": [
+    "en"
+  ],
+  "directions": [],
+  "engine_type": "sherpa_offline_transducer",
+  "commit_mode": "segment_redecode",
+  "needs_punctuation": false,
+  "min_tier": "minimum",
+  "recommended_threads": 1,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "CC-BY-4.0",
+    "attribution_text": "NVIDIA parakeet-tdt-0.6b-v2, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX int8 by sherpa-onnx (csukuangfj); the conversion is a modification of the original model.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\parakeet-tdt-0.6b-v2\\2026-10-20\\cc-by-4.0-legalcode.txt",
+    "upstream_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+    "upstream_revision": "ae9ad07059c7c739ffaf932226a8fe64ae2620b0"
+  },
+  "glossary_source_file": null,
+  "convert_from": "none",
+  "quantization": "int8"
+}

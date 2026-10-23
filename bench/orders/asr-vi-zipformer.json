@@ -1,0 +1,27 @@
+{
+  "source_dir": "E:\\LiveTranslate_models\\zipformer_vi_int8_2025_04_20\\sherpa-onnx-zipformer-vi-int8-2025-04-20",
+  "output_dir": "E:\\LiveTranslate_models\\packs",
+  "pack_id": "asr-vi-zipformer",
+  "version": "1.0.0",
+  "kind": "asr",
+  "languages": [
+    "vi"
+  ],
+  "directions": [],
+  "engine_type": "sherpa_offline_transducer",
+  "commit_mode": "segment_redecode",
+  "needs_punctuation": true,
+  "min_tier": "below_minimum",
+  "recommended_threads": 1,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "Apache-2.0",
+    "attribution_text": "Vietnamese Zipformer speech recognition model (zzasdf/viet_iter3_pseudo_label), Apache License 2.0. Converted to ONNX int8 by sherpa-onnx (k2-fsa).",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\zipformer-vi\\2026-10-20\\apache-2.0.txt",
+    "upstream_url": "https://huggingface.co/zzasdf/viet_iter3_pseudo_label",
+    "upstream_revision": "e827965a37aab92a4455566fac49c0e80a23afef"
+  },
+  "glossary_source_file": null,
+  "convert_from": "none",
+  "quantization": "int8"
+}

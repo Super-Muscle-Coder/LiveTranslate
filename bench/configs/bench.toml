@@ -1,0 +1,17 @@
+# Cấu hình cấp layer bench. Chỉ Main đọc tệp này.
+
+[environment_config]
+# Chưa có giá trị bắt buộc ở B-001. `engine_executable` (đường dẫn engine để chạy replay) thuộc B-002.
+
+# Nhãn kết quả của api_contract -> mã thoát tiến trình (giống bảng của engine).
+[cli_exit_codes]
+200 = 0
+500 = 1
+400 = 2
+404 = 3
+409 = 4
+422 = 5
+424 = 6
+502 = 7
+503 = 8
+401 = 9

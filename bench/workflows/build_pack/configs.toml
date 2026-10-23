@@ -1,0 +1,84 @@
+# Giá trị nội bộ của build_pack (không có trong hợp đồng, trừ các hằng sao từ cách engine kiểm gói:
+# pattern của pack_id/version/đường dẫn, manifest_version). Main đọc tệp này và trao vào BuildPackConfig.
+# Không tên mô hình, không mã ngôn ngữ ở đây: chúng thuộc tệp lệnh bench/orders/*.json.
+
+manifest_version = 1                 # khớp supported_manifest_version của engine
+manifest_name = "manifest.json"
+glossary_name = "glossary.json"
+zip_suffix = ".zip"
+work_dir_prefix = ".build-"
+hash_chunk_bytes = 1048576
+converter_timeout_seconds = 3600
+converter_module = "workflows.build_pack.convert_ct2"
+details_max_chars = 200
+
+# Thời điểm mục zip cố định để hai lần dựng cho cùng sha256 (zip không lưu thời điểm nhỏ hơn 1980).
+zip_entry_timestamp = [1980, 1, 1, 0, 0, 0]
+# Tệp có đuôi này lưu nguyên (ZIP_STORED): mô hình đã nén sẵn, deflate chỉ tốn thời gian.
+stored_suffixes = [".onnx", ".bin"]
+
+# Mẫu kiểm cùng nguồn với engine (engine/workflows/manage_packs/configs.toml) để không tạo gói engine từ chối.
+pack_id_pattern = '^[a-z0-9_-][a-z0-9._-]{0,63}$'
+version_pattern = '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
+language_pattern = '^[a-z]{2}$'
+path_pattern = '^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'
+engine_version_pattern = '^[0-9]+(\.[0-9]+)*$'
+windows_reserved_names = [
+  "CON", "PRN", "AUX", "NUL",
+  "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+  "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+]
+
+# Tập giá trị enum của hợp đồng (data_schema: pack_kind, commit_mode, tier_name, pack_build_order).
+pack_kinds = ["vad", "asr", "mt"]
+commit_modes = ["streaming", "segment_redecode", "final_only"]
+tier_names = ["below_minimum", "minimum", "recommended"]
+convert_from_values = ["none", "ctranslate2_from_hf"]
+quantization_values = ["none", "int8"]
+
+# Chỗ thay cho phép trong tệp ct2_options (hợp đồng: kiểu ct2_options).
+ct2_placeholders = ["source_lang", "target_lang"]
+
+# Chọn tệp nguồn có hai biến thể lượng tử hóa: biến thể mang dấu này là bản int8.
+quantized_marker = ".int8."
+
+# Loại mô hình (engine_type) hợp lệ cho từng loại gói (pack_kind).
+[kind_engine_types]
+vad = ["silero_vad"]
+asr = ["sherpa_offline_transducer", "sherpa_streaming"]
+mt = ["ct2_seq2seq"]
+
+# Cách chọn tệp nguồn cho bố cục của từng engine_type (tên đích theo shared_values.pack_file_layouts).
+# role_files: mỗi vai tìm tệp khớp `pattern` trong source_dir, đổi tên thành `target`.
+# plain_files: tệp phải có sẵn trong source_dir với đúng tên đó.
+[engine_types.silero_vad]
+plain_files = []
+role_files = [{ target = "silero_vad.onnx", pattern = "*.onnx" }]
+
+[engine_types.sherpa_offline_transducer]
+plain_files = ["tokens.txt"]
+role_files = [
+  { target = "encoder.onnx", pattern = "encoder*.onnx" },
+  { target = "decoder.onnx", pattern = "decoder*.onnx" },
+  { target = "joiner.onnx", pattern = "joiner*.onnx" },
+]
+
+[engine_types.sherpa_streaming]
+plain_files = ["tokens.txt"]
+role_files = [
+  { target = "encoder.onnx", pattern = "encoder*.onnx" },
+  { target = "decoder.onnx", pattern = "decoder*.onnx" },
+  { target = "joiner.onnx", pattern = "joiner*.onnx" },
+]
+
+# ct2_seq2seq: model_files lấy từ thư mục CTranslate2 (đầu ra chuyển đổi, hoặc source_dir khi convert_from='none');
+# extra_patterns là tệp từ vựng đi kèm; sentencepiece_* và options_file lấy từ source_dir.
+[engine_types.ct2_seq2seq]
+plain_files = []
+role_files = []
+[engine_types.ct2_seq2seq.ct2]
+model_files = ["model.bin", "config.json"]
+extra_patterns = ["shared_vocabulary.*", "source_vocabulary.*", "target_vocabulary.*"]
+sentencepiece_pair = ["source.spm", "target.spm"]
+sentencepiece_single = "spiece.model"
+options_file = "ct2_options.json"
