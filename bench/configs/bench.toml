@@ -1,7 +1,8 @@
 # Cấu hình cấp layer bench. Chỉ Main đọc tệp này.
 
 [environment_config]
-# Chưa có giá trị bắt buộc ở B-001. `engine_executable` (đường dẫn engine để chạy replay) thuộc B-002.
+# engine_executable: lệnh chạy engine, tương đối so với gốc kho (Main tách bằng shlex, posix=False). Services thêm `--mode cli`.
+engine_executable = "engine/.venv/Scripts/python.exe engine/main.py"
 
 # Nhãn kết quả của api_contract -> mã thoát tiến trình (giống bảng của engine).
 [cli_exit_codes]

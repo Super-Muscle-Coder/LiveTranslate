@@ -53,10 +53,10 @@ def test_unknown_subcommand_is_validation_error_exit_2():
     assert result.returncode == 2
 
 
-def test_command_table_has_exactly_build_pack():
+def test_command_table_still_has_build_pack():
     import main
 
-    assert set(main.CLI_COMMANDS) == {"build-pack"}
+    assert "build-pack" in main.CLI_COMMANDS      # bảng đầy đủ được khóa ở test_main_b002.py
 
 
 def test_build_pack_without_input_is_exit_2():

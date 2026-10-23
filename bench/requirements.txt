@@ -1,5 +1,6 @@
 # Thư viện chạy của bench (venv riêng bench\.venv, KHÔNG vào bộ cài). Ghim chính xác, kể cả thư viện kéo theo.
 # Cài (quy ước 16): py -3.11 -m pip --python bench\.venv\Scripts\python.exe install -r bench\requirements.txt
+# psutil (lấy mẫu CPU/RSS, đặt affinity), soxr (đổi tần số) và numpy cho run_replay (B-002).
 # torch/transformers chỉ để chuyển đổi mô hình (workflows/build_pack/convert_ct2.py, tiến trình con); phiên bản
 # trùng bản S-001 đã chạy thật. numpy 2.4.6: bản pip chọn được cho torch 2.14.1 + ctranslate2 4.8.3, trùng S-001.
 --extra-index-url https://download.pytorch.org/whl/cpu
@@ -24,6 +25,7 @@ mpmath==1.3.0
 networkx==3.6.1
 numpy==2.4.6
 packaging==26.3
+psutil==7.2.2
 Pygments==2.21.0
 PyYAML==6.0.3
 regex==2026.9.29
@@ -31,6 +33,7 @@ rich==15.0.0
 safetensors==0.8.0
 sentencepiece==0.2.2
 shellingham==1.5.4
+soxr==1.1.0
 sympy==1.14.0
 tokenizers==0.23.3
 torch==2.14.1+cpu

@@ -1,0 +1,58 @@
+# Giá trị nội bộ của run_replay (không có trong hợp đồng, trừ hình dạng các kiểu chép từ data_schema.yaml 1.1.0
+# và quy tắc id). Main đọc tệp này và trao vào RunReplayConfig. `audio_pcm_format` (16 kHz) lấy từ shared_values.
+
+engine_mode = "cli"                   # mọi lời gọi engine có `--mode cli` (audit E-001 F3)
+manifest_name = "dataset_manifest.json"
+run_manifest_name = "run_manifest.json"
+log_events_name = "log_events.jsonl"
+resource_samples_name = "resource_samples.jsonl"
+temp_dir_prefix = "lt-bench-run-"
+composed_wav_name = "synthetic_input_stream.wav"   # tên trong thư mục tạm; xóa sau mỗi lần chạy
+request_name = "file_session_request.json"
+source_kind_file = "file"
+realtime_factor = 1.0                 # phát đúng tốc độ thật (hợp đồng: dòng âm thanh phát đúng tốc độ thật)
+details_max_chars = 200
+
+# R3: ghép âm thanh. gap_ms dài hơn khoảng lặng chốt câu của VAD.
+lead_silence_ms = 1000
+gap_ms = 2000
+
+# R6: lấy mẫu tài nguyên mỗi giây.
+sample_interval_ms = 1000
+bytes_per_mb = 1048576
+
+# R5: đặt giới hạn nhân ngay sau khi khởi động; cửa sổ chờ để bắt tiến trình con của trình khởi chạy venv.
+affinity_settle_ms = 500
+affinity_poll_ms = 20
+
+# R7: hết hạn = độ dài dòng ghép x timeout_factor + timeout_margin_s; nhập một gói có hạn riêng.
+timeout_factor = 3.0
+timeout_margin_s = 120
+import_timeout_s = 900
+
+# R4: run_id = <label>-r<repeat_index>-<yyyymmddThhmmss>, chữ thường, theo formats.id (1-64 ký tự).
+id_pattern = '^[a-z0-9._-]{1,64}$'
+language_pattern = '^[a-z]{2}$'
+id_max_chars = 64
+timestamp_chars = 15                  # độ dài 'yyyymmddThhmmss'
+
+# R8: dạng dòng engine ghi trong sự kiện session_start.
+engine_version_event = "session_start"
+engine_version_prefix = "engine_version="
+unknown_engine_version = "unknown"
+
+# R2: hình dạng tối thiểu của dataset_manifest (không gọi validate_dataset, quy ước 3).
+manifest_keys = ["dataset_id", "kind", "consent_ref", "clips"]
+clip_keys = [
+  "clip_id", "speaker_id", "split", "language", "audio_file", "duration_ms", "reference_text",
+  "reference_translation", "translation_target_lang", "terms", "expect_silence", "mic_label",
+]
+ended_reasons = ["user_stop", "source_ended", "error"]
+
+[issue_codes]
+manifest_shape = "E_MANIFEST_SHAPE"
+id_format = "E_ID_FORMAT"
+duplicate_clip_id = "E_DUPLICATE_CLIP_ID"
+audio_path = "E_AUDIO_PATH"
+audio_missing = "E_AUDIO_MISSING"
+audio_format = "E_AUDIO_FORMAT"

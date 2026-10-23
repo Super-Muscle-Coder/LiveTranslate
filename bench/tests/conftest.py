@@ -8,15 +8,17 @@ import pytest
 BENCH_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BENCH_DIR.parent
 PACKS_DIR_ENV = "LT_PACKS_DIR"
+E2E_ENV = "LT_E2E"
 
 
 def pytest_collection_modifyitems(config, items):
-    if os.environ.get(PACKS_DIR_ENV):
-        return
-    skip = pytest.mark.skip(reason=f"models: đặt {PACKS_DIR_ENV}=<thư mục packs của data-root> để chạy")
+    skip_models = pytest.mark.skip(reason=f"models: đặt {PACKS_DIR_ENV}=<thư mục packs của data-root> để chạy")
+    skip_e2e = pytest.mark.skip(reason=f"e2e: cần engine replay thật (E-006); đặt {E2E_ENV}=1 để chạy")
     for item in items:
-        if "models" in item.keywords:
-            item.add_marker(skip)
+        if "models" in item.keywords and not os.environ.get(PACKS_DIR_ENV):
+            item.add_marker(skip_models)
+        if "e2e" in item.keywords and os.environ.get(E2E_ENV) != "1":
+            item.add_marker(skip_e2e)
 
 
 @pytest.fixture

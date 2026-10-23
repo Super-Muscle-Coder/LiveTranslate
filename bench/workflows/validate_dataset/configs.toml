@@ -1,0 +1,55 @@
+# Giá trị nội bộ của validate_dataset. Hình dạng dataset_manifest/dataset_clip chép từ data_schema.yaml (1.1.0);
+# Main đọc tệp này và trao vào ValidateConfig. Danh sách mã vấn đề là hằng ở đây (E_ = lỗi, W_ = cảnh báo).
+
+manifest_name = "dataset_manifest.json"
+duration_tolerance_ms = 50            # lệch tối đa giữa độ dài thật của WAV và duration_ms
+details_max_chars = 200
+error_prefix = "E_"
+
+# formats.id của hợp đồng: 1-64 ký tự a-z, 0-9, '.', '_', '-'.
+id_pattern = '^[a-z0-9._-]{1,64}$'
+language_pattern = '^[a-z]{2}$'
+
+manifest_keys = ["dataset_id", "kind", "consent_ref", "clips"]
+clip_keys = [
+  "clip_id", "speaker_id", "split", "language", "audio_file", "duration_ms", "reference_text",
+  "reference_translation", "translation_target_lang", "terms", "expect_silence", "mic_label",
+]
+term_keys = ["term", "acceptable_translations"]
+dataset_kinds = [
+  "scripted_speech", "mic_variants", "terminology", "natural_speech", "silence_noise", "long_session", "calibration",
+]
+splits = ["selection", "test", "none"]
+split_selection = "selection"
+split_test = "test"
+split_none = "none"
+no_speaker = "none"                   # speaker_id của đoạn nhiễu (công cụ thu), không tính là người nói
+
+# Loại bộ dữ liệu mà đoạn không im lặng phải có reference_text.
+scored_kinds = ["scripted_speech", "terminology", "mic_variants", "natural_speech"]
+# Loại bộ dữ liệu cần chia selection/test.
+split_required_kinds = ["scripted_speech", "terminology", "mic_variants"]
+terminology_kind = "terminology"
+silence_kind = "silence_noise"
+
+# shared_values.audio_pcm_format cho tệp thu: PCM 16 bit, một kênh, tần số bất kỳ.
+wav_channels = 1
+wav_sample_width_bytes = 2
+
+[issue_codes]
+manifest_shape = "E_MANIFEST_SHAPE"
+id_format = "E_ID_FORMAT"
+duplicate_clip_id = "E_DUPLICATE_CLIP_ID"
+language_format = "E_LANGUAGE_FORMAT"
+consent_missing = "E_CONSENT_MISSING"
+audio_path = "E_AUDIO_PATH"
+audio_missing = "E_AUDIO_MISSING"
+audio_format = "E_AUDIO_FORMAT"
+duration_mismatch = "E_DURATION_MISMATCH"
+silence_has_reference = "E_SILENCE_HAS_REFERENCE"
+reference_missing = "E_REFERENCE_MISSING"
+translation_lang = "E_TRANSLATION_LANG"
+silence_flag = "E_SILENCE_FLAG"
+no_terms = "W_NO_TERMS"
+speaker_in_both_splits = "W_SPEAKER_IN_BOTH_SPLITS"
+split_none = "W_SPLIT_NONE"

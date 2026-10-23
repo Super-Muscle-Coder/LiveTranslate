@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_c_bench
 # component: main
-# last_updated_by: coding-agent@2026-10-23#001
-# last_updated_at: 2026-10-23T13:50:00+07:00
+# last_updated_by: coding-agent@2026-10-23#002
+# last_updated_at: 2026-10-23T16:20:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -25,20 +25,26 @@
 #       Khuôn lệnh con giống engine\main.py: thêm lệnh vào CLI_COMMANDS ngay dưới hàm của nó; hàm nhận
 #       (args, BenchContext) và trả (nhãn, thân); Main in thân bằng đúng một print_result (JSON ASCII một dòng) và
 #       thoát theo cli_exit_codes của bench.toml. Bench không có --mode và --data-root. Lệnh hiện có: build-pack
-#       (--input <tệp.json>, chưa làm cờ --<trường> vì plan để tùy chọn). run, score, summarize, validate-dataset thuộc
-#       các phiên sau.
+#       (--input <tệp.json>, chưa làm cờ --<trường> vì plan để tùy chọn). score, summarize thuộc các phiên sau.
 #     written_at: 2026-10-23
 #   - content: >
 #       Ráp nối build_pack làm lười trong build_pack_command (nhập trong hàm): đọc shared_values.toml (bố cục gói) và
 #       workflows/build_pack/configs.toml ở Main, trao BuildPackConfig, Adapters và Ct2Converter(sys.executable, thư
 #       mục bench) cho Services. Bench venv tách khỏi engine; torch chỉ nằm trong tiến trình con của Ct2Converter.
-#       environment_config của bench chưa có giá trị (engine_executable thuộc B-002).
+#     written_at: 2026-10-23
+#   - content: >
+#       B-002 thêm hai lệnh con, cùng khuôn (--input <tệp.json>, một dòng JSON ra stdout): validate-dataset (dataset_check_order
+#       -> dataset_report) và run (replay_order -> list[run_manifest]). environment_config có engine_executable
+#       (bench.toml): Main tách bằng shlex(posix=False) và đổi phần tử trỏ tới tệp có thật dưới gốc kho thành đường dẫn
+#       đầy đủ (engine_command); Services thêm `--mode cli` (engine_mode ở configs của run_replay), Main không chèn.
+#       Ráp nối làm lười trong hàm của từng lệnh; numpy/soxr/psutil chỉ nạp trong Adapters khi dùng.
 #     written_at: 2026-10-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 import tomllib
 import traceback
@@ -50,6 +56,9 @@ BENCH_DIR = Path(__file__).resolve().parent
 BENCH_TOML = BENCH_DIR / "configs" / "bench.toml"
 SHARED_VALUES_TOML = BENCH_DIR / "configs" / "shared_values.toml"
 BUILD_PACK_TOML = BENCH_DIR / "workflows" / "build_pack" / "configs.toml"
+VALIDATE_DATASET_TOML = BENCH_DIR / "workflows" / "validate_dataset" / "configs.toml"
+RUN_REPLAY_TOML = BENCH_DIR / "workflows" / "run_replay" / "configs.toml"
+REPO_ROOT = BENCH_DIR.parent
 
 LABEL_OK = 200
 LABEL_VALIDATION = 400
@@ -60,9 +69,11 @@ ERR_INTERNAL = "ERR_INTERNAL"
 
 @dataclass(frozen=True)
 class BenchContext:
-    """Những gì Main trao cho mọi lệnh con. Chưa có giá trị environment_config nào ở B-001."""
+    """Những gì Main trao cho mọi lệnh con: thư mục bench, gốc kho và environment_config (engine_executable)."""
 
     bench_dir: Path
+    repo_root: Path = REPO_ROOT
+    engine_executable: str = ""
 
 
 CliHandler = Callable[[list[str], BenchContext], tuple[int, dict]]
@@ -138,6 +149,72 @@ def build_pack_command(args: list[str], context: BenchContext) -> tuple[int, dic
 
 CLI_COMMANDS["build-pack"] = build_pack_command
 
+def parse_input_order(args: list[str], prog: str) -> dict:
+    parser = _Parser(prog=prog, add_help=False, allow_abbrev=False)
+    parser.add_argument("--input", dest="input_path", required=True)
+    parsed = parser.parse_args(args)
+    try:
+        with open(parsed.input_path, encoding="utf-8-sig") as handle:
+            order = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise UsageError(f"--input cannot be read as JSON: {type(exc).__name__}") from exc
+    if not isinstance(order, dict):
+        raise UsageError("--input must contain a JSON object")
+    return order
+
+
+def validate_dataset_router():
+    from workflows.validate_dataset.adapters import DatasetFiles
+    from workflows.validate_dataset.entities import ValidateConfig
+    from workflows.validate_dataset.routers import ValidateDatasetRouter
+    from workflows.validate_dataset.services import ValidateDatasetService
+
+    config = ValidateConfig.from_toml(read_toml(VALIDATE_DATASET_TOML))
+    return ValidateDatasetRouter(ValidateDatasetService(config, DatasetFiles()))
+
+
+def validate_dataset_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    try:
+        order = parse_input_order(args, "bench validate-dataset")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return validate_dataset_router().validate_cli(order)
+
+
+CLI_COMMANDS["validate-dataset"] = validate_dataset_command
+
+
+def engine_command(engine_executable: str, repo_root: Path) -> list[str]:
+    """Tách environment_config.engine_executable; phần tử trỏ tới tệp có thật dưới gốc kho thì đổi thành đường dẫn đầy đủ."""
+    tokens = [token.strip('"') for token in shlex.split(engine_executable, posix=False)]
+    return [str(repo_root / token) if (repo_root / token).exists() else token for token in tokens]
+
+
+def run_replay_router(context: BenchContext):
+    from workflows.run_replay.adapters import ClipAudioStore, Clock, EngineRunner, Notifier, RunFiles
+    from workflows.run_replay.entities import RunReplayConfig
+    from workflows.run_replay.routers import RunReplayRouter
+    from workflows.run_replay.services import RunReplayService
+
+    audio_format = read_toml(SHARED_VALUES_TOML)["audio_pcm_format"]
+    config = RunReplayConfig.from_toml(read_toml(RUN_REPLAY_TOML), audio_format)
+    clock = Clock()
+    runner = EngineRunner(engine_command(context.engine_executable, context.repo_root), clock)
+    service = RunReplayService(config, RunFiles(), ClipAudioStore(), runner, clock, Notifier())
+    return RunReplayRouter(service, config)
+
+
+def run_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    try:
+        order = parse_input_order(args, "bench run")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return run_replay_router(context).run_cli(order)
+
+
+CLI_COMMANDS["run"] = run_command
+
+
 
 def run(argv: list[str]) -> int:
     exit_codes: dict[str, int] = {}
@@ -158,7 +235,8 @@ def run(argv: list[str]) -> int:
         handler = CLI_COMMANDS.get(args.command)
         if handler is None:
             return fail(LABEL_VALIDATION, ERR_VALIDATION, f"unknown subcommand: {args.command}")
-        label, body = handler(args.rest, BenchContext(bench_dir=BENCH_DIR))
+        context = BenchContext(bench_dir=BENCH_DIR, engine_executable=bench_toml["environment_config"]["engine_executable"])
+        label, body = handler(args.rest, context)
         print_result(body)
         return exit_codes[str(label)]
     except KeyboardInterrupt:
