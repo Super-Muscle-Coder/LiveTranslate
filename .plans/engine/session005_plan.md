@@ -14,7 +14,7 @@ Mã trong roadmap: E-005 · Soạn: Orchestrator, 23/10/2026 · Bản 1.0 · Tr�
 ## Làn và phạm vi ghi
 
 - **Làn:** E-005 · **Làn song song:** B-002 (ghi `bench/**`; không đọc, không sửa).
-- **Được ghi** (`allow`, chép từ `.plans/lanes/wave2.toml`): `engine/workflows/translate_text/**`, `engine/workflows/manage_glossary/**`, `engine/tests/translate_text/**`, `engine/tests/manage_glossary/**`, `engine/tests/contract/test_translate_text*.py`, `engine/tests/contract/test_manage_glossary*.py`, `engine/requirements.txt`, `engine/requirements-dev.txt`.
+- **Được ghi** (`allow`, chép từ `.plans/lanes/wave2.toml`): `engine/workflows/translate_text/**`, `engine/workflows/manage_glossary/**`, `engine/tests/translate_text/**`, `engine/tests/manage_glossary/**`, `engine/tests/contract/test_translate_text*.py`, `engine/tests/contract/test_manage_glossary*.py`, `engine/requirements.txt`, `engine/requirements-dev.txt`, và **riêng tệp** `engine/tests/capture_audio/test_capture_audio_mic.py` (Việc 6b).
 - **Tệp dùng chung mà làn này là chủ:** `engine/requirements*.txt`, `pip` vào `engine\.venv`.
 - **Chỉ đọc:** mọi phần khác của `engine/` (Main **không** ráp ở phiên này), `bench/`.
 - **Ngoài kho, chỉ đọc:** `E:\LiveTranslate_models\packs\mt-envit5-1.0.0.zip` (gói B-001) và `E:\LiveTranslate_models\envit5_ct2_int8\` (bản chuyển đổi S-001, chỉ để đối chiếu).
@@ -79,6 +79,10 @@ Mô hình có thể dịch, tách hay nuốt ký hiệu. Thử **bốn** mẫu t
 **Không cần mô hình** (adapter giả): G1-G3 đủ nhánh (kể cả tệp hỏng không bị ghi đè, ghi nguyên tử — giả lập lỗi giữa chừng không làm hỏng tệp cũ, trùng casefold, giới hạn); T1 từng trường hợp 422 và `ValueError`; T3 thay mẫu tiền tố theo **chặng** (hai chặng khác ngôn ngữ), cắt tiền tố, chia câu dài; T4 409/rỗng/500; T5 gộp và ưu tiên, trung gian chỉ dùng bảng chiều tổng, chụp một lần ở `begin`; T6 khớp trọn từ có dấu tiếng Việt (`"học máy"` không khớp trong `"học máyxyz"`), dài trước, ký hiệu hỏng → `placeholder_broken` + dịch lại không che (đếm số lần gọi mô hình), ký hiệu nhân đôi cũng là hỏng; T7 `text` null khi `log_text=false`; T8. Test hợp đồng hai tệp ở `engine/tests/contract/`.
 
 **Có mô hình thật** (`@pytest.mark.models`, bỏ qua mặc định; bật bằng `LT_PACKS_DIR=E:\LiveTranslate_models\packs`): fixture giải nén `mt-envit5-1.0.0.zip` vào thư mục tạm (đọc manifest, dựng `pack_runtime_info`, `files_dir` = thư mục gốc gói). Khẳng định: dịch vi→en và en→vi 5 câu agent viết, đầu ra không rỗng, không bắt đầu bằng tiền tố `vi: `/`en: `, hai lần chạy cho cùng kết quả (greedy, tất định); một thuật ngữ người dùng (ví dụ `{"source_term": "học máy", "target_term": "machine learning"}`) xuất hiện đúng trong bản dịch; hai chặng giả lập trung gian (vi→en rồi en→vi bằng cùng gói) chạy được và chỉ nạp mô hình một lần; `translate_done.value_ms` có giá trị. Ghi vào NOTES thời gian dịch trung vị một câu (số tham khảo, không giới hạn nhân).
+
+### Việc 6b — Sửa test chập chờn của `capture_audio` (F1, audit tích hợp đợt 1)
+
+`engine/tests/capture_audio/test_capture_audio_mic.py::test_48k_blocks_are_resampled_to_exact_chunks` đỏ khoảng 1/3 số lần: test đẩy 40 khối liền vào hàng đợi 8 khối của cấu hình test, khối bị rơi (mã đúng, test sai). Sửa **chỉ test**: đẩy theo lô không quá `queue_max_blocks` và chờ hàng đợi xả trước lô sau (dùng `wait_for` có sẵn), rồi khẳng định **đúng 40** khối và `chunks_dropped == 0`. Không sửa `engine/workflows/capture_audio/**` và không nới thời hạn. Kiểm: chạy riêng test đó 30 lần liên tiếp, 30/30 xanh (dán số).
 
 ### Việc 6 — Ghi chú bàn giao
 

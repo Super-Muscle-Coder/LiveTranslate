@@ -30,6 +30,7 @@ allow = [
   "engine/tests/manage_glossary/**",
   "engine/tests/contract/test_translate_text*.py",
   "engine/tests/contract/test_manage_glossary*.py",
+  "engine/tests/capture_audio/test_capture_audio_mic.py",
   "engine/requirements.txt",
   "engine/requirements-dev.txt",
 ]

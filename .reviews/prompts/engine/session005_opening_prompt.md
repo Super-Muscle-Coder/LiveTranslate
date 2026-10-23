@@ -8,7 +8,7 @@ Bạn là coding agent layer **engine** của Live Translate (phụ đề và d�
 
 ## 2. Mục tiêu và phạm vi ghi
 
-Làm Việc 0-6 của `.plans/engine/session005_plan.md`. **Chỉ ghi trong:** `engine/workflows/translate_text/**`, `engine/workflows/manage_glossary/**`, `engine/tests/translate_text/**`, `engine/tests/manage_glossary/**`, `engine/tests/contract/test_translate_text*.py`, `engine/tests/contract/test_manage_glossary*.py`, `engine/requirements.txt`, `engine/requirements-dev.txt`. `E:\LiveTranslate_models\` chỉ đọc.
+Làm Việc 0-6 của `.plans/engine/session005_plan.md`. **Chỉ ghi trong:** `engine/workflows/translate_text/**`, `engine/workflows/manage_glossary/**`, `engine/tests/translate_text/**`, `engine/tests/manage_glossary/**`, `engine/tests/contract/test_translate_text*.py`, `engine/tests/contract/test_manage_glossary*.py`, `engine/requirements.txt`, `engine/requirements-dev.txt`, và riêng tệp `engine/tests/capture_audio/test_capture_audio_mic.py` (Việc 6b: sửa một test chập chờn, không sửa mã `capture_audio`). `E:\LiveTranslate_models\` chỉ đọc.
 
 ## 3. Đọc trước khi viết
 

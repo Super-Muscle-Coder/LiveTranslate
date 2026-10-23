@@ -26,6 +26,7 @@ Không đủ bốn điều thì chạy tuần tự. Tối đa **hai** làn cùng
 | L7 | Mỗi làn có khối checkpoint riêng ở workflow mình; không ghi checkpoint của làn kia | Giao thức 07 |
 | L8 | Không `git add/commit/push`; không đổi nhánh | Quy ước 15 |
 | L9 | Báo cáo cuối phiên nêu danh sách tệp đã tạo/sửa/xóa và lệnh kiểm phạm vi `check_scope.py check` nếu chạy được | Audit nhanh hơn |
+| L10 | Không giết tiến trình theo mẫu tên hay dòng lệnh (`pkill -f python`, `taskkill /IM python.exe`, `Stop-Process -Name python`); chỉ dừng tiến trình do chính mình khởi động, theo PID đã ghi | Làn kia cũng chạy Python; lệnh theo mẫu giết luôn tiến trình của nó (B-001, 23/10) |
 
 ## 3. Trình tự một đợt song song
 
