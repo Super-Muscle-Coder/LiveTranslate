@@ -1,0 +1,33 @@
+# Giá trị nội bộ của recognize_speech (mỗi số có tên). Giá trị ranh giới (sample_rate_hz, channels,
+# sample_format, chunk_ms) và pack_file_layouts KHÔNG nằm ở đây: lấy từ shared_values.toml qua cấu hình truyền vào.
+session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'
+# R3: số bộ nhận dạng đã nạp được giữ lại giữa các phiên.
+model_cache_max = 2
+# R4: hàng đợi khối âm thanh giữa bên gọi và luồng nền (256 khối x 30 ms ~ 7,7 s).
+audio_queue_max_chunks = 256
+accept_block_timeout_ms = 200
+queue_poll_ms = 20
+# R5: bộ đệm âm thanh riêng của lần nhận dạng.
+audio_buffer_ms = 60000
+# R6: ngưỡng VAD (tài liệu 02 mục 4.2). max_speech đặt lớn vì cắt cưỡng bức do R9.
+vad_threshold = 0.5
+vad_min_speech_ms = 250
+vad_min_silence_ms = 450
+vad_max_speech_ms = 30000
+vad_window_size = 512
+vad_threads = 1
+vad_buffer_seconds = 60
+# R7: khoảng chữ tạm = hệ số x thời gian giải mã lần trước, kẹp trong [min, max] của tuning.
+partial_interval_factor = 2.0
+# R8: đoạn ngắn hơn mức này không đưa vào mô hình.
+min_decode_ms = 100
+# R9: cắt cưỡng bức.
+max_segment_ms = 9000
+forced_cut_search_ms = 1500
+forced_cut_frame_ms = 30
+# R10: dấu kết câu (không cần thêm dấu chấm nếu câu đã kết thúc bằng một trong các dấu này).
+sentence_final_marks = [".", "?", "!", "…"]
+# R13
+end_join_timeout_ms = 10000
+# R15
+decoding_method = "greedy_search"

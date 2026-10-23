@@ -1,4 +1,4 @@
-# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (1.0.0). Không thêm, không bớt.
+# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (1.1.0). Không thêm, không bớt.
 log_schema_version = 1
 
 [audio_pcm_format]
@@ -18,3 +18,15 @@ commit = ["partial_revised"]
 mt = ["translate_done", "placeholder_broken", "fallback_model_switched"]
 publish = ["message_sent", "queue_replaced"]
 ui = ["ui_rendered"]
+
+[pack_file_layouts.silero_vad]
+required_files = ["silero_vad.onnx"]
+
+[pack_file_layouts.sherpa_offline_transducer]
+required_files = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
+
+[pack_file_layouts.sherpa_streaming]
+required_files = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
+
+[pack_file_layouts.ct2_seq2seq]
+required_files = ["model.bin", "config.json", "source.spm", "target.spm", "ct2_options.json"]
