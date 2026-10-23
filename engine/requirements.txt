@@ -1,2 +1,4 @@
-# Thư viện chạy của engine, ghim chính xác. Ở phiên E-001 engine không có thư viện ngoài nào (chỉ thư viện chuẩn Python 3.11).
-# Phiên sau thêm từng dòng khi cần (sherpa-onnx, ctranslate2...), mỗi dòng ghi số phiên bản chính xác.
+# Thư viện chạy của engine, ghim chính xác (vào bộ cài). Thư viện kéo theo (cffi, pycparser) do pip tự cài.
+sounddevice==0.5.6
+soxr==1.1.0
+numpy==1.26.4

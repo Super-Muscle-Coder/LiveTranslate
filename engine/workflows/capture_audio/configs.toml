@@ -1,0 +1,14 @@
+# Giá trị nội bộ của capture_audio (mỗi số có tên). Giá trị ranh giới (sample_rate_hz, channels,
+# sample_format, chunk_ms) KHÔNG nằm ở đây: lấy từ shared_values.audio_pcm_format qua cấu hình truyền vào.
+queue_max_blocks = 64
+queue_poll_ms = 20
+reopen_interval_ms = 1000
+stop_join_timeout_ms = 3000
+digital_silence_notice_ms = 2000
+dropped_notice_min_interval_ms = 5000
+drop_log_interval_ms = 1000
+low_quality_native_rate_hz = 16000
+resampler_quality = "HQ"
+callback_block_ms = 30
+mono_fallback_max_channels = 2
+session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'

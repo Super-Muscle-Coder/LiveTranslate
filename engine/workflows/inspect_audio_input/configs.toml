@@ -1,0 +1,11 @@
+# Giá trị nội bộ của inspect_audio_input (mỗi số có tên). too_quiet_rms_dbfs là giá trị TẠM:
+# hợp đồng không nêu ngưỡng; chỉnh sau khi có số đo micro thật (D-1).
+probe_min_ms = 200
+probe_max_ms = 5000
+probe_discard_head_ms = 100
+probe_open_timeout_ms = 3000
+too_quiet_rms_dbfs = -70.0
+low_quality_native_rate_hz = 16000
+dbfs_full_scale = 32768
+dbfs_decimals = 1
+mono_fallback_max_channels = 2
