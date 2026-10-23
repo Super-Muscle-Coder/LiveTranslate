@@ -69,6 +69,11 @@ def example_script():
 
 
 @pytest.fixture
+def stress_script():
+    return TOOL_DIR / "examples" / "script_stress_example.jsonl"
+
+
+@pytest.fixture
 def data_root(tmp_path):
     root = tmp_path / "dữ liệu thử"  # tên có dấu tiếng Việt và khoảng trắng
     (root / "consent").mkdir(parents=True)

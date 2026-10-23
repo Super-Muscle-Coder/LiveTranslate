@@ -1,4 +1,4 @@
-# Công cụ thu dữ liệu thử (S-003)
+# Công cụ thu dữ liệu thử (S-003, S-004)
 
 Dành cho chủ dự án, phục vụ kế hoạch D-1 (`.plans/owner/d001_data_collection.md`, mục 5-6). Công cụ giúp thu từng câu, nghe lại, ghi câu thực sự đã nói, thu im lặng/nhiễu, rồi dựng `dataset_manifest.json` đúng hợp đồng.
 
@@ -69,7 +69,7 @@ scripts\dataset_tools\.venv\Scripts\python -m pytest scripts\dataset_tools\tests
 - Máy phát triển có `Microphone Array (Realtek)`. Không chỉ định `--device` thì dùng micro mặc định của Windows. Muốn chọn khác, thêm `--device <chỉ số>` (cột đầu của `devices`) vào mọi lệnh thu. Nên chọn dòng **MME** hoặc **WASAPI** của micro laptop.
 - Tần số thu là tần số mặc định của thiết bị (thường 44100 hoặc 48000 Hz), không đổi, không lọc. Engine tự chuyển 16 kHz khi chạy.
 - Nói bình thường trong 5 giây. Đỉnh nên nằm khoảng -20 đến -6 dBFS. "QUÁ NHỎ" (dưới -30): ngồi gần hơn hoặc tăng âm lượng thu. "VỠ TIẾNG": giảm âm lượng thu.
-- Đỉnh quanh -90 dBFS khi đang nói nghĩa là micro không ra tiếng: kiểm công tắc tắt micro của laptop và quyền micro (xem mục 8).
+- Đỉnh quanh -90 dBFS khi đang nói nghĩa là micro không ra tiếng: kiểm công tắc tắt micro của laptop và quyền micro (xem mục 9).
 
 ## 4. Thu một người
 
@@ -137,7 +137,40 @@ robocopy E:\LiveTranslateData F:\LiveTranslateData_backup /E
 
 Kiểm không có âm thanh hay phiếu nào lọt vào kho: `git status --short` trong `E:\LiveTranslate` không được thấy tệp `.wav`.
 
-## 8. Xử lý lỗi thường gặp
+## 8. Thu một mình nhiều sắc thái (S-004)
+
+Dành cho D-1a: một người nói (`spk01`) thu toàn bộ, cố ý đọc nhiều kiểu. Phần chọn lựa/kiểm tra chia **theo câu** bằng một tệp `split.csv` dùng cho mọi bộ; mỗi điều kiện đọc là một bộ (`dataset_id`) riêng. Điều kiện chỉ ghi ở tệp kèm `.json` và tên bộ, không vào manifest. Thêm `--device <chỉ số>` vào các lệnh thu nếu cần. Đặt `set S=.plans\owner\d001_script.jsonl`.
+
+Thứ tự lệnh (cmd, từ `E:\LiveTranslate`):
+
+```
+%DT% check-script --script %S%
+%DT% split-sentences --script %S% --seed 20261022 --out %DATA%\split.csv
+%DT% pick-stress --script %S% --split-file %DATA%\split.csv --speaker spk01 --per-language 20 --seed 20261022 --out %DATA%\stress.csv
+%DT% assign --script %S% --speakers spk01 --seed 20261022 --out %DATA%\all.csv
+%DT% level-check --seconds 5
+%DT% record --data-root %DATA% --dataset-id ds-clean --speaker spk01 --script %S% --assignment %DATA%\all.csv
+%DT% record --data-root %DATA% --dataset-id ds-quiet --speaker spk01 --script %S% --assignment %DATA%\stress.csv --condition quiet
+%DT% record-noise --data-root %DATA% --dataset-id ds-silence --label phong-yen-tinh --seconds 60
+%DT% build-manifest --data-root %DATA% --dataset-id ds-clean --kind scripted_speech --split-file %DATA%\split.csv
+%DT% build-manifest --data-root %DATA% --dataset-id ds-terms --kind terminology --source-dataset ds-clean --split-file %DATA%\split.csv
+%DT% build-manifest --data-root %DATA% --dataset-id ds-silence --kind silence_noise
+%DT% build-manifest --data-root %DATA% --dataset-id ds-calibration --kind calibration --clip-ids vi-017-spk01,en-042-spk01
+```
+
+(`ds-clean` dùng `assign` với một người nên nhận cả 200 câu.) Lặp `record` + `build-manifest --split-file` cho từng bộ thử khó: `ds-quiet` (`--condition quiet`), `ds-loud` (`loud`), `ds-fast` (`fast`), `ds-slow` (`slow`), `ds-disfluent` (`disfluent`), `ds-mispron` (`mispron`), cùng `stress.csv`. Nhãn điều kiện hiện ở dòng đầu mỗi câu (ví dụ `[quiet]`) và ghi vào `.json`. Sau khi thu xong hãy sao lưu (mục 7).
+
+Quy tắc **chữ chuẩn** của bộ thử khó:
+
+- Mặc định chữ chuẩn (`spoken_text`) là câu kịch bản: chỉ nhấn Enter, không gõ lại.
+- Chỉ dùng `e` để gõ lại khi bạn **thực sự đổi, bỏ hoặc thêm từ**.
+- Ngọng, sai âm tiết, cà lăm: giữ câu kịch bản.
+- Ngọng và cà lăm do cố ý nên là **mô phỏng**; mọi báo cáo phải gọi là "mô phỏng".
+- Câu có bản dịch mà bạn đã sửa chữ: sửa `reference_translation` trong `.json` rồi đặt `translation_needs_review` về `false`. Muốn vẫn dựng manifest khi chưa kịp sửa, thêm `--allow-pending-review` (có cảnh báo).
+
+`split.csv` chốt một lần: thu trước rồi mới chia thì phải gán lại `split`. `--split-file` loại trừ với `--test-speakers` (lệnh cũ vẫn dùng được cho bộ nhiều người). Thiếu câu trong `split.csv` hoặc giá trị khác `selection`/`test` là lỗi.
+
+## 9. Xử lý lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|

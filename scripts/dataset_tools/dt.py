@@ -2,8 +2,8 @@
 # workflow: dataset_tools
 # clause: none
 # component: main
-# last_updated_by: coding-agent@2026-10-22#005
-# last_updated_at: 2026-10-22T15:10:00+07:00
+# last_updated_by: coding-agent@2026-10-23#006
+# last_updated_at: 2026-10-23T01:22:07+00:00
 #
 # EXPERIENCES:
 #   - id: dataset_tools-EXP-001
@@ -27,6 +27,16 @@
 #       Tệp kèm (.json) ghi sau WAV, mỗi tệp qua .part + os.replace; "đã xong" nghĩa là có
 #       tệp kèm status ok và WAV tồn tại. Nhờ vậy bị ngắt giữa chừng không để câu dở và
 #       chạy tiếp được.
+#   - id: dataset_tools-EXP-005
+#     content: >
+#       Chia phần theo câu (S-004): xếp câu trong tầng (ngôn ngữ, thể loại, có thuật ngữ) theo băm
+#       sha256(seed:mã câu), số câu test của tầng = mục tiêu tích lũy làm tròn trừ số đã giao. Nhờ vậy
+#       tổng mỗi ngôn ngữ đúng 60/40, mỗi thể loại lệch dưới 1 câu, và sửa một câu kịch bản chỉ dịch
+#       ranh giới trong tầng đó (cộng dồn có thể đổi thêm 1 câu ở tầng sau), không xáo toàn bộ.
+#   - id: dataset_tools-EXP-006
+#     content: >
+#       Điều kiện đọc (--condition) chỉ nằm ở tệp kèm .json và tên bộ; manifest vẫn đúng khóa hợp đồng.
+#       Một tệp split.csv dùng cho mọi bộ (build-manifest --split-file), loại trừ với --test-speakers.
 #
 # UNSOLVED_PROBLEMS:
 #   - id: dataset_tools-PROB-001
@@ -44,6 +54,14 @@
 #       tắc micro của laptop và Cài đặt > Quyền riêng tư > Micro, rồi thử --device 12.
 #
 # EVIDENCE:
+#   - claim: Bộ test qua hết sau S-004 (27 test cũ + 16 test mới).
+#     how: python -m pytest scripts/dataset_tools/tests -q (3 lần liên tiếp)
+#     result: 43 passed mỗi lần
+#     recorded_at: 2026-10-23T01:22:07+00:00
+#   - claim: split-sentences và pick-stress chạy thật trên d001_script.jsonl (seed 20261022), không thu âm thanh.
+#     how: dt.py split-sentences / pick-stress --per-language 20
+#     result: mỗi ngôn ngữ 60/40, mỗi thể loại 30/20; tập thử khó 20 vi + 20 en, 12/8 mỗi ngôn ngữ, 8 câu thuật ngữ mỗi ngôn ngữ.
+#     recorded_at: 2026-10-23T01:22:07+00:00
 #   - claim: Bộ test qua hết (27 test).
 #     how: scripts\dataset_tools\.venv\Scripts\python -m pytest scripts\dataset_tools\tests -q
 #     result: 27 passed
@@ -64,11 +82,14 @@
 #       trong dataset_clip: những thứ đó chỉ nằm ở tệp kèm, manifest không thêm trường.
 #       Giới hạn: speakers trong tóm tắt không đếm "none"; terminology/calibration chép
 #       tệp sang bộ mới; không có chế độ nhiều micro (D-1b).
+#       S-004: lệnh split-sentences, pick-stress; build-manifest --split-file; record --condition.
+#       Môi trường phiên 006 là Linux, Python 3.13 (không có venv Windows của dự án): test chạy
+#       trong venv tạm; chủ dự án/Orchestrator cần chạy lại trên Python 3.11 của máy phát triển.
 #     written_at: 2026-10-22
 # ===WCA-CHECKPOINT-END===
-"""Công cụ thu bộ dữ liệu thử (S-003). Không thuộc layer WCA, không vào bộ cài.
+"""Công cụ thu bộ dữ liệu thử (S-003, S-004). Không thuộc layer WCA, không vào bộ cài.
 
-Lệnh con: check-script, assign, devices, level-check, record, record-noise,
+Lệnh con: check-script, assign, split-sentences, pick-stress, devices, level-check, record, record-noise,
 build-manifest. Chạy: scripts\\dataset_tools\\.venv\\Scripts\\python scripts\\dataset_tools\\dt.py <lệnh>
 """
 from __future__ import annotations
@@ -77,6 +98,7 @@ import argparse
 import csv
 import dataclasses
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -112,6 +134,8 @@ CLIP_KEYS = ("clip_id", "speaker_id", "split", "language", "audio_file", "durati
              "reference_text", "reference_translation", "translation_target_lang", "terms",
              "expect_silence", "mic_label")
 MANIFEST_KEYS = ("dataset_id", "kind", "consent_ref", "clips")
+SPLIT_VALUES = ("selection", "test")
+SPLIT_FILE_COLUMNS = ["sentence_id", "split"]
 SUPPORTED_KINDS = ("scripted_speech", "terminology", "silence_noise", "calibration")
 DERIVED_KINDS = ("terminology", "calibration")
 SILENCE_FLOOR_DBFS = -120.0
@@ -133,6 +157,9 @@ class Config:
     tail_seconds: float = 0.3
     countdown_seconds: float = 3
     default_noise_language: str = "vi"
+    test_percent: int = 40
+    stress_min_terms: int = 6
+    stress_terms_per_cell: int = 1
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -147,6 +174,9 @@ def load_config(path: Path | None = None) -> Config:
         tail_seconds=float(raw["record"]["tail_seconds"]),
         countdown_seconds=float(raw["noise"]["countdown_seconds"]),
         default_noise_language=str(raw["noise"]["default_language"]),
+        test_percent=int(raw["split"]["test_percent"]),
+        stress_min_terms=int(raw["stress"]["min_terms_per_language"]),
+        stress_terms_per_cell=int(raw["stress"]["terms_per_genre_split"]),
     )
 
 
@@ -402,6 +432,155 @@ def read_assignment(path: Path) -> list[tuple[str, str]]:
         raise DtError(f"Không đọc được tệp chia câu '{path}': {e}") from e
 
 
+# --------------------------------------------------------------------------- chia phần theo câu
+
+def _rank(seed: int, purpose: str, sentence_id: str) -> tuple[int, str]:
+    """Thứ hạng ổn định của một câu: chỉ phụ thuộc seed, mục đích và mã câu, không phụ thuộc câu khác."""
+    digest = hashlib.sha256(f"{seed}:{purpose}:{sentence_id}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big"), sentence_id
+
+
+def split_sentences(sentences: list[dict], seed: int, test_percent: int) -> dict[str, str]:
+    """Gán selection/test cho từng câu, phân tầng theo (ngôn ngữ, thể loại, có thuật ngữ).
+
+    Trong mỗi ngôn ngữ, các tầng xếp theo (thể loại, có thuật ngữ) và số câu `test` của tầng là
+    phần chênh giữa mục tiêu tích lũy (làm tròn) và số đã giao, nên tổng mỗi ngôn ngữ đúng tỷ lệ
+    và mỗi thể loại lệch dưới 1 câu. Tầng từ 2 câu có đủ cả hai phần; tầng 1 câu vào selection.
+    Trong tầng, câu xếp theo băm (seed, mã câu): đổi một câu chỉ dịch ranh giới trong tầng đó
+    (và có thể thêm/bớt 1 câu test ở tầng sau do cộng dồn), không xáo toàn bộ.
+    """
+    if not 0 < test_percent < 100:
+        raise DtError("test_percent phải nằm trong khoảng (0, 100).")
+    result: dict[str, str] = {}
+    for language in sorted({s["language"] for s in sentences}):
+        strata: dict[tuple, list[dict]] = {}
+        for s in sentences:
+            if s["language"] == language:
+                strata.setdefault((s["genre"], bool(s["terms"])), []).append(s)
+        seen = given = 0
+        for key in sorted(strata):
+            members = sorted(strata[key], key=lambda s: _rank(seed, "split", s["sentence_id"]))
+            n = len(members)
+            seen += n
+            want = (seen * test_percent + 50) // 100 - given
+            n_test = 0 if n == 1 else max(1, min(n - 1, want))
+            given += n_test
+            for i, s in enumerate(members):
+                result[s["sentence_id"]] = "test" if i < n_test else "selection"
+    return result
+
+
+def _split_counts(sentences: list[dict], split_map: dict[str, str], field) -> dict:
+    out: dict = {}
+    for s in sentences:
+        bucket = out.setdefault(field(s), {v: 0 for v in SPLIT_VALUES})
+        bucket[split_map[s["sentence_id"]]] += 1
+    return dict(sorted(out.items()))
+
+
+def cmd_split_sentences(args, ctx) -> int:
+    sentences, issues = load_script(Path(args.script))
+    if issues:
+        raise DtError(f"Kịch bản có {len(issues)} lỗi; chạy check-script trước.")
+    split_map = split_sentences(sentences, args.seed, ctx.cfg.test_percent)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(SPLIT_FILE_COLUMNS)
+        w.writerows((s["sentence_id"], split_map[s["sentence_id"]]) for s in sentences)
+    with_terms = [s for s in sentences if s["terms"]]
+    ctx.console.say(json.dumps({
+        "ok": True, "sentences": len(sentences),
+        "by_split": dict(Counter(split_map.values())),
+        "by_language_split": _split_counts(sentences, split_map, lambda s: s["language"]),
+        "by_genre_split": _split_counts(sentences, split_map, lambda s: s["genre"]),
+        "terms_by_split": dict(Counter(split_map[s["sentence_id"]] for s in with_terms)),
+        "out": str(out),
+    }, ensure_ascii=False))
+    return 0
+
+
+def read_split_file(path: Path) -> dict[str, str]:
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames != SPLIT_FILE_COLUMNS:
+                raise DtError("Tệp chia phần phải có đúng hai cột: sentence_id,split.")
+            out: dict[str, str] = {}
+            for n, r in enumerate(reader, start=2):
+                sid, value = (r["sentence_id"] or "").strip(), (r["split"] or "").strip()
+                if value not in SPLIT_VALUES:
+                    raise DtError(f"Tệp chia phần dòng {n}: split '{value}' phải thuộc {list(SPLIT_VALUES)}.")
+                if sid in out:
+                    raise DtError(f"Tệp chia phần dòng {n}: câu '{sid}' bị trùng.")
+                out[sid] = value
+            return out
+    except OSError as e:
+        raise DtError(f"Không đọc được tệp chia phần '{path}': {e}") from e
+
+
+def pick_stress(sentences: list[dict], split_map: dict[str, str], per_language: int, seed: int,
+                test_percent: int, terms_per_cell: int, min_terms: int) -> list[str]:
+    """Chọn tập con câu cho các bộ thử khó: đều thể loại, theo tỷ lệ selection/test, đủ thuật ngữ."""
+    missing = [s["sentence_id"] for s in sentences if s["sentence_id"] not in split_map]
+    if missing:
+        raise DtError(f"Tệp chia phần thiếu {len(missing)} câu của kịch bản (ví dụ '{missing[0]}').")
+    if per_language < len(GENRES) or per_language % len(GENRES):
+        raise DtError(f"--per-language phải là bội số của {len(GENRES)} (số thể loại).")
+    per_genre = per_language // len(GENRES)
+    need = {"selection": (per_genre * (100 - test_percent) + 50) // 100}
+    need["test"] = per_genre - need["selection"]
+    chosen: list[str] = []
+    for language in LANGUAGES:
+        lang_terms = 0
+        for genre in GENRES:
+            for split in SPLIT_VALUES:
+                pool = sorted((s for s in sentences if s["language"] == language and s["genre"] == genre
+                               and split_map[s["sentence_id"]] == split),
+                              key=lambda s: _rank(seed, "stress", s["sentence_id"]))
+                with_terms = [s for s in pool if s["terms"]]
+                plain = [s for s in pool if not s["terms"]]
+                take = with_terms[:min(terms_per_cell, need[split])]
+                rest = plain + with_terms[len(take):]
+                take += rest[:need[split] - len(take)]
+                if len(take) < need[split]:
+                    raise DtError(f"Không đủ câu '{language}' / '{genre}' / '{split}': cần {need[split]}, có {len(pool)}.")
+                lang_terms += sum(1 for s in take if s["terms"])
+                chosen.extend(s["sentence_id"] for s in take)
+        if lang_terms < min_terms:
+            raise DtError(f"Ngôn ngữ '{language}' chỉ có {lang_terms} câu có thuật ngữ, cần ít nhất {min_terms}.")
+    order = {s["sentence_id"]: i for i, s in enumerate(sentences)}
+    return sorted(chosen, key=order.__getitem__)
+
+
+def cmd_pick_stress(args, ctx) -> int:
+    sentences, issues = load_script(Path(args.script))
+    if issues:
+        raise DtError(f"Kịch bản có {len(issues)} lỗi; chạy check-script trước.")
+    speaker = require_id(args.speaker, "Mã người nói")
+    split_map = read_split_file(Path(args.split_file))
+    cfg = ctx.cfg
+    ids = pick_stress(sentences, split_map, args.per_language, args.seed, cfg.test_percent,
+                      cfg.stress_terms_per_cell, args.min_terms if args.min_terms is not None else cfg.stress_min_terms)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["speaker_id", "sentence_id"])
+        w.writerows((speaker, sid) for sid in ids)
+    picked = [s for s in sentences if s["sentence_id"] in set(ids)]
+    ctx.console.say(json.dumps({
+        "ok": True, "speaker": speaker, "sentences": len(ids),
+        "by_language": dict(Counter(s["language"] for s in picked)),
+        "by_genre": dict(sorted(Counter(s["genre"] for s in picked).items())),
+        "by_language_split": _split_counts(picked, split_map, lambda s: s["language"]),
+        "terms_by_language": dict(Counter(s["language"] for s in picked if s["terms"])),
+        "out": str(out),
+    }, ensure_ascii=False))
+    return 0
+
+
 # --------------------------------------------------------------------------- phiếu đồng ý
 
 def load_consent(data_root: Path) -> dict[str, dict]:
@@ -627,13 +806,14 @@ def is_clip_done(wav: Path, sidecar: Path) -> bool:
     return bool(meta) and meta.get("status") == "ok" and wav.is_file()
 
 
-def _show_sentence(console, idx: int, total: int, s: dict) -> None:
+def _show_sentence(console, idx: int, total: int, s: dict, condition: str | None = None) -> None:
     text = s["text"]
     for t in s["terms"]:
         text = re.sub(re.escape(t["term"]), lambda m: console.bold(m.group(0)), text, flags=re.IGNORECASE)
     console.say("")
     console.say("=" * 72)
-    console.say(f"  Câu {idx}/{total}   [{s['language']}]  [{s['genre']}]   ({s['sentence_id']})")
+    tag = f"  [{condition}]" if condition else ""
+    console.say(f"  Câu {idx}/{total}   [{s['language']}]  [{s['genre']}]{tag}   ({s['sentence_id']})")
     console.say("=" * 72)
     console.say("")
     if console.ansi:
@@ -651,6 +831,7 @@ def run_record(args, ctx) -> int:
     root = ensure_outside_repo(args.data_root)
     dataset_id = require_id(args.dataset_id, "dataset_id")
     speaker = require_id(args.speaker, "Mã người nói")
+    condition = require_id(args.condition, "Nhãn điều kiện") if args.condition else None
     if speaker == NO_SPEAKER:
         raise DtError(f"'{NO_SPEAKER}' dành cho đoạn im lặng/nhiễu, không dùng làm người nói.")
     require_consent(root, speaker)  # trước mọi thao tác với micro
@@ -684,7 +865,7 @@ def run_record(args, ctx) -> int:
         wav, sidecar = clip_paths(root, dataset_id, speaker, clip_id)
         if is_clip_done(wav, sidecar):
             continue
-        outcome = _record_one(ctx, rec, s, idx, total, speaker, clip_id, wav, sidecar)
+        outcome = _record_one(ctx, rec, s, idx, total, speaker, clip_id, wav, sidecar, condition)
         if outcome == "ok":
             accepted += 1
         elif outcome == "skip":
@@ -695,12 +876,12 @@ def run_record(args, ctx) -> int:
     return 0
 
 
-def _record_one(ctx, rec, s, idx, total, speaker, clip_id, wav, sidecar) -> str:
+def _record_one(ctx, rec, s, idx, total, speaker, clip_id, wav, sidecar, condition=None) -> str:
     cfg, console = ctx.cfg, ctx.console
     spoken = s["text"]
     retakes = 0
     samples = None
-    _show_sentence(console, idx, total, s)
+    _show_sentence(console, idx, total, s, condition)
     while True:
         if samples is None:
             ans = console.ask("Enter = bắt đầu thu · s = bỏ qua · q = thoát: ").strip().lower()
@@ -741,6 +922,8 @@ def _record_one(ctx, rec, s, idx, total, speaker, clip_id, wav, sidecar) -> str:
                 "peak_dbfs": stats.peak_dbfs, "retakes": retakes,
                 "recorded_at": utc_timestamp(), "status": "ok",
             }
+            if condition:
+                meta["condition"] = condition  # chỉ ở tệp kèm; manifest không có trường này
             write_wav(wav, samples, rec.sample_rate_hz)
             atomic_write_json(sidecar, meta)  # sidecar ghi sau cùng: có sidecar ok nghĩa là WAV đã trọn
             console.say("  Đã lưu.")
@@ -831,8 +1014,10 @@ def _find_source_for_ids(root: Path, target_id: str, clip_ids: list[str]) -> str
 
 def build_manifest(root: Path, dataset_id: str, kind: str, test_speakers: list[str],
                    clip_ids: list[str] | None, source_dataset: str | None,
-                   allow_pending_review: bool) -> dict:
+                   allow_pending_review: bool, split_map: dict[str, str] | None = None) -> dict:
     require_id(dataset_id, "dataset_id")
+    if split_map is not None and test_speakers:
+        raise DtError("--split-file và --test-speakers loại trừ nhau.")
     if kind not in SUPPORTED_KINDS:
         raise DtError(f"Công cụ này chỉ dựng các bộ: {', '.join(SUPPORTED_KINDS)} (nhận '{kind}').")
     derived = kind in DERIVED_KINDS
@@ -931,7 +1116,13 @@ def build_manifest(root: Path, dataset_id: str, kind: str, test_speakers: list[s
                 errors.append(msg)
                 continue
         if kind in ("scripted_speech", "terminology"):
-            split = "test" if spk in test_speakers else "selection"
+            if split_map is not None:
+                split = split_map.get(meta.get("sentence_id"))
+                if split is None:
+                    errors.append(f"{where} câu '{meta.get('sentence_id')}' không có trong tệp chia phần.")
+                    continue
+            else:
+                split = "test" if spk in test_speakers else "selection"
         else:
             split = "none"
         if silence:
@@ -962,8 +1153,10 @@ def build_manifest(root: Path, dataset_id: str, kind: str, test_speakers: list[s
     for t in test_speakers:
         if kind in ("scripted_speech", "terminology") and t not in {c["speaker_id"] for c in clips} and not errors:
             errors.append(f"--test-speakers có '{t}' nhưng bộ không có đoạn nào của người này.")
-    if kind in ("scripted_speech", "terminology") and not test_speakers:
+    if kind in ("scripted_speech", "terminology") and not test_speakers and split_map is None:
         warnings.append("Không có --test-speakers: mọi đoạn thuộc 'selection'.")
+    if kind not in ("scripted_speech", "terminology") and split_map is not None:
+        warnings.append(f"--split-file bị bỏ qua với kind {kind} (split luôn là 'none').")
     if kind == "calibration" and len(clips) != 2:
         warnings.append(f"Bộ hiệu chuẩn có {len(clips)} đoạn (kế hoạch: 2, một vi một en).")
     if errors:
@@ -1002,9 +1195,12 @@ def run_build_manifest(args, ctx) -> int:
     root = ensure_outside_repo(args.data_root)
     test_speakers = [s.strip() for s in (args.test_speakers or "").split(",") if s.strip()]
     clip_ids = [c.strip() for c in args.clip_ids.split(",") if c.strip()] if args.clip_ids else None
+    if args.split_file and test_speakers:
+        raise DtError("--split-file và --test-speakers loại trừ nhau.")
+    split_map = read_split_file(Path(args.split_file)) if args.split_file else None
     try:
         summary = build_manifest(root, args.dataset_id, args.kind, test_speakers, clip_ids,
-                                 args.source_dataset, args.allow_pending_review)
+                                 args.source_dataset, args.allow_pending_review, split_map)
     except ManifestError as e:
         ctx.console.say(json.dumps({"ok": False, "errors": e.errors, "warnings": e.warnings},
                                    ensure_ascii=False))
@@ -1037,6 +1233,20 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--seed", type=int, required=True)
     a.add_argument("--out", required=True)
 
+    a = sub.add_parser("split-sentences", help="Chia câu thành selection/test theo seed")
+    a.add_argument("--script", required=True)
+    a.add_argument("--seed", type=int, required=True)
+    a.add_argument("--out", required=True)
+
+    a = sub.add_parser("pick-stress", help="Chọn tập câu chung cho các bộ thử khó")
+    a.add_argument("--script", required=True)
+    a.add_argument("--split-file", required=True)
+    a.add_argument("--speaker", required=True)
+    a.add_argument("--per-language", type=int, required=True)
+    a.add_argument("--seed", type=int, required=True)
+    a.add_argument("--min-terms", type=int, help="Số câu có thuật ngữ tối thiểu mỗi ngôn ngữ (mặc định theo config.toml)")
+    a.add_argument("--out", required=True)
+
     sub.add_parser("devices", help="Liệt kê thiết bị thu")
 
     a = sub.add_parser("level-check", help="Thu thử trong bộ nhớ, in mức âm")
@@ -1050,6 +1260,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--script", required=True)
     a.add_argument("--assignment", required=True)
     a.add_argument("--device", type=int)
+    a.add_argument("--condition", help="Nhãn điều kiện đọc (formats.id), ví dụ quiet; ghi vào tệp kèm")
 
     a = sub.add_parser("record-noise", help="Thu đoạn im lặng/nhiễu")
     a.add_argument("--data-root", required=True)
@@ -1065,6 +1276,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--dataset-id", required=True)
     a.add_argument("--kind", required=True)
     a.add_argument("--test-speakers")
+    a.add_argument("--split-file", help="split.csv của split-sentences; loại trừ với --test-speakers")
     a.add_argument("--clip-ids")
     a.add_argument("--source-dataset", help="Bộ nguồn (bắt buộc với terminology; calibration tự tìm nếu bỏ trống)")
     a.add_argument("--allow-pending-review", action="store_true")
@@ -1072,7 +1284,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 HANDLERS = {
-    "check-script": cmd_check_script, "assign": cmd_assign, "devices": cmd_devices,
+    "check-script": cmd_check_script, "assign": cmd_assign, "split-sentences": cmd_split_sentences,
+    "pick-stress": cmd_pick_stress, "devices": cmd_devices,
     "level-check": cmd_level_check, "record": run_record, "record-noise": run_record_noise,
     "build-manifest": run_build_manifest,
 }
