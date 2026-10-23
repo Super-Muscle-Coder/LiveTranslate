@@ -45,9 +45,9 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
 | E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng 0a (đạt 22/10) — **xong 22/10, audit Đạt** (`audit_engine_session001.md`; F1-F2 sang E-002, F3 sang B-001) |
-| E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack` | engine | E-001 |
+| E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack`; kèm F1-F2 của E-001 | engine | E-001 — **plan và prompt xong 23/10** (`session002_plan.md`), chờ chạy |
 | B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ bộ mô hình tạm (dựng lại sau O-3 nếu đổi) | bench | E-002 |
-| E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` | engine | E-001 |
+| E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` + thư viện chạy `sounddevice`/`soxr`/`numpy` | engine | E-001 — **plan và prompt xong 23/10** (`session003_plan.md`), chờ chạy |
 | E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003, gói từ B-001 |
 | E-005 | `translate_text` + `manage_glossary` | engine | E-002, gói từ B-001 |
 | E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 |

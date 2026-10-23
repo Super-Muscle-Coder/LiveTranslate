@@ -157,7 +157,7 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **S-004 (23/10):** audit **Đạt** (`audit_scripts_session006.md`): 43 test ×3 trên Python 3.11, số liệu chia 60/40 tự tính lại khớp, 11/14 phép cắn bị bắt (F-a, F-b nhẹ). Agent chạy ở đám mây; chủ dự án cho push nhánh phụ `claude/dataset-tools-session-006-7ftabi`; Orchestrator ghi 6 tệp đã audit vào cây cục bộ. Quy ước 17 từ đây.
 - **O-6 (23/10):** khung vận hành song song xong: `.plans/lanes.md`, `lanes.toml`, `ownership.md`, `plan_skeleton_v2.md`, prompt và audit khung v2, công cụ `.reviews/tools/check_scope.py` (12 test, 3 phép cắn bị bắt). Mục 4b.
 - **S-004 đã commit và push (23/10)**; pytest trên Windows: 43 passed. Chủ dự án chốt: lần sau chạy cục bộ; cloud khi nào dùng sẽ báo trước.
-- **Việc kế tiếp:** chủ dự án `level-check` khi nói, ký phiếu `spk01`, thu D-1a (README mục 8). Orchestrator: plan + prompt E-002 ∥ E-003 theo O-6, rồi O-3 chuẩn bị.
+- **Việc kế tiếp:** chủ dự án `level-check` khi nói, ký phiếu `spk01`, thu D-1a (README mục 8). **Plan + prompt E-002 ∥ E-003 đã xong (23/10)**: chủ dự án chạy hai phiên cục bộ song song theo `.plans/lanes.md` mục 3; Orchestrator audit từng làn rồi tích hợp, sau đó O-3 chuẩn bị.
 
 ## 8. Bản đồ tài liệu
 
