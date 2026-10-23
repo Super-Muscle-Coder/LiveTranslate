@@ -98,7 +98,7 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - Chỉ chạy pytest trên thư mục test của làn mình; không `pip install` nếu không phải chủ `requirements`; không dọn dẹp, định dạng lại cả kho hay `git stash/checkout/reset/clean`.
 - Không đọc hay sửa thư mục workflow của làn kia khi nó đang chạy.
 - Người vận hành chụp `check_scope.py snapshot` trước khi mở hai phiên và chạy `check_scope.py check` sau khi cả hai xong; Orchestrator audit từng làn rồi audit tích hợp.
-- Phiên coding phải chạy **cục bộ trên máy Windows** (Windows Terminal trong `E:\LiveTranslate`), không phải phiên đám mây: mã chỉ có ở đám mây thì không kiểm được ở Windows/Python 3.11 và không vào cây làm việc (bài học S-004).
+- Phiên coding mặc định chạy **cục bộ** (Windows Terminal trong `E:\LiveTranslate`). Đám mây chỉ khi chủ dự án báo trước (quy ước 17); `check_scope.py` chỉ dùng được với cây cục bộ.
 
 ## 5. Quy ước bắt buộc
 
@@ -120,7 +120,7 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 | 14 | Code chạy được ở chế độ `web` không được phụ thuộc pywebview hay `native_dialogs`; tệp đi qua tải lên/tải về | Web làm trước, đóng gói sau cùng; chế độ ứng dụng chỉ thêm vỏ |
 | 15 | **Commit do chủ dự án làm, sau khi phiên coding xong và Orchestrator audit xong.** Mỗi phiên tối đa hai commit: `CAC: <tóm tắt>` (thư mục agent ghi: `engine/`, `ui/`, `bench/`, `scripts/`, `results/`) rồi `OAC: <tóm tắt>` (thư mục Orchestrator ghi: `.contracts/`, `.plans/`, `.reviews/`, `.docs/`, `CLAUDE.md`, `.gitignore`). Tiền tố: CAC = Coding Agent Commit, OAC = Orchestrator Agent Commit. Agent không `git add`/`commit`/`push` | Mốc git sạch sau mỗi lần audit; lịch sử tách rõ ai viết gì; phục vụ truy vết |
 | 16 | Cài thư viện vào venv bằng pip của Python hệ thống, đích là venv: `py -3.11 -m pip --python <venv>\Scripts\python.exe install -r <requirements>`. Không dùng `--trusted-host`, không tắt kiểm chứng chỉ | Diệt virus trên máy phát triển chặn HTTPS bằng chứng chỉ riêng; pip cũ trong venv báo `CERTIFICATE_VERIFY_FAILED` (E-001, S-003) |
-| 17 | Phiên coding chạy **cục bộ** trên máy Windows của chủ dự án, kết quả nằm trong cây làm việc `E:\LiveTranslate`. Không dùng phiên đám mây cho phiên viết mã; nếu lỡ, mã chỉ được audit sau khi vào cây cục bộ | S-004: agent chạy trên Linux/Python 3.13 trong container, mã không có trên máy; không kiểm được ở môi trường thật |
+| 17 | Phiên coding mặc định chạy **cục bộ** trên máy Windows của chủ dự án (Windows Terminal trong `E:\LiveTranslate`), kết quả nằm trong cây làm việc. Chạy trên đám mây chỉ khi **chủ dự án báo trước** để Orchestrator chuẩn bị: prompt ghi rõ môi trường, agent push nhánh phụ `claude/...` (không đụng `master`), Orchestrator audit trên nhánh rồi ghi mã đã audit vào cây cục bộ, chủ dự án chạy lại test trên Windows trước khi commit `CAC:` | S-004: agent chạy trên Linux/Python 3.13 trong container ngoài kế hoạch, mã không có trên máy; chủ dự án chốt 23/10 cách phối hợp khi dùng cloud |
 
 ## 6. Điều cấm
 
@@ -156,7 +156,8 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **D-1a (22/10 16:09):** kịch bản 200 câu (`.plans/owner/d001_script.jsonl`) chủ dự án đã duyệt; thu **một người nói, nhiều sắc thái** (kế hoạch D-1 mục 11); phần chọn lựa/kiểm tra tách theo câu. Kết luận O-3 sẽ chỉ chắc cho một giọng (rủi ro trong roadmap, D-1b thu thêm người).
 - **S-004 (23/10):** audit **Đạt** (`audit_scripts_session006.md`): 43 test ×3 trên Python 3.11, số liệu chia 60/40 tự tính lại khớp, 11/14 phép cắn bị bắt (F-a, F-b nhẹ). Agent chạy ở đám mây; chủ dự án cho push nhánh phụ `claude/dataset-tools-session-006-7ftabi`; Orchestrator ghi 6 tệp đã audit vào cây cục bộ. Quy ước 17 từ đây.
 - **O-6 (23/10):** khung vận hành song song xong: `.plans/lanes.md`, `lanes.toml`, `ownership.md`, `plan_skeleton_v2.md`, prompt và audit khung v2, công cụ `.reviews/tools/check_scope.py` (12 test, 3 phép cắn bị bắt). Mục 4b.
-- **Việc kế tiếp:** chủ dự án chạy lại pytest bằng venv Windows, commit `CAC:` S-004, `level-check` khi nói, ký phiếu `spk01`, rồi thu D-1a theo README mục 8. Orchestrator: plan E-002 ∥ E-003 theo O-6.
+- **S-004 đã commit và push (23/10)**; pytest trên Windows: 43 passed. Chủ dự án chốt: lần sau chạy cục bộ; cloud khi nào dùng sẽ báo trước.
+- **Việc kế tiếp:** chủ dự án `level-check` khi nói, ký phiếu `spk01`, thu D-1a (README mục 8). Orchestrator: plan + prompt E-002 ∥ E-003 theo O-6, rồi O-3 chuẩn bị.
 
 ## 8. Bản đồ tài liệu
 
