@@ -1,10 +1,12 @@
 # Roadmap — Live Translate
 
-Phiên bản 1.1 · 22/10/2026 · Orchestrator · Chính thức. Sửa khi một cổng đổi, một phiên đổi phạm vi, hoặc hợp đồng đổi phiên bản.
+Phiên bản 1.2 · 23/10/2026 · Orchestrator · Chính thức. Sửa khi một cổng đổi, một phiên đổi phạm vi, hoặc hợp đồng đổi phiên bản.
 
 > **Thay đổi 1.1 (22/10, chủ dự án ủy quyền Orchestrator quyết định):** tách Cổng chặng 0 thành **0a (kỹ thuật)** và **0b (mô hình)**. Code engine bắt đầu ngay sau 0a với bộ mô hình tạm (Zipformer-vi, envit5, Parakeet, Silero VAD) vì mô hình là dữ liệu của gói, không phải code (quy ước 5); nếu O-3 đổi mô hình thì chỉ dựng lại gói (B-001), không sửa engine. Thêm S-003 (công cụ thu dữ liệu), O-5 (kịch bản dữ liệu thử), O-6 (khung vận hành song song); D-1 chia D-1a (đủ cho S-002) và D-1b (bổ sung trước chặng 3).
 
-Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duyệt, đã khóa); lịch 11 tuần ở Bảng 2.1 tài liệu 03 (bản 1.1). **Thứ tự lớn: chuỗi xử lý → ứng dụng web chạy trên trình duyệt → độ bền → đóng gói thành ứng dụng và phát hành sau cùng.**
+> **Thay đổi 1.2 (23/10, chủ dự án ủy quyền):** soạn trước plan và prompt cho cả chặng 1 trong lúc chờ D-1a (thu 25/10), chia thành **ba đợt song song engine ∥ bench** (mục "Lịch các đợt"); plan viết trước có trạng thái "chính thức, rà lại sau audit phiên trước" — ngoại lệ có chủ đích với quy tắc "phụ thuộc là điều kiện để viết plan". Hợp đồng lên **1.1.0** (mở rộng: bố cục tệp gói `pack_file_layouts`, `ct2_options`, định dạng `glossary_file`, `recognition_failure` + `translate_live.on_recognition_failure`; `validate_dataset` coi người nói ở cả hai phần là cảnh báo).
+
+Căn cứ: hợp đồng `data_schema` 1.1.0 và `api_contract` 1.1.0 (đã duyệt, đã khóa); lịch 11 tuần ở Bảng 2.1 tài liệu 03 (bản 1.1). **Thứ tự lớn: chuỗi xử lý → ứng dụng web chạy trên trình duyệt → độ bền → đóng gói thành ứng dụng và phát hành sau cùng.**
 
 ## Quy tắc đọc roadmap
 
@@ -30,7 +32,7 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | S-004 | Công cụ thu: chia phần kiểm tra theo câu (`split-sentences`, `build-manifest --split-file`), chọn tập con câu cho các bộ thử khó (`pick-stress`), nhãn điều kiện đọc (`record --condition`); một người nói nhiều bộ | `scripts/dataset_tools` | S-003 audit, quyết định D-1 mục 11 | Xong 23/10, audit Đạt (`audit_scripts_session006.md`); mã ghi vào cây cục bộ, chờ chủ dự án commit `CAC:` |
 | D-1a | Thu phần đủ cho S-002: câu theo kịch bản (một người nói, nhiều sắc thái; quyết định 22/10, xem kế hoạch D-1 mục 11), thuật ngữ, im lặng và nhiễu, hai đoạn hiệu chuẩn (kế hoạch `.plans/owner/d001_data_collection.md`) | Chủ dự án | O-5, S-003, S-004, `level-check` đạt | Chờ `level-check` đạt (S-004 xong) |
 | D-1b | Thu phần bổ sung: micro khác nhau, lời nói tự nhiên 30 phút có bản chép | Chủ dự án | D-1a | Chờ (trước chặng 3) |
-| S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật (phần chọn lựa), tốc độ trên máy thử nếu có | `scripts/survey` | S-001 audit xong, D-1a; máy thử nếu có (không thì giả lập, ghi rõ) | Chưa viết plan |
+| S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật (phần chọn lựa), tốc độ trên máy thử nếu có | `scripts/survey` | S-001 audit xong, D-1a; máy thử nếu có (không thì giả lập, ghi rõ) | **Plan và prompt xong 23/10** (`.plans/scripts/session007_plan.md`); mở khi D-1a có manifest |
 | O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 (Bảng 4.2, bảng chia luồng theo R1-R6) | Orchestrator + chủ dự án | S-001, S-001b, S-002 | — |
 | O-6 | Khung vận hành song song: `.plans/ownership.md`, `.plans/lanes.md`, `check_scope.py`, khung plan/prompt/audit bản 2, mục "Vận hành song song" trong CLAUDE.md | Orchestrator | — | Xong 23/10 (`lanes.md`, `lanes.toml`, `ownership.md`, `check_scope.py`, khung v2, CLAUDE.md mục 4b) |
 
@@ -47,14 +49,14 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng 
 | E-001 | Khung engine: Main (chế độ `cli` trước), `prepare_runtime`, cấu hình, kiểm tra cấm PyTorch, môi trường ảo sạch, khung kiểm thử | engine | Cổng 0a (đạt 22/10) — **xong 22/10, audit Đạt** (`audit_engine_session001.md`; F1-F2 sang E-002, F3 sang B-001) |
 | E-002 | (song song với E-003 theo O-6) `manage_packs`: đọc `pack_manifest`, kiểm SHA-256, nhập zip nguyên tử (đường dẫn và nội dung tải lên), gỡ, chọn đường dịch kể cả chế độ chỉ phụ đề; lệnh `engine import-pack`; kèm F1-F2 của E-001 | engine | E-001 — **xong 23/10, audit Đạt có điều kiện** (`audit_engine_session002.md`), điều kiện đóng ở E-002b |
 | E-002b | Sửa F1 (gói đã gỡ sống lại) và F2 (zip có mục thư mục) của `manage_packs`; test khóa phép cắn sống sót (symlink, casefold, xả hàng đợi khi mất thiết bị) | engine | E-002, E-003 — **xong 23/10, audit Đạt** (`audit_engine_session002b.md`); F1-F2 đóng |
-| B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ bộ mô hình tạm (dựng lại sau O-3 nếu đổi) | bench | E-002 |
+| B-001 | Khung bench; `build_pack` tạo gói đúng `pack_manifest` từ bộ mô hình tạm (dựng lại sau O-3 nếu đổi) | bench | E-002 — **plan và prompt xong 23/10** (`.plans/bench/session001_plan.md`), đợt 1 ∥ E-004 |
 | E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` + thư viện chạy `sounddevice`/`soxr`/`numpy` | engine | E-001 — **xong 23/10, audit Đạt** (`audit_engine_session003.md`; tích hợp: `audit_engine_integration_e002_e003.md`) |
-| E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003, gói từ B-001 |
-| E-005 | `translate_text` + `manage_glossary` | engine | E-002, gói từ B-001 |
-| E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 |
-| B-002 | `validate_dataset`, `run_replay` | bench | E-006, D-1 |
-| B-003 | `score_run`, `summarize_runs` | bench | B-002 |
-| P-000 | Dựng thử PyInstaller một lần (spike, không phải sản phẩm): biết sớm thư viện native nào khó đóng gói; ghi kết quả, không giữ code | (đóng gói) | E-006 |
+| E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003 (gói dựng từ mô hình gốc trong test, không chờ B-001) — **plan và prompt xong 23/10** (`session004_plan.md`), đợt 1 ∥ B-001 |
+| E-005 | `translate_text` + `manage_glossary` | engine | E-002, gói `mt-envit5` từ B-001 — **plan và prompt xong 23/10** (`session005_plan.md`), đợt 2 ∥ B-002 |
+| E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 — **plan và prompt xong 23/10** (`session006_plan.md`, rà lại sau audit E-005), đợt 3 ∥ B-003 |
+| B-002 | `validate_dataset`, `run_replay` | bench | B-001 (kiểm `run_replay` bằng engine giả; với engine thật sau E-006, với dữ liệu thật sau D-1a) — **plan và prompt xong 23/10** (`.plans/bench/session002_plan.md`), đợt 2 ∥ E-005 |
+| B-003 | `score_run`, `summarize_runs` | bench | B-002 — **plan và prompt xong 23/10** (`.plans/bench/session003_plan.md`), đợt 3 ∥ E-006 |
+| P-000 | Dựng thử PyInstaller một lần (spike, không phải sản phẩm): biết sớm thư viện native nào khó đóng gói; ghi kết quả, không giữ code | (đóng gói) | E-006 — **plan và prompt xong 23/10** (`.plans/packaging/p000_plan.md`) |
 
 **Cổng chặng 1:** Cổng 0b đạt; chạy đầu-cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine, bench tính) đạt ngưỡng mức tối thiểu ở Bảng 7.2 tài liệu 02; kết quả P-000 đã ghi.
 
@@ -94,6 +96,19 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 | O-4 | Đo chất lượng cuối trên phần kiểm tra (40%, dùng một lần); tài liệu cài đặt có hình; điền Phần 9 tài liệu 03; danh sách phát hành Bảng 8.1 | Orchestrator + chủ dự án | P-002 |
 
 **Cổng chặng 4 (phát hành 1.0.0):** phép kiểm tra 1-4, 9, 10 đạt trên Windows 10 và 11 sạch; phép kiểm tra 5, 6, 11 chạy lại ở chế độ ứng dụng; toàn bộ Bảng 8.1 tài liệu 03.
+
+## Lịch các đợt (soạn 23/10)
+
+| Đợt | Phiên song song | Mở khi | Ghi chú |
+|---|---|---|---|
+| 1 | B-001 ∥ E-004 | Ngay (23/10), sau commit `OAC:` hợp đồng 1.1.0 | E-004 cập nhật `shared_values.toml` (một test hợp đồng đỏ tới lúc đó) |
+| 2 | E-005 ∥ B-002 | Đợt 1 audit + commit | E-005 dùng gói `mt-envit5` của B-001 |
+| 3 | E-006 ∥ B-003 | Đợt 2 audit + commit; Orchestrator rà lại plan E-006 | Sau E-006: `engine replay` chạy đầu-cuối |
+| — | D-1a (chủ dự án) | `level-check` đạt; 25/10 | Song song với đợt 2/3 (không cần máy yên) |
+| 4 | S-002 ∥ P-000 | D-1a có manifest; E-006 audit | Cả hai không ghi `engine/`/`bench/`; cả hai ghi `results/` (cấm trong `lanes.toml`) nên đợt này **không** dùng `check_scope.py`: kiểm phạm vi bằng `git status --short` theo danh sách tệp trong plan |
+| — | Đo bench thật trên `ds-clean` (`bench run` + `bench summarize`) rồi O-3 | B-003 audit, S-002 audit | Chủ dự án chạy lệnh, Orchestrator đọc số và tự chạy lại |
+
+Mỗi đợt: `git status --short` trống → `check_scope.py --lanes-file .plans\lanes\wave<N>.toml snapshot` → hai cửa sổ, hai prompt → báo cáo → audit từng làn + tích hợp → hai `CAC:` + một `OAC:`.
 
 ## Rủi ro lịch cần theo dõi
 

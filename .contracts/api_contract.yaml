@@ -22,9 +22,11 @@
 #            export_diagnostics.download_bundle — phục vụ chế độ web.
 #   v1.0.0 — [Clause B, SỬA] publish_subtitles.subtitle_stream nhận subscribe_request thay
 #            resume_request — nhiều giao diện cùng nhận phụ đề, mỗi giao diện có client_id.
+#   v1.1.0 — [Clause B, THÊM] translate_live.on_recognition_failure — nhận dạng chạy ở luồng nền,
+#            lỗi của nó cần một đường báo về bộ điều phối phiên (đi kèm data_schema 1.1.0).
 # =============================================================================
 
-api_version: 1.0.0
+api_version: 1.1.0
 contract_state: approved
 
 # =============================================================================
@@ -491,6 +493,14 @@ clause_b_engine:
         address: "on_capture_notice"
         called_by: [capture_audio]
         input: [capture_notice]
+        output:
+          200: { ref: none }
+          409: { code: ERR_CONFLICT }
+      on_recognition_failure:
+        form: in_process
+        address: "on_recognition_failure"
+        called_by: [recognize_speech]
+        input: [recognition_failure]
         output:
           200: { ref: none }
           409: { code: ERR_CONFLICT }

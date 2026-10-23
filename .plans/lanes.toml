@@ -18,34 +18,22 @@ always_forbidden = [
 orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
 
 # ---------------------------------------------------------------------------
-# Cặp làn hiện hành: E-002 ∥ E-003 (engine). Xem .plans/ownership.md mục 2.
+# Cặp làn hiện hành = đợt 1 (B-001 ∥ E-004). Các đợt sau: .plans/lanes/wave2.toml, wave3.toml.
 # ---------------------------------------------------------------------------
 
-[lanes.E-002]
-title = "E-002 manage_packs (+ F1-F2 của prepare_runtime, Main)"
-allow = [
-  "engine/workflows/manage_packs/**",
-  "engine/tests/manage_packs/**",
-  "engine/tests/contract/test_manage_packs*.py",
-  # F1-F2 (audit E-001): nhật ký không làm sập chuỗi xử lý; test khóa luồng
-  "engine/workflows/prepare_runtime/**",
-  "engine/tests/prepare_runtime/**",
-  # Main: lệnh con `import-pack` và ráp nối manage_packs — chỉ làn này sửa Main
-  "engine/main.py",
-  "engine/tests/main/**",
-  "engine/README_dev.md",
-]
+[lanes.B-001]
+title = "B-001 khung bench + build_pack (tạo bốn gói tạm)"
+allow = ["bench/**"]
+shared_owner_of = ["bench/requirements.txt", "bench/requirements-dev.txt"]
 
-[lanes.E-003]
-title = "E-003 capture_audio + inspect_audio_input (+ thư viện chạy của engine)"
+[lanes.E-004]
+title = "E-004 recognize_speech (+ sherpa-onnx, shared_values 1.1.0)"
 allow = [
-  "engine/workflows/capture_audio/**",
-  "engine/workflows/inspect_audio_input/**",
-  "engine/tests/capture_audio/**",
-  "engine/tests/inspect_audio_input/**",
-  "engine/tests/contract/test_capture_audio*.py",
-  "engine/tests/contract/test_inspect_audio_input*.py",
-  # Chỉ làn này được pip vào engine\.venv và sửa danh sách thư viện
+  "engine/workflows/recognize_speech/**",
+  "engine/tests/recognize_speech/**",
+  "engine/tests/contract/test_recognize_speech*.py",
   "engine/requirements.txt",
   "engine/requirements-dev.txt",
+  "engine/configs/shared_values.toml",
 ]
+shared_owner_of = ["engine/requirements.txt", "engine/requirements-dev.txt", "engine/configs/shared_values.toml"]

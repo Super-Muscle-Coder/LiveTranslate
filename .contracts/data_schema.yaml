@@ -46,9 +46,20 @@
 #            giao tiếp mới của chế độ web.
 #   v1.0.0 — [Clause B, SỬA] publish_subtitles.resume_request đổi thành subscribe_request
 #            (thêm client_id) — nhiều giao diện cùng nhận phụ đề.
+#   v1.1.0 — [Clause A, THÊM] shared_values.pack_file_layouts, kiểu ct2_options, luật bố cục
+#            tệp mô hình và định dạng glossary_file trong gói — bench (build_pack) và engine (adapter của từng engine_type)
+#            phải cùng biết tên tệp mô hình trong thư mục gói; trước đây chỉ pack_manifest ràng
+#            buộc hai bên nên tên tệp encoder/decoder/joiner và tiền tố ngôn ngữ của envit5 không
+#            có chỗ khai báo (phát hiện khi soạn plan B-001/E-004, 23/10).
+#   v1.1.0 — [Clause A, THÊM] kiểu recognition_failure; [Clause B, THÊM] recognize_speech
+#            output recognition_failure, translate_live input recognition_failure — nhận dạng
+#            chạy ở luồng nền nên lỗi của nó không quay về bên gọi nào; translate_live cần biết để
+#            phát notice 'recognition_failed' và dừng phiên.
+#   v1.1.0 — [Clause C, SỬA] validate_dataset: người nói có mặt ở cả hai phần selection/test
+#            là cảnh báo, không phải lỗi — quyết định D-1a 22/10 (một người nói, chia phần theo câu).
 # =============================================================================
 
-schema_version: 1.0.0
+schema_version: 1.1.0
 contract_state: approved
 
 # =============================================================================
@@ -82,6 +93,7 @@ clause_a_common:
     # --- Quy ước hình dạng ---
     - "Hợp đồng không có trường tùy chọn: trường nào có thể không có giá trị thì ghi `kiểu|null` và bên gửi vẫn gửi khóa với giá trị null. Bên gửi không bao giờ gửi trường ngoài danh sách; bên nhận input từ chối trường thừa (nhãn 400, ERR_VALIDATION); bên tiêu thụ output bỏ qua trường thừa."
     - "Gói ngôn ngữ phân phối dưới dạng tệp zip có đúng một thư mục gốc tên <pack_id>-<version>/, trong đó manifest.json (hình dạng pack_manifest) nằm ngay ở gốc. Layer bench tạo gói (build_pack), layer engine đọc và kiểm gói (manage_packs); hai bên chỉ ràng buộc với nhau qua kiểu pack_manifest ở đây."
+    - "Tệp mô hình trong gói theo bố cục của engine_type ở shared_values.pack_file_layouts: mọi tệp trong required_files nằm ngay ở gốc thư mục gói (cạnh manifest.json) với đúng tên đó và có trong pack_manifest.files; gói được phép có thêm tệp khác (văn bản giấy phép, từ vựng, bộ thuật ngữ). build_pack đổi tên tệp nguồn sang đúng tên này; adapter của engine chỉ tìm tệp theo tên này, không dò theo tên gốc của nhà phát hành. Thiếu tệp bắt buộc: workflow chạy mô hình trả ERR_PACK_INVALID. Thêm một engine_type mới là thêm một mục vào pack_file_layouts (thay đổi mở rộng). Tệp glossary_file của gói dịch (nếu khác null) là JSON UTF-8 có hình dạng list[glossary_table], mỗi phần tử cho một chiều trong directions của gói."
 
   formats:
     timestamp: "ISO 8601, UTC, hậu tố Z, độ chính xác mili-giây, ví dụ 2026-10-20T09:53:00.123Z"
@@ -180,6 +192,11 @@ clause_a_common:
     pack_check_report: "object { pack_id: string, ok: boolean, files_checked: integer, files_failed: list[string], reason: string|null }"
     pack_import_result: "object { pack_id: string, version: string, replaced_version: string|null, files_verified: integer }"
     license_entry: "object { pack_id: string, component_name: string, license_name: string, attribution_text: string, license_text: string, upstream_url: string }"
+    # Nội dung tệp ct2_options.json trong gói dịch engine_type 'ct2_seq2seq' (bench ghi, engine đọc).
+    # source_prefix_template: chuỗi ghép vào đầu câu nguồn trước khi tách từ; {source_lang} và {target_lang} được thay bằng mã ngôn ngữ của chặng; chuỗi rỗng nghĩa là không ghép.
+    #   Ví dụ envit5: '{source_lang}: '. OPUS-MT: ''.
+    # strip_output_prefix_templates: các tiền tố (cùng cách thay) bị cắt khỏi đầu bản dịch nếu mô hình lặp lại; danh sách rỗng nghĩa là không cắt.
+    ct2_options: "object { source_prefix_template: string, strip_output_prefix_templates: list[string] }"
 
     # ---------------- Thuật ngữ ----------------
     glossary_entry: "object { source_term: string, target_term: string }"
@@ -311,6 +328,9 @@ clause_a_common:
     translation_request: "object { session_id: session_id, segment_id: segment_id, text: string }"
     translation_end: "object { session_id: session_id }"
     calibration_request: "object { tuning: session_tuning }"
+    # Nhận dạng của một phiên dừng vì lỗi không phục hồi được (luồng nền chết, mô hình lỗi khi chạy).
+    # stream_ms: vị trí khối âm thanh cuối đã xử lý, null nếu chưa xử lý khối nào. detail: tên lỗi ngắn, không chứa chữ nhận dạng.
+    recognition_failure: "object { session_id: session_id, detail: string|null, stream_ms: stream_ms|null }"
 
   shared_values:
     audio_pcm_format:
@@ -320,6 +340,16 @@ clause_a_common:
       value: 1
       used_by: [clause_b_engine, clause_c_bench]
     # Từ vựng sự kiện nhật ký. Mỗi tên kèm khâu ghi và ý nghĩa; bench đọc đúng các tên này để tính số đo.
+    # Bố cục tệp mô hình trong thư mục gói theo engine_type (xem luật trong mandatory_rules).
+    # sherpa_offline_transducer: kiểu mô hình (zipformer hay NeMo) do sherpa-onnx tự nhận từ metadata của tệp, không khai báo.
+    # ct2_seq2seq: model.bin và config.json là đầu ra của bộ chuyển CTranslate2; source.spm, target.spm là mô hình SentencePiece (hai tệp giống nhau nếu mô hình dùng chung từ vựng); ct2_options.json có hình dạng ct2_options.
+    pack_file_layouts:
+      value:
+        silero_vad: { required_files: [silero_vad.onnx] }
+        sherpa_offline_transducer: { required_files: [encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt] }
+        sherpa_streaming: { required_files: [encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt] }
+        ct2_seq2seq: { required_files: [model.bin, config.json, source.spm, target.spm, ct2_options.json] }
+      used_by: [clause_b_engine, clause_c_bench]
     log_event_names:
       value:
         session: [session_start, session_end, session_error, clock_offset_estimated]
@@ -521,6 +551,9 @@ clause_b_engine:
       final_segment:
         type: final_segment
         consumed_by: [translate_live]
+      recognition_failure:
+        type: recognition_failure
+        consumed_by: [translate_live]
 
   translate_text:
     tag: "[Clause B]"
@@ -560,6 +593,7 @@ clause_b_engine:
       capture_report: { type: capture_report, from: capture_audio }
       partial_segment: { type: partial_segment, from: recognize_speech }
       final_segment: { type: final_segment, from: recognize_speech }
+      recognition_failure: { type: recognition_failure, from: recognize_speech }
       translated_segment: { type: translated_segment, from: translate_text }
     output_guaranteed:
       session_state:
@@ -637,7 +671,7 @@ clause_c_bench:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Kiểm một thư mục bộ dữ liệu thử: manifest đúng hình dạng, tệp âm thanh tồn tại và đọc được, độ dài khớp, mã người nói và phần chia selection/test nhất quán (một người nói chỉ thuộc một phần), có mã phiếu đồng ý, bộ im lặng không có đáp án. Chỉ báo cáo, không sửa."
+    description: "Kiểm một thư mục bộ dữ liệu thử: manifest đúng hình dạng, tệp âm thanh tồn tại và đọc được, độ dài khớp, mã người nói và phần chia selection/test nhất quán (mỗi đoạn chỉ thuộc một phần; một người nói có mặt ở cả hai phần chỉ là cảnh báo, vì bộ một người nói chia theo câu), có mã phiếu đồng ý, bộ im lặng không có đáp án. Chỉ báo cáo, không sửa."
     input_expected:
       dataset_check_order: { type: dataset_check_order, from: end_user }
       dataset_manifest: { type: dataset_manifest, from: storage_layer }

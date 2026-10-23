@@ -46,6 +46,7 @@ Thêm một làn = thêm một mục `[lanes.<mã>]` vào `lanes.toml` với `ti
 |---|---|---|
 | E-002 ∥ E-003 | Đã sẵn sàng (bản này) | `manage_packs` ∥ `capture_audio` + `inspect_audio_input` |
 | E-004 ∥ E-005 | Sau E-002/E-003 và gói từ B-001 | `recognize_speech` ∥ `translate_text` + `manage_glossary`; Main và `requirements.txt` cần chủ mới, viết khi tới lượt |
+| **Đã chốt 23/10:** đợt 1 B-001 ∥ E-004, đợt 2 E-005 ∥ B-002, đợt 3 E-006 ∥ B-003 | Mỗi đợt một tệp `.plans/lanes/wave<N>.toml` (dùng `--lanes-file`) | Ghép engine với bench để mỗi đợt có một làn engine (tránh hai làn cùng cần `requirements.txt`) — xem `ownership.md` mục 2b |
 | engine ∥ bench (B-001) | Khi giao diện `pack_manifest` đã được E-002 chốt | Khác layer nên dễ tách; `import-pack` là điểm gặp, tích hợp bằng một bước audit |
 | engine ∥ ui | Từ chặng web, khi `api_contract` đã khóa | Khác ngôn ngữ, ít xung đột; tích hợp bằng `api_contract` |
 

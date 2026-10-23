@@ -24,6 +24,19 @@ Orchestrator · Bản 1.0 · 23/10/2026 · Căn cứ: `lanes.md`, `lanes.toml`, 
 
 Kiểm: `py -3.11 .reviews\tools\check_scope.py lint` → `ok: true`.
 
+## 2b. Bảng chủ — các đợt soạn ngày 23/10 (cấu hình: `.plans/lanes/wave<N>.toml`)
+
+| Đợt | Làn | Ghi | Chủ tệp dùng chung | Ghi chú |
+|---|---|---|---|---|
+| 1 | B-001 | `bench/**` | `bench/requirements*.txt`, `bench/main.py` | Layer bench lần đầu; tạo bốn gói ngoài kho |
+| 1 | E-004 | `recognize_speech` + test; `engine/requirements*.txt`; `engine/configs/shared_values.toml` | `requirements*.txt`, `shared_values.toml` | Cập nhật `shared_values.toml` theo hợp đồng 1.1.0 (giá trị chép trong plan); Main **không** ráp |
+| 2 | E-005 | `translate_text`, `manage_glossary` + test; `engine/requirements*.txt` | `requirements*.txt` | Main không ráp |
+| 2 | B-002 | `bench/**` | `bench/main.py`, `bench/requirements*.txt` | Engine giả chỉ trong `bench/tests/` |
+| 3 | E-006 | `translate_live`, `publish_subtitles` + test; `engine/main.py`; `engine/tests/main/**`, `engine/tests/e2e/**`; `engine/README_dev.md` | `engine/main.py`, `README_dev.md` | Ráp toàn bộ chuỗi xử lý; không sửa `requirements*.txt` |
+| 3 | B-003 | `bench/**` | `bench/main.py`, `bench/requirements*.txt` | COMET có thể ở venv riêng `bench/comet/.venv` |
+
+Giữa hai đợt không có tệp chung nào đổi chủ giữa chừng: đợt sau chỉ mở khi đợt trước đã audit và commit. Lệnh của người vận hành cho đợt N: `py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave<N>.toml snapshot` (rồi `check`, `paths --lane <mã>` cũng với `--lanes-file`). `.plans/lanes.toml` trỏ đợt 1.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

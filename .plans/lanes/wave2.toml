@@ -1,0 +1,41 @@
+# lanes.toml — nguồn cấu hình duy nhất cho phạm vi ghi của các làn chạy song song.
+# Đọc bởi .reviews/tools/check_scope.py. Giải thích và quy tắc: .plans/lanes.md, .plans/ownership.md.
+# Mẫu: `**/` = nhiều thư mục (kể cả không), `**` = mọi thứ, `*` = trong một đoạn đường dẫn.
+# Một tệp chỉ được thuộc MỘT làn. Orchestrator sửa tệp này; coding agent không sửa.
+
+[repo]
+# Không chụp, không so sánh.
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+# Không phiên coding nào được đổi, kể cả khi nằm trong thư mục của làn mình.
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj", "results/**",
+]
+# Vùng của Orchestrator: đổi ở đây là việc của Orchestrator; check_scope chỉ báo để Orchestrator đối chiếu.
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+# ---------------------------------------------------------------------------
+# Đợt 2: E-005 ∥ B-002 (engine ∥ bench). Dùng: check_scope.py --lanes-file .plans\lanes\wave2.toml <lệnh>
+# ---------------------------------------------------------------------------
+
+[lanes.E-005]
+title = "E-005 translate_text + manage_glossary (+ ctranslate2, sentencepiece)"
+allow = [
+  "engine/workflows/translate_text/**",
+  "engine/workflows/manage_glossary/**",
+  "engine/tests/translate_text/**",
+  "engine/tests/manage_glossary/**",
+  "engine/tests/contract/test_translate_text*.py",
+  "engine/tests/contract/test_manage_glossary*.py",
+  "engine/requirements.txt",
+  "engine/requirements-dev.txt",
+]
+shared_owner_of = ["engine/requirements.txt", "engine/requirements-dev.txt"]
+
+[lanes.B-002]
+title = "B-002 validate_dataset + run_replay"
+allow = ["bench/**"]
+shared_owner_of = ["bench/main.py", "bench/requirements.txt", "bench/requirements-dev.txt"]
