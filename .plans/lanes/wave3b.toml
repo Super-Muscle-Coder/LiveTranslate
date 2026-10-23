@@ -1,0 +1,23 @@
+# Đợt 3b: B-003b (một mình). Dùng: check_scope.py --lanes-file .plans\lanes\wave3b.toml <lệnh>
+# [repo] chép từ .plans/lanes.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj", "results/**",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-003b]
+title = "B-003b sửa sau audit B-003 (engine_version, COMET CPU, cảnh báo người nói)"
+allow = [
+  "bench/workflows/run_replay/**",
+  "bench/workflows/summarize_runs/**",
+  "bench/tests/**",
+  "bench/README_dev.md",
+]
+shared_owner_of = ["bench/README_dev.md"]

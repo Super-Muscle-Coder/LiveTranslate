@@ -53,9 +53,10 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng 
 | E-003 | (song song với E-002 theo O-6) `capture_audio` (micro và tệp) + `inspect_audio_input` + thư viện chạy `sounddevice`/`soxr`/`numpy` | engine | E-001 — **xong 23/10, audit Đạt** (`audit_engine_session003.md`; tích hợp: `audit_engine_integration_e002_e003.md`) |
 | E-004 | `recognize_speech`: VAD, nhận dạng, chữ tạm, chốt câu, dấu câu | engine | E-002, E-003 (gói dựng từ mô hình gốc trong test, không chờ B-001) — **xong 23/10, audit Đạt** (`audit_engine_session004.md`; tích hợp `audit_engine_integration_wave1.md`) |
 | E-005 | `translate_text` + `manage_glossary` | engine | E-002, gói `mt-envit5` từ B-001 — **xong và audit Đạt 23/10** (`session005_plan.md`, `audit_engine_session005.md`), đợt 2 ∥ B-002 |
-| E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 — **plan và prompt xong 23/10** (`session006_plan.md`, rà lại sau audit E-005), đợt 3 ∥ B-003 |
+| E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 — **xong và audit Đạt 23/10** (`session006_plan.md`, `audit_engine_session006.md`), đợt 3 ∥ B-003 |
 | B-002 | `validate_dataset`, `run_replay` | bench | B-001 (kiểm `run_replay` bằng engine giả; với engine thật sau E-006, với dữ liệu thật sau D-1a) — **xong và audit Đạt 23/10** (`.plans/bench/session002_plan.md`, `audit_bench_session002.md`), đợt 2 ∥ E-005 |
-| B-003 | `score_run`, `summarize_runs` | bench | B-002 — **plan và prompt xong 23/10, bản 1.1 (Việc 0b sau audit B-002)** (`.plans/bench/session003_plan.md`), đợt 3 ∥ E-006 |
+| B-003 | `score_run`, `summarize_runs` | bench | B-002 — **xong và audit Đạt 23/10** (`.plans/bench/session003_plan.md`, `audit_bench_session003.md`), đợt 3 ∥ E-006 |
+| B-003b | Sửa sau audit B-003: `run_manifest.engine_version` cắt ở `;` (lỗi ranh giới do plan B-002), test khóa COMET chỉ CPU, cảnh báo "không rõ người nói" | bench | B-003 — **plan và prompt xong 23/10** (`.plans/bench/session003b_plan.md`); chạy một mình, **trước** khi đo bench thật trên `ds-clean` |
 | P-000 | Dựng thử PyInstaller một lần (spike, không phải sản phẩm): biết sớm thư viện native nào khó đóng gói; ghi kết quả, không giữ code | (đóng gói) | E-006 — **plan và prompt xong 23/10** (`.plans/packaging/p000_plan.md`) |
 
 **Cổng chặng 1:** Cổng 0b đạt; chạy đầu-cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine, bench tính) đạt ngưỡng mức tối thiểu ở Bảng 7.2 tài liệu 02; kết quả P-000 đã ghi.
@@ -103,10 +104,11 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 |---|---|---|---|
 | 1 | B-001 ∥ E-004 | Ngay (23/10), sau commit `OAC:` hợp đồng 1.1.0 | E-004 cập nhật `shared_values.toml` (một test hợp đồng đỏ tới lúc đó) |
 | 2 | E-005 ∥ B-002 | Đợt 1 audit + commit | **Xong 23/10, cả hai Đạt** (audit tích hợp Đạt). E-005 dùng gói `mt-envit5` của B-001 |
-| 3 | E-006 ∥ B-003 | Đợt 2 audit + commit; Orchestrator rà lại plan E-006 (**đã rà 23/10, không đổi**) | B-003 có thêm Việc 0b (sửa nhỏ từ audit B-002). Sau E-006: `engine replay` chạy đầu-cuối |
+| 3 | E-006 ∥ B-003 | Đợt 2 audit + commit; Orchestrator rà lại plan E-006 (**đã rà 23/10, không đổi**) | **Xong 23/10, audit Đạt cả hai + tích hợp** (`audit_engine_integration_wave3.md`). `engine replay` chạy đầu-cuối; chuỗi bench → engine thật chạy lần đầu |
 | — | D-1a (chủ dự án) | `level-check` đạt; 25/10 | Song song với đợt 2/3 (không cần máy yên) |
+| 3b | B-003b (một mình, ~1 giờ) | Đợt 3 commit | `--lanes-file .plans\lanes\wave3b.toml`. E-007 mở sau khi plan xong; chạy được song song với đợt 4 (chỉ ghi `engine/`) |
 | 4 | S-002 ∥ P-000 | D-1a có manifest; E-006 audit | Cả hai không ghi `engine/`/`bench/`; cả hai ghi `results/` (cấm trong `lanes.toml`) nên đợt này **không** dùng `check_scope.py`: kiểm phạm vi bằng `git status --short` theo danh sách tệp trong plan |
-| — | Đo bench thật trên `ds-clean` (`bench run` + `bench summarize`) rồi O-3 | B-003 audit, S-002 audit | Chủ dự án chạy lệnh, Orchestrator đọc số và tự chạy lại |
+| — | Đo bench thật trên `ds-clean` (`bench run` + `bench summarize`) rồi O-3 | B-003b audit, S-002 audit | Chủ dự án chạy lệnh, Orchestrator đọc số và tự chạy lại |
 
 Mỗi đợt: `git status --short` trống → `check_scope.py --lanes-file .plans\lanes\wave<N>.toml snapshot` → hai cửa sổ, hai prompt → báo cáo → audit từng làn + tích hợp → hai `CAC:` + một `OAC:`.
 
