@@ -1,6 +1,6 @@
 # Plan phiên 003 — bench (B-003: `score_run` + `summarize_runs`)
 
-Mã trong roadmap: B-003 · Soạn: Orchestrator, 23/10/2026 · Bản 1.0 · Trạng thái: chính thức; **rà lại sau audit B-002** · Căn cứ: hợp đồng `data_schema` 1.1.0 và `api_contract` 1.1.0; tài liệu 03 Phần 5 (cách đo), 7.1 (quy tắc chọn), 9 (bảng kết quả); tài liệu 02 Bảng 7.2; plan E-004 R8/R14, E-005 T7, E-006 P4 (ý nghĩa `value_ms`/`count`/`detail` của các sự kiện nhật ký dùng để tính độ trễ); plan B-002 R8 (`run_manifest` và thư mục lần chạy).
+Mã trong roadmap: B-003 · Soạn: Orchestrator, 23/10/2026 · Bản 1.0 · Trạng thái: chính thức; **bản 1.1 (23/10, rà sau audit B-002: thêm Việc 0b)** · Căn cứ: hợp đồng `data_schema` 1.1.0 và `api_contract` 1.1.0; tài liệu 03 Phần 5 (cách đo), 7.1 (quy tắc chọn), 9 (bảng kết quả); tài liệu 02 Bảng 7.2; plan E-004 R8/R14, E-005 T7, E-006 P4 (ý nghĩa `value_ms`/`count`/`detail` của các sự kiện nhật ký dùng để tính độ trễ); plan B-002 R8 (`run_manifest` và thư mục lần chạy).
 
 ## Bối cảnh và phạm vi
 
@@ -34,6 +34,15 @@ Mã trong roadmap: B-003 · Soạn: Orchestrator, 23/10/2026 · Bản 1.0 · Tr�
 5. NOTES trong khối checkpoint của `engine/workflows/recognize_speech`, `translate_text`, và plan `.plans/engine/session006_plan.md` P4 (ý nghĩa sự kiện). Mã B-002 trong `bench/`.
 
 ## Việc cần làm, theo thứ tự
+
+### Việc 0b — Các sửa nhỏ từ audit B-002 (làm trước, 23/10 chiều)
+
+Audit B-002 (`.reviews/audits/bench/audit_bench_session002.md`) đạt, kèm bốn việc giao phiên này. Bạn được sửa mã và test của `run_replay`, `build_pack`, README trong `bench/` cho riêng bốn việc này (đây là ngoại lệ của điều cấm 11: **đặc tả đổi**, test cũ khóa đặc tả cũ).
+
+1. **`cpu_percent` theo máy được giả lập.** R6 của B-002 chia CPU của cây tiến trình engine cho số CPU logic của máy. Khi `cpu_core_limit = N` thì tiến trình chỉ chạy được trên N nhân, nên con số đó thấp hơn thật (N = 2 trên máy 12 luồng: chạy kín hai nhân chỉ hiện ~17% thay vì 100%) và so với ngưỡng Bảng 7.2 ("Tổng CPU ứng dụng dùng, p95": 60% / 40% của **máy mục tiêu**) sẽ cho kết luận quá lạc quan. Sửa: chia cho `cpu_core_limit` khi khác null, ngược lại cho số CPU logic. `resource_sample.cpu_percent` từ nay nghĩa là "phần trăm của máy (thật hoặc giả lập) mà tiến trình engine dùng". Test đơn vị bằng đối tượng `psutil` giả (không cần nhiều nhân): có giới hạn 2 và cây tiến trình dùng 200% → 100; không giới hạn trên máy 12 luồng và dùng 200% → ~16,7. Cập nhật docstring `ResourceSampler`, `README_dev.md`, NOTES trong khối checkpoint (ghi "R6 sửa theo audit B-002"). `score_run` M3 (`cpu_p95_percent`) giữ nguyên công thức; báo cáo `summarize_runs` ghi dưới bảng CPU: "phần trăm của máy giả lập `cpu_core_limit` nhân" hay "phần trăm của máy đo" tùy `run_manifest`.
+2. **Biến môi trường `LT_*`.** `LT_PACKS_DIR` đang có hai nghĩa: ở bench (`tests/models`) là thư mục gói **đã cài** (`<data-root>\packs`), ở engine (`translate_text`, test mô hình thật) là thư mục chứa các **zip**. Bench đã tách riêng `LT_PACK_ARCHIVES_DIR` cho zip, nhưng docstring đầu `bench/tests/engine/test_engine_run_replay.py` vẫn ghi `LT_PACKS_DIR`. Sửa docstring, và thêm vào `README_dev.md` một bảng ngắn: mỗi biến `LT_*` mà test bench đọc (`LT_PACKS_DIR`, `LT_PACK_ARCHIVES_DIR`, `LT_MODELS_DIR`, `LT_E2E`), nghĩa, test nào dùng. Không đổi tên biến nào.
+3. **`build_pack` kiểm tệp từ vựng.** Gói `ct2_seq2seq` cần một tệp từ vựng thì CTranslate2 mới nạp được (`shared_vocabulary.*`, hoặc đủ cặp `source_vocabulary.*` và `target_vocabulary.*`), nhưng `required_files` của hợp đồng không liệt kê (E-005 phát hiện, Orchestrator xác nhận bằng gói `mt-envit5`: có `shared_vocabulary.json`, hợp đồng không đòi). Hợp đồng **không đổi**; `build_pack` thêm một kiểm: gói `ct2_seq2seq` sau chuyển đổi/chép nguồn mà không có tệp từ vựng nào đủ điều kiện trên → 400 `ERR_VALIDATION` (nhãn đã có của `build_cli`; không thêm mã), `details` nêu thiếu từ vựng, không tạo zip. Tên mẫu tệp từ vựng là cấu hình của `build_pack` (đã có `extra_patterns`, dùng lại nó). Test: nguồn thiếu từ vựng → 400 và không có zip; nguồn có `shared_vocabulary.json` → vẫn dựng; nguồn chỉ có `source_vocabulary.json` mà thiếu `target_vocabulary.json` → 400.
+4. **Khoảng lặng cuối dòng ghép** (phép cắn sống sót ở audit): thêm test khẳng định dòng ghép kết thúc bằng đúng `gap_ms` im lặng sau đoạn cuối, và `audio_duration_ms` của phiên engine giả bằng `lead + Σ(đoạn + gap)`.
 
 ### Việc 1 — Thư viện
 
@@ -108,7 +117,7 @@ README: lệnh `summarize`, ý nghĩa từng đại lượng và nguồn mốc, 
 1. `bench\.venv\Scripts\python -m pytest bench\tests -q` (không `models`, `e2e`): xanh **3 lần liên tiếp** (gồm test B-001, B-002).
 2. `bench summarize` trên ba thư mục `synthetic_run_*` (hai cấu hình, một nền) chạy được, dán `findings_report` và 30 dòng đầu báo cáo (ghi rõ đây là dữ liệu test).
 3. Test COMET có mô hình thật xanh (nếu đã tải), dán điểm 3 câu.
-4. Phép cắn: (1) WER trung bình theo câu → đỏ; (2) p95 nội suy → đỏ; (3) bootstrap không ghép cặp → test "hai cấu hình giống hệt" đỏ; (4) bỏ thống nhất vị trí dấu thanh → đỏ; (5) bỏ dòng cảnh báo "một người nói" → đỏ; (6) `translation_ms` thiếu `+ final_emitted.value_ms` → đỏ.
+4. Phép cắn: (1) WER trung bình theo câu → đỏ; (2) p95 nội suy → đỏ; (3) bootstrap không ghép cặp → test "hai cấu hình giống hệt" đỏ; (4) bỏ thống nhất vị trí dấu thanh → đỏ; (5) bỏ dòng cảnh báo "một người nói" → đỏ; (6) `translation_ms` thiếu `+ final_emitted.value_ms` → đỏ; (7) `cpu_percent` chia lại cho số CPU logic dù có `cpu_core_limit` → đỏ; (8) bỏ kiểm tệp từ vựng của `build_pack` → đỏ; (9) bỏ khoảng lặng sau đoạn cuối → đỏ.
 5. `git status --short` chỉ hiện `bench/`.
 
 ## Báo cáo

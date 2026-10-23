@@ -8,7 +8,7 @@ Bạn là coding agent layer **bench** của Live Translate (kiến trúc WCA; h
 
 ## 2. Mục tiêu và phạm vi ghi
 
-Làm Việc 0-6 của `.plans/bench/session003_plan.md`. **Chỉ ghi trong** `bench/**`, cộng tải mô hình COMET `Unbabel/wmt22-comet-da` (và `xlm-roberta-large` nó kéo theo) từ Hugging Face về `E:\LiveTranslate_models\comet\`. Mọi nơi khác chỉ đọc.
+Làm Việc 0, **0b** (các sửa nhỏ từ audit B-002, làm trước) và Việc 1-6 của `.plans/bench/session003_plan.md`. **Chỉ ghi trong** `bench/**`, cộng tải mô hình COMET `Unbabel/wmt22-comet-da` (và `xlm-roberta-large` nó kéo theo) từ Hugging Face về `E:\LiveTranslate_models\comet\`. Mọi nơi khác chỉ đọc.
 
 ## 3. Đọc trước khi viết
 
@@ -27,6 +27,7 @@ Gặp chuyện plan chưa nêu: chọn phương án an toàn nhất, nhất quá
 5. Báo cáo luôn có dòng cảnh báo: số người nói, giả lập nhân, nguồn mốc độ trễ ("engine"), "mô phỏng" cho bộ thử khó.
 6. Thư mục lần chạy trong test là dụng cụ test (`synthetic_run_*`), chỉ trong thư mục tạm, không bao giờ trình bày như số đo (điều cấm 4).
 7. COMET chỉ chạy CPU; xung đột thư viện thì dùng venv riêng `bench\comet\.venv`, không đổi ghim của B-001.
+8. Việc 0b: `cpu_percent` chia cho số nhân **được giả lập** (`cpu_core_limit`) khi có giới hạn, không chia cho số CPU logic của máy; đây là sửa đặc tả có chủ đích, được phép đổi test cũ khóa đặc tả cũ (chỉ test đó).
 
 ## 6. Điều không làm
 
