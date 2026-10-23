@@ -25,9 +25,10 @@ Căn cứ: hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duy�
 | S-001b-1 | Khảo sát 1b-1: công cụ thời gian CPU (`cpu_over_wall`), kiểm tùy chọn tắt chờ bận, quét luồng nhận dạng trên 5 bộ nhân giả lập (Zipformer-vi rồi Parakeet) | `scripts/survey` | S-001 audit xong (đạt 21/10) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part1.md`) |
 | S-001b-2 | Khảo sát 1b-2: quét luồng dịch envit5 (vi-en) và biến thể tắt chờ bận | `scripts/survey` | S-001b-1 xong + audit nhẹ (đạt) | Xong 21/10; audit nhẹ đạt (`audit_lite_s001b_part2.md`) |
 | S-001b-3 | Khảo sát 1b-3: đo đồng thời ASR + MT, báo cáo, bảng "đề xuất quy tắc chia luồng" cho Configs của engine | `scripts/survey` | S-001b-2 xong + audit nhẹ (đạt) | Xong 21/10; audit cuối 22/10: Đạt có điều kiện (`audit_scripts_s001b.md`) |
-| O-5 | Soạn kịch bản dữ liệu thử: 100 câu tiếng Việt, 100 câu tiếng Anh nhiều thể loại, 50 thuật ngữ nằm trong câu, bản dịch tham chiếu; chủ dự án đọc duyệt và sửa | Orchestrator + chủ dự án | Kế hoạch D-1 | Chưa làm |
+| O-5 | Soạn kịch bản dữ liệu thử: 100 câu tiếng Việt, 100 câu tiếng Anh nhiều thể loại, 50 thuật ngữ nằm trong câu, bản dịch tham chiếu; chủ dự án đọc duyệt và sửa | Orchestrator + chủ dự án | Kế hoạch D-1 | Xong 22/10: 200 câu, 50 thuật ngữ; chủ dự án duyệt toàn bộ 16:09 (`.plans/owner/d001_script.jsonl`) |
 | S-003 | Công cụ thu dữ liệu thử: đọc kịch bản, thu từng câu theo người nói, nghe lại, ghi lại câu thực nói, dựng `dataset_manifest`; chế độ thu im lặng/nhiễu; chặn thu khi chưa có phiếu đồng ý | `scripts/dataset_tools` | Kế hoạch D-1 | Xong 22/10, audit Đạt có điều kiện (`audit_scripts_session005.md`: micro phải thu được tiếng khi nói) |
-| D-1a | Thu phần đủ cho S-002: câu theo kịch bản (≥ 5 người nói), thuật ngữ, im lặng và nhiễu, hai đoạn hiệu chuẩn (kế hoạch `.plans/owner/d001_data_collection.md`) | Chủ dự án | O-5, S-003 | Chờ |
+| S-004 | Công cụ thu: chia phần kiểm tra theo câu (`split-sentences`, `build-manifest --split-file`), chọn tập con câu cho các bộ thử khó (`pick-stress`), nhãn điều kiện đọc (`record --condition`); một người nói nhiều bộ | `scripts/dataset_tools` | S-003 audit, quyết định D-1 mục 11 | Plan xong 22/10 (`session006_plan.md`), chờ chạy |
+| D-1a | Thu phần đủ cho S-002: câu theo kịch bản (một người nói, nhiều sắc thái; quyết định 22/10, xem kế hoạch D-1 mục 11), thuật ngữ, im lặng và nhiễu, hai đoạn hiệu chuẩn (kế hoạch `.plans/owner/d001_data_collection.md`) | Chủ dự án | O-5, S-003, S-004, `level-check` đạt | Chờ S-004 |
 | D-1b | Thu phần bổ sung: micro khác nhau, lời nói tự nhiên 30 phút có bản chép | Chủ dự án | D-1a | Chờ (trước chặng 3) |
 | S-002 | Khảo sát phần 2: chất lượng (WER, chrF++, COMET) trên dữ liệu thật (phần chọn lựa), tốc độ trên máy thử nếu có | `scripts/survey` | S-001 audit xong, D-1a; máy thử nếu có (không thì giả lập, ghi rõ) | Chưa viết plan |
 | O-3 | Chốt mô hình mặc định từng mức máy theo quy tắc 7.1; ghi quyết định; sửa tài liệu 02 (Bảng 4.2, bảng chia luồng theo R1-R6) | Orchestrator + chủ dự án | S-001, S-001b, S-002 | — |
@@ -98,6 +99,7 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 | Rủi ro | Dấu hiệu | Hành động |
 |---|---|---|
 | Dữ liệu thử thật chưa có | D-1a chưa xong khi E-006 xong | S-002, B-002 bị chặn; chủ dự án ưu tiên D-1a; công cụ S-003 giảm thời gian thu |
+| Dữ liệu D-1a chỉ một giọng | Kết luận O-3 chỉ chắc cho giọng chủ dự án; xếp hạng mô hình có thể đổi với giọng/vùng miền khác | Tách phần theo câu; điều kiện khó báo riêng; D-1b thu ≥ 2 người khác và kiểm lại xếp hạng trước phát hành; mọi báo cáo ghi "một người nói" |
 | Quy tắc chia luồng sai ở tải thật | E-006 đo nhịp thời gian thực khác xa R1-R6 | Sửa Configs theo số đo mới, ghi vào audit; không đổi hợp đồng |
 | Máy thử chưa có | Chưa có ba máy ở tuần 2 | Giả lập bằng giới hạn nhân, ghi rõ là giả lập; không thay được phép đo trên máy thật trước phát hành |
 | Đóng gói dồn cuối nên lỗi lộ muộn | P-000 thấy thư viện native khó gom | Xử lý ngay ở chặng 1; nếu chặng 4 trễ, phát hành bản zip chạy trực tiếp trước, bộ cài sau |

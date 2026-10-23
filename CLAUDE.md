@@ -142,7 +142,8 @@ Hai quy tắc đi kèm:
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; O-3 (mô hình mặc định). Rủi ro chấp nhận: giấy phép Zipformer-vi và envit5 chỉ theo thẻ, xác minh lại trước phát hành doanh nghiệp. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
 - **Git:** nhánh `master` = `origin/master`; quy ước commit ở mục 5 số 15 (`CAC:`/`OAC:`); mỗi lần commit sau audit, mốc sạch kiểm bằng `git status --short` trống. Sau S-001: 1 commit `CAC` và các commit `OAC`.
 - **E-001 và S-003 (22/10):** chạy song song lần đầu, không xung đột. Audit: E-001 **Đạt** (`audit_engine_session001.md`; F1-F3 chuyển phiên sau: nhật ký không được làm sập chuỗi xử lý khi lỗi đĩa, test khóa luồng, bench gọi `--mode cli`); S-003 **Đạt có điều kiện** (`audit_scripts_session005.md`; điều kiện: micro phải thu được tiếng khi nói, đỉnh ≥ −30 dBFS).
-- **Việc kế tiếp:** chủ dự án commit hai `CAC:` (engine, dataset_tools) rồi `OAC:`; kiểm micro bằng `level-check` khi nói; mời người nói (D-1a). Orchestrator: O-5 (kịch bản), O-6 (khung song song), plan E-002 ∥ E-003.
+- **D-1a (22/10 16:09):** kịch bản 200 câu (`.plans/owner/d001_script.jsonl`) chủ dự án đã duyệt; thu **một người nói, nhiều sắc thái** (kế hoạch D-1 mục 11); phần chọn lựa/kiểm tra tách theo câu. Kết luận O-3 sẽ chỉ chắc cho một giọng (rủi ro trong roadmap, D-1b thu thêm người).
+- **Việc kế tiếp:** chủ dự án commit hai `CAC:` rồi `OAC:`; chạy `level-check` khi nói. Chạy phiên scripts S-004 (`session006_plan.md`) **trước khi thu thật**. Orchestrator: O-6 (khung song song), plan E-002 ∥ E-003.
 
 ## 8. Bản đồ tài liệu
 

@@ -1,6 +1,6 @@
 # Kế hoạch D-1 — Thu bộ dữ liệu thử
 
-Việc của chủ dự án · Soạn: Orchestrator, 22/10/2026 · Bản 1.0 · Căn cứ: tài liệu 03 Phần 4 (Bảng 4.1, mục 4.2, 4.3); hợp đồng `data_schema` 1.0.0, kiểu `dataset_manifest`, `dataset_clip`; roadmap 1.1.
+Việc của chủ dự án · Soạn: Orchestrator, 22/10/2026 · Bản 1.1 · Căn cứ: tài liệu 03 Phần 4 (Bảng 4.1, mục 4.2, 4.3); hợp đồng `data_schema` 1.0.0, kiểu `dataset_manifest`, `dataset_clip`; roadmap 1.1.
 
 ## 1. Vì sao cần, và cần tới đâu
 
@@ -130,3 +130,20 @@ Chọn một câu tiếng Việt và một câu tiếng Anh đã thu, dài 8-12 
 - [ ] Phần kiểm tra (2 người) đã bốc thăm và đánh dấu trong manifest.
 - [ ] Không tệp âm thanh hay phiếu nào nằm trong `E:\LiveTranslate` (`git status` không thấy).
 - [ ] Đã sao lưu.
+
+## 11. Điều chỉnh 22/10/2026 16:09 (quyết định của chủ dự án): một người nói, nhiều sắc thái
+
+**Quyết định:** kịch bản `d001_script.jsonl` (200 câu) đã được chủ dự án duyệt toàn bộ. Toàn bộ dữ liệu D-1a do **một người** (chủ dự án, `spk01`) thu, cố ý đọc theo nhiều sắc thái để làm khó engine. Mục 3 (≥ 5 người nói, tách phần theo người) **không còn áp dụng cho D-1a**; chuyển thành việc của D-1b.
+
+**Hệ quả đã xử lý:**
+
+| Vấn đề | Cách xử lý |
+|---|---|
+| Không tách phần chọn lựa/kiểm tra theo người được | Tách **theo câu**: 60/40 phân tầng, một tệp `split.csv` (seed 20261022) dùng cho mọi bộ; S-004 làm công cụ |
+| Kết luận O-3 chỉ có giá trị cho một giọng | Ghi thành rủi ro trong roadmap; D-1b thu thêm ít nhất 2 người trước khi phát hành, kiểm lại xếp hạng mô hình |
+| Điều kiện lạ lấn át điểm chính | Mỗi điều kiện một bộ riêng; chọn mô hình theo `ds-clean`; điều kiện khó báo thành bảng "chịu lỗi" riêng, không gộp |
+| Chữ chuẩn của câu đọc sai | Ngọng, sai âm tiết, cà lăm: chữ chuẩn là câu kịch bản (Enter). Đổi/bỏ/thêm từ: gõ đúng điều đã nói. Ngọng/cà lăm do cố ý nên gọi là "mô phỏng" |
+
+**Bố cục dữ liệu** (trong `E:\LiveTranslateData\datasets\`): `ds-clean` (200 câu, đọc bình thường, rõ ràng, trôi chảy), `ds-quiet`, `ds-loud`, `ds-fast`, `ds-slow`, `ds-disfluent` (vấp, cà lăm, ngập ngừng), `ds-mispron` (ngọng, sai âm tiết): mỗi bộ 40 câu (20 Việt + 20 Anh) **cùng một tập câu** từ `pick-stress`; `ds-terms` (dẫn xuất), `ds-silence`, `ds-calibration`. Tổng khoảng 400 câu, 3-4 giờ, chia nhiều buổi.
+
+**Thứ tự:** chạy `level-check` khi nói (đỉnh ≥ -30 dBFS) → S-004 xong và audit → mới thu thật (thu trước thì phải gán lại `split`). Chủ dự án tự ký phiếu đồng ý cho `spk01` (một dòng trong sổ phiếu).
