@@ -479,6 +479,271 @@ def test_unsupported_kind(data_root, cfg):
     assert code == 1
 
 
+# ------------------------------------------------------------------ S-004: chia phần theo câu
+
+def _write_script(path, sentences):
+    path.write_text("\n".join(json.dumps(s, ensure_ascii=False) for s in sentences) + "\n", encoding="utf-8")
+    return path
+
+
+def _split_cli(script, tmp_path, cfg, seed=5, name="split.csv"):
+    out = tmp_path / name
+    code, con = run(["split-sentences", "--script", str(script), "--seed", str(seed), "--out", str(out)], cfg)
+    return code, con, out
+
+
+def _read_split(path):
+    return {r["sentence_id"]: r["split"] for r in csv.DictReader(path.open(encoding="utf-8"))}
+
+
+def test_split_sentences_balance_and_reproducible(tmp_path, cfg):
+    sentences = _synthetic_sentences()
+    script = _write_script(tmp_path / "s.jsonl", sentences)
+    code, con, out = _split_cli(script, tmp_path, cfg, seed=11)
+    assert code == 0, con.text
+    summary = json.loads(con.lines[-1])
+    assert summary["ok"] is True and summary["sentences"] == 56
+    assert summary["by_language_split"] == {"en": {"selection": 17, "test": 11}, "vi": {"selection": 17, "test": 11}}
+    split = _read_split(out)
+    assert set(split) == {s["sentence_id"] for s in sentences} and set(split.values()) == {"selection", "test"}
+    for genre in dt.GENRES:  # mỗi thể loại trong từng ngôn ngữ lệch dưới 1 câu so với 40%
+        for lang in ("vi", "en"):
+            ids = [s["sentence_id"] for s in sentences if s["genre"] == genre and s["language"] == lang]
+            n_test = sum(split[i] == "test" for i in ids)
+            assert abs(n_test - 0.4 * len(ids)) < 1
+    assert "terms_by_split" in summary and sum(summary["terms_by_split"].values()) == 24
+    _, _, out2 = _split_cli(script, tmp_path, cfg, seed=11, name="again.csv")
+    assert out2.read_bytes() == out.read_bytes()
+    _, _, out3 = _split_cli(script, tmp_path, cfg, seed=12, name="other.csv")
+    assert out3.read_bytes() != out.read_bytes()
+    assert out.read_text(encoding="utf-8").splitlines()[0] == "sentence_id,split"
+
+
+def test_split_sentences_exact_60_40_per_language_on_100(cfg):
+    sentences = []
+    for lang in ("vi", "en"):
+        for i in range(100):
+            genre = dt.GENRES[i % 4]
+            terms = [{"term": "t", "acceptable_translations": ["u"]}] if i % 4 == 0 and i % 8 < 5 else []
+            sentences.append({"sentence_id": f"{lang}-{i:03d}", "language": lang, "genre": genre, "text": "x",
+                              "reference_translation": None, "translation_target_lang": None, "terms": terms})
+    split = dt.split_sentences(sentences, 20261022, cfg.test_percent)
+    for lang in ("vi", "en"):
+        assert Counter(split[s["sentence_id"]] for s in sentences if s["language"] == lang) == {"selection": 60, "test": 40}
+
+
+@pytest.mark.parametrize("size", [1, 2, 3])
+def test_split_small_strata(size, cfg):
+    """Tầng 1 câu vào selection; tầng từ 2 câu có đủ cả hai phần; tổng ngôn ngữ vẫn gần 40%."""
+    sentences = []
+    for g, genre in enumerate(dt.GENRES):
+        for i in range(size):
+            sentences.append({"sentence_id": f"g{g}-{i}", "language": "vi", "genre": genre, "text": "x",
+                              "reference_translation": None, "translation_target_lang": None, "terms": []})
+    split = dt.split_sentences(sentences, 3, cfg.test_percent)
+    for g in range(len(dt.GENRES)):
+        values = {split[f"g{g}-{i}"] for i in range(size)}
+        assert values == {"selection"} if size == 1 else values == {"selection", "test"}
+
+
+def test_split_local_change_is_local(cfg):
+    sentences = _synthetic_sentences()
+    before = dt.split_sentences(sentences, 9, cfg.test_percent)
+    victim = sentences[10]["sentence_id"]
+    after = dt.split_sentences([s for s in sentences if s["sentence_id"] != victim], 9, cfg.test_percent)
+    changed = [sid for sid in after if after[sid] != before[sid]]
+    assert len(changed) <= 3 and len(changed) < len(after) // 10
+
+
+def test_split_rejects_bad_script(tmp_path, cfg):
+    bad = tmp_path / "bad.jsonl"
+    bad.write_text("{không phải json\n", encoding="utf-8")
+    code, con, out = _split_cli(bad, tmp_path, cfg)
+    assert code == 1 and not out.exists()
+
+
+def _stress_cli(script, split_file, tmp_path, cfg, per_language=20, seed=4, extra=(), name="stress.csv"):
+    out = tmp_path / name
+    code, con = run(["pick-stress", "--script", str(script), "--split-file", str(split_file), "--speaker", "spk01",
+                     "--per-language", str(per_language), "--seed", str(seed), "--out", str(out), *extra], cfg)
+    return code, con, out
+
+
+def test_pick_stress_quotas_and_format(tmp_path, cfg):
+    sentences = _synthetic_sentences()
+    script = _write_script(tmp_path / "s.jsonl", sentences)
+    _, _, split_file = _split_cli(script, tmp_path, cfg, seed=2)
+    code, con, out = _stress_cli(script, split_file, tmp_path, cfg)
+    assert code == 0, con.text
+    summary = json.loads(con.lines[-1])
+    assert summary["sentences"] == 40 and summary["by_language"] == {"vi": 20, "en": 20}
+    assert summary["by_language_split"] == {"en": {"selection": 12, "test": 8}, "vi": {"selection": 12, "test": 8}}
+    assert all(v >= 6 for v in summary["terms_by_language"].values())
+    rows = list(csv.reader(out.open(encoding="utf-8")))
+    assert rows[0] == ["speaker_id", "sentence_id"] and all(r[0] == "spk01" for r in rows[1:])
+    assert dt.read_assignment(out) == [("spk01", r[1]) for r in rows[1:]]  # đúng định dạng của record --assignment
+    by_id = {s["sentence_id"]: s for s in sentences}
+    picked = [by_id[r[1]] for r in rows[1:]]
+    for lang in ("vi", "en"):
+        for genre in dt.GENRES:
+            assert sum(1 for s in picked if s["language"] == lang and s["genre"] == genre) == 5
+    split = _read_split(split_file)
+    assert Counter(split[s["sentence_id"]] for s in picked) == {"selection": 24, "test": 16}
+    _, _, out2 = _stress_cli(script, split_file, tmp_path, cfg, name="again.csv")
+    assert out2.read_bytes() == out.read_bytes()
+    _, _, out3 = _stress_cli(script, split_file, tmp_path, cfg, seed=99, name="other.csv")
+    assert out3.read_bytes() != out.read_bytes()
+
+
+def test_pick_stress_errors(tmp_path, cfg, stress_script):
+    _, _, split_file = _split_cli(stress_script, tmp_path, cfg, seed=2)
+    code, con, _ = _stress_cli(stress_script, split_file, tmp_path, cfg, per_language=10)
+    assert code == 1 and "bội số" in con.text
+    code, con, _ = _stress_cli(stress_script, split_file, tmp_path, cfg, per_language=40)
+    assert code == 1 and "Không đủ câu" in con.text
+    code, con, _ = _stress_cli(stress_script, split_file, tmp_path, cfg, per_language=8, extra=["--min-terms", "9"])
+    assert code == 1 and "thuật ngữ" in con.text
+    code, con, out = _stress_cli(stress_script, split_file, tmp_path, cfg, per_language=8, extra=["--min-terms", "2"])
+    assert code == 0, con.text
+    partial = tmp_path / "partial.csv"
+    partial.write_text("sentence_id,split\nex2-vi-001,test\n", encoding="utf-8")
+    code, con, _ = _stress_cli(stress_script, partial, tmp_path, cfg, per_language=8)
+    assert code == 1 and "thiếu" in con.text
+
+
+def test_stress_example_script_works_end_to_end(tmp_path, cfg, stress_script):
+    sentences, issues = dt.load_script(stress_script)
+    assert not issues and len(sentences) >= 24
+    assert {s["language"] for s in sentences} == {"vi", "en"} and {s["genre"] for s in sentences} == set(dt.GENRES)
+    assert any(s["terms"] for s in sentences)
+
+
+# ------------------------------------------------------------------ S-004: manifest theo tệp chia phần, điều kiện, nhiều bộ
+
+def _write_split(path, mapping):
+    path.write_text("sentence_id,split\n" + "".join(f"{k},{v}\n" for k, v in mapping.items()), encoding="utf-8")
+    return path
+
+
+def test_manifest_split_file_by_sentence(tmp_path, data_root, example_script, cfg):
+    _populate(tmp_path, data_root, example_script, cfg)
+    sentences, _ = dt.load_script(example_script)
+    mapping = {s["sentence_id"]: ("test" if i % 2 else "selection") for i, s in enumerate(sentences)}
+    split_file = _write_split(tmp_path / "split.csv", mapping)
+    code, con = _manifest(data_root, cfg, "--split-file", str(split_file))
+    assert code == 0, con.text
+    summary = json.loads(con.lines[-1])
+    assert summary["by_split"] == {"selection": 3, "test": 3, "none": 0} and summary["warnings"] == []
+    manifest = json.loads((data_root / "datasets" / "d1" / "dataset_manifest.json").read_text(encoding="utf-8"))
+    assert list(manifest) == list(dt.MANIFEST_KEYS)
+    for clip in manifest["clips"]:
+        assert list(clip) == contract_keys("dataset_clip")
+        sid = clip["clip_id"].rsplit("-", 1)[0]
+        assert clip["split"] == mapping[sid]  # cùng người nói nhưng khác phần theo câu
+    assert len({c["split"] for c in manifest["clips"] if c["speaker_id"] == "spk01"}) == 2
+
+
+def test_manifest_split_file_rules(tmp_path, data_root, example_script, cfg):
+    _populate(tmp_path, data_root, example_script, cfg)
+    sentences, _ = dt.load_script(example_script)
+    full = {s["sentence_id"]: "selection" for s in sentences}
+    split_file = _write_split(tmp_path / "split.csv", full)
+    code, con = _manifest(data_root, cfg, "--split-file", str(split_file), "--test-speakers", "spk02")
+    assert code == 1 and "loại trừ" in con.text
+    assert not (data_root / "datasets" / "d1" / "dataset_manifest.json").exists()
+    missing = _write_split(tmp_path / "missing.csv", dict(list(full.items())[:-1]))
+    code, con = _manifest(data_root, cfg, "--split-file", str(missing))
+    out = json.loads(con.lines[-1])
+    assert code == 1 and out["ok"] is False and "không có trong tệp chia phần" in " ".join(out["errors"])
+    assert not (data_root / "datasets" / "d1" / "dataset_manifest.json").exists()
+    bad_value = tmp_path / "bad.csv"
+    bad_value.write_text("sentence_id,split\nex-vi-001,none\n", encoding="utf-8")
+    code, con = _manifest(data_root, cfg, "--split-file", str(bad_value))
+    assert code == 1 and "phải thuộc" in con.text
+    bad_cols = tmp_path / "cols.csv"
+    bad_cols.write_text("a,b\n", encoding="utf-8")
+    code, con = _manifest(data_root, cfg, "--split-file", str(bad_cols))
+    assert code == 1 and "hai cột" in con.text
+    # --test-speakers cũ giữ nguyên hành vi
+    code, con = _manifest(data_root, cfg, "--test-speakers", "spk02")
+    assert code == 0 and json.loads(con.lines[-1])["by_split"] == {"selection": 3, "test": 3, "none": 0}
+
+
+def test_split_file_ignored_for_noise_with_warning(data_root, cfg, tmp_path):
+    _noise(data_root, cfg, "dieu-hoa")
+    split_file = _write_split(tmp_path / "split.csv", {"x": "test"})
+    code, con = _manifest(data_root, cfg, "--split-file", str(split_file), dataset="noise1", kind="silence_noise")
+    assert code == 0 and "bị bỏ qua" in json.loads(con.lines[-1])["warnings"][0]
+
+
+def test_record_condition_in_sidecar_not_manifest(tmp_path, data_root, example_script, cfg):
+    assign = _setup_record(tmp_path, data_root, example_script, cfg)
+    rec = FakeRecorder([tone()] * 4)
+    con = FakeConsole(["", "", "", "k", "q"])
+    code, con = run(_record_argv(data_root, example_script, assign) + ["--condition", "quiet"], cfg, con,
+                    factory=lambda d: rec)
+    assert code == 0, con.text
+    assert "[quiet]" in con.text
+    d = data_root / "datasets" / "d1" / "audio" / "spk01"
+    meta = json.loads(next(d.glob("*.json")).read_text(encoding="utf-8"))
+    assert meta["condition"] == "quiet" and meta["status"] == "ok"
+    code, con = _manifest(data_root, cfg)
+    assert code == 0
+    manifest = json.loads((data_root / "datasets" / "d1" / "dataset_manifest.json").read_text(encoding="utf-8"))
+    assert all(list(c) == contract_keys("dataset_clip") and "condition" not in c for c in manifest["clips"])
+    assert "condition" not in json.dumps(manifest)
+
+
+def test_record_without_condition_unchanged_and_bad_condition_rejected(tmp_path, data_root, example_script, cfg):
+    assign = _setup_record(tmp_path, data_root, example_script, cfg)
+    opened = []
+    code, con = run(_record_argv(data_root, example_script, assign) + ["--condition", "Rất To"], cfg,
+                    factory=lambda d: opened.append(d))
+    assert code == 1 and "Nhãn điều kiện" in con.text and opened == []
+    rec = FakeRecorder([tone()] * 2)
+    code, con = run(_record_argv(data_root, example_script, assign), cfg, FakeConsole(["", "", "", "k", "q"]),
+                    factory=lambda d: rec)
+    meta = json.loads(next((data_root / "datasets" / "d1" / "audio" / "spk01").glob("*.json")).read_text(encoding="utf-8"))
+    assert "condition" not in meta and "[" + "quiet" + "]" not in con.text
+    legacy = {k: v for k, v in meta.items()}
+    assert dt.is_clip_done(*dt.clip_paths(data_root, "d1", "spk01", meta["clip_id"])) and legacy["status"] == "ok"
+
+
+def test_two_datasets_same_speaker_do_not_overlap(tmp_path, data_root, example_script, cfg):
+    write_consent(data_root, [("spk01", "consent-01", "2026-10-25", "yes", "no")])
+    assign = _assignment(tmp_path, example_script, ["spk01"], cfg)
+    sentences, _ = dt.load_script(example_script)
+    split_file = _write_split(tmp_path / "split.csv",
+                              {s["sentence_id"]: ("test" if i % 3 == 0 else "selection") for i, s in enumerate(sentences)})
+    for dataset, condition in (("ds-clean", None), ("ds-loud", "loud")):
+        rec = FakeRecorder([tone(0.5)] * 7, rate=48000)
+        argv = ["record", "--data-root", str(data_root), "--dataset-id", dataset, "--speaker", "spk01",
+                "--script", str(example_script), "--assignment", str(assign)]
+        answers = [""] + ["", "", "k"] * 6
+        code, con = run(argv + (["--condition", condition] if condition else []), cfg, FakeConsole(answers),
+                        factory=lambda d, r=rec: r)
+        assert code == 0, con.text
+    for dataset in ("ds-clean", "ds-loud"):
+        assert len(list((data_root / "datasets" / dataset / "audio" / "spk01").glob("*.wav"))) == 6
+    clean_meta = json.loads(next((data_root / "datasets" / "ds-clean" / "audio" / "spk01").glob("*.json")).read_text(encoding="utf-8"))
+    loud_meta = json.loads(next((data_root / "datasets" / "ds-loud" / "audio" / "spk01").glob("*.json")).read_text(encoding="utf-8"))
+    assert "condition" not in clean_meta and loud_meta["condition"] == "loud"
+    for dataset in ("ds-clean", "ds-loud"):
+        code, con = _manifest(data_root, cfg, "--split-file", str(split_file), dataset=dataset)
+        assert code == 0, con.text
+    code, con = _manifest(data_root, cfg, "--split-file", str(split_file), "--source-dataset", "ds-clean",
+                          dataset="ds-terms", kind="terminology")
+    assert code == 0, con.text
+    root = data_root / "datasets"
+    m_clean, m_terms, m_loud = (json.loads((root / d / "dataset_manifest.json").read_text(encoding="utf-8"))
+                                for d in ("ds-clean", "ds-terms", "ds-loud"))
+    assert m_clean["kind"] == "scripted_speech" and len(m_clean["clips"]) == 6  # không bị ghi đè
+    assert m_terms["kind"] == "terminology" and len(m_terms["clips"]) == 2 and m_loud["dataset_id"] == "ds-loud"
+    split_of = lambda m: {c["clip_id"]: c["split"] for c in m["clips"]}  # noqa: E731
+    assert split_of(m_loud) == split_of(m_clean)  # cùng tệp chia phần, cùng kết quả ở mọi bộ
+    assert all(split_of(m_clean)[k] == v for k, v in split_of(m_terms).items())
+
+
 def test_checkpoint_block_is_valid_yaml():
     text = (dt.TOOL_DIR / "dt.py").read_text(encoding="utf-8")
     m = re.search(r"# ===WCA-CHECKPOINT-START===\n(.*?)# ===WCA-CHECKPOINT-END===", text, re.S)

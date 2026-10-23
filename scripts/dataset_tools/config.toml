@@ -16,3 +16,13 @@ tail_seconds = 0.3
 [noise]
 countdown_seconds = 3
 default_language = "vi"
+
+[split]
+# Tỷ lệ câu thuộc phần kiểm tra (test); phần còn lại là chọn lựa (selection).
+test_percent = 40
+
+[stress]
+# Số câu có thuật ngữ tối thiểu mỗi ngôn ngữ trong tập câu thử khó.
+min_terms_per_language = 6
+# Số câu có thuật ngữ ưu tiên lấy cho mỗi ô (thể loại × phần).
+terms_per_genre_split = 1
