@@ -4,3 +4,5 @@ soxr==1.1.0
 numpy==1.26.4
 sherpa-onnx==1.13.8
 sherpa-onnx-core==1.13.8
+ctranslate2==4.8.3
+sentencepiece==0.2.2

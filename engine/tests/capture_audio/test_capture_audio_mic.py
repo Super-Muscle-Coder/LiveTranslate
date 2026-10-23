@@ -15,6 +15,8 @@ from ca_support import (
 )
 
 BLOCK_FRAMES = 480  # 30 ms ở 16 kHz — giá trị thử của chính test, không phải của workflow
+BLOCKS_PUSHED = 40  # test 48 kHz: số khối 30 ms đẩy vào
+RESAMPLER_HELD_BACK_CHUNKS = 1  # độ trễ của bộ đổi tần soxr, đo ngày 23/10/2026
 
 
 def pcm_block(value: int, frames: int = BLOCK_FRAMES, channels: int = 1) -> bytes:
@@ -67,10 +69,18 @@ def test_microphone_opens_at_native_rate_and_reports_it(make_harness):
 def test_48k_blocks_are_resampled_to_exact_chunks(make_harness):
     backend = FakeBackend([make_device(0, "Mic", "WASAPI", 48000, channels=1, is_default=True)])
     harness = started(make_harness, backend)
-    for _ in range(40):
-        backend.stream.push(pcm_block(5000, 1440))
-    assert wait_for(lambda: len(harness.chunks.chunks) >= 36)
-    harness.stop()
+    capacity = harness.config.queue_max_blocks
+    pushed = 0
+    while pushed < BLOCKS_PUSHED:
+        # Đẩy theo lô không quá sức chứa hàng đợi, rồi chờ hàng đợi xả hết trước lô sau (mã đúng, test cũ làm tràn hàng đợi).
+        for _ in range(min(capacity, BLOCKS_PUSHED - pushed)):
+            backend.stream.push(pcm_block(5000, 1440))
+            pushed += 1
+        # Bộ đổi tần giữ lại tối đa một khối (đo: 40 khối vào, 39 khối ra): đủ pushed - 1 khối ra nghĩa là hàng đợi đã xả.
+        assert wait_for(lambda: len(harness.chunks.chunks) >= pushed - RESAMPLER_HELD_BACK_CHUNKS)
+    code, report = harness.stop()
+    assert code == 200 and report["chunks_dropped"] == 0
+    assert report["chunks_total"] == len(harness.chunks.chunks) >= BLOCKS_PUSHED - RESAMPLER_HELD_BACK_CHUNKS
     assert all(len(c["pcm"]) == harness.config.chunk_bytes for c in harness.chunks.chunks)
     middle = np.frombuffer(harness.chunks.chunks[20]["pcm"], dtype="<i2")
     assert np.abs(middle.astype(int) - 5000).max() < 50  # DC giữ nguyên sau bộ đổi tần

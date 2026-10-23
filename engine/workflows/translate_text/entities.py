@@ -1,0 +1,327 @@
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass
+
+# Khóa đúng như object_keys của hợp đồng (data_schema).
+TRANSLATION_BEGIN_KEYS = ("session_id", "hops", "tuning", "log_text")
+TRANSLATION_REQUEST_KEYS = ("session_id", "segment_id", "text")
+TRANSLATION_END_KEYS = ("session_id",)
+TRANSLATED_SEGMENT_KEYS = ("session_id", "segment_id", "target_lang", "text")
+ROUTE_HOP_KEYS = ("hop_direction", "pack")
+PACK_RUNTIME_INFO_KEYS = (
+    "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode",
+    "needs_punctuation", "recommended_threads", "files_dir", "glossary_file",
+)
+DIRECTION_KEYS = ("source_lang", "target_lang")
+SESSION_TUNING_KEYS = (
+    "asr_threads", "mt_threads", "partials_enabled", "partial_interval_min_ms", "partial_interval_max_ms",
+)
+CT2_OPTIONS_KEYS = ("source_prefix_template", "strip_output_prefix_templates")
+GLOSSARY_TABLE_KEYS = ("direction", "entries")
+GLOSSARY_ENTRY_KEYS = ("source_term", "target_term")
+
+PACK_KINDS = ("vad", "asr", "mt")
+ENGINE_TYPES = ("silero_vad", "sherpa_offline_transducer", "sherpa_streaming", "ct2_seq2seq")
+COMMIT_MODES = ("streaming", "segment_redecode", "final_only")
+
+KIND_MT = "mt"
+ENGINE_CT2_SEQ2SEQ = "ct2_seq2seq"
+MAX_HOPS = 2
+# Chỗ giữ chỗ hợp lệ trong mẫu tiền tố của ct2_options.
+SOURCE_LANG_FIELD = "{source_lang}"
+TARGET_LANG_FIELD = "{target_lang}"
+PLACEHOLDER_NUMBER_FIELD = "{n}"
+# Dấu kết câu dùng khi chia câu quá dài (T3).
+SENTENCE_END_PATTERN = r"(?<=[.!?…])\s+"
+
+
+class TranslationConflict(Exception):
+    """Đã có phiên dịch đang chạy, hoặc phiên không khớp / đã kết thúc."""
+
+
+class TranslationNotFound(Exception):
+    """session_id không khớp phiên dịch hiện có."""
+
+
+class PackInvalid(Exception):
+    """Gói không dùng được cho phiên dịch này; details là lý do ngắn, không chứa đường dẫn đầy đủ."""
+
+    def __init__(self, details: str):
+        super().__init__(details)
+        self.details = details
+
+
+@dataclass(frozen=True)
+class TranslateTextConfig:
+    # Giá trị ranh giới (shared_values.pack_file_layouts).
+    pack_file_layouts: dict
+    # Giá trị nội bộ (configs.toml).
+    session_id_pattern: str
+    language_code_pattern: str
+    model_cache_max: int
+    beam_size: int
+    max_decoding_length: int
+    end_of_sequence: str
+    max_prefix_strips: int
+    max_input_tokens: int
+    placeholder_template: str
+
+    @classmethod
+    def from_values(cls, layouts: dict, internal: dict) -> "TranslateTextConfig":
+        config = cls(pack_file_layouts=layouts, **internal)
+        if config.placeholder_template.count(PLACEHOLDER_NUMBER_FIELD) != 1:
+            raise ValueError("placeholder_template must contain {n} exactly once")
+        if config.beam_size < 1 or config.max_decoding_length < 1 or config.max_input_tokens < 1:
+            raise ValueError("beam_size, max_decoding_length and max_input_tokens must be positive")
+        return config
+
+
+@dataclass(frozen=True)
+class Direction:
+    source_lang: str
+    target_lang: str
+
+
+@dataclass(frozen=True)
+class PackRuntimeInfo:
+    pack_id: str
+    version: str
+    kind: str
+    engine_type: str
+    directions: tuple
+    languages: tuple
+    commit_mode: str | None
+    needs_punctuation: bool
+    recommended_threads: int
+    files_dir: str
+    glossary_file: str | None
+
+
+@dataclass(frozen=True)
+class RouteHop:
+    hop_direction: Direction
+    pack: PackRuntimeInfo
+
+
+@dataclass(frozen=True)
+class SessionTuning:
+    asr_threads: int
+    mt_threads: int
+    partials_enabled: bool
+    partial_interval_min_ms: int
+    partial_interval_max_ms: int
+
+
+@dataclass(frozen=True)
+class TranslationBegin:
+    session_id: str
+    hops: tuple
+    tuning: SessionTuning
+    log_text: bool
+
+
+@dataclass(frozen=True)
+class TranslationRequest:
+    session_id: str
+    segment_id: int
+    text: str
+
+
+@dataclass(frozen=True)
+class Ct2Options:
+    source_prefix_template: str
+    strip_output_prefix_templates: tuple
+
+
+def make_translated_segment(session_id: str, segment_id: int, target_lang: str, text: str) -> dict:
+    return {"session_id": session_id, "segment_id": segment_id, "target_lang": target_lang, "text": text}
+
+
+# ---------------------------------------------------------------- ct2_options
+
+def parse_ct2_options(value) -> Ct2Options:
+    """Kiểm hình dạng ct2_options và mẫu (chỉ được có {source_lang}, {target_lang}); sai thì PackInvalid."""
+    if not isinstance(value, dict) or set(value) != set(CT2_OPTIONS_KEYS):
+        raise PackInvalid("ct2_options has the wrong keys")
+    source, strips = value["source_prefix_template"], value["strip_output_prefix_templates"]
+    if not isinstance(source, str) or not isinstance(strips, list) or not all(isinstance(s, str) for s in strips):
+        raise PackInvalid("ct2_options has the wrong types")
+    for template in [source, *strips]:
+        leftover = template.replace(SOURCE_LANG_FIELD, "").replace(TARGET_LANG_FIELD, "")
+        if "{" in leftover or "}" in leftover:
+            raise PackInvalid("ct2_options template uses an unknown field")
+    return Ct2Options(source, tuple(strips))
+
+
+def expand_template(template: str, source_lang: str, target_lang: str) -> str:
+    return template.replace(SOURCE_LANG_FIELD, source_lang).replace(TARGET_LANG_FIELD, target_lang)
+
+
+def strip_output_prefix(text: str, templates: tuple, max_strips: int) -> str:
+    """T3: cắt tối đa max_strips tiền tố đầu khớp một trong các mẫu (mỗi lần một tiền tố), rồi bỏ khoảng trắng hai đầu."""
+    text = text.strip()
+    for _ in range(max_strips):
+        for template in templates:
+            if template and text.startswith(template):
+                text = text[len(template):].lstrip()
+                break
+        else:
+            break
+    return text.strip()
+
+
+# ---------------------------------------------------------------- thuật ngữ
+
+def parse_glossary_entries(value) -> tuple:
+    """Danh sách (source_term, target_term) hợp lệ từ một glossary_table đã parse; mục sai hình dạng bị bỏ."""
+    if not isinstance(value, dict) or not isinstance(value.get("entries"), list):
+        return ()
+    pairs = []
+    for item in value["entries"]:
+        if (isinstance(item, dict) and set(item) == set(GLOSSARY_ENTRY_KEYS)
+                and isinstance(item["source_term"], str) and isinstance(item["target_term"], str)):
+            source = item["source_term"].strip()
+            if source and item["target_term"].strip():
+                pairs.append((source, item["target_term"].strip()))
+    return tuple(pairs)
+
+
+def parse_pack_glossary(value, direction: Direction) -> tuple:
+    """Bộ mặc định của gói cho đúng chiều. value là list[glossary_table]; hình dạng sai thì PackInvalid."""
+    if not isinstance(value, list):
+        raise PackInvalid("pack glossary is not a list")
+    entries: tuple = ()
+    for table in value:
+        if (not isinstance(table, dict) or set(table) != set(GLOSSARY_TABLE_KEYS)
+                or not isinstance(table["direction"], dict) or set(table["direction"]) != set(DIRECTION_KEYS)
+                or not isinstance(table["entries"], list)):
+            raise PackInvalid("pack glossary has the wrong shape")
+        table_direction = table["direction"]
+        if table_direction["source_lang"] == direction.source_lang and table_direction["target_lang"] == direction.target_lang:
+            entries = parse_glossary_entries(table)
+    return entries
+
+
+def merge_terms(defaults: tuple, user: tuple) -> tuple:
+    """T5: gộp; trùng source_term (casefold) thì bộ của người dùng thắng."""
+    merged = {source.casefold(): (source, target) for source, target in defaults}
+    merged.update({source.casefold(): (source, target) for source, target in user})
+    return tuple(merged.values())
+
+
+def placeholder_regex(template: str) -> re.Pattern:
+    head, tail = template.split(PLACEHOLDER_NUMBER_FIELD)
+    return re.compile(re.escape(head) + r"(\d+)" + re.escape(tail))
+
+
+def _fold_with_origin(text: str) -> tuple[str, list[int]]:
+    """casefold từng ký tự, kèm chỉ số ký tự gốc của từng ký tự đã gấp (casefold có thể đổi độ dài)."""
+    folded, origin = [], []
+    for index, char in enumerate(text):
+        piece = char.casefold()
+        folded.append(piece)
+        origin.extend([index] * len(piece))
+    return "".join(folded), origin
+
+
+def _is_word_char(char: str) -> bool:
+    return char.isalnum()
+
+
+@dataclass(frozen=True)
+class Masked:
+    text: str
+    targets: tuple  # target_term của ký hiệu thứ n là targets[n - 1]
+
+
+def mask_terms(text: str, terms: tuple, template: str) -> Masked:
+    """T6: thay mỗi lần xuất hiện của thuật ngữ bằng ký hiệu thứ tự.
+
+    Khớp không phân biệt hoa/thường (casefold, chuỗi NFC), chỉ khớp trọn từ, thuật ngữ dài trước, không chồng lấn.
+    """
+    if not terms:
+        return Masked(text, ())
+    normalized = unicodedata.normalize("NFC", text)
+    folded, origin = _fold_with_origin(normalized)
+    candidates = []
+    for order, (source, target) in enumerate(terms):
+        needle, _ = _fold_with_origin(unicodedata.normalize("NFC", source))
+        if not needle:
+            continue
+        start = folded.find(needle)
+        while start != -1:
+            end = start + len(needle)
+            first, last = origin[start], origin[end - 1]
+            on_char_start = start == 0 or origin[start - 1] != first
+            on_char_end = end == len(folded) or origin[end] != last
+            before_ok = first == 0 or not _is_word_char(normalized[first - 1])
+            after_ok = last + 1 >= len(normalized) or not _is_word_char(normalized[last + 1])
+            if on_char_start and on_char_end and before_ok and after_ok:
+                candidates.append((-len(needle), first, last + 1, order, target))
+            start = folded.find(needle, start + 1)
+    candidates.sort()
+    chosen = []
+    for _, first, stop, _, target in candidates:
+        if all(stop <= c_first or first >= c_stop for c_first, c_stop, _ in chosen):
+            chosen.append((first, stop, target))
+    if not chosen:
+        return Masked(text, ())
+    chosen.sort()
+    pieces, targets, cursor = [], [], 0
+    for index, (first, stop, target) in enumerate(chosen, start=1):
+        pieces.append(normalized[cursor:first])
+        pieces.append(template.replace(PLACEHOLDER_NUMBER_FIELD, str(index)))
+        targets.append(target)
+        cursor = stop
+    pieces.append(normalized[cursor:])
+    return Masked("".join(pieces), tuple(targets))
+
+
+def count_broken_placeholders(output: str, count: int, regex: re.Pattern) -> int:
+    """T6: mỗi ký hiệu 1..count phải xuất hiện đúng một lần và không có ký hiệu lạ. Trả số ký hiệu hỏng."""
+    found = Counter(int(match.group(1)) for match in regex.finditer(output))
+    broken = sum(1 for n in range(1, count + 1) if found[n] != 1)
+    broken += sum(times for n, times in found.items() if n < 1 or n > count)
+    return broken
+
+
+def restore_terms(output: str, targets: tuple, regex: re.Pattern) -> str:
+    return regex.sub(lambda match: targets[int(match.group(1)) - 1], output)
+
+
+# ---------------------------------------------------------------- chia câu dài
+
+def split_long(text: str, count_tokens, limit: int) -> list[str]:
+    """T3: chia câu dài hơn limit token theo dấu kết câu, rồi theo khoảng trắng, rồi (từ quá dài) theo ký tự."""
+    text = text.strip()
+    if not text:
+        return []
+    if count_tokens(text) <= limit:
+        return [text]
+    sentences = [s for s in re.split(SENTENCE_END_PATTERN, text) if s.strip()]
+    if len(sentences) > 1:
+        return _pack(sentences, count_tokens, limit)
+    words = text.split()
+    if len(words) > 1:
+        return _pack(words, count_tokens, limit)
+    middle = len(text) // 2
+    return split_long(text[:middle], count_tokens, limit) + split_long(text[middle:], count_tokens, limit)
+
+
+def _pack(units: list[str], count_tokens, limit: int) -> list[str]:
+    """Ghép các đơn vị liền nhau thành phần ≤ limit; đơn vị tự nó dài hơn limit thì chia tiếp."""
+    parts: list[str] = []
+    current = ""
+    for unit in units:
+        joined = f"{current} {unit}" if current else unit
+        if current and count_tokens(joined) > limit:
+            parts.extend(split_long(current, count_tokens, limit))
+            current = unit
+        else:
+            current = joined
+    if current:
+        parts.extend(split_long(current, count_tokens, limit))
+    return parts

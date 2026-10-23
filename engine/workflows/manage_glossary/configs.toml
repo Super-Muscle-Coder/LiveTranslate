@@ -1,0 +1,7 @@
+# Giá trị nội bộ của manage_glossary (mỗi số có tên). glossary_file là giá trị ranh giới
+# (environment_config) do Main đọc và trao xuống, không nằm ở đây.
+# G3: giới hạn một bảng thuật ngữ.
+max_term_chars = 100
+max_entries = 500
+# G2: dạng hợp lệ của mã ngôn ngữ trong chiều dịch (ISO 639-1 chữ thường).
+language_code_pattern = '^[a-z]{2}$'

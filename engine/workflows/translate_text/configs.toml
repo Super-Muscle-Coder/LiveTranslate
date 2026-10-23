@@ -1,0 +1,17 @@
+# Giá trị nội bộ của translate_text (mỗi số có tên). Giá trị ranh giới (pack_file_layouts) KHÔNG nằm ở đây:
+# lấy từ shared_values.toml qua cấu hình truyền vào.
+session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'
+language_code_pattern = '^[a-z]{2}$'
+# T2: số bộ dịch đã nạp được giữ lại giữa các phiên (hai chặng dùng chung một gói thì nạp một lần).
+model_cache_max = 2
+# T3: dịch greedy (tài liệu 02 mục 4.6).
+beam_size = 1
+max_decoding_length = 256
+# T3: token kết thúc câu nguồn bắt buộc có ở cuối chuỗi token đưa vào mô hình.
+end_of_sequence = "</s>"
+# T3: số tiền tố đầu tối đa bị cắt khỏi bản dịch.
+max_prefix_strips = 2
+# T3: câu nguồn dài hơn mức này (số token SentencePiece) bị chia nhỏ.
+max_input_tokens = 400
+# T6: mẫu ký hiệu giữ chỗ của thuật ngữ; {n} là số thứ tự từ 1 (chọn bằng thực nghiệm ở Việc 4).
+placeholder_template = "TERM{n}"
