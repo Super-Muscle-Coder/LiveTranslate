@@ -1,0 +1,61 @@
+# Giá trị nội bộ của score_run (không có trong hợp đồng, trừ hình dạng các kiểu chép từ data_schema.yaml 1.1.0 và tên sự kiện
+# nhật ký chép từ shared_values.log_event_names). Main đọc tệp này và thư mục number_words/ rồi trao vào ScoreRunConfig.
+
+manifest_name = "dataset_manifest.json"
+details_max_chars = 200
+
+# S1: câu chốt thuộc đoạn khi start <= stream_ms <= end + gap_assign_ms (bằng nửa gap_ms=2000 của run_replay).
+gap_assign_ms = 1000
+
+# S4: chrF++ = chrF với word_order 2 (sacrebleu), thang 0-100, mức câu.
+chrf_word_order = 2
+
+# M2: p95 theo thứ hạng gần nhất = phần tử thứ ceil(p95_percent * n / 100) của dãy sắp tăng (không nội suy).
+p95_percent = 95
+
+# M5: giới hạn tốc độ đọc (ký tự mỗi giây) theo ngôn ngữ của phụ đề (tài liệu 03 mục 5.5). Ngôn ngữ không có mục này thì không tính.
+[reading_limits_chars_per_second]
+vi = 17
+en = 20
+
+# S4: COMET chạy trong tiến trình con của venv riêng bench\comet\.venv (chỉ CPU). script tính từ thư mục bench; threads 0 = để torch tự chọn.
+[comet]
+script = "comet/score_comet.py"
+batch_size = 8
+threads = 0
+timeout_s = 1800
+
+[events]                       # tên sự kiện, thuộc shared_values.log_event_names
+partial = "partial_emitted"
+final = "final_emitted"
+speech_start = "speech_start"
+speech_end = "speech_end"
+translate_done = "translate_done"
+message_sent = "message_sent"
+placeholder_broken = "placeholder_broken"
+ui_rendered = "ui_rendered"    # chặng 1 chưa hỗ trợ: gặp thì ValueError
+
+[log_fields]
+message_kind_translation = "translation"     # message_sent.detail của bản dịch (engine plan E-006 P4)
+decode_ms_prefix = "decode_ms="              # final_emitted.detail (engine plan E-004 R8)
+first_partial_update_index = 1               # partial_emitted.count của lần cập nhật đầu của mỗi câu
+
+# S3: chuẩn hóa chữ. Dấu thanh đặt theo kiểu mới ở oa, oe, uy (hòa -> hoà, thủy -> thuỷ).
+[normalization]
+tone_marks = ["̀", "́", "̉", "̃", "̣"]   # huyền, sắc, hỏi, ngã, nặng (dạng tổ hợp)
+apostrophes = ["'", "’"]                                         # giữ trong từ (don't); ký tự chuẩn là ký tự đầu
+number_pattern = '(?<!\w)\d+(?!\w)'                                  # chuỗi chữ số đứng riêng
+max_spoken_number = 999999
+tone_rules = [
+  { first = "o", second = ["a", "e"] },
+  { first = "u", second = ["y"] },
+]
+
+# Hình dạng các kiểu hợp đồng (test hợp đồng đối chiếu).
+[shapes]
+manifest_keys = ["dataset_id", "kind", "consent_ref", "clips"]
+clip_keys = [
+  "clip_id", "speaker_id", "split", "language", "audio_file", "duration_ms", "reference_text",
+  "reference_translation", "translation_target_lang", "terms", "expect_silence", "mic_label",
+]
+term_keys = ["term", "acceptable_translations"]

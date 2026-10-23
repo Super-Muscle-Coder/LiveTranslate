@@ -115,6 +115,8 @@ class RoleFile:
 class Ct2Layout:
     model_files: tuple[str, ...]
     extra_patterns: tuple[str, ...]
+    shared_vocabulary_pattern: str
+    pair_vocabulary_patterns: tuple[str, ...]
     sentencepiece_pair: tuple[str, str]
     sentencepiece_single: str
     options_file: str
@@ -169,6 +171,8 @@ class BuildPackConfig:
                 ct2=None if ct2 is None else Ct2Layout(
                     model_files=tuple(ct2["model_files"]),
                     extra_patterns=tuple(ct2["extra_patterns"]),
+                    shared_vocabulary_pattern=ct2["shared_vocabulary_pattern"],
+                    pair_vocabulary_patterns=tuple(ct2["pair_vocabulary_patterns"]),
                     sentencepiece_pair=tuple(ct2["sentencepiece_pair"]),
                     sentencepiece_single=ct2["sentencepiece_single"],
                     options_file=ct2["options_file"],

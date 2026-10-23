@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_c_bench
 # component: main
-# last_updated_by: coding-agent@2026-10-23#002
-# last_updated_at: 2026-10-23T16:20:00+07:00
+# last_updated_by: coding-agent@2026-10-23#003
+# last_updated_at: 2026-10-23T19:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -19,13 +19,22 @@
 #       {"code":"ERR_VALIDATION","message":"missing subcommand","details":null} exit 2;
 #       {"code":"ERR_VALIDATION","message":"unknown subcommand: frobnicate","details":null} exit 2; in ra False.
 #     recorded_at: 2026-10-23T13:55:00+07:00
+#   - claim: >
+#       Lệnh summarize ráp score_run + summarize_runs và chạy được từ Main với COMET thật (dữ liệu TEST synthetic_run_*, không phải số đo).
+#     how: >
+#       Dựng ba thư mục synthetic_run_* (một nền, hai cấu hình) bằng tests/summarize_runs/su_support.py trong thư mục tạm, rồi
+#       bench\.venv\Scripts\python bench\main.py summarize --input <order.json> (bootstrap_rounds 1000).
+#     result: >
+#       Mã thoát 0, một dòng JSON findings_report: comparison_count 2, hai suggestions (khâu asr chọn config-better ở bước 3; khâu mt
+#       chọn config-base ở bước 3), báo cáo findings_20261023T114820.md 61 dòng; mất khoảng 74 giây (ba lần nạp COMET).
+#     recorded_at: 2026-10-23T18:50:00+07:00
 #
 # NOTES:
 #   - content: >
 #       Khuôn lệnh con giống engine\main.py: thêm lệnh vào CLI_COMMANDS ngay dưới hàm của nó; hàm nhận
 #       (args, BenchContext) và trả (nhãn, thân); Main in thân bằng đúng một print_result (JSON ASCII một dòng) và
 #       thoát theo cli_exit_codes của bench.toml. Bench không có --mode và --data-root. Lệnh hiện có: build-pack
-#       (--input <tệp.json>, chưa làm cờ --<trường> vì plan để tùy chọn). score, summarize thuộc các phiên sau.
+#       (--input <tệp.json>, chưa làm cờ --<trường> vì plan để tùy chọn). summarize thêm ở B-003 (ghi chú dưới); score_run chỉ là điểm in-process, không có lệnh con.
 #     written_at: 2026-10-23
 #   - content: >
 #       Ráp nối build_pack làm lười trong build_pack_command (nhập trong hàm): đọc shared_values.toml (bố cục gói) và
@@ -38,6 +47,15 @@
 #       (bench.toml): Main tách bằng shlex(posix=False) và đổi phần tử trỏ tới tệp có thật dưới gốc kho thành đường dẫn
 #       đầy đủ (engine_command); Services thêm `--mode cli` (engine_mode ở configs của run_replay), Main không chèn.
 #       Ráp nối làm lười trong hàm của từng lệnh; numpy/soxr/psutil chỉ nạp trong Adapters khi dùng.
+#     written_at: 2026-10-23
+#   - content: >
+#       B-003 thêm lệnh con summarize (--input <summary_order.json> -> findings_report). Ráp nối: run_replay_router(context).read_run
+#       (callable in-process của run_replay) được trao cho RunSource của score_run; ScoreCaller của summarize_runs nhận
+#       score_run_router(...).score_in_process. Hai workflow không import nhau. Main đọc workflows/score_run/configs.toml cùng thư
+#       mục number_words/*.toml (bảng đọc số theo ngôn ngữ, là dữ liệu) và workflows/summarize_runs/configs.toml. environment_config
+#       thêm comet_python (tương đối so với gốc kho) và comet_model_dir (thư mục có wmt22-comet-da\ và xlm-roberta-large\); COMET
+#       chạy bằng venv riêng bench\comet\.venv trong tiến trình con, chỉ CPU, offline. Importing main vẫn không nạp torch, comet,
+#       jiwer hay sacrebleu (test).
 #     written_at: 2026-10-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
@@ -58,6 +76,9 @@ SHARED_VALUES_TOML = BENCH_DIR / "configs" / "shared_values.toml"
 BUILD_PACK_TOML = BENCH_DIR / "workflows" / "build_pack" / "configs.toml"
 VALIDATE_DATASET_TOML = BENCH_DIR / "workflows" / "validate_dataset" / "configs.toml"
 RUN_REPLAY_TOML = BENCH_DIR / "workflows" / "run_replay" / "configs.toml"
+SCORE_RUN_TOML = BENCH_DIR / "workflows" / "score_run" / "configs.toml"
+SCORE_RUN_NUMBER_WORDS_DIR = BENCH_DIR / "workflows" / "score_run" / "number_words"
+SUMMARIZE_RUNS_TOML = BENCH_DIR / "workflows" / "summarize_runs" / "configs.toml"
 REPO_ROOT = BENCH_DIR.parent
 
 LABEL_OK = 200
@@ -69,11 +90,13 @@ ERR_INTERNAL = "ERR_INTERNAL"
 
 @dataclass(frozen=True)
 class BenchContext:
-    """Những gì Main trao cho mọi lệnh con: thư mục bench, gốc kho và environment_config (engine_executable)."""
+    """Những gì Main trao cho mọi lệnh con: thư mục bench, gốc kho và environment_config (engine_executable, comet_*)."""
 
     bench_dir: Path
     repo_root: Path = REPO_ROOT
     engine_executable: str = ""
+    comet_python: str = ""
+    comet_model_dir: str = ""
 
 
 CliHandler = Callable[[list[str], BenchContext], tuple[int, dict]]
@@ -215,6 +238,62 @@ def run_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
 CLI_COMMANDS["run"] = run_command
 
 
+def read_number_words() -> dict[str, dict]:
+    """Bảng cách đọc số của score_run: mỗi tệp number_words/<mã ngôn ngữ>.toml là dữ liệu của một ngôn ngữ."""
+    return {path.stem: read_toml(path) for path in sorted(SCORE_RUN_NUMBER_WORDS_DIR.glob("*.toml"))}
+
+
+def score_run_router(context: BenchContext, read_run):
+    """score_run chỉ lấy run_manifest qua `read_run_manifest` của run_replay (callable do Main trao, quy ước 3)."""
+    from workflows.score_run.adapters import (
+        ChrfScorer,
+        CometScorer,
+        DatasetFiles,
+        ErrorCounter,
+        Notifier,
+        RunLogFiles,
+        RunSource,
+    )
+    from workflows.score_run.entities import ScoreRunConfig
+    from workflows.score_run.routers import ScoreRunRouter
+    from workflows.score_run.services import ScoreRunService
+
+    config = ScoreRunConfig.from_toml(read_toml(SCORE_RUN_TOML), read_number_words())
+    python = context.repo_root / context.comet_python
+    comet = CometScorer(
+        str(python), str(context.bench_dir / config.comet_script), context.comet_model_dir, config.comet_batch_size,
+        config.comet_threads, config.comet_timeout_s,
+    )
+    service = ScoreRunService(
+        config, RunSource(read_run), DatasetFiles(config), RunLogFiles(config), ErrorCounter(),
+        ChrfScorer(config.chrf_word_order), comet, Notifier(),
+    )
+    return ScoreRunRouter(service)
+
+
+def summarize_runs_router(context: BenchContext):
+    from workflows.summarize_runs.adapters import Clock, ReportFiles, RunMetaFiles, ScoreCaller
+    from workflows.summarize_runs.entities import SummarizeConfig
+    from workflows.summarize_runs.routers import SummarizeRunsRouter
+    from workflows.summarize_runs.services import SummarizeRunsService
+
+    config = SummarizeConfig.from_toml(read_toml(SUMMARIZE_RUNS_TOML))
+    read_run = run_replay_router(context).read_run
+    scorer = ScoreCaller(score_run_router(context, read_run).score_in_process)
+    return SummarizeRunsRouter(SummarizeRunsService(config, scorer, RunMetaFiles(config), ReportFiles(), Clock()))
+
+
+def summarize_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    try:
+        order = parse_input_order(args, "bench summarize")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return summarize_runs_router(context).summarize_cli(order)
+
+
+CLI_COMMANDS["summarize"] = summarize_command
+
+
 
 def run(argv: list[str]) -> int:
     exit_codes: dict[str, int] = {}
@@ -235,7 +314,11 @@ def run(argv: list[str]) -> int:
         handler = CLI_COMMANDS.get(args.command)
         if handler is None:
             return fail(LABEL_VALIDATION, ERR_VALIDATION, f"unknown subcommand: {args.command}")
-        context = BenchContext(bench_dir=BENCH_DIR, engine_executable=bench_toml["environment_config"]["engine_executable"])
+        environment = bench_toml["environment_config"]
+        context = BenchContext(
+            bench_dir=BENCH_DIR, engine_executable=environment["engine_executable"],
+            comet_python=environment["comet_python"], comet_model_dir=environment["comet_model_dir"],
+        )
         label, body = handler(args.rest, context)
         print_result(body)
         return exit_codes[str(label)]

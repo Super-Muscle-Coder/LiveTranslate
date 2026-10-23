@@ -2,8 +2,8 @@
 # workflow: build_pack
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#001
-# last_updated_at: 2026-10-23T13:50:00+07:00
+# last_updated_by: coding-agent@2026-10-23#003
+# last_updated_at: 2026-10-23T18:05:00+07:00
 #
 # EXPERIENCES:
 #   - id: build_pack-EXP-001
@@ -44,7 +44,7 @@
 #   - claim: >
 #       Bộ test xanh 3 lần liên tiếp; năm phép cắn đều bị bắt.
 #     how: >
-#       bench\.venv\Scripts\python -m pytest bench	ests -q (ba lần); sửa mã theo từng phép cắn trong báo cáo B-001.
+#       bench\.venv\Scripts\python -m pytest bench\tests -q (ba lần); sửa mã theo từng phép cắn trong báo cáo B-001.
 #     result: >
 #       163 passed, 6 skipped (nhóm models) ba lần; M1 2 đỏ, M2 40 đỏ, M3 2 đỏ, M4 1 đỏ, M5 6 đỏ (5 là test chéo
 #       engine); khôi phục xong lại 163 passed.
@@ -81,6 +81,12 @@
 #       nhánh master. Đã ghi upstream_url là URL tệp ONNX và upstream_revision là 'asr-models (sha256 <hash tệp>)'.
 #       Đề xuất: chấp nhận cho gói tạm, hoặc chỉ định commit/phiên bản Silero chính thức rồi dựng lại (sửa một
 #       trường trong bench/orders/vad-silero.json).
+#     written_at: 2026-10-23
+#   - content: >
+#       B-003 Việc 0b: gói ct2_seq2seq cần tệp từ vựng thì CTranslate2 mới nạp được (shared_vocabulary.*, hoặc đủ cặp source_vocabulary.*
+#       và target_vocabulary.*) nhưng required_files của hợp đồng không liệt kê (E-005 phát hiện). Hợp đồng không đổi; _check_vocabulary
+#       (sau khi chép nguồn/chuyển đổi, trước khi dựng zip) từ chối bằng 400 ERR_VALIDATION, không tạo zip. Mẫu tên là cấu hình
+#       configs.toml (shared_vocabulary_pattern, pair_vocabulary_patterns; extra_patterns vẫn quyết định tệp nào được chép).
 #     written_at: 2026-10-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
@@ -274,11 +280,22 @@ class BuildPackService:
                     raise SourceMissing("file not found", self._short(name))
                 raise BuildFailed("converter did not produce a required file", self._short(name))
             self._put(pack_dir, name, placed, source=path)
+        found: dict[str, list[str]] = {}
         for pattern in ct2.extra_patterns:
-            for name in self._files.list_matching(ct2_dir, pattern):
+            found[pattern] = self._files.list_matching(ct2_dir, pattern)
+            for name in found[pattern]:
                 self._put(pack_dir, name, placed, source=os.path.join(ct2_dir, name))
+        self._check_vocabulary(ct2, found)
         self._place_sentencepiece(ct2, source, pack_dir, placed)
         self._place_options(order, ct2.options_file, source, pack_dir, placed)
+
+    def _check_vocabulary(self, ct2, found: dict[str, list[str]]) -> None:
+        """CTranslate2 cần từ vựng chung, hoặc đủ cặp nguồn và đích; thiếu thì từ chối trước khi dựng zip."""
+        shared = bool(found.get(ct2.shared_vocabulary_pattern))
+        pair = all(found.get(pattern) for pattern in ct2.pair_vocabulary_patterns)
+        if not shared and not pair:
+            wanted = f"{ct2.shared_vocabulary_pattern} or {' + '.join(ct2.pair_vocabulary_patterns)}"
+            raise OrderInvalid("model has no vocabulary file CTranslate2 can load", self._short(f"need {wanted}"))
 
     def _place_sentencepiece(self, ct2, source: str, pack_dir: str, placed: set[str]) -> None:
         """P4: có đủ cặp (source.spm, target.spm) thì dùng; không thì đúng một tệp chung được chép thành cả hai."""

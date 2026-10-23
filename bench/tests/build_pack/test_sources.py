@@ -243,6 +243,41 @@ def test_missing_model_file_in_ct2_source_is_404(tmp_path):
     assert (label, body["code"]) == (404, "ERR_NOT_FOUND")
 
 
+# ---- Việc 0b của B-003: CTranslate2 chỉ nạp được khi có từ vựng
+def test_mt_source_without_any_vocabulary_is_400_and_no_zip(tmp_path):
+    source = make_ct2_source(sub(tmp_path, "novocab"), vocabulary=())
+    label, body = build(mt_order(tmp_path, convert=False, source_dir=str(source)))
+    assert (label, body["code"]) == (400, "ERR_VALIDATION")
+    assert "vocabulary" in body["message"] and "shared_vocabulary" in body["details"]
+    assert not list((tmp_path / "out").glob("*.zip"))
+
+
+def test_mt_source_with_a_shared_vocabulary_still_builds(tmp_path):
+    source = make_ct2_source(sub(tmp_path, "shared"), vocabulary=("shared_vocabulary.json",))
+    label, body = build(mt_order(tmp_path, convert=False, source_dir=str(source)))
+    assert label == 200, body
+
+
+def test_mt_source_with_a_complete_source_and_target_vocabulary_pair_builds(tmp_path):
+    source = make_ct2_source(sub(tmp_path, "pairvocab"), vocabulary=("source_vocabulary.json", "target_vocabulary.json"))
+    label, body = build(mt_order(tmp_path, convert=False, source_dir=str(source)))
+    assert label == 200, body
+    assert {"source_vocabulary.json", "target_vocabulary.json"} <= {n.split("/")[1] for n in zip_names(body["zip_path"])}
+
+
+def test_mt_source_with_only_a_source_vocabulary_is_400_and_no_zip(tmp_path):
+    source = make_ct2_source(sub(tmp_path, "halfvocab"), vocabulary=("source_vocabulary.json",))
+    label, body = build(mt_order(tmp_path, convert=False, source_dir=str(source)))
+    assert (label, body["code"]) == (400, "ERR_VALIDATION")
+    assert not list((tmp_path / "out").glob("*.zip"))
+
+
+def test_mt_conversion_output_without_a_vocabulary_is_400_and_no_zip(tmp_path):
+    label, body = build(mt_order(tmp_path), converter=FakeConverter(vocabulary=()))
+    assert (label, body["code"]) == (400, "ERR_VALIDATION")
+    assert not list((tmp_path / "out").glob("*.zip"))
+
+
 # ---- P5 giấy phép và thuật ngữ
 def test_license_text_is_copied_with_its_original_name_and_named_in_manifest(tmp_path):
     order = vad_order(tmp_path)

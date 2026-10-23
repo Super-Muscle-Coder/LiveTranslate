@@ -32,10 +32,11 @@ def load_config() -> BuildPackConfig:
 class FakeConverter(Ct2Converter):
     """Thay tiến trình chuyển đổi thật: ghi ba tệp CTranslate2 giả và nhớ lần gọi."""
 
-    def __init__(self, fail: bool = False) -> None:
+    def __init__(self, fail: bool = False, vocabulary: tuple[str, ...] = ("shared_vocabulary.json",)) -> None:
         super().__init__("unused", "unused")
         self.calls: list[tuple] = []
         self._fail = fail
+        self._vocabulary = vocabulary
 
     def convert(self, module, source_dir, destination_dir, quantization, tokenizer_file, timeout_seconds):
         from workflows.build_pack.entities import ConversionFailed
@@ -47,7 +48,8 @@ class FakeConverter(Ct2Converter):
         dest.mkdir(parents=True)
         (dest / "model.bin").write_bytes(b"fake-ct2-model" * 50)
         (dest / "config.json").write_bytes(b'{"x": 1}')
-        (dest / "shared_vocabulary.json").write_bytes(b'["a", "b"]')
+        for name in self._vocabulary:
+            (dest / name).write_bytes(b'["a", "b"]')
 
 
 def make_stack(converter=None, archiver=None, inspector=None, files=None):
@@ -105,11 +107,12 @@ def make_hf_source(tmp: Path, *, spm: str = "single", options: object = OPTIONS_
     return src
 
 
-def make_ct2_source(tmp: Path, **kw) -> Path:
+def make_ct2_source(tmp: Path, vocabulary: tuple[str, ...] = ("shared_vocabulary.json",), **kw) -> Path:
     src = make_hf_source(tmp, **kw)
     (src / "model.bin").write_bytes(b"ct2-model" * 20)
     (src / "config.json").write_bytes(b"{}")
-    (src / "shared_vocabulary.json").write_bytes(b"[]")
+    for name in vocabulary:
+        (src / name).write_bytes(b"[]")
     return src
 
 

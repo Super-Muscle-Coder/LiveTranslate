@@ -73,12 +73,16 @@ role_files = [
 
 # ct2_seq2seq: model_files lấy từ thư mục CTranslate2 (đầu ra chuyển đổi, hoặc source_dir khi convert_from='none');
 # extra_patterns là tệp từ vựng đi kèm; sentencepiece_* và options_file lấy từ source_dir.
+# CTranslate2 chỉ nạp được khi có từ vựng chung (shared_vocabulary_pattern) hoặc đủ cặp nguồn/đích (pair_vocabulary_patterns);
+# hợp đồng không đòi tệp này trong required_files (E-005 phát hiện), nên build_pack tự kiểm (Việc 0b của B-003).
 [engine_types.ct2_seq2seq]
 plain_files = []
 role_files = []
 [engine_types.ct2_seq2seq.ct2]
 model_files = ["model.bin", "config.json"]
 extra_patterns = ["shared_vocabulary.*", "source_vocabulary.*", "target_vocabulary.*"]
+shared_vocabulary_pattern = "shared_vocabulary.*"
+pair_vocabulary_patterns = ["source_vocabulary.*", "target_vocabulary.*"]
 sentencepiece_pair = ["source.spm", "target.spm"]
 sentencepiece_single = "spiece.model"
 options_file = "ct2_options.json"

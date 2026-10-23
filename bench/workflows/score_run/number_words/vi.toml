@@ -1,0 +1,22 @@
+# Cách đọc số nguyên 0..999999 bằng tiếng Việt (dữ liệu, không phải mã). Quy tắc dùng chung ở entities.NumberWords.
+# Chữ ra đã theo dạng thống nhất: "nghìn" (không "ngàn"), "linh" (không "lẻ"), "lăm" (không "nhăm"); bảng synonyms thống nhất
+# thêm cả chữ nhận dạng/đáp án viết theo dạng khác.
+units = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
+ten_word = "mười"              # 10 và 10+đơn vị (không có bảng teens riêng)
+tens_suffix = "mươi"           # chục từ 20: "<đơn vị> mươi"
+hundred = "trăm"
+thousand = "nghìn"
+linh_word = "linh"             # xen giữa trăm và đơn vị khi chục bằng 0 (105 -> một trăm linh năm)
+zero_hundred_after_thousand = true   # 2026 -> hai nghìn không trăm hai mươi sáu
+
+[special_after_tens]           # đơn vị đứng sau "mươi": 21 -> hai mươi mốt, 25 -> hai mươi lăm
+1 = "mốt"
+5 = "lăm"
+
+[special_after_ten]            # đơn vị đứng sau "mười": 15 -> mười lăm
+5 = "lăm"
+
+[synonyms]                     # thống nhất cách viết trong cả đáp án lẫn kết quả nhận dạng
+"ngàn" = "nghìn"
+"lẻ" = "linh"
+"nhăm" = "lăm"

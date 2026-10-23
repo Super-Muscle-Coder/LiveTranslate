@@ -1,6 +1,6 @@
 """Phần nhập gói của run_replay (R4) với engine THẬT: `engine --mode cli --data-root <d> import-pack` trên gói vad-silero của B-001.
 
-Cần LT_PACKS_DIR (thư mục chứa vad-silero-1.0.0.zip) và engine\\.venv; không có thì bỏ qua.
+Cần LT_PACK_ARCHIVES_DIR (thư mục chứa vad-silero-1.0.0.zip; mặc định E:\\LiveTranslate_models\\packs) và engine\\.venv; không có thì bỏ qua.
 """
 from __future__ import annotations
 

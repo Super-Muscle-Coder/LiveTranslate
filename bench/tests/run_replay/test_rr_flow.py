@@ -54,6 +54,21 @@ def test_offsets_with_the_shipped_lead_and_gap(tmp_path, fake_env):
     assert offsets[1]["end_stream_ms"] == 3600 + 500
 
 
+def test_composed_stream_ends_with_exactly_gap_ms_of_silence_after_the_last_clip(tmp_path, fake_env):
+    import wave
+
+    stack = make_stack(tmp_path, lead_silence_ms=1000, gap_ms=2000)
+    manifest = run_ok(stack, stack.order(make_dataset(tmp_path)))[0]
+    clips_ms = 600 + 500
+    expected_ms = 1000 + clips_ms + 2 * 2000            # lead + Σ(đoạn + gap), mỗi đoạn một gap
+    with wave.open(str(fake_env.wav_copy), "rb") as handle:
+        total_ms = handle.getnframes() * 1000 // handle.getframerate()
+    assert total_ms == expected_ms
+    assert manifest["session"]["audio_duration_ms"] == expected_ms
+    last_end = manifest["clip_offsets"][-1]["end_stream_ms"]
+    assert total_ms - last_end == 2000                    # đúng gap_ms im lặng sau đoạn cuối
+
+
 def test_clip_ids_select_in_the_given_order(tmp_path, fake_env):
     stack = make_stack(tmp_path)
     dataset = make_dataset(tmp_path, [("synthetic-a", 16000, 300), ("synthetic-b", 16000, 400), ("synthetic-c", 16000, 500)])
@@ -186,6 +201,64 @@ def test_cpu_percent_is_a_share_of_the_whole_machine(tmp_path):
     peak = max(s.cpu_percent for s in samples)
     assert 0.4 * one_core < peak < 1.6 * one_core, (peak, one_core)       # một nhân bận = 100/số CPU logic, không phải 100
     assert all(s.rss_mb > 0 for s in samples)
+
+
+class _FakePsutil:
+    """psutil giả: một tiến trình gốc không có con, mỗi lần đọc báo `busy_percent` (tính theo một nhân = 100)."""
+
+    class Error(Exception):
+        pass
+
+    def __init__(self, busy_percent: float) -> None:
+        busy = busy_percent
+
+        class Process:
+            def __init__(self, pid):
+                self.pid = pid
+
+            def children(self, recursive=False):
+                return []
+
+            def cpu_affinity(self, cpus=None):
+                return None
+
+            def cpu_percent(self, interval=None):
+                return busy
+
+            def memory_info(self):
+                return type("MemoryInfo", (), {"rss": 100 * BYTES_PER_MB})()
+
+        self.Process = Process
+
+
+def _sample_with_fake_psutil(monkeypatch, busy_percent, cpu_count, cpus):
+    monkeypatch.setitem(sys.modules, "psutil", _FakePsutil(busy_percent))
+    sampler = ResourceSampler(4242, 0.01, cpu_count, BYTES_PER_MB, Clock(), cpus)
+    return sampler._take()
+
+
+def test_cpu_percent_with_a_core_limit_is_a_share_of_the_simulated_machine(monkeypatch):
+    sample = _sample_with_fake_psutil(monkeypatch, 200.0, 12, [0, 1])       # chạy kín hai nhân của máy giả lập 2 nhân
+    assert sample.cpu_percent == 100.0
+
+
+def test_cpu_percent_without_a_limit_is_a_share_of_the_real_machine(monkeypatch):
+    sample = _sample_with_fake_psutil(monkeypatch, 200.0, 12, None)
+    assert sample.cpu_percent == pytest.approx(16.67, abs=0.01)
+
+
+def test_engine_process_hands_the_core_limit_to_the_sampler(monkeypatch):
+    from workflows.run_replay.adapters import EngineProcess
+
+    monkeypatch.setitem(sys.modules, "psutil", _FakePsutil(150.0))
+    popen = type("FakePopen", (), {"pid": 4242})()
+    process = EngineProcess(popen, 0, Clock(), 12)
+    process._cpus = [0, 1, 2]
+    process.start_sampling(10, BYTES_PER_MB)
+    try:
+        assert process._sampler._cpu_count == 3
+    finally:
+        process.stop_sampling()
 
 
 def test_resource_samples_are_written_as_jsonl_with_the_contract_keys(tmp_path, fake_env):

@@ -4,6 +4,11 @@
 # engine_executable: lệnh chạy engine, tương đối so với gốc kho (Main tách bằng shlex, posix=False). Services thêm `--mode cli`.
 engine_executable = "engine/.venv/Scripts/python.exe engine/main.py"
 
+# score_run (B-003): COMET chạy bằng venv riêng và mô hình tải ngoài kho. comet_python tương đối so với gốc kho;
+# comet_model_dir là thư mục có wmt22-comet-da\ và xlm-roberta-large\ (bench/comet/download_model.py). Chỉ CPU.
+comet_python = "bench/comet/.venv/Scripts/python.exe"
+comet_model_dir = "E:/LiveTranslate_models/comet"
+
 # Nhãn kết quả của api_contract -> mã thoát tiến trình (giống bảng của engine).
 [cli_exit_codes]
 200 = 0

@@ -2,8 +2,8 @@
 # workflow: run_replay
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#002
-# last_updated_at: 2026-10-23T16:10:00+07:00
+# last_updated_by: coding-agent@2026-10-23#003
+# last_updated_at: 2026-10-23T18:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: run_replay-EXP-001
@@ -29,6 +29,13 @@
 #       chẩn đoán, ghi stderr số lần đã xong; các lần đã xong còn nguyên. (f) log_path của session_summary tương đối thì
 #       hiểu so với data_root của lần chạy. (g) timeout_factor/timeout_margin_s lấy từ configs; hết hạn giết cả cây.
 #       (h) Tuning kiểm: số luồng >= 1, khoảng chữ tạm >= 0 và min <= max (hợp đồng không nêu miền giá trị).
+#     written_at: 2026-10-23
+#   - content: >
+#       R6 sửa theo audit B-002 (đặc tả đổi, B-003 Việc 0b): cpu_percent là phần trăm của MÁY ĐƯỢC ĐO, chia tổng CPU của cây tiến trình
+#       cho số nhân giả lập (len(cpus), tức cpu_core_limit) khi có giới hạn, ngược lại cho số CPU logic. Trước đó luôn chia cho số CPU
+#       logic nên giả lập 2 nhân chạy kín chỉ hiện ~17% trên máy 12 luồng, so với ngưỡng Bảng 7.2 (60% / 40% của máy mục tiêu) quá
+#       lạc quan. Test mới dùng psutil giả (không cần nhiều nhân). Thêm test khẳng định dòng ghép kết thúc bằng đúng gap_ms im lặng
+#       sau đoạn cuối và audio_duration_ms = lead + tổng(đoạn + gap); mã không phải sửa.
 #     written_at: 2026-10-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations

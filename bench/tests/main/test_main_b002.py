@@ -33,10 +33,10 @@ def write_json(path: Path, payload) -> Path:
     return path
 
 
-def test_command_table_is_exactly_the_three_bench_commands_so_far():
+def test_command_table_has_the_three_b002_commands():
     import main
 
-    assert set(main.CLI_COMMANDS) == {"build-pack", "validate-dataset", "run"}
+    assert {"build-pack", "validate-dataset", "run"} <= set(main.CLI_COMMANDS)      # B-003 thêm summarize (test_main_b003)
 
 
 def test_environment_config_has_engine_executable():

@@ -143,7 +143,11 @@ def kill_tree(process: subprocess.Popen) -> None:
 
 
 class ResourceSampler:
-    """Luồng nền lấy mẫu CPU/RSS của cây tiến trình engine mỗi `interval`. cpu_percent chia cho số CPU logic của máy."""
+    """Luồng nền lấy mẫu CPU/RSS của cây tiến trình engine mỗi `interval`.
+
+    cpu_percent là phần trăm của máy mà tiến trình dùng: chia cho số nhân được giả lập (`len(cpus)`) khi có giới hạn,
+    ngược lại cho số CPU logic của máy (R6 sửa theo audit B-002: chia cho số CPU logic dù có giới hạn thì thấp hơn thật).
+    """
 
     def __init__(self, pid: int, interval_s: float, cpu_count: int, bytes_per_mb: int, clock: Clock,
                  cpus: list[int] | None) -> None:
@@ -152,7 +156,7 @@ class ResourceSampler:
         self._psutil = psutil
         self._root = psutil.Process(pid)
         self._interval_s = interval_s
-        self._cpu_count = cpu_count
+        self._cpu_count = len(cpus) if cpus else cpu_count
         self._bytes_per_mb = bytes_per_mb
         self._clock = clock
         self._cpus = cpus

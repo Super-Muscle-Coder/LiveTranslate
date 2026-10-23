@@ -1,0 +1,12 @@
+# Cách đọc số nguyên 0..999999 bằng tiếng Anh (dữ liệu). Không dùng "and"; không gạch nối ("twenty one").
+units = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+teens = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+tens_words = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+hundred = "hundred"
+thousand = "thousand"
+linh_word = ""
+zero_hundred_after_thousand = false
+
+[special_after_tens]
+[special_after_ten]
+[synonyms]

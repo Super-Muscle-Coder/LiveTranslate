@@ -1,0 +1,50 @@
+# Giá trị nội bộ của summarize_runs (không có trong hợp đồng, trừ hình dạng các kiểu chép từ data_schema.yaml 1.1.0).
+# Main đọc tệp này và trao vào SummarizeConfig.
+
+# Y3: bootstrap ghép cặp. Hợp đồng đòi từ 1000 vòng (bootstrap_rounds < min_bootstrap_rounds -> 400); seed cố định để tính lại được.
+min_bootstrap_rounds = 1000
+bootstrap_seed = 20261023
+ci_lower_percent = 2.5          # khoảng tin cậy 95% = phân vị 2,5 và 97,5 của các hiệu số
+ci_upper_percent = 97.5
+
+# Y4: hai độ trễ chênh dưới tie_ms (ms) thì coi là hòa, sang bước 5 (bộ nhớ).
+tie_ms = 20
+
+# Y5: tên tệp báo cáo (UTC).
+report_prefix = "findings_"
+report_suffix = ".md"
+timestamp_format = "%Y%m%dT%H%M%S"
+latency_source = "engine"        # mốc độ trễ chặng 1 lấy từ engine, chưa phải mốc giao diện (B-004)
+
+run_manifest_name = "run_manifest.json"
+session_start_event = "session_start"
+ignored_speaker_ids = ["none"]  # đoạn nhiễu của công cụ thu, không phải người nói (như validate_dataset)
+
+# Y5: bộ thử khó có ngọng/cà lăm do cố ý nên là mô phỏng (d001_data_collection.md).
+simulated_dataset_ids = ["ds-disfluent", "ds-mispron"]
+
+# Y4: khóa trong session_start.detail (cặp khóa=giá_trị nối bằng dấu chấm phẩy; engine plan E-006 L3).
+detail_pair_separator = ";"
+detail_value_separator = "="
+asr_key = "asr"
+mt_key = "mt"
+tuning_keys = ["asr_threads", "mt_threads", "partials"]
+
+# Y4/Y5: ngưỡng Bảng 7.2 tài liệu 02 (chỉ để liệt kê cho người quyết định, không dùng để loại).
+mb_per_gb = 1024
+[thresholds]
+translation_ms_p95 = { minimum = 3000, recommended = 2000 }
+finalize_ms_p95 = { minimum = 1500, recommended = 1000 }
+first_text_ms_p95 = { minimum = 1500, recommended = 1000 }
+translate_only_ms_p95 = { minimum = 500, recommended = 300 }
+cpu_p95_percent = { minimum = 60, recommended = 40 }
+rss_peak_gb = { minimum = 2, recommended = 3 }
+[thresholds.wer_percent_by_language]   # micro gần; cùng mức tối thiểu và khuyến nghị
+vi = 15
+en = 12
+
+# Hình dạng các kiểu hợp đồng (test hợp đồng đối chiếu).
+[shapes]
+order_keys = ["run_dirs", "dataset_dir", "baseline_run_dirs", "bootstrap_rounds", "output_dir"]
+report_keys = ["report_path", "comparison_count", "suggestions"]
+suggestion_keys = ["stage", "suggested_choice", "rule_step", "evidence"]
