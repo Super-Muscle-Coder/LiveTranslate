@@ -2,8 +2,8 @@
 # workflow: publish_subtitles
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#006
-# last_updated_at: 2026-10-23T18:35:00+07:00
+# last_updated_by: coding-agent@2026-10-24#008
+# last_updated_at: 2026-10-24T11:30:00+07:00
 #
 # EXPERIENCES:
 #   - id: publish_subtitles-EXP-001
@@ -26,6 +26,17 @@
 #       Nối lại (subscribe(client_id, last_seq)): last_seq=0 chỉ bản tin mới; còn trong lịch sử thì gửi từ last_seq+1 bỏ chữ
 #       tạm đã chốt hoặc đã bị chữ tạm mới hơn thay; quá cũ hoặc lớn hơn seq hiện có (giao diện nhớ từ lần chạy engine trước)
 #       thì chỉ gửi câu chốt và bản dịch còn trong lịch sử. Đăng ký lại cùng client_id đóng người nhận cũ.
+#   - id: publish_subtitles-EXP-005
+#     content: >
+#       Subscriber đếm số chữ tạm đang chờ (_partials): push vào hàng đầy toàn câu chốt/bản dịch không quét cả hàng đợi trong lúc giữ khóa
+#       toàn cục. Đo F4 (E-007b): trước khi sửa, 8 người nhận (4 chậm) p50 0,446 ms so với 0,169 ms khi cả 8 nhanh; sau sửa 0,129 ms.
+#       Người nhận chậm vẫn có thể làm hàng đợi riêng của nó dài bằng câu chốt (hợp đồng: câu chốt không bao giờ bị bỏ); lớp WebSocket
+#       đóng người nhận treo sau ws_send_timeout_s nên hàng đợi đó không sống lâu.
+#   - id: publish_subtitles-EXP-006
+#     content: >
+#       acknowledge_render và probe_clock không giữ khóa toàn cục và không đụng lịch sử. probe_clock không truyền session_id cho event_log:
+#       event_log tự gắn phiên đang mở hoặc null. render_ack mang session_id của chính bản tin. Sai hình dạng: render_ack là ValueError
+#       (hợp đồng chỉ có nhãn 200, lớp WebSocket bỏ và ghi một dòng), probe_clock là (400, ERR_VALIDATION).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -40,6 +51,14 @@
 #       đầy, không giới hạn chữ tạm, không ghi queue_replaced, giữ chữ tạm đã bị thay khi nối lại, quá cũ gửi cả chữ tạm,
 #       message_sent chỉ ghi khi có người nhận.
 #     recorded_at: 2026-10-23T18:32:00+07:00
+#   - claim: >
+#       render_ack và clock_probe đúng hình dạng, ghi đúng sự kiện và trường; đo F4.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\publish_subtitles -q ; engine\.venv\Scripts\python engine\tests\publish_subtitles\measure_f4.py
+#     result: >
+#       test_ui_endpoints 38 passed. F4 sau sửa (2000 câu chốt, nhật ký thật, 12 nhân logic): trong tiến trình 8 người nhận (4 chậm)
+#       p50 0,129 / p99 0,299 / max 0,860 ms; WebSocket 8 người nhận (4 chậm) p50 0,164 / p99 0,783 / max 3,271 ms.
+#     recorded_at: 2026-10-24T11:30:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -49,9 +68,9 @@
 #       với source_partial, null với loại khác.
 #     written_at: 2026-10-23
 #   - content: >
-#       Cần từ làn khác (E-007): bọc subscriber thành WebSocket (đọc Subscriber.get trong luồng riêng hoặc executor, gọi
-#       unsubscribe khi ngắt), render_ack -> sự kiện ui_rendered và probe_clock chưa làm; kiểm token/Host/Origin ở lớp máy chủ.
-#     written_at: 2026-10-23
+#       E-007b đã làm: WebSocket (cross_cutting/web_server/subtitles_ws.py gọi subscribe/unsubscribe/acknowledge_render), render_ack, probe_clock.
+#       Cho giao diện (U-001): F5, không giả định session_ready đến trước source_ended với tệp rất ngắn; client_id 1..64 ký tự a-z0-9-.
+#     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -70,6 +89,10 @@ from .entities import (
 )
 
 STAGE_PUBLISH = "publish"
+STAGE_UI = "ui"
+STAGE_SESSION = "session"
+EVENT_UI_RENDERED = "ui_rendered"
+EVENT_CLOCK_OFFSET = "clock_offset_estimated"
 NOTICE_DETAIL_PREFIX = "notice:"
 
 
@@ -97,6 +120,7 @@ class Subscriber:
         self._queue_max = queue_max
         self._cond = threading.Condition()
         self._items: deque = deque()
+        self._partials = 0  # số chữ tạm đang chờ: để push không quét cả hàng đợi (toàn finals) khi hàng đầy, trong lúc giữ khóa toàn cục
         self._closed = False
 
     @property
@@ -112,12 +136,17 @@ class Subscriber:
         with self._cond:
             if not self._items and not self._closed:
                 self._cond.wait(timeout_s)
-            return self._items.popleft() if self._items else None
+            if not self._items:
+                return None
+            message = self._items.popleft()
+            self._partials -= _is_partial(message)
+            return message
 
     def drain(self) -> list:
         with self._cond:
             items = list(self._items)
             self._items.clear()
+            self._partials = 0
             return items
 
     def close(self) -> None:
@@ -128,6 +157,7 @@ class Subscriber:
     def prefill(self, messages: list) -> None:
         with self._cond:
             self._items.extend(messages)
+            self._partials += sum(_is_partial(message) for message in messages)
 
     def push(self, message: dict) -> int:
         """Đưa bản tin vào hàng đợi; trả số chữ tạm bị bỏ (kể cả chính bản tin nếu là chữ tạm mà hàng đầy chỉ có loại không được bỏ)."""
@@ -141,10 +171,13 @@ class Subscriber:
                 elif _is_partial(message):
                     return 1
             self._items.append(message)
+            self._partials += _is_partial(message)
             self._cond.notify()
             return dropped
 
     def _drop_one_partial(self, incoming: dict) -> bool:
+        if self._partials == 0:
+            return False
         victim = None
         if _is_partial(incoming):
             key = _partial_key(incoming)
@@ -160,6 +193,7 @@ class Subscriber:
         if victim is None:
             return False
         del self._items[victim]
+        self._partials -= 1
         return True
 
 
@@ -207,7 +241,34 @@ class PublishSubtitlesService:
         with self._lock:
             return self._seq
 
+    # ---- hai điểm giao tiếp của giao diện (WS-MSG render_ack, POST /clock/probe) ----
+
+    def acknowledge_render(self, ack: dict) -> None:
+        """Giao diện báo đã vẽ bản tin seq: ghi ui_rendered. Không giữ khóa toàn cục; lỗi nhật ký chỉ cảnh báo một lần."""
+        self._safe_emit(
+            STAGE_UI, EVENT_UI_RENDERED, session_id=ack["session_id"], count=ack["seq"],
+            peer_wall_ms=ack["rendered_wall_ms"], client_id=ack["client_id"],
+        )
+
+    def probe_clock(self, probe: dict) -> dict:
+        """Một lượt hỏi đáp đồng hồ. clock_offset_ms = client_wall_ms - engine_wall_ms (một chiều, gồm độ trễ gửi).
+        session_id không truyền: event_log tự gắn phiên đang mở, hoặc null khi không có phiên."""
+        engine_wall_ms = self._clock.wall_ms()
+        self._safe_emit(
+            STAGE_SESSION, EVENT_CLOCK_OFFSET, client_id=probe["client_id"],
+            clock_offset_ms=probe["client_wall_ms"] - engine_wall_ms,
+        )
+        return {"client_wall_ms": probe["client_wall_ms"], "engine_wall_ms": engine_wall_ms}
+
     # ---- nội bộ ----
+
+    def _safe_emit(self, stage: str, event: str, **fields) -> None:
+        try:
+            self._event_log.emit(stage, event, **fields)
+        except Exception as exc:
+            if "event_log" not in self._warned:
+                self._warned.add("event_log")
+                _warn(f"event log failed ({type(exc).__name__}); further failures are silent")
 
     def _publish(self, channel: str, subtitle: dict | None, notice: dict | None) -> None:
         with self._lock:

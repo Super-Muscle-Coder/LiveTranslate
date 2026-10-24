@@ -4,15 +4,20 @@ import re
 
 from .adapters import SystemClock
 from .entities import (
+    CLOCK_PROBE_KEYS,
     DISPLAY_ITEM_KEYS,
     DISPLAY_KINDS,
     KIND_PARTIAL,
     NOTICE_CODES,
     NOTICE_LEVELS,
+    RENDER_ACK_KEYS,
     SESSION_NOTICE_KEYS,
     PublishSubtitlesConfig,
 )
 from .services import PublishSubtitlesService, Subscriber
+
+
+ERR_VALIDATION = "ERR_VALIDATION"
 
 
 def _is_int(value) -> bool:
@@ -49,10 +54,32 @@ class PublishSubtitlesRouter:
         self._service.publish_notice(payload)
         return 200, None
 
+    # address: "WS-MSG render_ack" (hợp đồng chỉ có nhãn 200: bản tin sai hình dạng là ValueError, lớp WebSocket bỏ và ghi một dòng)
+    def acknowledge_render(self, payload: dict) -> tuple[int, None]:
+        _exact_keys(payload, RENDER_ACK_KEYS, "render_ack")
+        self._client_id(payload["client_id"])
+        self._session_id(payload["session_id"])
+        if not _is_int(payload["seq"]) or payload["seq"] < 0:
+            raise ValueError("seq must be an integer >= 0")
+        if not _is_int(payload["rendered_wall_ms"]) or payload["rendered_wall_ms"] < 0:
+            raise ValueError("rendered_wall_ms must be an integer >= 0")
+        self._service.acknowledge_render(payload)
+        return 200, None
+
+    # address: "POST /clock/probe"
+    def probe_clock(self, payload: dict) -> tuple[int, dict]:
+        try:
+            _exact_keys(payload, CLOCK_PROBE_KEYS, "clock_probe")
+            self._client_id(payload["client_id"])
+            if not _is_int(payload["client_wall_ms"]) or payload["client_wall_ms"] < 0:
+                raise ValueError("client_wall_ms must be an integer >= 0")
+        except ValueError as exc:
+            return 400, {"code": ERR_VALIDATION, "message": "invalid clock_probe", "details": str(exc)}
+        return 200, self._service.probe_clock(payload)
+
     # ---- API nội bộ cho E-007 ----
     def subscribe(self, client_id: str, last_seq: int) -> Subscriber:
-        if not isinstance(client_id, str) or not self._client_re.fullmatch(client_id):
-            raise ValueError("client_id must be 1 to 64 characters of a-z, 0-9 and '-'")
+        self._client_id(client_id)
         if not _is_int(last_seq) or last_seq < 0:
             raise ValueError("last_seq must be an integer >= 0")
         return self._service.subscribe(client_id, last_seq)
@@ -65,6 +92,10 @@ class PublishSubtitlesRouter:
         return self._service.last_seq
 
     # ---- kiểm hình dạng ----
+    def _client_id(self, value) -> None:
+        if not isinstance(value, str) or not self._client_re.fullmatch(value):
+            raise ValueError("client_id must be 1 to 64 characters of a-z, 0-9 and '-'")
+
     def _session_id(self, value) -> None:
         if not isinstance(value, str) or not self._session_re.fullmatch(value):
             raise ValueError("session_id does not match formats.id")

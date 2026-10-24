@@ -123,8 +123,8 @@ def test_page_url_uses_a_fragment_not_a_query():
 class _RecordingServer(LocalServer):
     last = None
 
-    def __init__(self, app, sock):
-        super().__init__(app, sock)
+    def __init__(self, app, sock, web_config=None):
+        super().__init__(app, sock, web_config)
         type(self).last = self
 
 

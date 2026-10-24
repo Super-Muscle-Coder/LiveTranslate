@@ -6,6 +6,9 @@ from dataclasses import dataclass
 DISPLAY_ITEM_KEYS = ("session_id", "kind", "segment_id", "language", "text", "stable_prefix_chars", "stream_ms")
 SESSION_NOTICE_KEYS = ("session_id", "level", "code", "detail", "stream_ms")
 STREAM_MESSAGE_KEYS = ("seq", "channel", "engine_wall_ms", "subtitle", "notice")
+RENDER_ACK_KEYS = ("client_id", "session_id", "seq", "rendered_wall_ms")
+CLOCK_PROBE_KEYS = ("client_id", "client_wall_ms")
+CLOCK_PROBE_REPLY_KEYS = ("client_wall_ms", "engine_wall_ms")
 
 KIND_PARTIAL = "source_partial"
 KIND_FINAL = "source_final"

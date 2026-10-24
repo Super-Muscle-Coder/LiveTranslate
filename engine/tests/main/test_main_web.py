@@ -14,7 +14,7 @@ import pytest
 
 ENGINE_DIR = Path(__file__).resolve().parents[2]
 LISTENING = re.compile(r"^listening: http://127\.0\.0\.1:(\d+)/#api=http%3A%2F%2F127\.0\.0\.1%3A\1&token=([A-Za-z0-9_-]+)$")
-FIVE_ROUTERS = {"translate_live", "manage_packs", "manage_settings", "manage_glossary", "inspect_audio_input"}
+SIX_ROUTERS = {"translate_live", "manage_packs", "manage_settings", "manage_glossary", "inspect_audio_input", "publish_subtitles"}
 
 
 def import_main():
@@ -36,17 +36,34 @@ def test_web_options_with_cli_mode_are_validation_errors(run_main, data_root):
         assert body["code"] == "ERR_VALIDATION" and len(result.stdout.splitlines()) == 1
 
 
-def test_web_routers_are_exactly_the_five_with_http_endpoints_and_shared_instances(data_root):
+def test_web_routers_are_exactly_the_six_with_network_endpoints_and_shared_instances(data_root):
     main = import_main()
     config = main.build_config(main.read_toml(main.ENGINE_TOML), str(data_root))
     Path(config.log_dir).mkdir(parents=True)
     event_log = main.build_event_log(config)
     try:
         routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
-        assert set(routers) == FIVE_ROUTERS
+        assert set(routers) == SIX_ROUTERS
         assert type(routers["manage_settings"]).__name__ == "ManageSettingsRouter"
+        assert type(routers["publish_subtitles"]).__name__ == "PublishSubtitlesRouter"
         assert routers["translate_live"].get_session_state() == (200, {"active": False, "current": None})
         assert not Path(config.settings_file).exists()  # dựng Router không ghi gì
+    finally:
+        event_log.close()
+
+
+def test_web_routers_reuse_the_pipeline_publish_subtitles_router_not_a_second_one(data_root, monkeypatch):
+    """E-007b X12: WebSocket và chuỗi phiên phải dùng CHUNG một PublishSubtitlesRouter (một seq, một lịch sử)."""
+    main = import_main()
+    config = main.build_config(main.read_toml(main.ENGINE_TOML), str(data_root))
+    Path(config.log_dir).mkdir(parents=True)
+    event_log = main.build_event_log(config)
+    try:
+        marker = {name: object() for name in ("translate_live", "manage_packs", "manage_glossary", "publish_subtitles")}
+        monkeypatch.setattr(main, "build_pipeline_routers", lambda context: marker)
+        routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
+        assert routers["publish_subtitles"] is marker["publish_subtitles"]
+        assert routers["manage_packs"] is marker["manage_packs"] and routers["manage_glossary"] is marker["manage_glossary"]
     finally:
         event_log.close()
 
@@ -94,7 +111,7 @@ def test_web_command_wires_config_token_and_shutdown_without_opening_a_browser(d
             return 200, {}
 
     live = FakeLive()
-    routers = {name: AnyRouter() for name in FIVE_ROUTERS}
+    routers = {name: AnyRouter() for name in SIX_ROUTERS}
     routers["translate_live"] = live
     monkeypatch.setattr(launcher, "run_web", fake_run_web)
     monkeypatch.setattr(main, "build_web_routers", lambda context: routers)

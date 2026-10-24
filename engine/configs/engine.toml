@@ -44,3 +44,8 @@ dev_ui_origin = ""
 json_body_max_bytes = 1048576
 upload_max_mb = 1024
 browser_open_timeout_s = 10
+# WebSocket phụ đề (E-007b): số giao diện tối đa, cỡ khung nhận tối đa (byte), hạn gửi một khung (giây), chu kỳ chờ tin của vòng gửi (giây).
+ws_max_clients = 16
+ws_max_message_bytes = 4096
+ws_send_timeout_s = 5
+ws_poll_interval_s = 0.25

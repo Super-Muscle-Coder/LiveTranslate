@@ -60,6 +60,7 @@ def make_config(tmp_path: Path | None = None, **overrides) -> WebConfig:
     values = {
         "server_port": 0, "ui_dist_dir": str((tmp_path or Path(".")) / "no_such_dist"), "dev_ui_origin": "",
         "json_body_max_bytes": 1048576, "upload_max_mb": 1, "browser_open_timeout_s": 10.0,
+        "ws_max_clients": 16, "ws_max_message_bytes": 4096, "ws_send_timeout_s": 5.0, "ws_poll_interval_s": 0.05,
     }
     values.update(overrides)
     return WebConfig(**values)
@@ -117,7 +118,7 @@ def running_server(routers=None, config=None, *, token=TOKEN):
     routers = routers if routers is not None else fake_routers()
     config = config or make_config()
     sock = bind_loopback_socket(0)
-    server = LocalServer(create_app(routers, config, token, sock.getsockname()[1]), sock)
+    server = LocalServer(create_app(routers, config, token, sock.getsockname()[1]), sock, config)
     thread = threading.Thread(target=server.serve_forever, name="test-web-server")
     thread.start()
     try:

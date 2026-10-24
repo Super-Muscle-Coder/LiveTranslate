@@ -9,7 +9,9 @@ py -3.11 -m venv engine\.venv
 engine\.venv\Scripts\python -m pip install -r engine\requirements.txt -r engine\requirements-dev.txt
 ```
 
-`requirements.txt` là thư viện chạy, ghim chính xác (vào bộ cài; từ E-007a có `fastapi`, `uvicorn`, `python-multipart`). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Cài vào venv bằng pip của Python hệ thống (quy ước 16): `py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engineequirements.txt -r engineequirements-dev.txt`. Không bao giờ `pip install` ngoài `engine\.venv`.
+`requirements.txt` là thư viện chạy, ghim chính xác (vào bộ cài; từ E-007a có `fastapi`, `uvicorn`, `python-multipart`). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Cài vào venv bằng pip của Python hệ thống (quy ước 16): `py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engine
+equirements.txt -r engine
+equirements-dev.txt`. Không bao giờ `pip install` ngoài `engine\.venv`.
 
 ## Chạy kiểm thử
 
@@ -205,7 +207,7 @@ Mã: `cross_cutting/web_server/` (`config.py` cấu hình, `routes.py` bảng tu
 
 Nhãn của Router = mã HTTP cùng số; thân là JSON UTF-8. Nhãn 200 với `ref: none` (`POST /packs/remove`) trả thân JSON `null`; danh sách trả mảng. Lỗi hình dạng vận chuyển (JSON hỏng/NaN/không phải đối tượng, `Content-Type` sai, thân vượt `json_body_max_bytes`, query lặp, thân hay query ở điểm `input: none`, multipart thừa/thiếu/trùng phần hoặc vượt `upload_max_mb`) là `400 ERR_VALIDATION`. Ngoại lệ không bắt được, hoặc nhãn Router trả mà hợp đồng không khai báo: `500 ERR_INTERNAL` "internal error"; stderr chỉ có tên lớp ngoại lệ và `METHOD path`. `POST /session/start` trả `503 ERR_NOT_READY` cho tới khi E-008 nạp hồ sơ máy — đúng hợp đồng.
 
-Hoãn: E-007b (`WS /ws/subtitles`, `WS-MSG render_ack`, `POST /clock/probe`), E-008 (`/machine/*`), E-009 (`/diagnostics/*`).
+Hoãn: E-008 (`/machine/*`), E-009 (`/diagnostics/*`). E-007b đã thêm `POST /clock/probe` (điểm HTTP thứ 16) và WebSocket phụ đề, xem mục "WebSocket phụ đề (E-007b)".
 
 ### Thêm một điểm giao tiếp HTTP
 
@@ -222,3 +224,53 @@ engine\.venv\Scripts\python -m pytest engine\tests\manage_settings engine\tests\
 ```
 
 Test máy chủ dùng Router giả (`tests/web/web_support.py`) và `TestClient`; test qua ổ cắm thật dùng uvicorn trong một luồng của test trên cổng 0 (không bao giờ cổng cố định). Test đầu-cuối thật (`e2e`, bỏ qua mặc định) ở `tests/e2e/test_e2e_web.py`, bật bằng `LT_PACKS_DIR`, `LT_PACK_ARCHIVES_DIR`, `LT_MODELS_DIR` như E-006.
+
+
+## WebSocket phụ đề (E-007b)
+
+Ba điểm của `publish_subtitles` cho giao diện: `WS /ws/subtitles`, `WS-MSG render_ack`, `POST /clock/probe`. Máy chủ chạy uvicorn với `ws="wsproto"` (thuần Python, thư viện `wsproto` ghim trong `requirements.txt`; **không** dùng gói `websockets`). Mã: `cross_cutting/web_server/subtitles_ws.py` (kết nối, vòng gửi, vòng nhận, bảng kết nối), bảng `WS_ROUTES` trong `routes.py`, ráp ở `app.create_app`; Main chỉ trao cùng **một** `PublishSubtitlesRouter` của chuỗi phiên.
+
+### Kết nối
+
+```
+ws://127.0.0.1:<cổng>/ws/subtitles?client_id=<id>&last_seq=<n>&token=<token>
+```
+
+- Đúng ba khóa, mỗi khóa một lần (thiếu, thừa, trùng: từ chối). `client_id` khớp `^[a-z0-9-]{1,64}$` (giao diện tự sinh khi mở trang); `last_seq` là chữ số thập phân ASCII không dấu, không phần thập phân, 1-18 chữ số.
+- Cổng kiểm chạy **trước** khi chấp nhận: Host, Origin, `Sec-Fetch-Site`, token trong query `token`. Sai: bắt tay HTTP **403**, không bản tin nào được gửi và Router không bị `subscribe`. Token không bao giờ vào nhật ký, stderr hay phản hồi (trang web nên dùng `new WebSocket(url)`; trình duyệt không cho đặt tiêu đề tùy ý nên token đi trong query).
+- Tham số hỏng (nhãn 400 của hợp đồng): bắt tay HTTP **400** thân `{"code":"ERR_VALIDATION","message":"invalid subscribe_request","details":null}` trước khi chấp nhận (phần mở rộng `websocket.http.response` của uvicorn+wsproto).
+- Vượt `[web].ws_max_clients` (16) giao diện khác nhau: đóng trước khi chấp nhận (HTTP 403). Cùng `client_id` nối lại thì **thay** kết nối cũ, không tính thêm.
+
+### Bản tin và mã đóng
+
+Mỗi khung là **một khung văn bản JSON UTF-8** đúng hình `stream_message` (`seq`, `channel`, `engine_wall_ms`, `subtitle`, `notice`), `seq` tăng dần, không nhảy với một giao diện không chậm. Nối lại theo `last_seq` (EXP-004 của `publish_subtitles`): `0` chỉ bản tin mới; còn trong lịch sử thì từ `last_seq+1`, bỏ chữ tạm đã chốt hoặc bị thay; quá cũ hoặc lớn hơn `seq` hiện có thì chỉ câu chốt và bản dịch còn trong lịch sử. Người nhận chậm: hàng đợi giới hạn bỏ chữ tạm cũ, không bao giờ bỏ câu chốt (`queue_replaced` trong nhật ký); người phát không bị chậm.
+
+| Mã | Khi nào |
+|---|---|
+| 1000 `replaced` | cùng `client_id` nối lại; kết nối cũ đóng |
+| 1001 | tắt máy chủ (đóng hết trước khi dừng, trong ~0,3 s) |
+| 1009 | khung nhận vượt `ws_max_message_bytes` (4096) |
+| 1013 | gửi một khung quá `ws_send_timeout_s` (5 s): giao diện treo bị đóng |
+
+### `render_ack` (khung văn bản JSON gửi lên)
+
+`{"client_id": <của kết nối>, "session_id": ..., "seq": n, "rendered_wall_ms": ms}`: đúng 4 khóa. Hợp lệ thì ghi **một** sự kiện `ui_rendered` (`stage` `ui`, `count` = `seq`, `peer_wall_ms` = `rendered_wall_ms`, `client_id`). Bản tin sai hình, sai kiểu (`bool` không phải số), `client_id` khác của kết nối, khung nhị phân hay không phải JSON: **bị bỏ**, một dòng stderr `web_server: ignored malformed render_ack` (không kèm nội dung); kết nối vẫn sống. Chỉ khung quá lớn mới đóng kết nối (1009).
+
+### `POST /clock/probe`
+
+Body `{"client_id", "client_wall_ms"}`, trả `{"client_wall_ms": <nguyên văn>, "engine_wall_ms": <đồng hồ hệ thống lúc nhận>}`; sai hình dạng: `400 ERR_VALIDATION`. Mỗi lần gọi ghi `clock_offset_estimated` (`stage` `session`) với `clock_offset_ms = client_wall_ms - engine_wall_ms` và phiên đang mở (hoặc null).
+
+**Hạn chế của `clock_offset_ms`:** ước lượng **một chiều**, gồm cả độ trễ gửi (cỡ ms trên loopback, có thể hàng chục ms khi máy bận); không phải độ lệch đồng hồ chính xác. Chọn lượt tốt nhất (ví dụ độ lệch nhỏ nhất qua nhiều lượt đầu phiên) là việc của bên đọc nhật ký, không phải của engine.
+
+### Nhắc cho giao diện (U-001)
+
+Không giả định `session_ready` đến trước `source_ended` với tệp rất ngắn (F5 của E-006). `client_id` sinh ngẫu nhiên mỗi lần mở trang theo mẫu trên; mở lại trang với `client_id` mới thì nhận như một giao diện mới (dùng `last_seq` đã lưu trong bộ nhớ của thẻ để nối lại).
+
+### Kiểm thử của làn E-007b
+
+```
+engine\.venv\Scripts\python -m pytest engine\tests\publish_subtitles engine\tests\web engine\tests\main engine\tests\contract\test_publish_subtitles_contract.py engine\tests\manage_settings engine\tests\translate_live -q
+```
+
+Máy khách WebSocket của test (`tests/web/ws_support.py`) là `wsproto` phía khách trên ổ cắm thô, nên đặt được Host/Origin tùy ý; không thêm gói `websockets`. Đầu-cuối: `tests/e2e/test_e2e_subtitles_ws.py` (phần tiến trình thật không cần mô hình; phần phụ đề thật cần `LT_PACKS_DIR`, `LT_MODELS_DIR`). Đo F4: `engine\.venv\Scripts\python engine\tests\publish_subtitles\measure_f4.py`.
+

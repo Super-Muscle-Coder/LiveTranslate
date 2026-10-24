@@ -5,18 +5,18 @@ import importlib
 import inspect
 
 import pytest
+from starlette.routing import WebSocketRoute
 
 from contract_types import load_api_contract
 from cross_cutting.web_server.app import STATIC_ROUTE_NAME
-from cross_cutting.web_server.routes import INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTES
+from cross_cutting.web_server.routes import INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTES, WS_ROUTES
 
 from web_support import auth, call_route, fake_routers, json_of, make_client
 
 NETWORK_FORMS = {"http", "http_upload", "http_download", "websocket", "ws_message"}
 
-# Điểm external chưa làm ở E-007a, mỗi điểm một phiên chủ.
+# Điểm external chưa làm sau E-007b, mỗi điểm một phiên chủ.
 DEFERRED = {
-    "WS /ws/subtitles": "E-007b", "WS-MSG render_ack": "E-007b", "POST /clock/probe": "E-007b",
     "GET /machine/hardware": "E-008", "POST /machine/assess": "E-008", "GET /machine/profile": "E-008", "PUT /machine/tier": "E-008",
     "POST /diagnostics/export": "E-009", "GET /diagnostics/download": "E-009",
 }
@@ -27,7 +27,12 @@ ROUTER_CLASSES = {
     "manage_settings": ("workflows.manage_settings.routers", "ManageSettingsRouter"),
     "manage_glossary": ("workflows.manage_glossary.routers", "ManageGlossaryRouter"),
     "inspect_audio_input": ("workflows.inspect_audio_input.routers", "InspectAudioInputRouter"),
+    "publish_subtitles": ("workflows.publish_subtitles.routers", "PublishSubtitlesRouter"),
 }
+
+
+def ws_addresses() -> set:
+    return {route.address for route in WS_ROUTES} | {route.ack_address for route in WS_ROUTES}
 
 
 def contract_endpoints() -> dict:
@@ -49,12 +54,13 @@ def route_by_key() -> dict:
 
 def test_every_network_endpoint_is_done_or_deferred_exactly_once():
     contract = set(contract_endpoints())
-    done, deferred = set(route_by_key()), set(DEFERRED)
+    done, deferred = set(route_by_key()) | ws_addresses(), set(DEFERRED)
     assert not (done & deferred)
     assert done | deferred == contract, (
         f"missing from both: {sorted(contract - done - deferred)}; invented: {sorted((done | deferred) - contract)}"
     )
-    assert len(ROUTES) == len(done) == 15
+    assert len(ROUTES) == 16 and len(done) == 18
+    assert set(DEFERRED.values()) == {"E-008", "E-009"}
 
 
 def test_each_route_row_matches_the_contract_endpoint():
@@ -73,15 +79,31 @@ def test_each_route_row_matches_the_contract_endpoint():
         assert route.input_kind == expected, route.key
 
 
-def test_registered_routes_are_exactly_the_table_and_all_in_the_contract():
+def test_each_websocket_row_matches_the_contract_endpoints():
+    endpoints = contract_endpoints()
+    for route in WS_ROUTES:
+        workflow, key, endpoint = endpoints[route.address]
+        assert (route.router, route.key, endpoint["form"]) == (workflow, key, "websocket"), route.address
+        assert endpoint["input"] == ["subscribe_request"] and sorted(endpoint["output"]) == [200, 400]
+        assert route.address == f"WS {route.path}"
+        ack_workflow, ack_key, ack = endpoints[route.ack_address]
+        assert (route.router, route.ack_key, ack["form"]) == (ack_workflow, ack_key, "ws_message"), route.ack_address
+        assert route.ack_method_name == ack_key and ack["input"] == ["render_ack"] and list(ack["output"]) == [200]
+
+
+def test_registered_routes_are_exactly_the_tables_and_all_in_the_contract():
     client, _ = make_client()
-    registered = set()
+    registered, sockets = set(), set()
     for r in client.app.routes:
         if getattr(r, "name", None) == STATIC_ROUTE_NAME:
             continue
+        if isinstance(r, WebSocketRoute):
+            sockets.add(f"WS {r.path}")
+            continue
         for method in r.methods:
             registered.add(f"{method} {r.path}")
-    assert registered == set(route_by_key()) and registered <= set(contract_endpoints())
+    assert registered == set(route_by_key()) and sockets == {route.address for route in WS_ROUTES}
+    assert registered | sockets <= set(contract_endpoints())
 
 
 @pytest.mark.parametrize("route", ROUTES, ids=[r.key for r in ROUTES])
@@ -92,8 +114,8 @@ def test_real_router_class_has_the_method_with_the_right_arity(route):
     assert len(parameters) == (0 if route.input_kind == INPUT_NONE else 1), route.key
 
 
-def test_router_names_in_the_table_are_exactly_the_five_workflows():
-    assert {r.router for r in ROUTES} == set(ROUTER_CLASSES)
+def test_router_names_in_the_tables_are_exactly_the_six_workflows():
+    assert {r.router for r in ROUTES} | {r.router for r in WS_ROUTES} == set(ROUTER_CLASSES)
 
 
 @pytest.mark.parametrize("route", ROUTES, ids=[r.key for r in ROUTES])

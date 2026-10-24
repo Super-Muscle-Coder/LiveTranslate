@@ -2,8 +2,8 @@
 # workflow: cross_cutting.web_server
 # clause: clause_b_engine
 # component: app
-# last_updated_by: coding-agent@2026-10-24#007a
-# last_updated_at: 2026-10-24T09:45:00+07:00
+# last_updated_by: coding-agent@2026-10-24#008
+# last_updated_at: 2026-10-24T11:30:00+07:00
 #
 # EXPERIENCES:
 #   - id: web_server-EXP-001
@@ -36,6 +36,16 @@
 #       engine thật dừng bằng Ctrl+Break (mã thoát 0), phiên vi->en qua HTTP với Router và gói thật (final 3, translated 3), bản start
 #       thứ hai khi đang nạp -> 409, tải gói thật lên -> 200.
 #     recorded_at: 2026-10-24T09:40:00+07:00
+#   - claim: >
+#       WebSocket phụ đề qua uvicorn+wsproto thật: cổng kiểm trước accept, 400 ở bắt tay, nhiều giao diện, thay cùng client_id, người nhận chậm,
+#       dọn dẹp đúng một lần, tắt êm 1001, token không lộ; render_ack và /clock/probe.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\publish_subtitles engine\tests\web engine\tests\main engine\tests\contract\test_publish_subtitles_contract.py engine\tests\manage_settings engine\tests\translate_live -q  (x3);
+#       và với LT_PACKS_DIR, LT_MODELS_DIR đặt: engine\.venv\Scripts\python -m pytest engine\tests\e2e\test_e2e_subtitles_ws.py -m e2e -s -q
+#     result: >
+#       Số test ba lần: xem báo cáo E-007b. E2E: tiến trình thật 3 WebSocket mở, Ctrl+Break thoát 0 trong 0,26 s, cả ba nhận 1001; phiên vi->en
+#       thật tới 2 giao diện: 23 tin, 3 câu chốt, 3 bản dịch, render_ack -> đúng 1 ui_rendered trong nhật ký thật.
+#     recorded_at: 2026-10-24T11:30:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -57,10 +67,18 @@
 #       thành trang SPA 200). Router của năm workflow trả 400/404... bằng nhãn riêng; ValueError của điểm không có nhãn 400 thành 500.
 #     written_at: 2026-10-24
 #   - content: >
-#       Cần cho E-007b: create_app nhận thêm bảng tuyến WebSocket mà không đổi cổng kiểm. Guard.check_websocket đã kiểm Host/Origin/
-#       token (query `token`) và middleware từ chối bằng websocket.close 4401 TRƯỚC khi chấp nhận kết nối; launcher đang đặt ws="none"
-#       cho uvicorn, E-007b đổi khi thêm thư viện websockets. F4: publish_subtitles đang ghi nhật ký khi giữ khóa toàn cục; F5:
-#       giao diện không được giả định session_ready đến trước source_ended với tệp rất ngắn.
+#       E-007b xong: bảng WS_ROUTES (routes.py) + subtitles_ws.py; GuardMiddleware từ chối bằng websocket.close 4401 trước accept (uvicorn trả HTTP
+#       403). Tham số hỏng -> HTTP 400 ERR_VALIDATION ở bắt tay qua phần mở rộng websocket.http.response của uvicorn+wsproto (nhãn 400 của hợp đồng
+#       hiện thực đúng như vậy, không thêm trường/mã). Thư viện wsproto==1.3.2 (2025-11-20), KHÔNG websockets. Launcher: ws="wsproto", ws_max_size =
+#       ws_max_message_bytes, ws_per_message_deflate=False; _GracefulServer.shutdown đóng WebSocket 1001 trước khi uvicorn dừng.
+#     written_at: 2026-10-24
+#   - content: >
+#       Vòng gửi: mỗi kết nối một luồng _Pump lấy Subscriber.get(ws_poll_interval_s) và trao đúng MỘT bản tin mỗi lần vòng sự kiện hỏi (không
+#       đệm thêm, nên hàng đợi giới hạn của Subscriber vẫn có tác dụng); gửi có hạn ws_send_timeout_s (đóng 1013), cả khung đóng cũng có hạn.
+#       subscribe/unsubscribe chạy trên vòng sự kiện nên có thể chờ khóa toàn cục của Router bằng một dòng nhật ký (F4). Plan tự mâu thuẫn ở khung
+#       quá lớn (Việc 4 mục 6 bảo bỏ và giữ kết nối, X5 bảo đóng 1009): theo X5. last_seq chỉ nhận 1-18 chữ số (giới hạn chọn thêm). Máy khách
+#       WebSocket của test: wsproto phía khách trên ổ cắm thô (tests/web/ws_support.py). Test cũ đổi vì tiền đề hết hiệu lực: test_contract_coverage
+#       (tập hoãn, 16 tuyến), test_main_web (năm -> sáu Router), test_web_server_real (_RecordingServer nhận web_config), test_publish_subtitles_contract.
 #     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
@@ -89,8 +107,19 @@ from .guard import (
     Guard,
     decode_headers,
 )
-from .routes import FORM_DOWNLOAD, INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTER_NAMES, ROUTES, Route
+from .routes import (
+    FORM_DOWNLOAD,
+    INPUT_JSON,
+    INPUT_NONE,
+    INPUT_QUERY,
+    INPUT_UPLOAD,
+    ROUTER_NAMES,
+    ROUTES,
+    WS_ROUTES,
+    Route,
+)
 from .static import StaticSite, content_security_policy
+from .subtitles_ws import WsRegistry, make_subtitles_endpoint
 
 ERR_VALIDATION = "ERR_VALIDATION"
 ERR_NOT_FOUND = "ERR_NOT_FOUND"
@@ -262,6 +291,11 @@ def create_app(routers: dict, config: WebConfig, token: str, port: int) -> FastA
     for route in ROUTES:
         app.add_api_route(route.path, _make_handler(route, routers[route.router], config), methods=[route.method])
         api_methods.setdefault(route.path, set()).add(route.method)
+
+    registry = WsRegistry(config.ws_max_clients)
+    app.state.ws_registry = registry  # launcher đóng hết kết nối WebSocket trước khi dừng máy chủ (E-007b X11)
+    for ws_route in WS_ROUTES:
+        app.router.add_websocket_route(ws_route.path, make_subtitles_endpoint(ws_route, routers[ws_route.router], config, registry))
 
     site = StaticSite(config.ui_dist_dir, port)
     csp = content_security_policy(port)

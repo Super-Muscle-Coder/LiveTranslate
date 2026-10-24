@@ -1,4 +1,5 @@
-# Thư viện chạy của engine, ghim chính xác (vào bộ cài). Thư viện kéo theo (cffi, pycparser) do pip tự cài.
+# Thư viện chạy của engine, ghim chính xác (vào bộ cài), kể cả MỌI thư viện kéo theo thời gian chạy (E-007b F1): chứng minh bằng venv sạch dựng từ tệp này.
+# Nhóm trực tiếp:
 sounddevice==0.5.6
 soxr==1.1.0
 numpy==1.26.4
@@ -9,3 +10,20 @@ sentencepiece==0.2.2
 fastapi==0.143.0
 uvicorn==0.54.0
 python-multipart==0.0.32
+wsproto==1.3.2
+# Nhóm kéo theo (pip tự cài, ghim lại để bản dựng lặp lại được):
+cffi==2.1.1
+pycparser==3.12
+starlette==1.9.0
+pydantic==2.14.1
+pydantic_core==2.50.1
+annotated-types==0.8.0
+annotated-doc==0.0.5
+typing_extensions==4.16.0
+typing-inspection==0.4.4
+anyio==4.15.1
+idna==3.20
+h11==0.16.0
+click==8.5.0
+colorama==0.4.6
+opentelemetry-api==1.45.1

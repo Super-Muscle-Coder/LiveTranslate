@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-24#007a
-# last_updated_at: 2026-10-24T09:45:00+07:00
+# last_updated_by: coding-agent@2026-10-24#008
+# last_updated_at: 2026-10-24T11:30:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -98,8 +98,13 @@
 #       test_replay_is_cli_only (từ chối lệnh con ở chế độ web: mã thoát 2 thay cho 1, vẫn stdout rỗng, không khởi động máy chủ).
 #     written_at: 2026-10-24
 #   - content: >
-#       Còn lại cho E-008: run_calibration và assess_machine (hồ sơ máy -> TranslateLiveRouter.apply_profile). E-007b: WebSocket phụ đề
-#       (guard.check_websocket đã có). E-009: diagnostics (http_download dùng token query, guard đã hỗ trợ).
+#       Còn lại cho E-008: run_calibration và assess_machine (hồ sơ máy -> TranslateLiveRouter.apply_profile). E-009: diagnostics (http_download
+#       dùng token query, guard đã hỗ trợ).
+#     written_at: 2026-10-24
+#   - content: >
+#       E-007b: build_web_routers có sáu Router; publish_subtitles là CÙNG đối tượng với chuỗi phiên (test_web_routers_reuse_the_pipeline_...), nên
+#       WebSocket, /clock/probe và translate_live dùng một seq và một lịch sử. Bảng [web] có thêm ws_max_clients, ws_max_message_bytes,
+#       ws_send_timeout_s, ws_poll_interval_s.
 #     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
@@ -372,7 +377,7 @@ def build_session_router(context: EngineContext):
 
 
 def build_web_routers(context: EngineContext) -> dict:
-    """Năm Router có điểm giao tiếp HTTP của E-007a. Dùng chung đúng một đối tượng manage_packs/manage_glossary với chuỗi phiên."""
+    """Sáu Router có điểm giao tiếp mạng (E-007a, E-007b). Dùng chung đúng một đối tượng manage_packs, manage_glossary, publish_subtitles với chuỗi phiên."""
     from workflows.inspect_audio_input import adapters as inspect_adapters
     from workflows.inspect_audio_input.entities import InspectAudioInputConfig
     from workflows.inspect_audio_input.routers import InspectAudioInputRouter
@@ -388,6 +393,7 @@ def build_web_routers(context: EngineContext) -> dict:
     return {
         "translate_live": pipeline["translate_live"], "manage_packs": pipeline["manage_packs"],
         "manage_glossary": pipeline["manage_glossary"], "manage_settings": settings, "inspect_audio_input": inspect,
+        "publish_subtitles": pipeline["publish_subtitles"],
     }
 
 

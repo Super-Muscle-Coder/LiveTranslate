@@ -6,6 +6,7 @@ from pathlib import Path
 BYTES_PER_MB = 1024 * 1024
 WEB_KEYS = (
     "server_port", "ui_dist_dir", "dev_ui_origin", "json_body_max_bytes", "upload_max_mb", "browser_open_timeout_s",
+    "ws_max_clients", "ws_max_message_bytes", "ws_send_timeout_s", "ws_poll_interval_s",
 )
 
 
@@ -19,6 +20,10 @@ class WebConfig:
     json_body_max_bytes: int
     upload_max_mb: int
     browser_open_timeout_s: float
+    ws_max_clients: int
+    ws_max_message_bytes: int
+    ws_send_timeout_s: float
+    ws_poll_interval_s: float
 
     @property
     def upload_max_bytes(self) -> int:
@@ -38,4 +43,8 @@ class WebConfig:
             json_body_max_bytes=values["json_body_max_bytes"],
             upload_max_mb=values["upload_max_mb"],
             browser_open_timeout_s=float(values["browser_open_timeout_s"]),
+            ws_max_clients=values["ws_max_clients"],
+            ws_max_message_bytes=values["ws_max_message_bytes"],
+            ws_send_timeout_s=float(values["ws_send_timeout_s"]),
+            ws_poll_interval_s=float(values["ws_poll_interval_s"]),
         )

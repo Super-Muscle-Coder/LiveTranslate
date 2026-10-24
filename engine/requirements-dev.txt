@@ -1,5 +1,6 @@
 # Thư viện kiểm thử, không vào bộ cài. Ghim đúng phiên bản đã cài trong engine\.venv (kể cả thư viện kéo theo).
-colorama==0.4.6
+# colorama nằm ở requirements.txt (click cần trên Windows). certifi: httpx==0.28.1 chấp nhận mọi bản; chọn 2026.7.22, phát hành 2026-07-22 (>= 14 ngày),
+# thay cho bản 2026.10.23 mới phát hành 1 ngày trước phiên E-007a (F2 của audit E-007a).
 iniconfig==2.3.1
 packaging==26.3
 pluggy==1.7.0
@@ -8,4 +9,4 @@ pytest==9.1.1
 PyYAML==6.0.3
 httpx==0.28.1
 httpcore==1.0.9
-certifi==2026.10.23
+certifi==2026.7.22

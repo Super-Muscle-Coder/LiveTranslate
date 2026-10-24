@@ -15,7 +15,7 @@ from workflows.publish_subtitles import entities  # noqa: E402
 from workflows.publish_subtitles.routers import PublishSubtitlesRouter  # noqa: E402
 
 WORKFLOW_DIR = Path(__file__).resolve().parents[2] / "workflows" / "publish_subtitles"
-NOT_IN_THIS_SESSION = {"subtitle_stream", "acknowledge_render", "probe_clock"}  # E-007 (WebSocket/HTTP)
+NOT_A_ROUTER_METHOD = {"subtitle_stream"}  # WebSocket: lớp máy chủ dùng subscribe/unsubscribe (API nội bộ), không phải một phương thức cùng tên
 INTERNAL_API = {"subscribe", "unsubscribe", "last_seq"}
 
 
@@ -41,7 +41,8 @@ def test_enum_values_match_contract():
 def test_endpoint_keys_are_router_methods_and_addresses_match():
     endpoints = _endpoints()
     public = {n for n, _ in inspect.getmembers(PublishSubtitlesRouter, lambda m: inspect.isfunction(m) or isinstance(m, property)) if not n.startswith("_")}
-    assert set(endpoints) - NOT_IN_THIS_SESSION == public - INTERNAL_API == {"publish_item", "publish_notice"}
+    assert set(endpoints) - NOT_A_ROUTER_METHOD == public - INTERNAL_API
+    assert public - INTERNAL_API == {"publish_item", "publish_notice", "acknowledge_render", "probe_clock"}
     for name, address, input_name in (
         ("publish_item", "publish_display_item", "display_item"), ("publish_notice", "publish_session_notice", "session_notice"),
     ):
@@ -49,6 +50,25 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
         assert endpoint["form"] == "in_process" and endpoint["address"] == address
         assert endpoint["called_by"] == ["translate_live"] and endpoint["input"] == [input_name]
         assert endpoint["output"] == {200: {"ref": "none"}}
+
+
+def test_ui_facing_endpoints_match_the_contract():
+    endpoints = _endpoints()
+    for name, form, address, input_name in (
+        ("acknowledge_render", "ws_message", "WS-MSG render_ack", "render_ack"),
+        ("probe_clock", "http", "POST /clock/probe", "clock_probe"),
+        ("subtitle_stream", "websocket", "WS /ws/subtitles", "subscribe_request"),
+    ):
+        endpoint = endpoints[name]
+        assert (endpoint["form"], endpoint["address"], endpoint["called_by"], endpoint["input"]) == (form, address, ["external"], [input_name])
+    assert endpoints["acknowledge_render"]["output"] == {200: {"ref": "none"}}
+    assert endpoints["probe_clock"]["output"] == {200: {"ref": "clock_probe_reply"}, 400: {"code": "ERR_VALIDATION"}}
+
+
+def test_entity_keys_of_the_new_types_match_the_contract():
+    assert list(entities.RENDER_ACK_KEYS) == object_keys("render_ack")
+    assert list(entities.CLOCK_PROBE_KEYS) == object_keys("clock_probe")
+    assert list(entities.CLOCK_PROBE_REPLY_KEYS) == object_keys("clock_probe_reply")
 
 
 def test_config_defaults_are_the_plan_values():
@@ -86,6 +106,7 @@ def test_client_id_pattern_follows_the_contract_note():
 def test_log_events_used_are_declared_with_their_stage():
     names = shared_values()["log_event_names"]["value"]
     assert {"message_sent", "queue_replaced"} <= set(names["publish"])
+    assert "ui_rendered" in names["ui"] and "clock_offset_estimated" in names["session"]
     router, log = make_router(subscriber_queue_max=1)
     router.subscribe("slow", 0)
     publish(router, item("source_partial", 1, "a"))

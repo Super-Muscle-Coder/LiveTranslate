@@ -48,6 +48,31 @@ ROUTES: tuple = (
     Route("PUT", "/glossary", FORM_HTTP, "manage_glossary", "save_glossary", INPUT_JSON, (200, 400)),
     Route("GET", "/audio/devices", FORM_HTTP, "inspect_audio_input", "list_devices", INPUT_NONE, (200,)),
     Route("POST", "/audio/probe", FORM_HTTP, "inspect_audio_input", "probe_device", INPUT_JSON, (200, 400, 424)),
+    Route("POST", "/clock/probe", FORM_HTTP, "publish_subtitles", "probe_clock", INPUT_JSON, (200, 400)),
 )
 
-ROUTER_NAMES = tuple(sorted({route.router for route in ROUTES}))
+FORM_WEBSOCKET = "websocket"
+FORM_WS_MESSAGE = "ws_message"
+
+
+@dataclass(frozen=True)
+class WsRoute:
+    """Một kết nối WebSocket và các bản tin khách gửi lên qua nó (ws_message)."""
+
+    address: str  # địa chỉ trong hợp đồng, ví dụ "WS /ws/subtitles"
+    path: str
+    router: str
+    key: str  # khóa endpoint trong api_contract
+    ack_address: str  # địa chỉ của bản tin khách gửi, "WS-MSG render_ack"
+    ack_key: str
+    ack_method_name: str  # phương thức Router nhận bản tin đó
+
+
+WS_ROUTES: tuple = (
+    WsRoute(
+        "WS /ws/subtitles", "/ws/subtitles", "publish_subtitles", "subtitle_stream",
+        "WS-MSG render_ack", "acknowledge_render", "acknowledge_render",
+    ),
+)
+
+ROUTER_NAMES = tuple(sorted({route.router for route in ROUTES} | {route.router for route in WS_ROUTES}))

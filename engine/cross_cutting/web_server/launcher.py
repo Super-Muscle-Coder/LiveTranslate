@@ -13,6 +13,7 @@ from urllib.parse import quote
 import uvicorn
 
 from .config import WebConfig
+from .subtitles_ws import WsRegistry
 
 LOOPBACK = "127.0.0.1"
 LISTEN_BACKLOG = 128
@@ -20,6 +21,7 @@ STARTED_POLL_S = 0.02
 PUBLISH_LINE_PREFIX = "listening: "
 EXIT_OK = 0
 EXIT_BIND_FAILED = 1
+WS_CLOSE_WAIT_S = 3.0  # chờ các kết nối WebSocket dọn xong sau khi đã yêu cầu đóng (tắt êm)
 
 
 def bind_loopback_socket(port: int) -> socket.socket:
@@ -45,17 +47,31 @@ def page_url(port: int, token: str) -> str:
     return f"http://{LOOPBACK}:{port}/#api={api}&token={token}"
 
 
+class _GracefulServer(uvicorn.Server):
+    """Đóng mọi kết nối WebSocket (mã 1001) và chờ chúng dọn xong TRƯỚC khi uvicorn đóng ổ cắm và các kết nối còn lại (X11)."""
+
+    def __init__(self, config: uvicorn.Config, registry: WsRegistry | None):
+        super().__init__(config)
+        self._registry = registry
+
+    async def shutdown(self, sockets=None) -> None:
+        if self._registry is not None:
+            await self._registry.close_all(WS_CLOSE_WAIT_S)
+        await super().shutdown(sockets=sockets)
+
+
 class LocalServer:
     """Một máy chủ uvicorn trên ổ cắm đã bind. serve_forever chặn tới khi request_exit hoặc tín hiệu."""
 
-    def __init__(self, app, sock: socket.socket):
+    def __init__(self, app, sock: socket.socket, web_config: WebConfig | None = None):
         self._sock = sock
         self.port = sock.getsockname()[1]
+        options = {} if web_config is None else {"ws_max_size": web_config.ws_max_message_bytes}
         config = uvicorn.Config(
-            app, log_level="warning", access_log=False, lifespan="off", http="h11", loop="asyncio", ws="none",
-            server_header=False, date_header=False,
+            app, log_level="warning", access_log=False, lifespan="off", http="h11", loop="asyncio", ws="wsproto",
+            ws_per_message_deflate=False, server_header=False, date_header=False, **options,
         )
-        self._server = uvicorn.Server(config)
+        self._server = _GracefulServer(config, getattr(app.state, "ws_registry", None))
 
     @property
     def started(self) -> bool:
@@ -117,7 +133,7 @@ def run_web(
     except OSError as exc:
         sys.stderr.write(f"cannot bind {LOOPBACK}:{config.server_port}: {type(exc).__name__}\n")
         return EXIT_BIND_FAILED
-    server = LocalServer(app_factory(sock.getsockname()[1]), sock)
+    server = LocalServer(app_factory(sock.getsockname()[1]), sock, config)
     url = page_url(server.port, token)
 
     def announce() -> None:
