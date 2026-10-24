@@ -49,6 +49,17 @@ Giữa hai đợt không có tệp chung nào đổi chủ giữa chừng: đợ
 | `engine/workflows/translate_live/**`, `engine/tests/translate_live/**` | E-007a | Chỉ Việc 6 (test C5, C6; sửa mã chỉ khi test chứng minh lỗi) |
 | Hai làn không có tệp chung; B-003b không đọc `engine/`, E-007a không đọc `bench/` | | `bench` gọi engine bằng tiến trình con nên vẫn dùng bản engine trên đĩa: B-003b chỉ chạy test của bench (engine giả), không gọi `engine replay` thật |
 
+## 2d. Bảng chủ — đợt 5: E-008 ∥ U-001 (cấu hình: `.plans/lanes/wave5.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/workflows/inspect_hardware/**`, `engine/workflows/assess_machine/**`, test tương ứng | E-008 | Workflow mới |
+| `engine/workflows/translate_live/**`, `engine/tests/translate_live/**` | E-008 | Chỉ `run_calibration` và loại trừ phiên/hiệu chuẩn |
+| `engine/cross_cutting/web_server/**`, `engine/tests/web/**`, `engine/tests/e2e/**`, `engine/tests/main/**` | E-008 | Thêm 4 tuyến; e2e phiên thật |
+| `engine/main.py`, `engine/README_dev.md`, `engine/requirements*.txt`, `engine/configs/engine.toml` | E-008 | Sửa README dòng 12-14 (F1 audit E-007b) |
+| `ui/**` | U-001 | Layer ui lần đầu |
+| Hai làn không có tệp chung; U-001 không đọc `engine/workflows/**`, E-008 không đọc `ui/` | | |
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
