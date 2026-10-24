@@ -7,7 +7,7 @@
 # Không chụp, không so sánh.
 ignore = [
   ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
-  "**/node_modules/**", "**/*.pyc", "**/dist/**", "**/build/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
 ]
 # Không phiên coding nào được đổi, kể cả khi nằm trong thư mục của làn mình.
 always_forbidden = [

@@ -37,6 +37,18 @@ Kiểm: `py -3.11 .reviews\tools\check_scope.py lint` → `ok: true`.
 
 Giữa hai đợt không có tệp chung nào đổi chủ giữa chừng: đợt sau chỉ mở khi đợt trước đã audit và commit. Lệnh của người vận hành cho đợt N: `py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave<N>.toml snapshot` (rồi `check`, `paths --lane <mã>` cũng với `--lanes-file`). `.plans/lanes.toml` trỏ đợt 1.
 
+## 2c. Bảng chủ — đợt 3b: B-003b ∥ E-007a (cấu hình: `.plans/lanes/wave3b.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `bench/workflows/run_replay/**`, `bench/workflows/summarize_runs/**`, `bench/tests/**`, `bench/README_dev.md` | B-003b | Sửa `engine_version`, khóa COMET CPU, cảnh báo người nói |
+| `engine/workflows/manage_settings/**`, `engine/tests/manage_settings/**`, `engine/tests/contract/test_manage_settings*.py` | E-007a | Workflow mới |
+| `engine/cross_cutting/web_server/**`, `engine/tests/web/**` | E-007a | Hạ tầng cắt ngang chế độ `web` |
+| `engine/main.py`, `engine/tests/main/**`, `engine/tests/e2e/**`, `engine/README_dev.md` | E-007a | |
+| `engine/requirements.txt`, `engine/requirements-dev.txt`, `engine/configs/engine.toml` | E-007a | Thêm `fastapi`, `uvicorn`, `python-multipart`, `httpx`; bảng `[web]` |
+| `engine/workflows/translate_live/**`, `engine/tests/translate_live/**` | E-007a | Chỉ Việc 6 (test C5, C6; sửa mã chỉ khi test chứng minh lỗi) |
+| Hai làn không có tệp chung; B-003b không đọc `engine/`, E-007a không đọc `bench/` | | `bench` gọi engine bằng tiến trình con nên vẫn dùng bản engine trên đĩa: B-003b chỉ chạy test của bench (engine giả), không gọi `engine replay` thật |
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

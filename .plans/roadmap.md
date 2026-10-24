@@ -56,7 +56,7 @@ Engine chạy ở chế độ `cli`; bench đo bằng phát lại. Số luồng 
 | E-006 | `translate_live` (phiên tệp, `engine replay`) + `publish_subtitles` ở mức trong tiến trình | engine | E-003..E-005 — **xong và audit Đạt 23/10** (`session006_plan.md`, `audit_engine_session006.md`), đợt 3 ∥ B-003 |
 | B-002 | `validate_dataset`, `run_replay` | bench | B-001 (kiểm `run_replay` bằng engine giả; với engine thật sau E-006, với dữ liệu thật sau D-1a) — **xong và audit Đạt 23/10** (`.plans/bench/session002_plan.md`, `audit_bench_session002.md`), đợt 2 ∥ E-005 |
 | B-003 | `score_run`, `summarize_runs` | bench | B-002 — **xong và audit Đạt 23/10** (`.plans/bench/session003_plan.md`, `audit_bench_session003.md`), đợt 3 ∥ E-006 |
-| B-003b | Sửa sau audit B-003: `run_manifest.engine_version` cắt ở `;` (lỗi ranh giới do plan B-002), test khóa COMET chỉ CPU, cảnh báo "không rõ người nói" | bench | B-003 — **plan và prompt xong 23/10** (`.plans/bench/session003b_plan.md`); chạy một mình, **trước** khi đo bench thật trên `ds-clean` |
+| B-003b | Sửa sau audit B-003: `run_manifest.engine_version` cắt ở `;` (lỗi ranh giới do plan B-002), test khóa COMET chỉ CPU, cảnh báo "không rõ người nói" | bench | B-003 — **xong và audit Đạt 24/10** (`.plans/bench/session003b_plan.md`, `audit_bench_session003b.md`); đã xong trước khi đo bench thật trên `ds-clean` |
 | P-000 | Dựng thử PyInstaller một lần (spike, không phải sản phẩm): biết sớm thư viện native nào khó đóng gói; ghi kết quả, không giữ code | (đóng gói) | E-006 — **plan và prompt xong 23/10** (`.plans/packaging/p000_plan.md`) |
 
 **Cổng chặng 1:** Cổng 0b đạt; chạy đầu-cuối bằng phát lại trên máy mức tối thiểu; thời gian chốt câu gốc và thời gian dịch (đo trong engine, bench tính) đạt ngưỡng mức tối thiểu ở Bảng 7.2 tài liệu 02; kết quả P-000 đã ghi.
@@ -67,8 +67,9 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
-| E-007 | Main chế độ `web`: FastAPI 127.0.0.1, cổng, token, kiểm Host/Origin, phục vụ trang tĩnh, mở trình duyệt; các điểm giao tiếp http/websocket của `translate_live`, `publish_subtitles` (nhiều giao diện, `client_id`, nối lại), `manage_packs` (tải lên), `manage_settings` | engine | E-006 |
-| U-001 | iWCA I1-I2: phân rã giao diện, khung layer ui, kết nối engine (token từ URL, phiên hiện hành, WebSocket) | ui | E-007 |
+| E-007a | Main chế độ `web`: máy chủ cục bộ (FastAPI/uvicorn, 127.0.0.1, cổng, token, kiểm Host/Origin/Sec-Fetch-Site), trang tĩnh, mở trình duyệt, tắt êm; 15 điểm HTTP của `translate_live`, `manage_packs` (kể cả tải lên), `manage_glossary`, `inspect_audio_input`; workflow `manage_settings`; khóa hai test còn thiếu của E-006 (C5, C6) | engine | E-006 — **plan và prompt xong 24/10** (`.plans/engine/session007_plan.md`); chạy ∥ B-003b (`wave3b.toml`) |
+| E-007b | `publish_subtitles` qua mạng: `WS /ws/subtitles`, `WS-MSG render_ack`, `POST /clock/probe`; nhiều giao diện (`client_id`), nối lại bằng `last_seq`; đo khóa toàn cục (F4) | engine | E-007a audit — **plan soạn sau audit E-007a** (cổng kiểm của WebSocket dùng lại `guard` của E-007a) |
+| U-001 | iWCA I1-I2: phân rã giao diện, khung layer ui, kết nối engine (token và địa chỉ API từ **fragment** `#api=…&token=…` của URL rồi xóa bằng `history.replaceState`, phiên hiện hành, WebSocket) | ui | E-007a (HTTP, token); E-007b (WebSocket). Phần khung và phân rã có thể mở sau E-007a; màn hình phụ đề thật cần E-007b và E-008 (hồ sơ máy: tới lúc đó `POST /session/start` trả 503) |
 | U-002 | Màn hình phụ đề (một giao diện và giao diện chỉ phụ đề cho màn hình phụ/lớp phủ), chọn micro, chọn chiều kể cả chỉ phụ đề | ui | U-001 |
 | U-003 | Màn hình gói ngôn ngữ (tải zip lên, gỡ, giấy phép), cài đặt, thuật ngữ | ui | U-001 |
 | B-004 | Đo độ trễ tới màn hình: bench đọc mốc `ui_rendered` của đúng một giao diện | bench | U-002 |
@@ -106,7 +107,7 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 | 2 | E-005 ∥ B-002 | Đợt 1 audit + commit | **Xong 23/10, cả hai Đạt** (audit tích hợp Đạt). E-005 dùng gói `mt-envit5` của B-001 |
 | 3 | E-006 ∥ B-003 | Đợt 2 audit + commit; Orchestrator rà lại plan E-006 (**đã rà 23/10, không đổi**) | **Xong 23/10, audit Đạt cả hai + tích hợp** (`audit_engine_integration_wave3.md`). `engine replay` chạy đầu-cuối; chuỗi bench → engine thật chạy lần đầu |
 | — | D-1a (chủ dự án) | `level-check` đạt; 25/10 | Song song với đợt 2/3 (không cần máy yên) |
-| 3b | B-003b (một mình, ~1 giờ) | Đợt 3 commit | `--lanes-file .plans\lanes\wave3b.toml`. E-007 mở sau khi plan xong; chạy được song song với đợt 4 (chỉ ghi `engine/`) |
+| 3b | B-003b (~1 giờ) ∥ E-007a (~6-8 giờ) | Đợt 3 commit | `--lanes-file .plans\lanes\wave3b.toml` (hai làn; chụp snapshot một lần). **P-000 nên chạy sau E-007a** để bản dựng thử gom luôn FastAPI/uvicorn/pydantic-core và bước `--mode web` (Orchestrator thêm hai dòng vào plan P-000 sau audit E-007a); S-002 không phụ thuộc, chạy khi D-1a có manifest |
 | 4 | S-002 ∥ P-000 | D-1a có manifest; E-006 audit | Cả hai không ghi `engine/`/`bench/`; cả hai ghi `results/` (cấm trong `lanes.toml`) nên đợt này **không** dùng `check_scope.py`: kiểm phạm vi bằng `git status --short` theo danh sách tệp trong plan |
 | — | Đo bench thật trên `ds-clean` (`bench run` + `bench summarize`) rồi O-3 | B-003b audit, S-002 audit | Chủ dự án chạy lệnh, Orchestrator đọc số và tự chạy lại |
 
