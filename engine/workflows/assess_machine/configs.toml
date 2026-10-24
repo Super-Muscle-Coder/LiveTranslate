@@ -1,0 +1,44 @@
+# Giá trị nội bộ của assess_machine (mỗi số có tên). profile_file là giá trị ranh giới (environment_config)
+# do Main đọc và trao xuống, không nằm ở đây.
+#
+# A6: ngưỡng chọn mức = Bảng 7.2 tài liệu 02 (không nới, điều cấm 11).
+finalize_recommended_max_ms = 1000
+translate_recommended_max_ms = 300
+finalize_minimum_max_ms = 1500
+translate_minimum_max_ms = 500
+# rtf_*_max KHÔNG có trong tài liệu: giá trị của Orchestrator (plan E-008 A6), chờ số đo thật S-002/B-004 hiệu chỉnh.
+# 1.0 = nhận dạng phải nhanh hơn thời gian thực để theo kịp.
+rtf_recommended_max = 1.0
+rtf_minimum_max = 1.0
+# A7: lời khuyên.
+ram_advice_max_mb = 8192
+ram_floor_mb = 4096
+# use_light_mode khi mức minimum mà finalize_ms nằm trong phần trăm này dưới ngưỡng finalize_minimum_max_ms.
+light_mode_margin_percent = 20
+# A5, R1-R6 (S-001b): nhận dạng 1 luồng khi chạy cùng dịch; dịch cùng nhận dạng <= min(mt_threads_with_asr_max, luồng logic - 1).
+asr_threads_with_mt_cap = 1
+mt_threads_with_asr_max = 3
+# Mức mà bộ số luồng ban đầu của hiệu chuẩn lấy theo (A5).
+calibration_tier = "minimum"
+
+# Bảng 4.9: cận trên mỗi mức; số luồng thật = min(cận trên, giới hạn R1-R6 của máy).
+[tiers.below_minimum]
+partials_enabled = false
+partial_interval_min_ms = 500
+partial_interval_max_ms = 1500
+asr_threads_max = 2
+mt_threads_max = 1
+
+[tiers.minimum]
+partials_enabled = true
+partial_interval_min_ms = 500
+partial_interval_max_ms = 1500
+asr_threads_max = 3
+mt_threads_max = 2
+
+[tiers.recommended]
+partials_enabled = true
+partial_interval_min_ms = 300
+partial_interval_max_ms = 800
+asr_threads_max = 4
+mt_threads_max = 2

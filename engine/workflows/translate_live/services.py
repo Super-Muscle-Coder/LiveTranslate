@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#006
-# last_updated_at: 2026-10-23T18:35:00+07:00
+# last_updated_by: coding-agent@2026-10-24#009
+# last_updated_at: 2026-10-24T20:30:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -27,6 +27,20 @@
 #       Vòng chờ phiên tệp dùng done.wait(wait_poll_ms) theo nhịp chứ không wait() không hạn: trên Windows chờ vô hạn không
 #       bị Ctrl+C ngắt. KeyboardInterrupt trong vòng chờ dừng phiên (user_stop, đúng thứ tự) rồi ném lại cho Main in
 #       ERR_INTERNAL "interrupted".
+#   - id: translate_live-EXP-005
+#     content: >
+#       Hiệu chuẩn (run_calibration, E-008) dùng lại chính chuỗi phiên nhưng KHÔNG phải phiên: không begin_session/session_start/
+#       session_end, không phát phụ đề, không ghi chữ. Một _ClipRun cho mỗi đoạn (mã phiên riêng, nhận sự kiện của recognize_speech và
+#       capture_audio qua các đầu on_*), loại trừ với phiên dịch bằng cờ _calibrating trong CÙNG khóa với _current (start_session và
+#       run_calibration đều kiểm hai thứ cùng lúc dưới _lock). Luồng dịch riêng (tên translate-live-cal-<mã>) để nhận dạng và dịch chạy
+#       cùng lúc như phiên thật; sau end_recognition cờ accepting tắt nên chữ muộn bị từ chối 409 và không được dịch.
+#   - id: translate_live-EXP-006
+#     content: >
+#       Định nghĩa số đo hiệu chuẩn (README_dev, mục "Hiệu chuẩn"): finalize_ms = trung vị (lúc câu chốt tới - lúc thu bắt đầu - end_stream_ms),
+#       translate_ms = trung vị thời gian translate_sentence, asr_rtf = giây CPU cả tiến trình lúc thu / giây âm thanh (cận trên của CPU nhận dạng).
+#       Test luồng dịch của đồng hồ giả dùng đồng hồ riêng theo luồng (tránh đua giữa luồng giao hàng và luồng dịch); thứ tự lời gọi
+#       translate_sentence so với stop_capture/end_recognition KHÔNG xác định (chạy đồng thời) nên test chỉ ràng buộc nó nằm giữa start_capture
+#       và end_translation (một lần chạy thật 1/100 từng đỏ vì khẳng định thứ tự cứng).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -53,6 +67,26 @@
 #       4 passed (~60 s). vi->en: 3 câu chốt đúng chữ, 3 bản dịch, source_ended, 0 khối rơi, audio 14700 ms. vi->vi: 0 bản
 #       dịch, không sự kiện khâu mt. log_text=false: mọi text null. en->vi (Parakeet 0.wav): 2 câu chốt, 2 bản dịch.
 #     recorded_at: 2026-10-23T18:25:00+07:00
+#   - claim: >
+#       run_calibration (E-008) chạy thật với gói vad-silero, asr-vi-zipformer, asr-en-parakeet, mt-envit5 trên hai đoạn cắt 10 s đầu từ test_wavs
+#       (tiếng Việt: 0.wav+1.wav ghép lặng; tiếng Anh: Parakeet 0.wav), theo thời gian thực, tuning asr 1 / dịch 2 / chữ tạm 500-1500 ms.
+#     how: >
+#       $env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"
+#       engine\.venv\Scripts\python -m pytest engine\tests\e2e\test_e2e_calibration.py -m e2e -s -q
+#     result: >
+#       Máy: i5-12450HX 8 nhân/12 luồng, 31,7 GB (2 thanh), Windows 11 (bản dựng 26300), Python 3.11.9, sherpa-onnx 1.13.8, ctranslate2 4.8.3, numpy 1.26.4, không giới hạn nhân (KHÔNG phải số giả lập), máy yên. calibration_result: vi {audio_ms 10020, asr_rtf 0.1731, finalize_ms 498, translate_ms 125};
+#       en {audio_ms 10020, asr_rtf 0.4475, finalize_ms 890, translate_ms 117}; thời gian tường 27,4 s. 2 passed (51,7 s gồm nạp gói).
+#       Lần chạy sau qua POST /machine/assess (tests/e2e/test_e2e_web.py): measurements {asr_rtf 0.4397, finalize_ms 897, translate_ms 142}.
+#     recorded_at: 2026-10-24T20:00:00+07:00
+#   - claim: >
+#       Test làn translate_live (gồm 31 test hiệu chuẩn) xanh, ổn định; 28 phép cắn của E-008 (6 trong translate_live: khóa loại trừ hai chiều,
+#       finalize trung vị, chữ muộn, hệ số thời gian thực, làm tròn lên) đều bị bắt (một phép sống lần đầu: nhận chữ sau khi xong -> thêm test).
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\inspect_hardware engine\tests\assess_machine engine\tests\translate_live engine\tests\web
+#       engine\tests\main engine\tests\publish_subtitles engine\tests\manage_settings engine\tests\contract\test_*_contract.py (6 tệp của làn) -q  (x3)
+#     result: >
+#       Xem báo cáo E-008 (số ba lần ghi ở đó).
+#     recorded_at: 2026-10-24T20:30:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -75,22 +109,32 @@
 #       trừ mono_ms final_emitted cộng final_emitted.value_ms) trung vị 594, lớn nhất 672 ms (ba giá trị: 672, 594, 579).
 #     written_at: 2026-10-23
 #   - content: >
-#       Cần từ Orchestrator: (1) run_calibration (E-008) và các điểm http/WebSocket (E-007: GET /session/current, POST
+#       Cần từ Orchestrator: (1) [run_calibration đã xong ở E-008] và các điểm http/WebSocket (E-007: GET /session/current, POST
 #       /session/start, POST /session/stop bọc Router này; subtitle_stream bọc publish_subtitles.subscribe); (2)
 #       user_settings.glossary_enabled không tới translate_text (mục backlog hợp đồng 1.2); (3) gói dịch dự phòng (mt_fallback_active)
 #       chưa có điểm hợp đồng; (4) Parakeet 0.wav có hai câu nên phép en->vi của plan ("một câu chốt") đo ra hai câu chốt, hai
 #       bản dịch; (5) start_session chạy begin_* đồng bộ trên luồng gọi (nạp mô hình vài giây): E-007 nên gọi nó trong luồng
 #       riêng của máy chủ.
 #     written_at: 2026-10-23
+#   - content: >
+#       E-008 NOTES: (a) calibration_clips_dir là giá trị ranh giới (environment_config, from_values nhận tham số thứ năm, mặc định rỗng cho
+#       test cũ); hai đoạn cal_vi.wav, cal_en.wav và hệ số 1.0 ở configs.toml. (b) 404 ERR_PACK_MISSING cho đoạn hiệu chuẩn thiếu: hợp đồng chưa
+#       có mã riêng cho tài nguyên đi kèm bộ cài (đề xuất backlog 1.2.0). (c) Đoạn không nhận dạng được câu nào -> 422 ERR_PACK_INVALID (không
+#       bịa số 0). (d) Lỗi nhận dạng/dịch trong lúc đo và quá thời gian (độ dài đoạn + calibration_wait_margin_s) -> 500, đã dọn đủ
+#       (stop_capture, end_recognition, end_translation). (e) Hiệu chuẩn một đoạn bị bỏ khi không có đường dịch (cảnh báo stderr); không còn đoạn
+#       nào trả lỗi cổng 404 cuối. (f) test_translate_live_contract.py (ngoài allow của plan) được sửa tối thiểu: run_calibration không còn 'chưa làm'.
+#     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 import copy
+import math
 import queue
+import statistics
 import sys
 import threading
 
-from .adapters import PortFailure
+from .adapters import CalibrationClips, PortFailure
 from .entities import (
     CAPTURE_NOTICE_LEVELS,
     ENDED_ERROR,
@@ -106,12 +150,14 @@ from .entities import (
     TIER_NONE,
     MachineProfile,
     NotReady,
+    ClipInvalid,
     PackRoute,
     SessionConflict,
     SessionNotFound,
     SessionStartRequest,
     SessionTuning,
     TranslateLiveConfig,
+    CalibrationClip,
     make_display_item,
     make_session_notice,
     make_session_started,
@@ -178,14 +224,37 @@ class _Session:
         self.translator: threading.Thread | None = None
 
 
+STAGE_MACHINE = "machine"
+EVENT_CALIBRATION_RUN = "calibration_run"
+CALIBRATION_FILE_KIND = "file"
+
+
+class _ClipRun:
+    """Một đoạn hiệu chuẩn đang chạy: thu thời điểm đến (đồng hồ đơn điệu) của các câu chốt. Chữ chỉ để dịch một lần, không ghi ra đâu (quy ước 6)."""
+
+    def __init__(self, session_id: str) -> None:
+        self.session_id = session_id
+        self.accepting = True
+        self.started = 0.0
+        self.finals: list[tuple[float, int]] = []  # (giây tới so với lúc thu bắt đầu, end_stream_ms)
+        self.translate_ms: list[float] = []
+        self.failure: str | None = None
+        self.ended = threading.Event()
+        self.queue: queue.Queue = queue.Queue()
+        self.lock = threading.Lock()
+
+
 class TranslateLiveService:
-    def __init__(self, config: TranslateLiveConfig, event_log, pipeline, clock, id_source) -> None:
+    def __init__(self, config: TranslateLiveConfig, event_log, pipeline, clock, id_source, clips=None) -> None:
         self._config = config
         self._events = event_log
         self._pipe = pipeline
         self._clock = clock
         self._ids = id_source
+        self._clips = clips or CalibrationClips(config.calibration_clips_dir)
         self._lock = threading.Lock()
+        self._calibrating = False
+        self._clip: _ClipRun | None = None
         self._profile: MachineProfile | None = None
         self._current: _Session | None = None
         self._last_summary: dict | None = None
@@ -244,6 +313,9 @@ class TranslateLiveService:
     # ---- đầu nhận từ workflow khác (L7, L8); False = nhãn 409 ----
 
     def on_partial(self, segment: dict) -> bool:
+        clip = self._clip_for(segment["session_id"])
+        if clip is not None:
+            return clip.accepting
         session = self._event_session(segment["session_id"], recognition=True)
         if session is None:
             return False
@@ -254,6 +326,9 @@ class TranslateLiveService:
         return True
 
     def on_final(self, segment: dict) -> bool:
+        clip = self._clip_for(segment["session_id"])
+        if clip is not None:
+            return self._clip_final(clip, segment)
         session = self._event_session(segment["session_id"], recognition=True)
         if session is None:
             return False
@@ -269,6 +344,11 @@ class TranslateLiveService:
         return True
 
     def on_capture_notice(self, notice: dict) -> bool:
+        clip = self._clip_for(notice["session_id"])
+        if clip is not None:
+            if notice["code"] == "source_ended":
+                clip.ended.set()
+            return True
         session = self._event_session(notice["session_id"], recognition=False)
         if session is None:
             return False
@@ -281,18 +361,176 @@ class TranslateLiveService:
         return True
 
     def on_recognition_failure(self, failure: dict) -> bool:
+        clip = self._clip_for(failure["session_id"])
+        if clip is not None:
+            clip.failure = "recognition_failed"
+            clip.ended.set()
+            return True
         session = self._event_session(failure["session_id"], recognition=True)
         if session is None:
             return False
         self._fail(session, "recognition_failed", failure["detail"], failure["stream_ms"])
         return True
 
+    # ---- hiệu chuẩn (C1-C3) ----
+
+    def run_calibration(self, tuning: SessionTuning) -> dict:
+        """Chạy chuỗi thật (thu theo thời gian thực, nhận dạng và dịch cùng lúc) trên từng đoạn mẫu; không phát phụ đề."""
+        with self._lock:
+            if self._current is not None or self._calibrating:
+                raise SessionConflict("a session or a calibration is already active")
+            self._calibrating = True
+        started = self._clock.monotonic()
+        try:
+            plans = self._plan_clips()
+            results = [self._measure_clip(plan, tuning) for plan in plans]
+        finally:
+            with self._lock:
+                self._calibrating = False
+                self._clip = None
+        self._log_calibration(tuning, results, (self._clock.monotonic() - started) * MS_PER_SECOND)
+        return {"tuning": tuning.as_dict(), "clips": results}
+
+    def _plan_clips(self) -> list:
+        """Mỗi đoạn dịch sang ngôn ngữ của đoạn kế (vòng). Đoạn không có đường dịch bị bỏ (cảnh báo); không còn đoạn nào -> lỗi cổng cuối."""
+        clips = self._config.calibration_clips
+        paths = [self._clips.path_of(clip.file) for clip in clips]
+        durations = [self._clips.duration_ms(path) for path in paths]
+        plans, last_failure = [], None
+        for index, clip in enumerate(clips):
+            target = clips[(index + 1) % len(clips)].language
+            direction = {"source_lang": clip.language, "target_lang": target}
+            try:
+                route = parse_pack_route(self._pipe.resolve_route(direction))
+            except PortFailure as exc:
+                if exc.label != 404:
+                    raise
+                last_failure = exc
+                _warn(f"calibration clip '{clip.language}' skipped: no pack route to '{target}'")
+                continue
+            if not route.mt_hops:
+                _warn(f"calibration clip '{clip.language}' skipped: route has no translation hop")
+                continue
+            plans.append((clip, paths[index], durations[index], route))
+        if not plans:
+            raise last_failure or PortFailure(404, None)
+        return plans
+
+    def _measure_clip(self, plan, tuning: SessionTuning) -> dict:
+        clip, path, duration_ms, route = plan
+        sid = self._ids.new()
+        run = _ClipRun(sid)
+        with self._lock:
+            self._clip = run
+        translator = None
+        undo: list = []
+        try:
+            self._pipe.begin_translation({"session_id": sid, "hops": list(route.mt_hops), "tuning": tuning.as_dict(), "log_text": False})
+            undo.append(lambda: self._pipe.end_translation({"session_id": sid}))
+            self._pipe.begin_recognition({
+                "session_id": sid, "language": clip.language, "vad_pack": route.vad_pack, "asr_pack": route.asr_pack,
+                "tuning": tuning.as_dict(), "log_text": False,
+            })
+            undo.append(lambda: self._pipe.end_recognition({"session_id": sid}))
+            translator = threading.Thread(target=self._clip_translate_loop, args=(run,), name=f"translate-live-cal-{sid}", daemon=True)
+            translator.start()
+            source = {
+                "kind": CALIBRATION_FILE_KIND, "device_name": None, "host_api": None, "file_path": path,
+                "realtime_factor": self._config.calibration_realtime_factor,
+            }
+            cpu_before = self._clock.process_cpu()
+            run.started = self._clock.monotonic()
+            undo.append(lambda: self._pipe.stop_capture({"session_id": sid}))
+            self._pipe.start_capture({"session_id": sid, "source": source})
+            limit = duration_ms / MS_PER_SECOND / self._config.calibration_realtime_factor + self._config.calibration_wait_margin_s
+            if not run.ended.wait(limit):
+                raise TimeoutError("calibration clip did not finish")
+            report = self._pipe.stop_capture({"session_id": sid})
+            undo.pop()
+            self._pipe.end_recognition({"session_id": sid})
+            undo.pop()
+            run.accepting = False
+            run.queue.put(None)
+            translator.join(self._config.drain_timeout_ms / MS_PER_SECOND)
+            cpu_after = self._clock.process_cpu()
+            self._pipe.end_translation({"session_id": sid})
+            undo.pop()
+        except BaseException:
+            run.accepting = False
+            run.queue.put(None)
+            for action in reversed(undo):
+                try:
+                    action()
+                except Exception as undo_exc:
+                    _warn(f"calibration rollback step failed ({type(undo_exc).__name__})")
+            raise
+        if run.failure is not None:
+            raise RuntimeError(run.failure)
+        return self._clip_result(clip, run, report["chunks_total"] * self._config.chunk_ms, cpu_after - cpu_before)
+
+    def _clip_final(self, run: _ClipRun, segment: dict) -> bool:
+        if not run.accepting:
+            return False
+        arrived = self._clock.monotonic()
+        text = segment["text"]
+        if text.strip():
+            with run.lock:
+                run.finals.append((arrived - run.started, segment["end_stream_ms"]))
+            run.queue.put(text)
+        return True
+
+    def _clip_translate_loop(self, run: _ClipRun) -> None:
+        count = 0
+        while True:
+            text = run.queue.get()
+            if text is None:
+                return
+            count += 1
+            began = self._clock.monotonic()
+            try:
+                self._pipe.translate_sentence({"session_id": run.session_id, "segment_id": count, "text": text})
+            except Exception as exc:
+                run.failure = "translation_failed"
+                _warn(f"calibration translation failed ({_error_detail(exc)})")
+                return
+            with run.lock:
+                run.translate_ms.append((self._clock.monotonic() - began) * MS_PER_SECOND)
+
+    def _clip_result(self, clip: CalibrationClip, run: _ClipRun, audio_ms: int, cpu_seconds: float) -> dict:
+        """Định nghĩa đo: finalize_ms = trung vị của (lúc câu chốt tới - lúc thu bắt đầu - end_stream_ms), không âm;
+        translate_ms = trung vị thời gian một lần translate_sentence; asr_rtf = giây CPU của cả tiến trình trong lúc thu / giây âm thanh
+        (cận trên của CPU nhận dạng: gồm VAD, thu và dịch)."""
+        with run.lock:
+            finals, translate = list(run.finals), list(run.translate_ms)
+        if not finals or not translate or audio_ms <= 0:
+            raise ClipInvalid(f"calibration clip '{clip.language}' produced no recognised sentence")
+        finalize = [max(0.0, arrived * MS_PER_SECOND - end_ms) for arrived, end_ms in finals]
+        return {
+            "language": clip.language, "audio_ms": audio_ms, "asr_rtf": max(0.0, cpu_seconds) / (audio_ms / MS_PER_SECOND),
+            "finalize_ms": math.ceil(statistics.median(finalize)), "translate_ms": math.ceil(statistics.median(translate)),
+        }
+
+    def _clip_for(self, session_id: str) -> _ClipRun | None:
+        with self._lock:
+            clip = self._clip
+        return clip if clip is not None and clip.session_id == session_id else None
+
+    def _log_calibration(self, tuning: SessionTuning, results: list, elapsed_ms: float) -> None:
+        detail = DETAIL_SEPARATOR.join([
+            "clips=" + ",".join(r["language"] for r in results),
+            f"asr_threads={tuning.asr_threads}", f"mt_threads={tuning.mt_threads}", f"partials={int(tuning.partials_enabled)}",
+        ])
+        try:
+            self._events.emit(STAGE_MACHINE, EVENT_CALIBRATION_RUN, value_ms=elapsed_ms, count=len(results), detail=detail)
+        except Exception as exc:
+            self._warn_once("event_log", f"event log failed ({type(exc).__name__}); further failures are silent")
+
     # ---- bắt đầu (L3) ----
 
     def _open(self, request: SessionStartRequest, tuning: SessionTuning, tier: str) -> _Session:
         with self._lock:
-            if self._current is not None:
-                raise SessionConflict("a session is already active")
+            if self._current is not None or self._calibrating:
+                raise SessionConflict("a session or a calibration is already active")
             self._last_summary = None
             session = _Session(self._ids.new(), request, tuning, tier)
             self._current = session

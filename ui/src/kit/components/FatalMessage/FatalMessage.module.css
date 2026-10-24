@@ -1,0 +1,19 @@
+.fatal {
+  max-width: var(--size-content-max);
+  margin: var(--space-lg) auto;
+  padding: var(--space-lg);
+  background: var(--color-surface-danger);
+  color: var(--color-text-danger);
+  border: var(--border-width-md) solid currentcolor;
+  border-radius: var(--radius-md);
+}
+
+.title {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--font-size-lg);
+}
+
+.line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

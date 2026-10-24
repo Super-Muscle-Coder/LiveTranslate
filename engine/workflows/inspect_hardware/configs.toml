@@ -1,0 +1,20 @@
+# Giá trị nội bộ của inspect_hardware (mỗi số có tên). data_root (thư mục đo ổ đĩa) là giá trị ranh giới
+# (environment_config) do Main đọc và trao xuống, không nằm ở đây.
+# H2: hạn chờ PowerShell đọc số thanh RAM; hết hạn thì ram_stick_count = null.
+wmi_timeout_s = 8
+# H1: bản dựng Windows từ đó gọi là Windows 11.
+windows_11_min_build = 22000
+# H1: mã tính năng bộ xử lý của IsProcessorFeaturePresent cho AVX2.
+processor_feature_avx2 = 40
+# H1: ACLineStatus của GetSystemPowerStatus.
+ac_line_offline = 0
+ac_line_online = 1
+# H1: khóa registry (HKLM trước, HKCU sau) cho WebView2; giá trị "pv".
+cpu_registry_key = 'HARDWARE\DESCRIPTION\System\CentralProcessor\0'
+cpu_registry_value = "ProcessorNameString"
+webview2_registry_key = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+webview2_registry_value = "pv"
+# pv bằng giá trị này nghĩa là chưa cài.
+webview2_absent_version = "0.0.0.0"
+# Giá trị chuỗi khi không đọc được tên hệ điều hành / CPU (hợp đồng: string, không null).
+unknown_text = "unknown"

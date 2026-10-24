@@ -1,0 +1,42 @@
+page: connection_status
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web` (không có gói ngôn ngữ cũng được; chưa
+  có phiên dịch vì POST /session/start trả 503 cho tới E-008). Giao diện đã biên dịch (`npm run build`) nằm trong
+  ui\dist và được mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra.
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Mở địa chỉ do engine in ra trong trình duyệt.
+    expect: >
+      Địa chỉ trên thanh địa chỉ không còn đoạn #api=...&token=.... Nhãn trạng thái chuyển từ "Đang kết nối" sang
+      "Đã kết nối"; "Mã giao diện" hiện 32 ký tự; "Phiên dịch" hiện "Chưa có phiên"; "Độ lệch đồng hồ" và
+      "Độ trễ khứ hồi" có giá trị bằng mili-giây.
+    covers: [ok]
+  - id: S2
+    setup: >
+      Mở cùng địa chỉ (đã có mã giao diện) ở thẻ thứ hai bằng cách nhân đôi thẻ.
+    action: >
+      Nhìn thẻ thứ nhất sau khi thẻ thứ hai kết nối.
+    expect: >
+      Thẻ thứ hai kết nối bình thường. Thẻ nhân đôi dùng lại cùng mã giao diện nên thẻ thứ nhất hiện "Kết nối thất bại"
+      và câu giải thích rằng kết nối đã bị thay thế; không tự nối lại.
+    covers: [ok]
+  - id: S3
+    setup: >
+      Dừng engine bằng Ctrl+C trong cửa sổ đang chạy nó.
+    action: >
+      Nhìn trang trong khoảng vài chục giây, rồi khởi động lại engine, mở địa chỉ mới, bấm "Kết nối lại" nếu cần.
+    expect: >
+      Trạng thái chuyển sang "Đang nối lại", rồi "Kết nối thất bại" kèm thông báo không kết nối được sau nhiều lần
+      thử. Sau khi engine chạy lại và trang mở bằng địa chỉ mới, kết nối thành công và nút "Kết nối lại" bấm được
+      khi trạng thái là thất bại.
+    covers: [unreachable]
+  - id: S4
+    setup: >
+      Sửa tay phần token trong sessionStorage (khóa lt.token) thành một chuỗi khác rồi tải lại trang không có đoạn #.
+    action: >
+      Tải lại trang.
+    expect: >
+      Hiện thông báo lỗi màu đỏ "Engine từ chối mã phiên..." và trạng thái "Kết nối thất bại"; không có thông tin kỹ thuật.
+    covers: [rejected_system]

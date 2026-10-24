@@ -1,0 +1,22 @@
+// Platform workflow `scaffold_ui` - Configs (static data only).
+export const SCAFFOLD_UI_CONFIGS = {
+  // [CONTRACT] api_contract.yaml v1.1.0 clause_a_common.endpoint_forms.http: token in header X-LT-Token
+  tokenHeader: 'X-LT-Token',
+  // [CONTRACT] api_contract.yaml v1.1.0 clause_a_common.endpoint_forms.websocket: token in query string
+  tokenQueryKey: 'token',
+  // [CONTRACT] data_schema.yaml v1.1.0 mandatory_rules: Main passes the API address and token through URL parameters;
+  // engine/README_dev.md "Chế độ web": they travel in the fragment as #api=...&token=...
+  fragmentKeys: { api: 'api', token: 'token' },
+  // [CONTRACT] data_schema.yaml v1.1.0 mandatory_rules: engine binds 127.0.0.1 only (Host check: 127.0.0.1 or localhost)
+  apiPattern: '^http://(127\\.0\\.0\\.1|localhost):[0-9]{1,5}$',
+  // [UI-ONLY] token alphabet and length accepted from the fragment (engine generates a random URL-safe token)
+  tokenPattern: '^[A-Za-z0-9_-]{8,256}$',
+  // [UI-ONLY] per-tab storage keys (sessionStorage; never localStorage)
+  storageKeys: { api: 'lt.api', token: 'lt.token' },
+  // [UI-ONLY] network
+  httpTimeoutMs: 5000,
+  // [CONTRACT] data_schema.yaml v1.1.0 subscribe_request: client_id is 1..64 chars of a-z0-9-
+  clientIdByteLength: 16,
+} as const
+
+export type ScaffoldUiConfigs = typeof SCAFFOLD_UI_CONFIGS

@@ -1,0 +1,61 @@
+// Programming interfaces (types only) of the resources the platform workflow `scaffold_ui` prepares.
+// Interface workflows receive these from Main; they never import the platform workflow (R2).
+
+export type Transport =
+  | { kind: 'response'; label: number; body: unknown } // body: parsed JSON, or null when empty / not JSON
+  | { kind: 'unreachable'; reason: string }
+
+export interface HttpClient {
+  send(
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    options: { query: Record<string, string> | null; body: unknown | null },
+  ): Promise<Transport>
+}
+
+// `wasOpen` tells a failed handshake (never opened) from a connection that dropped later.
+export type SocketClosure = { code: number; wasOpen: boolean }
+
+export interface SocketHandlers {
+  onOpen(): void
+  onText(text: string): void
+  onNonText(): void
+  onClose(closure: SocketClosure): void
+}
+
+export interface SocketConnection {
+  // false when the socket is not open (nothing was sent)
+  sendText(text: string): boolean
+  close(code: number, reason: string): void
+}
+
+export interface SocketOpener {
+  open(path: string, query: Record<string, string>, handlers: SocketHandlers): SocketConnection
+}
+
+// Per-tab key-value storage (sessionStorage in the browser). Never localStorage (CLAUDE.md quy ước 12).
+export interface SessionStore {
+  get(key: string): string | null
+  set(key: string, value: string): void
+}
+
+export interface HostLocation {
+  // Removes the URL fragment from the address bar without reloading.
+  clearFragment(): void
+}
+
+export type TimerHandle = unknown
+
+export interface Timers {
+  after(ms: number, run: () => void): TimerHandle
+  every(ms: number, run: () => void): TimerHandle
+  cancel(handle: TimerHandle): void
+}
+
+export interface Clock {
+  nowWallMs(): number
+}
+
+export interface IdSource {
+  newClientId(): string
+}

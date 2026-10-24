@@ -2,8 +2,8 @@
 # workflow: cross_cutting.web_server
 # clause: clause_b_engine
 # component: app
-# last_updated_by: coding-agent@2026-10-24#008
-# last_updated_at: 2026-10-24T11:30:00+07:00
+# last_updated_by: coding-agent@2026-10-24#009
+# last_updated_at: 2026-10-24T20:30:00+07:00
 #
 # EXPERIENCES:
 #   - id: web_server-EXP-001
@@ -79,6 +79,11 @@
 #       quá lớn (Việc 4 mục 6 bảo bỏ và giữ kết nối, X5 bảo đóng 1009): theo X5. last_seq chỉ nhận 1-18 chữ số (giới hạn chọn thêm). Máy khách
 #       WebSocket của test: wsproto phía khách trên ổ cắm thô (tests/web/ws_support.py). Test cũ đổi vì tiền đề hết hiệu lực: test_contract_coverage
 #       (tập hoãn, 16 tuyến), test_main_web (năm -> sáu Router), test_web_server_real (_RecordingServer nhận web_config), test_publish_subtitles_contract.
+#     written_at: 2026-10-24
+#   - content: >
+#       E-008: bảng ROUTES có 20 dòng (thêm GET /machine/hardware, POST /machine/assess, GET /machine/profile, PUT /machine/tier); POST /machine/assess chặn
+#       20-30 s (hiệu chuẩn theo thời gian thực) trong threadpool nên các yêu cầu khác vẫn chạy; máy khách phải đặt hạn chờ >= 60 s. Tập "hoãn" của
+#       test_contract_coverage chỉ còn E-009 (/diagnostics/*). Test khóa ws_per_message_deflate=False của launcher: tests/web/test_web_launcher_config.py.
 #     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations

@@ -1,0 +1,356 @@
+// ===WCA-CHECKPOINT-START===
+// workflow: connect_engine
+// clause: external
+// component: services
+// last_updated_by: coding-agent@2026-10-24#U001
+// last_updated_at: 2026-10-24T09:00:00+07:00
+//
+// EXPERIENCES:
+//   - id: connect_engine-EXP-001
+//     content: >
+//       Authentication is probed over HTTP (GET /session/current, a read-only declared endpoint) before the WebSocket
+//       opens, and again after a handshake that never opened: browsers hide the HTTP status of a refused upgrade, so a
+//       403 (bad token) and a dead engine both look like close code 1006. The probe tells them apart.
+//   - id: connect_engine-EXP-002
+//     content: >
+//       Close code 1000 means "replaced" only because the engine sends it when the same client_id reconnects
+//       (engine/README_dev.md, E-007b). Our own deliberate close also uses 1000 but resets the socket id first, so its
+//       close event is ignored as stale. 1000 is never retried automatically.
+//   - id: connect_engine-EXP-003
+//     content: >
+//       Every event from a socket or timer is checked against the current socket id / generation, so a late callback of
+//       a superseded connection cannot change the state of the new one.
+//
+// UNSOLVED_PROBLEMS:
+//   - id: connect_engine-PROB-001
+//     content: >
+//       The contract does not describe WebSocket close codes; they come from the plan and engine/README_dev.md.
+//       Orchestrator may want them in the contract (backlog 1.2).
+//     attempts: []
+//   - id: connect_engine-PROB-002
+//     content: >
+//       Frame validation (stream_message) was tested against shapes derived from the contract only; no real frame was
+//       observed because POST /session/start returns 503 until E-008.
+//     attempts: []
+//
+// EVIDENCE: []
+//
+// NOTES:
+//   - acknowledgeOnReceipt is true for U-001 only (the status page paints no subtitles); U-002 must turn it off.
+// ===WCA-CHECKPOINT-END===
+import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import type { ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
+import type { TimerHandle } from '../../shared/resources'
+import type { ConnectEngineAdapters } from './adapters'
+import type { ConnectEngineConfigs } from './configs'
+import type {
+  AckView,
+  ConnectionPhase,
+  ConnectionView,
+  FailureReason,
+  SessionState,
+  StreamMessage,
+  Subscription,
+} from './entities'
+
+export function createConnectEngineServices(
+  adapters: ConnectEngineAdapters,
+  cfg: ConnectEngineConfigs,
+  messages: ResultMessages,
+) {
+  const numbers = new Intl.NumberFormat(cfg.displayLocale)
+
+  let phase: ConnectionPhase = 'idle'
+  let failure: FailureReason | null = null
+  let clientId: string | null = null
+  let sessionActive: boolean | null = null
+  let framesReceived = 0
+  let lastSeq: number = cfg.initialLastSeq
+  let violations = 0
+  let clockOffsetMs: number | null = null
+  let roundTripMs: number | null = null
+  let attempt = 0
+  let subscription: Subscription | null = null
+  let socketId = 0 // id of the socket whose events count; 0 = none
+  let socketCounter = 0
+  let generation = 0 // bumped by every connect/disconnect/failure so late async results are dropped
+  let retryTimer: TimerHandle | null = null
+  let probeTimer: TimerHandle | null = null
+  const stateListeners = new Set<(view: ConnectionView) => void>()
+  const frameListeners = new Set<(frame: StreamMessage) => void>()
+
+  function messageFor(code: string): string {
+    return cfg.errorMessages[code] ?? messages.contractViolation
+  }
+
+  function buildView(): ConnectionView {
+    const sessionText =
+      sessionActive === null ? cfg.sessionTexts.unknown : sessionActive ? cfg.sessionTexts.active : cfg.sessionTexts.inactive
+    return {
+      phase,
+      severity: cfg.severities[phase],
+      phaseLabel: cfg.phaseLabels[phase],
+      statusMessage: failure === null ? null : cfg.failureMessages[failure],
+      clientIdText: clientId ?? cfg.notMeasuredText,
+      framesReceivedText: numbers.format(framesReceived),
+      lastSeqText: framesReceived === 0 ? cfg.notMeasuredText : numbers.format(lastSeq),
+      clockOffsetText: clockOffsetMs === null ? cfg.notMeasuredText : `${numbers.format(clockOffsetMs)} ms`,
+      roundTripText: roundTripMs === null ? cfg.notMeasuredText : `${numbers.format(roundTripMs)} ms`,
+      sessionText,
+      violationsText: numbers.format(violations),
+      canConnect: phase === 'idle' || phase === 'failed',
+      canDisconnect: phase !== 'idle',
+    }
+  }
+
+  function emit(): void {
+    const view = buildView()
+    for (const listener of stateListeners) listener(view)
+  }
+
+  function stopTimers(): void {
+    if (retryTimer !== null) adapters.cancel(retryTimer)
+    if (probeTimer !== null) adapters.cancel(probeTimer)
+    retryTimer = null
+    probeTimer = null
+  }
+
+  function dropSocket(code: number, reason: string): void {
+    const current = subscription
+    subscription = null
+    socketId = 0 // its close event is now stale
+    if (current !== null) current.close(code, reason)
+  }
+
+  function enterFailed(reason: FailureReason): void {
+    generation += 1
+    stopTimers()
+    dropSocket(cfg.closeCodes.normal, 'failed')
+    phase = 'failed'
+    failure = reason
+    emit()
+  }
+
+  function scheduleReconnect(): void {
+    attempt += 1
+    if (attempt > cfg.reconnect.maxAttempts) {
+      enterFailed('unreachable')
+      return
+    }
+    phase = 'reconnecting'
+    const delay = Math.min(cfg.reconnect.maxDelayMs, cfg.reconnect.initialDelayMs * cfg.reconnect.factor ** (attempt - 1))
+    const myGeneration = generation
+    retryTimer = adapters.after(delay, () => {
+      retryTimer = null
+      if (myGeneration !== generation) return
+      openSocket()
+    })
+    emit()
+  }
+
+  // After a handshake that never opened: ask over HTTP why.
+  async function diagnoseFailedHandshake(): Promise<void> {
+    const myGeneration = generation
+    const probe = await adapters.getSessionState()
+    if (myGeneration !== generation) return
+    switch (probe.kind) {
+      case 'ok':
+        sessionActive = probe.data.active
+        scheduleReconnect()
+        return
+      case 'declared_error':
+        if (probe.error.code === 'ERR_UNAUTHORIZED') enterFailed('unauthorized')
+        else scheduleReconnect()
+        return
+      case 'unreachable':
+        scheduleReconnect()
+        return
+      case 'contract_violation':
+        enterFailed('contract_violation')
+        return
+      default:
+        assertNever(probe)
+    }
+  }
+
+  function handleFrame(frame: StreamMessage): void {
+    framesReceived += 1
+    if (frame.seq > lastSeq) lastSeq = frame.seq
+    for (const listener of frameListeners) listener(frame)
+    if (cfg.acknowledgeOnReceipt) {
+      const sessionId = frame.subtitle?.session_id ?? frame.notice?.session_id ?? null
+      if (sessionId !== null) sendAck(frame.seq, sessionId)
+    }
+    emit()
+  }
+
+  function sendAck(seq: number, sessionId: string): boolean {
+    if (subscription === null || clientId === null) return false
+    return subscription.sendRenderAck({
+      client_id: clientId,
+      session_id: sessionId,
+      seq,
+      rendered_wall_ms: adapters.nowWallMs(),
+    })
+  }
+
+  function openSocket(): void {
+    if (clientId === null) return
+    socketCounter += 1
+    const mine = socketCounter
+    socketId = mine
+    phase = attempt === 0 ? 'connecting' : 'reconnecting'
+    subscription = adapters.openSubscription(
+      { client_id: clientId, last_seq: lastSeq },
+      {
+        onOpen: () => {
+          if (mine !== socketId) return
+          attempt = 0
+          phase = 'open'
+          failure = null
+          emit()
+        },
+        onFrame: (result) => {
+          if (mine !== socketId) return
+          switch (result.kind) {
+            case 'ok':
+              handleFrame(result.data)
+              return
+            case 'contract_violation':
+            case 'declared_error':
+            case 'unreachable':
+              violations += 1
+              emit()
+              return
+            default:
+              assertNever(result)
+          }
+        },
+        onClose: (closure) => {
+          if (mine !== socketId) return
+          subscription = null
+          socketId = 0
+          if (!closure.wasOpen) {
+            void diagnoseFailedHandshake()
+            return
+          }
+          if (closure.code === cfg.closeCodes.normal) enterFailed('replaced')
+          else if (closure.code === cfg.closeCodes.messageTooLarge) enterFailed('protocol')
+          else scheduleReconnect() // 1001 server stopping, 1013 too slow, 1006 and anything else
+        },
+      },
+    )
+  }
+
+  async function runClockProbe(): Promise<void> {
+    if (clientId === null) return
+    const myGeneration = generation
+    const sentAt = adapters.nowWallMs()
+    const reply = await adapters.probeClock({ client_id: clientId, client_wall_ms: sentAt })
+    if (myGeneration !== generation) return
+    switch (reply.kind) {
+      case 'ok':
+        roundTripMs = adapters.nowWallMs() - sentAt
+        // Same definition as the engine's clock_offset_estimated: client clock minus engine clock (one way).
+        clockOffsetMs = reply.data.client_wall_ms - reply.data.engine_wall_ms
+        emit()
+        return
+      case 'declared_error':
+        if (reply.error.code === 'ERR_UNAUTHORIZED') enterFailed('unauthorized')
+        return
+      case 'unreachable':
+      case 'contract_violation':
+        return // the socket's own close event reports connection loss; the adapter already logged the violation
+      default:
+        assertNever(reply)
+    }
+  }
+
+  function startClockProbing(): void {
+    void runClockProbe()
+    probeTimer = adapters.every(cfg.clockProbeIntervalMs, () => void runClockProbe())
+  }
+
+  function rejectedFrom(error: ErrorBody): ViewResult<ConnectionView> {
+    return { kind: 'rejected', origin: 'system', code: error.code, message: messageFor(error.code), fieldErrors: {} }
+  }
+
+  return {
+    async connect(): Promise<ViewResult<ConnectionView>> {
+      if (phase === 'connecting' || phase === 'open' || phase === 'reconnecting') return { kind: 'ok', view: buildView() }
+      generation += 1
+      const myGeneration = generation
+      stopTimers()
+      dropSocket(cfg.closeCodes.normal, 'reconnect')
+      failure = null
+      attempt = 0
+      phase = 'connecting'
+      clientId = adapters.ensureClientId()
+      emit()
+
+      const probe = await adapters.getSessionState()
+      if (myGeneration !== generation) return { kind: 'ok', view: buildView() } // superseded by disconnect
+
+      switch (probe.kind) {
+        case 'ok': {
+          const state: SessionState = probe.data
+          sessionActive = state.active
+          openSocket()
+          emit()
+          startClockProbing()
+          return { kind: 'ok', view: buildView() }
+        }
+        case 'declared_error':
+          enterFailed(probe.error.code === 'ERR_UNAUTHORIZED' ? 'unauthorized' : 'server_error')
+          return rejectedFrom(probe.error)
+        case 'unreachable':
+          enterFailed('unreachable')
+          return { kind: 'unreachable', message: messages.unreachable }
+        case 'contract_violation':
+          enterFailed('contract_violation')
+          return { kind: 'contract_violation', message: messages.contractViolation }
+        default:
+          return assertNever(probe)
+      }
+    },
+
+    disconnect(): ViewResult<ConnectionView> {
+      generation += 1
+      stopTimers()
+      dropSocket(cfg.closeCodes.normal, 'client closed')
+      phase = 'idle'
+      failure = null
+      attempt = 0
+      emit()
+      return { kind: 'ok', view: buildView() }
+    },
+
+    subscribeState(listener: (view: ConnectionView) => void): () => void {
+      stateListeners.add(listener)
+      listener(buildView())
+      return () => {
+        stateListeners.delete(listener)
+      }
+    },
+
+    onFrame(listener: (frame: StreamMessage) => void): () => void {
+      frameListeners.add(listener)
+      return () => {
+        frameListeners.delete(listener)
+      }
+    },
+
+    // A screen calls this after it has painted frame `seq`.
+    acknowledgeRender(seq: number, sessionId: string): ViewResult<AckView> {
+      return { kind: 'ok', view: { sent: sendAck(seq, sessionId) } }
+    },
+
+    // Fixed function for Routers: Routers detect, Services choose the words.
+    rejectInput(fields: Record<string, InputFormatCode>): ViewResult<never> {
+      const fieldErrors = Object.fromEntries(Object.entries(fields).map(([f, c]) => [f, messages.input[c]]))
+      return { kind: 'rejected', origin: 'input', code: INPUT_FORMAT_CODE, message: messages.inputSummary, fieldErrors }
+    },
+  }
+}
+
+export type ConnectEngineServices = ReturnType<typeof createConnectEngineServices>

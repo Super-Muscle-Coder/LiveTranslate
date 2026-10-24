@@ -1,0 +1,24 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix"],
+    "unit-disallowed-list": ["px", "rem", "em", "pt", "pc", "cm", "mm", "in", "ms", "s", "vh", "vw", "vmin", "vmax", "ch", "ex"],
+    "declaration-property-value-disallowed-list": { "/.*/": ["/var\\(--base-/"] },
+    "selector-class-pattern": null,
+    "custom-property-pattern": null
+  },
+  "overrides": [
+    {
+      "files": ["src/kit/tokens/tokens.css"],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null,
+        "unit-disallowed-list": null,
+        "declaration-property-value-disallowed-list": null
+      }
+    }
+  ]
+}

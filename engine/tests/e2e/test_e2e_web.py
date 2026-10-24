@@ -28,6 +28,7 @@ sys.path.insert(0, str(ENGINE_DIR / "tests" / "web"))
 sys.path.insert(0, str(ENGINE_DIR))
 
 from test_replay_e2e import PACKS, VI_SENTENCES, VI_WAVS, splice, vi_wavs  # noqa: E402
+from machine_support import context_with_calibration_dir, make_calibration_dir  # noqa: E402
 
 pytestmark = pytest.mark.e2e
 
@@ -117,12 +118,24 @@ def test_web_engine_process_end_to_end(tmp_path):
         assert first.request("PUT", "/settings", body=saved)[0] == 200
         status, content_type, page = first.request("GET", "/", token=None)
         assert status == 200 and content_type.startswith("text/html")  # chưa biên dịch ui: trang chẩn đoán (hoặc index.html nếu đã có)
-        # Hợp đồng: chưa có hồ sơ máy (E-008) thì 503 ERR_NOT_READY. Đây là hành vi đúng, không phải lỗi.
+        # Hợp đồng: chưa gọi POST /machine/assess thì chưa có hồ sơ máy: 503 ERR_NOT_READY. Đây là hành vi đúng, không phải lỗi.
         request = {"source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
                    "direction": VI_EN, "log_text": False}
         status, _, raw = first.request("POST", "/session/start", body=request)
         assert status == 503 and json.loads(raw)["code"] == "ERR_NOT_READY"
         assert first.request("GET", "/session/current")[2] == b'{"active":false,"current":null}'
+        # E-008: báo cáo phần cứng thật; chưa có hồ sơ; chưa có gói / đoạn hiệu chuẩn thì assess 404 ERR_PACK_MISSING (không bịa).
+        status, _, raw = first.request("GET", "/machine/hardware")
+        report = json.loads(raw)
+        assert status == 200 and report["cpu_logical_threads"] >= report["cpu_physical_cores"] >= 1 and report["ram_total_mb"] > 0
+        print("\nhardware_report:", json.dumps(report, ensure_ascii=True))
+        assert first.request("GET", "/machine/hardware", token=None)[0] == 401
+        status, _, raw = first.request("GET", "/machine/profile")
+        assert status == 404 and json.loads(raw)["code"] == "ERR_NOT_FOUND"
+        status, _, raw = first.request("POST", "/machine/assess", body={"force_recalibration": False})
+        assert status == 404 and json.loads(raw)["code"] == "ERR_PACK_MISSING"
+        assert first.request("PUT", "/machine/tier", body={"tier": "minimum"})[0] == 409
+        assert first.request("POST", "/machine/assess", body={"force_recalibration": 1})[0] == 400
         assert first.stop_gracefully() == 0
         stderr = "\n".join(first.stderr_lines)
         assert stderr.count("listening: ") == 1 and stderr.count(first.token) == 1
@@ -153,33 +166,42 @@ def web_env(e2e_dirs, tmp_path_factory):
     Path(config.log_dir).mkdir(parents=True)
     event_log = engine_main.build_event_log(config)
     context = engine_main.EngineContext(config=config, event_log=event_log)
-    routers = engine_main.build_web_routers(context)
+    clips_dir = make_calibration_dir(models, root.parent / "calibration")
+    routers = engine_main.build_web_routers(context_with_calibration_dir(context, clips_dir))
     for pack in PACKS:
         archive = archives / f"{pack}-1.0.0.zip"
         assert archive.is_file(), archive
         label, body = routers["manage_packs"].import_pack_http({"archive_path": str(archive)})
         assert label == 200, body
-    profile = {
-        "tier": "minimum", "tier_source": "calibration", "tuning": TUNING, "measurements": None, "advice": [],
-        "calibrated_wall_ms": int(time.time() * 1000), "pack_fingerprint": "e2e-hand-made",
-    }
-    assert routers["translate_live"].apply_profile(profile) == (200, None)  # do chính test gọi: E-008 chưa có
-    yield routers, Path(models), archives
+    yield routers, Path(models), archives  # chưa có hồ sơ máy: test đầu tiên kiểm 503 rồi gọi assess thật
     event_log.close()
 
 
-def http_json(server, method, path, body=None, token="tok-e2e-web"):
+@pytest.fixture(scope="module")
+def ready_env(web_env):
+    """Hồ sơ máy có được bằng POST /machine/assess thật (hiệu chuẩn theo thời gian thực), không dựng tay."""
+    routers, models, archives = web_env
+    label, body = routers["assess_machine"].run_assessment({"force_recalibration": False})
+    assert label == 200, body
+    return routers, models, archives
+
+
+CALIBRATION_TIMEOUT_S = 120  # POST /machine/assess hiệu chuẩn theo thời gian thực (~25 s)
+
+
+def http_json(server, method, path, body=None, token="tok-e2e-web", timeout=15):
     from web_support import raw_request
 
     payload = None if body is None else json.dumps(body).encode("utf-8")
     headers = {"X-LT-Token": token}
     if payload is not None:
         headers["Content-Type"] = "application/json"
-    status, _, raw = raw_request(server.port, method, path, headers=headers, body=payload)
+    status, _, raw = raw_request(server.port, method, path, headers=headers, body=payload, timeout=timeout)
     return status, json.loads(raw) if raw else None
 
 
-def test_session_over_http_with_real_routers(web_env, tmp_path):
+def test_session_start_is_503_until_assess_then_a_real_session_runs(web_env, tmp_path):
+    """Việc 5: lần đầu chuỗi đầu-cuối chạy qua máy chủ web thật: 503 -> assess thật -> phiên tệp vi->en qua HTTP."""
     from web_support import make_config, running_server
 
     routers, models, _ = web_env
@@ -187,8 +209,45 @@ def test_session_over_http_with_real_routers(web_env, tmp_path):
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
                "direction": VI_EN, "log_text": False}
     with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
+        status, body = http_json(server, "POST", "/session/start", request)
+        assert status == 503 and body["code"] == "ERR_NOT_READY"
+        assert http_json(server, "GET", "/machine/profile")[0] == 404
+        status, hardware = http_json(server, "GET", "/machine/hardware")
+        assert status == 200
+        began = time.monotonic()
+        status, profile = http_json(server, "POST", "/machine/assess", {"force_recalibration": False}, timeout=CALIBRATION_TIMEOUT_S)
+        elapsed = time.monotonic() - began
+        print(f"\nPOST /machine/assess -> {status} in {elapsed:.1f} s;", "machine_profile:", json.dumps(profile, ensure_ascii=True))
+        print("hardware (calibration machine):", json.dumps(hardware, ensure_ascii=True))
+        assert status == 200 and profile["tier_source"] == "calibration" and profile["measurements"] is not None
+        assert http_json(server, "GET", "/machine/profile") == (200, profile)
+        # lần hai (như khi giao diện mở lại): không hiệu chuẩn nữa
+        began = time.monotonic()
+        assert http_json(server, "POST", "/machine/assess", {"force_recalibration": False}) == (200, profile)
+        assert time.monotonic() - began < 5
         status, started = http_json(server, "POST", "/session/start", request)
-        assert status == 200 and started["direction"] == VI_EN and started["tier"] == "minimum", started
+        assert status == 200 and started["tier"] == profile["tier"], started
+        deadline = time.monotonic() + SESSION_TIMEOUT_S
+        while http_json(server, "GET", "/session/current")[1]["active"]:
+            assert time.monotonic() < deadline, "session did not end"
+            time.sleep(POLL_S)
+        status, summary = http_json(server, "POST", "/session/stop", {"session_id": started["session_id"]})
+    wav.unlink(missing_ok=True)
+    print("session_summary:", json.dumps(summary, ensure_ascii=True))
+    assert status == 200 and (summary["ended_reason"], summary["error_code"]) == ("source_ended", None)
+    assert summary["final_segment_count"] >= 1 and summary["translated_segment_count"] >= 1
+
+
+def test_session_over_http_with_real_routers(ready_env, tmp_path):
+    from web_support import make_config, running_server
+
+    routers, models, _ = ready_env
+    wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
+    request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
+               "direction": VI_EN, "log_text": False}
+    with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
+        status, started = http_json(server, "POST", "/session/start", request)
+        assert status == 200 and started["direction"] == VI_EN and started["tier"] in ("below_minimum", "minimum", "recommended"), started
         assert http_json(server, "GET", "/session/current")[1]["active"] is True
         status, conflict = http_json(server, "POST", "/session/start", request)
         assert status == 409 and conflict["code"] == "ERR_CONFLICT"
@@ -204,10 +263,10 @@ def test_session_over_http_with_real_routers(web_env, tmp_path):
     assert summary["final_segment_count"] == 3 and summary["translated_segment_count"] == 3
 
 
-def test_second_start_while_the_first_is_still_loading_is_a_conflict(web_env, tmp_path):
+def test_second_start_while_the_first_is_still_loading_is_a_conflict(ready_env, tmp_path):
     from web_support import make_config, running_server
 
-    routers, models, _ = web_env
+    routers, models, _ = ready_env
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 8.0},
                "direction": VI_EN, "log_text": False}

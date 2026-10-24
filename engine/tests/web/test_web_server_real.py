@@ -78,9 +78,9 @@ def test_localhost_host_header_with_the_real_port_is_accepted():
 
 def test_get_with_token_on_an_unknown_path_is_404_not_a_page():
     with running_server() as (server, _):
-        assert raw_request(server.port, "GET", "/machine/hardware", headers={"X-LT-Token": TOKEN})[0] == 404
-        assert raw_request(server.port, "GET", "/machine/hardware", headers={"X-LT-Token": "wrong"})[0] == 401
-        assert raw_request(server.port, "GET", "/machine/hardware")[0] == 200  # điều hướng của trình duyệt: trang chẩn đoán
+        assert raw_request(server.port, "GET", "/machine/unknown", headers={"X-LT-Token": TOKEN})[0] == 404
+        assert raw_request(server.port, "GET", "/machine/unknown", headers={"X-LT-Token": "wrong"})[0] == 401
+        assert raw_request(server.port, "GET", "/machine/unknown")[0] == 200  # điều hướng của trình duyệt: trang chẩn đoán
 
 
 def test_token_never_appears_in_stderr_stdout_or_logging(capfd, caplog):

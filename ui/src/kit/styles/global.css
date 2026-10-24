@@ -1,0 +1,20 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: var(--size-viewport-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+}
+
+:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-focus);
+  outline-offset: var(--border-width-focus);
+}

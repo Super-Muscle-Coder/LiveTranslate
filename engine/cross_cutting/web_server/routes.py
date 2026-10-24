@@ -49,6 +49,10 @@ ROUTES: tuple = (
     Route("GET", "/audio/devices", FORM_HTTP, "inspect_audio_input", "list_devices", INPUT_NONE, (200,)),
     Route("POST", "/audio/probe", FORM_HTTP, "inspect_audio_input", "probe_device", INPUT_JSON, (200, 400, 424)),
     Route("POST", "/clock/probe", FORM_HTTP, "publish_subtitles", "probe_clock", INPUT_JSON, (200, 400)),
+    Route("GET", "/machine/hardware", FORM_HTTP, "inspect_hardware", "get_report_http", INPUT_NONE, (200,)),
+    Route("POST", "/machine/assess", FORM_HTTP, "assess_machine", "run_assessment", INPUT_JSON, (200, 400, 404, 409)),
+    Route("GET", "/machine/profile", FORM_HTTP, "assess_machine", "get_profile", INPUT_NONE, (200, 404)),
+    Route("PUT", "/machine/tier", FORM_HTTP, "assess_machine", "set_tier", INPUT_JSON, (200, 400, 409)),
 )
 
 FORM_WEBSOCKET = "websocket"

@@ -15,11 +15,8 @@ from web_support import auth, call_route, fake_routers, json_of, make_client
 
 NETWORK_FORMS = {"http", "http_upload", "http_download", "websocket", "ws_message"}
 
-# Điểm external chưa làm sau E-007b, mỗi điểm một phiên chủ.
-DEFERRED = {
-    "GET /machine/hardware": "E-008", "POST /machine/assess": "E-008", "GET /machine/profile": "E-008", "PUT /machine/tier": "E-008",
-    "POST /diagnostics/export": "E-009", "GET /diagnostics/download": "E-009",
-}
+# Điểm external chưa làm sau E-008, mỗi điểm một phiên chủ.
+DEFERRED = {"POST /diagnostics/export": "E-009", "GET /diagnostics/download": "E-009"}
 
 ROUTER_CLASSES = {
     "translate_live": ("workflows.translate_live.routers", "TranslateLiveRouter"),
@@ -28,6 +25,8 @@ ROUTER_CLASSES = {
     "manage_glossary": ("workflows.manage_glossary.routers", "ManageGlossaryRouter"),
     "inspect_audio_input": ("workflows.inspect_audio_input.routers", "InspectAudioInputRouter"),
     "publish_subtitles": ("workflows.publish_subtitles.routers", "PublishSubtitlesRouter"),
+    "inspect_hardware": ("workflows.inspect_hardware.routers", "InspectHardwareRouter"),
+    "assess_machine": ("workflows.assess_machine.routers", "AssessMachineRouter"),
 }
 
 
@@ -59,8 +58,8 @@ def test_every_network_endpoint_is_done_or_deferred_exactly_once():
     assert done | deferred == contract, (
         f"missing from both: {sorted(contract - done - deferred)}; invented: {sorted((done | deferred) - contract)}"
     )
-    assert len(ROUTES) == 16 and len(done) == 18
-    assert set(DEFERRED.values()) == {"E-008", "E-009"}
+    assert len(ROUTES) == 20 and len(done) == 22
+    assert set(DEFERRED.values()) == {"E-009"}
 
 
 def test_each_route_row_matches_the_contract_endpoint():

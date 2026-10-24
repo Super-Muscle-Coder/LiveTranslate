@@ -8,3 +8,17 @@ drain_timeout_ms = 60000
 wait_poll_ms = 200
 # Giới hạn độ dài detail của sự kiện session_start (khớp max_detail_chars của event_log).
 detail_max_chars = 200
+# C1, C2: hiệu chuẩn. Đoạn mẫu 16 kHz mono 10 s do chủ dự án cung cấp (bản ghi thật) nằm ở calibration_clips_dir
+# (environment_config). Mỗi đoạn chạy THEO THỜI GIAN THỰC (hệ số 1.0) để đo nhịp thật khi nhận dạng và dịch chạy cùng lúc.
+calibration_realtime_factor = 1.0
+# Thời gian chờ thêm (giây) ngoài độ dài đoạn trước khi coi đoạn không kết thúc.
+calibration_wait_margin_s = 30
+
+# Hai đoạn: tên tệp và mã ngôn ngữ của lời nói. Đoạn nào dịch sang ngôn ngữ của đoạn kia.
+[[calibration_clips]]
+file = "cal_vi.wav"
+language = "vi"
+
+[[calibration_clips]]
+file = "cal_en.wav"
+language = "en"

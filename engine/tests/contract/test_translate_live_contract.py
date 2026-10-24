@@ -33,7 +33,7 @@ from workflows.translate_live.routers import TranslateLiveRouter  # noqa: E402
 WORKFLOW_DIR = Path(__file__).resolve().parents[2] / "workflows" / "translate_live"
 IMPLICIT_LABELS = {401, 500}
 ERROR_KEYS = {"code", "message", "details"}
-NOT_IN_THIS_SESSION = {"run_calibration"}  # E-008
+NOT_IN_THIS_SESSION: set = set()  # run_calibration có từ E-008
 
 
 def _endpoints() -> dict:
@@ -91,14 +91,15 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
     }
     assert {k: e["called_by"] for k, e in endpoints.items() if k in public} == {
         "get_session_state": ["external"], "start_session": ["external"], "stop_session": ["external"],
-        "run_file_session": ["run_replay"], "apply_profile": ["assess_machine"], "on_partial_segment": ["recognize_speech"],
+        "run_file_session": ["run_replay"], "run_calibration": ["assess_machine"], "apply_profile": ["assess_machine"],
+        "on_partial_segment": ["recognize_speech"],
         "on_final_segment": ["recognize_speech"], "on_capture_notice": ["capture_audio"],
         "on_recognition_failure": ["recognize_speech"],
     }
     assert {k: e["input"] for k, e in endpoints.items() if k in public} == {
         "get_session_state": "none", "start_session": ["session_request"], "stop_session": ["session_ref"],
-        "run_file_session": ["file_session_request"], "apply_profile": ["machine_profile"],
-        "on_partial_segment": ["partial_segment"], "on_final_segment": ["final_segment"],
+        "run_file_session": ["file_session_request"], "run_calibration": ["calibration_request"],
+        "apply_profile": ["machine_profile"], "on_partial_segment": ["partial_segment"], "on_final_segment": ["final_segment"],
         "on_capture_notice": ["capture_notice"], "on_recognition_failure": ["recognition_failure"],
     }
 
@@ -108,7 +109,7 @@ def test_declared_labels_and_error_codes():
     assert {k: set(e["output"]) for k, e in endpoints.items() if k not in NOT_IN_THIS_SESSION} == {
         "get_session_state": {200}, "start_session": {200, 400, 404, 409, 422, 424, 503},
         "stop_session": {200, 400, 404}, "run_file_session": {200, 400, 404, 422, 424}, "apply_profile": {200, 400},
-        "on_partial_segment": {200, 409}, "on_final_segment": {200, 409}, "on_capture_notice": {200, 409},
+        "run_calibration": {200, 404, 409, 422}, "on_partial_segment": {200, 409}, "on_final_segment": {200, 409}, "on_capture_notice": {200, 409},
         "on_recognition_failure": {200, 409},
     }
     codes = {e["code"] for e in load_api_contract()["clause_a_common"]["error_codes"]}

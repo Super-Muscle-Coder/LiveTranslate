@@ -130,9 +130,9 @@ def running_server(routers=None, config=None, *, token=TOKEN):
         assert not thread.is_alive()
 
 
-def raw_request(port: int, method: str, path: str, *, headers=None, body: bytes | None = None, host: str | None = None):
+def raw_request(port: int, method: str, path: str, *, headers=None, body: bytes | None = None, host: str | None = None, timeout: float = 15):
     """Yêu cầu thô bằng http.client (đi qua ổ cắm thật) với Host/Origin tùy ý. Trả (status, headers, body bytes)."""
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         conn.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
         conn.putheader("Host", host if host is not None else f"127.0.0.1:{port}")

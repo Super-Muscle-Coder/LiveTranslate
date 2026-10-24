@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+import os
 import secrets
 import sys
 import time
 import tomllib
+import wave
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .entities import TRANSLATED_SEGMENT_KEYS, CAPTURE_REPORT_KEYS
+from .entities import CAPTURE_REPORT_KEYS, TRANSLATED_SEGMENT_KEYS, ClipInvalid, ClipMissing
 
 CONFIGS_TOML = Path(__file__).with_name("configs.toml")
 LABEL_OK = 200
@@ -29,6 +31,34 @@ class SystemClock:
 
     def monotonic(self) -> float:
         return time.monotonic()
+
+    def process_cpu(self) -> float:
+        """Giây CPU của cả tiến trình (mọi luồng); chỉ để đo hiệu chuẩn."""
+        return time.process_time()
+
+
+MS_PER_SECOND = 1000
+
+
+class CalibrationClips:
+    """Đoạn hiệu chuẩn đi kèm bộ cài (C2). Chỉ đọc; không tạo âm thanh."""
+
+    def __init__(self, directory: str) -> None:
+        self._dir = directory
+
+    def path_of(self, file_name: str) -> str:
+        path = os.path.join(self._dir, file_name)
+        if not os.path.isfile(path):
+            raise ClipMissing(file_name)
+        return path
+
+    @staticmethod
+    def duration_ms(path: str) -> int:
+        try:
+            with wave.open(path, "rb") as clip:
+                return int(clip.getnframes() * MS_PER_SECOND / clip.getframerate())
+        except (wave.Error, EOFError, ZeroDivisionError, OSError) as exc:
+            raise ClipInvalid(f"{os.path.basename(path)}: {type(exc).__name__}") from exc
 
 
 class SessionIdSource:

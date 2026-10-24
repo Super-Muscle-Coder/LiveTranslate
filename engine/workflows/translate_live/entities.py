@@ -9,6 +9,7 @@ SESSION_TUNING_KEYS = ("asr_threads", "mt_threads", "partials_enabled", "partial
 SESSION_REQUEST_KEYS = ("source", "direction", "log_text")
 FILE_SESSION_REQUEST_KEYS = ("source", "direction", "log_text", "tuning")
 SESSION_REF_KEYS = ("session_id",)
+CALIBRATION_REQUEST_KEYS = ("tuning",)
 MACHINE_PROFILE_KEYS = ("tier", "tier_source", "tuning", "measurements", "advice", "calibrated_wall_ms", "pack_fingerprint")
 MEASUREMENT_KEYS = ("asr_rtf", "finalize_ms", "translate_ms")
 PARTIAL_SEGMENT_KEYS = ("session_id", "segment_id", "language", "text", "stable_prefix_chars", "start_stream_ms", "update_index")
@@ -80,24 +81,53 @@ class RouteInvalid(Exception):
     """Đường gói do manage_packs trả không đúng hình dạng hợp đồng."""
 
 
+class ClipMissing(Exception):
+    """Thiếu đoạn hiệu chuẩn đi kèm bộ cài (ERR_PACK_MISSING; không tự tạo âm thanh, điều cấm 4)."""
+
+
+class ClipInvalid(Exception):
+    """Đoạn hiệu chuẩn không đọc được như WAV (ERR_PACK_INVALID)."""
+
+
+@dataclass(frozen=True)
+class CalibrationClip:
+    file: str
+    language: str
+
+
 @dataclass(frozen=True)
 class TranslateLiveConfig:
     # Giá trị ranh giới.
     chunk_ms: int
     engine_version: str
     app_version: str
+    calibration_clips_dir: str
     # Giá trị nội bộ (configs.toml).
     session_id_pattern: str
     language_code_pattern: str
     drain_timeout_ms: int
     wait_poll_ms: int
     detail_max_chars: int
+    calibration_clips: tuple
+    calibration_realtime_factor: float
+    calibration_wait_margin_s: float
 
     @classmethod
-    def from_values(cls, audio_pcm_format: dict, engine_version: str, app_version: str, internal: dict) -> "TranslateLiveConfig":
-        config = cls(chunk_ms=audio_pcm_format["chunk_ms"], engine_version=engine_version, app_version=app_version, **internal)
+    def from_values(
+        cls, audio_pcm_format: dict, engine_version: str, app_version: str, internal: dict, calibration_clips_dir: str = "",
+    ) -> "TranslateLiveConfig":
+        values = dict(internal)
+        clips = tuple(CalibrationClip(file=c["file"], language=c["language"]) for c in values.pop("calibration_clips"))
+        config = cls(
+            chunk_ms=audio_pcm_format["chunk_ms"], engine_version=engine_version, app_version=app_version,
+            calibration_clips_dir=calibration_clips_dir, calibration_clips=clips, **values,
+        )
         if config.chunk_ms <= 0 or config.drain_timeout_ms <= 0 or config.wait_poll_ms <= 0:
             raise ValueError("chunk_ms, drain_timeout_ms and wait_poll_ms must be positive")
+        if config.calibration_realtime_factor <= 0 or config.calibration_wait_margin_s <= 0:
+            raise ValueError("calibration_realtime_factor and calibration_wait_margin_s must be positive")
+        if len(clips) < 2 or len({c.language for c in clips}) != len(clips):
+            raise ValueError("calibration_clips needs at least two clips with distinct languages")
         return config
 
 

@@ -1,0 +1,15 @@
+.notice {
+  padding: var(--space-md);
+  border: var(--border-width-md) solid currentcolor;
+  border-radius: var(--radius-md);
+}
+
+.warning {
+  background: var(--color-surface-warning);
+  color: var(--color-text-warning);
+}
+
+.danger {
+  background: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}

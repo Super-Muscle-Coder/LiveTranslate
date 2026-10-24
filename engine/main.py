@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-24#008
-# last_updated_at: 2026-10-24T11:30:00+07:00
+# last_updated_by: coding-agent@2026-10-24#009
+# last_updated_at: 2026-10-24T20:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -105,6 +105,13 @@
 #       E-007b: build_web_routers có sáu Router; publish_subtitles là CÙNG đối tượng với chuỗi phiên (test_web_routers_reuse_the_pipeline_...), nên
 #       WebSocket, /clock/probe và translate_live dùng một seq và một lịch sử. Bảng [web] có thêm ws_max_clients, ws_max_message_bytes,
 #       ws_send_timeout_s, ws_poll_interval_s.
+#     written_at: 2026-10-24
+#   - content: >
+#       E-008: build_web_routers có tám Router. inspect_hardware (EngineConfig.data_root để đo ổ đĩa) và assess_machine (profile_file) dựng ở đây; assess_machine nhận Router
+#       (không phải Services) của inspect_hardware, manage_packs, translate_live — đúng các đối tượng dùng chung với chuỗi phiên. build_pipeline_routers truyền
+#       EngineConfig.calibration_clips_dir (engine\calibration\, cố định theo vị trí main.py, không theo --data-root) cho TranslateLiveConfig. Main KHÔNG gọi assess lúc khởi động:
+#       giao diện gọi POST /machine/assess một lần mỗi lần mở (hồ sơ còn hợp lệ thì chỉ áp dụng lại, không hiệu chuẩn). Chế độ cli không đổi (hai workflow chỉ có điểm
+#       http/in_process, không lệnh con). Còn lại cho E-009: diagnostics.
 #     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
@@ -363,7 +370,9 @@ def build_pipeline_routers(context: EngineContext) -> dict:
         end_translation=translate.end_translation, publish_item=publish.publish_item, publish_notice=publish.publish_notice,
     )
     live.target = TranslateLiveRouter(
-        TranslateLiveConfig.from_values(pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs()),
+        TranslateLiveConfig.from_values(
+            pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+        ),
         log, ports,
     )
     return {
@@ -377,7 +386,14 @@ def build_session_router(context: EngineContext):
 
 
 def build_web_routers(context: EngineContext) -> dict:
-    """Sáu Router có điểm giao tiếp mạng (E-007a, E-007b). Dùng chung đúng một đối tượng manage_packs, manage_glossary, publish_subtitles với chuỗi phiên."""
+    """Tám Router có điểm giao tiếp mạng (E-007a, E-007b, E-008). Dùng chung đúng một đối tượng manage_packs, manage_glossary, publish_subtitles,
+    translate_live với chuỗi phiên; assess_machine nhận Router (không phải Services) của inspect_hardware, manage_packs, translate_live."""
+    from workflows.assess_machine import adapters as assess_adapters
+    from workflows.assess_machine.entities import AssessMachineConfig
+    from workflows.assess_machine.routers import AssessMachineRouter
+    from workflows.inspect_hardware import adapters as hardware_adapters
+    from workflows.inspect_hardware.entities import InspectHardwareConfig
+    from workflows.inspect_hardware.routers import InspectHardwareRouter
     from workflows.inspect_audio_input import adapters as inspect_adapters
     from workflows.inspect_audio_input.entities import InspectAudioInputConfig
     from workflows.inspect_audio_input.routers import InspectAudioInputRouter
@@ -390,10 +406,18 @@ def build_web_routers(context: EngineContext) -> dict:
         ManageSettingsConfig.from_values(context.config.settings_file, settings_adapters.read_workflow_configs())
     )
     inspect = InspectAudioInputRouter(InspectAudioInputConfig.from_values(inspect_adapters.read_workflow_configs()))
+    env = context.config
+    hardware = InspectHardwareRouter(
+        InspectHardwareConfig.from_values(env.data_root, hardware_adapters.read_workflow_configs()), context.event_log,
+    )
+    assess = AssessMachineRouter(
+        AssessMachineConfig.from_values(env.profile_file, assess_adapters.read_workflow_configs()), context.event_log,
+        hardware, pipeline["manage_packs"], pipeline["translate_live"],
+    )
     return {
         "translate_live": pipeline["translate_live"], "manage_packs": pipeline["manage_packs"],
         "manage_glossary": pipeline["manage_glossary"], "manage_settings": settings, "inspect_audio_input": inspect,
-        "publish_subtitles": pipeline["publish_subtitles"],
+        "publish_subtitles": pipeline["publish_subtitles"], "inspect_hardware": hardware, "assess_machine": assess,
     }
 
 

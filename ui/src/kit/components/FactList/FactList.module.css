@@ -1,0 +1,24 @@
+.list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-sm) var(--space-lg);
+  margin: 0;
+  padding: var(--space-md);
+  background: var(--color-surface-raised);
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.fact {
+  display: contents;
+}
+
+.term {
+  color: var(--color-text-muted);
+}
+
+.value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-strong);
+}

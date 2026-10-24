@@ -14,7 +14,10 @@ import pytest
 
 ENGINE_DIR = Path(__file__).resolve().parents[2]
 LISTENING = re.compile(r"^listening: http://127\.0\.0\.1:(\d+)/#api=http%3A%2F%2F127\.0\.0\.1%3A\1&token=([A-Za-z0-9_-]+)$")
-SIX_ROUTERS = {"translate_live", "manage_packs", "manage_settings", "manage_glossary", "inspect_audio_input", "publish_subtitles"}
+EIGHT_ROUTERS = {
+    "translate_live", "manage_packs", "manage_settings", "manage_glossary", "inspect_audio_input", "publish_subtitles",
+    "inspect_hardware", "assess_machine",
+}
 
 
 def import_main():
@@ -36,14 +39,14 @@ def test_web_options_with_cli_mode_are_validation_errors(run_main, data_root):
         assert body["code"] == "ERR_VALIDATION" and len(result.stdout.splitlines()) == 1
 
 
-def test_web_routers_are_exactly_the_six_with_network_endpoints_and_shared_instances(data_root):
+def test_web_routers_are_exactly_the_eight_with_network_endpoints_and_shared_instances(data_root):
     main = import_main()
     config = main.build_config(main.read_toml(main.ENGINE_TOML), str(data_root))
     Path(config.log_dir).mkdir(parents=True)
     event_log = main.build_event_log(config)
     try:
         routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
-        assert set(routers) == SIX_ROUTERS
+        assert set(routers) == EIGHT_ROUTERS
         assert type(routers["manage_settings"]).__name__ == "ManageSettingsRouter"
         assert type(routers["publish_subtitles"]).__name__ == "PublishSubtitlesRouter"
         assert routers["translate_live"].get_session_state() == (200, {"active": False, "current": None})
@@ -111,7 +114,7 @@ def test_web_command_wires_config_token_and_shutdown_without_opening_a_browser(d
             return 200, {}
 
     live = FakeLive()
-    routers = {name: AnyRouter() for name in SIX_ROUTERS}
+    routers = {name: AnyRouter() for name in EIGHT_ROUTERS}
     routers["translate_live"] = live
     monkeypatch.setattr(launcher, "run_web", fake_run_web)
     monkeypatch.setattr(main, "build_web_routers", lambda context: routers)
@@ -164,3 +167,30 @@ def test_real_engine_process_serves_settings_with_a_token_and_nothing_without(da
         proc.stdout.close()
         proc.stderr.close()
     assert not (data_root / "settings.json").exists()
+
+
+def test_machine_routers_are_wired_to_the_shared_routers_and_main_never_assesses_at_startup(data_root):
+    """E-008 M1: assess_machine nhận Router (không phải Services) của inspect_hardware, manage_packs, translate_live; không gọi assess lúc khởi động."""
+    main = import_main()
+    config = main.build_config(main.read_toml(main.ENGINE_TOML), str(data_root))
+    Path(config.log_dir).mkdir(parents=True)
+    event_log = main.build_event_log(config)
+    try:
+        routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
+        assert type(routers["inspect_hardware"]).__name__ == "InspectHardwareRouter"
+        assert type(routers["assess_machine"]).__name__ == "AssessMachineRouter"
+        ports = routers["assess_machine"]._service._ports
+        assert ports._hardware is routers["inspect_hardware"]
+        assert ports._packs is routers["manage_packs"] and ports._live is routers["translate_live"]
+        assert routers["translate_live"]._service._config.calibration_clips_dir == config.calibration_clips_dir
+        assert Path(config.calibration_clips_dir) == ENGINE_DIR / "calibration"
+        request = {
+            "source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
+            "direction": {"source_lang": "vi", "target_lang": "en"}, "log_text": False,
+        }
+        assert routers["translate_live"].start_session(request)[0] == 503  # chưa ai gọi assess
+        assert routers["assess_machine"].get_profile()[0] == 404 and not Path(config.profile_file).exists()
+        label, report = routers["inspect_hardware"].get_report_http()
+        assert label == 200 and report["cpu_logical_threads"] >= 1
+    finally:
+        event_log.close()

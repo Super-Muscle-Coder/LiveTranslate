@@ -1,0 +1,97 @@
+/* The only file where raw presentation values (colours, lengths, durations) may appear (R7).
+   Two tiers: --base-* are raw values, referenced only here; components use the role tokens below. */
+:root {
+  /* base tier */
+  --base-gray-0: #fff;
+  --base-gray-50: #f4f6f8;
+  --base-gray-200: #d5dbe1;
+  --base-gray-600: #4a5560;
+  --base-gray-900: #17202a;
+  --base-gray-950: #0d1218;
+  --base-gray-100-dark: #e6ebf0;
+  --base-gray-400-dark: #a9b4bf;
+  --base-gray-800-dark: #1f2a35;
+  --base-blue-700: #0b4f9c;
+  --base-blue-300: #8ec1ff;
+  --base-green-50: #e7f6ea;
+  --base-green-800: #1b5e20;
+  --base-green-900-dark: #12301a;
+  --base-green-300-dark: #8be0a0;
+  --base-amber-50: #fff3dc;
+  --base-amber-900: #6b4200;
+  --base-amber-900-dark: #3a2a08;
+  --base-amber-300-dark: #ffd27a;
+  --base-red-50: #fdeaea;
+  --base-red-800: #9b1c1c;
+  --base-red-900-dark: #3d1414;
+  --base-red-300-dark: #ffa3a3;
+  --base-space-1: 4px;
+  --base-space-2: 8px;
+  --base-space-4: 16px;
+  --base-space-6: 24px;
+  --base-font-1: 13px;
+  --base-font-2: 15px;
+  --base-font-3: 18px;
+  --base-font-4: 24px;
+  --base-radius-1: 8px;
+  --base-border-1: 1px;
+  --base-border-2: 2px;
+  --base-width-content: 720px;
+  --base-height-viewport: 100vh;
+  --base-touch: 44px;
+  --base-motion-1: 120ms;
+
+  /* role tier */
+  --color-text: var(--base-gray-900);
+  --color-text-muted: var(--base-gray-600);
+  --color-surface: var(--base-gray-50);
+  --color-surface-raised: var(--base-gray-0);
+  --color-border: var(--base-gray-200);
+  --color-accent: var(--base-blue-700);
+  --color-on-accent: var(--base-gray-0);
+  --color-focus: var(--base-blue-700);
+  --color-surface-ok: var(--base-green-50);
+  --color-text-ok: var(--base-green-800);
+  --color-surface-warning: var(--base-amber-50);
+  --color-text-warning: var(--base-amber-900);
+  --color-surface-danger: var(--base-red-50);
+  --color-text-danger: var(--base-red-800);
+  --space-xs: var(--base-space-1);
+  --space-sm: var(--base-space-2);
+  --space-md: var(--base-space-4);
+  --space-lg: var(--base-space-6);
+  --space-xl: var(--base-space-6);
+  --font-size-sm: var(--base-font-1);
+  --font-size-md: var(--base-font-2);
+  --font-size-lg: var(--base-font-3);
+  --font-size-xl: var(--base-font-4);
+  --font-weight-regular: 400;
+  --font-weight-strong: 700;
+  --line-height-md: 1.5;
+  --radius-md: var(--base-radius-1);
+  --border-width-md: var(--base-border-1);
+  --border-width-focus: var(--base-border-2);
+  --size-content-max: var(--base-width-content);
+  --size-viewport-full: var(--base-height-viewport);
+  --size-touch-min: var(--base-touch);
+  --duration-short: var(--base-motion-1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text: var(--base-gray-100-dark);
+    --color-text-muted: var(--base-gray-400-dark);
+    --color-surface: var(--base-gray-950);
+    --color-surface-raised: var(--base-gray-800-dark);
+    --color-border: var(--base-gray-600);
+    --color-accent: var(--base-blue-300);
+    --color-on-accent: var(--base-gray-950);
+    --color-focus: var(--base-blue-300);
+    --color-surface-ok: var(--base-green-900-dark);
+    --color-text-ok: var(--base-green-300-dark);
+    --color-surface-warning: var(--base-amber-900-dark);
+    --color-text-warning: var(--base-amber-300-dark);
+    --color-surface-danger: var(--base-red-900-dark);
+    --color-text-danger: var(--base-red-300-dark);
+  }
+}

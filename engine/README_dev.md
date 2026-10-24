@@ -6,12 +6,10 @@ Gốc dự án `E:\LiveTranslate`. Mọi lệnh dưới đây chạy từ gốc 
 
 ```
 py -3.11 -m venv engine\.venv
-engine\.venv\Scripts\python -m pip install -r engine\requirements.txt -r engine\requirements-dev.txt
+py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engine\requirements.txt -r engine\requirements-dev.txt
 ```
 
-`requirements.txt` là thư viện chạy, ghim chính xác (vào bộ cài; từ E-007a có `fastapi`, `uvicorn`, `python-multipart`). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Cài vào venv bằng pip của Python hệ thống (quy ước 16): `py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engine
-equirements.txt -r engine
-equirements-dev.txt`. Không bao giờ `pip install` ngoài `engine\.venv`.
+`requirements.txt` là thư viện chạy, ghim chính xác (vào bộ cài; từ E-007a có `fastapi`, `uvicorn`, `python-multipart`). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Cài vào venv bằng pip của Python hệ thống (quy ước 16): `py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engine\requirements.txt -r engine\requirements-dev.txt`. Không bao giờ `pip install` ngoài `engine\.venv`.
 
 ## Chạy kiểm thử
 
@@ -274,3 +272,44 @@ engine\.venv\Scripts\python -m pytest engine\tests\publish_subtitles engine\test
 
 Máy khách WebSocket của test (`tests/web/ws_support.py`) là `wsproto` phía khách trên ổ cắm thô, nên đặt được Host/Origin tùy ý; không thêm gói `websockets`. Đầu-cuối: `tests/e2e/test_e2e_subtitles_ws.py` (phần tiến trình thật không cần mô hình; phần phụ đề thật cần `LT_PACKS_DIR`, `LT_MODELS_DIR`). Đo F4: `engine\.venv\Scripts\python engine\tests\publish_subtitles\measure_f4.py`.
 
+
+## Máy và hiệu chuẩn (E-008)
+
+Ba điểm HTTP mới của `assess_machine`, một của `inspect_hardware`: `GET /machine/hardware`, `POST /machine/assess`, `GET /machine/profile`, `PUT /machine/tier`. `POST /session/start` trả `503 ERR_NOT_READY` cho tới khi hồ sơ máy được áp dụng.
+
+### Đọc phần cứng (`inspect_hardware`, không quyền admin, không mạng)
+
+Mọi lệnh gọi hệ thống nằm sau giao diện probe (`adapters.WindowsHardwareProbe`), test thay bằng probe giả. Nguồn: `sys.getwindowsversion()` (Windows 11 từ bản dựng 22000), `winreg` (tên CPU, WebView2 `pv` ở HKLM `WOW6432Node` rồi HKCU), `ctypes` (`GetLogicalProcessorInformationEx` cho nhân vật lý và luồng logic mọi nhóm bộ xử lý, `GlobalMemoryStatusEx` làm tròn xuống MB, `IsProcessorFeaturePresent(40)` cho AVX2, `GetSystemPowerStatus`), `shutil.disk_usage` trên thư mục dữ liệu gốc. Số thanh RAM: `powershell.exe ... Get-CimInstance Win32_PhysicalMemory`, hạn chờ 8 s (`wmi_timeout_s`), lỗi/hết hạn/đầu ra lạ -> `ram_stick_count = null`, `ram_channel_mode = 'unknown'`, không ném lỗi. Hai thanh chỉ cho biết `dual_or_more` theo SỐ thanh: cắm sai khe vẫn có thể chạy một kênh. Không đọc số seri, tên người dùng, tên máy, địa chỉ MAC. Mỗi lần đọc ghi một `hardware_inspected` với các cờ ngắn (`avx2`, `sticks`, `channel`, `power`, `webview2`).
+
+### Hiệu chuẩn (`translate_live.run_calibration`)
+
+Hai đoạn WAV 16 kHz mono 10 s **do chủ dự án cung cấp** (bản ghi thật, bộ `calibration` của D-1a) đặt ở `engine\calibration\cal_vi.wav` và `cal_en.wav` (tên và mã ngôn ngữ trong `translate_live/configs.toml`). Thiếu hoặc hỏng: `404 ERR_PACK_MISSING` / `422 ERR_PACK_INVALID` (không bao giờ tự tạo âm thanh). Mỗi đoạn chạy chuỗi thật **theo thời gian thực** (thu tệp hệ số 1.0, nhận dạng và dịch cùng lúc, không phát phụ đề, không ghi chữ): tổng cộng 20-25 s. Đoạn tiếng Việt dịch sang tiếng Anh và ngược lại (ngôn ngữ của đoạn kia). Đoạn không có đường dịch bị bỏ (cảnh báo stderr); không còn đoạn nào: `404`.
+
+Định nghĩa số đo (mỗi đoạn): `finalize_ms` = trung vị của (lúc câu chốt tới - lúc thu bắt đầu - `end_stream_ms`), không âm, đồng hồ đơn điệu, làm tròn lên; `translate_ms` = trung vị thời gian một lần `translate_sentence`, làm tròn lên; `asr_rtf` = giây CPU của **cả tiến trình** trong lúc thu / giây âm thanh. Đó là cận trên của CPU nhận dạng (gồm VAD, thu, dịch cùng lúc), không phải riêng bộ nhận dạng. Hiệu chuẩn và phiên dịch loại trừ nhau: `409 ERR_CONFLICT` cả hai chiều.
+
+### `assess_machine`
+
+- **Khởi động bình thường:** giao diện gọi `POST /machine/assess {"force_recalibration": false}` một lần sau mỗi lần engine khởi động (Main không gọi workflow lúc chạy). Hồ sơ lưu `machine_profile.json` còn hợp lệ (hình dạng đúng, `pack_fingerprint` khớp) thì **không hiệu chuẩn lại nhưng vẫn áp dụng** nó. Đổi tập gói hoặc `force_recalibration: true` thì hiệu chuẩn lại (20-25 s, giao diện nên hiện tiến trình chờ). Hai `assess` đồng thời: một cái chạy, cái kia `409`.
+- **`pack_fingerprint`:** sha256 của các dòng `pack_id@version:size_bytes` đã sắp xếp (gói có `integrity != 'failed'`).
+- **Số đo gộp:** `measurements` lấy **giá trị xấu hơn** (lớn hơn) của hai đoạn cho từng số.
+- **Chọn mức** theo Bảng 7.2: `recommended` khi `finalize_ms <= 1000`, `translate_ms <= 300`, `asr_rtf <= rtf_recommended_max`; `minimum` khi `<= 1500`, `<= 500`, `asr_rtf <= rtf_minimum_max`; còn lại `below_minimum`. **`rtf_*_max` = 1.0 là giá trị của Orchestrator**, không có trong tài liệu, chờ số đo thật (S-002/B-004) hiệu chỉnh. Mọi ngưỡng ở `assess_machine/configs.toml`.
+- **Số luồng:** bảng 4.9 cho cận trên mỗi mức; số thật = `min(cận trên, giới hạn R1-R6 của máy)`: nhận dạng 1 luồng khi chạy cùng dịch (`asr_threads_with_mt_cap`), dịch `<= min(3, luồng logic - 1)`. Bộ số luồng ban đầu của hiệu chuẩn là của mức `minimum` trên máy này.
+- **Không AVX2:** không hiệu chuẩn (bộ nhận dạng sẽ lỗi); trả `below_minimum`, `tier_source = 'calibration'`, `measurements = null`, kèm `machine_unsupported`.
+- **`PUT /machine/tier`:** chọn mức -> `tier_source = 'manual'`, giữ `measurements` và `pack_fingerprint`; `{"tier": null}` -> quay về mức tính từ `measurements` (`409` nếu không có số đo). Chưa có hồ sơ hợp lệ: `409`. Hồ sơ mới chỉ tác dụng với phiên kế tiếp (phiên đang chạy giữ bộ số luồng của nó).
+
+### Mã `advice` cho giao diện (U-004)
+
+| Mã | Khi nào | Nên hiện |
+|---|---|---|
+| `add_second_ram_stick` | đúng một thanh RAM và tổng RAM <= 8192 MB | Gợi ý lắp thêm thanh RAM thứ hai (kênh đôi nhanh hơn) |
+| `use_light_mode` | mức `minimum` mà `finalize_ms` trong 20% dưới ngưỡng 1500 ms | Gợi ý tắt chữ tạm / chọn mức thấp hơn |
+| `machine_unsupported` | mức `below_minimum`, hoặc thiếu AVX2, hoặc RAM < 4096 MB | Cảnh báo máy dưới yêu cầu, không hứa chất lượng |
+| `plug_in_power` | đang chạy pin | Gợi ý cắm sạc. Engine **không** tự hiệu chuẩn lại khi đổi nguồn điện (tài liệu 02: để phiên bản sau) |
+
+### Kiểm thử của làn E-008
+
+```
+engine\.venv\Scripts\python -m pytest engine\tests\inspect_hardware engine\tests\assess_machine engine\tests\translate_live engine\tests\web engine\tests\main engine\tests\publish_subtitles engine\tests\manage_settings engine\tests\contract\test_inspect_hardware_contract.py engine\tests\contract\test_assess_machine_contract.py engine\tests\contract\test_translate_live_contract.py -q
+```
+
+Đầu-cuối thật (cần gói và mô hình; đoạn hiệu chuẩn cắt 10 s đầu từ `test_wavs` của nhà phát hành vào thư mục tạm, không đụng `engine\calibration\`): `$env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"` rồi `engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q`. Phép đo cần máy yên: đừng chạy việc nặng khác.

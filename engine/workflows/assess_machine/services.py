@@ -1,0 +1,207 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: assess_machine
+# clause: clause_b_engine
+# component: services
+# last_updated_by: coding-agent@2026-10-24#009
+# last_updated_at: 2026-10-24T20:30:00+07:00
+#
+# EXPERIENCES:
+#   - id: assess_machine-EXP-001
+#     content: >
+#       Đường khởi động bình thường: giao diện gọi POST /machine/assess một lần sau mỗi lần engine khởi động. Hồ sơ đã lưu còn hợp
+#       lệ (pack_fingerprint khớp, hình dạng đúng) thì KHÔNG hiệu chuẩn lại nhưng VẪN apply_machine_profile, nếu không translate_live
+#       không có hồ sơ và POST /session/start trả 503. Main không gọi assess lúc khởi động (Main không gọi workflow lúc chạy).
+#   - id: assess_machine-EXP-002
+#     content: >
+#       Một khóa không chờ (_busy) bao assess và set_tier: hai lời gọi đồng thời -> lời gọi sau 409 ERR_CONFLICT thay vì xếp hàng
+#       (hiệu chuẩn mất 20-25 s theo thời gian thực). Khóa phiên/hiệu chuẩn nằm ở translate_live (run_calibration trả 409 khi có phiên).
+#   - id: assess_machine-EXP-003
+#     content: >
+#       Hồ sơ hỏng (JSON sai, thiếu khóa, sai kiểu) = chưa có hồ sơ; không tự ghi đè cho tới khi có hồ sơ mới. Ghi nguyên tử: tệp tạm
+#       cùng thư mục + fsync + os.replace. Thứ tự assess có hiệu chuẩn: hiệu chuẩn -> ghi -> áp dụng -> trả.
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE:
+#   - claim: >
+#       Bảng quyết định A6 và lời khuyên A7 chạy với số thật; hồ sơ lưu, dùng lại khi khởi động, áp dụng cho translate_live, mở khóa POST /session/start.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\e2e\test_e2e_web.py engine\tests\e2e\test_e2e_subtitles_ws.py -m e2e -s -q (LT_PACKS_DIR, LT_MODELS_DIR đặt)
+#     result: >
+#       7 passed (112 s). Máy: i5-12450HX 8 nhân/12 luồng, 31,7 GB (2 thanh), Windows 11 (bản dựng 26300), Python 3.11.9, sherpa-onnx 1.13.8, ctranslate2 4.8.3, numpy 1.26.4, không giới hạn nhân (KHÔNG phải số giả lập), máy yên. POST /machine/assess -> 200 sau 28,3 s: measurements {asr_rtf 0.4397, finalize_ms 897, translate_ms 142}
+#       -> A6: finalize 897 <= 1000, translate 142 <= 300, rtf 0.44 <= 1.0 => 'recommended' (tuning asr 1 / dịch 2 / chữ tạm 300-800 ms), advice [] (2 thanh RAM,
+#       cắm điện, AVX2, 32 GB). Lần gọi thứ hai <= 5 s, trả đúng hồ sơ, không hiệu chuẩn. Trước assess: POST /session/start 503; sau: phiên tệp vi->en
+#       qua HTTP: source_ended, 3 câu chốt, 3 bản dịch, 0 khối rơi.
+#     recorded_at: 2026-10-24T20:00:00+07:00
+#
+# NOTES:
+#   - content: >
+#       Quyết định ghi lại: (a) rtf_recommended_max = rtf_minimum_max = 1.0 là giá trị của Orchestrator (plan A6), không có trong tài liệu,
+#       chờ S-002/B-004. (b) Bảng 4.9 cho nhận dạng 2-4 luồng nhưng R1 (S-001b) nói nhận dạng 1 luồng khi chạy cùng dịch: dùng R1 làm
+#       trần (asr_threads_with_mt_cap = 1 trong Configs), Bảng 4.9 chỉ còn là cận trên của dịch. (c) 422 từ run_calibration -> 500
+#       ERR_INTERNAL (hợp đồng run_assessment chỉ có 400/404/409). (d) PUT /machine/tier không phát hiện phiên đang chạy (hợp đồng không
+#       cho assess_machine gọi GET /session/current; apply_machine_profile không có nhãn 409): hồ sơ mới chỉ tác dụng với phiên kế tiếp.
+#       (e) Chưa có hồ sơ -> PUT tier 409 theo plan A8, dù hợp đồng cho phép tier_source manual với measurements null.
+#     written_at: 2026-10-24
+# ===WCA-CHECKPOINT-END===
+from __future__ import annotations
+
+import sys
+import threading
+
+from .entities import (
+    SOURCE_CALIBRATION,
+    SOURCE_MANUAL,
+    TIER_BELOW,
+    AssessConflict,
+    AssessMachineConfig,
+    PortFailure,
+    ProfileInvalid,
+    ProfileNotFound,
+    advice_for,
+    aggregate_measurements,
+    choose_tier,
+    pack_fingerprint,
+    parse_calibration_result,
+    parse_hardware,
+    tuning_for_tier,
+    validate_profile,
+)
+
+STAGE_MACHINE = "machine"
+EVENT_TIER_CHOSEN = "tier_chosen"
+
+
+def _warn(message: str) -> None:
+    print(f"assess_machine: {message}", file=sys.stderr)
+
+
+class AssessMachineService:
+    def __init__(self, config: AssessMachineConfig, ports, store, clock, event_log) -> None:
+        self._config = config
+        self._ports = ports
+        self._store = store
+        self._clock = clock
+        self._events = event_log
+        self._busy = threading.Lock()
+        self._warned = False
+
+    # ---- điểm giao tiếp ----
+
+    def assess(self, force_recalibration: bool) -> dict:
+        with self._exclusive():
+            hardware = parse_hardware(self._ports.get_hardware_report())
+            fingerprint = pack_fingerprint(self._ports.list_installed_packs())
+            stored = self._load_valid(fingerprint)
+            if stored is not None and not force_recalibration:
+                self._ports.apply_machine_profile(stored)
+                return stored
+            profile = self._build_by_calibration(hardware, fingerprint)
+            self._store.write_atomic(profile)
+            self._ports.apply_machine_profile(profile)
+            self._log_tier(profile)
+            return profile
+
+    def get_profile(self) -> dict:
+        fingerprint = pack_fingerprint(self._ports.list_installed_packs())
+        stored = self._load_valid(fingerprint)
+        if stored is None:
+            raise ProfileNotFound("no valid machine profile")
+        return stored
+
+    def set_tier(self, tier: str | None) -> dict:
+        with self._exclusive():
+            fingerprint = pack_fingerprint(self._ports.list_installed_packs())
+            stored = self._load_valid(fingerprint)
+            if stored is None:
+                raise AssessConflict("no valid machine profile; assess the machine first")
+            hardware = parse_hardware(self._ports.get_hardware_report())
+            if tier is None:
+                profile = self._revert_to_calibration(stored, hardware)
+            else:
+                profile = dict(stored)
+                profile.update({
+                    "tier": tier, "tier_source": SOURCE_MANUAL,
+                    "tuning": tuning_for_tier(tier, hardware["cpu_logical_threads"], self._config),
+                })
+            self._store.write_atomic(profile)
+            self._ports.apply_machine_profile(profile)
+            self._log_tier(profile)
+            return profile
+
+    # ---- dựng hồ sơ ----
+
+    def _build_by_calibration(self, hardware: dict, fingerprint: str) -> dict:
+        threads = hardware["cpu_logical_threads"]
+        if not hardware["cpu_has_avx2"]:
+            # A7: không AVX2 thì bộ nhận dạng sẽ lỗi; không hiệu chuẩn, trả mức thấp nhất.
+            return self._profile(TIER_BELOW, None, hardware, fingerprint)
+        request = {"tuning": tuning_for_tier(self._config.calibration_tier, threads, self._config)}
+        clips = parse_calibration_result(self._ports.run_calibration(request))
+        measurements = aggregate_measurements(clips)
+        return self._profile(choose_tier(measurements, self._config), measurements, hardware, fingerprint)
+
+    def _profile(self, tier: str, measurements: dict | None, hardware: dict, fingerprint: str) -> dict:
+        return validate_profile({
+            "tier": tier, "tier_source": SOURCE_CALIBRATION,
+            "tuning": tuning_for_tier(tier, hardware["cpu_logical_threads"], self._config),
+            "measurements": measurements, "advice": advice_for(tier, measurements, hardware, self._config),
+            "calibrated_wall_ms": self._clock.wall_ms(), "pack_fingerprint": fingerprint,
+        })
+
+    def _revert_to_calibration(self, stored: dict, hardware: dict) -> dict:
+        if stored["tier_source"] == SOURCE_CALIBRATION:
+            return stored
+        measurements = stored["measurements"]
+        if measurements is None:
+            raise AssessConflict("no calibration measurements to return to")
+        tier = choose_tier(measurements, self._config)
+        profile = dict(stored)
+        profile.update({
+            "tier": tier, "tier_source": SOURCE_CALIBRATION,
+            "tuning": tuning_for_tier(tier, hardware["cpu_logical_threads"], self._config),
+            "advice": advice_for(tier, measurements, hardware, self._config),
+        })
+        return validate_profile(profile)
+
+    # ---- hồ sơ đã lưu (A1, A2) ----
+
+    def _load_valid(self, fingerprint: str) -> dict | None:
+        try:
+            raw = self._store.read()
+        except (OSError, ValueError):
+            return None
+        if raw is None:
+            return None
+        try:
+            profile = validate_profile(raw)
+        except ProfileInvalid:
+            return None
+        return profile if profile["pack_fingerprint"] == fingerprint else None
+
+    # ---- tiện ích ----
+
+    def _exclusive(self):
+        service = self
+
+        class _Guard:
+            def __enter__(self):
+                if not service._busy.acquire(blocking=False):
+                    raise AssessConflict("an assessment is already running")
+
+            def __exit__(self, *exc):
+                service._busy.release()
+                return False
+
+        return _Guard()
+
+    def _log_tier(self, profile: dict) -> None:
+        try:
+            self._events.emit(STAGE_MACHINE, EVENT_TIER_CHOSEN, detail=f"tier={profile['tier']};source={profile['tier_source']}")
+        except Exception as exc:
+            if not self._warned:
+                self._warned = True
+                _warn(f"event log failed ({type(exc).__name__}); further failures are silent")
+
+
+__all__ = ["AssessMachineService", "PortFailure"]

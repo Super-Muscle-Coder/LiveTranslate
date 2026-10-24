@@ -4,8 +4,8 @@
 7e (cần gói thật): bật bằng
     $env:LT_PACKS_DIR="E:\\LiveTranslate_models\\packs"; $env:LT_MODELS_DIR="E:\\LiveTranslate_models"
     engine\\.venv\\Scripts\\python -m pytest engine\\tests\\e2e\\test_e2e_subtitles_ws.py -m e2e -s -q
-POST /session/start còn 503 ở engine chạy thật cho tới E-008, nên 7e dựng máy chủ web TRONG tiến trình với chuỗi thật của E-006 và gọi
-apply_profile bằng hồ sơ làm tay (như test_e2e_web.py), cùng một PublishSubtitlesRouter cho chuỗi phiên và WebSocket.
+7e dựng máy chủ web TRONG tiến trình với chuỗi thật của E-006, lấy hồ sơ máy bằng POST /machine/assess thật (E-008, đoạn hiệu chuẩn cắt từ
+test_wavs) rồi chạy phiên; cùng một PublishSubtitlesRouter cho chuỗi phiên và WebSocket.
 """
 from __future__ import annotations
 
@@ -23,13 +23,14 @@ sys.path.insert(0, str(ENGINE_DIR))
 from test_e2e_web import (  # noqa: E402
     PACKS,
     SESSION_TIMEOUT_S,
-    TUNING,
     VI_EN,
     EngineProcess,
     http_json,
     splice,
     vi_wavs,
 )
+
+from machine_support import context_with_calibration_dir, make_calibration_dir  # noqa: E402
 
 pytestmark = pytest.mark.e2e
 
@@ -94,17 +95,16 @@ def ws_env(e2e_dirs, tmp_path_factory):
     config = engine_main.build_config(engine_main.read_toml(engine_main.ENGINE_TOML), str(root))
     Path(config.log_dir).mkdir(parents=True)
     event_log = engine_main.build_event_log(config)
-    routers = engine_main.build_web_routers(engine_main.EngineContext(config=config, event_log=event_log))
+    clips_dir = make_calibration_dir(models, root.parent / "calibration")
+    context = engine_main.EngineContext(config=config, event_log=event_log)
+    routers = engine_main.build_web_routers(context_with_calibration_dir(context, clips_dir))
     for pack in PACKS:
         archive = Path(packs_dir) / f"{pack}-1.0.0.zip"
         assert archive.is_file(), archive
         label, body = routers["manage_packs"].import_pack_http({"archive_path": str(archive)})
         assert label == 200, body
-    profile = {
-        "tier": "minimum", "tier_source": "calibration", "tuning": TUNING, "measurements": None, "advice": [],
-        "calibrated_wall_ms": int(time.time() * 1000), "pack_fingerprint": "e2e-hand-made",
-    }
-    assert routers["translate_live"].apply_profile(profile) == (200, None)  # do chính test gọi: E-008 chưa có
+    label, profile = routers["assess_machine"].run_assessment({"force_recalibration": False})
+    assert label == 200, profile
     yield routers, Path(models), config.log_dir
     event_log.close()
 

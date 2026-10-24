@@ -17,6 +17,7 @@ from .entities import (
     MEASUREMENT_KEYS,
     NOTICE_CODES,
     PARTIAL_SEGMENT_KEYS,
+    CALIBRATION_REQUEST_KEYS,
     RECOGNITION_FAILURE_KEYS,
     SESSION_REF_KEYS,
     SESSION_REQUEST_KEYS,
@@ -26,6 +27,8 @@ from .entities import (
     TIER_NAMES,
     TIER_SOURCES,
     AudioSource,
+    ClipInvalid,
+    ClipMissing,
     Direction,
     MachineProfile,
     NotReady,
@@ -42,9 +45,12 @@ ERR_VALIDATION = "ERR_VALIDATION"
 ERR_NOT_FOUND = "ERR_NOT_FOUND"
 ERR_CONFLICT = "ERR_CONFLICT"
 ERR_NOT_READY = "ERR_NOT_READY"
+ERR_PACK_MISSING = "ERR_PACK_MISSING"
+ERR_PACK_INVALID = "ERR_PACK_INVALID"
 ERR_INTERNAL = "ERR_INTERNAL"
 START_LABELS = (404, 409, 422, 424)
 FILE_LABELS = (404, 422, 424)
+CALIBRATION_LABELS = (404, 409, 422)
 
 
 def _error(label: int, code: str, message: str, details: str | None = None) -> tuple[int, dict]:
@@ -68,14 +74,15 @@ class TranslateLiveRouter:
     """Khuôn Routers của plan E-006: mỗi điểm giao tiếp là một phương thức, nhận dict, trả (nhãn, thân).
 
     ports (PipelinePorts hoặc đối tượng cùng thuộc tính) do Main trao: các lối vào Routers của workflow khác.
-    run_calibration thuộc E-008; các điểm http chờ E-007 bọc.
     """
 
-    def __init__(self, config: TranslateLiveConfig, event_log, ports, *, clock=None, id_source=None) -> None:
+    def __init__(self, config: TranslateLiveConfig, event_log, ports, *, clock=None, id_source=None, clips=None) -> None:
         self._session_re = re.compile(config.session_id_pattern)
         self._language_re = re.compile(config.language_code_pattern)
         clock = clock or SystemClock()
-        self._service = TranslateLiveService(config, event_log, Pipeline(ports), clock, id_source or SessionIdSource(clock))
+        self._service = TranslateLiveService(
+            config, event_log, Pipeline(ports), clock, id_source or SessionIdSource(clock), clips,
+        )
 
     # address: "GET /session/current"
     def get_session_state(self) -> tuple[int, dict]:
@@ -125,6 +132,24 @@ class TranslateLiveRouter:
             raise ValueError("a session is already active") from exc
         except Exception as exc:
             return self._failure(exc, FILE_LABELS)
+
+    # address: "run_calibration"
+    def run_calibration(self, payload: dict) -> tuple[int, dict]:
+        try:
+            _exact_keys(payload, CALIBRATION_REQUEST_KEYS, "calibration_request")
+            tuning = self._parse_tuning(payload["tuning"])
+        except ValueError as exc:
+            raise ValueError(f"invalid calibration_request: {exc}") from exc
+        try:
+            return 200, self._service.run_calibration(tuning)
+        except SessionConflict as exc:
+            return _error(409, ERR_CONFLICT, "a session or a calibration is already active", str(exc))
+        except ClipMissing as exc:
+            return _error(404, ERR_PACK_MISSING, "calibration clip is missing", str(exc))
+        except ClipInvalid as exc:
+            return _error(422, ERR_PACK_INVALID, "calibration clip is not usable", str(exc))
+        except Exception as exc:
+            return self._failure(exc, CALIBRATION_LABELS)
 
     # address: "apply_machine_profile"
     def apply_profile(self, payload: dict) -> tuple[int, None]:
