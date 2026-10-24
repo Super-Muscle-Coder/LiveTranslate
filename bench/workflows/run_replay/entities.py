@@ -257,6 +257,7 @@ class RunReplayConfig:
     timestamp_chars: int
     engine_version_event: str
     engine_version_prefix: str
+    engine_version_separator: str
     unknown_engine_version: str
     manifest_keys: tuple[str, ...]
     clip_keys: tuple[str, ...]
@@ -286,7 +287,8 @@ class RunReplayConfig:
             import_timeout_s=float(raw["import_timeout_s"]), id_pattern=raw["id_pattern"],
             language_pattern=raw["language_pattern"], id_max_chars=raw["id_max_chars"],
             timestamp_chars=raw["timestamp_chars"], engine_version_event=raw["engine_version_event"],
-            engine_version_prefix=raw["engine_version_prefix"], unknown_engine_version=raw["unknown_engine_version"],
+            engine_version_prefix=raw["engine_version_prefix"],
+            engine_version_separator=raw["engine_version_separator"],unknown_engine_version=raw["unknown_engine_version"],
             manifest_keys=tuple(raw["manifest_keys"]), clip_keys=tuple(raw["clip_keys"]),
             ended_reasons=tuple(raw["ended_reasons"]),
             code_manifest_shape=codes["manifest_shape"], code_id_format=codes["id_format"],

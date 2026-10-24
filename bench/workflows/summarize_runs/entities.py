@@ -66,6 +66,7 @@ class SummarizeConfig:
     run_manifest_name: str
     session_start_event: str
     ignored_speaker_ids: tuple[str, ...]
+    unknown_speaker_text: str
     simulated_dataset_ids: tuple[str, ...]
     detail_pair_separator: str
     detail_value_separator: str
@@ -89,7 +90,8 @@ class SummarizeConfig:
             tie_ms=float(raw["tie_ms"]), report_prefix=raw["report_prefix"], report_suffix=raw["report_suffix"],
             timestamp_format=raw["timestamp_format"], latency_source=raw["latency_source"],
             run_manifest_name=raw["run_manifest_name"], session_start_event=raw["session_start_event"],
-            ignored_speaker_ids=tuple(raw["ignored_speaker_ids"]), simulated_dataset_ids=tuple(raw["simulated_dataset_ids"]),
+            ignored_speaker_ids=tuple(raw["ignored_speaker_ids"]), unknown_speaker_text=raw["unknown_speaker_text"],
+            simulated_dataset_ids=tuple(raw["simulated_dataset_ids"]),
             detail_pair_separator=raw["detail_pair_separator"], detail_value_separator=raw["detail_value_separator"],
             asr_key=raw["asr_key"], mt_key=raw["mt_key"], tuning_keys=tuple(raw["tuning_keys"]), mb_per_gb=raw["mb_per_gb"],
             thresholds=thresholds,

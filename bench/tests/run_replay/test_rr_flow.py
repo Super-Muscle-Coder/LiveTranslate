@@ -375,3 +375,22 @@ def test_read_run_rejects_a_manifest_with_a_wrong_nested_shape(tmp_path, fake_en
     (run_dir / "run_manifest.json").write_text(json.dumps(broken), encoding="utf-8")
     with pytest.raises(ValueError):
         stack.router.read_run({"run_dir": str(run_dir)})
+
+
+# ---------------------------------------------------------------- B-003b F1: engine_version chỉ là phiên bản, không phải cả detail
+REAL_DETAIL = ("engine_version=0.1.0;app_version=0.1.0;tier=none;vad=vad-silero@1.0.0;asr=asr-vi-zipformer@1.0.0;"
+               "mt=mt-envit5@1.0.0;asr_threads=1;mt_threads=2;partials=1")
+
+
+@pytest.mark.parametrize("detail, expected", [
+    (REAL_DETAIL, "0.1.0"),
+    ("engine_version=0.2.0", "0.2.0"),
+    ("engine_version=", "unknown"),
+    ("app_version=0.1.0;engine_version= 0.3.0 ;tier=none", "0.3.0"),
+])
+def test_engine_version_is_cut_at_the_first_separator(tmp_path, fake_env, detail, expected):
+    fake_env.set("FAKE_ENGINE_VERSION_DETAIL", detail)
+    stack = make_stack(tmp_path)
+    manifest = run_ok(stack, stack.order(make_dataset(tmp_path)))[0]
+    assert manifest["engine_version"] == expected
+    assert ";" not in manifest["engine_version"]

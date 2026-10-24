@@ -70,3 +70,4 @@ def test_bench_run_with_the_real_engine_emits_one_final_per_sample(tmp_path):
     events = [json.loads(line) for line in (run_dir / manifests[0]["log_events_path"]).read_text(encoding="utf-8").splitlines()]
     assert sum(1 for e in events if e["event"] == "final_emitted") == WAV_COUNT
     assert manifests[0]["engine_version"] != "unknown"
+    assert ";" not in manifests[0]["engine_version"]

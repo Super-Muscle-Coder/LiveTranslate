@@ -2,8 +2,8 @@
 # workflow: run_replay
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T18:00:00+07:00
+# last_updated_by: coding-agent@2026-10-24#003b
+# last_updated_at: 2026-10-24T09:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: run_replay-EXP-001
@@ -37,6 +37,11 @@
 #       lạc quan. Test mới dùng psutil giả (không cần nhiều nhân). Thêm test khẳng định dòng ghép kết thúc bằng đúng gap_ms im lặng
 #       sau đoạn cuối và audio_duration_ms = lead + tổng(đoạn + gap); mã không phải sửa.
 #     written_at: 2026-10-23
+#   - content: >
+#       B-003b F1: session_start.detail thật là 'engine_version=<x>;app_version=<y>;tier=...'. _engine_version tách theo
+#       engine_version_separator (configs) và lấy phần tử đầu có tiền tố engine_version=; rỗng/không có -> unknown + cảnh báo.
+#       Kiểu run_manifest không đổi.
+#     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -313,10 +318,14 @@ class RunReplayService:
                 continue
             detail = event.get("detail") if isinstance(event, dict) else None
             if isinstance(event, dict) and event.get("event") == c.engine_version_event \
-                    and isinstance(detail, str) and detail.startswith(c.engine_version_prefix):
-                version = detail[len(c.engine_version_prefix):].strip()
-                if version:
-                    return version
+                    and isinstance(detail, str):
+                for part in detail.split(c.engine_version_separator):
+                    part = part.strip()
+                    if part.startswith(c.engine_version_prefix):
+                        version = part[len(c.engine_version_prefix):].strip()
+                        if version:
+                            return version
+                        break
         self._notify.note(f"warning: no '{c.engine_version_prefix}<x>' in the {c.engine_version_event} event; "
                           f"engine_version recorded as '{c.unknown_engine_version}'")
         return c.unknown_engine_version

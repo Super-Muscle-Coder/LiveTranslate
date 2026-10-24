@@ -39,6 +39,7 @@ timestamp_chars = 15                  # độ dài 'yyyymmddThhmmss'
 # R8: dạng dòng engine ghi trong sự kiện session_start.
 engine_version_event = "session_start"
 engine_version_prefix = "engine_version="
+engine_version_separator = ";"        # detail = engine_version=<x>;app_version=<y>;tier=...
 unknown_engine_version = "unknown"
 
 # R2: hình dạng tối thiểu của dataset_manifest (không gọi validate_dataset, quy ước 3).

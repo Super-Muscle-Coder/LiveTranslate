@@ -19,6 +19,7 @@ latency_source = "engine"        # mốc độ trễ chặng 1 lấy từ engine
 run_manifest_name = "run_manifest.json"
 session_start_event = "session_start"
 ignored_speaker_ids = ["none"]  # đoạn nhiễu của công cụ thu, không phải người nói (như validate_dataset)
+unknown_speaker_text = "không rõ người nói (bộ dữ liệu không ghi người nói)"   # khi mọi đoạn đều thuộc ignored_speaker_ids
 
 # Y5: bộ thử khó có ngọng/cà lăm do cố ý nên là mô phỏng (d001_data_collection.md).
 simulated_dataset_ids = ["ds-disfluent", "ds-mispron"]

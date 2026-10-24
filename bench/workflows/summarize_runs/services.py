@@ -2,8 +2,8 @@
 # workflow: summarize_runs
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T19:30:00+07:00
+# last_updated_by: coding-agent@2026-10-24#003b
+# last_updated_at: 2026-10-24T09:30:00+07:00
 #
 # EXPERIENCES:
 #   - id: summarize_runs-EXP-001
@@ -204,7 +204,10 @@ class SummarizeRunsService:
         c = self._c
         speakers = sorted({clip.speaker_id for records, _ in scored.values() for r in records for clip in r.clips
                            if clip.speaker_id not in c.ignored_speaker_ids})
-        speaker_text = f"một người nói ({speakers[0]})" if len(speakers) == 1 else f"{len(speakers)} người nói"
+        if not speakers:
+            speaker_text = c.unknown_speaker_text
+        else:
+            speaker_text = f"một người nói ({speakers[0]})" if len(speakers) == 1 else f"{len(speakers)} người nói"
         dataset_ids = sorted({m.dataset_id for _, metas in scored.values() for m in metas})
         out = ["> **Cảnh báo (đọc trước khi dùng số liệu):**",
                f"> - Số người nói trong bộ dữ liệu: {speaker_text}."

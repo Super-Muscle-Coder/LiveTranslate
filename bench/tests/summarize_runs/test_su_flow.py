@@ -68,6 +68,15 @@ def test_the_warning_says_one_speaker_when_there_is_one(tmp_path):
     assert "một người nói (speaker-a)" in text
 
 
+def test_the_warning_says_unknown_speaker_when_every_clip_is_an_ignored_speaker(tmp_path):
+    stack = make_summarize_stack(tmp_path)
+    dataset = bulk_dataset(tmp_path, 10, speakers=("none",))
+    run = bulk_run(tmp_path, "zero", dataset, 10, label="cfg")
+    text = stack.report_text(ok(stack, stack.order(dataset, [run])))
+    assert "không rõ người nói (bộ dữ liệu không ghi người nói)" in text
+    assert "0 người nói" not in text and "một người nói" not in text
+
+
 def test_the_warning_counts_speakers_when_there_are_several(world):
     stack, dataset, tmp = world
     run = bulk_run(tmp, "two", dataset, N, label="cfg")
