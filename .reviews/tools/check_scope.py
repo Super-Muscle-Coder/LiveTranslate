@@ -267,6 +267,12 @@ def cmd_lint(cfg: Config, args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Bảng mã console Windows (cp1258, cp437...) không in được tiếng Việt: luôn in UTF-8 (U-001 báo UnicodeEncodeError).
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="Kiểm phạm vi ghi của các làn song song")
     ap.add_argument("--root", help="Gốc kho (mặc định: tự tìm)")
     ap.add_argument("--lanes-file", help="Tệp lanes.toml (mặc định: .plans/lanes.toml)")

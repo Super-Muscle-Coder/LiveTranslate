@@ -60,6 +60,16 @@ Giữa hai đợt không có tệp chung nào đổi chủ giữa chừng: đợ
 | `ui/**` | U-001 | Layer ui lần đầu |
 | Hai làn không có tệp chung; U-001 không đọc `engine/workflows/**`, E-008 không đọc `ui/` | | |
 
+## 2e. Bảng chủ — đợt 6: E-009 ∥ U-002 (cấu hình: `.plans/lanes/wave6.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/workflows/export_diagnostics/**` + test | E-009 | Workflow mới |
+| `engine/workflows/translate_live/**` + test (kể cả `tests/contract/test_translate_live*.py`) | E-009 | Sửa phép gộp hiệu chuẩn, đường lỗi micro |
+| `engine/tests/assess_machine/**`, `engine/tests/inspect_hardware/**`, `engine/tests/capture_audio/**` (+ test hợp đồng của hai workflow đầu) | E-009 | Chỉ test (đánh dấu Windows, thêm test); mã chỉ sửa khi test chứng minh lỗi |
+| `engine/cross_cutting/web_server/**`, `engine/tests/{web,e2e,main}/**`, `engine/main.py`, `engine/README_dev.md`, `engine/requirements*.txt`, `engine/configs/engine.toml` | E-009 | Thêm 2 tuyến chẩn đoán |
+| `ui/**` | U-002 | Chạy engine thật nhưng không sửa `engine/` |
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

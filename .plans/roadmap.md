@@ -69,8 +69,8 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 |---|---|---|---|
 | E-007a | Main chế độ `web`: máy chủ cục bộ (FastAPI/uvicorn, 127.0.0.1, cổng, token, kiểm Host/Origin/Sec-Fetch-Site), trang tĩnh, mở trình duyệt, tắt êm; 15 điểm HTTP của `translate_live`, `manage_packs` (kể cả tải lên), `manage_glossary`, `inspect_audio_input`; workflow `manage_settings`; khóa hai test còn thiếu của E-006 (C5, C6) | engine | E-006 — **xong 24/10, audit Đạt** (`audit_engine_session007.md`: làn 610 ×3, cả bộ 1348 + 20 ×3; máy chủ thật và Chromium thật thăm dò; 28/33 phép cắn, 5 sống đã phân loại) |
 | E-007b | `publish_subtitles` qua mạng: `WS /ws/subtitles`, `WS-MSG render_ack`, `POST /clock/probe`; nhiều giao diện (`client_id`), nối lại bằng `last_seq`; đo khóa toàn cục (F4) | engine | E-007a — **xong 24/10, audit Đạt** (`audit_engine_session008.md`: làn 768 ×3, cả bộ 1475 + 21 ×3; WS thật + Chromium thật; 22/26 phép cắn bị bắt, 4 sống đã phân loại; F1 README hỏng, F2 test nén → E-008) |
-| U-001 | iWCA I1-I2: phân rã giao diện, khung layer ui, kết nối engine (token và địa chỉ API từ **fragment** `#api=…&token=…` của URL rồi xóa bằng `history.replaceState`, phiên hiện hành, WebSocket) | ui | E-007a (HTTP, token); E-007b (WebSocket). Phần khung và phân rã có thể mở sau E-007a; màn hình phụ đề thật cần E-007b và E-008 (hồ sơ máy: tới lúc đó `POST /session/start` trả 503) | — **plan và prompt xong 24/10** (`.plans/ui/session001_plan.md`), đợt 5 ∥ E-008
-| U-002 | Màn hình phụ đề (một giao diện và giao diện chỉ phụ đề cho màn hình phụ/lớp phủ), chọn micro, chọn chiều kể cả chỉ phụ đề | ui | U-001 |
+| U-001 | iWCA I1-I2: phân rã giao diện, khung layer ui, kết nối engine (token và địa chỉ API từ **fragment** `#api=…&token=…` của URL rồi xóa bằng `history.replaceState`, phiên hiện hành, WebSocket) | ui | E-007a (HTTP, token); E-007b (WebSocket). Phần khung và phân rã có thể mở sau E-007a; màn hình phụ đề thật cần E-007b và E-008 (hồ sơ máy: tới lúc đó `POST /session/start` trả 503) | E-007a, E-007b — **xong 24/10, audit Đạt** (`audit_ui_session001.md`: `npm run check` ×3, 166 test; 13/15 phép cắn bị bắt; F1-F3 nhẹ → U-002) |
+| U-002 | Màn hình phụ đề (một giao diện và giao diện chỉ phụ đề cho màn hình phụ/lớp phủ), chọn micro, chọn chiều kể cả chỉ phụ đề | ui | U-001 — **plan và prompt xong 24/10** (`.plans/ui/session002_plan.md`), đợt 6 ∥ E-009; gồm phần tối thiểu của `check_machine_ui` (assess khi khởi động) và `manage_settings_ui` |
 | U-003 | Màn hình gói ngôn ngữ (tải zip lên, gỡ, giấy phép), cài đặt, thuật ngữ | ui | U-001 |
 | B-004 | Đo độ trễ tới màn hình: bench đọc mốc `ui_rendered` của đúng một giao diện | bench | U-002 |
 
@@ -80,8 +80,8 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 
 | Mã | Việc | Layer | Phụ thuộc |
 |---|---|---|---|
-| E-008 | `inspect_hardware` + `assess_machine` (hiệu chuẩn, chọn mức, lời khuyên RAM) + `translate_live.run_calibration` | engine | E-007 | — **plan và prompt xong 24/10** (`.plans/engine/session009_plan.md`), đợt 5 ∥ U-001 (`.plans/lanes/wave5.toml`); mở `POST /session/start`
-| E-009 | Lỗi micro và cắm rút (thông báo, tự thu lại), `export_diagnostics` (tải về) | engine | E-007 |
+| E-008 | `inspect_hardware` + `assess_machine` (hiệu chuẩn, chọn mức, lời khuyên RAM) + `translate_live.run_calibration` | engine | E-007 | E-007 — **xong 24/10, audit Đạt có điều kiện** (`audit_engine_session009.md`: làn 1080 ×1, cả bộ 1703 + 25 ×3; 26/27 phép cắn; điều kiện C1: gộp số đo hiệu chuẩn theo p95 → E-009); tích hợp đợt 5 **Đạt** (`audit_engine_integration_wave5.md`: phiên thật qua giao diện thật trong Chromium, 23 khung = 23 `ui_rendered`) |
+| E-009 | Lỗi micro và cắm rút (thông báo, tự thu lại), `export_diagnostics` (tải về) | engine | E-008 — **plan và prompt xong 24/10** (`.plans/engine/session010_plan.md`), đợt 6 ∥ U-002; thêm điều kiện C1 của E-008 |
 | U-004 | Màn hình kiểm tra máy, chẩn đoán, thông báo lỗi dễ hiểu, liên kết trang quyền micro | ui | E-008, E-009 |
 | B-005 | Chạy liên tục 3 giờ, bài thử im lặng và nhiễu, bài thử hai thanh RAM | bench | U-004 |
 
@@ -110,6 +110,7 @@ Engine chạy ở chế độ `web`: máy chủ cục bộ, mở trình duyệt.
 | 3b | B-003b (~1 giờ) ∥ E-007a (~6-8 giờ) | Đợt 3 commit | `--lanes-file .plans\lanes\wave3b.toml` (hai làn; chụp snapshot một lần). **P-000 nên chạy sau E-007a** để bản dựng thử gom luôn FastAPI/uvicorn/pydantic-core và bước `--mode web` (Orchestrator thêm hai dòng vào plan P-000 sau audit E-007a); S-002 không phụ thuộc, chạy khi D-1a có manifest |
 | 4a | E-007b (một làn, ~5-6 giờ) | E-007a commit | `--lanes-file .plans\lanes\wave4a.toml` (một làn). Có thể chạy cùng lúc với S-002/P-000 vì ba phiên ghi vùng khác nhau (E-007b ghi `engine/`; S-002/P-000 không) — nhưng P-000 nên chờ E-007b xong để gom luôn `wsproto` |
 | 5 | E-008 ∥ U-001 (engine ~6-8 giờ, ui ~4-6 giờ) | Đợt 4a commit | `--lanes-file .plans\lanes\wave5.toml` (hai làn; chụp snapshot một lần). E-008 cần 2 đoạn hiệu chuẩn 10 s (vi, en) của chủ dự án trong `engine\calibration\` (`cal_vi.wav`, `cal_en.wav`) để đo thật; thiếu thì phần đo thật bỏ qua. P-000 chạy được sau đợt 4a |
+| 6 | E-009 ∥ U-002 (engine ~4-6 giờ, ui ~5-7 giờ) | Đợt 5 commit | `--lanes-file .plans\lanes\wave6.toml` (hai làn; snapshot một lần). U-002 chạy engine thật (gói thật, micro thật, Edge/Chrome) nhưng không sửa `engine/`; hai phiên tránh đo hiệu chuẩn cùng lúc. Sau đợt 6: B-004 (độ trễ tới màn hình) và U-003 |
 | 4 | S-002 ∥ P-000 | D-1a có manifest; E-006 audit | Cả hai không ghi `engine/`/`bench/`; cả hai ghi `results/` (cấm trong `lanes.toml`) nên đợt này **không** dùng `check_scope.py`: kiểm phạm vi bằng `git status --short` theo danh sách tệp trong plan |
 | — | Đo bench thật trên `ds-clean` (`bench run` + `bench summarize`) rồi O-3 | B-003b audit, S-002 audit | Chủ dự án chạy lệnh, Orchestrator đọc số và tự chạy lại |
 
