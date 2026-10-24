@@ -1,0 +1,37 @@
+"""Dụng cụ chung cho test manage_settings: cấu hình test, bộ định tuyến trên thư mục tạm."""
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+
+from workflows.manage_settings.adapters import read_workflow_configs
+from workflows.manage_settings.entities import ManageSettingsConfig
+from workflows.manage_settings.routers import ManageSettingsRouter
+
+# Ngôn ngữ trong test chỉ là dữ liệu mẫu; workflow không biết ngôn ngữ nào.
+VALID = {
+    "ui_language": "vi",
+    "direction": {"source_lang": "vi", "target_lang": "en"},
+    "input_device_name": "Mic A",
+    "input_host_api": "MME",
+    "subtitle_font_scale": 1.5,
+    "subtitle_theme": "dark",
+    "show_source_line": False,
+    "measurement_mode": True,
+    "glossary_enabled": False,
+}
+
+
+def valid(**changes) -> dict:
+    value = copy.deepcopy(VALID)
+    value.update(changes)
+    return value
+
+
+def make_config(path: Path, **overrides) -> ManageSettingsConfig:
+    return ManageSettingsConfig.from_values(str(path), {**read_workflow_configs(), **overrides})
+
+
+def make_router(tmp_path: Path, **overrides) -> tuple[ManageSettingsRouter, Path]:
+    path = tmp_path / "settings.json"
+    return ManageSettingsRouter(make_config(path, **overrides)), path

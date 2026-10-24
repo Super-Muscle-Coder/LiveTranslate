@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-23#006
-# last_updated_at: 2026-10-23T18:40:00+07:00
+# last_updated_by: coding-agent@2026-10-24#007a
+# last_updated_at: 2026-10-24T09:45:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -31,6 +31,15 @@
 #       47 passed; e2e 4 passed: mã thoát 0, session_summary source_ended, final_segment_count 3, translated_segment_count 3
 #       (vi->en), 0 bản dịch (vi->vi), mọi text null khi log_text=false, en->vi 2 câu chốt 2 bản dịch.
 #     recorded_at: 2026-10-23T18:25:00+07:00
+#   - claim: >
+#       Chế độ web chạy thật qua Main: tiến trình engine in đúng một dòng `listening:` (token ở đó và không nơi nào khác), 401 không token,
+#       200 với token, dừng bằng Ctrl+Break trên Windows thoát 0, cài đặt còn nguyên sau khi khởi động lại; test_main_web.py xanh.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\main -q  và  (không cần mô hình)
+#       engine\.venv\Scripts\python -m pytest engine\tests\e2e\test_e2e_web.py -m e2e -s -q  với LT_PACKS_DIR, LT_MODELS_DIR đặt
+#     result: >
+#       tests\main nằm trong 610 passed x3 của làn E-007a; e2e web 4 passed (44 s). Khởi động `--mode web` tới dòng listening: 1,33 s.
+#     recorded_at: 2026-10-24T09:45:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -72,9 +81,26 @@
 #       "interrupted" (mã thoát 1).
 #     written_at: 2026-10-23
 #   - content: >
-#       Còn lại cho E-007/E-008: chế độ web (máy chủ, token, Host/Origin), run_calibration và assess_machine (hồ sơ máy ->
-#       TranslateLiveRouter.apply_profile). Chưa ráp inspect_audio_input (không thuộc chuỗi replay).
-#     written_at: 2026-10-23
+#       Chế độ web (E-007a): Main chỉ ráp. web_command đọc bảng [web] của engine.toml thành WebConfig (ui_dist_dir tương đối với gốc kho =
+#       cha của engine\), dựng build_web_routers (năm Router: translate_live, manage_packs, manage_glossary, manage_settings,
+#       inspect_audio_input; manage_packs và manage_glossary là đúng một đối tượng dùng chung với chuỗi phiên, vì build_session_router
+#       nay là build_pipeline_routers(...)["translate_live"]), sinh token secrets.token_urlsafe(32) và trao cho launcher.run_web; token
+#       chỉ ở bộ nhớ và đúng một dòng stderr `listening:`. Kiểm token/Host/Origin, bảng tuyến, trang tĩnh nằm ở cross_cutting/web_server/,
+#       không ở Main. on_shutdown = launcher.stop_active_session(translate_live) (dừng phiên đang chạy, rồi finally của run() đóng
+#       event_log). Tham số mới --port (int) và --no-browser; dùng với --mode cli là ERR_VALIDATION (mã thoát 2). Chế độ web không có lệnh
+#       con (đưa vào: ERR_VALIDATION ra stderr, mã thoát 2). Import nặng (fastapi, uvicorn, sherpa-onnx...) chỉ trong web_command và
+#       build_*_routers: chế độ cli vẫn không nạp gì ngoài thư viện chuẩn. Không có đường vòng nạp hồ sơ máy: ở E-007a POST
+#       /session/start trả 503 ERR_NOT_READY cho tới khi E-008 gọi apply_profile.
+#     written_at: 2026-10-24
+#   - content: >
+#       Test cũ đổi vì tiền đề cũ ("chế độ web chưa có") hết hiệu lực, hành vi được bảo vệ giữ nguyên: test_default_mode_is_web_and_not_available
+#       (bỏ; thay bằng tests/main/test_main_web.py), test_decoy_local_appdata_untouched (chạy --mode desktop thay cho mặc định), và
+#       test_replay_is_cli_only (từ chối lệnh con ở chế độ web: mã thoát 2 thay cho 1, vẫn stdout rỗng, không khởi động máy chủ).
+#     written_at: 2026-10-24
+#   - content: >
+#       Còn lại cho E-008: run_calibration và assess_machine (hồ sơ máy -> TranslateLiveRouter.apply_profile). E-007b: WebSocket phụ đề
+#       (guard.check_websocket đã có). E-009: diagnostics (http_download dùng token query, guard đã hỗ trợ).
+#     written_at: 2026-10-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -94,6 +120,7 @@ ENGINE_TOML = ENGINE_DIR / "configs" / "engine.toml"
 SHARED_VALUES_TOML = ENGINE_DIR / "configs" / "shared_values.toml"
 PREPARE_RUNTIME_TOML = ENGINE_DIR / "workflows" / "prepare_runtime" / "configs.toml"
 MANAGE_PACKS_TOML = ENGINE_DIR / "workflows" / "manage_packs" / "configs.toml"
+REPO_ROOT = ENGINE_DIR.parent
 
 LABEL_OK = 200
 LABEL_VALIDATION = 400
@@ -101,10 +128,11 @@ LABEL_INTERNAL = 500
 ERR_VALIDATION = "ERR_VALIDATION"
 MODES = ("cli", "web", "desktop")
 DEFAULT_MODE = "web"
-NOT_AVAILABLE_MESSAGES = {
-    "web": "chế độ web chưa có ở bản này (E-007)",
-    "desktop": "chế độ desktop chưa có ở bản này (E-010)",
-}
+DESKTOP_NOT_AVAILABLE = "chế độ desktop chưa có ở bản này (E-010)"
+MODE_WEB = "web"
+MODE_CLI = "cli"
+WEB_ONLY_OPTIONS = ("--port", "--no-browser")
+TOKEN_BYTES = 32
 
 
 @dataclass(frozen=True)
@@ -150,6 +178,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = _Parser(prog="engine", add_help=False, allow_abbrev=False)
     parser.add_argument("--mode", choices=MODES, default=DEFAULT_MODE)
     parser.add_argument("--data-root", dest="data_root", default=None)
+    parser.add_argument("--port", dest="port", type=int, default=None)
+    parser.add_argument("--no-browser", dest="no_browser", action="store_true")
     parser.add_argument("command", nargs="?", default=None)
     args, extras = parser.parse_known_args(argv)
     args.rest = extras
@@ -281,8 +311,9 @@ class _LateBound:
         return lambda payload: getattr(self.target, method)(payload)
 
 
-def build_session_router(context: EngineContext):
-    """Ráp chuỗi xử lý (E-006, L1). Chỉ nối dây: không chọn gói, không tính tuning. Import muộn để import-pack không nạp thư viện âm thanh/mô hình."""
+def build_pipeline_routers(context: EngineContext) -> dict:
+    """Ráp chuỗi xử lý (E-006, L1) và trả mọi Router đã dựng theo tên workflow. Chỉ nối dây: không chọn gói, không tính tuning.
+    Import muộn để import-pack không nạp thư viện âm thanh/mô hình."""
     from workflows.capture_audio import adapters as capture_adapters
     from workflows.capture_audio.entities import CaptureAudioConfig
     from workflows.capture_audio.routers import CaptureAudioRouter
@@ -330,7 +361,52 @@ def build_session_router(context: EngineContext):
         TranslateLiveConfig.from_values(pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs()),
         log, ports,
     )
-    return live.target
+    return {
+        "manage_packs": packs, "manage_glossary": glossary, "translate_text": translate, "publish_subtitles": publish,
+        "recognize_speech": recognize, "capture_audio": capture, "translate_live": live.target,
+    }
+
+
+def build_session_router(context: EngineContext):
+    return build_pipeline_routers(context)["translate_live"]
+
+
+def build_web_routers(context: EngineContext) -> dict:
+    """Năm Router có điểm giao tiếp HTTP của E-007a. Dùng chung đúng một đối tượng manage_packs/manage_glossary với chuỗi phiên."""
+    from workflows.inspect_audio_input import adapters as inspect_adapters
+    from workflows.inspect_audio_input.entities import InspectAudioInputConfig
+    from workflows.inspect_audio_input.routers import InspectAudioInputRouter
+    from workflows.manage_settings import adapters as settings_adapters
+    from workflows.manage_settings.entities import ManageSettingsConfig
+    from workflows.manage_settings.routers import ManageSettingsRouter
+
+    pipeline = build_pipeline_routers(context)
+    settings = ManageSettingsRouter(
+        ManageSettingsConfig.from_values(context.config.settings_file, settings_adapters.read_workflow_configs())
+    )
+    inspect = InspectAudioInputRouter(InspectAudioInputConfig.from_values(inspect_adapters.read_workflow_configs()))
+    return {
+        "translate_live": pipeline["translate_live"], "manage_packs": pipeline["manage_packs"],
+        "manage_glossary": pipeline["manage_glossary"], "manage_settings": settings, "inspect_audio_input": inspect,
+    }
+
+
+def web_command(args: argparse.Namespace, context: EngineContext, web_values: dict, routers_factory=None) -> int:
+    """Chế độ web: dựng Router, trao cho hạ tầng cắt ngang web_server; Main không chứa kiểm token hay bảng tuyến."""
+    import secrets
+
+    from cross_cutting.web_server import launcher
+    from cross_cutting.web_server.app import create_app
+    from cross_cutting.web_server.config import WebConfig
+
+    web_config = WebConfig.from_values(web_values, REPO_ROOT, port_override=args.port)
+    routers = (routers_factory or build_web_routers)(context)
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    return launcher.run_web(
+        lambda port: create_app(routers, web_config, token, port), web_config, token,
+        open_browser=not args.no_browser,
+        on_shutdown=lambda: launcher.stop_active_session(routers["translate_live"]),
+    )
 
 
 def import_pack_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
@@ -374,7 +450,9 @@ def run(argv: list[str]) -> int:
             args = parse_args(argv)
         except UsageError as exc:
             return fail(LABEL_VALIDATION, "ERR_VALIDATION", str(exc))
-        cli = args.mode == "cli"
+        cli = args.mode == MODE_CLI
+        if cli and (args.port is not None or args.no_browser):
+            return fail(LABEL_VALIDATION, "ERR_VALIDATION", "unrecognized arguments: " + ", ".join(WEB_ONLY_OPTIONS))
 
         forbidden = find_forbidden_modules(engine_toml["runtime_guard"]["forbidden_modules"])
         if forbidden:
@@ -386,8 +464,12 @@ def run(argv: list[str]) -> int:
         event_log = build_event_log(config)
         context = EngineContext(config=config, event_log=event_log)
 
-        if args.mode != "cli":
-            sys.stderr.write(NOT_AVAILABLE_MESSAGES[args.mode] + "\n")
+        if args.mode == MODE_WEB:
+            if args.command is not None:
+                return fail(LABEL_VALIDATION, "ERR_VALIDATION", f"the web mode has no subcommands: {args.command}")
+            return web_command(args, context, engine_toml["web"])
+        if args.mode != MODE_CLI:
+            sys.stderr.write(DESKTOP_NOT_AVAILABLE + "\n")
             return exit_codes[str(LABEL_INTERNAL)]
         if args.command is None:
             return fail(LABEL_VALIDATION, "ERR_VALIDATION", "missing subcommand")

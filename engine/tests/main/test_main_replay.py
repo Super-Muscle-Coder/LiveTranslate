@@ -94,8 +94,10 @@ def test_replay_without_the_packs_is_pack_missing(run_main, data_root, tmp_path)
 
 
 def test_replay_is_cli_only(run_main, data_root, tmp_path):
+    # Chế độ web (mặc định) từ E-007a là máy chủ, không có lệnh con: từ chối ngay, không bao giờ khởi động máy chủ.
     result = run_main("--data-root", str(data_root), "replay", "--input", str(valid_request(tmp_path)))
-    assert result.returncode == 1 and result.stdout == ""
+    assert result.returncode == 2 and result.stdout == ""
+    assert "ERR_VALIDATION" in result.stderr and "subcommand" in result.stderr
 
 
 def test_import_pack_does_not_load_audio_or_model_libraries(decoy_local_appdata, tmp_path):

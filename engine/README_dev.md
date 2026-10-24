@@ -9,7 +9,7 @@ py -3.11 -m venv engine\.venv
 engine\.venv\Scripts\python -m pip install -r engine\requirements.txt -r engine\requirements-dev.txt
 ```
 
-`requirements.txt` hiện không có thư viện ngoài (chỉ thư viện chuẩn). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Không bao giờ `pip install` ngoài `engine\.venv`.
+`requirements.txt` là thư viện chạy, ghim chính xác (vào bộ cài; từ E-007a có `fastapi`, `uvicorn`, `python-multipart`). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Cài vào venv bằng pip của Python hệ thống (quy ước 16): `py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engineequirements.txt -r engineequirements-dev.txt`. Không bao giờ `pip install` ngoài `engine\.venv`.
 
 ## Chạy kiểm thử
 
@@ -26,7 +26,7 @@ Test không ghi vào `%LOCALAPPDATA%\LiveTranslate`: tiến trình con chạy v�
 engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--data-root DIR] <lệnh_con> ...
 ```
 
-Chỉ chế độ `cli` chạy được (E-001, E-002, E-006); lệnh con hiện có: `import-pack`, `replay`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Chế độ `web` (E-007) và `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr.
+Chế độ `cli` (E-001, E-002, E-006) và `web` (E-007a, mặc định) chạy được; `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Lệnh con của `cli`: `import-pack`, `replay`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr. Chế độ `web` không có lệnh con (đưa lệnh con vào: `ERR_VALIDATION` ra stderr, mã thoát 2).
 
 Main từ chối chạy (mã thoát 1) nếu `torch`, `faster_whisper` hoặc `whisper` import được.
 
@@ -51,7 +51,7 @@ event_log.current_path();  event_log.dropped_count;  event_log.close()
 
 ## Mở rộng `environment_config`
 
-Thêm khóa vào `configs/engine.toml`, thêm trường vào `EngineConfig` và `build_config` trong `main.py`. Cổng, token, origin phát triển thuộc E-007.
+Thêm khóa vào `configs/engine.toml`, thêm trường vào `EngineConfig` và `build_config` trong `main.py`. Cổng, origin phát triển, giới hạn thân và tải lên của máy chủ cục bộ nằm ở bảng `[web]` (xem "Chế độ web"); token không phải cấu hình mà sinh mỗi lần khởi động.
 
 
 ## Chạy kiểm thử theo làn (vận hành song song)
@@ -161,3 +161,64 @@ engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q
 ```
 
 Cần bốn gói `vad-silero`, `asr-vi-zipformer`, `asr-en-parakeet`, `mt-envit5` (`*-1.0.0.zip`) trong `LT_PACKS_DIR`; mất khoảng 1 phút, chủ yếu nhập gói. `-s` in `session_summary` và số tham khảo.
+
+
+## Chế độ web (E-007a)
+
+```
+engine\.venv\Scripts\python engine\main.py [--mode web] [--data-root DIR] [--port N] [--no-browser]
+```
+
+Máy chủ FastAPI + uvicorn (h11) chỉ nghe `127.0.0.1`, cổng ngẫu nhiên (`--port N` hoặc `[web].server_port` để cố định; cổng bận: thông báo ra stderr, mã thoát 1). Token phiên sinh mới mỗi lần chạy. `--port` và `--no-browser` chỉ có nghĩa ở `--mode web`; dùng với `cli` thì `ERR_VALIDATION` (mã thoát 2).
+
+Khi máy chủ đã nhận kết nối, engine in **đúng một** dòng ra stderr (đây là nơi duy nhất token xuất hiện; không vào tệp, nhật ký hay phản hồi) rồi mở trình duyệt mặc định tại đúng địa chỉ đó (bỏ qua nếu `--no-browser`; mở thất bại chỉ là cảnh báo):
+
+```
+listening: http://127.0.0.1:<cổng>/#api=http%3A%2F%2F127.0.0.1%3A<cổng>&token=<token>
+```
+
+Tham số nằm ở đoạn `#` (fragment) để trình duyệt không bao giờ gửi chúng đi; giao diện phải đọc rồi xóa bằng `history.replaceState`, giữ token trong `sessionStorage`. Dừng: Ctrl+C hoặc SIGTERM (uvicorn đóng kết nối, engine dừng phiên đang chạy rồi đóng nhật ký, mã thoát 0). Hợp đồng không có điểm `/shutdown`.
+
+Mọi điểm HTTP kiểm theo thứ tự Host (`127.0.0.1:<cổng>` hoặc `localhost:<cổng>`) → Origin (nếu có: origin của chính engine, hoặc `[web].dev_ui_origin` khi khác rỗng) → `Sec-Fetch-Site` (`cross-site` bị từ chối) → token trong tiêu đề `X-LT-Token`. Sai bất kỳ điều nào: `401 ERR_UNAUTHORIZED`, cùng một thân. Token trong query không được nhận (chỉ điểm form `http_download` dùng query `token`, E-009). `GET` vào đường không thuộc bảng và không mang `X-LT-Token` là điều hướng của trình duyệt: chỉ kiểm Host, phục vụ trang `ui_dist_dir` (SPA: đường không có phần mở rộng trả `index.html`; chưa biên dịch UI thì trả một trang chẩn đoán cố định). `/docs`, `/redoc`, `/openapi.json` luôn 404.
+
+Mã: `cross_cutting/web_server/` (`config.py` cấu hình, `routes.py` bảng tuyến, `guard.py` cổng kiểm, `body.py` đọc yêu cầu, `static.py` trang tĩnh, `app.py` ứng dụng, `launcher.py` ổ cắm/uvicorn/trình duyệt). Main chỉ ráp (`web_command`).
+
+### 15 điểm HTTP của E-007a
+
+| Điểm | Router (phương thức) | Nhãn khai báo |
+|---|---|---|
+| `GET /session/current` | `translate_live.get_session_state` | 200 |
+| `POST /session/start` | `translate_live.start_session` | 200 400 404 409 422 424 503 |
+| `POST /session/stop` | `translate_live.stop_session` | 200 400 404 |
+| `GET /packs` | `manage_packs.list_installed_http` | 200 |
+| `POST /packs/verify` | `manage_packs.verify_installed` | 200 |
+| `POST /packs/import` | `manage_packs.import_pack_http` | 200 400 404 422 |
+| `POST /packs/upload` (multipart) | `manage_packs.import_pack_upload` | 200 400 422 |
+| `POST /packs/remove` | `manage_packs.remove_pack` | 200 400 404 409 |
+| `GET /packs/licenses` | `manage_packs.list_licenses` | 200 |
+| `GET /settings` | `manage_settings.get_settings` | 200 |
+| `PUT /settings` | `manage_settings.save_settings` | 200 400 |
+| `GET /glossary` (query) | `manage_glossary.get_glossary_http` | 200 400 |
+| `PUT /glossary` | `manage_glossary.save_glossary` | 200 400 |
+| `GET /audio/devices` | `inspect_audio_input.list_devices` | 200 |
+| `POST /audio/probe` | `inspect_audio_input.probe_device` | 200 400 424 |
+
+Nhãn của Router = mã HTTP cùng số; thân là JSON UTF-8. Nhãn 200 với `ref: none` (`POST /packs/remove`) trả thân JSON `null`; danh sách trả mảng. Lỗi hình dạng vận chuyển (JSON hỏng/NaN/không phải đối tượng, `Content-Type` sai, thân vượt `json_body_max_bytes`, query lặp, thân hay query ở điểm `input: none`, multipart thừa/thiếu/trùng phần hoặc vượt `upload_max_mb`) là `400 ERR_VALIDATION`. Ngoại lệ không bắt được, hoặc nhãn Router trả mà hợp đồng không khai báo: `500 ERR_INTERNAL` "internal error"; stderr chỉ có tên lớp ngoại lệ và `METHOD path`. `POST /session/start` trả `503 ERR_NOT_READY` cho tới khi E-008 nạp hồ sơ máy — đúng hợp đồng.
+
+Hoãn: E-007b (`WS /ws/subtitles`, `WS-MSG render_ack`, `POST /clock/probe`), E-008 (`/machine/*`), E-009 (`/diagnostics/*`).
+
+### Thêm một điểm giao tiếp HTTP
+
+Thêm một dòng `Route(...)` vào `ROUTES` trong `routes.py` (phương thức, đường dẫn, form, tên Router, tên phương thức, kiểu đầu vào, nhãn khai báo) và đảm bảo Router có phương thức đó; thêm Router mới thì thêm vào `build_web_routers` của Main. `tests/web/test_contract_coverage.py` bắt tuyến dư, tuyến sót (phải xếp vào "đã làm" hoặc "hoãn") và nhãn sai.
+
+### Chạy với giao diện ở máy chủ phát triển khác cổng
+
+Đặt `[web].dev_ui_origin` (ví dụ `"http://localhost:5173"`) trong `configs/engine.toml`. Origin đó được qua cổng kiểm, phản hồi có `Access-Control-Allow-Origin` (+ `Vary: Origin`); `OPTIONS` tiền kiểm (không mang token) chỉ 204 khi Host đúng và Origin đúng bằng nó. Origin khác vẫn 401. Trang phải mang `#api=...&token=...` giống bản engine phục vụ.
+
+### Kiểm thử của làn E-007a
+
+```
+engine\.venv\Scripts\python -m pytest engine\tests\manage_settings engine\tests\web engine\tests\main engine\tests\contract\test_manage_settings_contract.py engine\tests\translate_live -q
+```
+
+Test máy chủ dùng Router giả (`tests/web/web_support.py`) và `TestClient`; test qua ổ cắm thật dùng uvicorn trong một luồng của test trên cổng 0 (không bao giờ cổng cố định). Test đầu-cuối thật (`e2e`, bỏ qua mặc định) ở `tests/e2e/test_e2e_web.py`, bật bằng `LT_PACKS_DIR`, `LT_PACK_ARCHIVES_DIR`, `LT_MODELS_DIR` như E-006.

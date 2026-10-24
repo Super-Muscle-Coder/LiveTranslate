@@ -51,13 +51,6 @@ def test_cli_bad_option_value_is_validation_error_on_stdout(run_main, data_root)
     assert_error_body(one_json_line(result), "ERR_VALIDATION")
 
 
-def test_default_mode_is_web_and_not_available(run_main, data_root):
-    result = run_main("--data-root", str(data_root))
-    assert result.returncode == 1
-    assert result.stdout == ""
-    assert "E-007" in result.stderr
-
-
 def test_desktop_mode_not_available(run_main, data_root):
     result = run_main("--mode", "desktop", "--data-root", str(data_root))
     assert result.returncode == 1
@@ -72,7 +65,7 @@ def test_no_process_log_file_is_created_without_events(run_main, data_root):
 
 def test_decoy_local_appdata_untouched(run_main, data_root, decoy_local_appdata):
     run_main("--mode", "cli", "--data-root", str(data_root))
-    run_main("--data-root", str(data_root))
+    run_main("--mode", "desktop", "--data-root", str(data_root))
     assert list(decoy_local_appdata.iterdir()) == []
 
 

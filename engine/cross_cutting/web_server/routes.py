@@ -1,0 +1,53 @@
+"""Bảng điểm giao tiếp HTTP: một dòng dữ liệu cho mỗi điểm, một bộ điều phối chung đọc bảng (W3).
+
+Thêm một điểm giao tiếp = thêm một dòng vào ROUTES (và Router của workflow đã có phương thức tương ứng).
+Nhãn khai báo chép từ api_contract; tests/web/test_contract_coverage.py đối chiếu bảng với hợp đồng.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+INPUT_NONE = "none"
+INPUT_QUERY = "query"  # GET: các trường của input đi trong query string
+INPUT_JSON = "json"  # POST/PUT: thân JSON
+INPUT_UPLOAD = "upload"  # POST multipart/form-data (form http_upload)
+
+FORM_HTTP = "http"
+FORM_UPLOAD = "http_upload"
+FORM_DOWNLOAD = "http_download"
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    path: str
+    form: str
+    router: str  # tên workflow trong tập Router do Main trao
+    method_name: str  # tên phương thức Router = khóa endpoint trong api_contract
+    input_kind: str
+    labels: tuple  # nhãn kết quả khai báo (200 và các nhãn lỗi); 401 và 500 áp dụng ngầm
+
+    @property
+    def key(self) -> str:
+        return f"{self.method} {self.path}"
+
+
+ROUTES: tuple = (
+    Route("GET", "/session/current", FORM_HTTP, "translate_live", "get_session_state", INPUT_NONE, (200,)),
+    Route("POST", "/session/start", FORM_HTTP, "translate_live", "start_session", INPUT_JSON, (200, 400, 404, 409, 422, 424, 503)),
+    Route("POST", "/session/stop", FORM_HTTP, "translate_live", "stop_session", INPUT_JSON, (200, 400, 404)),
+    Route("GET", "/packs", FORM_HTTP, "manage_packs", "list_installed_http", INPUT_NONE, (200,)),
+    Route("POST", "/packs/verify", FORM_HTTP, "manage_packs", "verify_installed", INPUT_NONE, (200,)),
+    Route("POST", "/packs/import", FORM_HTTP, "manage_packs", "import_pack_http", INPUT_JSON, (200, 400, 404, 422)),
+    Route("POST", "/packs/upload", FORM_UPLOAD, "manage_packs", "import_pack_upload", INPUT_UPLOAD, (200, 400, 422)),
+    Route("POST", "/packs/remove", FORM_HTTP, "manage_packs", "remove_pack", INPUT_JSON, (200, 400, 404, 409)),
+    Route("GET", "/packs/licenses", FORM_HTTP, "manage_packs", "list_licenses", INPUT_NONE, (200,)),
+    Route("GET", "/settings", FORM_HTTP, "manage_settings", "get_settings", INPUT_NONE, (200,)),
+    Route("PUT", "/settings", FORM_HTTP, "manage_settings", "save_settings", INPUT_JSON, (200, 400)),
+    Route("GET", "/glossary", FORM_HTTP, "manage_glossary", "get_glossary_http", INPUT_QUERY, (200, 400)),
+    Route("PUT", "/glossary", FORM_HTTP, "manage_glossary", "save_glossary", INPUT_JSON, (200, 400)),
+    Route("GET", "/audio/devices", FORM_HTTP, "inspect_audio_input", "list_devices", INPUT_NONE, (200,)),
+    Route("POST", "/audio/probe", FORM_HTTP, "inspect_audio_input", "probe_device", INPUT_JSON, (200, 400, 424)),
+)
+
+ROUTER_NAMES = tuple(sorted({route.router for route in ROUTES}))

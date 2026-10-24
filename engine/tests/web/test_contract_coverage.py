@@ -1,0 +1,146 @@
+"""Việc 4: khóa chống bịa và chống sót — bảng tuyến của máy chủ đối chiếu với api_contract.yaml."""
+from __future__ import annotations
+
+import importlib
+import inspect
+
+import pytest
+
+from contract_types import load_api_contract
+from cross_cutting.web_server.app import STATIC_ROUTE_NAME
+from cross_cutting.web_server.routes import INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTES
+
+from web_support import auth, call_route, fake_routers, json_of, make_client
+
+NETWORK_FORMS = {"http", "http_upload", "http_download", "websocket", "ws_message"}
+
+# Điểm external chưa làm ở E-007a, mỗi điểm một phiên chủ.
+DEFERRED = {
+    "WS /ws/subtitles": "E-007b", "WS-MSG render_ack": "E-007b", "POST /clock/probe": "E-007b",
+    "GET /machine/hardware": "E-008", "POST /machine/assess": "E-008", "GET /machine/profile": "E-008", "PUT /machine/tier": "E-008",
+    "POST /diagnostics/export": "E-009", "GET /diagnostics/download": "E-009",
+}
+
+ROUTER_CLASSES = {
+    "translate_live": ("workflows.translate_live.routers", "TranslateLiveRouter"),
+    "manage_packs": ("workflows.manage_packs.routers", "ManagePacksRouter"),
+    "manage_settings": ("workflows.manage_settings.routers", "ManageSettingsRouter"),
+    "manage_glossary": ("workflows.manage_glossary.routers", "ManageGlossaryRouter"),
+    "inspect_audio_input": ("workflows.inspect_audio_input.routers", "InspectAudioInputRouter"),
+}
+
+
+def contract_endpoints() -> dict:
+    """address -> (workflow, endpoint_key, endpoint) cho mọi điểm external dạng mạng của Điều khoản B."""
+    found = {}
+    for workflow, body in load_api_contract()["clause_b_engine"].items():
+        if not isinstance(body, dict) or "endpoints" not in body:
+            continue
+        for key, endpoint in body["endpoints"].items():
+            if "external" in endpoint["called_by"] and endpoint["form"] in NETWORK_FORMS:
+                assert endpoint["address"] not in found
+                found[endpoint["address"]] = (workflow, key, endpoint)
+    return found
+
+
+def route_by_key() -> dict:
+    return {route.key: route for route in ROUTES}
+
+
+def test_every_network_endpoint_is_done_or_deferred_exactly_once():
+    contract = set(contract_endpoints())
+    done, deferred = set(route_by_key()), set(DEFERRED)
+    assert not (done & deferred)
+    assert done | deferred == contract, (
+        f"missing from both: {sorted(contract - done - deferred)}; invented: {sorted((done | deferred) - contract)}"
+    )
+    assert len(ROUTES) == len(done) == 15
+
+
+def test_each_route_row_matches_the_contract_endpoint():
+    endpoints = contract_endpoints()
+    for route in ROUTES:
+        workflow, key, endpoint = endpoints[route.key]
+        assert route.router == workflow and route.method_name == key, route.key
+        assert route.form == endpoint["form"], route.key
+        assert route.labels == tuple(sorted(endpoint["output"])), route.key
+        if endpoint["input"] in ("none", None):
+            expected = INPUT_NONE
+        elif endpoint["form"] == "http_upload":
+            expected = INPUT_UPLOAD
+        else:
+            expected = INPUT_QUERY if route.method == "GET" else INPUT_JSON
+        assert route.input_kind == expected, route.key
+
+
+def test_registered_routes_are_exactly_the_table_and_all_in_the_contract():
+    client, _ = make_client()
+    registered = set()
+    for r in client.app.routes:
+        if getattr(r, "name", None) == STATIC_ROUTE_NAME:
+            continue
+        for method in r.methods:
+            registered.add(f"{method} {r.path}")
+    assert registered == set(route_by_key()) and registered <= set(contract_endpoints())
+
+
+@pytest.mark.parametrize("route", ROUTES, ids=[r.key for r in ROUTES])
+def test_real_router_class_has_the_method_with_the_right_arity(route):
+    module, name = ROUTER_CLASSES[route.router]
+    method = getattr(getattr(importlib.import_module(module), name), route.method_name)
+    parameters = [p for p in inspect.signature(method).parameters if p != "self"]
+    assert len(parameters) == (0 if route.input_kind == INPUT_NONE else 1), route.key
+
+
+def test_router_names_in_the_table_are_exactly_the_five_workflows():
+    assert {r.router for r in ROUTES} == set(ROUTER_CLASSES)
+
+
+@pytest.mark.parametrize("route", ROUTES, ids=[r.key for r in ROUTES])
+def test_every_declared_label_maps_to_the_same_http_status_and_error_code(route):
+    endpoint = contract_endpoints()[route.key][2]
+    client, routers = make_client()
+    router = routers[route.router]
+    for label, spec in endpoint["output"].items():
+        if label == 200:
+            router.script[route.method_name] = (200, {"sample": 1})
+        else:
+            router.script[route.method_name] = (label, {"code": spec["code"], "message": "m", "details": None})
+        response = call_route(client, route)
+        assert response.status_code == label, (route.key, label)
+        body = json_of(response)
+        if label != 200:
+            assert set(body) == {"code", "message", "details"} and body["code"] == spec["code"]
+
+
+@pytest.mark.parametrize("route", ROUTES, ids=[r.key for r in ROUTES])
+def test_a_label_the_contract_does_not_declare_is_500(route):
+    undeclared = next(label for label in (409, 404, 422, 424, 503, 400, 502) if label not in route.labels)
+    client, routers = make_client()
+    routers[route.router].script[route.method_name] = (undeclared, {"code": "ERR_CONFLICT", "message": "m", "details": None})
+    response = call_route(client, route)
+    assert response.status_code == 500 and json_of(response)["code"] == "ERR_INTERNAL"
+
+
+@pytest.mark.parametrize("route", ROUTES, ids=[r.key for r in ROUTES])
+def test_router_is_called_with_the_right_shape_of_arguments(route):
+    client, routers = make_client()
+    assert call_route(client, route).status_code == 200
+    (name, args), = routers[route.router].calls
+    assert name == route.method_name
+    if route.input_kind == INPUT_NONE:
+        assert args == ()
+    elif route.input_kind == INPUT_QUERY:
+        assert args == ({"source_lang": "aa", "target_lang": "bb"},)
+    elif route.input_kind == INPUT_JSON:
+        assert args == ({"k": "v"},)
+    else:
+        assert args == ({"file_name": "x.zip", "content": b"PK-bytes"},)
+
+
+def test_unregistered_deferred_endpoints_answer_404_after_the_guard():
+    client, _ = make_client()
+    for address in DEFERRED:
+        method, _, path = address.partition(" ")
+        if method in ("GET", "POST", "PUT"):
+            assert client.request(method, path, headers=auth()).status_code == 404, address

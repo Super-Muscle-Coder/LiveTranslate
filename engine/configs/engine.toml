@@ -34,3 +34,13 @@ forbidden_modules = ["torch", "faster_whisper", "whisper"]
 502 = 7
 503 = 8
 401 = 9
+
+# Máy chủ cục bộ của chế độ web (E-007a). Chỉ Main đọc; bind luôn là 127.0.0.1.
+# server_port = 0: cổng trống do hệ điều hành chọn mỗi lần khởi động. ui_dist_dir tương đối với gốc kho (cha của engine\).
+[web]
+server_port = 0
+ui_dist_dir = "ui/dist"
+dev_ui_origin = ""
+json_body_max_bytes = 1048576
+upload_max_mb = 1024
+browser_open_timeout_s = 10

@@ -1,0 +1,18 @@
+# Giá trị nội bộ của manage_settings (mỗi số có tên). settings_file là giá trị ranh giới
+# (environment_config) do Main đọc và trao xuống, không nằm ở đây.
+# S1: giá trị mặc định khi chưa có tệp hoặc tệp hỏng. Đây là cấu hình, không phải danh sách ngôn ngữ:
+# ngôn ngữ là dữ liệu của gói, workflow chỉ kiểm định dạng mã.
+default_ui_language = "vi"
+default_source_lang = "vi"
+default_target_lang = "en"
+default_subtitle_font_scale = 1.0
+default_subtitle_theme = "system"
+default_show_source_line = true
+default_measurement_mode = false
+default_glossary_enabled = true
+# S2: khoảng hợp lệ của cỡ chữ phụ đề và độ dài tối đa tên thiết bị / loại driver.
+font_scale_min = 0.5
+font_scale_max = 3.0
+device_text_max_chars = 256
+# S3: dạng hợp lệ của mã ngôn ngữ (ISO 639-1 chữ thường).
+language_code_pattern = '^[a-z]{2}$'

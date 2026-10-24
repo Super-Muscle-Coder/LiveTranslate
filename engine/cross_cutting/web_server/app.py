@@ -1,0 +1,293 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: cross_cutting.web_server
+# clause: clause_b_engine
+# component: app
+# last_updated_by: coding-agent@2026-10-24#007a
+# last_updated_at: 2026-10-24T09:45:00+07:00
+#
+# EXPERIENCES:
+#   - id: web_server-EXP-001
+#     content: >
+#       Hạ tầng cắt ngang (không phải workflow): config.py (WebConfig), routes.py (bảng 15 điểm, một dòng dữ liệu mỗi điểm), guard.py
+#       (Host -> Origin -> Sec-Fetch-Site -> token, mọi lỗi cùng một thân 401), body.py (JSON/multipart/query -> đối số Router),
+#       static.py (trang ui, chỉ Host), app.py (create_app: middleware cổng kiểm + bộ điều phối chung), launcher.py (ổ cắm, uvicorn,
+#       mở trình duyệt, tắt êm). Router đồng bộ chạy trong threadpool nên start_session chặn không làm đứng yêu cầu khác. Không dùng
+#       mô hình pydantic: FastAPI tự kiểm hình dạng sẽ trả 422 sai nhãn; /docs, /redoc, /openapi.json tắt, và trang tĩnh trả 404.
+#   - id: web_server-EXP-002
+#     content: >
+#       Cổng kiểm là middleware ASGI thuần ngoài cùng, nên 401 đến TRƯỚC mọi 404/405 (không có oracle về đường dẫn). GET vào đường
+#       không thuộc bảng là trang tĩnh (chỉ Host); mọi phương thức khác, và mọi phương thức trên đường thuộc bảng, kiểm đủ ba điều
+#       rồi mới 404. Token ở điểm http/http_upload CHỈ trong tiêu đề X-LT-Token (token trong query -> 401); điểm http_download dùng
+#       query `token` (chưa có điểm nào ở E-007a: guard có hàm và test đơn vị). check_websocket của guard để E-007b dùng lại.
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE:
+#   - claim: >
+#       Test web xanh, ổn định qua ba lần chạy liên tiếp; 35 phép cắn thử một đoạn (web, manage_settings, translate_live C5/C6): 34 bị
+#       bắt ngay, 1 sống sót (bỏ giới hạn thân khi đọc theo luồng, vì chỉ có test qua Content-Length) nên đã thêm test thân chunked và
+#       giờ bị bắt. Phép cắn đơn _unsafe của static.py chỉ bị bắt ở test đơn vị vì relative_to che chắn (hai lớp phòng thủ chồng nhau);
+#       bỏ cả hai thì test qua ổ cắm thật đỏ.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\manage_settings engine\tests\web engine\tests\main
+#       engine\tests\contract\test_manage_settings_contract.py engine\tests\translate_live -q  (x3)
+#     result: >
+#       610 passed ba lần (38,9 s mỗi lần). E2E thật (tests/e2e/test_e2e_web.py, 4 test): 4 passed trong 44 s trên Windows, gồm tiến trình
+#       engine thật dừng bằng Ctrl+Break (mã thoát 0), phiên vi->en qua HTTP với Router và gói thật (final 3, translated 3), bản start
+#       thứ hai khi đang nạp -> 409, tải gói thật lên -> 200.
+#     recorded_at: 2026-10-24T09:40:00+07:00
+#
+# NOTES:
+#   - content: >
+#       Thư viện ghim: fastapi==0.143.0 (phát hành 2026-10-08), uvicorn==0.54.0 (2026-09-25), python-multipart==0.0.32 (2026-06-04);
+#       dev: httpx==0.28.1. Kéo theo (pip tự cài): starlette 1.9.0, pydantic 2.14.1 + pydantic_core 2.50.1 (DUY NHẤT có phần native:
+#       _pydantic_core.pyd, cho P-000), anyio 4.15.1, h11 0.16.0, click 8.5.0, idna, typing_extensions, typing_inspection 0.4.4,
+#       annotated_types, annotated_doc, opentelemetry-api 1.45.1 (fastapi 0.143 bắt buộc, thuần Python). Không uvloop/httptools/websockets.
+#       Giấy phép cùng loại MIT/BSD/Apache-2.0. uvicorn 0.54 có thêm các giao thức 'zttp'/'zuvloop' (chọn tường minh h11 + asyncio).
+#       Cảnh báo pytest: starlette TestClient báo "install httpx2" (chỉ cảnh báo, không đổi test).
+#     written_at: 2026-10-24
+#   - content: >
+#       Số tham khảo (Windows 11, máy phát triển, không giới hạn nhân): khởi động `--mode web` tới dòng `listening:` 1,33 s (gồm nạp
+#       sherpa-onnx/ctranslate2 vì dựng chuỗi phiên ngay lúc khởi động; chưa làm nạp chậm). Tải lên 300 MB dữ liệu ngẫu nhiên (x.zip, 422):
+#       đỉnh cấp phát Python (tracemalloc, cả tiến trình) 2,00 x kích thước tệp (600 MiB), dưới ngưỡng 2,5 x nên KHÔNG đề xuất tải lên theo
+#       luồng; chưa đo gói hợp lệ cỡ lớn (service import_upload có thể sao chép thêm).
+#     written_at: 2026-10-24
+#   - content: >
+#       GET vào đường ngoài bảng mà mang X-LT-Token là lời gọi API chứ không phải điều hướng: đi qua cổng kiểm đủ rồi 404 (không nhận nhầm
+#       thành trang SPA 200). Router của năm workflow trả 400/404... bằng nhãn riêng; ValueError của điểm không có nhãn 400 thành 500.
+#     written_at: 2026-10-24
+#   - content: >
+#       Cần cho E-007b: create_app nhận thêm bảng tuyến WebSocket mà không đổi cổng kiểm. Guard.check_websocket đã kiểm Host/Origin/
+#       token (query `token`) và middleware từ chối bằng websocket.close 4401 TRƯỚC khi chấp nhận kết nối; launcher đang đặt ws="none"
+#       cho uvicorn, E-007b đổi khi thêm thư viện websockets. F4: publish_subtitles đang ghi nhật ký khi giữ khóa toàn cục; F5:
+#       giao diện không được giả định session_ready đến trước source_ended với tệp rất ngắn.
+#     written_at: 2026-10-24
+# ===WCA-CHECKPOINT-END===
+from __future__ import annotations
+
+import json
+import sys
+
+from fastapi import FastAPI, Request
+from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from .body import (
+    BadRequest,
+    parse_json_object,
+    parse_query,
+    read_limited,
+    read_upload,
+    require_json_content_type,
+)
+from .config import WebConfig
+from .guard import (
+    UNAUTHORIZED_BODY,
+    WS_CLOSE_UNAUTHORIZED,
+    TOKEN_HEADER,
+    Guard,
+    decode_headers,
+)
+from .routes import FORM_DOWNLOAD, INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTER_NAMES, ROUTES, Route
+from .static import StaticSite, content_security_policy
+
+ERR_VALIDATION = "ERR_VALIDATION"
+ERR_NOT_FOUND = "ERR_NOT_FOUND"
+ERR_INTERNAL = "ERR_INTERNAL"
+LABEL_OK = 200
+LABEL_VALIDATION = 400
+LABEL_NOT_FOUND = 404
+LABEL_INTERNAL = 500
+JSON_MEDIA_TYPE = "application/json; charset=utf-8"
+CORS_ALLOWED_HEADERS = "X-LT-Token, Content-Type"
+PREFLIGHT_STATUS = 204
+UNAUTHORIZED_STATUS = 401
+ALL_METHODS = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD"]
+STATIC_ROUTE_NAME = "static"
+STATIC_ROUTE_PATH = "/{static_path:path}"
+STATIC_METHOD = "GET"
+SECURITY_HEADERS = {
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+}
+
+
+def error_body(code: str, message: str, details: str | None = None) -> dict:
+    return {"code": code, "message": message, "details": details}
+
+
+def json_response(status: int, body) -> Response:
+    payload = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    return Response(content=payload, status_code=status, media_type=JSON_MEDIA_TYPE)
+
+
+def error_response(status: int, code: str, message: str) -> Response:
+    return json_response(status, error_body(code, message))
+
+
+def _log_failure(what: str, route_key: str) -> None:
+    # Chỉ tên lớp ngoại lệ và `METHOD path` của bảng tuyến: không thân, không query, không tiêu đề (quy ước 6, W8).
+    sys.stderr.write(f"web_server: {what} {route_key}\n")
+    sys.stderr.flush()
+
+
+def is_static_request(method: str, path: str, headers, api_methods: dict) -> bool:
+    """GET vào đường ngoài bảng và không mang X-LT-Token là điều hướng của trình duyệt -> trang tĩnh (chỉ Host).
+    Lời gọi API luôn mang token, nên đường lạ có token đi vào cổng kiểm đủ rồi 404, không bao giờ nhận nhầm một trang HTML."""
+    return method == STATIC_METHOD and path not in api_methods and TOKEN_HEADER not in headers
+
+
+class GuardMiddleware:
+    """Middleware ASGI thuần, ngoài cùng: kiểm Host/Origin/Sec-Fetch-Site/token trước mọi bộ định tuyến (W4, W6)."""
+
+    def __init__(self, app, guard: Guard, api_methods: dict, preflight_methods: list):
+        self.app = app
+        self._guard = guard
+        self._api_methods = api_methods
+        self._preflight_methods = preflight_methods
+
+    async def __call__(self, scope, receive, send):
+        kind = scope["type"]
+        if kind == "lifespan":
+            await self.app(scope, receive, send)
+            return
+        headers = decode_headers(scope["headers"])
+        query_string = scope.get("query_string", b"")
+        if kind == "websocket":
+            if not self._guard.check_websocket(headers, query_string):
+                await send({"type": "websocket.close", "code": WS_CLOSE_UNAUTHORIZED})
+                return
+            await self.app(scope, receive, send)
+            return
+        method, path = scope["method"], scope["path"]
+        if method == "OPTIONS":
+            await self._preflight(path, headers, send)
+            return
+        static_page = is_static_request(method, path, headers, self._api_methods)
+        allowed = (
+            self._guard.check_host_only(headers) if static_page else self._guard.check_full(headers, path, query_string)
+        )
+        if not allowed:
+            await self._reply(send, headers, UNAUTHORIZED_STATUS, UNAUTHORIZED_BODY, JSON_MEDIA_TYPE)
+            return
+        await self.app(scope, receive, self._wrap(send, headers))
+
+    async def _preflight(self, path: str, headers: dict, send) -> None:
+        if not self._guard.preflight_ok(headers):
+            await self._reply(send, headers, UNAUTHORIZED_STATUS, UNAUTHORIZED_BODY, JSON_MEDIA_TYPE)
+            return
+        methods = sorted(self._api_methods.get(path, ())) or self._preflight_methods
+        extra = [
+            (b"access-control-allow-methods", ", ".join(methods).encode("latin-1")),
+            (b"access-control-allow-headers", CORS_ALLOWED_HEADERS.encode("latin-1")),
+        ]
+        await self._reply(send, headers, PREFLIGHT_STATUS, b"", None, extra)
+
+    async def _reply(self, send, headers, status, body: bytes, media_type, extra=()) -> None:
+        raw = [(b"content-length", str(len(body)).encode("latin-1"))]
+        if media_type:
+            raw.append((b"content-type", media_type.encode("latin-1")))
+        raw.extend(extra)
+        wrapped = self._wrap(send, headers)
+        await wrapped({"type": "http.response.start", "status": status, "headers": raw})
+        await wrapped({"type": "http.response.body", "body": body})
+
+    def _wrap(self, send, headers: dict):
+        cors_origin = self._guard.cors_origin(headers)
+
+        async def wrapped(message):
+            if message["type"] == "http.response.start":
+                raw = list(message.get("headers", []))
+                present = {name.lower() for name, _ in raw}
+                for name, value in SECURITY_HEADERS.items():
+                    if name.encode("latin-1") not in present:
+                        raw.append((name.encode("latin-1"), value.encode("latin-1")))
+                if cors_origin is not None:
+                    raw.append((b"access-control-allow-origin", cors_origin.encode("latin-1")))
+                    raw.append((b"vary", b"Origin"))
+                message = {**message, "headers": raw}
+            await send(message)
+
+        return wrapped
+
+
+def _make_handler(route: Route, router, config: WebConfig):
+    method = getattr(router, route.method_name)
+    declared = set(route.labels) | {LABEL_INTERNAL}
+
+    async def read_args(request: Request) -> tuple:
+        query_string = request.scope.get("query_string", b"")
+        if route.input_kind == INPUT_QUERY:
+            await read_limited(request, 0)  # thân phải rỗng: dư một byte là BadRequest
+            return (parse_query(query_string),)
+        if query_string:
+            raise BadRequest("unexpected query string")
+        if route.input_kind == INPUT_NONE:
+            await read_limited(request, 0)
+            return ()
+        if route.input_kind == INPUT_UPLOAD:
+            return (await read_upload(request, config.upload_max_bytes),)
+        if route.input_kind == INPUT_JSON:
+            require_json_content_type(request.headers)
+            return (parse_json_object(await read_limited(request, config.json_body_max_bytes)),)
+        raise AssertionError(route.input_kind)
+
+    async def handler(request: Request):
+        try:
+            args = await read_args(request)
+        except BadRequest as exc:
+            return error_response(LABEL_VALIDATION, ERR_VALIDATION, str(exc))
+        try:
+            label, body = await run_in_threadpool(method, *args)
+            if label not in declared:
+                _log_failure(f"undeclared label {label}", route.key)
+                return error_response(LABEL_INTERNAL, ERR_INTERNAL, "internal error")
+            return json_response(label, body)
+        except Exception as exc:
+            _log_failure(type(exc).__name__, route.key)
+            return error_response(LABEL_INTERNAL, ERR_INTERNAL, "internal error")
+
+    return handler
+
+
+def create_app(routers: dict, config: WebConfig, token: str, port: int) -> FastAPI:
+    """Dựng ứng dụng ASGI. `routers`: tên workflow -> đối tượng Router (Main trao). Chỉ gọi phương thức Router đã khai báo."""
+    missing = [name for name in ROUTER_NAMES if name not in routers]
+    if missing:
+        raise ValueError(f"missing routers: {', '.join(missing)}")
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    api_methods: dict[str, set] = {}
+    for route in ROUTES:
+        app.add_api_route(route.path, _make_handler(route, routers[route.router], config), methods=[route.method])
+        api_methods.setdefault(route.path, set()).add(route.method)
+
+    site = StaticSite(config.ui_dist_dir, port)
+    csp = content_security_policy(port)
+
+    async def static_or_not_found(request: Request):
+        path = request.scope["path"]
+        if is_static_request(request.method, path, request.headers, api_methods):
+            found = site.respond(path)
+            if found is not None:
+                return Response(
+                    content=found.body, status_code=found.status, media_type=found.content_type,
+                    headers={"content-security-policy": csp},
+                )
+        return error_response(LABEL_NOT_FOUND, ERR_NOT_FOUND, "not found")
+
+    app.add_api_route(STATIC_ROUTE_PATH, static_or_not_found, methods=ALL_METHODS, name=STATIC_ROUTE_NAME)
+
+    async def http_error(_request: Request, exc: StarletteHTTPException):
+        code = ERR_NOT_FOUND if exc.status_code in (404, 405) else ERR_INTERNAL
+        status = LABEL_NOT_FOUND if exc.status_code in (404, 405) else LABEL_INTERNAL
+        return error_response(status, code, "not found" if status == LABEL_NOT_FOUND else "internal error")
+
+    app.add_exception_handler(StarletteHTTPException, http_error)
+
+    download_paths = frozenset(route.path for route in ROUTES if route.form == FORM_DOWNLOAD)
+    guard = Guard(token, port, config.dev_ui_origin, download_paths)
+    preflight_methods = sorted({route.method for route in ROUTES})
+    app.add_middleware(GuardMiddleware, guard=guard, api_methods=api_methods, preflight_methods=preflight_methods)
+    return app
