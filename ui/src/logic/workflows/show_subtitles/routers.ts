@@ -1,0 +1,44 @@
+import type { InputFormatCode, ViewResult } from '../../shared/results'
+import type { AckView, OpenWindowView, RenderAckDraft, SubtitleBoardView } from './entities'
+import type { ShowSubtitlesServices } from './services'
+
+export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sessionIdPattern: RegExp) {
+  return {
+    // The listener is called at once with the current board, then on every frame. Returns the unsubscribe function.
+    subscribe(listener: (view: SubtitleBoardView) => void): () => void {
+      return services.subscribe(listener)
+    },
+
+    clear(): ViewResult<SubtitleBoardView> {
+      return services.clear()
+    },
+
+    // A screen reports that it has PAINTED the board up to frame `seq` of session `sessionId`.
+    acknowledgeRendered(draft: RenderAckDraft): ViewResult<AckView> {
+      const errors: Record<string, InputFormatCode> = {}
+      if (!Number.isSafeInteger(draft.seq) || draft.seq < 0) errors.seq = 'not_integer'
+      if (draft.sessionId === '') errors.sessionId = 'required'
+      else if (!sessionIdPattern.test(draft.sessionId)) errors.sessionId = 'violates_type_constraint'
+      if (Object.keys(errors).length > 0) return services.rejectInput(errors)
+      return services.acknowledgeRendered(draft.seq, draft.sessionId)
+    },
+
+    openSubtitlesOnlyWindow(): ViewResult<OpenWindowView> {
+      return services.openSubtitlesOnlyWindow()
+    },
+  }
+}
+
+// Everything the screens zone needs, importable from this file only (R8).
+export type ShowSubtitlesRouters = ReturnType<typeof createShowSubtitlesRouters>
+export type { ViewResult } from '../../shared/results'
+export type {
+  AckView,
+  NoticeSeverity,
+  OpenWindowView,
+  PaintTarget,
+  PhaseName,
+  RenderAckDraft,
+  SubtitleBoardView,
+  SubtitleLineView,
+} from './entities'

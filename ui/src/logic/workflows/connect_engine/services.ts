@@ -2,8 +2,8 @@
 // workflow: connect_engine
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-24#U001
-// last_updated_at: 2026-10-24T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: connect_engine-EXP-001
@@ -33,10 +33,17 @@
 //       observed because POST /session/start returns 503 until E-008.
 //     attempts: []
 //
-// EVIDENCE: []
+// EVIDENCE:
+//   - id: connect_engine-EV-001
+//     content: >
+//       2026-10-25 (U-002): `npm run check` x3 exit 0. New tests: fresh client_id for a tab opened with a fragment (adapters),
+//       notice effects on the session state and the periodic re-read of GET /session/current (services). Real run: the
+//       engine log had three different client_ids for three tabs and the page showed no "replaced" (see main-EV-008).
 //
 // NOTES:
-//   - acknowledgeOnReceipt is true for U-001 only (the status page paints no subtitles); U-002 must turn it off.
+//   - U-002: acknowledgeOnReceipt is now false. Session state comes from the frame stream (notice effects in Configs)
+//     and from GET /session/current at connect and on every clock probe (F3 of U-001). The connection itself is kept by
+//     the app root (screens), not by the status page.
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
 import type { ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
@@ -176,6 +183,11 @@ export function createConnectEngineServices(
   function handleFrame(frame: StreamMessage): void {
     framesReceived += 1
     if (frame.seq > lastSeq) lastSeq = frame.seq
+    if (frame.notice !== null) {
+      const effect = cfg.noticeSessionEffects[frame.notice.code]
+      if (effect === 'active') sessionActive = true
+      else if (effect === 'inactive') sessionActive = false
+    }
     for (const listener of frameListeners) listener(frame)
     if (cfg.acknowledgeOnReceipt) {
       const sessionId = frame.subtitle?.session_id ?? frame.notice?.session_id ?? null
@@ -242,7 +254,16 @@ export function createConnectEngineServices(
     )
   }
 
-  async function runClockProbe(): Promise<void> {
+  async function refreshSessionState(myGeneration: number): Promise<void> {
+    const state = await adapters.getSessionState()
+    if (myGeneration !== generation) return
+    if (state.kind === 'ok') {
+      sessionActive = state.data.active
+      emit()
+    }
+  }
+
+  async function runClockProbe(rereadSession: boolean): Promise<void> {
     if (clientId === null) return
     const myGeneration = generation
     const sentAt = adapters.nowWallMs()
@@ -251,6 +272,7 @@ export function createConnectEngineServices(
     switch (reply.kind) {
       case 'ok':
         roundTripMs = adapters.nowWallMs() - sentAt
+        if (rereadSession) void refreshSessionState(myGeneration) // a user stop sends no notice, so the periodic probe also re-reads the session
         // Same definition as the engine's clock_offset_estimated: client clock minus engine clock (one way).
         clockOffsetMs = reply.data.client_wall_ms - reply.data.engine_wall_ms
         emit()
@@ -267,8 +289,8 @@ export function createConnectEngineServices(
   }
 
   function startClockProbing(): void {
-    void runClockProbe()
-    probeTimer = adapters.every(cfg.clockProbeIntervalMs, () => void runClockProbe())
+    void runClockProbe(false) // right after connect: the connect probe has just read the session
+    probeTimer = adapters.every(cfg.clockProbeIntervalMs, () => void runClockProbe(true))
   }
 
   function rejectedFrom(error: ErrorBody): ViewResult<ConnectionView> {

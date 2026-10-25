@@ -1,0 +1,25 @@
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.track {
+  flex: 1;
+  height: var(--size-meter-height);
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.value {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}

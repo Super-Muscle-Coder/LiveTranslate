@@ -1,0 +1,47 @@
+// Types only. Realises data_schema.yaml v1.1.0 `stream_message`, `display_item`, `session_notice`, `notice_code` for
+// the interface workflows that receive frames from the workflow that holds the socket (R2: they never import it).
+// shared/tests/frames_conformance.test.ts compares these with the YAML.
+
+export type NoticeCodeName =
+  | 'session_ready'
+  | 'source_ended'
+  | 'mic_silent'
+  | 'mic_lost'
+  | 'mic_recovered'
+  | 'audio_dropped'
+  | 'low_quality_microphone'
+  | 'partials_paused_overload'
+  | 'mt_fallback_active'
+  | 'recognition_failed'
+  | 'translation_failed'
+
+export type FrameItem = {
+  session_id: string
+  kind: 'source_partial' | 'source_final' | 'translation'
+  segment_id: number
+  language: string
+  text: string
+  stable_prefix_chars: number | null
+  stream_ms: number
+}
+
+export type FrameNotice = {
+  session_id: string
+  level: 'info' | 'warn' | 'error'
+  code: NoticeCodeName
+  detail: string | null
+  stream_ms: number | null
+}
+
+export type StreamFrame = {
+  seq: number
+  channel: 'subtitle' | 'notice'
+  engine_wall_ms: number
+  subtitle: FrameItem | null
+  notice: FrameNotice | null
+}
+
+export interface FrameSource {
+  // Returns the unsubscribe function.
+  subscribe(listener: (frame: StreamFrame) => void): () => void
+}

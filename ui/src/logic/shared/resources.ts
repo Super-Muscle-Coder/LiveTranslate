@@ -9,7 +9,7 @@ export interface HttpClient {
   send(
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
-    options: { query: Record<string, string> | null; body: unknown | null },
+    options: { query: Record<string, string> | null; body: unknown | null; timeoutMs: number },
   ): Promise<Transport>
 }
 
@@ -58,4 +58,37 @@ export interface Clock {
 
 export interface IdSource {
   newClientId(): string
+}
+
+// Opens the subtitles-only window (a new tab that shows nothing but subtitles). `false` = the browser blocked it.
+export interface WindowOpener {
+  openSubtitlesOnly(): boolean
+}
+
+// --- Ports: how one interface workflow reaches another one without importing it (R2). Main fills them in. ---
+
+// A screen reports that it painted frame `seq`. true = the report was written to an open connection.
+export interface RenderAcknowledger {
+  acknowledge(seq: number, sessionId: string): boolean
+}
+
+// The part of user_settings that a session start needs to read and to remember.
+export type SelectionSettings = {
+  sourceLang: string
+  targetLang: string
+  deviceName: string | null
+  hostApi: string | null
+  measurementMode: boolean
+}
+
+export interface SettingsPort {
+  // null = the settings could not be read
+  load(): Promise<SelectionSettings | null>
+  // true = saved
+  saveSelection(selection: Omit<SelectionSettings, 'measurementMode'>): Promise<boolean>
+}
+
+export interface MachinePort {
+  // true = the machine profile is in place and the engine applied it
+  ensureProfile(): Promise<boolean>
 }

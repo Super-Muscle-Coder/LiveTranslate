@@ -2,8 +2,8 @@
 // workflow: scaffold_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-24#U001
-// last_updated_at: 2026-10-24T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: scaffold_ui-EXP-002
@@ -23,7 +23,12 @@ import type { HostLocation, SessionStore } from '../../shared/resources'
 import type { ScaffoldUiConfigs } from './configs'
 
 export type LaunchValues = { api: string; token: string }
-export type LaunchResult = { kind: 'ok'; values: LaunchValues } | { kind: 'missing'; names: string[] }
+// view: which screen set this tab shows. freshClientId: the tab was opened with a fragment, so it must not reuse a
+// client_id copied from the opener's sessionStorage (the engine would close the opener's connection with 1000).
+export type LaunchView = 'subtitles_only' | null
+export type LaunchResult =
+  | { kind: 'ok'; values: LaunchValues; view: LaunchView; freshClientId: boolean }
+  | { kind: 'missing'; names: string[] }
 
 export function resolveLaunchValues(
   rawHash: string,
@@ -37,15 +42,19 @@ export function resolveLaunchValues(
 
   let api: string | null
   let token: string | null
-  if (fragment !== '') {
+  let viewText: string | null
+  const fromFragment = fragment !== ''
+  if (fromFragment) {
     const params = new URLSearchParams(fragment)
     api = params.get(cfg.fragmentKeys.api)
     token = params.get(cfg.fragmentKeys.token)
+    viewText = params.get(cfg.fragmentKeys.view)
     // Whatever the fragment held, it must leave the address bar before anything else happens.
     hostLocation.clearFragment()
   } else {
     api = store.get(cfg.storageKeys.api)
     token = store.get(cfg.storageKeys.token)
+    viewText = store.get(cfg.storageKeys.view)
   }
 
   const names: string[] = []
@@ -55,5 +64,7 @@ export function resolveLaunchValues(
 
   store.set(cfg.storageKeys.api, api)
   store.set(cfg.storageKeys.token, token)
-  return { kind: 'ok', values: { api, token } }
+  const view: LaunchView = viewText === cfg.subtitlesOnlyView ? 'subtitles_only' : null
+  store.set(cfg.storageKeys.view, view ?? '')
+  return { kind: 'ok', values: { api, token }, view, freshClientId: fromFragment }
 }

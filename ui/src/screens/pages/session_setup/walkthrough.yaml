@@ -1,0 +1,96 @@
+page: session_setup
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>` với bốn gói thật
+  (vad-silero, asr-vi-zipformer, asr-en-parakeet, mt-envit5) đã nhập qua POST /packs/import từ E:\LiveTranslate_models\packs,
+  và có hai đoạn hiệu chuẩn thật engine\calibration\cal_vi.wav, cal_en.wav (thu sau E-009). Giao diện đã biên dịch
+  (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge hoặc
+  Chrome thật. Có ít nhất một micro thật.
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Mở địa chỉ do engine in ra và nhìn trang "Chuẩn bị phiên" trong lúc máy chưa có hồ sơ (lần chạy đầu với thư mục
+      dữ liệu mới).
+    expect: >
+      Có dòng chờ "Đang đo máy (khoảng 20-60 giây)…" với biểu tượng xoay; hết chờ thì hiện mức máy (ví dụ "Mức tối
+      thiểu") kèm "Đã đo trên máy này" và các lời khuyên bằng chữ nếu có. Ô "Micro" liệt kê "Micro mặc định của hệ thống"
+      rồi từng micro kèm tên driver; ô "Chiều dịch" liệt kê các chiều suy từ gói đã cài (Tiếng Anh → Tiếng Việt, Tiếng Việt →
+      Tiếng Anh, hai chiều "Chỉ phụ đề"). Nút "Bắt đầu" bấm được, "Dừng" không.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Chọn một micro thật trong ô "Micro", bấm "Thử micro" và nói vài từ.
+    expect: >
+      Thanh mức âm chạy theo giọng, có con số dBFS bên cạnh và một câu "Micro thu được tiếng bình thường.".
+    covers: [ok]
+  - id: S3
+    setup: >
+      Tắt tiếng (mute) micro trong Cài đặt Windows, hoặc chọn micro đang bị tắt quyền; hoặc rút micro USB đã chọn mà chưa
+      làm mới danh sách.
+    action: >
+      Bấm "Thử micro".
+    expect: >
+      Hiện khung cảnh báo có chữ nói rõ chuyện gì xảy ra và cách xử lý ("Micro không thu được chút tiếng nào ..." hoặc
+      "Không mở được micro này ..." hoặc "Không mở được micro đã chọn ..."); không có thanh mức âm đầy.
+    covers: [rejected_system]
+  - id: S4
+    setup: >
+      Cắm micro USB vào máy sau khi trang đã mở.
+    action: >
+      Bấm "Làm mới danh sách micro", rồi chọn micro mới trong ô "Micro".
+    expect: >
+      Danh sách có thêm micro mới; lựa chọn hiện tại không bị đổi nếu micro đó còn.
+    covers: [ok]
+  - id: S5
+    setup: null
+    action: >
+      Chọn chiều "Tiếng Việt → Tiếng Anh", bấm "Bắt đầu".
+    expect: >
+      Nút "Bắt đầu" chuyển sang trạng thái bận, có dòng chờ "Đang nạp mô hình và mở micro…"; xong thì trang tự chuyển sang
+      "Phụ đề" và thanh trạng thái hiện "Đang nghe". Quay lại "Chuẩn bị phiên": "Bắt đầu" không bấm được, "Dừng" bấm
+      được, hiện "Đang chạy: Tiếng Việt → Tiếng Anh".
+    covers: [ok]
+  - id: S6
+    setup: >
+      Khởi động phiên khi máy chưa có hồ sơ (xóa thư mục dữ liệu tạm rồi chạy engine mới, hoặc để thiếu đoạn hiệu chuẩn).
+    action: >
+      Bấm "Bắt đầu".
+    expect: >
+      Hiện khung đỏ có câu của mã lỗi tương ứng ("Máy chưa được kiểm tra xong ..." hoặc "Chưa có gói ngôn ngữ hoặc đoạn hiệu
+      chuẩn nên chưa đo được máy."); lựa chọn micro và chiều dịch còn nguyên; không có chữ "Phiên đã bắt đầu".
+    covers: [rejected_system]
+  - id: S7
+    setup: null
+    action: >
+      Khi phiên đang chạy, bấm "Dừng".
+    expect: >
+      Hiện câu tóm tắt "Đã dừng phiên. N câu đã chốt."; "Bắt đầu" bấm được lại, "Dừng" không.
+    covers: [ok]
+  - id: S8
+    setup: >
+      Chọn chiều "Chỉ phụ đề: tiếng việt" (cùng một ngôn ngữ hai phía) thay cho chiều dịch.
+    action: >
+      Bấm "Bắt đầu", nói vài câu, rồi bấm "Dừng".
+    expect: >
+      Phụ đề chỉ có chữ nguồn, không có dòng bản dịch; dừng được bình thường.
+    covers: [ok]
+  - id: S9
+    setup: >
+      Dừng engine (Ctrl+C trong cửa sổ chạy nó).
+    action: >
+      Bấm "Thử micro" (hoặc "Bắt đầu"). Sau đó chạy lại engine, mở địa chỉ mới, và bấm lại đúng nút "… lại" xuất hiện ở
+      khung lỗi.
+    expect: >
+      Hiện "Không kết nối được tới engine ..." kèm nút thử lại đúng thao tác vừa thất bại ("Thử micro lại" / "Thử bắt đầu
+      lại"); lựa chọn đã nhập còn nguyên. Sau khi engine chạy lại và trang mở bằng địa chỉ mới, thao tác thành công.
+    covers: [unreachable, ok]
+  - id: S10
+    setup: >
+      Rút micro USB trong lúc phiên đang chạy.
+    action: >
+      Nhìn trang "Phụ đề", rồi cắm lại micro.
+    expect: >
+      Thanh thông báo hiện "Mất micro, đang chờ kết nối lại." (không dừng phiên); sau khi cắm lại hiện "Micro đã kết nối lại."
+      và phụ đề chạy tiếp.
+    covers: [ok]

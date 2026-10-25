@@ -9,14 +9,14 @@ from starlette.routing import WebSocketRoute
 
 from contract_types import load_api_contract
 from cross_cutting.web_server.app import STATIC_ROUTE_NAME
-from cross_cutting.web_server.routes import INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTES, WS_ROUTES
+from cross_cutting.web_server.routes import FORM_DOWNLOAD, INPUT_JSON, INPUT_NONE, INPUT_QUERY, INPUT_UPLOAD, ROUTES, WS_ROUTES
 
-from web_support import auth, call_route, fake_routers, json_of, make_client
+from web_support import DOWNLOAD_SAMPLE, auth, call_route, fake_routers, json_of, make_client
 
 NETWORK_FORMS = {"http", "http_upload", "http_download", "websocket", "ws_message"}
 
-# Điểm external chưa làm sau E-008, mỗi điểm một phiên chủ.
-DEFERRED = {"POST /diagnostics/export": "E-009", "GET /diagnostics/download": "E-009"}
+# Điểm external chưa làm: sau E-009 không còn điểm nào (mọi điểm external của hợp đồng đều có tuyến).
+DEFERRED: dict = {}
 
 ROUTER_CLASSES = {
     "translate_live": ("workflows.translate_live.routers", "TranslateLiveRouter"),
@@ -27,6 +27,7 @@ ROUTER_CLASSES = {
     "publish_subtitles": ("workflows.publish_subtitles.routers", "PublishSubtitlesRouter"),
     "inspect_hardware": ("workflows.inspect_hardware.routers", "InspectHardwareRouter"),
     "assess_machine": ("workflows.assess_machine.routers", "AssessMachineRouter"),
+    "export_diagnostics": ("workflows.export_diagnostics.routers", "ExportDiagnosticsRouter"),
 }
 
 
@@ -58,8 +59,8 @@ def test_every_network_endpoint_is_done_or_deferred_exactly_once():
     assert done | deferred == contract, (
         f"missing from both: {sorted(contract - done - deferred)}; invented: {sorted((done | deferred) - contract)}"
     )
-    assert len(ROUTES) == 20 and len(done) == 22
-    assert set(DEFERRED.values()) == {"E-009"}
+    assert not DEFERRED
+    assert len(ROUTES) == 22 and len(done) == 24
 
 
 def test_each_route_row_matches_the_contract_endpoint():
@@ -113,7 +114,7 @@ def test_real_router_class_has_the_method_with_the_right_arity(route):
     assert len(parameters) == (0 if route.input_kind == INPUT_NONE else 1), route.key
 
 
-def test_router_names_in_the_tables_are_exactly_the_six_workflows():
+def test_router_names_in_the_tables_are_exactly_the_nine_workflows():
     assert {r.router for r in ROUTES} | {r.router for r in WS_ROUTES} == set(ROUTER_CLASSES)
 
 
@@ -124,11 +125,14 @@ def test_every_declared_label_maps_to_the_same_http_status_and_error_code(route)
     router = routers[route.router]
     for label, spec in endpoint["output"].items():
         if label == 200:
-            router.script[route.method_name] = (200, {"sample": 1})
+            router.script[route.method_name] = (200, DOWNLOAD_SAMPLE if route.form == FORM_DOWNLOAD else {"sample": 1})
         else:
             router.script[route.method_name] = (label, {"code": spec["code"], "message": "m", "details": None})
         response = call_route(client, route)
         assert response.status_code == label, (route.key, label)
+        if label == 200 and route.form == FORM_DOWNLOAD:
+            assert response.content == DOWNLOAD_SAMPLE["content"]
+            continue
         body = json_of(response)
         if label != 200:
             assert set(body) == {"code", "message", "details"} and body["code"] == spec["code"]
@@ -152,6 +156,7 @@ def test_router_is_called_with_the_right_shape_of_arguments(route):
     if route.input_kind == INPUT_NONE:
         assert args == ()
     elif route.input_kind == INPUT_QUERY:
+        # token (điểm tải về) thuộc cổng kiểm: không bao giờ tới Router
         assert args == ({"source_lang": "aa", "target_lang": "bb"},)
     elif route.input_kind == INPUT_JSON:
         assert args == ({"k": "v"},)
@@ -159,9 +164,3 @@ def test_router_is_called_with_the_right_shape_of_arguments(route):
         assert args == ({"file_name": "x.zip", "content": b"PK-bytes"},)
 
 
-def test_unregistered_deferred_endpoints_answer_404_after_the_guard():
-    client, _ = make_client()
-    for address in DEFERRED:
-        method, _, path = address.partition(" ")
-        if method in ("GET", "POST", "PUT"):
-            assert client.request(method, path, headers=auth()).status_code == 404, address

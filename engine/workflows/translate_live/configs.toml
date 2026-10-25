@@ -13,6 +13,14 @@ detail_max_chars = 200
 calibration_realtime_factor = 1.0
 # Thời gian chờ thêm (giây) ngoài độ dài đoạn trước khi coi đoạn không kết thúc.
 calibration_wait_margin_s = 30
+# Số câu chốt tối thiểu một đoạn phải cho; ít hơn thì đoạn mẫu không đủ để đo (ERR_PACK_INVALID).
+calibration_min_sentences = 3
+
+# Câu khởi động: dịch một lần (bỏ kết quả, không đo) trước khi thu mỗi đoạn để lần dịch đầu không mang chi phí nạp nguội.
+# Khóa là ngôn ngữ nguồn của đoạn.
+[calibration_warmup_text]
+vi = "Xin chào, đây là câu thử để khởi động mô hình dịch."
+en = "Hello, this is a short sentence to warm up the translation model."
 
 # Hai đoạn: tên tệp và mã ngôn ngữ của lời nói. Đoạn nào dịch sang ngôn ngữ của đoạn kia.
 [[calibration_clips]]

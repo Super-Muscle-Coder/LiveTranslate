@@ -53,6 +53,9 @@ ROUTES: tuple = (
     Route("POST", "/machine/assess", FORM_HTTP, "assess_machine", "run_assessment", INPUT_JSON, (200, 400, 404, 409)),
     Route("GET", "/machine/profile", FORM_HTTP, "assess_machine", "get_profile", INPUT_NONE, (200, 404)),
     Route("PUT", "/machine/tier", FORM_HTTP, "assess_machine", "set_tier", INPUT_JSON, (200, 400, 409)),
+    Route("POST", "/diagnostics/export", FORM_HTTP, "export_diagnostics", "export_bundle", INPUT_JSON, (200, 400)),
+    # Tải về: token đi trong query `token` (guard), cổng kiểm bỏ nó trước khi trao phần còn lại của query cho Router.
+    Route("GET", "/diagnostics/download", FORM_DOWNLOAD, "export_diagnostics", "download_bundle", INPUT_QUERY, (200, 400, 404)),
 )
 
 FORM_WEBSOCKET = "websocket"

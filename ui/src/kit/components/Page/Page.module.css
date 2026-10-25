@@ -3,3 +3,9 @@
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md);
 }
+
+.wide {
+  max-width: var(--size-content-wide);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}

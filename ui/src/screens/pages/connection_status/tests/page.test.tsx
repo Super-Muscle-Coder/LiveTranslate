@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ConnectionView, ConnectEngineRouters, ViewResult } from '../../../../logic/workflows/connect_engine/routers'
 import { LogicContext } from '../../../logic_context'
+import type { LogicRouters } from '../../../logic_context'
 import { ConnectionStatusPage } from '../ConnectionStatusPage'
 
 afterEach(cleanup)
@@ -38,11 +39,18 @@ function mount(connectResult: ViewResult<ConnectionView>, initial: ConnectionVie
     acknowledgeRender: vi.fn(),
   } as unknown as ConnectEngineRouters
   const utils = render(
-    <LogicContext.Provider value={{ connectEngine: routers }}>
+    <LogicContext.Provider value={{ connectEngine: routers } as unknown as LogicRouters}>
       <ConnectionStatusPage />
     </LogicContext.Provider>,
   )
   return { routers, unsubscribe, push: (v: ConnectionView) => act(() => push(v)), ...utils }
+}
+
+// The app root connects; the page shows the result of a call the user asks for with the retry button.
+async function pressRetry() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Kết nối lại' }))
+  })
 }
 
 describe('ConnectionStatusPage', () => {
@@ -66,6 +74,8 @@ describe('ConnectionStatusPage', () => {
       { kind: 'rejected', origin: 'system', code: 'ERR_UNAUTHORIZED', message: 'Engine từ chối mã phiên.', fieldErrors: {} },
       view({ phase: 'failed', severity: 'problem', phaseLabel: 'Kết nối thất bại', canConnect: true, canDisconnect: true }),
     )
+    await screen.findByText('Kết nối thất bại')
+    await pressRetry()
     expect((await screen.findByRole('alert')).textContent).toBe('Engine từ chối mã phiên.')
   })
 
@@ -74,13 +84,15 @@ describe('ConnectionStatusPage', () => {
       { kind: 'unreachable', message: 'Không kết nối được tới engine.' },
       view({ phase: 'failed', severity: 'problem', phaseLabel: 'Kết nối thất bại', canConnect: true }),
     )
+    await screen.findByText('Kết nối thất bại')
+    await pressRetry()
     expect((await screen.findByRole('alert')).textContent).toBe('Không kết nối được tới engine.')
     const retry = screen.getByRole('button', { name: 'Kết nối lại' })
     expect((retry as HTMLButtonElement).disabled).toBe(false)
     await act(async () => {
       fireEvent.click(retry)
     })
-    expect(t.routers.connect).toHaveBeenCalledTimes(2) // once on mount, once on retry
+    expect(t.routers.connect).toHaveBeenCalledTimes(2) // the first press above, and this one: the app root does the first connect
   })
 
   it('contract_violation: shows the message and never presents the connection as fine', async () => {
@@ -88,6 +100,8 @@ describe('ConnectionStatusPage', () => {
       { kind: 'contract_violation', message: 'Engine trả về dữ liệu không đúng hợp đồng.' },
       view({ phase: 'failed', severity: 'problem', phaseLabel: 'Kết nối thất bại', canConnect: true }),
     )
+    await screen.findByText('Kết nối thất bại')
+    await pressRetry()
     expect((await screen.findByRole('alert')).textContent).toBe('Engine trả về dữ liệu không đúng hợp đồng.')
     expect(screen.queryByText('Đã kết nối')).toBeNull()
   })
@@ -126,14 +140,15 @@ describe('ConnectionStatusPage', () => {
     expect(t.routers.disconnect).toHaveBeenCalled()
   })
 
-  it('updates when the view changes and unsubscribes + disconnects on unmount', async () => {
+  it('updates when the view changes and unsubscribes on unmount, leaving the connection to the app root', async () => {
     const t = mount({ kind: 'ok', view: view() })
     await screen.findByText('Đã kết nối')
     t.push(view({ framesReceivedText: '99' }))
     expect(screen.getByText('99')).toBeTruthy()
     t.unmount()
     expect(t.unsubscribe).toHaveBeenCalledOnce()
-    expect(t.routers.disconnect).toHaveBeenCalled()
+    expect(t.routers.disconnect).not.toHaveBeenCalled()
+    expect(t.routers.connect).not.toHaveBeenCalled()
   })
 
   it('shows the failure explanation next to the badge', async () => {

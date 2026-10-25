@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-24#009
-# last_updated_at: 2026-10-24T20:30:00+07:00
+# last_updated_by: coding-agent@2026-10-25#010
+# last_updated_at: 2026-10-25T00:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -36,9 +36,11 @@
 #       cùng lúc như phiên thật; sau end_recognition cờ accepting tắt nên chữ muộn bị từ chối 409 và không được dịch.
 #   - id: translate_live-EXP-006
 #     content: >
-#       Định nghĩa số đo hiệu chuẩn (README_dev, mục "Hiệu chuẩn"): finalize_ms = trung vị (lúc câu chốt tới - lúc thu bắt đầu - end_stream_ms),
-#       translate_ms = trung vị thời gian translate_sentence, asr_rtf = giây CPU cả tiến trình lúc thu / giây âm thanh (cận trên của CPU nhận dạng).
-#       Test luồng dịch của đồng hồ giả dùng đồng hồ riêng theo luồng (tránh đua giữa luồng giao hàng và luồng dịch); thứ tự lời gọi
+#       Định nghĩa số đo hiệu chuẩn (README_dev, mục "Hiệu chuẩn", sửa ở E-009 K1-K3): finalize_ms = GIÁ TRỊ LỚN NHẤT (lúc câu chốt tới - lúc thu bắt đầu - end_stream_ms),
+#       translate_ms = giá trị lớn nhất thời gian translate_sentence (với <= 19 mẫu, max = p95 của Bảng 7.2; E-008 dùng trung vị nên dễ dãi hơn p95). Trước khi thu mỗi
+#       đoạn có MỘT lần translate_sentence khởi động (calibration_warmup_text theo ngôn ngữ đoạn, trên luồng gọi, bỏ kết quả, không đo, không ghi chữ). Đoạn có
+#       < calibration_min_sentences (3) câu chốt có chữ -> ClipInvalid -> 422 ERR_PACK_INVALID. Số đo làm tròn bỏ nhiễu dấu phẩy động (ROUND_DIGITS) rồi mới lên. asr_rtf = giây CPU cả tiến trình lúc thu / giây âm thanh (cận trên của CPU nhận dạng).
+#       (asr_rtf giữ định nghĩa cũ, backlog 1.2.0 mục 14.) Test luồng dịch của đồng hồ giả dùng đồng hồ riêng theo luồng (tránh đua giữa luồng giao hàng và luồng dịch); thứ tự lời gọi
 #       translate_sentence so với stop_capture/end_recognition KHÔNG xác định (chạy đồng thời) nên test chỉ ràng buộc nó nằm giữa start_capture
 #       và end_translation (một lần chạy thật 1/100 từng đỏ vì khẳng định thứ tự cứng).
 #
@@ -87,6 +89,19 @@
 #     result: >
 #       Xem báo cáo E-008 (số ba lần ghi ở đó).
 #     recorded_at: 2026-10-24T20:30:00+07:00
+#   - claim: >
+#       E-009 C1: hiệu chuẩn thật theo phép gộp mới (max + lần dịch khởi động + tối thiểu 3 câu/đoạn) chạy ổn trên Windows; phép gộp cũ (trung vị) cho số nhỏ hơn
+#       trên cùng máy, cùng đoạn mẫu. Cắn thử: quay về trung vị (cả hai số, từng số), bỏ lần dịch khởi động, khởi động sau start_capture, bỏ ngưỡng 3 câu,
+#       khởi động dùng nhầm ngôn ngữ, mic_lost dừng phiên: đều đỏ.
+#     how: >
+#       $env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"
+#       engine\.venv\Scripts\python -m pytest engine\tests\e2e\test_e2e_calibration.py -m e2e -s -q   (đoạn mẫu ghép từ test_wavs, 14,7 s vi / 15 s en)
+#     result: >
+#       Máy i5-12450HX 8 nhân/12 luồng, 31,7 GB, Windows 11, không giới hạn nhân, Python 3.11.9, sherpa-onnx 1.13.8, ctranslate2 4.8.3. Mã MỚI, hai lần:
+#       (1) vi {asr_rtf 0.248, finalize_ms 655, translate_ms 188}, en {asr_rtf 0.694, finalize_ms 2165, translate_ms 250}; (2) vi {0.223, 624, 172}, en {0.775, 2451, 250}.
+#       Mã CŨ (HEAD, trung vị, không khởi động) trên cùng đoạn: vi {0.208, 511, 125}, en {0.707, 1654, 204}. Qua POST assess: mới {rtf 0.625, 1435, 250} mức minimum;
+#       cũ {0.686, 1530, 220}. Dao động giữa các lần chạy của asr_rtf (0,62-0,78) lớn hơn khác biệt do phép gộp; mức máy ở biên là nhạy (xem NOTES).
+#     recorded_at: 2026-10-25T01:30:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -124,13 +139,20 @@
 #       (stop_capture, end_recognition, end_translation). (e) Hiệu chuẩn một đoạn bị bỏ khi không có đường dịch (cảnh báo stderr); không còn đoạn
 #       nào trả lỗi cổng 404 cuối. (f) test_translate_live_contract.py (ngoài allow của plan) được sửa tối thiểu: run_calibration không còn 'chưa làm'.
 #     written_at: 2026-10-24
+#   - content: >
+#       E-009 NOTES: (a) Warm-up dùng segment_id 1 (translate_text đòi >= 1) trên luồng gọi, giữa begin_recognition và khởi động luồng dịch; lỗi warm-up thành 500 sau khi dọn đủ.
+#       (b) K3: test_wavs không có đoạn 10 s đủ 3 câu; đoạn thử dài 15 s (CLIP_SAMPLES 240 000), tiếng Anh = Parakeet 0.wav (hai câu) + moonshine-base 0.wav (lời tiếng Anh thật của
+#       nhà phát hành khác; Parakeet chỉ có 0.wav), ngưỡng 3 câu KHÔNG đổi. Đoạn cắt giữa câu thứ ba (en) làm finalize_ms lớn (2-2,5 s): đoạn thật nên có câu dứt rõ. (c) CalibrationClips
+#       nhận sample_rate_hz, channels (audio_pcm_format) và từ chối WAV khác 16 kHz/1 kênh/16 bit bằng ClipInvalid. (d) M1: lỗi micro tới giao diện đúng thứ tự, mức, hình session_notice
+#       và mic_lost không dừng phiên; KHÔNG phải sửa mã (tests/web/test_mic_notices_ws.py). capture_notice.stream_ms là integer >= 0 (không null) nên Router từ chối null.
+#       (e) Tiền đề cũ hết hiệu lực nên đổi: test_translate_live_calibration (kịch bản 1 câu -> 3 câu, trung vị -> max).
+#     written_at: 2026-10-25
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 import copy
 import math
 import queue
-import statistics
 import sys
 import threading
 
@@ -227,6 +249,8 @@ class _Session:
 STAGE_MACHINE = "machine"
 EVENT_CALIBRATION_RUN = "calibration_run"
 CALIBRATION_FILE_KIND = "file"
+CALIBRATION_WARMUP_SEGMENT_ID = 1
+ROUND_DIGITS = 6  # bỏ nhiễu dấu phẩy động trước khi làm tròn lên
 
 
 class _ClipRun:
@@ -251,7 +275,7 @@ class TranslateLiveService:
         self._pipe = pipeline
         self._clock = clock
         self._ids = id_source
-        self._clips = clips or CalibrationClips(config.calibration_clips_dir)
+        self._clips = clips or CalibrationClips(config.calibration_clips_dir, config.sample_rate_hz, config.channels)
         self._lock = threading.Lock()
         self._calibrating = False
         self._clip: _ClipRun | None = None
@@ -432,6 +456,10 @@ class TranslateLiveService:
                 "tuning": tuning.as_dict(), "log_text": False,
             })
             undo.append(lambda: self._pipe.end_recognition({"session_id": sid}))
+            # K2: một lần dịch khởi động, bỏ kết quả, không đo (mô hình dịch còn nguội); không ghi chữ ra đâu.
+            self._pipe.translate_sentence({
+                "session_id": sid, "segment_id": CALIBRATION_WARMUP_SEGMENT_ID, "text": self._config.calibration_warmup_text[clip.language],
+            })
             translator = threading.Thread(target=self._clip_translate_loop, args=(run,), name=f"translate-live-cal-{sid}", daemon=True)
             translator.start()
             source = {
@@ -497,17 +525,20 @@ class TranslateLiveService:
                 run.translate_ms.append((self._clock.monotonic() - began) * MS_PER_SECOND)
 
     def _clip_result(self, clip: CalibrationClip, run: _ClipRun, audio_ms: int, cpu_seconds: float) -> dict:
-        """Định nghĩa đo: finalize_ms = trung vị của (lúc câu chốt tới - lúc thu bắt đầu - end_stream_ms), không âm;
-        translate_ms = trung vị thời gian một lần translate_sentence; asr_rtf = giây CPU của cả tiến trình trong lúc thu / giây âm thanh
-        (cận trên của CPU nhận dạng: gồm VAD, thu và dịch)."""
+        """Định nghĩa đo (K1): finalize_ms = GIÁ TRỊ LỚN NHẤT của (lúc câu chốt tới - lúc thu bắt đầu - end_stream_ms), không âm;
+        translate_ms = giá trị lớn nhất thời gian một lần translate_sentence (không tính lần khởi động); với <= 19 mẫu max = p95 của
+        Bảng 7.2. asr_rtf = giây CPU của cả tiến trình trong lúc thu / giây âm thanh (cận trên của CPU nhận dạng: gồm VAD, thu và dịch)."""
         with run.lock:
             finals, translate = list(run.finals), list(run.translate_ms)
-        if not finals or not translate or audio_ms <= 0:
-            raise ClipInvalid(f"calibration clip '{clip.language}' produced no recognised sentence")
+        if len(finals) < self._config.calibration_min_sentences or not translate or audio_ms <= 0:
+            raise ClipInvalid(
+                f"calibration clip '{clip.language}' needs at least {self._config.calibration_min_sentences} sentences "
+                f"(got {len(finals)}); đoạn mẫu cần ít nhất {self._config.calibration_min_sentences} câu",
+            )
         finalize = [max(0.0, arrived * MS_PER_SECOND - end_ms) for arrived, end_ms in finals]
         return {
             "language": clip.language, "audio_ms": audio_ms, "asr_rtf": max(0.0, cpu_seconds) / (audio_ms / MS_PER_SECOND),
-            "finalize_ms": math.ceil(statistics.median(finalize)), "translate_ms": math.ceil(statistics.median(translate)),
+            "finalize_ms": math.ceil(round(max(finalize), ROUND_DIGITS)), "translate_ms": math.ceil(round(max(translate), ROUND_DIGITS)),
         }
 
     def _clip_for(self, session_id: str) -> _ClipRun | None:

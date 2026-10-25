@@ -47,7 +47,7 @@ function setup(opts: { http?: (path: string) => Transport; cfg?: Cfg } = {}) {
   const timers = new FakeTimers()
   const store = new FakeStore()
   const cfg = opts.cfg ?? CONNECT_ENGINE_CONFIGS
-  const adapters = createConnectEngineAdapters({ http, sockets, store, timers, clock: timers, ids: new FakeIds() }, cfg)
+  const adapters = createConnectEngineAdapters({ http, sockets, store, timers, clock: timers, ids: new FakeIds(), freshClientId: false }, cfg)
   const services = createConnectEngineServices(adapters, cfg, MESSAGES)
   const views: ConnectionView[] = []
   services.subscribeState((v) => views.push(v))
@@ -181,8 +181,14 @@ describe('frames', () => {
     expect(t.view()).toMatchObject({ violationsText: '1', phase: 'open', framesReceivedText: '0' })
   })
 
-  it('acknowledges each frame on receipt with the right shape (acknowledgeOnReceipt = true)', async () => {
+  it('by default (U-002) a frame is NOT acknowledged on receipt: ui_rendered means painted', async () => {
     const t = await open()
+    t.socket.serverSends(streamMessage(9))
+    expect(t.socket.sent).toHaveLength(0)
+  })
+
+  it('acknowledges each frame on receipt with the right shape (acknowledgeOnReceipt = true)', async () => {
+    const t = await open({ cfg: withCfg({ acknowledgeOnReceipt: true }) })
     t.socket.serverSends(streamMessage(9))
     expect(t.socket.sent.map((s) => JSON.parse(s))).toEqual([
       { client_id: 'client-0001', session_id: SESSION_ID, seq: 9, rendered_wall_ms: t.timers.now },
@@ -190,13 +196,13 @@ describe('frames', () => {
   })
 
   it('takes the session id from the notice when the frame has no subtitle', async () => {
-    const t = await open()
+    const t = await open({ cfg: withCfg({ acknowledgeOnReceipt: true }) })
     t.socket.serverSends(streamMessage(2, { channel: 'notice', subtitle: null, notice: sessionNotice() }))
     expect(JSON.parse(t.socket.sent[0] ?? '{}')).toMatchObject({ session_id: SESSION_ID, seq: 2 })
   })
 
   it('sends no acknowledgement when the frame carries no session id', async () => {
-    const t = await open()
+    const t = await open({ cfg: withCfg({ acknowledgeOnReceipt: true }) })
     t.socket.serverSends(streamMessage(2, { subtitle: null, notice: null }))
     expect(t.socket.sent).toHaveLength(0)
     expect(t.view().framesReceivedText).toBe('1')
@@ -223,6 +229,55 @@ describe('frames', () => {
     off()
     t.socket.serverSends(streamMessage(2))
     expect(got).toEqual([1])
+  })
+})
+
+describe('session state (F3 of U-001)', () => {
+  async function open() {
+    const t = setup()
+    await t.services.connect()
+    t.sockets.last().serverOpens()
+    return t
+  }
+
+  it('session_ready makes the session active and a source_ended / failure notice makes it inactive', async () => {
+    const t = await open()
+    expect(t.view().sessionText).toBe('Chưa có phiên')
+    t.sockets.last().serverSends(streamMessage(1, { channel: 'notice', subtitle: null, notice: sessionNotice({ code: 'session_ready' }) }))
+    expect(t.view().sessionText).toBe('Có phiên đang chạy')
+    for (const code of ['source_ended', 'recognition_failed', 'translation_failed']) {
+      t.sockets.last().serverSends(streamMessage(2, { channel: 'notice', subtitle: null, notice: sessionNotice({ code: 'session_ready' }) }))
+      t.sockets.last().serverSends(streamMessage(3, { channel: 'notice', subtitle: null, notice: sessionNotice({ code }) }))
+      expect(t.view().sessionText, code).toBe('Chưa có phiên')
+    }
+  })
+
+  it('other notices (mic_lost, audio_dropped ...) leave the session state alone', async () => {
+    const t = await open()
+    t.sockets.last().serverSends(streamMessage(1, { channel: 'notice', subtitle: null, notice: sessionNotice({ code: 'session_ready' }) }))
+    for (const code of ['mic_silent', 'mic_lost', 'mic_recovered', 'audio_dropped', 'low_quality_microphone', 'partials_paused_overload', 'mt_fallback_active']) {
+      t.sockets.last().serverSends(streamMessage(2, { channel: 'notice', subtitle: null, notice: sessionNotice({ code }) }))
+      expect(t.view().sessionText, code).toBe('Có phiên đang chạy')
+    }
+  })
+
+  it('every notice code has an effect entry', () => {
+    expect(Object.keys(CONNECT_ENGINE_CONFIGS.noticeSessionEffects)).toHaveLength(11)
+  })
+
+  it('the periodic clock probe also re-reads GET /session/current (a user stop sends no notice)', async () => {
+    let active = true
+    const t = setup({
+      http: (path) => (path === '/clock/probe' ? ok({ client_wall_ms: 1_000_000, engine_wall_ms: 999_950 }) : ok(sessionState(active))),
+    })
+    await t.services.connect()
+    t.sockets.last().serverOpens()
+    await flush()
+    expect(t.view().sessionText).toBe('Có phiên đang chạy')
+    active = false
+    t.timers.advance(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
+    await flush()
+    expect(t.view().sessionText).toBe('Chưa có phiên')
   })
 })
 
@@ -387,7 +442,7 @@ describe('disconnect', () => {
     const timers = new FakeTimers()
     const http = new FakeHttp(() => gate)
     const adapters = createConnectEngineAdapters(
-      { http, sockets, store: new FakeStore(), timers, clock: timers, ids: new FakeIds() },
+      { http, sockets, store: new FakeStore(), timers, clock: timers, ids: new FakeIds(), freshClientId: false },
       CONNECT_ENGINE_CONFIGS,
     )
     const services = createConnectEngineServices(adapters, CONNECT_ENGINE_CONFIGS, MESSAGES)

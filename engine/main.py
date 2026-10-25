@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-24#009
-# last_updated_at: 2026-10-24T20:00:00+07:00
+# last_updated_by: coding-agent@2026-10-25#010
+# last_updated_at: 2026-10-25T00:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -113,6 +113,11 @@
 #       giao diện gọi POST /machine/assess một lần mỗi lần mở (hồ sơ còn hợp lệ thì chỉ áp dụng lại, không hiệu chuẩn). Chế độ cli không đổi (hai workflow chỉ có điểm
 #       http/in_process, không lệnh con). Còn lại cho E-009: diagnostics.
 #     written_at: 2026-10-24
+#   - content: >
+#       E-009: build_web_routers có chín Router; export_diagnostics nhận log_dir, exports_dir (EngineConfig), cờ accept_target_path (tham số
+#       từ khóa của build_web_routers, False ở web; E-010 truyền True ở desktop) và settings.get_settings_local của CHÍNH Router manage_settings
+#       đang phục vụ GET/PUT /settings. Workflow đọc nhật ký từ đĩa (event_log chỉ ghi), nên không nhận event_log. Chế độ cli không đổi.
+#     written_at: 2026-10-25
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -385,12 +390,16 @@ def build_session_router(context: EngineContext):
     return build_pipeline_routers(context)["translate_live"]
 
 
-def build_web_routers(context: EngineContext) -> dict:
-    """Tám Router có điểm giao tiếp mạng (E-007a, E-007b, E-008). Dùng chung đúng một đối tượng manage_packs, manage_glossary, publish_subtitles,
-    translate_live với chuỗi phiên; assess_machine nhận Router (không phải Services) của inspect_hardware, manage_packs, translate_live."""
+def build_web_routers(context: EngineContext, *, accept_target_path: bool = False) -> dict:
+    """Chín Router có điểm giao tiếp mạng (E-007a, E-007b, E-008, E-009). Dùng chung đúng một đối tượng manage_packs, manage_glossary, publish_subtitles,
+    translate_live với chuỗi phiên; assess_machine nhận Router (không phải Services) của inspect_hardware, manage_packs, translate_live;
+    export_diagnostics nhận get_settings_local của CHÍNH Router manage_settings này. accept_target_path: False ở web/cli (E-010 bật ở desktop)."""
     from workflows.assess_machine import adapters as assess_adapters
     from workflows.assess_machine.entities import AssessMachineConfig
     from workflows.assess_machine.routers import AssessMachineRouter
+    from workflows.export_diagnostics import adapters as export_adapters
+    from workflows.export_diagnostics.entities import ExportDiagnosticsConfig
+    from workflows.export_diagnostics.routers import ExportDiagnosticsRouter
     from workflows.inspect_hardware import adapters as hardware_adapters
     from workflows.inspect_hardware.entities import InspectHardwareConfig
     from workflows.inspect_hardware.routers import InspectHardwareRouter
@@ -414,10 +423,17 @@ def build_web_routers(context: EngineContext) -> dict:
         AssessMachineConfig.from_values(env.profile_file, assess_adapters.read_workflow_configs()), context.event_log,
         hardware, pipeline["manage_packs"], pipeline["translate_live"],
     )
+    diagnostics = ExportDiagnosticsRouter(
+        ExportDiagnosticsConfig.from_values(
+            env.log_dir, env.exports_dir, accept_target_path, export_adapters.read_workflow_configs(),
+        ),
+        settings.get_settings_local,
+    )
     return {
         "translate_live": pipeline["translate_live"], "manage_packs": pipeline["manage_packs"],
         "manage_glossary": pipeline["manage_glossary"], "manage_settings": settings, "inspect_audio_input": inspect,
         "publish_subtitles": pipeline["publish_subtitles"], "inspect_hardware": hardware, "assess_machine": assess,
+        "export_diagnostics": diagnostics,
     }
 
 

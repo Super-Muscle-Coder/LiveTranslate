@@ -99,6 +99,8 @@ class CalibrationClip:
 class TranslateLiveConfig:
     # Giá trị ranh giới.
     chunk_ms: int
+    sample_rate_hz: int
+    channels: int
     engine_version: str
     app_version: str
     calibration_clips_dir: str
@@ -111,6 +113,8 @@ class TranslateLiveConfig:
     calibration_clips: tuple
     calibration_realtime_factor: float
     calibration_wait_margin_s: float
+    calibration_min_sentences: int
+    calibration_warmup_text: dict
 
     @classmethod
     def from_values(
@@ -119,7 +123,8 @@ class TranslateLiveConfig:
         values = dict(internal)
         clips = tuple(CalibrationClip(file=c["file"], language=c["language"]) for c in values.pop("calibration_clips"))
         config = cls(
-            chunk_ms=audio_pcm_format["chunk_ms"], engine_version=engine_version, app_version=app_version,
+            chunk_ms=audio_pcm_format["chunk_ms"], sample_rate_hz=audio_pcm_format["sample_rate_hz"],
+            channels=audio_pcm_format["channels"], engine_version=engine_version, app_version=app_version,
             calibration_clips_dir=calibration_clips_dir, calibration_clips=clips, **values,
         )
         if config.chunk_ms <= 0 or config.drain_timeout_ms <= 0 or config.wait_poll_ms <= 0:
@@ -128,6 +133,10 @@ class TranslateLiveConfig:
             raise ValueError("calibration_realtime_factor and calibration_wait_margin_s must be positive")
         if len(clips) < 2 or len({c.language for c in clips}) != len(clips):
             raise ValueError("calibration_clips needs at least two clips with distinct languages")
+        if config.calibration_min_sentences < 1:
+            raise ValueError("calibration_min_sentences must be positive")
+        if any(not str(config.calibration_warmup_text.get(c.language, "")).strip() for c in clips):
+            raise ValueError("calibration_warmup_text needs a non-empty text for every clip language")
         return config
 
 

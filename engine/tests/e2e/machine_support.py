@@ -10,9 +10,12 @@ from pathlib import Path
 
 from test_replay_e2e import EN_WAVS, VI_WAVS, splice
 
-CLIP_SAMPLES = 160_000  # 10 s ở 16 kHz
-VI_CLIP_SOURCES = ("0.wav", "1.wav")
-EN_CLIP_SOURCES = ("0.wav",)
+# K3 (E-009): mỗi đoạn phải cho >= 3 câu chốt; test_wavs của nhà phát hành không có đoạn 10 s đủ ba câu nên cho phép tới 15 s (đổi độ dài đoạn,
+# KHÔNG đổi ngưỡng số câu). Tiếng Anh: Parakeet 0.wav (hai câu) + moonshine-base 0.wav (lời nói tiếng Anh thật của nhà phát hành khác).
+CLIP_SAMPLES = 240_000  # 15 s ở 16 kHz
+MOONSHINE_EN_WAVS = "moonshine_base_en_int8/sherpa-onnx-moonshine-base-en-int8/test_wavs"
+VI_CLIP_SOURCES = tuple(f"{VI_WAVS}/{n}.wav" for n in (0, 1, 2))
+EN_CLIP_SOURCES = (f"{EN_WAVS}/0.wav", f"{MOONSHINE_EN_WAVS}/0.wav")
 
 
 def truncate_to_samples(source: Path, out: Path, samples: int = CLIP_SAMPLES) -> Path:
@@ -26,10 +29,10 @@ def truncate_to_samples(source: Path, out: Path, samples: int = CLIP_SAMPLES) ->
 
 
 def make_calibration_dir(models: str, out_dir: Path) -> Path:
-    """cal_vi.wav, cal_en.wav (tối đa 10 s) từ test_wavs: ghép như test replay rồi đọc 160 000 mẫu đầu."""
+    """cal_vi.wav, cal_en.wav (tối đa 15 s) từ test_wavs: ghép như test replay rồi đọc CLIP_SAMPLES mẫu đầu."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, wav_dir, files in (("cal_vi.wav", VI_WAVS, VI_CLIP_SOURCES), ("cal_en.wav", EN_WAVS, EN_CLIP_SOURCES)):
-        spliced = splice([Path(models) / wav_dir / f for f in files], out_dir / ("spliced_" + name))
+    for name, files in (("cal_vi.wav", VI_CLIP_SOURCES), ("cal_en.wav", EN_CLIP_SOURCES)):
+        spliced = splice([Path(models) / f for f in files], out_dir / ("spliced_" + name))
         truncate_to_samples(spliced, out_dir / name)
         spliced.unlink()
     return out_dir

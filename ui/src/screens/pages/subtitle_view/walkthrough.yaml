@@ -1,0 +1,72 @@
+page: subtitle_view
+precondition: >
+  Như `session_setup`: engine --mode web với gói thật và hồ sơ máy; giao diện đã biên dịch; trình duyệt Edge hoặc Chrome
+  thật; một micro thật. Một phiên đang chạy (bắt đầu từ trang "Chuẩn bị phiên", chiều Tiếng Việt → Tiếng Anh).
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Nói 3-4 câu tiếng Việt, mỗi câu cách nhau khoảng một giây, và nhìn trang "Phụ đề".
+    expect: >
+      Chữ nguồn hiện dần: phần đã ổn định đậm, phần còn có thể đổi nhạt hơn; khi câu chốt, chữ nguồn đổi sang câu hoàn
+      chỉnh có dấu câu và dòng bản dịch tiếng Anh hiện bên dưới. Các dòng cũ đẩy lên trên; chữ không giật.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Bấm "Mở cửa sổ chỉ phụ đề".
+    expect: >
+      Một thẻ mới mở ra chỉ có phụ đề (không có thanh menu, không có nút); nói thêm một câu thì cả hai thẻ cùng hiện câu
+      đó, không thẻ nào báo "bị thay thế".
+    covers: [ok]
+  - id: S3
+    setup: >
+      Chặn cửa sổ bật lên của trang trong cài đặt trình duyệt.
+    action: >
+      Bấm "Mở cửa sổ chỉ phụ đề".
+    expect: >
+      Hiện khung cảnh báo "Trình duyệt đã chặn cửa sổ mới ..." với hướng dẫn cho phép cửa sổ bật lên; bấm lại nút sau khi
+      cho phép thì mở được.
+    covers: [rejected_system]
+  - id: S4
+    setup: null
+    action: >
+      Bấm "Xóa phụ đề".
+    expect: >
+      Các dòng phụ đề biến mất, hiện lại dòng "Chưa có phụ đề ..."; nút "Xóa phụ đề" không bấm được cho tới khi có dòng mới.
+    covers: [ok]
+  - id: S5
+    setup: >
+      Rút micro USB đang dùng giữa phiên.
+    action: >
+      Nhìn thanh trạng thái, rồi cắm lại.
+    expect: >
+      Có khung "Mất micro, đang chờ kết nối lại." (phiên vẫn "Đang nghe"), sau đó "Micro đã kết nối lại."; phụ đề tiếp tục.
+    covers: [ok]
+  - id: S6
+    setup: >
+      Dừng engine bằng Ctrl+C trong cửa sổ đang chạy nó.
+    action: >
+      Nhìn trang trong vài chục giây, rồi chạy lại engine, mở địa chỉ mới.
+    expect: >
+      Có khung cảnh báo "Đang nối lại ..." rồi "Kết nối thất bại ..." phía trên phụ đề (các dòng cũ vẫn còn trên màn hình);
+      sau khi mở địa chỉ mới, trang kết nối lại.
+    covers: [unreachable]
+  - id: S7
+    setup: >
+      Sửa tay cài đặt `subtitle_font_scale` thành 2 và `subtitle_theme` thành "dark" (PUT /settings hoặc tệp cài đặt trong
+      thư mục dữ liệu) rồi tải lại trang.
+    action: >
+      Bắt đầu phiên và nói một câu.
+    expect: >
+      Chữ phụ đề to gấp đôi, nền và chữ theo chủ đề tối kể cả khi hệ điều hành đang ở chủ đề sáng; đặt `show_source_line`
+      thành false thì dòng nguồn ẩn đi khi đã có bản dịch.
+    covers: [ok]
+  - id: S8
+    setup: >
+      Sửa token trong sessionStorage thành một chuỗi khác (khóa lt.token) rồi tải lại trang không có đoạn #.
+    action: >
+      Mở trang "Phụ đề".
+    expect: >
+      Khung "Engine từ chối mã phiên ..." (đỏ) cạnh phụ đề, không có thông tin kỹ thuật; phụ đề dùng cỡ chữ và chủ đề mặc định.
+    covers: [rejected_system]

@@ -205,7 +205,7 @@ Mã: `cross_cutting/web_server/` (`config.py` cấu hình, `routes.py` bảng tu
 
 Nhãn của Router = mã HTTP cùng số; thân là JSON UTF-8. Nhãn 200 với `ref: none` (`POST /packs/remove`) trả thân JSON `null`; danh sách trả mảng. Lỗi hình dạng vận chuyển (JSON hỏng/NaN/không phải đối tượng, `Content-Type` sai, thân vượt `json_body_max_bytes`, query lặp, thân hay query ở điểm `input: none`, multipart thừa/thiếu/trùng phần hoặc vượt `upload_max_mb`) là `400 ERR_VALIDATION`. Ngoại lệ không bắt được, hoặc nhãn Router trả mà hợp đồng không khai báo: `500 ERR_INTERNAL` "internal error"; stderr chỉ có tên lớp ngoại lệ và `METHOD path`. `POST /session/start` trả `503 ERR_NOT_READY` cho tới khi E-008 nạp hồ sơ máy — đúng hợp đồng.
 
-Hoãn: E-008 (`/machine/*`), E-009 (`/diagnostics/*`). E-007b đã thêm `POST /clock/probe` (điểm HTTP thứ 16) và WebSocket phụ đề, xem mục "WebSocket phụ đề (E-007b)".
+Không còn điểm `external` nào hoãn: E-008 thêm `/machine/*`, E-009 thêm `/diagnostics/*` (xem "Chẩn đoán (E-009)"). E-007b đã thêm `POST /clock/probe` (điểm HTTP thứ 16) và WebSocket phụ đề, xem mục "WebSocket phụ đề (E-007b)".
 
 ### Thêm một điểm giao tiếp HTTP
 
@@ -283,9 +283,13 @@ Mọi lệnh gọi hệ thống nằm sau giao diện probe (`adapters.WindowsHa
 
 ### Hiệu chuẩn (`translate_live.run_calibration`)
 
-Hai đoạn WAV 16 kHz mono 10 s **do chủ dự án cung cấp** (bản ghi thật, bộ `calibration` của D-1a) đặt ở `engine\calibration\cal_vi.wav` và `cal_en.wav` (tên và mã ngôn ngữ trong `translate_live/configs.toml`). Thiếu hoặc hỏng: `404 ERR_PACK_MISSING` / `422 ERR_PACK_INVALID` (không bao giờ tự tạo âm thanh). Mỗi đoạn chạy chuỗi thật **theo thời gian thực** (thu tệp hệ số 1.0, nhận dạng và dịch cùng lúc, không phát phụ đề, không ghi chữ): tổng cộng 20-25 s. Đoạn tiếng Việt dịch sang tiếng Anh và ngược lại (ngôn ngữ của đoạn kia). Đoạn không có đường dịch bị bỏ (cảnh báo stderr); không còn đoạn nào: `404`.
+Hai đoạn WAV 16 kHz mono 16 bit, 10-12 s, **4-5 câu ngắn** (xem "Thu đoạn mẫu" dưới), **do chủ dự án cung cấp** (bản ghi thật, bộ `calibration` của D-1a) đặt ở `engine\calibration\cal_vi.wav` và `cal_en.wav` (tên và mã ngôn ngữ trong `translate_live/configs.toml`). Thiếu hoặc hỏng: `404 ERR_PACK_MISSING` / `422 ERR_PACK_INVALID` (không bao giờ tự tạo âm thanh). Mỗi đoạn chạy chuỗi thật **theo thời gian thực** (thu tệp hệ số 1.0, nhận dạng và dịch cùng lúc, không phát phụ đề, không ghi chữ): tổng cộng 20-25 s. Đoạn tiếng Việt dịch sang tiếng Anh và ngược lại (ngôn ngữ của đoạn kia). Đoạn không có đường dịch bị bỏ (cảnh báo stderr); không còn đoạn nào: `404`.
 
-Định nghĩa số đo (mỗi đoạn): `finalize_ms` = trung vị của (lúc câu chốt tới - lúc thu bắt đầu - `end_stream_ms`), không âm, đồng hồ đơn điệu, làm tròn lên; `translate_ms` = trung vị thời gian một lần `translate_sentence`, làm tròn lên; `asr_rtf` = giây CPU của **cả tiến trình** trong lúc thu / giây âm thanh. Đó là cận trên của CPU nhận dạng (gồm VAD, thu, dịch cùng lúc), không phải riêng bộ nhận dạng. Hiệu chuẩn và phiên dịch loại trừ nhau: `409 ERR_CONFLICT` cả hai chiều.
+Định nghĩa số đo (mỗi đoạn, từ E-009): `finalize_ms` = **giá trị lớn nhất** của (lúc câu chốt tới - lúc thu bắt đầu - `end_stream_ms`), không âm, đồng hồ đơn điệu, làm tròn lên; `translate_ms` = **giá trị lớn nhất** thời gian một lần `translate_sentence`, làm tròn lên. Với <= 19 mẫu, lớn nhất chính là p95 của Bảng 7.2 (ngưỡng giữ nguyên, phép gộp chặt hơn trung vị của E-008). Trước khi thu mỗi đoạn có **một lần dịch khởi động** (câu cố định `calibration_warmup_text` theo ngôn ngữ của đoạn, bỏ kết quả, không đo, không ghi chữ) để lần dịch đầu không mang chi phí nạp nguội vào số đo. Đoạn cho **ít hơn `calibration_min_sentences` (3) câu chốt có chữ** là đoạn mẫu không đủ để đo: `422 ERR_PACK_INVALID`, `details` ghi "đoạn mẫu cần ít nhất 3 câu". `asr_rtf` = giây CPU của **cả tiến trình** trong lúc thu / giây âm thanh. Đó là cận trên của CPU nhận dạng (gồm VAD, thu, dịch cùng lúc), không phải riêng bộ nhận dạng. Hiệu chuẩn và phiên dịch loại trừ nhau: `409 ERR_CONFLICT` cả hai chiều.
+
+### Thu đoạn mẫu (`cal_vi.wav`, `cal_en.wav`)
+
+Mỗi đoạn: **10-12 s, 4-5 câu ngắn** (mỗi câu 1-2 s) cách nhau khoảng lặng **~1 s**, giọng tự nhiên, micro gần; định dạng WAV 16 kHz một kênh 16 bit (adapter từ chối định dạng khác bằng `422`). Đọc câu có nghĩa đầy đủ, dứt câu rõ (bộ nhận dạng chốt câu ở chỗ lặng). Một đoạn chỉ có 1-2 câu dài sẽ bị `422`. Đặt ở `engine\calibration\`; tiếng Anh và tiếng Việt cùng quy cách. Bản test đầu-cuối ghép từ `test_wavs` của nhà phát hành (dài tới 15 s vì không có đoạn 10 s đủ ba câu).
 
 ### `assess_machine`
 
@@ -312,4 +316,44 @@ Hai đoạn WAV 16 kHz mono 10 s **do chủ dự án cung cấp** (bản ghi th�
 engine\.venv\Scripts\python -m pytest engine\tests\inspect_hardware engine\tests\assess_machine engine\tests\translate_live engine\tests\web engine\tests\main engine\tests\publish_subtitles engine\tests\manage_settings engine\tests\contract\test_inspect_hardware_contract.py engine\tests\contract\test_assess_machine_contract.py engine\tests\contract\test_translate_live_contract.py -q
 ```
 
-Đầu-cuối thật (cần gói và mô hình; đoạn hiệu chuẩn cắt 10 s đầu từ `test_wavs` của nhà phát hành vào thư mục tạm, không đụng `engine\calibration\`): `$env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"` rồi `engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q`. Phép đo cần máy yên: đừng chạy việc nặng khác.
+Đầu-cuối thật (cần gói và mô hình; đoạn hiệu chuẩn ghép và cắt 15 s từ `test_wavs` của nhà phát hành vào thư mục tạm, không đụng `engine\calibration\`): `$env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"` rồi `engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q`. Phép đo cần máy yên: đừng chạy việc nặng khác.
+
+## Chẩn đoán (E-009)
+
+Hai điểm: `POST /diagnostics/export` (`export_diagnostics.export_bundle`, nhãn 200 400) và `GET /diagnostics/download` (`download_bundle`, form `http_download`, nhãn 200 400 404). Hạ tầng web: bảng `ROUTES` có 22 dòng; ở điểm tải về **token đi trong query `token`** (không có tiêu đề `X-LT-Token`), cổng kiểm bỏ `token` khỏi query trước khi trao phần còn lại cho Router; thân 200 là `application/zip` với `Content-Disposition: attachment; filename="<tên>"`.
+
+**Gói là một zip, chỉ hai loại nội dung:**
+
+| Tệp trong zip | Nguồn |
+|---|---|
+| `logs/<tên tệp gốc>.jsonl` | mọi tệp `*.jsonl` trong `log_dir` (nhật ký tiến trình `engine-*.jsonl` và nhật ký phiên `s*.jsonl`) |
+| `settings.json` | `manage_settings.get_settings_local` (đúng chín khóa của `user_settings`) |
+
+**Không có trong gói (quy ước 6):** âm thanh; chữ nhận dạng và bản dịch — mọi trường `text` của mọi dòng nhật ký thành `null`, **kể cả phiên đo** (`log_text = true`); token; hồ sơ máy và báo cáo phần cứng; gói mô hình; đường dẫn tới dữ liệu người dùng ngoài những gì nhật ký/cài đặt vốn có. Dòng nhật ký không phải đối tượng JSON hợp lệ (hỏng, dở dang vì phiên đang ghi, có `NaN`) bị **bỏ**, không chép thô; số dòng bỏ in một dòng stderr (không có nội dung).
+
+**Giới hạn:** tổng cỡ gốc (chưa nén) của nhật ký gom vào gói <= `max_bundle_bytes` (200 MB), tệp mới nhất (thời điểm sửa) trước; tệp không vừa phần còn lại thì lấy **phần cuối** của nó (cắt ở ranh giới dòng) rồi dừng. Phiên đang chạy vẫn xuất được (chỉ đọc tới cỡ lúc liệt kê).
+
+**Tên và nơi lưu:** `diagnostics-<yyyymmddThhmmss UTC>-<4 hex>.zip` trong `exports_dir` (chế độ web), ghi nguyên tử (tệp tạm cùng thư mục + `os.replace`); sau mỗi lần xuất giữ `keep_bundles` (5) gói mới nhất (gói vừa tạo luôn được giữ), không đụng tệp khác trong `exports_dir`. `target_path` khác `null` ở chế độ web: `400 ERR_VALIDATION` "target_path is only accepted in desktop mode" (Main trao cờ `accept_target_path`, mặc định false; E-010 bật ở desktop). Tải về: `file_name` phải khớp ĐÚNG `bundle_name_pattern`, sai (`..`, `/`, `\`, `%2f` giải mã, NUL, tên lạ) -> `400`; đúng mẫu mà không có tệp -> `404 ERR_NOT_FOUND`. Cả gói nằm trong bộ nhớ khi tải (hợp đồng ghi nội dung là `bytes`; trần 200 MB của nhật ký giữ đỉnh chấp nhận được, zip nén nhỏ hơn nhiều).
+
+**Không ghi sự kiện nhật ký** cho việc xuất: hợp đồng không có tên sự kiện (điều cấm 3); chỉ một dòng stderr không có nội dung. Đề xuất backlog: sự kiện `machine`/`diagnostics_exported`.
+
+### Nhãn lỗi cho U-004 (giao diện chẩn đoán)
+
+| Điểm | Nhãn | `code` | Khi nào | Nên hiện |
+|---|---|---|---|---|
+| `POST /diagnostics/export` | 400 | `ERR_VALIDATION` | thân sai hình dạng; `target_path` khác `null` (ở chế độ web luôn không hợp lệ: giao diện web luôn gửi `null`) | Lỗi nội bộ của giao diện, không cho người dùng sửa |
+| `POST /diagnostics/export` | 500 | `ERR_INTERNAL` | không đọc được cài đặt, đĩa đầy/ghi lỗi | "Không tạo được gói chẩn đoán" + thử lại |
+| `GET /diagnostics/download` | 400 | `ERR_VALIDATION` | tên không khớp mẫu | Lỗi nội bộ (giao diện lấy tên từ `zip_path` của lần xuất, không tự gõ) |
+| `GET /diagnostics/download` | 404 | `ERR_NOT_FOUND` | gói đã bị xóa (giữ 5 gói mới nhất) | "Gói không còn, hãy xuất lại" |
+| cả hai | 401 | `ERR_UNAUTHORIZED` | thiếu/sai token, Host hay Origin lạ | Như mọi điểm khác |
+
+Giao diện tải bằng liên kết `GET /diagnostics/download?file_name=<tên>&token=<token>` (điều hướng/`<a download>`), tên lấy từ phần tên tệp cuối của `zip_path`.
+
+## Kiểm tay micro (M2, chủ dự án làm trên Windows)
+
+Phần tự động (M1, `tests/web/test_mic_notices_ws.py`) chứng minh các thông báo micro tới giao diện đúng thứ tự, đúng mức, đúng hình `session_notice` và `mic_lost` không dừng phiên. Phần cần phần cứng thật:
+
+1. Mở engine web (`engine\.venv\Scripts\python engine\main.py`), bắt đầu phiên bằng micro USB, nói vài câu.
+2. **Rút micro USB giữa phiên:** giao diện phải nhận thông báo `mic_lost` (mức `warn`), phiên vẫn "đang chạy". **Cắm lại:** nhận `mic_recovered` (mức `info`), nói tiếp thì phụ đề chạy tiếp.
+3. **Tắt quyền micro của Windows** (Cài đặt > Quyền riêng tư > Micrô) rồi gọi `POST /audio/probe` với thiết bị đó: trả `200` với `status = "open_failed"` (thiết bị có nhưng không mở được; thiết bị không còn trong danh sách mới là `424`).
+4. Ghi kết quả (đã thấy / không thấy từng thông báo) vào báo cáo phiên.

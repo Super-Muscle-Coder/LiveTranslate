@@ -7,6 +7,7 @@ import {
   createSessionStore,
   createSocketOpener,
   createTimers,
+  createWindowOpener,
 } from '../adapters'
 import { SCAFFOLD_UI_CONFIGS as CFG } from '../configs'
 
@@ -30,7 +31,7 @@ describe('createHttpClient', () => {
 
   it('sends the token in the X-LT-Token header only, never in the URL', async () => {
     const calls = stubFetch(async () => new Response('{"a":1}'))
-    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/session/current', { query: null, body: null })
+    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/session/current', { query: null, body: null, timeoutMs: 5000 })
     expect(r).toEqual({ kind: 'response', label: 200, body: { a: 1 } })
     const call = calls[0]
     expect(call?.url.toString()).toBe(`${BASE}/session/current`)
@@ -42,26 +43,26 @@ describe('createHttpClient', () => {
 
   it('POST sends a JSON body with a content type', async () => {
     const calls = stubFetch(async () => new Response('{}'))
-    await createHttpClient(BASE, TOKEN, CFG).send('POST', '/clock/probe', { query: null, body: { x: 1 } })
+    await createHttpClient(BASE, TOKEN, CFG).send('POST', '/clock/probe', { query: null, body: { x: 1 }, timeoutMs: 5000 })
     expect(calls[0]?.init.body).toBe('{"x":1}')
     expect(calls[0]?.init.headers).toEqual({ 'X-LT-Token': TOKEN, 'Content-Type': 'application/json' })
   })
 
   it('query values go on the URL', async () => {
     const calls = stubFetch(async () => new Response('[]'))
-    await createHttpClient(BASE, TOKEN, CFG).send('GET', '/glossary', { query: { a: 'b c' }, body: null })
+    await createHttpClient(BASE, TOKEN, CFG).send('GET', '/glossary', { query: { a: "b c" }, body: null, timeoutMs: 5000 })
     expect(calls[0]?.url.searchParams.get('a')).toBe('b c')
   })
 
   it('returns the label of an error response with its body', async () => {
     stubFetch(async () => new Response('{"code":"ERR_UNAUTHORIZED"}', { status: 401 }))
-    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null })
+    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null, timeoutMs: 5000 })
     expect(r).toEqual({ kind: 'response', label: 401, body: { code: 'ERR_UNAUTHORIZED' } })
   })
 
   it('an empty or non-JSON body becomes null', async () => {
     stubFetch(async () => new Response('<html>'))
-    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null })
+    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null, timeoutMs: 5000 })
     expect(r).toEqual({ kind: 'response', label: 200, body: null })
   })
 
@@ -69,7 +70,7 @@ describe('createHttpClient', () => {
     stubFetch(async () => {
       throw new TypeError(`failed to fetch ${BASE}/x?token=${TOKEN}`)
     })
-    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null })
+    const r = await createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null, timeoutMs: 5000 })
     expect(r).toEqual({ kind: 'unreachable', reason: 'TypeError' })
   })
 
@@ -81,8 +82,8 @@ describe('createHttpClient', () => {
           init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
         }),
     )
-    const pending = createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null })
-    await vi.advanceTimersByTimeAsync(CFG.httpTimeoutMs + 1)
+    const pending = createHttpClient(BASE, TOKEN, CFG).send('GET', '/x', { query: null, body: null, timeoutMs: 5000 })
+    await vi.advanceTimersByTimeAsync(5000 + 1)
     expect(await pending).toEqual({ kind: 'unreachable', reason: 'AbortError' })
   })
 })
@@ -231,5 +232,32 @@ describe('ids, clock, timers', () => {
     timers.cancel(h2)
     vi.advanceTimersByTime(100)
     expect(once).toBe(1)
+  })
+})
+
+describe('createWindowOpener', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('opens this page in a new tab with the launch values and view=subtitles_only in the fragment', () => {
+    const child: { opener: unknown } = { opener: 'the opener' }
+    const open = vi.fn(() => child)
+    vi.stubGlobal('open', open)
+    expect(createWindowOpener(BASE, TOKEN, CFG).openSubtitlesOnly()).toBe(true)
+    expect(open).toHaveBeenCalledOnce()
+    const [url, target] = open.mock.calls[0] as unknown as [string, string]
+    expect(target).toBe('_blank')
+    const parsed = new URL(url)
+    expect(parsed.origin + parsed.pathname).toBe(location.origin + location.pathname)
+    const fragment = new URLSearchParams(parsed.hash.slice(1))
+    expect(fragment.get('api')).toBe(BASE)
+    expect(fragment.get('token')).toBe(TOKEN)
+    expect(fragment.get('view')).toBe('subtitles_only')
+    expect(parsed.search).toBe('') // the token is only in the fragment, never in the query
+    expect(child.opener).toBeNull() // the new tab cannot reach this one
+  })
+
+  it('a blocked pop-up (open returns null) is reported as false', () => {
+    vi.stubGlobal('open', vi.fn(() => null))
+    expect(createWindowOpener(BASE, TOKEN, CFG).openSubtitlesOnly()).toBe(false)
   })
 })

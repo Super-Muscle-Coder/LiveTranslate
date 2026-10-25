@@ -214,7 +214,7 @@ describe('what Adapters send has exactly the contract fields', () => {
     const sockets = new FakeSockets()
     const timers = new FakeTimers()
     const adapters = createConnectEngineAdapters(
-      { http, sockets, store: new FakeStore(), timers, clock: timers, ids: new FakeIds() },
+      { http, sockets, store: new FakeStore(), timers, clock: timers, ids: new FakeIds(), freshClientId: false },
       CONNECT_ENGINE_CONFIGS,
     )
     return { adapters, http, sockets }

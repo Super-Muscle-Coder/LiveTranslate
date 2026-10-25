@@ -56,7 +56,8 @@ export default tseslint.config(
   {
     files: ['src/logic/workflows/scaffold_ui/adapters.ts'],
     rules: {
-      'no-restricted-globals': globalsRule(['window', 'document', 'navigator', ...BYPASS]),
+      // localStorage and indexedDB stay forbidden here too (CLAUDE.md quy ước 12; U-001 finding F1).
+      'no-restricted-globals': globalsRule(['window', 'document', 'navigator', 'localStorage', 'indexedDB', ...BYPASS]),
       'no-restricted-properties': 'off',
     },
   },

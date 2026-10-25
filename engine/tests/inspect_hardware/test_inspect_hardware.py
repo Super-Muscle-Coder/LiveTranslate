@@ -231,6 +231,7 @@ def test_wmi_timeout_and_errors_give_none_without_raising(monkeypatch):
     assert probe.ram_stick_count() is None
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="subprocess creationflags (CREATE_NO_WINDOW) exists only on Windows")
 def test_a_hung_powershell_is_cut_at_the_timeout_not_waited_for(monkeypatch):
     """Thời gian thật: lệnh con ngủ lâu hơn hạn thì trả None sau hạn, không treo."""
     config = InspectHardwareConfig.from_values("C:\\data", {**read_workflow_configs(), "wmi_timeout_s": 0.5})

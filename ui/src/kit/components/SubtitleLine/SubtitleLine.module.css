@@ -1,0 +1,34 @@
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.source,
+.sourceAlone,
+.translation {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: var(--line-height-md);
+}
+
+.source {
+  color: var(--color-text-muted);
+  font-size: calc(var(--font-size-subtitle-source) * var(--subtitle-scale, 1));
+}
+
+.sourceAlone {
+  color: var(--color-text);
+  font-size: calc(var(--font-size-subtitle-translation) * var(--subtitle-scale, 1));
+  font-weight: var(--font-weight-strong);
+}
+
+.translation {
+  color: var(--color-text);
+  font-size: calc(var(--font-size-subtitle-translation) * var(--subtitle-scale, 1));
+  font-weight: var(--font-weight-strong);
+}
+
+.tentative {
+  opacity: var(--opacity-tentative);
+}

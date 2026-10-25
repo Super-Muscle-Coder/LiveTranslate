@@ -38,13 +38,16 @@ class SystemClock:
 
 
 MS_PER_SECOND = 1000
+PCM_SAMPLE_WIDTH_BYTES = 2  # sample_format int16_le của audio_pcm_format
 
 
 class CalibrationClips:
     """Đoạn hiệu chuẩn đi kèm bộ cài (C2). Chỉ đọc; không tạo âm thanh."""
 
-    def __init__(self, directory: str) -> None:
+    def __init__(self, directory: str, sample_rate_hz: int, channels: int) -> None:
         self._dir = directory
+        self._rate = sample_rate_hz
+        self._channels = channels
 
     def path_of(self, file_name: str) -> str:
         path = os.path.join(self._dir, file_name)
@@ -52,13 +55,16 @@ class CalibrationClips:
             raise ClipMissing(file_name)
         return path
 
-    @staticmethod
-    def duration_ms(path: str) -> int:
+    def duration_ms(self, path: str) -> int:
         try:
             with wave.open(path, "rb") as clip:
-                return int(clip.getnframes() * MS_PER_SECOND / clip.getframerate())
-        except (wave.Error, EOFError, ZeroDivisionError, OSError) as exc:
+                rate, channels, width = clip.getframerate(), clip.getnchannels(), clip.getsampwidth()
+                frames = clip.getnframes()
+        except (wave.Error, EOFError, OSError) as exc:
             raise ClipInvalid(f"{os.path.basename(path)}: {type(exc).__name__}") from exc
+        if rate != self._rate or channels != self._channels or width != PCM_SAMPLE_WIDTH_BYTES:
+            raise ClipInvalid(f"{os.path.basename(path)}: expected {self._rate} Hz, {self._channels} channel, 16-bit PCM")
+        return int(frames * MS_PER_SECOND / rate)
 
 
 class SessionIdSource:

@@ -1,0 +1,24 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  border-bottom: var(--border-width-md) solid var(--color-border);
+}
+
+.tab,
+.active {
+  min-height: var(--size-touch-min);
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-bottom: var(--border-width-marker) solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.active {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+}

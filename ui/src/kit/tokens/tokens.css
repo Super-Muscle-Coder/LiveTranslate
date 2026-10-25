@@ -1,5 +1,7 @@
 /* The only file where raw presentation values (colours, lengths, durations) may appear (R7).
-   Two tiers: --base-* are raw values, referenced only here; components use the role tokens below. */
+   Two tiers: --base-* are raw values, referenced only here; components use the role tokens below.
+   Themes: the role tokens follow prefers-color-scheme on :root; a ThemeScope element with data-theme="light" or "dark"
+   sets them itself, so the choice of the user setting subtitle_theme applies inside that element. */
 :root {
   /* base tier */
   --base-gray-0: #fff;
@@ -33,15 +35,23 @@
   --base-font-2: 15px;
   --base-font-3: 18px;
   --base-font-4: 24px;
+  --base-font-5: 32px;
+  --base-font-6: 44px;
   --base-radius-1: 8px;
   --base-border-1: 1px;
   --base-border-2: 2px;
+  --base-border-4: 4px;
   --base-width-content: 720px;
+  --base-width-wide: 1280px;
   --base-height-viewport: 100vh;
+  --base-height-meter: 12px;
+  --base-height-stage: 320px;
   --base-touch: 44px;
   --base-motion-1: 120ms;
+  --base-motion-pulse: 1400ms;
+  --base-opacity-muted: 0.6;
 
-  /* role tier */
+  /* role tier: light */
   --color-text: var(--base-gray-900);
   --color-text-muted: var(--base-gray-600);
   --color-surface: var(--base-gray-50);
@@ -65,16 +75,24 @@
   --font-size-md: var(--base-font-2);
   --font-size-lg: var(--base-font-3);
   --font-size-xl: var(--base-font-4);
+  --font-size-subtitle-source: var(--base-font-5);
+  --font-size-subtitle-translation: var(--base-font-6);
   --font-weight-regular: 400;
   --font-weight-strong: 700;
   --line-height-md: 1.5;
   --radius-md: var(--base-radius-1);
   --border-width-md: var(--base-border-1);
   --border-width-focus: var(--base-border-2);
+  --border-width-marker: var(--base-border-4);
   --size-content-max: var(--base-width-content);
+  --size-content-wide: var(--base-width-wide);
   --size-viewport-full: var(--base-height-viewport);
   --size-touch-min: var(--base-touch);
+  --size-meter-height: var(--base-height-meter);
+  --size-subtitle-stage-min: var(--base-height-stage);
   --duration-short: var(--base-motion-1);
+  --duration-pulse: var(--base-motion-pulse);
+  --opacity-tentative: var(--base-opacity-muted);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -94,4 +112,39 @@
     --color-surface-danger: var(--base-red-900-dark);
     --color-text-danger: var(--base-red-300-dark);
   }
+}
+
+/* An explicit theme inside a ThemeScope wins over the system one (the attribute sits on the element itself). */
+[data-theme='light'] {
+  --color-text: var(--base-gray-900);
+  --color-text-muted: var(--base-gray-600);
+  --color-surface: var(--base-gray-50);
+  --color-surface-raised: var(--base-gray-0);
+  --color-border: var(--base-gray-200);
+  --color-accent: var(--base-blue-700);
+  --color-on-accent: var(--base-gray-0);
+  --color-focus: var(--base-blue-700);
+  --color-surface-ok: var(--base-green-50);
+  --color-text-ok: var(--base-green-800);
+  --color-surface-warning: var(--base-amber-50);
+  --color-text-warning: var(--base-amber-900);
+  --color-surface-danger: var(--base-red-50);
+  --color-text-danger: var(--base-red-800);
+}
+
+[data-theme='dark'] {
+  --color-text: var(--base-gray-100-dark);
+  --color-text-muted: var(--base-gray-400-dark);
+  --color-surface: var(--base-gray-950);
+  --color-surface-raised: var(--base-gray-800-dark);
+  --color-border: var(--base-gray-600);
+  --color-accent: var(--base-blue-300);
+  --color-on-accent: var(--base-gray-950);
+  --color-focus: var(--base-blue-300);
+  --color-surface-ok: var(--base-green-900-dark);
+  --color-text-ok: var(--base-green-300-dark);
+  --color-surface-warning: var(--base-amber-900-dark);
+  --color-text-warning: var(--base-amber-300-dark);
+  --color-surface-danger: var(--base-red-900-dark);
+  --color-text-danger: var(--base-red-300-dark);
 }

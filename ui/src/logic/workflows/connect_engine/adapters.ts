@@ -96,12 +96,15 @@ export function createConnectEngineAdapters(
     timers: Timers
     clock: Clock
     ids: IdSource
+    // true: the first connect of this page load makes a new client_id even if the store holds one (see scaffold_ui)
+    freshClientId: boolean
   },
   cfg: ConnectEngineConfigs,
 ) {
   const sessionIdPattern = new RegExp(cfg.sessionIdPattern)
   const clientIdPattern = new RegExp(cfg.clientIdPattern)
   const languagePattern = new RegExp(cfg.languageCodePattern)
+  let renewed = false
 
   function readErrorBody(x: unknown): Read<ErrorBody> {
     const o = readObject(x, 'error_body')
@@ -282,7 +285,9 @@ export function createConnectEngineAdapters(
     // The id lives in per-tab storage so a reload keeps it; a stored value of the wrong shape is replaced.
     ensureClientId(): string {
       const stored = resources.store.get(cfg.clientIdStorageKey)
-      if (stored !== null && clientIdPattern.test(stored)) return stored
+      const mayReuse = !resources.freshClientId || renewed
+      renewed = true
+      if (mayReuse && stored !== null && clientIdPattern.test(stored)) return stored
       const fresh = resources.ids.newClientId()
       resources.store.set(cfg.clientIdStorageKey, fresh)
       return fresh
@@ -290,7 +295,7 @@ export function createConnectEngineAdapters(
 
     async getSessionState(): Promise<CallResult<SessionState>> {
       const ep = cfg.endpoints.getSessionState
-      const t = await resources.http.send(ep.method, ep.path, { query: null, body: null })
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
       return classify('get_session_state', ep.labels, t, readSessionState)
     },
 
@@ -298,7 +303,7 @@ export function createConnectEngineAdapters(
       const ep = cfg.endpoints.probeClock
       // Exactly the contract's fields, nothing else.
       const body = { client_id: input.client_id, client_wall_ms: input.client_wall_ms }
-      const t = await resources.http.send(ep.method, ep.path, { query: null, body })
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
       return classify('probe_clock', ep.labels, t, readClockProbeReply)
     },
 

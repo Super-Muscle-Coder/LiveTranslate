@@ -1,0 +1,344 @@
+// ===WCA-CHECKPOINT-START===
+// workflow: choose_session
+// clause: external
+// component: services
+// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_at: 2026-10-25T09:00:00+07:00
+//
+// EXPERIENCES:
+//   - id: choose_session-EXP-001
+//     content: >
+//       Directions are derived from the installed packs, never listed in code (CLAUDE.md quy ước 5): every language of
+//       an asr pack gives a "subtitles only" direction (same language both sides), plus every direction of an mt pack
+//       whose source language an asr pack hears. Packs with integrity 'failed' are ignored. No pivot through a third
+//       language is offered (plan Q3). Language names come from Intl.DisplayNames, falling back to the code.
+//   - id: choose_session-EXP-002
+//     content: >
+//       POST /session/start answers 503 ERR_NOT_READY until the machine profile is applied. start() asks the machine
+//       workflow (through a port Main fills) to apply it and tries once more (notReadyRetries in Configs); if that
+//       does not help the user sees the ERR_NOT_READY sentence.
+//   - id: choose_session-EXP-003
+//     content: >
+//       The user's choice is saved (PUT /settings, via the settings port) before the start request, so a start that
+//       fails does not lose the choice. The result of saving is ignored: a failed save never blocks a session.
+//   - id: choose_session-EXP-004
+//     content: >
+//       Whether a session is running is read from GET /session/current at prepare(), from POST /session/start and /stop,
+//       and from the frame stream (session_ready, source_ended, recognition_failed, translation_failed); a session ended
+//       by the engine therefore turns the set-up page back to "can start" without a reload.
+//
+// UNSOLVED_PROBLEMS: []
+//
+// EVIDENCE:
+//   - id: choose_session-EV-001
+//     content: >
+//       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: adapters 57 (every label of the six
+//       endpoints, implicit 401/500, bodies, what is sent), services 51, contract conformance 23. Bite: 503 retry removed.
+//   - id: choose_session-EV-002
+//     content: >
+//       Real engine, page session_setup: S1 prepare (GET /audio/devices -> 16 real devices, GET /packs -> four directions
+//       Tiếng Anh→Tiếng Việt, Tiếng Việt→Tiếng Anh, two "Chỉ phụ đề", GET /session/current, saved direction vi>en
+//       selected); S2 POST /audio/probe on the default micro -> -54,7 dBFS, "Micro thu được tiếng bình thường." with a
+//       meter; S6 "Bắt đầu" -> POST /session/start 503 ERR_NOT_READY -> machine reassess (404) -> no second start ->
+//       "Máy chưa được kiểm tra xong ..." with the choices kept; S9 engine stopped -> "Thử micro" -> unreachable sentence
+//       and "Thử micro lại". Screenshots: ui/docs/evidence/session_setup-*.jpg. NOT observed: a started session, stop,
+//       the 424 / 422 / 404 answers of start.
+//
+// NOTES:
+//   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
+// ===WCA-CHECKPOINT-END===
+import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
+import type { StreamFrame } from '../../shared/frames'
+import type { ChooseSessionAdapters } from './adapters'
+import type { ChooseSessionConfigs } from './configs'
+import type {
+  AudioDevice,
+  DeviceDraft,
+  DeviceListView,
+  DeviceOptionView,
+  Direction,
+  DirectionOptionView,
+  InstalledPack,
+  ProbeView,
+  SessionRequest,
+  SessionView,
+  SetupView,
+  StartDraft,
+  StopView,
+} from './entities'
+
+export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg: ChooseSessionConfigs, messages: ResultMessages) {
+  const numbers = new Intl.NumberFormat(cfg.displayLocale, {
+    minimumFractionDigits: cfg.numberFractionDigits,
+    maximumFractionDigits: cfg.numberFractionDigits,
+  })
+  let languageNames: Intl.DisplayNames | null = null
+  try {
+    languageNames = new Intl.DisplayNames([cfg.displayLocale], { type: 'language' })
+  } catch {
+    languageNames = null // a runtime without display names: codes are shown
+  }
+
+  let devices: AudioDevice[] = []
+  let directionOptions: DirectionOptionView[] = []
+  let measurementMode = false
+  let currentSessionId: string | null = null
+  let currentText: string | null = null
+  const sessionListeners = new Set<(view: SessionView) => void>()
+
+  // ---- presentation helpers ----
+
+  function languageName(code: string): string {
+    let name: string | undefined
+    try {
+      name = languageNames?.of(code)
+    } catch {
+      name = undefined
+    }
+    const shown = name === undefined || name === code ? code : name
+    return shown.charAt(0).toLocaleUpperCase(cfg.displayLocale) + shown.slice(1)
+  }
+
+  function directionText(d: Direction): string {
+    return d.source_lang === d.target_lang
+      ? `${cfg.subtitlesOnlyLabel}: ${languageName(d.source_lang).toLocaleLowerCase(cfg.displayLocale)}`
+      : `${languageName(d.source_lang)} ${cfg.arrow} ${languageName(d.target_lang)}`
+  }
+
+  const directionId = (d: Direction): string => `${d.source_lang}>${d.target_lang}`
+  const deviceId = (d: AudioDevice): string => `${d.host_api}${cfg.deviceIdSeparator}${d.name}`
+
+  function deviceOptions(): DeviceOptionView[] {
+    return [
+      { id: cfg.defaultDeviceId, label: cfg.defaultDeviceLabel },
+      ...devices.map((d) => ({ id: deviceId(d), label: `${d.name} (${d.host_api})` })),
+    ]
+  }
+
+  // The directions the installed packs make possible (plan Q3).
+  function directionsOf(packs: InstalledPack[]): DirectionOptionView[] {
+    const usable = packs.filter((p) => p.integrity !== 'failed')
+    const heard: string[] = []
+    for (const p of usable) {
+      if (p.kind !== 'asr') continue
+      for (const lang of p.languages) if (!heard.includes(lang)) heard.push(lang)
+    }
+    const found: Direction[] = []
+    const add = (d: Direction) => {
+      if (!found.some((f) => f.source_lang === d.source_lang && f.target_lang === d.target_lang)) found.push(d)
+    }
+    for (const p of usable) {
+      if (p.kind !== 'mt') continue
+      for (const d of p.directions) if (d.source_lang !== d.target_lang && heard.includes(d.source_lang)) add(d)
+    }
+    for (const lang of heard) add({ source_lang: lang, target_lang: lang })
+    return found.map((d) => ({
+      id: directionId(d),
+      label: directionText(d),
+      sourceLang: d.source_lang,
+      targetLang: d.target_lang,
+      subtitlesOnly: d.source_lang === d.target_lang,
+    }))
+  }
+
+  function resolveDevice(id: string): { name: string | null; hostApi: string | null } | null {
+    if (id === cfg.defaultDeviceId) return { name: null, hostApi: null }
+    const hit = devices.find((d) => deviceId(d) === id)
+    return hit === undefined ? null : { name: hit.name, hostApi: hit.host_api }
+  }
+
+  function sessionView(): SessionView {
+    const running = currentSessionId !== null
+    return { running, runningText: running ? (currentText ?? cfg.runningText) : null, canStart: !running, canStop: running }
+  }
+
+  function emitSession(): void {
+    const view = sessionView()
+    for (const listener of sessionListeners) listener(view)
+  }
+
+  function setRunning(sessionId: string, text: string | null): void {
+    currentSessionId = sessionId
+    currentText = text
+    emitSession()
+  }
+
+  function setStopped(): void {
+    currentSessionId = null
+    currentText = null
+    emitSession()
+  }
+
+  // ---- results ----
+
+  function rejected(error: ErrorBody): ViewResult<never> {
+    return {
+      kind: 'rejected',
+      origin: 'system',
+      code: error.code,
+      message: cfg.errorMessages[error.code] ?? messages.contractViolation,
+      fieldErrors: {},
+    }
+  }
+
+  function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
+    switch (r.kind) {
+      case 'declared_error':
+        return rejected(r.error)
+      case 'unreachable':
+        return { kind: 'unreachable', message: messages.unreachable }
+      case 'contract_violation':
+        return { kind: 'contract_violation', message: messages.contractViolation }
+      default:
+        return assertNever(r)
+    }
+  }
+
+  function rejectInput(fields: Record<string, InputFormatCode>): ViewResult<never> {
+    const fieldErrors = Object.fromEntries(Object.entries(fields).map(([f, c]) => [f, messages.input[c]]))
+    return { kind: 'rejected', origin: 'input', code: INPUT_FORMAT_CODE, message: messages.inputSummary, fieldErrors }
+  }
+
+  // ---- the frame stream tells when the engine ended (or started) a session by itself ----
+
+  adapters.subscribeFrames((frame: StreamFrame) => {
+    if (frame.notice === null) return
+    const effect = cfg.noticeEffects[frame.notice.code]
+    if (effect === 'ended') setStopped()
+    else if (effect === 'running' && currentSessionId !== frame.notice.session_id) setRunning(frame.notice.session_id, currentText)
+  })
+
+  return {
+    async prepare(): Promise<ViewResult<SetupView>> {
+      const listed = await adapters.listDevices()
+      if (listed.kind !== 'ok') return failureOf(listed)
+      const packs = await adapters.listPacks()
+      if (packs.kind !== 'ok') return failureOf(packs)
+      const state = await adapters.getSessionState()
+      if (state.kind !== 'ok') return failureOf(state)
+      const saved = await adapters.loadSavedSelection() // null: not readable, the defaults are used
+
+      devices = listed.data
+      directionOptions = directionsOf(packs.data)
+      measurementMode = saved?.measurementMode ?? false
+      if (state.data.active && state.data.current !== null) {
+        currentSessionId = state.data.current.session_id
+        currentText = `${cfg.runningText}: ${directionText(state.data.current.direction)}`
+      } else {
+        currentSessionId = null
+        currentText = null
+      }
+      emitSession()
+
+      const options = deviceOptions()
+      const savedDevice = saved === null || saved.deviceName === null ? undefined : devices.find((d) => d.name === saved.deviceName && (saved.hostApi === null || d.host_api === saved.hostApi))
+      const selectedDeviceId = savedDevice === undefined ? cfg.defaultDeviceId : deviceId(savedDevice)
+      const savedDirection = saved === null ? null : `${saved.sourceLang}>${saved.targetLang}`
+      const selectedDirectionId =
+        directionOptions.find((o) => o.id === savedDirection)?.id ?? directionOptions[0]?.id ?? null
+      return {
+        kind: 'ok',
+        view: {
+          devices: options,
+          selectedDeviceId,
+          directions: directionOptions,
+          selectedDirectionId,
+          noDirectionText: directionOptions.length === 0 ? cfg.noDirectionText : null,
+          session: sessionView(),
+        },
+      }
+    },
+
+    async refreshDevices(selectedId: string): Promise<ViewResult<DeviceListView>> {
+      const listed = await adapters.listDevices()
+      if (listed.kind !== 'ok') return failureOf(listed)
+      devices = listed.data
+      const options = deviceOptions()
+      return {
+        kind: 'ok',
+        view: { devices: options, selectedDeviceId: options.some((o) => o.id === selectedId) ? selectedId : cfg.defaultDeviceId },
+      }
+    },
+
+    async probe(draft: DeviceDraft): Promise<ViewResult<ProbeView>> {
+      const device = resolveDevice(draft.deviceId)
+      if (device === null) return rejectInput({ deviceId: 'not_in_list' })
+      const r = await adapters.probeDevice({ device_name: device.name, host_api: device.hostApi, duration_ms: cfg.probeDurationMs })
+      if (r.kind !== 'ok') return failureOf(r)
+      const text = cfg.probeTexts[r.data.status]
+      const rms = r.data.rms_dbfs
+      const fraction = rms === null ? null : Math.min(1, Math.max(0, (rms - cfg.meterFloorDbfs) / (0 - cfg.meterFloorDbfs)))
+      return {
+        kind: 'ok',
+        view: {
+          severity: text.severity,
+          statusText: text.text,
+          levelFraction: fraction,
+          levelText: rms === null ? null : `${numbers.format(rms)} dBFS`,
+          qualityNote: r.data.low_quality_bluetooth_suspected ? cfg.bluetoothNote : null,
+        },
+      }
+    },
+
+    async start(draft: StartDraft): Promise<ViewResult<SessionView>> {
+      const device = resolveDevice(draft.deviceId)
+      const direction = directionOptions.find((o) => o.id === draft.directionId)
+      const errors: Record<string, InputFormatCode> = {}
+      if (device === null) errors.deviceId = 'not_in_list'
+      if (direction === undefined) errors.directionId = 'not_in_list'
+      if (device === null || direction === undefined) return rejectInput(errors)
+
+      await adapters.saveSelection({
+        sourceLang: direction.sourceLang,
+        targetLang: direction.targetLang,
+        deviceName: device.name,
+        hostApi: device.hostApi,
+      })
+      const request: SessionRequest = {
+        source: {
+          kind: 'microphone',
+          device_name: device.name,
+          host_api: device.hostApi,
+          file_path: null,
+          realtime_factor: cfg.microphoneRealtimeFactor,
+        },
+        direction: { source_lang: direction.sourceLang, target_lang: direction.targetLang },
+        log_text: measurementMode,
+      }
+      let r = await adapters.startSession(request)
+      let retries = 0
+      while (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_READY' && retries < cfg.notReadyRetries) {
+        retries += 1
+        if (!(await adapters.ensureMachineProfile())) break
+        r = await adapters.startSession(request)
+      }
+      if (r.kind !== 'ok') return failureOf(r)
+      setRunning(r.data.session_id, `${cfg.runningText}: ${directionText(r.data.direction)}`)
+      return { kind: 'ok', view: sessionView() }
+    },
+
+    async stop(): Promise<ViewResult<StopView>> {
+      if (currentSessionId === null) return { kind: 'ok', view: { text: cfg.stopTexts.user_stop } }
+      const r = await adapters.stopSession({ session_id: currentSessionId })
+      if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') setStopped() // it is gone already
+      if (r.kind !== 'ok') return failureOf(r)
+      setStopped()
+      const counted = `${cfg.stopTexts[r.data.ended_reason]} ${r.data.final_segment_count} ${cfg.segmentCountText}.`
+      return { kind: 'ok', view: { text: counted } }
+    },
+
+    subscribeSession(listener: (view: SessionView) => void): () => void {
+      sessionListeners.add(listener)
+      listener(sessionView())
+      return () => {
+        sessionListeners.delete(listener)
+      }
+    },
+
+    // Fixed function for Routers: Routers detect, Services choose the words.
+    rejectInput,
+  }
+}
+
+export type ChooseSessionServices = ReturnType<typeof createChooseSessionServices>

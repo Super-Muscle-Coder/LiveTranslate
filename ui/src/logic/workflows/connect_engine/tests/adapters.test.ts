@@ -27,7 +27,7 @@ function build(handler: (t: { path: string }) => Transport) {
   const timers = new FakeTimers()
   const store = new FakeStore()
   const adapters = createConnectEngineAdapters(
-    { http, sockets, store, timers, clock: timers, ids: new FakeIds() },
+    { http, sockets, store, timers, clock: timers, ids: new FakeIds(), freshClientId: false },
     CONNECT_ENGINE_CONFIGS,
   )
   return { adapters, http, sockets, store }
@@ -179,6 +179,33 @@ describe('ensureClientId', () => {
     const { adapters, store } = build(() => ok(null))
     store.set(CONNECT_ENGINE_CONFIGS.clientIdStorageKey, 'NOT VALID!')
     expect(adapters.ensureClientId()).toMatch(/^[a-z0-9-]{1,64}$/)
+  })
+})
+
+describe('ensureClientId with a fresh id demanded (a tab opened with a fragment, plan U-002 Q6)', () => {
+  function buildFresh(storedId: string | null) {
+    const store = new FakeStore()
+    if (storedId !== null) store.set(CONNECT_ENGINE_CONFIGS.clientIdStorageKey, storedId)
+    const timers = new FakeTimers()
+    const adapters = createConnectEngineAdapters(
+      { http: new FakeHttp(() => ok(null)), sockets: new FakeSockets(), store, timers, clock: timers, ids: new FakeIds(), freshClientId: true },
+      CONNECT_ENGINE_CONFIGS,
+    )
+    return { adapters, store }
+  }
+
+  it('does not reuse a client_id copied from the opener tab: makes a new one and stores it', () => {
+    const { adapters, store } = buildFresh('copied-from-opener')
+    const id = adapters.ensureClientId()
+    expect(id).not.toBe('copied-from-opener')
+    expect(store.get(CONNECT_ENGINE_CONFIGS.clientIdStorageKey)).toBe(id)
+  })
+
+  it('renews only once per page load: a later connect() keeps the id', () => {
+    const { adapters } = buildFresh('copied-from-opener')
+    const first = adapters.ensureClientId()
+    expect(adapters.ensureClientId()).toBe(first)
+    expect(adapters.ensureClientId()).toBe(first)
   })
 })
 

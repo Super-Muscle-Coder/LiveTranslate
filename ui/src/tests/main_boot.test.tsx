@@ -1,5 +1,5 @@
 // Main driven end to end in jsdom: real Adapters and Services, real page, fake network (stubbed fetch / WebSocket).
-import { act, cleanup, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { start } from '../main'
 
@@ -42,10 +42,46 @@ function stubEngine(handler: (path: string) => Response | Promise<Response>) {
   })
 }
 
-const engineOk = (path: string) =>
-  path === '/clock/probe'
-    ? new Response(JSON.stringify({ client_wall_ms: Date.now(), engine_wall_ms: Date.now() - 20 }))
-    : new Response(JSON.stringify({ active: false, current: null }))
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+const PROFILE = {
+  tier: 'minimum',
+  tier_source: 'calibration',
+  tuning: { asr_threads: 1, mt_threads: 2, partials_enabled: true, partial_interval_min_ms: 300, partial_interval_max_ms: 1500 },
+  measurements: null,
+  advice: [],
+  calibrated_wall_ms: 1,
+  pack_fingerprint: 'x',
+}
+const SETTINGS = {
+  ui_language: 'vi',
+  direction: { source_lang: 'vi', target_lang: 'en' },
+  input_device_name: null,
+  input_host_api: null,
+  subtitle_font_scale: 1,
+  subtitle_theme: 'system',
+  show_source_line: true,
+  measurement_mode: false,
+  glossary_enabled: true,
+}
+
+const engineOk = (path: string) => {
+  switch (path) {
+    case '/clock/probe':
+      return json({ client_wall_ms: Date.now(), engine_wall_ms: Date.now() - 20 })
+    case '/machine/profile':
+      return json({ code: 'ERR_NOT_FOUND', message: 'x', details: null }, 404)
+    case '/machine/assess':
+      return json(PROFILE)
+    case '/settings':
+      return json(SETTINGS)
+    case '/audio/devices':
+      return json([])
+    case '/packs':
+      return json([])
+    default:
+      return json({ active: false, current: null })
+  }
+}
 
 let container: HTMLElement
 let consoleText: () => string
@@ -110,39 +146,47 @@ describe('Main with valid launch values', () => {
     expect(ws.url.searchParams.get('last_seq')).toBe('0')
     expect(ws.url.searchParams.get('client_id')).toMatch(/^[a-z0-9-]{1,64}$/)
 
-    // open the socket and push one frame; the status page counts it and acknowledges it
+    // open the socket and push one frame; the connection page counts it, the subtitle page paints it, then acknowledges it
     await act(async () => {
       ws.open()
     })
-    await screen.findByText('Đã kết nối')
+    await waitFor(() => expect(screen.getAllByText('Đã kết nối').length).toBeGreaterThan(0))
+    const frame = {
+      seq: 7,
+      channel: 'subtitle',
+      engine_wall_ms: Date.now(),
+      subtitle: {
+        session_id: SESSION_ID,
+        kind: 'source_final',
+        segment_id: 1,
+        language: 'vi',
+        text: 'CÂU PHỤ ĐỀ RIÊNG TƯ',
+        stable_prefix_chars: null,
+        stream_ms: 100,
+      },
+      notice: null,
+    }
     await act(async () => {
-      ws.onmessage?.({
-        data: JSON.stringify({
-          seq: 7,
-          channel: 'subtitle',
-          engine_wall_ms: Date.now(),
-          subtitle: {
-            session_id: SESSION_ID,
-            kind: 'source_final',
-            segment_id: 1,
-            language: 'vi',
-            text: 'CÂU PHỤ ĐỀ RIÊNG TƯ',
-            stable_prefix_chars: null,
-            stream_ms: 100,
-          },
-          notice: null,
-        }),
-      })
+      ws.onmessage?.({ data: JSON.stringify(frame) })
     })
-    expect(JSON.parse(ws.sent[0] ?? '{}')).toMatchObject({ session_id: SESSION_ID, seq: 7 })
-    expect(screen.getByText('Số khung đã nhận').nextSibling?.textContent).toBe('1')
+    // received is not painted: no acknowledgement yet
+    expect(ws.sent).toHaveLength(0)
 
-    // nothing sensitive reached the console, the DOM text or storage
+    fireEvent.click(screen.getByRole('button', { name: 'Kết nối' }))
+    expect(screen.getByText('Số khung đã nhận').nextSibling?.textContent).toBe('1')
+    fireEvent.click(screen.getByRole('button', { name: 'Phụ đề' }))
+    expect(await screen.findByText('CÂU PHỤ ĐỀ RIÊNG TƯ')).toBeTruthy()
+    // painted (two animation frames after the commit) -> exactly one render_ack for seq 7
+    await waitFor(() => expect(ws.sent).toHaveLength(1))
+    expect(JSON.parse(ws.sent[0] ?? '{}')).toMatchObject({ session_id: SESSION_ID, seq: 7 })
+    expect(Object.keys(JSON.parse(ws.sent[0] ?? '{}')).sort()).toEqual(['client_id', 'rendered_wall_ms', 'seq', 'session_id'])
+
+    // the subtitle text is in the page, and nowhere else: not in the console, not in storage, token nowhere
     expect(consoleText()).not.toContain(TOKEN)
     expect(consoleText()).not.toContain('CÂU PHỤ ĐỀ')
     expect(document.body.textContent).not.toContain(TOKEN)
-    expect(document.body.textContent).not.toContain('CÂU PHỤ ĐỀ')
     expect(JSON.stringify({ ...sessionStorage })).not.toContain('CÂU PHỤ ĐỀ')
+    expect(JSON.stringify({ ...localStorage })).not.toContain('CÂU PHỤ ĐỀ')
 
     await act(async () => {
       root?.unmount()
@@ -172,6 +216,78 @@ describe('Main with valid launch values', () => {
   })
 })
 
+describe('Main: start-up calls and the subtitles-only window', () => {
+  it('the main window asks for the machine profile once the connection is ok, and shows the set-up page first', async () => {
+    stubEngine(engineOk)
+    await act(async () => {
+      start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}`)
+    })
+    expect(await screen.findByRole('heading', { name: 'Chuẩn bị phiên' })).toBeTruthy()
+    await waitFor(() => expect(fetchCalls.some((c) => c.url.includes('/machine/assess'))).toBe(true))
+    expect(fetchCalls.filter((c) => c.url.includes('/machine/assess'))).toHaveLength(1)
+    expect(screen.getByRole('navigation', { name: 'Các trang' })).toBeTruthy()
+  })
+
+  it('a tab opened with view=subtitles_only: no menu, no controls, no machine assessment, and its OWN client_id', async () => {
+    sessionStorage.setItem('lt.client_id', 'copied-from-the-opener')
+    stubEngine(engineOk)
+    await act(async () => {
+      start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=subtitles_only`)
+    })
+    await waitFor(() => expect(sockets).toHaveLength(1))
+    const ws = sockets[0] as FakeWebSocket
+    const id = ws.url.searchParams.get('client_id')
+    expect(id).not.toBe('copied-from-the-opener')
+    expect(id).toMatch(/^[a-z0-9-]{1,64}$/)
+    expect(sessionStorage.getItem('lt.client_id')).toBe(id)
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Bắt đầu' })).toBeNull()
+    await act(async () => {
+      ws.open()
+    })
+    await act(async () => undefined)
+    expect(fetchCalls.some((c) => c.url.includes('/machine/'))).toBe(false)
+    expect(fetchCalls.some((c) => c.url.includes('/session/start'))).toBe(false)
+    expect(screen.getByRole('region', { name: 'Phụ đề' })).toBeTruthy()
+  })
+
+  it('reloading a subtitles-only tab (no fragment) keeps it a subtitles-only tab and keeps its client_id', async () => {
+    stubEngine(engineOk)
+    await act(async () => {
+      start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=subtitles_only`)
+    })
+    await waitFor(() => expect(sockets).toHaveLength(1))
+    const first = sockets[0]?.url.searchParams.get('client_id')
+    cleanup()
+    document.body.innerHTML = '<div id="boot-root-2"></div>'
+    await act(async () => {
+      start(document.getElementById('boot-root-2') as HTMLElement, '')
+    })
+    await waitFor(() => expect(sockets).toHaveLength(2))
+    expect(sockets[1]?.url.searchParams.get('client_id')).toBe(first)
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
+
+  it('two windows with a copied sessionStorage get two different client_ids, so neither replaces the other', async () => {
+    stubEngine(engineOk)
+    sessionStorage.setItem('lt.client_id', 'shared-id')
+    sessionStorage.setItem('lt.api', API)
+    sessionStorage.setItem('lt.token', TOKEN)
+    await act(async () => {
+      start(container, '') // the first window: a reload, keeps the stored id
+    })
+    await waitFor(() => expect(sockets).toHaveLength(1))
+    cleanup()
+    document.body.innerHTML = '<div id="boot-root-3"></div>'
+    await act(async () => {
+      start(document.getElementById('boot-root-3') as HTMLElement, `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=subtitles_only`)
+    })
+    await waitFor(() => expect(sockets).toHaveLength(2))
+    expect(sockets[0]?.url.searchParams.get('client_id')).toBe('shared-id')
+    expect(sockets[1]?.url.searchParams.get('client_id')).not.toBe('shared-id')
+  })
+})
+
 describe('Main with missing or wrong launch values (startup failure screen)', () => {
   it.each([
     ['no fragment and nothing stored', '', 'api, token'],
@@ -188,6 +304,6 @@ describe('Main with missing or wrong launch values (startup failure screen)', ()
     expect(alert.textContent).toContain(`Thiếu hoặc sai giá trị khởi động: ${names}`)
     expect(fetchCalls).toHaveLength(0)
     expect(sockets).toHaveLength(0)
-    expect(screen.queryByText('Kết nối tới engine')).toBeNull()
+    expect(screen.queryByText('Chuẩn bị phiên')).toBeNull()
   })
 })

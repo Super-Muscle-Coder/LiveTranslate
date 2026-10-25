@@ -1,0 +1,22 @@
+# Giá trị nội bộ của export_diagnostics (mỗi số có tên). Giá trị ranh giới (log_dir, exports_dir từ environment_config;
+# accept_target_path do Main trao theo chế độ chạy) KHÔNG nằm ở đây.
+# Tổng cỡ (byte, chưa nén) nhật ký gom vào một gói: 200 MB.
+max_bundle_bytes = 209715200
+# Số gói chẩn đoán mới nhất giữ lại trong exports_dir; gói cũ hơn bị xóa sau mỗi lần xuất.
+keep_bundles = 5
+# Tên gói: <bundle_prefix><yyyymmddThhmmss UTC>-<bundle_random_bytes*2 hex><bundle_suffix>. bundle_name_pattern là mẫu DUY NHẤT
+# tên tải về được phép khớp (chặn .., dấu phân cách, tên lạ).
+bundle_prefix = "diagnostics-"
+bundle_suffix = ".zip"
+bundle_random_bytes = 2
+bundle_name_pattern = '^diagnostics-\d{8}T\d{6}-[0-9a-f]{4}\.zip$'
+# Tệp nhật ký lấy vào gói; tên trong zip.
+log_file_suffix = ".jsonl"
+log_entry_prefix = "logs/"
+settings_entry_name = "settings.json"
+# Trường chữ của log_event bị xóa (đặt null) khi đóng gói.
+text_field = "text"
+# Cỡ khối đọc khi tìm ranh giới dòng.
+read_chunk_bytes = 65536
+# Đuôi tệp tạm khi ghi gói nguyên tử.
+temp_suffix = ".tmp"

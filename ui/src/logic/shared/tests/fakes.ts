@@ -1,0 +1,63 @@
+// Test doubles and contract-shaped sample data shared by the tests of the interface workflows.
+import type { HttpClient, Transport } from '../resources'
+
+export type HttpCall = { method: string; path: string; query: Record<string, string> | null; body: unknown; timeoutMs: number }
+
+export class FakeHttp implements HttpClient {
+  readonly calls: HttpCall[] = []
+  constructor(public handler: (call: HttpCall) => Transport | Promise<Transport>) {}
+  async send(
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    options: { query: Record<string, string> | null; body: unknown | null; timeoutMs: number },
+  ): Promise<Transport> {
+    const call: HttpCall = { method, path, query: options.query, body: options.body, timeoutMs: options.timeoutMs }
+    this.calls.push(call)
+    return this.handler(call)
+  }
+}
+
+export const ok = (body: unknown): Transport => ({ kind: 'response', label: 200, body })
+export const labelled = (label: number, body: unknown): Transport => ({ kind: 'response', label, body })
+export const unreachable: Transport = { kind: 'unreachable', reason: 'refused' }
+export const errorBody = (code: string) => ({ code, message: 'server text', details: null })
+
+export const MESSAGES = {
+  unreachable: 'MSG_UNREACHABLE',
+  contractViolation: 'MSG_VIOLATION',
+  inputSummary: 'MSG_INPUT',
+  input: {
+    required: 'IN_required',
+    not_integer: 'IN_not_integer',
+    not_number: 'IN_not_number',
+    not_date: 'IN_not_date',
+    not_timestamp: 'IN_not_timestamp',
+    not_in_list: 'IN_not_in_list',
+    violates_type_constraint: 'IN_violates',
+  },
+}
+
+export const SESSION_ID = 's20261025T090000-a1b2'
+
+export const userSettings = (over: Record<string, unknown> = {}) => ({
+  ui_language: 'vi',
+  direction: { source_lang: 'vi', target_lang: 'en' },
+  input_device_name: null,
+  input_host_api: null,
+  subtitle_font_scale: 1.5,
+  subtitle_theme: 'system',
+  show_source_line: true,
+  measurement_mode: false,
+  glossary_enabled: true,
+  ...over,
+})
+
+export const sessionStarted = (over: Record<string, unknown> = {}) => ({
+  session_id: SESSION_ID,
+  direction: { source_lang: 'vi', target_lang: 'en' },
+  pivot_used: false,
+  partials_enabled: true,
+  tier: 'minimum',
+  log_path: 'logs/x.jsonl',
+  ...over,
+})

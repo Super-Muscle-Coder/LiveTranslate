@@ -71,10 +71,13 @@ class Rig:
         self.config = make_config(**config_overrides)
         self.router = TranslateLiveRouter(self.config, self.log, self.ports, clock=self.clock, id_source=SequentialIds(), clips=self.clips)
         # kịch bản theo ngôn ngữ nguồn: finals = [(giây tới, end_stream_ms, chữ)], cpu = giây CPU, translate_s = thời gian một lần dịch
+        # vi: finalize 500, 300, 800 ms; en: 800, 600, 1000 ms (max khác trung vị); translate_s là số hoặc danh sách theo từng câu
         self.script = {
-            "vi": {"finals": [(2.0, 1500, "xin chào.")], "cpu": 3.0, "translate_s": 0.1},
-            "en": {"finals": [(3.0, 2200, "hello there.")], "cpu": 1.0, "translate_s": 0.2},
+            "vi": {"finals": [(2.0, 1500, "xin chào."), (4.0, 3700, "tạm biệt."), (6.8, 6000, "cảm ơn.")], "cpu": 3.0, "translate_s": 0.1},
+            "en": {"finals": [(3.0, 2200, "hello there."), (5.0, 4400, "good bye."), (7.5, 6500, "thank you.")], "cpu": 1.0, "translate_s": 0.2},
         }
+        self.translate_calls: dict[str, int] = {}
+        self.warmups: list = []
         self.sessions: dict[str, str] = {}
         self.accepted: list = []
         self.ports.overrides["resolve_route"] = lambda direction: (200, route_dict(direction))
@@ -83,7 +86,7 @@ class Rig:
         self.deliveries: list[threading.Thread] = []
 
     def _language(self, session_id):
-        return self.sessions[session_id]
+        return [p for p in self.ports.payloads["begin_recognition"] if p["session_id"] == session_id][0]["language"]
 
     def _start_capture(self, payload):
         sid = payload["session_id"]
@@ -106,8 +109,17 @@ class Rig:
         return 200, None
 
     def _translate(self, payload):
-        lang = self._language(payload["session_id"])
-        self.clock.local.t = self.clock.local.__dict__.setdefault("t", 0.0) + self.script[lang]["translate_s"]
+        sid = payload["session_id"]
+        lang = self._language(sid)
+        if sid not in self.sessions:  # lần dịch khởi động: trước start_capture, trên luồng gọi
+            self.warmups.append((lang, payload["text"], list(self.timeline.names({"port"}))))
+            return 200, {"session_id": sid, "segment_id": payload["segment_id"], "target_lang": "xx", "text": "W"}
+        index = self.translate_calls.get(sid, 0)
+        self.translate_calls[sid] = index + 1
+        seconds = self.script[lang]["translate_s"]
+        if isinstance(seconds, list):
+            seconds = seconds[index]
+        self.clock.local.t = self.clock.local.__dict__.setdefault("t", 0.0) + seconds
         return 200, {
             "session_id": payload["session_id"], "segment_id": payload["segment_id"], "target_lang": "xx", "text": "T:" + payload["text"],
         }
@@ -136,22 +148,69 @@ def test_result_is_computed_from_arrival_times_cpu_and_translation_time(rig):
     assert set(vi) == {"language", "audio_ms", "asr_rtf", "finalize_ms", "translate_ms"}
     assert vi["language"] == "vi" and en["language"] == "en"
     assert vi["audio_ms"] == en["audio_ms"] == rig.ports.chunks_total * rig.config.chunk_ms
-    assert vi["finalize_ms"] == 500 and en["finalize_ms"] == 800
+    assert vi["finalize_ms"] == 800 and en["finalize_ms"] == 1000
     assert vi["translate_ms"] == 100 and en["translate_ms"] == 200
     assert vi["asr_rtf"] == pytest.approx(3.0 / 3.0) and en["asr_rtf"] == pytest.approx(1.0 / 3.0)
 
 
-def test_medians_over_several_sentences_and_rounding_up(rig):
+def test_a_clip_is_aggregated_by_the_maximum_not_the_median(rig):
     rig.script["vi"]["finals"] = [(2.0, 1500, "a."), (4.0, 3000, "b."), (6.5, 5000, "c.")]  # 500, 1000, 1500
-    rig.script["vi"]["translate_s"] = 0.1234
+    rig.script["vi"]["translate_s"] = [0.9, 0.1234, 0.5]
     vi = rig.calibrate_ok()["clips"][0]
-    assert vi["finalize_ms"] == 1000
-    assert vi["translate_ms"] == 124  # 123.4 làm tròn lên
+    assert vi["finalize_ms"] == 1500  # trung vị sẽ là 1000
+    assert vi["translate_ms"] == 900  # trung vị sẽ là 500
+
+
+def test_sentences_taking_900_and_1600_give_1600(rig):
+    rig.script["vi"]["finals"] = [(2.4, 1500, "a."), (3.9, 2300, "b."), (6.6, 5000, "c.")]  # 900, 1600, 1600
+    rig.script["vi"]["translate_s"] = [0.9, 1.6, 0.2]
+    vi = rig.calibrate_ok()["clips"][0]
+    assert vi["translate_ms"] == 1600 and vi["finalize_ms"] == 1600
+
+
+def test_translate_ms_is_rounded_up(rig):
+    rig.script["vi"]["translate_s"] = [0.1234, 0.01, 0.01]
+    assert rig.calibrate_ok()["clips"][0]["translate_ms"] == 124  # 123.4 làm tròn lên
 
 
 def test_negative_finalize_is_clamped_to_zero(rig):
-    rig.script["vi"]["finals"] = [(1.0, 1500, "x.")]
+    rig.script["vi"]["finals"] = [(1.0, 1500, "x."), (1.5, 2500, "y."), (2.0, 3500, "z.")]
     assert rig.calibrate_ok()["clips"][0]["finalize_ms"] == 0
+
+
+def test_a_warm_up_translation_runs_before_capture_with_the_configured_text_and_is_not_measured(rig):
+    rig.script["vi"]["translate_s"] = [0.1, 0.2, 0.3]
+    result = rig.calibrate_ok()
+    assert [w[0] for w in rig.warmups] == ["vi", "en"]
+    assert rig.warmups[0][1] == rig.config.calibration_warmup_text["vi"]
+    assert rig.warmups[1][1] == rig.config.calibration_warmup_text["en"]
+    for _, _, before in rig.warmups:
+        assert "begin_recognition" in before
+    assert rig.warmups[0][2].count("start_capture") == 0 and rig.warmups[1][2].count("start_capture") == 1
+    assert len(rig.ports.payloads["translate_sentence"]) == 2 * (1 + 3)
+    assert result["clips"][0]["translate_ms"] == 300
+    # chữ khởi động không đi ra nhật ký
+    assert rig.config.calibration_warmup_text["vi"] not in str(rig.log.events)
+
+
+def test_a_warm_up_failure_is_500_and_unwinds(rig):
+    rig.ports.overrides["translate_sentence"] = lambda p: (500, {"code": "ERR_INTERNAL", "message": "m", "details": None})
+    label, body = rig.calibrate()
+    assert label == 500 and body["code"] == "ERR_INTERNAL"
+    names = rig.names()
+    assert "start_capture" not in names and names.count("end_recognition") == 1 and names.count("end_translation") == 1
+
+
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_fewer_than_three_sentences_is_422_pack_invalid_with_a_hint(rig, count):
+    rig.script["vi"]["finals"] = rig.script["vi"]["finals"][:count]
+    label, body = rig.calibrate()
+    assert label == 422 and body["code"] == "ERR_PACK_INVALID"
+    assert "ít nhất 3 câu" in body["details"]
+
+
+def test_exactly_the_minimum_number_of_sentences_is_enough(rig):
+    assert rig.calibrate_ok()["clips"][0]["language"] == "vi"
 
 
 def test_each_clip_runs_the_pipeline_in_order_with_the_given_tuning_and_a_real_time_file_source(rig):
@@ -162,9 +221,11 @@ def test_each_clip_runs_the_pipeline_in_order_with_the_given_tuning_and_a_real_t
     assert names == per_clip * 2
     # dịch chạy trên luồng riêng, đồng thời với nhận dạng: chỉ ràng buộc nó nằm giữa start_capture và end_translation của đoạn đó
     full = [n for n in rig.names() if n != "resolve_route"]
-    for first in (0, len(full) - 1 - full[::-1].index("begin_translation")):
-        clip = full[first:]
-        assert clip.index("start_capture") < clip.index("translate_sentence") < clip.index("end_translation")
+    second = len(full) - 1 - full[::-1].index("begin_translation")
+    for clip in (full[:second], full[second:]):
+        # lần dịch khởi động nằm sau begin_recognition và trước start_capture; các lần dịch thật nằm sau start_capture
+        assert clip.index("begin_recognition") < clip.index("translate_sentence") < clip.index("start_capture")
+        assert clip.index("start_capture") < len(clip) - 1 - clip[::-1].index("translate_sentence") < clip.index("end_translation")
     for name in ("begin_translation", "begin_recognition"):
         for payload in rig.ports.payloads[name]:
             assert payload["tuning"] == given and payload["log_text"] is False
@@ -205,7 +266,7 @@ def test_one_calibration_run_event_with_count_and_no_text(rig):
 
 def test_calibration_events_use_a_session_id_per_clip_and_are_accepted_only_during_the_clip(rig):
     rig.calibrate_ok()
-    assert all(rig.accepted) and len(rig.accepted) == 2
+    assert all(rig.accepted) and len(rig.accepted) == 6
     ids = [p["session_id"] for p in rig.ports.payloads["begin_recognition"]]
     assert len(set(ids)) == 2
     # sau khi xong: chữ muộn của đoạn cũ bị từ chối
@@ -376,6 +437,12 @@ def test_a_calibration_with_unknown_wait_margin_config_is_rejected():
         make_config(calibration_clips=[{"file": "a.wav", "language": "vi"}])
     with pytest.raises(ValueError):
         make_config(calibration_clips=[{"file": "a.wav", "language": "vi"}, {"file": "b.wav", "language": "vi"}])
+    with pytest.raises(ValueError):
+        make_config(calibration_min_sentences=0)
+    with pytest.raises(ValueError):
+        make_config(calibration_warmup_text={"vi": "x"})
+    with pytest.raises(ValueError):
+        make_config(calibration_warmup_text={"vi": "x", "en": "  "})
 
 
 def test_default_clips_are_the_two_files_named_in_the_configs():
@@ -394,4 +461,4 @@ def test_a_final_that_arrives_after_end_recognition_is_refused_and_not_translate
     rig.ports.overrides["end_translation"] = end_translation
     rig.calibrate_ok()
     assert late == [409, 409]
-    assert rig.names().count("translate_sentence") == 2  # chỉ hai câu thật, không có câu muộn
+    assert rig.names().count("translate_sentence") == 2 * (1 + 3)  # khởi động + ba câu thật mỗi đoạn, không có câu muộn

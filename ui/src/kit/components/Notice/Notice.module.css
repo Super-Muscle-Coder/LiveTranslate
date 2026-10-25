@@ -13,3 +13,13 @@
   background: var(--color-surface-danger);
   color: var(--color-text-danger);
 }
+
+.info {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.ok {
+  background: var(--color-surface-ok);
+  color: var(--color-text-ok);
+}

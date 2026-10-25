@@ -2,13 +2,13 @@
 # workflow: cross_cutting.web_server
 # clause: clause_b_engine
 # component: app
-# last_updated_by: coding-agent@2026-10-24#009
-# last_updated_at: 2026-10-24T20:30:00+07:00
+# last_updated_by: coding-agent@2026-10-25#010
+# last_updated_at: 2026-10-25T00:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: web_server-EXP-001
 #     content: >
-#       Hạ tầng cắt ngang (không phải workflow): config.py (WebConfig), routes.py (bảng 15 điểm, một dòng dữ liệu mỗi điểm), guard.py
+#       Hạ tầng cắt ngang (không phải workflow): config.py (WebConfig), routes.py (bảng điểm HTTP, 22 dòng sau E-009, một dòng dữ liệu mỗi điểm), guard.py
 #       (Host -> Origin -> Sec-Fetch-Site -> token, mọi lỗi cùng một thân 401), body.py (JSON/multipart/query -> đối số Router),
 #       static.py (trang ui, chỉ Host), app.py (create_app: middleware cổng kiểm + bộ điều phối chung), launcher.py (ổ cắm, uvicorn,
 #       mở trình duyệt, tắt êm). Router đồng bộ chạy trong threadpool nên start_session chặn không làm đứng yêu cầu khác. Không dùng
@@ -18,7 +18,7 @@
 #       Cổng kiểm là middleware ASGI thuần ngoài cùng, nên 401 đến TRƯỚC mọi 404/405 (không có oracle về đường dẫn). GET vào đường
 #       không thuộc bảng là trang tĩnh (chỉ Host); mọi phương thức khác, và mọi phương thức trên đường thuộc bảng, kiểm đủ ba điều
 #       rồi mới 404. Token ở điểm http/http_upload CHỈ trong tiêu đề X-LT-Token (token trong query -> 401); điểm http_download dùng
-#       query `token` (chưa có điểm nào ở E-007a: guard có hàm và test đơn vị). check_websocket của guard để E-007b dùng lại.
+#       query `token` (điểm duy nhất: GET /diagnostics/download từ E-009). check_websocket của guard để E-007b dùng lại.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -85,10 +85,17 @@
 #       20-30 s (hiệu chuẩn theo thời gian thực) trong threadpool nên các yêu cầu khác vẫn chạy; máy khách phải đặt hạn chờ >= 60 s. Tập "hoãn" của
 #       test_contract_coverage chỉ còn E-009 (/diagnostics/*). Test khóa ws_per_message_deflate=False của launcher: tests/web/test_web_launcher_config.py.
 #     written_at: 2026-10-24
+#   - content: >
+#       E-009: bảng ROUTES có 22 dòng (thêm POST /diagnostics/export, GET /diagnostics/download); tập "hoãn" của test_contract_coverage rỗng. Điểm http_download: token CHỈ trong query `token` (header
+#       X-LT-Token -> 401), handler bỏ `token` khỏi dict query trước khi gọi Router (nếu lọt vào, Router từ chối trường thừa -> 400, test khóa); 200 dựng Response application/zip + Content-Disposition
+#       attachment với tên chỉ gồm [A-Za-z0-9._-] (sai -> 500, không bao giờ đưa ký tự lạ vào tiêu đề). Cả nội dung gói nằm trong bộ nhớ khi tải (diagnostic_file.content là bytes theo hợp đồng);
+#       chưa có đường trả tệp theo luồng và cũng chưa cần (trần 200 MB ở export_diagnostics). Ở test: web_support.call_route đặt token vào query cho form http_download; fake_routers kịch bản sẵn thân tải về.
+#     written_at: 2026-10-25
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 import json
+import re
 import sys
 
 from fastapi import FastAPI, Request
@@ -106,6 +113,7 @@ from .body import (
 )
 from .config import WebConfig
 from .guard import (
+    TOKEN_QUERY_PARAM,
     UNAUTHORIZED_BODY,
     WS_CLOSE_UNAUTHORIZED,
     TOKEN_HEADER,
@@ -134,6 +142,9 @@ LABEL_VALIDATION = 400
 LABEL_NOT_FOUND = 404
 LABEL_INTERNAL = 500
 JSON_MEDIA_TYPE = "application/json; charset=utf-8"
+DOWNLOAD_MEDIA_TYPE = "application/zip"
+DOWNLOAD_FILE_KEYS = ("file_name", "content")
+DOWNLOAD_SAFE_NAME = re.compile(r"[A-Za-z0-9._-]{1,128}")
 CORS_ALLOWED_HEADERS = "X-LT-Token, Content-Type"
 PREFLIGHT_STATUS = 204
 UNAUTHORIZED_STATUS = 401
@@ -159,6 +170,19 @@ def json_response(status: int, body) -> Response:
 
 def error_response(status: int, code: str, message: str) -> Response:
     return json_response(status, error_body(code, message))
+
+
+def download_response(body) -> Response:
+    """diagnostic_file -> tải về dạng zip. Tên tệp đi vào tiêu đề nên chỉ nhận ký tự an toàn; sai hình dạng thì ném (thành 500)."""
+    if not isinstance(body, dict) or set(body) != set(DOWNLOAD_FILE_KEYS):
+        raise ValueError("diagnostic_file has wrong keys")
+    name, content = body["file_name"], body["content"]
+    if not isinstance(name, str) or not DOWNLOAD_SAFE_NAME.fullmatch(name) or not isinstance(content, (bytes, bytearray)):
+        raise ValueError("diagnostic_file has wrong value types")
+    return Response(
+        content=bytes(content), status_code=LABEL_OK, media_type=DOWNLOAD_MEDIA_TYPE,
+        headers={"content-disposition": f'attachment; filename="{name}"'},
+    )
 
 
 def _log_failure(what: str, route_key: str) -> None:
@@ -255,7 +279,10 @@ def _make_handler(route: Route, router, config: WebConfig):
         query_string = request.scope.get("query_string", b"")
         if route.input_kind == INPUT_QUERY:
             await read_limited(request, 0)  # thân phải rỗng: dư một byte là BadRequest
-            return (parse_query(query_string),)
+            query = parse_query(query_string)
+            if route.form == FORM_DOWNLOAD:
+                query.pop(TOKEN_QUERY_PARAM, None)  # token là của cổng kiểm, không bao giờ tới Router
+            return (query,)
         if query_string:
             raise BadRequest("unexpected query string")
         if route.input_kind == INPUT_NONE:
@@ -278,6 +305,8 @@ def _make_handler(route: Route, router, config: WebConfig):
             if label not in declared:
                 _log_failure(f"undeclared label {label}", route.key)
                 return error_response(LABEL_INTERNAL, ERR_INTERNAL, "internal error")
+            if route.form == FORM_DOWNLOAD and label == LABEL_OK:
+                return download_response(body)
             return json_response(label, body)
         except Exception as exc:
             _log_failure(type(exc).__name__, route.key)

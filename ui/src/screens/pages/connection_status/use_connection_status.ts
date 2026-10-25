@@ -20,14 +20,8 @@ export function useConnectionStatus() {
     setLastResult(connectEngine.disconnect())
   }, [connectEngine])
 
-  useEffect(() => {
-    const unsubscribe = connectEngine.subscribeState(setView)
-    void connect()
-    return () => {
-      unsubscribe()
-      connectEngine.disconnect()
-    }
-  }, [connectEngine, connect])
+  // The app root keeps the connection (use_app_startup); this page only shows it and lets the user reconnect.
+  useEffect(() => connectEngine.subscribeState(setView), [connectEngine])
 
   return { view, lastResult, busy, connect, disconnect }
 }

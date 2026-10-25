@@ -335,3 +335,49 @@ def test_pack_upload_with_a_real_zip_a_broken_zip_and_a_big_file(web_env, tmp_pa
         assert status == 422 and json.loads(raw)["code"] == "ERR_PACK_INVALID"
     with running_server(routers, make_config(upload_max_mb=1), token="tok-e2e-web") as (small_server, _):
         assert upload(small_server, "big.zip", b"z" * (1024 * 1024 + 1))[0] == 400
+
+
+def test_diagnostics_exported_during_a_real_measurement_session_contain_no_text(ready_env, tmp_path):
+    """E-009: phiên đo thật (log_text = true, nhật ký phiên CÓ chữ) xuất chẩn đoán khi đang chạy, tải về bằng token trong query; gói không chữ."""
+    import io
+    import zipfile
+
+    from web_support import make_config, raw_request, running_server
+
+    routers, models, _ = ready_env
+    wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
+    request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
+               "direction": VI_EN, "log_text": True}
+    with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
+        status, started = http_json(server, "POST", "/session/start", request)
+        assert status == 200, started
+        session_log = Path(started["log_path"])
+        deadline = time.monotonic() + SESSION_TIMEOUT_S
+        while '"event":"final_emitted"' not in session_log.read_text(encoding="utf-8", errors="replace") if session_log.exists() else True:
+            assert time.monotonic() < deadline, "no sentence was logged"
+            time.sleep(POLL_S)
+        assert http_json(server, "GET", "/session/current")[1]["active"] is True  # xuất KHI phiên còn chạy
+        status, bundle = http_json(server, "POST", "/diagnostics/export", {"target_path": None})
+        assert status == 200, bundle
+        name = Path(bundle["zip_path"]).name
+        status, headers, content = raw_request(server.port, "GET", f"/diagnostics/download?file_name={name}&token=tok-e2e-web")
+        assert status == 200 and headers["content-type"] == "application/zip" and len(content) == bundle["size_bytes"]
+        while http_json(server, "GET", "/session/current")[1]["active"]:
+            assert time.monotonic() < deadline, "session did not end"
+            time.sleep(POLL_S)
+        http_json(server, "POST", "/session/stop", {"session_id": started["session_id"]})
+    wav.unlink(missing_ok=True)
+    original = session_log.read_text(encoding="utf-8")
+    texts = [json.loads(row)["text"] for row in original.splitlines() if row]
+    real_text = [t for t in texts if t]
+    assert real_text, "the original session log must contain recognised text for this test to mean anything"
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        names = sorted(z.namelist())
+        print("\ndiagnostic bundle files:", names, "size", len(content))
+        assert f"logs/{session_log.name}" in names and "settings.json" in names
+        assert all(n == "settings.json" or n.startswith("logs/") for n in names)
+        rows = [json.loads(row) for n in names if n.startswith("logs/") for row in z.read(n).decode("utf-8").splitlines() if row]
+        assert rows and all(row["text"] is None for row in rows)
+        blob = b"".join(z.read(n) for n in names).decode("utf-8")
+    assert not any(t in blob for t in real_text) and "tok-e2e-web" not in blob
+    print("zip rows:", len(rows), "text fields all null; recognised sentences in the original log:", len(real_text))

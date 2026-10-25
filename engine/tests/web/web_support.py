@@ -14,6 +14,7 @@ from cross_cutting.web_server.app import create_app
 from cross_cutting.web_server.config import WebConfig
 from cross_cutting.web_server.launcher import LocalServer, bind_loopback_socket
 from cross_cutting.web_server.routes import (
+    FORM_DOWNLOAD,
     INPUT_JSON,
     INPUT_NONE,
     INPUT_QUERY,
@@ -24,6 +25,7 @@ from cross_cutting.web_server.routes import (
 )
 
 TOKEN = "test-token-0123456789abcdef-test-token"
+DOWNLOAD_SAMPLE = {"file_name": "diagnostics-20261025T101010-ab12.zip", "content": b"PK-sample-bytes"}
 FAKE_PORT = 8765  # chỉ để TestClient dựng tiêu đề Host; máy chủ thật luôn dùng cổng 0
 BOUNDARY = "----ltboundary"
 
@@ -53,7 +55,11 @@ class FakeRouter:
 
 
 def fake_routers() -> dict:
-    return {name: FakeRouter() for name in ROUTER_NAMES}
+    routers = {name: FakeRouter() for name in ROUTER_NAMES}
+    for route in ROUTES:
+        if route.form == FORM_DOWNLOAD:  # điểm tải về trả diagnostic_file (bytes), không phải JSON
+            routers[route.router].script[route.method_name] = (200, DOWNLOAD_SAMPLE)
+    return routers
 
 
 def make_config(tmp_path: Path | None = None, **overrides) -> WebConfig:
@@ -108,6 +114,9 @@ def request_kwargs(route: Route) -> dict:
 
 def call_route(client: TestClient, route: Route, token=TOKEN, **extra_headers):
     kwargs = request_kwargs(route)
+    if route.form == FORM_DOWNLOAD:  # điểm tải về: token trong query, không có tiêu đề X-LT-Token
+        kwargs["params"] = {**kwargs.get("params", {}), "token": token}
+        return client.request(route.method, route.path, headers=dict(extra_headers), **kwargs)
     headers = {**kwargs.pop("headers", {}), **auth(token), **extra_headers}
     return client.request(route.method, route.path, headers=headers, **kwargs)
 

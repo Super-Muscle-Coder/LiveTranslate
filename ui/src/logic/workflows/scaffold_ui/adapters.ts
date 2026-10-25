@@ -2,8 +2,8 @@
 // workflow: scaffold_ui
 // clause: external
 // component: adapters
-// last_updated_by: coding-agent@2026-10-24#U001
-// last_updated_at: 2026-10-24T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: scaffold_ui-EXP-001
@@ -15,7 +15,13 @@
 //
 // UNSOLVED_PROBLEMS: []
 //
-// EVIDENCE: []
+// EVIDENCE:
+//   - id: scaffold_ui-EV-001
+//     content: >
+//       2026-10-25 (U-002): localStorage and indexedDB are forbidden in this file by eslint (finding F1 of U-001): a
+//       temporary localStorage.setItem here failed `eslint` with no-restricted-globals; restored. createWindowOpener has
+//       tests (URL with the launch values and view only in the fragment, opener cut, blocked pop-up -> false). Per-call
+//       timeouts replace the single 5 s (plan Q5).
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
@@ -30,18 +36,19 @@ import type {
   SocketOpener,
   Timers,
   Transport,
+  WindowOpener,
 } from '../../shared/resources'
 import type { ScaffoldUiConfigs } from './configs'
 
 export function createHttpClient(base: string, token: string, cfg: ScaffoldUiConfigs): HttpClient {
   return {
-    async send(method, path, { query, body }): Promise<Transport> {
+    async send(method, path, { query, body, timeoutMs }): Promise<Transport> {
       const url = new URL(path, base)
       if (query !== null) for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v)
       const headers: Record<string, string> = { [cfg.tokenHeader]: token }
       if (body !== null) headers['Content-Type'] = 'application/json'
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), cfg.httpTimeoutMs)
+      const timer = setTimeout(() => controller.abort(), timeoutMs)
       try {
         const res = await fetch(url, {
           method,
@@ -154,6 +161,26 @@ export function createIdSource(cfg: ScaffoldUiConfigs): IdSource {
       const bytes = new Uint8Array(cfg.clientIdByteLength)
       crypto.getRandomValues(bytes)
       return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    },
+  }
+}
+
+// Opens the subtitles-only window: a new tab on this same page whose fragment carries the launch values plus
+// `view=subtitles_only`. The fragment is read and removed by that tab's Main, like the first one's. The opener link is
+// cut afterwards (window.open with 'noopener' would return null even on success, so a blocked pop-up could not be told
+// from an opened one).
+export function createWindowOpener(api: string, token: string, cfg: ScaffoldUiConfigs): WindowOpener {
+  return {
+    openSubtitlesOnly(): boolean {
+      const fragment = new URLSearchParams({
+        [cfg.fragmentKeys.api]: api,
+        [cfg.fragmentKeys.token]: token,
+        [cfg.fragmentKeys.view]: cfg.subtitlesOnlyView,
+      })
+      const opened = open(`${location.origin}${location.pathname}#${fragment.toString()}`, '_blank')
+      if (opened === null) return false
+      opened.opener = null
+      return true
     },
   }
 }

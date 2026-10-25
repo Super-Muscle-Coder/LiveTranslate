@@ -2,8 +2,8 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-10-24#U001
-// last_updated_at: 2026-10-24T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: main-EXP-001
@@ -25,6 +25,13 @@
 //       A fragment-only navigation (pasting a new engine address into the same tab, same origin) fires hashchange but
 //       does not reload, which would leave the token visible in the address bar. Found with the real engine;
 //       Main reloads on a non-empty hash so the fragment is read and cleared again.
+//   - id: main-EXP-005
+//     content: >
+//       U-002 wiring: Main builds five interface workflows. Cross-workflow needs go through resources (R2) that are one
+//       line each: frames (connectEngine.onFrame), acknowledger (connectEngine.acknowledgeRender), settings port
+//       (manageSettings.load / saveSelection), machine port (checkMachine.reassess), windows (createWindowOpener).
+//       Main also tells connect_engine to make a NEW client_id when the tab was opened with a fragment
+//       (launch.freshClientId) and tells the app root which view to show (launch.view).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -71,8 +78,41 @@
 //       "Dang noi lai" then failed after about 2 minutes (Windows needs ~2 s per refused WebSocket); restarted on the
 //       same port with a new token: Retry shows the refusal; opening the new address recovers. Not observed: any frame
 //       or render_ack (POST /session/start is 503 until E-008), so ui_rendered was not seen.
+//   - id: main-EV-006
+//     content: >
+//       2026-10-25 (U-002), `npm ci` from an empty node_modules, then `npm run check` three times (Node 24.14.1, npm 11.11.0):
+//       tsc, eslint, check_deps, stylelint clean; vitest 22 files, 507 tests passed, each of the 3 runs, exit 0.
+//   - id: main-EV-007
+//     content: >
+//       Bite evidence U-002 (a temporary edit each, restored afterwards, whole suite green again): 18 of 18 caught.
+//       F1 localStorage in scaffold_ui/adapters.ts: eslint no-restricted-globals; acknowledging at receipt, and after one
+//       animation frame instead of two: subtitle_view page tests (3 tests fail); sub-window reusing the opener's client_id:
+//       connect_engine adapters test + 2 Main tests; subtitle text to console: main_boot test; to sessionStorage: eslint;
+//       replay guard removed / locked line accepting a late partial / UTF-16 cut: show_subtitles tests; a notice_code
+//       missing: show_subtitles and choose_session tests (+ contract conformance); 503 retry removed; second assess
+//       allowed; sub-window assessing the machine; token in the query of the new window; unsettled line not aria-hidden;
+//       wrong session id in the acknowledgement; PUT /settings with a missing field.
+//   - id: main-EV-008
+//     content: >
+//       Real engine + built ui/dist in the built-in browser (Chromium, dark scheme), data root in scratchpad, four real
+//       packs imported with POST /packs/import: set-up page lists the real micros (MME, DirectSound, WASAPI, WDM-KS) and
+//       the four directions derived from the packs; "Thử micro" on the default micro answered -54,7 dBFS with
+//       "bình thường"; machine profile: no engine\calibration clips exist yet, so POST /machine/assess is 404
+//       ERR_PACK_MISSING and the page shows that sentence with a retry; "Bắt đầu" gave 503 -> reassess -> 404 -> the
+//       ERR_NOT_READY sentence, choices kept, settings.json written by PUT /settings; engine stopped (PID started by this
+//       session): header "Đang nối lại", "Thử micro" shows the unreachable sentence with "Thử micro lại"; the
+//       subtitles-only tab shows "Đang nối lại.". Engine log: 3 distinct client_ids (first main window, the same tab after it became the subtitles-only window, a second main tab), 0 ui_rendered. NOT
+//       observed: any subtitle frame, ui_rendered, a real session (see NOTES).
 //
-// NOTES: []
+// NOTES:
+//   - Việc 4 steps 3-7 of plan U-002 (speak, partial -> final -> translation, ui_rendered per client_id, unplug the micro)
+//     need a session, and a session needs the machine profile, which needs engine\calibration\cal_vi.wav and cal_en.wav
+//     (recorded after E-009). They are NOT done: "chưa kiểm". The paint/acknowledge logic is proved in jsdom with a manual
+//     animation-frame clock and through the real Main (main_boot test), not in a real browser.
+//   - The built-in browser pane runs window.open in the SAME tab: the button turned the first tab into the subtitles-only
+//     window (fragment removed, lt.view=subtitles_only, new client_id, no menu, no buttons) instead of adding a tab. A
+//     second tab opened as a normal main window got another client_id and neither showed "replaced". How Edge or Chrome
+//     open the new tab is "chưa kiểm".
 // ===WCA-CHECKPOINT-END===
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
@@ -88,13 +128,32 @@ import {
   createSessionStore,
   createSocketOpener,
   createTimers,
+  createWindowOpener,
 } from './logic/workflows/scaffold_ui/adapters'
 import { SCAFFOLD_UI_CONFIGS } from './logic/workflows/scaffold_ui/configs'
 import { resolveLaunchValues } from './logic/workflows/scaffold_ui/services'
+import { createCheckMachineUiAdapters } from './logic/workflows/check_machine_ui/adapters'
+import { CHECK_MACHINE_UI_CONFIGS } from './logic/workflows/check_machine_ui/configs'
+import { createCheckMachineUiRouters } from './logic/workflows/check_machine_ui/routers'
+import { createCheckMachineUiServices } from './logic/workflows/check_machine_ui/services'
+import { createChooseSessionAdapters } from './logic/workflows/choose_session/adapters'
+import { CHOOSE_SESSION_CONFIGS } from './logic/workflows/choose_session/configs'
+import { createChooseSessionRouters } from './logic/workflows/choose_session/routers'
+import { createChooseSessionServices } from './logic/workflows/choose_session/services'
 import { createConnectEngineAdapters } from './logic/workflows/connect_engine/adapters'
 import { CONNECT_ENGINE_CONFIGS } from './logic/workflows/connect_engine/configs'
 import { createConnectEngineRouters } from './logic/workflows/connect_engine/routers'
 import { createConnectEngineServices } from './logic/workflows/connect_engine/services'
+import { createManageSettingsUiAdapters } from './logic/workflows/manage_settings_ui/adapters'
+import { MANAGE_SETTINGS_UI_CONFIGS } from './logic/workflows/manage_settings_ui/configs'
+import { createManageSettingsUiRouters } from './logic/workflows/manage_settings_ui/routers'
+import { createManageSettingsUiServices } from './logic/workflows/manage_settings_ui/services'
+import { createShowSubtitlesAdapters } from './logic/workflows/show_subtitles/adapters'
+import { SHOW_SUBTITLES_CONFIGS } from './logic/workflows/show_subtitles/configs'
+import { createShowSubtitlesRouters } from './logic/workflows/show_subtitles/routers'
+import { createShowSubtitlesServices } from './logic/workflows/show_subtitles/services'
+import type { FrameSource } from './logic/shared/frames'
+import type { MachinePort, RenderAcknowledger, SettingsPort } from './logic/shared/resources'
 import { AppRoot } from './screens/app_root'
 import { LogicContext } from './screens/logic_context'
 
@@ -131,6 +190,7 @@ export function start(container: HTMLElement, rawHash: string): Root {
           timers: createTimers(),
           clock: createClock(),
           ids: createIdSource(SCAFFOLD_UI_CONFIGS),
+          freshClientId: launch.freshClientId,
         },
         CONNECT_ENGINE_CONFIGS,
       ),
@@ -140,10 +200,60 @@ export function start(container: HTMLElement, rawHash: string): Root {
     new RegExp(CONNECT_ENGINE_CONFIGS.sessionIdPattern),
   )
 
+  // The other interface workflows reach each other only through these resources (R2); each is a one-line hand-over.
+  const frames: FrameSource = { subscribe: (listener) => connectEngine.onFrame(listener) }
+  const acknowledger: RenderAcknowledger = {
+    acknowledge: (seq, sessionId) => {
+      const result = connectEngine.acknowledgeRender({ seq, sessionId })
+      return result.kind === 'ok' && result.view.sent
+    },
+  }
+  const manageSettings = createManageSettingsUiRouters(
+    createManageSettingsUiServices(
+      createManageSettingsUiAdapters({ http }, MANAGE_SETTINGS_UI_CONFIGS),
+      MANAGE_SETTINGS_UI_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+    new RegExp(MANAGE_SETTINGS_UI_CONFIGS.languageCodePattern),
+  )
+  const checkMachine = createCheckMachineUiRouters(
+    createCheckMachineUiServices(
+      createCheckMachineUiAdapters({ http }, CHECK_MACHINE_UI_CONFIGS),
+      CHECK_MACHINE_UI_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+  )
+  const settingsPort: SettingsPort = {
+    load: async () => {
+      const result = await manageSettings.load()
+      return result.kind === 'ok' ? result.view.selection : null
+    },
+    saveSelection: async (selection) => (await manageSettings.saveSelection(selection)).kind === 'ok',
+  }
+  const machinePort: MachinePort = {
+    ensureProfile: async () => (await checkMachine.reassess()).kind === 'ok',
+  }
+  const showSubtitles = createShowSubtitlesRouters(
+    createShowSubtitlesServices(
+      createShowSubtitlesAdapters({ frames, acknowledger, windows: createWindowOpener(api, token, SCAFFOLD_UI_CONFIGS) }),
+      SHOW_SUBTITLES_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+    new RegExp(SHOW_SUBTITLES_CONFIGS.sessionIdPattern),
+  )
+  const chooseSession = createChooseSessionRouters(
+    createChooseSessionServices(
+      createChooseSessionAdapters({ http, frames, settings: settingsPort, machine: machinePort }, CHOOSE_SESSION_CONFIGS),
+      CHOOSE_SESSION_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+    new RegExp(CHOOSE_SESSION_CONFIGS.directionIdPattern),
+  )
+
   // 5. Hand the Routers to the screens zone and render.
   root.render(
-    <LogicContext.Provider value={{ connectEngine }}>
-      <AppRoot />
+    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings }}>
+      <AppRoot launchView={launch.view} />
     </LogicContext.Provider>,
   )
   return root

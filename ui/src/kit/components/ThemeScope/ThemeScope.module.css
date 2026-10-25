@@ -1,0 +1,9 @@
+.scope {
+  color: var(--color-text);
+}
+
+.fill {
+  min-height: var(--size-viewport-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+}

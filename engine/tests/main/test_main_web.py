@@ -14,9 +14,9 @@ import pytest
 
 ENGINE_DIR = Path(__file__).resolve().parents[2]
 LISTENING = re.compile(r"^listening: http://127\.0\.0\.1:(\d+)/#api=http%3A%2F%2F127\.0\.0\.1%3A\1&token=([A-Za-z0-9_-]+)$")
-EIGHT_ROUTERS = {
+NINE_ROUTERS = {
     "translate_live", "manage_packs", "manage_settings", "manage_glossary", "inspect_audio_input", "publish_subtitles",
-    "inspect_hardware", "assess_machine",
+    "inspect_hardware", "assess_machine", "export_diagnostics",
 }
 
 
@@ -39,14 +39,14 @@ def test_web_options_with_cli_mode_are_validation_errors(run_main, data_root):
         assert body["code"] == "ERR_VALIDATION" and len(result.stdout.splitlines()) == 1
 
 
-def test_web_routers_are_exactly_the_eight_with_network_endpoints_and_shared_instances(data_root):
+def test_web_routers_are_exactly_the_nine_with_network_endpoints_and_shared_instances(data_root):
     main = import_main()
     config = main.build_config(main.read_toml(main.ENGINE_TOML), str(data_root))
     Path(config.log_dir).mkdir(parents=True)
     event_log = main.build_event_log(config)
     try:
         routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
-        assert set(routers) == EIGHT_ROUTERS
+        assert set(routers) == NINE_ROUTERS
         assert type(routers["manage_settings"]).__name__ == "ManageSettingsRouter"
         assert type(routers["publish_subtitles"]).__name__ == "PublishSubtitlesRouter"
         assert routers["translate_live"].get_session_state() == (200, {"active": False, "current": None})
@@ -114,7 +114,7 @@ def test_web_command_wires_config_token_and_shutdown_without_opening_a_browser(d
             return 200, {}
 
     live = FakeLive()
-    routers = {name: AnyRouter() for name in EIGHT_ROUTERS}
+    routers = {name: AnyRouter() for name in NINE_ROUTERS}
     routers["translate_live"] = live
     monkeypatch.setattr(launcher, "run_web", fake_run_web)
     monkeypatch.setattr(main, "build_web_routers", lambda context: routers)
@@ -183,6 +183,9 @@ def test_machine_routers_are_wired_to_the_shared_routers_and_main_never_assesses
         assert ports._hardware is routers["inspect_hardware"]
         assert ports._packs is routers["manage_packs"] and ports._live is routers["translate_live"]
         assert routers["translate_live"]._service._config.calibration_clips_dir == config.calibration_clips_dir
+        assert routers["export_diagnostics"]._config.log_dir == config.log_dir
+        assert routers["export_diagnostics"]._config.exports_dir == config.exports_dir
+        assert routers["export_diagnostics"]._config.accept_target_path is False
         assert Path(config.calibration_clips_dir) == ENGINE_DIR / "calibration"
         request = {
             "source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
@@ -190,7 +193,30 @@ def test_machine_routers_are_wired_to_the_shared_routers_and_main_never_assesses
         }
         assert routers["translate_live"].start_session(request)[0] == 503  # chưa ai gọi assess
         assert routers["assess_machine"].get_profile()[0] == 404 and not Path(config.profile_file).exists()
-        label, report = routers["inspect_hardware"].get_report_http()
-        assert label == 200 and report["cpu_logical_threads"] >= 1
+        if sys.platform == "win32":  # đầu dò phần cứng thật chỉ có trên Windows (E-009 F4)
+            label, report = routers["inspect_hardware"].get_report_http()
+            assert label == 200 and report["cpu_logical_threads"] >= 1
+    finally:
+        event_log.close()
+
+
+def test_diagnostics_router_reads_settings_from_the_same_manage_settings_router_that_serves_http(data_root):
+    """E-009 Việc 4: export_diagnostics nhận get_settings_local của CHÍNH Router manage_settings (không bản sao tách rời)."""
+    main = import_main()
+    config = main.build_config(main.read_toml(main.ENGINE_TOML), str(data_root))
+    Path(config.log_dir).mkdir(parents=True)
+    event_log = main.build_event_log(config)
+    try:
+        routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
+        settings = routers["manage_settings"]
+        label, saved = settings.save_settings({**settings.get_settings_local()[1], "subtitle_font_scale": 1.75})
+        assert label == 200
+        label, bundle = routers["export_diagnostics"].export_bundle({"target_path": None})
+        assert label == 200 and Path(bundle["zip_path"]).parent == Path(config.exports_dir)
+        import zipfile
+
+        with zipfile.ZipFile(bundle["zip_path"]) as z:
+            assert json.loads(z.read("settings.json")) == saved
+            assert all(name == "settings.json" or name.startswith("logs/") for name in z.namelist())
     finally:
         event_log.close()

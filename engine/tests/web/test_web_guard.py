@@ -51,9 +51,14 @@ def test_each_bad_header_is_401_on_every_route(client, route, name):
 
 
 @pytest.mark.parametrize("route", ROUTES, ids=IDS)
-def test_token_in_query_is_not_accepted_for_http_forms(client, route):
-    response = client.request(route.method, route.path, params={"token": TOKEN})
-    assert response.status_code == 401
+def test_token_channel_is_the_header_for_http_forms_and_the_query_for_downloads(client, route):
+    in_query = client.request(route.method, route.path, params={"token": TOKEN})
+    in_header = client.request(route.method, route.path, headers=auth())
+    if route.form == "http_download":
+        assert in_header.status_code == 401
+        assert in_query.status_code != 401
+    else:
+        assert in_query.status_code == 401
 
 
 @pytest.mark.parametrize("route", ROUTES, ids=IDS)

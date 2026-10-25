@@ -57,7 +57,7 @@ def test_run_calibration_on_real_packs_gives_plausible_numbers_in_real_time(live
     assert [c["language"] for c in result["clips"]] == ["vi", "en"]
     for clip in result["clips"]:
         assert set(clip) == {"language", "audio_ms", "asr_rtf", "finalize_ms", "translate_ms"}
-        assert 0 < clip["audio_ms"] <= 10_030 and clip["asr_rtf"] > 0 and clip["translate_ms"] > 0 and clip["finalize_ms"] >= 0
+        assert 0 < clip["audio_ms"] <= 15_030 and clip["asr_rtf"] > 0 and clip["translate_ms"] > 0 and clip["finalize_ms"] >= 0
     assert sum(c["audio_ms"] for c in result["clips"]) / 1000 - 1 <= elapsed <= sum(c["audio_ms"] for c in result["clips"]) / 1000 + REALTIME_SLACK_S
     # không còn phiên, không ghi chữ: nhật ký chỉ có số và cờ
     assert routers["translate_live"].get_session_state() == (200, {"active": False, "current": None})

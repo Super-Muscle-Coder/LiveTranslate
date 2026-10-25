@@ -1,0 +1,11 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-lg);
+  min-height: var(--size-subtitle-stage-min);
+  padding: var(--space-md);
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}

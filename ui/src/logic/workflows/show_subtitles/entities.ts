@@ -1,0 +1,54 @@
+// Entities of `show_subtitles`: types only. The frames it receives (stream_message, display_item, session_notice)
+// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v1.1.0 by its own conformance test.
+
+export type NoticeSeverity = 'info' | 'warning' | 'problem'
+// What a notice says about the session: it is (now) running, it ended, or nothing.
+export type NoticeEffect = 'running' | 'ended' | 'none'
+export type PhaseName = 'waiting' | 'running' | 'ended'
+
+// --- View models (the interface tier's own) ---
+
+export type SubtitleLineView = {
+  // session_id + segment_id: stable while the line lives, so a screen can keep one element per line
+  key: string
+  // The part of the source text that will not change any more, and the part that still can (dimmed on screen).
+  sourceStable: string
+  sourceTentative: string
+  // true once source_final arrived: the line is locked
+  sourceFinal: boolean
+  // null until the translation arrives (and always null in subtitles-only direction)
+  translation: string | null
+  sourceLang: string
+  translationLang: string | null
+}
+
+export type PaintTarget = {
+  // the highest frame seq this view reflects, and the session it belongs to
+  seq: number
+  sessionId: string
+}
+
+export type SubtitleBoardView = {
+  lines: SubtitleLineView[]
+  phase: PhaseName
+  phaseText: string
+  // latest notice sentence (null when none yet); cleared by clear()
+  noticeText: string | null
+  noticeSeverity: NoticeSeverity | null
+  // what to acknowledge once this view has been painted; null before any frame
+  paintTarget: PaintTarget | null
+}
+
+// Raw input of Routers.acknowledgeRendered.
+export type RenderAckDraft = {
+  seq: number
+  sessionId: string
+}
+
+export type AckView = { sent: boolean }
+
+export type OpenWindowView = {
+  opened: boolean
+  // set when the browser did not open the window
+  message: string | null
+}

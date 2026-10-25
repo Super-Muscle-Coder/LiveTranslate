@@ -1,5 +1,5 @@
 // Configs of `connect_engine`: static data only (no functions, no environment reads). Main imports the values (R14).
-import type { ConnectionPhase, ConnectionSeverity, FailureReason } from './entities'
+import type { ConnectionPhase, ConnectionSeverity, FailureReason, NoticeCode } from './entities'
 
 export const CONNECT_ENGINE_CONFIGS = {
   endpoints: {
@@ -8,6 +8,8 @@ export const CONNECT_ENGINE_CONFIGS = {
     getSessionState: {
       method: 'GET',
       path: '/session/current',
+      // [UI-ONLY] plan U-002 Q5: one timeout per endpoint
+      timeoutMs: 10000,
       // 401 and 500 are implicit for every HTTP endpoint (data_schema mandatory_rules, last rule of the section).
       labels: { '200': 'ok', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
@@ -15,6 +17,7 @@ export const CONNECT_ENGINE_CONFIGS = {
     probeClock: {
       method: 'POST',
       path: '/clock/probe',
+      timeoutMs: 10000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<
         string,
         string
@@ -55,10 +58,24 @@ export const CONNECT_ENGINE_CONFIGS = {
   reconnect: { initialDelayMs: 500, factor: 2, maxDelayMs: 8000, maxAttempts: 10 },
   // [UI-ONLY] period of POST /clock/probe while connected (also one probe right after the first connect)
   clockProbeIntervalMs: 30000,
-  // [UI-ONLY] true while no screen paints subtitles: the status page acknowledges on receipt so the engine's
-  // ui_rendered / clock events can be observed. The subtitle screen (U-002) must turn this off and call
-  // Routers.acknowledgeRender after it has painted.
-  acknowledgeOnReceipt: true,
+  // [UI-ONLY] false since U-002: a render_ack means "painted", so only a screen that painted a frame acknowledges it
+  // (show_subtitles, after two animation frames). true would acknowledge on receipt, which is not what ui_rendered means.
+  acknowledgeOnReceipt: false,
+  // [UI-ONLY] what a notice says about whether a session is running (plan U-002 Q7; level 'error' with the last two
+  // codes means the session stopped, data_schema session_notice). One entry for each notice_code.
+  noticeSessionEffects: {
+    session_ready: 'active',
+    source_ended: 'inactive',
+    mic_silent: 'none',
+    mic_lost: 'none',
+    mic_recovered: 'none',
+    audio_dropped: 'none',
+    low_quality_microphone: 'none',
+    partials_paused_overload: 'none',
+    mt_fallback_active: 'none',
+    recognition_failed: 'inactive',
+    translation_failed: 'inactive',
+  } as Record<NoticeCode, 'active' | 'inactive' | 'none'>,
 
   // [UI-ONLY] presentation
   displayLocale: 'vi-VN',
