@@ -1,6 +1,6 @@
 # Prompt mở đầu — phiên 007, scripts/survey (S-002: chất lượng mô hình trên dữ liệu thật)
 
-> Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, **máy cục bộ, không phải đám mây** — dữ liệu thử nằm trên máy và không được rời máy). Chỉ mở khi D-1a đã thu xong, đã `build-manifest` và Orchestrator đã kiểm hình dạng dữ liệu. Có thể chạy song song với một phiên engine/bench (khác thư mục, không cần máy yên).
+> Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, **máy cục bộ, không phải đám mây** — dữ liệu thử nằm trên máy và không được rời máy). Mở khi D-1a đã thu xong các bộ thử khó (Orchestrator đã kiểm hình dạng `ds-clean`, `ds-terms`, `ds-calibration` ngày 25/10: xem mục "Bổ sung 25/10" cuối plan). Thuộc đợt 7, song song với U-003 theo `.plans\lanes\wave7.toml`; không cần máy yên.
 
 ## 1. Vai trò và bối cảnh
 
@@ -30,6 +30,18 @@ Gặp chuyện plan chưa nêu: chọn phương án an toàn nhất, ghi lý do,
 ## 6. Điều không làm
 
 Không sửa tệp S-001/S-001b, `engine/`, `bench/`, `scripts/dataset_tools/`, `.contracts/`, `.docs/`, `.plans/`, `.reviews/`, `.claude/`, `CLAUDE.md`. Không sửa hay xóa số đo cũ trong `results/`. Không chép âm thanh ra ngoài thư mục tạm. Không tải mô hình nào ngoài COMET plan nêu. Không `git add/commit/push`; không đẩy lên nhánh khác hay mở phiên đám mây.
+
+Snapshot của đợt 7 chụp một lần trước phiên mở đầu tiên. Nếu chưa ai chụp:
+
+```
+py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave7.toml snapshot
+```
+
+Trước khi báo cáo, chạy rồi dán kết quả thật:
+
+```
+py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave7.toml check
+```
 
 ## 7. Ghi chú bàn giao
 

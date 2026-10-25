@@ -84,3 +84,26 @@ Ngoài phạm vi: tốc độ (đã có ở S-001b; không cần máy yên ở p
 ## Báo cáo
 
 Kết luận một dòng; bảng chính (WER, COMET, chrF++ với khoảng tin cậy; dấu câu); đề xuất bước 3-5; lệnh và đầu ra; danh sách tệp; phép cắn; điều chưa kiểm. Báo cáo là lời khai: Orchestrator sẽ tự chạy lại một phần (ít nhất WER của hai mô hình tiếng Việt và COMET của hai mô hình dịch trên `ds-clean`).
+
+## Bổ sung 25/10/2026 (Orchestrator, sau khi D-1a thu bộ chính)
+
+**Dữ liệu đã có và đã kiểm hình dạng:**
+
+| Bộ | Số đoạn | `selection` / `test` | Ghi chú |
+|---|---|---|---|
+| `ds-clean` | 200 | 120 / 80 | 17,49 phút. Mỗi ngôn ngữ 60 / 40. Thể loại cân bằng |
+| `ds-terms` | 50 | 30 / 20 | Dẫn xuất từ `ds-clean` |
+| `ds-calibration` | 2 | `none` | `vi-026`, `en-029`; bộ này của bench, không phải đoạn hiệu chuẩn của engine |
+
+- Orchestrator đã chạy bộ kiểm `validate_dataset` của bench trên ba manifest: `ok`. Cảnh báo duy nhất là `W_SPEAKER_IN_BOTH_SPLITS`, đúng hợp đồng 1.1.0 vì một người nói và chia theo câu.
+- Các bộ thử khó (`ds-quiet`, `ds-loud`, `ds-fast`, `ds-slow`, `ds-disfluent`, `ds-mispron`) và `ds-silence` chủ dự án thu ngày 25-26/10. **Mở phiên khi các bộ đó đã có manifest.** Nếu đến lúc mở vẫn thiếu bộ nào thì ghi "chưa có" và làm tiếp như Việc 1.
+
+**Điều kiện thu**, ghi nguyên vào dòng cảnh báo đầu báo cáo:
+- micro trong laptop (`Microphone Array (Realtek)`, WASAPI/MME, 44,1 kHz mono 16 bit);
+- người nói ngồi cách khoảng 30 cm; âm lượng thu của Windows 85%;
+- phòng yên tĩnh;
+- đỉnh khi nói bình thường khoảng -15 đến -9 dBFS.
+
+Kết luận chỉ đúng cho **một giọng, một micro laptop**.
+
+**Phạm vi ghi:** kiểm bằng `check_scope.py --lanes-file .plans\lanes\wave7.toml check` (làn S-002), thay cho tiêu chí 5. Tệp `results/` khác bị đổi là vi phạm. Đợt 7 chạy song song với U-003 (chỉ ghi `ui/**`).

@@ -70,6 +70,16 @@ Giữa hai đợt không có tệp chung nào đổi chủ giữa chừng: đợ
 | `engine/cross_cutting/web_server/**`, `engine/tests/{web,e2e,main}/**`, `engine/main.py`, `engine/README_dev.md`, `engine/requirements*.txt`, `engine/configs/engine.toml` | E-009 | Thêm 2 tuyến chẩn đoán |
 | `ui/**` | U-002 | Chạy engine thật nhưng không sửa `engine/` |
 
+## 2f. Bảng chủ — đợt 7: U-003 ∥ S-002 (cấu hình: `.plans/lanes/wave7.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `ui/**` | U-003 | Chạy engine thật nhưng không sửa `engine/` |
+| `scripts/survey/s002_*.py`, `scripts/survey/tests/test_s002_*.py`, `scripts/survey/README_s002.md`, `scripts/survey/requirements-survey.txt` | S-002 | Tệp S-001/S-001b chỉ đọc (dùng lại bằng `import`) |
+| `results/survey/s002_*` (tệp mới) | S-002 | `results/**` không còn là "cấm tuyệt đối" trong `wave7.toml`; tệp `results/` khác bị đổi hiện là "ngoài mọi làn" |
+
+Hai làn không chung tệp nào. S-002 có thể mở muộn hơn U-003 (khi D-1a thu xong); snapshot vẫn chỉ chụp một lần.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
