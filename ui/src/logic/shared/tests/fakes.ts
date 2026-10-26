@@ -61,3 +61,66 @@ export const sessionStarted = (over: Record<string, unknown> = {}) => ({
   log_path: 'logs/x.jsonl',
   ...over,
 })
+
+// A signal the test can fire by hand: `source` is what a workflow listens to, `fire()` plays the other workflow.
+export function fakeSignal() {
+  const listeners = new Set<() => void>()
+  return {
+    source: {
+      subscribe: (listener: () => void) => {
+        listeners.add(listener)
+        return () => {
+          listeners.delete(listener)
+        }
+      },
+    },
+    publisher: { notify: () => listeners.forEach((l) => l()) },
+    fire: () => listeners.forEach((l) => l()),
+    count: () => listeners.size,
+  }
+}
+
+// The "tab is visible again" resource, fired by hand.
+export const fakeVisibility = () => {
+  const signal = fakeSignal()
+  return { visibility: signal.source, show: signal.fire }
+}
+
+export type UploadCall = {
+  path: string
+  fields: Record<string, string>
+  file: { part: string; content: Blob; fileName: string }
+  timeoutMs: number
+}
+
+// An upload client the test drives: `progress` / `sent` call the hooks of the pending call, `finish` answers it.
+export class FakeUpload {
+  readonly calls: UploadCall[] = []
+  private hooks: { onProgress: (a: number, b: number) => void; onSent: () => void } | null = null
+  private resolver: ((t: Transport) => void) | null = null
+  send(
+    path: string,
+    options: {
+      fields: Record<string, string>
+      file: { part: string; content: Blob; fileName: string }
+      timeoutMs: number
+      onProgress: (a: number, b: number) => void
+      onSent: () => void
+    },
+  ): Promise<Transport> {
+    this.calls.push({ path, fields: options.fields, file: options.file, timeoutMs: options.timeoutMs })
+    this.hooks = { onProgress: options.onProgress, onSent: options.onSent }
+    return new Promise<Transport>((resolve) => {
+      this.resolver = resolve
+    })
+  }
+  progress(sent: number, total: number): void {
+    this.hooks?.onProgress(sent, total)
+  }
+  sent(): void {
+    this.hooks?.onSent()
+  }
+  finish(t: Transport): void {
+    this.resolver?.(t)
+  }
+}

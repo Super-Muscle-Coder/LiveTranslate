@@ -8,10 +8,12 @@ import { useLogic } from '../../logic_context'
 // Timing is its job: board updates are applied at most once per animation frame, and a frame is acknowledged only after
 // the browser has painted it (two animation frames after React committed it): ui_rendered means "painted".
 export function useSubtitleView() {
-  const { showSubtitles, connectEngine, manageSettings } = useLogic()
+  const { showSubtitles, connectEngine, manageSettings, chooseSession } = useLogic()
   const [board, setBoard] = useState<SubtitleBoardView | null>(null)
   const [connection, setConnection] = useState<ConnectionView | null>(null)
   const [settings, setSettings] = useState<ViewResult<SettingsView> | null>(null)
+  // the running session writes recognised text to the log (measurement mode): the status bar says so
+  const [recordsText, setRecordsText] = useState(false)
   const [windowResult, setWindowResult] = useState<ViewResult<OpenWindowView> | null>(null)
   const alive = useRef(true)
   const pending = useRef<SubtitleBoardView | null>(null)
@@ -56,7 +58,13 @@ export function useSubtitleView() {
     void manageSettings.load().then((result) => {
       if (alive.current) setSettings(result)
     })
+    // A change made on the settings page (same tab) or found when the tab was shown again applies at once.
+    return manageSettings.subscribe((view) => {
+      if (alive.current) setSettings({ kind: 'ok', view })
+    })
   }, [manageSettings])
+
+  useEffect(() => chooseSession.subscribeSession((view) => setRecordsText(view.recordsText)), [chooseSession])
 
   const openWindow = useCallback(() => {
     setWindowResult(showSubtitles.openSubtitlesOnlyWindow())
@@ -71,5 +79,5 @@ export function useSubtitleView() {
     if (alive.current) setSettings(result)
   }, [manageSettings])
 
-  return { board, connection, settings, windowResult, openWindow, clear, reloadSettings }
+  return { board, connection, settings, recordsText, windowResult, openWindow, clear, reloadSettings }
 }

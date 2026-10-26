@@ -1,4 +1,4 @@
-import type { HttpClient } from '../../shared/resources'
+import type { HttpClient, VisibilitySource } from '../../shared/resources'
 import {
   classifyResponse,
   readBoolean,
@@ -15,7 +15,7 @@ import type { UserSettings } from './entities'
 
 const THEMES = ['light', 'dark', 'system'] as const
 
-export function createManageSettingsUiAdapters(resources: { http: HttpClient }, cfg: ManageSettingsUiConfigs) {
+export function createManageSettingsUiAdapters(resources: { http: HttpClient; visibility: VisibilitySource }, cfg: ManageSettingsUiConfigs) {
   const languagePattern = new RegExp(cfg.languageCodePattern)
 
   function readUserSettings(x: unknown): Read<UserSettings> {
@@ -65,6 +65,11 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient }, 
       const ep = cfg.endpoints.getSettings
       const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
       return classifyResponse('manage_settings_ui', 'get_settings', ep.labels, t, readUserSettings)
+    },
+
+    // The tab became visible again (another tab may have changed the settings meanwhile).
+    subscribeVisible(listener: () => void): () => void {
+      return resources.visibility.subscribe(listener)
     },
 
     async saveSettings(input: UserSettings): Promise<CallResult<UserSettings>> {

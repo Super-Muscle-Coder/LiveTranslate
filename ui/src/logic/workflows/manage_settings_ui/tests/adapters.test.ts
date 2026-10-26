@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createManageSettingsUiAdapters } from '../adapters'
 import { MANAGE_SETTINGS_UI_CONFIGS as CFG } from '../configs'
-import { FakeHttp, errorBody, labelled, ok, unreachable, userSettings } from '../../../shared/tests/fakes'
+import { FakeHttp, fakeVisibility, errorBody, labelled, ok, unreachable, userSettings } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 
 beforeEach(() => {
@@ -11,7 +11,7 @@ afterEach(() => vi.restoreAllMocks())
 
 const build = (t: Transport) => {
   const http = new FakeHttp(() => t)
-  return { http, adapters: createManageSettingsUiAdapters({ http }, CFG) }
+  return { http, adapters: createManageSettingsUiAdapters({ http, visibility: fakeVisibility().visibility }, CFG) }
 }
 
 describe('getSettings', () => {

@@ -30,9 +30,32 @@
 //       Start-up (use_app_startup): connect once; after the connection is ok and only in the main window, ask for the
 //       machine profile (POST /machine/assess, force false). The subtitles-only window never assesses.
 //
+//   - id: screens-EXP-006
+//     content: >
+//       U-003: three menu pages (packs, glossary, settings). A page with unsaved work registers a leave guard through
+//       NavigationContext.setLeaveGuard; the app root asks "Rời trang này?" (ConfirmDialog) before it switches page and removes
+//       the guard on every switch. The glossary page uses it. Pages are switched by state, so the set-up page is re-prepared when
+//       it opens; choose_session's packs-changed signal covers a set-up page that is mounted while packs change (not reachable in
+//       one tab today).
+//   - id: screens-EXP-007
+//     content: >
+//       The Phụ đề page shows the label "Đang ghi chữ để đo" from SessionView.recordsText of choose_session; the subtitles-only
+//       window never shows it (it does not know how the session was started). Settings confirmed on the settings page reach the
+//       subtitle hook through manage_settings_ui.subscribe.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: screens-EV-003
+//     content: >
+//       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. Page tests: packs 29, settings 19, glossary 25 (every ViewResult kind of every operation; contract_violation never
+//       shown as success), subtitle_view +4, Main-level 14 (src/tests/main_u003.test.tsx: upload with progress through a fake
+//       request, packs -> set-up page, settings -> Phụ đề page, measurement mode question, glossary, leave guard, D1, D2).
+//   - id: screens-EV-004
+//     content: >
+//       Real run 2026-10-26, built-in browser + real engine (walkthrough packs S1-S6, S8; settings S1-S3; glossary S2-S4): see
+//       main-EV-010. NOT run in a real browser (page tests only): packs S7 (409 with a running session), packs S9 / settings S8 /
+//       glossary S9 (engine stopped), settings S4-S7, glossary S1, S5-S8.
 //   - id: screens-EV-001
 //     content: >
 //       2026-10-25, `npm run check` x3 exit 0. Page tests: session_setup 35 (every ViewResult kind of prepare, probe,
@@ -56,6 +79,9 @@ import type { ComponentType } from 'react'
 import { PAGE_KEYS } from './page_keys'
 import type { PageKey } from './page_keys'
 import { ConnectionStatusPage } from './pages/connection_status/ConnectionStatusPage'
+import { GlossaryPage } from './pages/glossary/GlossaryPage'
+import { PacksPage } from './pages/packs/PacksPage'
+import { SettingsPage } from './pages/settings/SettingsPage'
 import { SessionSetupPage } from './pages/session_setup/SessionSetupPage'
 import { SubtitleViewPage } from './pages/subtitle_view/SubtitleViewPage'
 import { SubtitlesOnlyPage } from './pages/subtitles_only/SubtitlesOnlyPage'
@@ -74,6 +100,9 @@ export type NavigationEntry = {
 export const NAVIGATION: readonly NavigationEntry[] = [
   { key: PAGE_KEYS.sessionSetup, title: 'Chuẩn bị phiên', layout: 'main', inMenu: true, page: SessionSetupPage },
   { key: PAGE_KEYS.subtitleView, title: 'Phụ đề', layout: 'main', inMenu: true, page: SubtitleViewPage },
+  { key: PAGE_KEYS.packs, title: 'Gói ngôn ngữ', layout: 'main', inMenu: true, page: PacksPage },
+  { key: PAGE_KEYS.glossary, title: 'Thuật ngữ', layout: 'main', inMenu: true, page: GlossaryPage },
+  { key: PAGE_KEYS.settings, title: 'Cài đặt', layout: 'main', inMenu: true, page: SettingsPage },
   { key: PAGE_KEYS.connectionStatus, title: 'Kết nối', layout: 'main', inMenu: true, page: ConnectionStatusPage },
   { key: PAGE_KEYS.subtitlesOnly, title: 'Chỉ phụ đề', layout: 'bare', inMenu: false, page: SubtitlesOnlyPage },
 ]

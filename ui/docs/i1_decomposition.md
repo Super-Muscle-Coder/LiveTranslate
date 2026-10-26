@@ -10,11 +10,12 @@ Phiên U-001, 24/10/2026. Căn cứ: `.contracts/api_contract.yaml` và `data_sc
 | `subtitle_view` | Phụ đề nguồn + bản dịch theo thời gian thực; cỡ chữ, chủ đề, hiện/ẩn dòng nguồn; thanh trạng thái phiên; nút mở cửa sổ chỉ phụ đề, xóa phụ đề | `connect_engine`, `show_subtitles`, `manage_settings_ui` | U-002 | `hoàn_tất` đề xuất (chờ bằng chứng chạy thật với micro, xem NOTES) |
 | `subtitles_only` | Cửa sổ chỉ có phụ đề (màn hình phụ, chia sẻ màn hình); bố cục `bare`, không nằm trong menu; mở bằng `#...&view=subtitles_only`; `client_id` riêng | `connect_engine`, `show_subtitles`, `manage_settings_ui` | U-002 | `hoàn_tất` đề xuất (như trên) |
 | `session_setup` | Mức máy khi khởi động, chọn micro, thử micro, chọn chiều dịch (suy từ gói), bắt đầu/dừng phiên | `choose_session`, `check_machine_ui`, `connect_engine` | U-002 (U-003 thêm liên kết tới trang gói) | `hoàn_tất` đề xuất (chờ bằng chứng chạy thật, xem NOTES) |
-| `pack_manager` | Gói ngôn ngữ đã cài, kiểm tra toàn vẹn, nhập (tải lên zip), gỡ | `manage_packs_ui` | U-003 | chưa làm |
-| `settings` | Cài đặt người dùng và bộ thuật ngữ | `manage_settings_ui`, `edit_glossary_ui` | U-003 | chưa làm |
+| `packs` (U-003 đổi tên từ `pack_manager`) | Gói ngôn ngữ đã cài, kiểm tra toàn vẹn, thêm (tải lên zip, hai pha), gỡ (có hỏi lại), và mục Giấy phép (mở/đóng được) | `manage_packs_ui` | U-003 | `hoàn_tất` đề xuất (chạy thật bằng proxy thử, xem NOTES của `main`) |
+| `settings` | Cỡ chữ (nhỏ hơn / lớn hơn / mặc định), chủ đề, hiện dòng nguồn, chế độ đo (hỏi lại khi bật); xem thử | `manage_settings_ui` | U-003 | `hoàn_tất` đề xuất |
+| `glossary` (tách khỏi `settings`) | Chọn chiều, bảng hai cột sửa được, thêm/xóa dòng, Lưu, Hoàn tác, hỏi lại khi rời trang hoặc đổi chiều với thay đổi chưa lưu | `manage_glossary_ui` (tên cũ `edit_glossary_ui`) | U-003 | `hoàn_tất` đề xuất |
 | `machine_check` | Phần cứng, hồ sơ máy, đánh giá, chọn bậc cấu hình | `check_machine_ui` | U-004 | chưa làm (engine E-008) |
 | `diagnostics` | Xuất gói chẩn đoán, tải về | `export_diagnostics_ui` | U-004 | chưa làm (engine E-009) |
-| `licenses` | Giấy phép các gói/mô hình | `manage_packs_ui` | U-003 | chưa làm |
+| `licenses` | Không còn là trang riêng: mục "Giấy phép" trong trang `packs` (quyết định P5 của plan U-003) | `manage_packs_ui` | U-003 | gộp vào `packs` |
 
 ## 2. Workflow giao diện
 
@@ -26,11 +27,18 @@ Tất cả là workflow nghiệp vụ có đủ năm lớp (trừ workflow nền
 | `connect_engine` | nghiệp vụ | `publish_subtitles`, `translate_live` | `GET /session/current`, `WS /ws/subtitles`, `WS-MSG render_ack`, `POST /clock/probe` | máy trạng thái kết nối, lùi nối lại, phân loại mã đóng, nhãn tiếng Việt | U-001 ✔ |
 | `show_subtitles` | nghiệp vụ | `publish_subtitles` | (nhận khung từ `connect_engine` qua tài nguyên Main trao) | gom `display_item` thành dòng hiển thị theo `segment_id`; dùng `stable_prefix_chars`; thay chữ tạm bằng chữ chốt | U-002 |
 | `choose_session` | nghiệp vụ | `translate_live`, `inspect_audio_input`, `manage_packs` | `GET /audio/devices`, `POST /audio/probe`, `GET /packs`, `GET /session/current`, `POST /session/start`, `POST /session/stop` | danh sách chiều dịch suy từ gói đã cài; câu cho `ERR_NOT_READY`, `ERR_PACK_MISSING`… | U-002/U-003 |
-| `manage_packs_ui` | nghiệp vụ | `manage_packs` | `GET /packs`, `POST /packs/verify`, `POST /packs/upload`, `POST /packs/import`, `POST /packs/remove`, `GET /packs/licenses` | sắp xếp, nhóm theo loại, kích thước đọc được | U-003 |
-| `manage_settings_ui` | nghiệp vụ | `manage_settings` | `GET /settings`, `PUT /settings` | giá trị mặc định hiển thị, thang cỡ chữ | U-002 (phần tối thiểu: đọc, lưu lựa chọn phiên) / U-003 |
-| `edit_glossary_ui` | nghiệp vụ | `manage_glossary` | `GET /glossary`, `PUT /glossary` | sắp xếp bảng thuật ngữ | U-003 |
+| `manage_packs_ui` | nghiệp vụ | `manage_packs` | `GET /packs`, `POST /packs/verify`, `POST /packs/upload`, `POST /packs/remove`, `GET /packs/licenses` (không gọi `POST /packs/import`: chế độ web nhập bằng tải lên) | sắp xếp theo loại, kích thước đọc được, tiến trình hai pha, câu hỏi gỡ gói | U-003 ✔ |
+| `manage_settings_ui` | nghiệp vụ | `manage_settings` | `GET /settings`, `PUT /settings` | từng thay đổi là đọc-sửa-ghi đủ 9 khóa; bước cỡ chữ (không có dải trong giao diện); phát cài đặt đã xác nhận cho người nghe | U-002 / U-003 ✔ |
+| `manage_glossary_ui` (tên cũ `edit_glossary_ui`) | nghiệp vụ | `manage_glossary`, `manage_packs` | `GET /glossary`, `PUT /glossary`, `GET /packs` (chọn chiều) | chiều chọn từ gói dịch; kiểm ô rỗng/trùng tại chỗ; mọi giới hạn khác do engine | U-003 ✔ |
 | `check_machine_ui` | nghiệp vụ | `inspect_hardware`, `assess_machine` | `GET /machine/hardware`, `POST /machine/assess`, `GET /machine/profile`, `PUT /machine/tier` | diễn giải bậc `tier_name` và mã `advice` thành chữ | U-002 (phần tối thiểu: `ensureProfile`, hiện mức máy) / U-004 |
 | `export_diagnostics_ui` | nghiệp vụ | `export_diagnostics` | `POST /diagnostics/export`, `GET /diagnostics/download` | tên tệp, kích thước đọc được | U-004 |
+
+Quyết định thực hiện ở U-003 (workflow vẫn không import nhau; mỗi tài nguyên mới là một dòng ở Main):
+- `scaffold_ui` thêm `UploadClient` (XMLHttpRequest, có tiến trình), `VisibilitySource` (thẻ hiện lại) và `createSignal`.
+- `manage_packs_ui` báo "gói đã đổi" qua tín hiệu `packsChanged`; `choose_session` nghe và dựng lại chiều (không đo lại máy; lần bắt đầu phiên sau trả 503 thì luồng `ensureProfile` của U-002 xử lý).
+- `manage_settings_ui.subscribe` phát cài đặt đã xác nhận cho trang Phụ đề cùng thẻ; thẻ khác đọc lại khi `visibilitychange`.
+- `glossary_enabled` không hiện trên trang nào (chưa có đường đưa cờ tới bộ dịch: backlog 1.2.0 mục 2); luôn ghi lại nguyên giá trị.
+- Trang có việc dở dang đăng ký "chốt chặn rời trang" qua `NavigationContext.setLeaveGuard`; `AppRoot` hỏi trước khi đổi trang.
 
 Quyết định thực hiện ở U-002 (workflow không import nhau, R2; Main trao tài nguyên, mỗi cái một dòng):
 - `show_subtitles` nhận khung qua tài nguyên `frames` (`connectEngine.onFrame`), báo vẽ xong qua `acknowledger` (`connectEngine.acknowledgeRender`) và mở cửa sổ qua `windows` (`createWindowOpener` của `scaffold_ui`). Nó đăng ký nhận khung ngay khi được tạo, nên khung tới lúc chưa có trang nào mở không mất.

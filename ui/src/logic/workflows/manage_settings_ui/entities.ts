@@ -32,11 +32,17 @@ export type SelectionView = {
 export type SettingsView = {
   uiLanguage: string
   fontScale: number
+  // the scale as a percentage, for people ("110%")
+  fontScaleText: string
   theme: 'light' | 'dark' | 'system'
   showSourceLine: boolean
+  measurementMode: boolean
   glossaryEnabled: boolean
   selection: SelectionView
 }
+
+// What the font-size buttons ask for.
+export type FontScaleAction = 'smaller' | 'larger' | 'default'
 
 // Raw input of Routers.saveSelection: what the choose-session screen holds.
 export type SelectionDraft = {

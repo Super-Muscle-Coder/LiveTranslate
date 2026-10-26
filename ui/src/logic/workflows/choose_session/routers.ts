@@ -1,5 +1,5 @@
 import type { InputFormatCode, ViewResult } from '../../shared/results'
-import type { DeviceDraft, DeviceListView, ProbeView, SessionView, SetupView, StartDraft, StopView } from './entities'
+import type { DeviceDraft, DeviceListView, DirectionListView, ProbeView, SessionView, SetupView, StartDraft, StopView } from './entities'
 import type { ChooseSessionServices } from './services'
 
 export function createChooseSessionRouters(services: ChooseSessionServices, directionIdPattern: RegExp) {
@@ -30,6 +30,11 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
       return services.stop()
     },
 
+    // The listener hears the direction list again whenever the set of installed packs changed. Returns the unsubscribe function.
+    subscribeDirections(listener: (view: DirectionListView) => void): () => void {
+      return services.subscribeDirections(listener)
+    },
+
     // The listener is called at once with the current view, then on every change. Returns the unsubscribe function.
     subscribeSession(listener: (view: SessionView) => void): () => void {
       return services.subscribeSession(listener)
@@ -44,6 +49,7 @@ export type {
   DeviceDraft,
   DeviceListView,
   DeviceOptionView,
+  DirectionListView,
   DirectionOptionView,
   ProbeSeverity,
   ProbeView,

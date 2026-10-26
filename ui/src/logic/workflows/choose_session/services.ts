@@ -2,7 +2,7 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_by: coding-agent@2026-10-26#U003
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -21,6 +21,17 @@
 //     content: >
 //       The user's choice is saved (PUT /settings, via the settings port) before the start request, so a start that
 //       fails does not lose the choice. The result of saving is ignored: a failed save never blocks a session.
+//   - id: choose_session-EXP-005
+//     content: >
+//       U-003: manage_packs_ui announces "packs changed" through a signal resource (R2). While a screen listens to
+//       subscribeDirections, this workflow reads GET /packs again and rebuilds the directions (same rule as prepare()). It
+//       does not measure the machine again: a changed pack set may no longer match the machine profile, and the next start
+//       answers 503, which the existing retry (ensureProfile, then start again) handles.
+//   - id: choose_session-EXP-006
+//     content: >
+//       SessionView.recordsText says whether the running session writes text to the log (measurement mode). It is known for
+//       a session this tab started (log_text of the request); for a session found by GET /session/current the engine does not
+//       say, so the measurement_mode setting stands in (it can be wrong if it was changed during the session).
 //   - id: choose_session-EXP-004
 //     content: >
 //       Whether a session is running is read from GET /session/current at prepare(), from POST /session/start and /stop,
@@ -43,6 +54,12 @@
 //       "Máy chưa được kiểm tra xong ..." with the choices kept; S9 engine stopped -> "Thử micro" -> unreachable sentence
 //       and "Thử micro lại". Screenshots: ui/docs/evidence/session_setup-*.jpg. NOT observed: a started session, stop,
 //       the 424 / 422 / 404 answers of start.
+//   - id: choose_session-EV-003
+//     content: >
+//       U-003, 2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. packs_changed 11 tests: directions rebuilt after an add / remove, a start accepts a rebuilt direction, no
+//       call when nobody listens, a failed re-read keeps the old directions, the machine is not measured again, recordsText for
+//       a started / found / stopped session. Real engine: after adding mt-envit5 through the packs page the set-up page offered four
+//       directions, after removing it two.
 //
 // NOTES:
 //   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
@@ -58,6 +75,7 @@ import type {
   DeviceListView,
   DeviceOptionView,
   Direction,
+  DirectionListView,
   DirectionOptionView,
   InstalledPack,
   ProbeView,
@@ -85,6 +103,8 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
   let measurementMode = false
   let currentSessionId: string | null = null
   let currentText: string | null = null
+  let currentRecordsText = false
+  const directionListeners = new Set<(view: DirectionListView) => void>()
   const sessionListeners = new Set<(view: SessionView) => void>()
 
   // ---- presentation helpers ----
@@ -150,7 +170,13 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
   function sessionView(): SessionView {
     const running = currentSessionId !== null
-    return { running, runningText: running ? (currentText ?? cfg.runningText) : null, canStart: !running, canStop: running }
+    return {
+      running,
+      recordsText: running && currentRecordsText,
+      runningText: running ? (currentText ?? cfg.runningText) : null,
+      canStart: !running,
+      canStop: running,
+    }
   }
 
   function emitSession(): void {
@@ -158,15 +184,17 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     for (const listener of sessionListeners) listener(view)
   }
 
-  function setRunning(sessionId: string, text: string | null): void {
+  function setRunning(sessionId: string, text: string | null, recordsText: boolean): void {
     currentSessionId = sessionId
     currentText = text
+    currentRecordsText = recordsText
     emitSession()
   }
 
   function setStopped(): void {
     currentSessionId = null
     currentText = null
+    currentRecordsText = false
     emitSession()
   }
 
@@ -202,11 +230,26 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
   // ---- the frame stream tells when the engine ended (or started) a session by itself ----
 
+  // The set of installed packs changed (a pack was added, removed or checked): read it again and rebuild the directions.
+  // Only worth a call while a screen listens; prepare() rebuilds them anyway when the set-up screen opens.
+  adapters.subscribePacksChanged(() => {
+    if (directionListeners.size === 0) return
+    void adapters.listPacks().then((packs) => {
+      if (packs.kind !== 'ok') return // the old directions stay; the next prepare() shows the failure
+      directionOptions = directionsOf(packs.data)
+      const view: DirectionListView = {
+        directions: directionOptions,
+        noDirectionText: directionOptions.length === 0 ? cfg.noDirectionText : null,
+      }
+      for (const listener of [...directionListeners]) listener(view)
+    })
+  })
+
   adapters.subscribeFrames((frame: StreamFrame) => {
     if (frame.notice === null) return
     const effect = cfg.noticeEffects[frame.notice.code]
     if (effect === 'ended') setStopped()
-    else if (effect === 'running' && currentSessionId !== frame.notice.session_id) setRunning(frame.notice.session_id, currentText)
+    else if (effect === 'running' && currentSessionId !== frame.notice.session_id) setRunning(frame.notice.session_id, currentText, currentRecordsText)
   })
 
   return {
@@ -225,9 +268,12 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       if (state.data.active && state.data.current !== null) {
         currentSessionId = state.data.current.session_id
         currentText = `${cfg.runningText}: ${directionText(state.data.current.direction)}`
+        // The engine does not say whether a session it already runs writes text to the log: the setting is the best guess.
+        currentRecordsText = measurementMode
       } else {
         currentSessionId = null
         currentText = null
+        currentRecordsText = false
       }
       emitSession()
 
@@ -314,7 +360,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
         r = await adapters.startSession(request)
       }
       if (r.kind !== 'ok') return failureOf(r)
-      setRunning(r.data.session_id, `${cfg.runningText}: ${directionText(r.data.direction)}`)
+      setRunning(r.data.session_id, `${cfg.runningText}: ${directionText(r.data.direction)}`, request.log_text)
       return { kind: 'ok', view: sessionView() }
     },
 
@@ -326,6 +372,13 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       setStopped()
       const counted = `${cfg.stopTexts[r.data.ended_reason]} ${r.data.final_segment_count} ${cfg.segmentCountText}.`
       return { kind: 'ok', view: { text: counted } }
+    },
+
+    subscribeDirections(listener: (view: DirectionListView) => void): () => void {
+      directionListeners.add(listener)
+      return () => {
+        directionListeners.delete(listener)
+      }
     },
 
     subscribeSession(listener: (view: SessionView) => void): () => void {

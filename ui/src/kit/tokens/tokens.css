@@ -47,9 +47,15 @@
   --base-height-meter: 12px;
   --base-height-stage: 320px;
   --base-touch: 44px;
+  --base-width-dialog: 480px;
+  --base-height-scroll: 240px;
+  --base-toggle: 24px;
+  --base-layer-overlay: 10;
   --base-motion-1: 120ms;
   --base-motion-pulse: 1400ms;
   --base-opacity-muted: 0.6;
+  --base-opacity-backdrop: 0.5;
+  --base-font-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
 
   /* role tier: light */
   --color-text: var(--base-gray-900);
@@ -89,6 +95,12 @@
   --size-viewport-full: var(--base-height-viewport);
   --size-touch-min: var(--base-touch);
   --size-meter-height: var(--base-height-meter);
+  --size-dialog-max: var(--base-width-dialog);
+  --size-scroll-box: var(--base-height-scroll);
+  --size-toggle: var(--base-toggle);
+  --layer-overlay: var(--base-layer-overlay);
+  --opacity-backdrop: var(--base-opacity-backdrop);
+  --font-family-mono: var(--base-font-mono);
   --size-subtitle-stage-min: var(--base-height-stage);
   --duration-short: var(--base-motion-1);
   --duration-pulse: var(--base-motion-pulse);

@@ -1,0 +1,17 @@
+.button {
+  min-height: var(--size-touch-min);
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-width-md) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+  transition: opacity var(--duration-short);
+}
+
+.button:disabled {
+  opacity: var(--opacity-tentative);
+  cursor: not-allowed;
+}

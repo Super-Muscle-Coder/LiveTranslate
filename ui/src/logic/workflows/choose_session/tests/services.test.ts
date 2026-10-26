@@ -66,7 +66,7 @@ describe('prepare', () => {
     expect(new Set(r.view.devices.map((d) => d.id)).size).toBe(3)
     expect(r.view.selectedDeviceId).toBe('')
     expect(r.view.selectedDirectionId).toBe('en>vi')
-    expect(r.view.session).toEqual({ running: false, runningText: null, canStart: true, canStop: false })
+    expect(r.view.session).toEqual({ running: false, recordsText: false, runningText: null, canStart: true, canStop: false })
   })
 
   it('the saved micro and direction come back selected; a saved one that no longer exists falls back', async () => {

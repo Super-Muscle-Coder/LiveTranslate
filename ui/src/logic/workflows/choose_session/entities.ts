@@ -119,6 +119,8 @@ export type DirectionOptionView = {
 
 export type SessionView = {
   running: boolean
+  // the running session writes recognised and translated text to the log (measurement mode); false when none runs
+  recordsText: boolean
   // "Đang chạy: tiếng Việt → tiếng Anh" or null
   runningText: string | null
   canStart: boolean
@@ -133,6 +135,12 @@ export type SetupView = {
   // shown when no direction can be offered (no recognition pack installed); null otherwise
   noDirectionText: string | null
   session: SessionView
+}
+
+// The directions after the set of installed packs changed (a pack was added, removed or found damaged).
+export type DirectionListView = {
+  directions: DirectionOptionView[]
+  noDirectionText: string | null
 }
 
 export type DeviceListView = {

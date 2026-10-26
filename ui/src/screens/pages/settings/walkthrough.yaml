@@ -1,0 +1,74 @@
+page: settings
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>`; giao diện đã biên dịch
+  (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge hoặc
+  Chrome thật, rồi chọn thẻ "Cài đặt".
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Mở thẻ "Cài đặt" lần đầu với thư mục dữ liệu rỗng.
+    expect: >
+      Có dòng "Cỡ chữ phụ đề: 100%", ba nút "Nhỏ hơn", "Lớn hơn", "Mặc định", ô "Chủ đề phụ đề" (Theo hệ thống), công tắc
+      "Hiện dòng chữ nguồn" bật, công tắc "Chế độ đo" tắt kèm câu cảnh báo, và khung "Xem thử" có hai dòng mẫu.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Bấm "Lớn hơn" ba lần, đổi "Chủ đề phụ đề" sang "Tối", tắt "Hiện dòng chữ nguồn".
+    expect: >
+      Sau mỗi thao tác hiện "Đã lưu cài đặt."; cỡ chữ ghi 110%, 121%, 133% và khung xem thử to dần; khung xem thử đổi nền tối;
+      khi tắt dòng nguồn khung xem thử chỉ còn bản dịch.
+    covers: [ok]
+  - id: S3
+    setup: null
+    action: >
+      Sang thẻ "Phụ đề", rồi tải lại trang bằng F5 (mở lại bằng địa chỉ do engine in ra nếu cần) và quay lại "Cài đặt".
+    expect: >
+      Trang Phụ đề dùng ngay cỡ chữ, chủ đề và cách hiện dòng nguồn mới (không cần tải lại). Sau khi tải lại, cài đặt vẫn còn
+      (133%, tối, ẩn dòng nguồn).
+    covers: [ok]
+  - id: S4
+    setup: null
+    action: >
+      Bật công tắc "Chế độ đo".
+    expect: >
+      Hiện hộp hỏi "Bật chế độ đo?" nhắc chữ nhận dạng và bản dịch sẽ được ghi vào nhật ký trên máy này, tiêu điểm ở nút
+      "Không bật". "Không bật" (hoặc Escape) thì công tắc vẫn tắt, không có gì được lưu. "Bật chế độ đo" thì công tắc bật và
+      hiện "Đã lưu cài đặt.". Tắt công tắc thì tắt ngay, không hỏi.
+    covers: [ok]
+  - id: S5
+    setup: >
+      Chế độ đo đang bật; có đủ gói và hồ sơ máy.
+    action: >
+      Bắt đầu một phiên ở "Chuẩn bị phiên" rồi sang thẻ "Phụ đề".
+    expect: >
+      Thanh trạng thái có nhãn vàng "Đang ghi chữ để đo" suốt phiên; dừng phiên thì nhãn biến mất. Phiên bắt đầu khi chế độ
+      đo tắt không có nhãn.
+    covers: [ok]
+  - id: S6
+    setup: >
+      Dùng một bản engine từ chối cỡ chữ lớn (hoặc bấm "Lớn hơn" liên tục tới khi engine từ chối).
+    action: >
+      Bấm "Lớn hơn" khi cỡ chữ đã rất lớn.
+    expect: >
+      Hiện khung đỏ "Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ."; dòng "Cỡ chữ phụ đề" không đổi.
+    covers: [rejected_system]
+  - id: S7
+    setup: >
+      Mở cửa sổ chỉ phụ đề ở thẻ riêng, rồi đổi cỡ chữ ở thẻ chính.
+    action: >
+      Chuyển sang thẻ cửa sổ chỉ phụ đề.
+    expect: >
+      Thẻ riêng không nhận được thay đổi ngay (hợp đồng không có tin cài đặt qua WebSocket); khi thẻ được hiện lại nó đọc
+      lại cài đặt và đổi theo.
+    covers: [ok]
+  - id: S8
+    setup: >
+      Dừng engine bằng Ctrl+C trong cửa sổ đang chạy nó khi trang đang mở.
+    action: >
+      Bấm "Lớn hơn", rồi chạy lại engine và mở địa chỉ mới do nó in ra.
+    expect: >
+      Hiện khung đỏ "Không kết nối được tới engine..." có nút "Đọc cài đặt lại"; giá trị trên màn hình không đổi. Sau khi mở
+      địa chỉ mới, trang đọc lại được cài đặt và các nút dùng lại được.
+    covers: [unreachable]

@@ -1,0 +1,68 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text);
+  opacity: var(--opacity-backdrop);
+}
+
+.dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  inline-size: 100%;
+  max-inline-size: var(--size-dialog-max);
+  padding: var(--space-lg);
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.message {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.cancel,
+.confirm {
+  min-height: var(--size-touch-min);
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-width-md) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.cancel {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.confirm {
+  border-color: var(--color-text-danger);
+  background: var(--color-surface-raised);
+  color: var(--color-text-danger);
+}

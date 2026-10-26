@@ -60,8 +60,10 @@ const board = (over: Partial<SubtitleBoardView> = {}): SubtitleBoardView => ({
 const settings = (over: Partial<SettingsView> = {}): SettingsView => ({
   uiLanguage: 'vi',
   fontScale: 1,
+  fontScaleText: '100%',
   theme: 'system',
   showSourceLine: true,
+  measurementMode: false,
   glossaryEnabled: true,
   selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
   ...over,
@@ -89,6 +91,7 @@ type Opts = {
   open?: () => ViewResult<OpenWindowView>
   connection?: ConnectionView
   page?: 'view' | 'only'
+  recordsText?: boolean
 }
 
 function mount(opts: Opts = {}) {
@@ -104,9 +107,24 @@ function mount(opts: Opts = {}) {
     clear: vi.fn(() => ({ kind: 'ok' as const, view: board({ lines: [] }) })),
   }
   const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
+  let pushSettings: (v: SettingsView) => void = () => undefined
+  let pushSession: (recordsText: boolean) => void = () => undefined
   const routers = {
     showSubtitles,
-    manageSettings: { load },
+    manageSettings: {
+      load,
+      subscribe: vi.fn((l: (v: SettingsView) => void) => {
+        pushSettings = l
+        return () => undefined
+      }),
+    },
+    chooseSession: {
+      subscribeSession: vi.fn((l: (v: { recordsText: boolean }) => void) => {
+        pushSession = (recordsText) => l({ recordsText })
+        l({ recordsText: opts.recordsText ?? false })
+        return () => undefined
+      }),
+    },
     connectEngine: { subscribeState: vi.fn((l: (c: ConnectionView) => void) => (l(opts.connection ?? connection()), () => undefined)) },
   } as unknown as LogicRouters
   const Page = opts.page === 'only' ? SubtitlesOnlyPage : SubtitleViewPage
@@ -115,7 +133,15 @@ function mount(opts: Opts = {}) {
       <Page />
     </LogicContext.Provider>,
   )
-  return { showSubtitles, load, unsubscribe, push: (b: SubtitleBoardView) => act(() => push(b)), ...utils }
+  return {
+    showSubtitles,
+    load,
+    unsubscribe,
+    push: (b: SubtitleBoardView) => act(() => push(b)),
+    pushSettings: (v: SettingsView) => act(() => pushSettings(v)),
+    pushSession: (recordsText: boolean) => act(() => pushSession(recordsText)),
+    ...utils,
+  }
 }
 
 // Applying a board takes one animation frame; acknowledging it takes two more after the commit.
@@ -387,5 +413,50 @@ describe('the subtitles-only window', () => {
   it('a connection that is not open is announced here too (this window has no header)', async () => {
     mount({ page: 'only', connection: connection({ phase: 'failed', severity: 'problem', phaseLabel: 'Kết nối thất bại', statusMessage: 'Kết nối này đã bị thay thế.' }) })
     expect((await screen.findByRole('alert')).textContent).toContain('Kết nối này đã bị thay thế.')
+  })
+})
+
+describe('U-003: settings changes, the measurement label and the duplicate acknowledgement guard', () => {
+  it('a setting confirmed elsewhere (the settings page, same tab) is applied at once without reading again', async () => {
+    const t = mount()
+    await act(async () => undefined)
+    t.push(board())
+    await frame()
+    const region = () => screen.getByRole('region', { name: 'Phụ đề' })
+    expect(region().style.getPropertyValue('--subtitle-scale')).toBe('1')
+    t.pushSettings(settings({ theme: 'dark', fontScale: 1.33, showSourceLine: false }))
+    expect(region().style.getPropertyValue('--subtitle-scale')).toBe('1.33')
+    expect(region().closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
+    expect(screen.queryByText('Xin chào.')).toBeNull() // source line hidden now that a translation exists
+    expect(t.load).toHaveBeenCalledTimes(1)
+  })
+
+  it('a running session that writes text to the log is labelled in the status bar; the label follows the session', async () => {
+    const t = mount({ recordsText: true })
+    expect(screen.getByText('Đang ghi chữ để đo')).toBeTruthy()
+    t.pushSession(false)
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
+    t.pushSession(true)
+    expect(screen.getByText('Đang ghi chữ để đo')).toBeTruthy()
+  })
+
+  it('no label for a session that does not write text', async () => {
+    mount()
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
+  })
+
+  // D3 (audit U-002): the guard inside the animation frame. Two boards with the same paint target arrive before the first
+  // one is acknowledged; the same seq must not be reported twice.
+  it('D3: two boards with the same paint target before the first acknowledgement give ONE acknowledgement', async () => {
+    const t = mount()
+    t.push(board({ paintTarget: { seq: 5, sessionId: SESSION } }))
+    await frame()
+    t.push(board({ lines: [line({ sourceStable: 'câu khác' })], paintTarget: { seq: 5, sessionId: SESSION } }))
+    await frame()
+    await frame()
+    await frame()
+    await frame()
+    expect(t.showSubtitles.acknowledgeRendered).toHaveBeenCalledTimes(1)
+    expect(t.showSubtitles.acknowledgeRendered).toHaveBeenCalledWith({ seq: 5, sessionId: SESSION })
   })
 })

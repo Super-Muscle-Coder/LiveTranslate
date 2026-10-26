@@ -1,0 +1,14 @@
+.box {
+  max-block-size: var(--size-scroll-box);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  overflow: auto;
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -16,8 +16,8 @@ import { SessionSetupPage } from '../SessionSetupPage'
 
 afterEach(cleanup)
 
-const idle: SessionView = { running: false, runningText: null, canStart: true, canStop: false }
-const running: SessionView = { running: true, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true }
+const idle: SessionView = { running: false, recordsText: false, runningText: null, canStart: true, canStop: false }
+const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true }
 
 const setupView = (over: Partial<SetupView> = {}): SetupView => ({
   devices: [
@@ -60,6 +60,7 @@ function mount(
     probe: over.probe ?? vi.fn(async () => ({ kind: 'ok', view: probeView() })),
     start: over.start ?? vi.fn(async () => ({ kind: 'ok', view: running })),
     stop: over.stop ?? vi.fn(async () => ({ kind: 'ok', view: { text: 'Đã dừng phiên. 4 câu đã chốt.' } })),
+    subscribeDirections: vi.fn(() => () => undefined),
     subscribeSession: vi.fn((l: (v: SessionView) => void) => {
       pushSession = l
       l(opts.session ?? idle)
@@ -76,10 +77,11 @@ function mount(
     }),
   }
   const goTo = vi.fn()
+  const navigation = { goTo, setLeaveGuard: vi.fn() }
   const routers = { chooseSession: chooseSession as unknown as ChooseSessionRouters, checkMachine } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
-      <NavigationContext.Provider value={{ goTo }}>
+      <NavigationContext.Provider value={navigation}>
         <SessionSetupPage />
       </NavigationContext.Provider>
     </LogicContext.Provider>,

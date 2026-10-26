@@ -19,6 +19,7 @@ const make = (t: Transport) => {
       frames: { subscribe: () => () => undefined },
       settings: { load: () => Promise.resolve(null), saveSelection: () => Promise.resolve(true) },
       machine: { ensureProfile: () => Promise.resolve(true) },
+      packsChanged: { subscribe: () => () => undefined },
     },
     CFG,
   )

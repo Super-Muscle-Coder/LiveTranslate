@@ -4,6 +4,9 @@ export const PAGE_KEYS = {
   sessionSetup: 'session_setup',
   subtitleView: 'subtitle_view',
   connectionStatus: 'connection_status',
+  packs: 'packs',
+  glossary: 'glossary',
+  settings: 'settings',
   subtitlesOnly: 'subtitles_only',
 } as const
 

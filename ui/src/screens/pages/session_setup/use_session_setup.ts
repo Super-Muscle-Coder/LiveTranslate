@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MachineView } from '../../../logic/workflows/check_machine_ui/routers'
 import type {
   DeviceOptionView,
+  DirectionListView,
   ProbeView,
   SessionView,
   SetupView,
@@ -85,6 +86,10 @@ export function useSessionSetup() {
     setBusy(null)
   }, [chooseSession])
 
+  const openPacks = useCallback(() => {
+    goTo(PAGE_KEYS.packs)
+  }, [goTo])
+
   const retryMachine = useCallback(async () => {
     await checkMachine.ensureProfile() // the outcome reaches the page through subscribeState
   }, [checkMachine])
@@ -93,11 +98,22 @@ export function useSessionSetup() {
     alive.current = true
     const unsubscribeSession = chooseSession.subscribeSession(setSession)
     const unsubscribeMachine = checkMachine.subscribeState(setMachine)
+    // The set of installed packs changed (the packs screen added or removed one): show the new directions at once.
+    const unsubscribeDirections = chooseSession.subscribeDirections((next: DirectionListView) => {
+      if (!alive.current) return
+      setSetup((previous) =>
+        previous === null || previous.kind !== 'ok'
+          ? previous
+          : { kind: 'ok', view: { ...previous.view, directions: next.directions, noDirectionText: next.noDirectionText } },
+      )
+      setDirectionId((current) => (next.directions.some((d) => d.id === current) ? current : (next.directions[0]?.id ?? '')))
+    })
     void prepare()
     return () => {
       alive.current = false
       unsubscribeSession()
       unsubscribeMachine()
+      unsubscribeDirections()
     }
   }, [chooseSession, checkMachine, prepare])
 
@@ -121,5 +137,6 @@ export function useSessionSetup() {
     start,
     stop,
     retryMachine,
+    openPacks,
   }
 }

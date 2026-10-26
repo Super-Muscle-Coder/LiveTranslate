@@ -128,7 +128,12 @@ function SetupForm(props: {
             error={startFieldErrors.directionId ?? null}
           />
         ) : (
-          <Notice tone="warning" message={view.noDirectionText} />
+          <Stack gap="sm">
+            <Notice tone="warning" message={view.noDirectionText} />
+            <Stack gap="sm" direction="row">
+              <Button label="Mở trang Gói ngôn ngữ" onPress={page.openPacks} secondary />
+            </Stack>
+          </Stack>
         )}
       </Stack>
 

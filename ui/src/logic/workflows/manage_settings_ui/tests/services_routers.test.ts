@@ -3,7 +3,7 @@ import { createManageSettingsUiAdapters } from '../adapters'
 import { MANAGE_SETTINGS_UI_CONFIGS as CFG } from '../configs'
 import { createManageSettingsUiRouters } from '../routers'
 import { createManageSettingsUiServices } from '../services'
-import { FakeHttp, MESSAGES, errorBody, labelled, ok, unreachable, userSettings } from '../../../shared/tests/fakes'
+import { FakeHttp, MESSAGES, fakeVisibility, errorBody, labelled, ok, unreachable, userSettings } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 import type { HttpCall } from '../../../shared/tests/fakes'
 
@@ -14,9 +14,10 @@ afterEach(() => vi.restoreAllMocks())
 
 function build(handler: (call: HttpCall) => Transport) {
   const http = new FakeHttp(handler)
-  const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http }, CFG), CFG, MESSAGES)
+  const visible = fakeVisibility()
+  const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http, visibility: visible.visibility }, CFG), CFG, MESSAGES)
   const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern))
-  return { http, services, routers }
+  return { http, services, routers, showTab: visible.show }
 }
 
 describe('load', () => {
@@ -27,17 +28,21 @@ describe('load', () => {
       view: {
         uiLanguage: 'vi',
         fontScale: 1.5,
+        fontScaleText: '150%',
         theme: 'dark',
         showSourceLine: false,
+        measurementMode: false,
         glossaryEnabled: true,
         selection: { sourceLang: 'vi', targetLang: 'en', deviceName: 'Mic', hostApi: null, measurementMode: false },
       },
     })
   })
 
+  // The interface holds no font-size range (backlog 1.2.0 item 16): the engine decides what it accepts. Only a value that
+  // cannot be a scale at all is replaced.
   it.each([
-    [0.1, 0.5],
-    [9, 4],
+    [0.1, 0.1],
+    [9, 9],
     [0, 1],
     [-2, 1],
     [2, 2],

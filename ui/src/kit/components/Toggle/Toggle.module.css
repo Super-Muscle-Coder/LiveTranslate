@@ -1,0 +1,35 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch-min);
+  cursor: pointer;
+}
+
+.input {
+  inline-size: var(--size-toggle);
+  block-size: var(--size-toggle);
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: inherit;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.label {
+  font-weight: var(--font-weight-strong);
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

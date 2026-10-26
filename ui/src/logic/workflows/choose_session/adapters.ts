@@ -1,5 +1,5 @@
 import type { FrameSource, StreamFrame } from '../../shared/frames'
-import type { HttpClient, MachinePort, SelectionSettings, SettingsPort } from '../../shared/resources'
+import type { HttpClient, MachinePort, SelectionSettings, SettingsPort, SignalSource } from '../../shared/resources'
 import {
   classifyResponse,
   readBoolean,
@@ -40,7 +40,7 @@ const INTEGRITY = ['ok', 'not_verified', 'failed'] as const
 const END_REASONS = ['user_stop', 'source_ended', 'error'] as const
 
 export function createChooseSessionAdapters(
-  resources: { http: HttpClient; frames: FrameSource; settings: SettingsPort; machine: MachinePort },
+  resources: { http: HttpClient; frames: FrameSource; settings: SettingsPort; machine: MachinePort; packsChanged: SignalSource },
   cfg: ChooseSessionConfigs,
 ) {
   const sessionIdPattern = new RegExp(cfg.sessionIdPattern)
@@ -280,6 +280,9 @@ export function createChooseSessionAdapters(
     // --- other workflows, reached through resources Main hands in ---
     subscribeFrames(listener: (frame: StreamFrame) => void): () => void {
       return resources.frames.subscribe(listener)
+    },
+    subscribePacksChanged(listener: () => void): () => void {
+      return resources.packsChanged.subscribe(listener)
     },
     loadSavedSelection(): Promise<SelectionSettings | null> {
       return resources.settings.load()

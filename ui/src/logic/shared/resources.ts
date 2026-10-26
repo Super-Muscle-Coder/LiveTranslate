@@ -44,6 +44,39 @@ export interface HostLocation {
   clearFragment(): void
 }
 
+// Sends one file to the engine as multipart/form-data (api_contract endpoint form `http_upload`). `fetch` cannot report
+// how much of the body went out, so the platform adapter uses a request object that can.
+export interface UploadClient {
+  send(
+    path: string,
+    options: {
+      // text parts of the form, by part name
+      fields: Record<string, string>
+      // the file part: its part name, the bytes and the original file name
+      file: { part: string; content: Blob; fileName: string }
+      timeoutMs: number
+      // bytes handed to the network so far, of the total
+      onProgress(sentBytes: number, totalBytes: number): void
+      // the whole body has been sent; the engine now checks and installs
+      onSent(): void
+    },
+  ): Promise<Transport>
+}
+
+// The user came back to this tab (it became visible again). Tells every listener; returns the unsubscribe function.
+export interface VisibilitySource {
+  subscribe(listener: () => void): () => void
+}
+
+// A one-way signal between two interface workflows that must not import each other (R2): Main wires the publisher
+// side into one workflow and the source side into the other.
+export interface SignalPublisher {
+  notify(): void
+}
+export interface SignalSource {
+  subscribe(listener: () => void): () => void
+}
+
 export type TimerHandle = unknown
 
 export interface Timers {

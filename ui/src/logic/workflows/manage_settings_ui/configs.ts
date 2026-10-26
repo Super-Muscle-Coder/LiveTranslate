@@ -23,14 +23,20 @@ export const MANAGE_SETTINGS_UI_CONFIGS = {
   // [CONTRACT] data_schema.yaml v1.1.0 language_code: ISO 639-1, lowercase
   languageCodePattern: '^[a-z]{2}$',
 
-  // [UI-ONLY] subtitle_font_scale is a free number in the contract; the screens only accept a sensible range
-  fontScale: { min: 0.5, max: 4, fallback: 1 },
+  // [UI-ONLY] subtitle_font_scale is a free number in the contract and the engine decides which values it accepts
+  // (backlog 1.2.0 item 16): the interface holds no range. A value that cannot be a scale at all (zero, negative, not a
+  // number) is shown as the fallback. The buttons change the scale by one step; the engine answers 400 to a value it refuses.
+  fontScale: { fallback: 1, step: 1.1, decimals: 2, percentScale: 100 },
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {
     ERR_VALIDATION: 'Engine không chấp nhận cài đặt này vì sai định dạng.',
     ERR_UNAUTHORIZED: 'Engine từ chối mã phiên. Hãy mở lại giao diện bằng địa chỉ mới do engine in ra.',
     ERR_INTERNAL: 'Engine báo lỗi nội bộ khi đọc hoặc lưu cài đặt.',
+  } as Record<string, string>,
+  // [UI-ONLY] sentences that replace the general one for ERR_VALIDATION of a particular setting
+  operationValidationMessages: {
+    fontScale: 'Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ.',
   } as Record<string, string>,
 } as const
 

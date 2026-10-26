@@ -1,0 +1,38 @@
+.scroll {
+  overflow-x: auto;
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.caption {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: start;
+}
+
+.head,
+.rowHead,
+.cell {
+  padding: var(--space-sm) var(--space-md);
+  border-top: var(--border-width-md) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.head {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+}
+
+.rowHead {
+  font-weight: var(--font-weight-strong);
+}

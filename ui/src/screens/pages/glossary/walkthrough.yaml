@@ -1,0 +1,83 @@
+page: glossary
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>` với bốn gói thật đã
+  cài (qua trang "Gói ngôn ngữ"); giao diện đã biên dịch (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn
+  #api=...&token=... mà engine in ra, trong Edge hoặc Chrome thật, rồi chọn thẻ "Thuật ngữ".
+steps:
+  - id: S1
+    setup: >
+      Thư mục dữ liệu chưa có gói dịch nào (chỉ có gói nhận dạng).
+    action: >
+      Mở thẻ "Thuật ngữ".
+    expect: >
+      Hiện khung vàng "Chưa có chiều dịch nào để sửa thuật ngữ..." và không có bảng.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Với bốn gói đã cài, mở thẻ "Thuật ngữ".
+    expect: >
+      Ô "Chiều dịch" liệt kê hai chiều dịch (Tiếng Anh → Tiếng Việt, Tiếng Việt → Tiếng Anh; không có chiều "Chỉ phụ đề"), chọn
+      sẵn chiều đầu và hiện bảng của chiều đó (trống: "Bảng chưa có dòng nào...").
+    covers: [ok]
+  - id: S3
+    setup: null
+    action: >
+      Chọn "Tiếng Việt → Tiếng Anh", bấm "Thêm dòng" ba lần; ở mỗi dòng gõ một thuật ngữ gốc và cách dịch (dùng phím Tab đi
+      qua các ô); bấm "Lưu".
+    expect: >
+      Mỗi lần thêm dòng, tiêu điểm vào ô "Thuật ngữ gốc" của dòng mới. Có dòng "Có thay đổi chưa lưu." và nút "Hoàn tác thay
+      đổi chưa lưu" bấm được. Sau "Lưu" hiện "Đã lưu bảng thuật ngữ."; dòng "có thay đổi" biến mất. Tải lại trang (F5) rồi vào
+      lại thẻ này: ba dòng còn nguyên.
+    covers: [ok]
+  - id: S4
+    setup: null
+    action: >
+      Để trống một ô, hoặc gõ cùng một thuật ngữ gốc ở hai dòng, rồi bấm "Lưu".
+    expect: >
+      Không có yêu cầu nào gửi đi. Khung đỏ "Bảng thuật ngữ có dòng chưa hợp lệ..." cùng câu dưới từng ô sai ("Cần nhập thuật
+      ngữ gốc.", "Cần nhập cách dịch.", "Thuật ngữ gốc này đã có ở dòng khác."); ô sai được đánh dấu cho trình đọc màn hình.
+    covers: [rejected_input]
+  - id: S5
+    setup: >
+      Bảng có thay đổi chưa lưu.
+    action: >
+      Đổi ô "Chiều dịch", bấm "Ở lại bảng này"; rồi đổi lại và bấm "Đổi chiều, bỏ thay đổi".
+    expect: >
+      Hộp hỏi hiện ra, tiêu điểm ở nút "Ở lại bảng này". "Ở lại" thì ô chiều và bảng giữ nguyên. "Đổi chiều" thì hiện bảng của
+      chiều mới. Bảng không có thay đổi thì đổi chiều không hỏi gì.
+    covers: [ok]
+  - id: S6
+    setup: >
+      Bảng có thay đổi chưa lưu.
+    action: >
+      Bấm thẻ "Cài đặt" trên thanh menu.
+    expect: >
+      Hộp "Rời trang này?" hiện ra; "Ở lại trang" giữ trang và bảng; "Rời trang, bỏ thay đổi" sang trang Cài đặt. Quay lại thì
+      bảng là bản đã lưu.
+    covers: [ok]
+  - id: S7
+    setup: >
+      Bảng có thay đổi chưa lưu.
+    action: >
+      Bấm "Hoàn tác thay đổi chưa lưu".
+    expect: >
+      Bảng trở về đúng bản đã lưu lần cuối, không gọi engine; nút "Hoàn tác" bị khóa lại.
+    covers: [ok]
+  - id: S8
+    setup: >
+      Dùng một bản engine từ chối bảng quá lớn (hoặc thêm thật nhiều dòng tới khi engine từ chối).
+    action: >
+      Bấm "Lưu".
+    expect: >
+      Hiện khung đỏ "Engine không nhận bảng thuật ngữ này..."; các dòng vẫn còn trên màn hình, vẫn ghi "Có thay đổi chưa lưu.".
+    covers: [rejected_system]
+  - id: S9
+    setup: >
+      Dừng engine bằng Ctrl+C trong cửa sổ đang chạy nó khi trang đang mở.
+    action: >
+      Bấm "Lưu", rồi chạy lại engine và mở địa chỉ mới do nó in ra.
+    expect: >
+      Hiện khung đỏ "Không kết nối được tới engine..." có nút "Lưu lại"; các dòng đang sửa vẫn còn. Sau khi mở địa chỉ mới,
+      trang đọc lại được bảng đã lưu.
+    covers: [unreachable]

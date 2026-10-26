@@ -13,9 +13,20 @@
 //       reports "unreachable". Browsers hide the status of a failed WebSocket handshake, so a socket that never opened
 //       is reported with wasOpen=false and the caller must probe over HTTP to learn why.
 //
+//   - id: scaffold_ui-EXP-002
+//     content: >
+//       U-003 adds three resources: createUploadClient (XMLHttpRequest: multipart, token in the header only, progress, "all
+//       sent", only the kind of failure reported), createVisibilitySource (visibilitychange bubbles from the document to the
+//       window, so the global listener hears it; document itself stays forbidden here) and createSignal (an in-memory
+//       one-way signal between two workflows that must not import each other).
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: scaffold_ui-EV-003
+//     content: >
+//       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. upload.test.ts 10 tests with a fake request object (form parts, header, timeout, progress only when the length
+//       is known, status + parsed body, three failure kinds). Real engine: four real packs uploaded through it (see manage_packs_ui).
 //   - id: scaffold_ui-EV-001
 //     content: >
 //       2026-10-25 (U-002): localStorage and indexedDB are forbidden in this file by eslint (finding F1 of U-001): a
@@ -31,11 +42,15 @@ import type {
   HttpClient,
   IdSource,
   SessionStore,
+  SignalPublisher,
+  SignalSource,
   SocketConnection,
   SocketHandlers,
   SocketOpener,
   Timers,
   Transport,
+  UploadClient,
+  VisibilitySource,
   WindowOpener,
 } from '../../shared/resources'
 import type { ScaffoldUiConfigs } from './configs'
@@ -73,6 +88,67 @@ export function createHttpClient(base: string, token: string, cfg: ScaffoldUiCon
         return { kind: 'unreachable', reason: typeof name === 'string' ? name : 'request failed' }
       } finally {
         clearTimeout(timer)
+      }
+    },
+  }
+}
+
+// multipart upload with progress: XMLHttpRequest is the only browser API that reports how much of the body was sent.
+export function createUploadClient(base: string, token: string, cfg: ScaffoldUiConfigs): UploadClient {
+  return {
+    send(path, { fields, file, timeoutMs, onProgress, onSent }): Promise<Transport> {
+      return new Promise<Transport>((resolve) => {
+        const request = new XMLHttpRequest()
+        request.open('POST', new URL(path, base).toString())
+        request.setRequestHeader(cfg.tokenHeader, token)
+        request.timeout = timeoutMs
+        request.upload.onprogress = (event: ProgressEvent) => {
+          if (event.lengthComputable) onProgress(event.loaded, event.total)
+        }
+        request.upload.onload = () => onSent()
+        request.onload = () => {
+          let parsed: unknown = null
+          try {
+            parsed = request.responseText === '' ? null : (JSON.parse(request.responseText) as unknown)
+          } catch {
+            parsed = null
+          }
+          resolve({ kind: 'response', label: request.status, body: parsed })
+        }
+        // Only the kind of failure: the details of a network error can contain the URL (and so the token).
+        request.onerror = () => resolve({ kind: 'unreachable', reason: 'NetworkError' })
+        request.ontimeout = () => resolve({ kind: 'unreachable', reason: 'TimeoutError' })
+        request.onabort = () => resolve({ kind: 'unreachable', reason: 'AbortError' })
+        const form = new FormData()
+        for (const [name, value] of Object.entries(fields)) form.append(name, value)
+        form.append(file.part, file.content, file.fileName)
+        request.send(form)
+      })
+    },
+  }
+}
+
+// visibilitychange is fired at the document and bubbles to the window; the global listener sees it.
+export function createVisibilitySource(): VisibilitySource {
+  return {
+    subscribe(listener: () => void): () => void {
+      addEventListener('visibilitychange', listener)
+      return () => removeEventListener('visibilitychange', listener)
+    },
+  }
+}
+
+// A tiny in-memory signal: one side calls notify(), the other side listens.
+export function createSignal(): SignalPublisher & SignalSource {
+  const listeners = new Set<() => void>()
+  return {
+    notify(): void {
+      for (const listener of [...listeners]) listener()
+    },
+    subscribe(listener: () => void): () => void {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
       }
     },
   }

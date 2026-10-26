@@ -1,4 +1,4 @@
-import { Button, Heading, Notice, Stack } from '../../../kit'
+import { Button, Heading, Notice, Stack, StatusBadge } from '../../../kit'
 import type { OpenWindowView, ViewResult } from '../../../logic/workflows/show_subtitles/routers'
 import { assertNever } from '../../assert_never'
 import { OperationNotice } from '../../shared/OperationNotice'
@@ -21,12 +21,17 @@ function WindowNotice({ result, retry }: { result: ViewResult<OpenWindowView> | 
 }
 
 export function SubtitleViewPage() {
-  const { board, connection, settings, windowResult, openWindow, clear, reloadSettings } = useSubtitleView()
+  const { board, connection, settings, recordsText, windowResult, openWindow, clear, reloadSettings } = useSubtitleView()
   return (
     <>
       <Heading text="Phụ đề" />
       <ConnectionWarning connection={connection} />
       {board === null ? null : <BoardStatus board={board} />}
+      {recordsText ? (
+        <Stack gap="sm" direction="row">
+          <StatusBadge label="Đang ghi chữ để đo" tone="warning" />
+        </Stack>
+      ) : null}
       <SubtitleBoard board={board} display={displayOf(settings)} />
       <Stack gap="sm" direction="row">
         <Button label="Mở cửa sổ chỉ phụ đề" onPress={openWindow} secondary />

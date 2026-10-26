@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_by: coding-agent@2026-10-26#U003
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -103,8 +103,31 @@
 //       session): header "Đang nối lại", "Thử micro" shows the unreachable sentence with "Thử micro lại"; the
 //       subtitles-only tab shows "Đang nối lại.". Engine log: 3 distinct client_ids (first main window, the same tab after it became the subtitles-only window, a second main tab), 0 ui_rendered. NOT
 //       observed: any subtitle frame, ui_rendered, a real session (see NOTES).
+//   - id: main-EV-009
+//     content: >
+//       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0.
+//   - id: main-EV-010
+//     content: >
+//       Bite evidence U-003, a temporary edit each, restored, whole suite run (runner in the report): 32 of 32 caught. Among them:
+//       PUT /settings without a key; glossary_enabled flipped on save; a 0.5 / 3.0 range written into Configs; XMLHttpRequest in
+//       the logic zone (eslint); remove without asking; changing glossary direction without asking; choose_session ignoring the
+//       packs-changed signal; D1 (no reload on a new fragment / reload on an empty one); D2 (force_recalibration true); D3 (guard
+//       removed); measurement mode without confirmation; the token in the upload URL; the app root ignoring the leave guard.
+//   - id: main-EV-011
+//     content: >
+//       Real engine (--mode web, empty data root, started and stopped by this session) + built ui/dist in the built-in browser
+//       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
 //
 // NOTES:
+//   - U-003 real run: the engine's CSP (connect-src 'self') blocks a page from fetching a local file, and the built-in browser has
+//     no native file chooser. So the four packs were handed to the page through a TEST-ONLY node proxy (same origin as the page, no
+//     CSP header, Host/Origin rewritten to the engine's, plus /__packs/<zip> straight from E:\LiveTranslate_models\packs): the page
+//     fetched the zip as a Blob, put it into the hidden file input and fired change; the real XMLHttpRequest upload, the real
+//     engine and the real pages did the rest. The WebSocket was not proxied (header said "Đang kết nối"); nothing in U-003 needs it.
+//     The Blob is browser-held, not a native-chooser file. Not done: step 7 (a session by microphone with the new glossary) -
+//     engine\calibration clips do not exist yet, and there was no one at the microphone.
+//   - Pages are switched by state, so a page is remounted when opened and reads fresh data; the packs-changed signal matters only
+//     while the set-up page is mounted.
 //   - Việc 4 steps 3-7 of plan U-002 (speak, partial -> final -> translation, ui_rendered per client_id, unplug the micro)
 //     need a session, and a session needs the machine profile, which needs engine\calibration\cal_vi.wav and cal_en.wav
 //     (recorded after E-009). They are NOT done: "chưa kiểm". The paint/acknowledge logic is proved in jsdom with a manual
@@ -126,8 +149,11 @@ import {
   createHttpClient,
   createIdSource,
   createSessionStore,
+  createSignal,
   createSocketOpener,
   createTimers,
+  createUploadClient,
+  createVisibilitySource,
   createWindowOpener,
 } from './logic/workflows/scaffold_ui/adapters'
 import { SCAFFOLD_UI_CONFIGS } from './logic/workflows/scaffold_ui/configs'
@@ -144,6 +170,14 @@ import { createConnectEngineAdapters } from './logic/workflows/connect_engine/ad
 import { CONNECT_ENGINE_CONFIGS } from './logic/workflows/connect_engine/configs'
 import { createConnectEngineRouters } from './logic/workflows/connect_engine/routers'
 import { createConnectEngineServices } from './logic/workflows/connect_engine/services'
+import { createManageGlossaryUiAdapters } from './logic/workflows/manage_glossary_ui/adapters'
+import { MANAGE_GLOSSARY_UI_CONFIGS } from './logic/workflows/manage_glossary_ui/configs'
+import { createManageGlossaryUiRouters } from './logic/workflows/manage_glossary_ui/routers'
+import { createManageGlossaryUiServices } from './logic/workflows/manage_glossary_ui/services'
+import { createManagePacksUiAdapters } from './logic/workflows/manage_packs_ui/adapters'
+import { MANAGE_PACKS_UI_CONFIGS } from './logic/workflows/manage_packs_ui/configs'
+import { createManagePacksUiRouters } from './logic/workflows/manage_packs_ui/routers'
+import { createManagePacksUiServices } from './logic/workflows/manage_packs_ui/services'
 import { createManageSettingsUiAdapters } from './logic/workflows/manage_settings_ui/adapters'
 import { MANAGE_SETTINGS_UI_CONFIGS } from './logic/workflows/manage_settings_ui/configs'
 import { createManageSettingsUiRouters } from './logic/workflows/manage_settings_ui/routers'
@@ -208,9 +242,11 @@ export function start(container: HTMLElement, rawHash: string): Root {
       return result.kind === 'ok' && result.view.sent
     },
   }
+  // One signal: manage_packs_ui says "the packs changed", choose_session listens (neither imports the other).
+  const packsChanged = createSignal()
   const manageSettings = createManageSettingsUiRouters(
     createManageSettingsUiServices(
-      createManageSettingsUiAdapters({ http }, MANAGE_SETTINGS_UI_CONFIGS),
+      createManageSettingsUiAdapters({ http, visibility: createVisibilitySource() }, MANAGE_SETTINGS_UI_CONFIGS),
       MANAGE_SETTINGS_UI_CONFIGS,
       LAYER_CONFIGS.resultMessages,
     ),
@@ -243,28 +279,62 @@ export function start(container: HTMLElement, rawHash: string): Root {
   )
   const chooseSession = createChooseSessionRouters(
     createChooseSessionServices(
-      createChooseSessionAdapters({ http, frames, settings: settingsPort, machine: machinePort }, CHOOSE_SESSION_CONFIGS),
+      createChooseSessionAdapters({ http, frames, settings: settingsPort, machine: machinePort, packsChanged }, CHOOSE_SESSION_CONFIGS),
       CHOOSE_SESSION_CONFIGS,
       LAYER_CONFIGS.resultMessages,
     ),
     new RegExp(CHOOSE_SESSION_CONFIGS.directionIdPattern),
   )
 
+  const managePacks = createManagePacksUiRouters(
+    createManagePacksUiServices(
+      createManagePacksUiAdapters(
+        { http, upload: createUploadClient(api, token, SCAFFOLD_UI_CONFIGS), packsChanged },
+        MANAGE_PACKS_UI_CONFIGS,
+      ),
+      MANAGE_PACKS_UI_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+  )
+  const manageGlossary = createManageGlossaryUiRouters(
+    createManageGlossaryUiServices(
+      createManageGlossaryUiAdapters({ http }, MANAGE_GLOSSARY_UI_CONFIGS),
+      MANAGE_GLOSSARY_UI_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+    new RegExp(MANAGE_GLOSSARY_UI_CONFIGS.directionIdPattern),
+  )
+
   // 5. Hand the Routers to the screens zone and render.
   root.render(
-    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings }}>
+    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary }}>
       <AppRoot launchView={launch.view} />
     </LogicContext.Provider>,
   )
   return root
 }
 
+// What Main needs of the window to watch the address fragment (a plain object in tests).
+export type FragmentHost = {
+  location: { hash: string; reload(): void }
+  addEventListener(type: 'hashchange', listener: () => void): void
+  removeEventListener(type: 'hashchange', listener: () => void): void
+}
+
+// Pasting a new engine address into a tab that already shows this page (same origin) changes only the fragment:
+// the browser does not reload, and the token would stay in the address bar. Reload so the fragment is read and cleared.
+// An empty fragment (the one this app itself just removed) must NOT reload, or the page would reload forever.
+// Returns the function that stops watching.
+export function reloadWhenFragmentArrives(host: FragmentHost): () => void {
+  const onChange = () => {
+    if (host.location.hash !== '') host.location.reload()
+  }
+  host.addEventListener('hashchange', onChange)
+  return () => host.removeEventListener('hashchange', onChange)
+}
+
 const container = document.getElementById('root')
 if (container !== null) {
   start(container, window.location.hash)
-  // Pasting a new engine address into a tab that already shows this page (same origin) changes only the fragment:
-  // the browser does not reload, and the token would stay in the address bar. Reload so the fragment is read and cleared.
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash !== '') window.location.reload()
-  })
+  reloadWhenFragmentArrives(window)
 }

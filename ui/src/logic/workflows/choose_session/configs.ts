@@ -84,7 +84,7 @@ export const CHOOSE_SESSION_CONFIGS = {
   arrow: '→',
   subtitlesOnlyLabel: 'Chỉ phụ đề',
   noDirectionText:
-    'Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy nhập gói ngôn ngữ (màn hình quản lý gói sẽ có ở bản sau).',
+    'Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy thêm gói ở trang Gói ngôn ngữ.',
   runningText: 'Đang chạy',
   stopTexts: {
     user_stop: 'Đã dừng phiên.',

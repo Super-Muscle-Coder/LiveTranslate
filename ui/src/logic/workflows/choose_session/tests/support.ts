@@ -1,6 +1,6 @@
 import type { FrameSource, NoticeCodeName, StreamFrame } from '../../../shared/frames'
 import type { MachinePort, SelectionSettings, SettingsPort, Transport } from '../../../shared/resources'
-import { FakeHttp, MESSAGES, SESSION_ID, labelled, ok, sessionStarted } from '../../../shared/tests/fakes'
+import { FakeHttp, MESSAGES, fakeSignal, SESSION_ID, labelled, ok, sessionStarted } from '../../../shared/tests/fakes'
 import type { HttpCall } from '../../../shared/tests/fakes'
 import { createChooseSessionAdapters } from '../adapters'
 import { CHOOSE_SESSION_CONFIGS } from '../configs'
@@ -110,7 +110,8 @@ export function build(
       return over.ensure === undefined ? Promise.resolve(true) : over.ensure()
     },
   }
-  const adapters = createChooseSessionAdapters({ http, frames, settings, machine }, CHOOSE_SESSION_CONFIGS)
+  const packsChanged = fakeSignal()
+  const adapters = createChooseSessionAdapters({ http, frames, settings, machine, packsChanged: packsChanged.source }, CHOOSE_SESSION_CONFIGS)
   const services = createChooseSessionServices(adapters, CHOOSE_SESSION_CONFIGS, MESSAGES)
   const routers = createChooseSessionRouters(services, /^[a-z]{2}>[a-z]{2}$/)
   const noticeFrame = (code: NoticeCodeName, session = SESSION_ID): StreamFrame => ({
@@ -126,6 +127,7 @@ export function build(
     services,
     routers,
     savedSelections,
+    packsChanged: packsChanged.fire,
     ensureCalls: () => ensureCalls,
     frame: (f: StreamFrame) => {
       for (const l of listeners) l(f)
