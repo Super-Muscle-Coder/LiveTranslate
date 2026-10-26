@@ -1,6 +1,8 @@
 # Prompt mở đầu — phiên 007, scripts/survey (S-002: chất lượng mô hình trên dữ liệu thật)
 
 > Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, **máy cục bộ, không phải đám mây** — dữ liệu thử nằm trên máy và không được rời máy). Mở khi D-1a đã thu xong các bộ thử khó (Orchestrator đã kiểm hình dạng `ds-clean`, `ds-terms`, `ds-calibration` ngày 25/10: xem mục "Bổ sung 25/10" cuối plan). Thuộc đợt 7, song song với U-003 theo `.plans\lanes\wave7.toml`; không cần máy yên.
+>
+> **Cập nhật 26/10:** U-003 đã xong. Nếu lúc mở phiên này đợt 8 (E-009b, U-004, B-004) **đã chụp ảnh**, thay `wave7.toml` bằng `wave8.toml` ở mọi lệnh bên dưới và **không** chụp lại ảnh (làn S-002 có sẵn trong `wave8.toml`, cùng phạm vi ghi). Nếu đợt 8 chưa chụp ảnh, dùng `wave7.toml` như cũ.
 
 ## 1. Vai trò và bối cảnh
 

@@ -27,7 +27,7 @@ Dự án theo WCA (Workflow-Centric Architecture); giao diện theo iWCA. Skill 
 
 - Mỗi layer có một Main (composition root): đọc cấu hình, tạo và ráp các workflow, quản lý vòng đời. Main không chứa logic nghiệp vụ và không gọi workflow lúc chạy.
 - Bên trong workflow có năm lớp: Configs, Entities, Adapters, Services, Routers. Quy tắc từng lớp ở skill.
-- Layer chỉ nói chuyện với nhau qua điểm giao tiếp đã khai báo trong `.contracts/api_contract.yaml`. ui là bên gọi `external` của engine (127.0.0.1, cổng ngẫu nhiên, token phiên, kiểm Host/Origin); bench gọi engine bằng tiến trình con (`engine replay`, `engine import-pack`).
+- Layer chỉ nói chuyện với nhau qua điểm giao tiếp đã khai báo trong `.contracts/api_contract.yaml`. ui là bên gọi `external` của engine (127.0.0.1, cổng ngẫu nhiên, token phiên, kiểm Host/Origin); bench gọi engine bằng tiến trình con (`engine replay`, `engine replay-web`, `engine import-pack`).
 - Engine có ba chế độ do Main chọn: `cli` (không giao diện, cho bench), `web` (mặc định: máy chủ cục bộ + mở trình duyệt), `desktop` (cửa sổ pywebview + `native_dialogs`, chỉ từ chặng đóng gói). **Workflow giống hệt nhau ở cả ba chế độ**; chế độ chỉ ảnh hưởng Main và hạ tầng cắt ngang.
 - **Engine không bao giờ cần PyTorch.** PyTorch và thư viện chấm điểm chỉ có ở bench và script khảo sát.
 
@@ -54,7 +54,7 @@ Chạy: `engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--
 
 Khi hai nguồn mâu thuẫn, nguồn đứng trên thắng:
 
-1. `.contracts/data_schema.yaml` và `.contracts/api_contract.yaml` — bản **1.1.0** (23/10, thay đổi mở rộng của 1.0.0), `approved`, mọi Điều khoản `locked`. Thay đổi phá vỡ chỉ được làm sau khi Orchestrator mở lại Điều khoản và chủ dự án đồng ý.
+1. `.contracts/data_schema.yaml` và `.contracts/api_contract.yaml` — bản **1.2.0** (duyệt 26/10, thay đổi mở rộng của 1.1.0), `approved`, mọi Điều khoản `locked`. Thay đổi phá vỡ chỉ được làm sau khi Orchestrator mở lại Điều khoản và chủ dự án đồng ý.
 2. Plan của phiên (`.plans/<layer>/session<NNN>_plan.md`) — trong phạm vi hợp đồng cho phép.
 3. `CLAUDE.md` (tệp này) và các skill ở `.claude/skills/`.
 4. `.docs/` — **bản thiết kế nháp**, giải thích ý đồ; không phải nguồn sự thật. Nếu `.docs` mâu thuẫn hợp đồng, hợp đồng đúng; báo Orchestrator.
@@ -144,12 +144,12 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 
 > Mục duy nhất cập nhật mỗi phiên. Chỉ ghi số tự chạy lại.
 
-- **Ngày:** 25/10/2026.
-- **Hợp đồng:** `data_schema` 1.1.0, `api_contract` 1.1.0 (23/10, mở rộng: `shared_values.pack_file_layouts`, kiểu `ct2_options`, định dạng `glossary_file`, `recognition_failure` + `translate_live.on_recognition_failure`; `validate_dataset` coi người nói ở cả hai phần là cảnh báo) — `approved`, mọi Điều khoản `locked`. 18 workflow, 53 điểm giao tiếp, 97 kiểu. `check_contract.py`: 0 lỗi (thử bỏ điểm mới: bắt được).
+- **Ngày:** 26/10/2026.
+- **Hợp đồng:** `data_schema` 1.2.0, `api_contract` 1.2.0 (**chủ dự án duyệt 26/10 13:06**, mở rộng của 1.1.0; quyết định từng mục: `.plans/contract_1_2/decisions.md`) — `approved`, mọi Điều khoản `locked`. 18 workflow, 57 điểm giao tiếp, 102 kiểu. `check_contract.py` (bản có luật khớp kiểu input/output): 0 lỗi. Từ lúc này test đối chiếu hợp đồng của engine, ui, bench **đỏ có chủ đích** ở phần 1.2.0 thêm, cho tới khi E-009b, U-004, B-004 xong.
 - **Chặng:** 0 → 1. Cổng 0a (kỹ thuật) **đạt 22/10**; Cổng 0b (mô hình, O-3) chờ D-1a và S-002. Code engine bắt đầu với bộ mô hình tạm (roadmap 1.1). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
 - **Số kiểm thử:**
   - engine 1852 + 27 bỏ qua (cây gộp sau E-009, Linux, tự chạy lại 3/3, 25/10). Còn 1 test đỏ chỉ do Linux (`test_web_engine_process_end_to_end`) và 1 test chập chờn cũ của E-003 (2/20 khi máy bận).
-  - ui 507 (`npm run check` ×3, Node 22, 25/10).
+  - ui 785 (sau U-003, `npm run check` ×3, Node 22, 26/10).
   - bench 509 + 11 bỏ qua (sau B-003b, tự chạy lại 3/3 trên Linux 2 nhân, 24/10; 512 + 8 theo agent trên Windows); công cụ thu dữ liệu 43 (tự chạy lại 3/3 trên Python 3.11, 23/10).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện giấy phép (Zipformer-vi, envit5) đã đóng bằng quyết định 22/10: chấp nhận theo thẻ model card, không hỏi tác giả (doc 04 Phần 5 số 13).
 - **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
@@ -181,11 +181,21 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
   - U-002 **Đạt** (`audit_ui_session002.md`): 507 test; 15/18 phép cắn bị bắt. Phát hiện: F2 của U-001 khai đã có test nhưng chưa có; đường khởi động có thể đo lại máy mà không test nào đỏ.
   - Tích hợp **Đạt** (`audit_engine_integration_wave6.md`): hai thẻ trong Chromium thật, 23/23 `ui_rendered` mỗi thẻ, ack sau khi vẽ 22-51 ms.
   - Backlog 1.2.0 thêm mục 15-19; mục 18 chặn B-004.
+- **O-7 (26/10): hợp đồng 1.2.0, đã duyệt và kích hoạt** (chép vào `.contracts/` 26/10 sau khi U-003 audit Đạt). Chủ dự án cũng đồng ý: đợt 8 ba làn, B-004 dùng `playwright` với Edge có sẵn.
+  - `check_contract.py`: 0 lỗi, 18 workflow, 57 điểm (+4), 102 kiểu (+5). Chỉ có thay đổi mở rộng.
+  - Bộ kiểm thêm một luật (input phải khớp kiểu output của bên gửi). Cắn thử 6 lần: luật mới bắt cả 6, bộ cũ bỏ lọt 2.
+  - 17/21 mục backlog vào 1.2.0 (20, 21 thêm sau audit U-003); 3, 8 đóng; 7 hoãn tới E-010; 14 hoãn (Orchestrator tự tính hai cách ở audit đợt 8).
+- **Đợt 8 soạn xong (26/10): E-009b ∥ U-004 ∥ B-004** (ba làn, `.plans/lanes/wave8.toml`, `ownership.md` mục 2g). Plan: `.plans/engine/session011_plan.md`, `.plans/ui/session004_plan.md` (rà lại sau audit U-003), `.plans/bench/session004_plan.md`; ba prompt ở `.reviews/prompts/`. Lệnh mới `engine replay-web` là giao diện E-009b → B-004, chốt ở plan E-009b R1-R7 và chép nguyên vào plan B-004.
+- **U-003 (26/10): Đạt** (`audit_ui_session003.md`).
+  - 785 test ×3; 22/22 phép cắn của Orchestrator bị bắt, cộng 2/3 biến thể qua mặt `tsc`/`eslint` (sống: ghi thuật ngữ ra console, test console chỉ tìm token → U-004 D1).
+  - Chạy thật trong Chromium: bốn gói thật tải lên **qua hộp chọn tệp thật**, gỡ/thêm lại, kiểm toàn vẹn, cài đặt giữ `glossary_enabled`, engine từ chối cỡ chữ > 3,0, thuật ngữ lưu và còn sau tải lại.
+  - **Lỗi thật của engine:** trong lúc có phiên vẫn gỡ được cả ba gói đang dùng (200; hợp đồng khai 409). Đưa vào 1.2.0 (mục 20) và E-009b A11. Thêm mục 21 (`session_started.log_text`).
+  - Plan U-004 lên bản 1.1 (H6, H7, bảng "Dọn U-003" D1-D4).
 - **Việc kế tiếp:**
-  - Chủ dự án commit `CAC:` đợt 6 (engine + ui) rồi `OAC:`, xóa tệp rỗng `%DT%` ở gốc kho.
-  - Thu nốt D-1a: 6 bộ thử khó và `ds-silence`. Hai đoạn hiệu chuẩn `engine\calibration\cal_vi.wav`, `cal_en.wav`: thu bằng `record-noise` 12 s (4-5 câu ngắn, dài gần bằng nhau, cách ~1 s), rồi đổi sang 16 kHz bằng `soxr` trong venv engine. Đặt xong thì chạy một lần đo máy và kiểm tay phần micro của U-002 (Edge/Chrome, hai thẻ, rút micro) cùng M2 của E-009.
-  - Mở **đợt 7**: U-003 (plan `.plans/ui/session003_plan.md`) ∥ S-002 (plan `.plans/scripts/session007_plan.md`, mở khi các bộ thử khó có manifest); `--lanes-file .plans\lanes\wave7.toml`, snapshot một lần trước phiên mở đầu tiên.
-  - Orchestrator: soạn hợp đồng 1.2.0 (O-7, backlog mục 1-19; chủ dự án duyệt) rồi plan đợt 8 (B-004 ∥ phiên engine dọn đợt 6 + 1.2.0).
+  - `check_scope ... wave7.toml check` sẽ báo `D1_RECORDING_GUIDE.md` ở gốc kho: do Orchestrator ghi 25/10 sau snapshot, không phải vi phạm của agent; bản sao đã ở `.plans/owner/d001_recording_guide.md`, chủ dự án xóa bản ở gốc kho trước khi commit.
+  - Thu nốt D-1a khi môi trường đủ tốt: `ds-quiet` (còn 38 câu), `ds-slow`, `ds-fast`, `ds-loud`, `ds-disfluent`, `ds-mispron`, `ds-silence`, và hai đoạn hiệu chuẩn của engine (`engine\calibration\cal_vi.wav`, `cal_en.wav`; sau E-009b nhận thẳng WAV 44,1 kHz của `dt.py`). Đặt xong đoạn hiệu chuẩn thì chạy một lần đo máy khi máy rảnh và kiểm tay phần micro của U-002, M2 của E-009.
+  - S-002 mở khi đủ manifest các bộ thử khó: theo `wave7.toml` nếu mở trước đợt 8, theo `wave8.toml` nếu mở sau (không chụp ảnh đợt 8 khi S-002 đang chạy dở).
+  - Chủ dự án commit `CAC:` (U-003) rồi `OAC:` (audit U-003 + hợp đồng 1.2.0 + plan đợt 8), push, `git status --short` trống → snapshot `wave8.toml` → mở ba phiên: E-009b (`.reviews/prompts/engine/session011_opening_prompt.md`), U-004 (`ui/session004`), B-004 (`bench/session004`). S-002 không chặn, làn của nó có trong `wave8.toml`.
   - P-000 chạy được bất cứ lúc nào.
   - Khi chủ dự án báo đóng phiên Orchestrator: viết báo cáo tổng hợp vào `.reviews/orchestrator_reports/`.
 

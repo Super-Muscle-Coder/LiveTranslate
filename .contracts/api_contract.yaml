@@ -24,9 +24,21 @@
 #            resume_request — nhiều giao diện cùng nhận phụ đề, mỗi giao diện có client_id.
 #   v1.1.0 — [Clause B, THÊM] translate_live.on_recognition_failure — nhận dạng chạy ở luồng nền,
 #            lỗi của nó cần một đường báo về bộ điều phối phiên (đi kèm data_schema 1.1.0).
+#   v1.2.0 — [Clause A, SỬA] endpoint_forms.cli (lệnh engine replay-web và --ready-file),
+#            endpoint_forms.websocket (mã đóng; sai token/Host/Origin lúc mở là HTTP 403 — ghi đúng hành vi đã có
+#            từ E-007b); nghĩa ERR_NOT_READY, ERR_PACK_MISSING, ERR_PACK_INVALID mở rộng
+#            cho lệnh replay-web và đoạn hiệu chuẩn đi kèm bộ cài; nghĩa ERR_ENGINE_FAILED gồm trình duyệt đo của
+#            bench run-ui (backlog 10, 13, 18).
+#   v1.2.0 — [Clause B, THÊM] assess_machine.run_assessment nhãn 422; translate_live.run_web_file_session
+#            (engine replay-web); publish_subtitles.wait_for_subscriber; manage_settings.get_settings_local thêm
+#            bên gọi translate_text (backlog 2, 11, 18; đi kèm data_schema 1.2.0).
+#   v1.2.0 — [Clause B, THÊM] translate_live.get_packs_in_use; nhãn 409 của manage_packs.import_pack_http và
+#            import_pack_upload (nhập đè gói đang dùng) (audit U-003, backlog 20).
+#   v1.2.0 — [Clause C, THÊM] run_replay.run_ui_cli (bench run-ui) (backlog 18).
+#   v1.2.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 26/10/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
 # =============================================================================
 
-api_version: 1.1.0
+api_version: 1.2.0
 contract_state: approved
 
 # =============================================================================
@@ -39,10 +51,10 @@ clause_a_common:
     http: "Gọi qua mạng cục bộ tới cổng của engine, kèm token phiên trong header X-LT-Token. address: '<METHOD> <path>'. Với GET, các trường của input đi trong query string; với POST/PUT, thân JSON có đúng các trường của input. Thân phản hồi là JSON có đúng các trường của kiểu tương ứng."
     http_upload: "Tải tệp lên engine qua mạng cục bộ, kèm token trong header X-LT-Token. address: 'POST <path>'. Thân là multipart/form-data: mỗi trường của input là một phần cùng tên; trường kiểu bytes là phần tệp (tên tệp gốc đi trong trường file_name). Phản hồi là JSON như form http."
     http_download: "Tải tệp từ engine về qua mạng cục bộ. address: 'GET <path>'; các trường của input đi trong query string, token trong query string tham số token (để trình duyệt tải trực tiếp được). Nhãn 200 với kiểu có hai trường file_name và content: thân phản hồi là đúng các byte của content, file_name đi trong tiêu đề Content-Disposition. Nhãn lỗi: thân JSON error_body."
-    websocket: "Kết nối WebSocket giữ mở tới engine, token trong query string. address: 'WS <path>'. Input là tham số mở kết nối (query string); output là chuỗi bản tin JSON do engine gửi về trên kết nối, mỗi bản tin đúng hình dạng của kiểu được ref."
+    websocket: "Kết nối WebSocket giữ mở tới engine, token trong query string. address: 'WS <path>'. Input là tham số mở kết nối (query string); output là chuỗi bản tin JSON do engine gửi về trên kết nối, mỗi bản tin đúng hình dạng của kiểu được ref. Từ chối lúc mở xảy ra trước khi bắt tay, bằng phản hồi HTTP: input sai định dạng là nhãn 400 với error_body; sai token, Host hay Origin là HTTP 403 không thân (ngoại lệ của nhãn 401 ngầm định: máy chủ WebSocket không trả được 401 trước bắt tay; trình duyệt cũng không đọc được mã này, với giao diện mọi từ chối lúc mở đều là 'không kết nối được'). Sau khi đã mở, engine chỉ đóng kết nối bằng các mã đã khai trong shared_values của data_schema (subtitle_stream_close_codes với WS /ws/subtitles); mã khác (ví dụ 1006) nghĩa là mất kết nối."
     ws_message: "Bản tin do bên gọi gửi lên trong một kết nối websocket đã mở. address: 'WS-MSG <loại tin>'. Thân JSON có đúng các trường của input. Không có phản hồi (nhãn 200 với ref none chỉ có nghĩa là engine đã nhận và hợp lệ; bản tin sai định dạng bị bỏ và ghi nhật ký)."
     in_process: "Gọi hàm Routers trong cùng tiến trình. address là tên hàm. Lời gọi có thể chặn cho tới khi xong; đối số là các input cùng tên."
-    cli: "Chạy như lệnh con của chương trình dòng lệnh. address: '<chương_trình> <lệnh_con>'. Input truyền bằng tệp JSON (--input <đường_dẫn>) có đúng các trường của input, hoặc cờ --<tên_trường> cho trường đơn giản. Kết quả: đúng một dòng JSON ra stdout (nhãn 200: đối tượng của kiểu được ref; nhãn lỗi: error_body); mã thoát 0 ứng với nhãn 200, khác 0 ứng với nhãn lỗi. Engine nhận thêm --data-root <thư_mục> và luôn chạy không cửa sổ ở form này."
+    cli: "Chạy như lệnh con của chương trình dòng lệnh. address: '<chương_trình> <lệnh_con>'. Input truyền bằng tệp JSON (--input <đường_dẫn>) có đúng các trường của input, hoặc cờ --<tên_trường> cho trường đơn giản. Kết quả: đúng một dòng JSON ra stdout (nhãn 200: đối tượng của kiểu được ref; nhãn lỗi: error_body); mã thoát 0 ứng với nhãn 200, khác 0 ứng với nhãn lỗi. Engine nhận thêm --data-root <thư_mục> và luôn chạy không cửa sổ ở form này. Riêng lệnh engine replay-web chạy máy chủ cục bộ như chế độ 'web' (127.0.0.1, cổng ngẫu nhiên, token mới, mọi luật kiểm token/Host/Origin giữ nguyên) nhưng không mở trình duyệt, và nhận thêm --ready-file <đường_dẫn>: Main ghi vào đó một JSON hình dạng web_ready_info khi máy chủ đã nhận kết nối; dòng JSON kết quả trên stdout chỉ in sau khi máy chủ đã tắt."
     js_bridge: "Ui (trang web trong cửa sổ pywebview) gọi hàm Python do Main mở qua window.pywebview.api. address là tên hàm. Chỉ dùng cho lối vào của hạ tầng cắt ngang."
 
   error_codes:
@@ -55,17 +67,17 @@ clause_a_common:
     - code: ERR_CONFLICT
       meaning: "Trạng thái hiện tại không cho phép thao tác (ví dụ đã có phiên đang chạy, phiên đã kết thúc, gói đang được dùng)"
     - code: ERR_NOT_READY
-      meaning: "Chưa có hồ sơ máy hợp lệ; cần chạy kiểm tra máy trước khi bắt đầu phiên"
+      meaning: "Chưa sẵn sàng: chưa có hồ sơ máy hợp lệ (cần chạy kiểm tra máy trước khi bắt đầu phiên); với engine replay-web: không giao diện nào mở luồng phụ đề và hỏi giờ trong ui_wait_ms"
     - code: ERR_PACK_MISSING
-      meaning: "Không có gói (hoặc đường dịch) cho chiều được yêu cầu"
+      meaning: "Không có gói (hoặc đường dịch) cho chiều được yêu cầu, hoặc thiếu tài nguyên đi kèm bộ cài mà thao tác cần (đoạn hiệu chuẩn); details nêu tài nguyên thiếu"
     - code: ERR_PACK_INVALID
-      meaning: "Gói hỏng: sai SHA-256, manifest sai hình dạng, engine quá cũ, hoặc không nạp được mô hình"
+      meaning: "Gói hỏng: sai SHA-256, manifest sai hình dạng, engine quá cũ, hoặc không nạp được mô hình; hoặc tài nguyên đi kèm bộ cài không dùng được (đoạn hiệu chuẩn sai định dạng hay không đủ câu để đo); details nêu lý do"
     - code: ERR_DEVICE_UNAVAILABLE
       meaning: "Không mở được thiết bị thu âm hoặc tệp âm thanh"
     - code: ERR_DATASET_INVALID
       meaning: "Bộ dữ liệu thử không đạt kiểm tra (xem dataset_report)"
     - code: ERR_ENGINE_FAILED
-      meaning: "Tiến trình engine do bench khởi chạy thoát với lỗi hoặc quá hạn"
+      meaning: "Tiến trình engine do bench khởi chạy thoát với lỗi hoặc quá hạn; với bench run-ui cũng gồm trình duyệt đo không mở được hay không cho đúng một giao diện (details bắt đầu bằng 'browser:' hoặc 'ui:')"
     - code: ERR_INTERNAL
       meaning: "Lỗi nội bộ không lường trước"
   error_body: "object { code: string, message: string, details: string|null }"
@@ -160,6 +172,7 @@ clause_b_engine:
           400: { code: ERR_VALIDATION }
           404: { code: ERR_PACK_MISSING }
           409: { code: ERR_CONFLICT }
+          422: { code: ERR_PACK_INVALID }
       get_profile:
         form: http
         address: "GET /machine/profile"
@@ -211,6 +224,7 @@ clause_b_engine:
           200: { ref: pack_import_result }
           400: { code: ERR_VALIDATION }
           404: { code: ERR_NOT_FOUND }
+          409: { code: ERR_CONFLICT }
           422: { code: ERR_PACK_INVALID }
       import_pack_upload:
         form: http_upload
@@ -220,6 +234,7 @@ clause_b_engine:
         output:
           200: { ref: pack_import_result }
           400: { code: ERR_VALIDATION }
+          409: { code: ERR_CONFLICT }
           422: { code: ERR_PACK_INVALID }
       import_pack_cli:
         form: cli
@@ -279,7 +294,7 @@ clause_b_engine:
       get_settings_local:
         form: in_process
         address: "get_user_settings"
-        called_by: [export_diagnostics]
+        called_by: [export_diagnostics, translate_text]
         input: none
         output:
           200: { ref: user_settings }
@@ -454,6 +469,25 @@ clause_b_engine:
           404: { code: ERR_PACK_MISSING }
           422: { code: ERR_PACK_INVALID }
           424: { code: ERR_DEVICE_UNAVAILABLE }
+      run_web_file_session:
+        form: cli
+        address: "engine replay-web"
+        called_by: [run_replay]
+        input: [web_replay_order]
+        output:
+          200: { ref: session_summary }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_PACK_MISSING }
+          422: { code: ERR_PACK_INVALID }
+          424: { code: ERR_DEVICE_UNAVAILABLE }
+          503: { code: ERR_NOT_READY }
+      get_packs_in_use:
+        form: in_process
+        address: "get_packs_in_use"
+        called_by: [manage_packs]
+        input: none
+        output:
+          200: { ref: packs_in_use }
       run_calibration:
         form: in_process
         address: "run_calibration"
@@ -545,6 +579,14 @@ clause_b_engine:
         input: [session_notice]
         output:
           200: { ref: none }
+      wait_for_subscriber:
+        form: in_process
+        address: "wait_for_subscriber"
+        called_by: [translate_live]
+        input: [subscriber_wait]
+        output:
+          200: { ref: subscriber_info }
+          503: { code: ERR_NOT_READY }
 
 # =============================================================================
 # CLAUSE C — LAYER BENCH
@@ -584,6 +626,17 @@ clause_c_bench:
       run_cli:
         form: cli
         address: "bench run"
+        called_by: [external]
+        input: [replay_order]
+        output:
+          200: { ref: "list[run_manifest]" }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
+          502: { code: ERR_ENGINE_FAILED }
+      run_ui_cli:
+        form: cli
+        address: "bench run-ui"
         called_by: [external]
         input: [replay_order]
         output:

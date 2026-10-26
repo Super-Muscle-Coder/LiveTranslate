@@ -1,0 +1,52 @@
+# Đợt 8: E-009b (engine) ∥ U-004 (ui) ∥ B-004 (bench), cộng làn S-002 (scripts/survey) chép từ wave7.toml. Soạn 26/10/2026.
+# S-002 có ở đây vì nó chờ D-1a thu xong và không được chặn đợt 8: check_scope chỉ giữ MỘT ảnh chụp, nên S-002 mở lúc nào cũng
+# chạy theo tệp này. Nếu S-002 đang chạy dở theo wave7.toml thì KHÔNG chụp ảnh đợt 8 cho tới khi S-002 xong và đã kiểm.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave8.toml <lệnh>. Chụp snapshot MỘT lần, sau khi commit OAC của hợp đồng 1.2.0
+# và trước khi mở phiên đầu tiên. Ba phiên có thể mở lệch giờ; đừng chụp lại giữa chừng.
+# [repo] chép từ .plans/lanes.toml, trừ "results/**": chỉ làn S-002 được ghi tệp MỚI results/survey/s002_* (như wave7.toml).
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-009b]
+title = "E-009b engine lên hợp đồng 1.2.0, engine replay-web, dọn đợt 6"
+allow = [
+  "engine/**",
+]
+shared_owner_of = [
+  "engine/main.py", "engine/requirements.txt", "engine/requirements-dev.txt",
+  "engine/configs/engine.toml", "engine/configs/shared_values.toml", "engine/README_dev.md",
+]
+
+[lanes.U-004]
+title = "U-004 kiểm tra máy, chẩn đoán, lỗi dễ hiểu, quyền micro; ui lên 1.2.0"
+allow = [
+  "ui/**",
+]
+shared_owner_of = []
+
+[lanes.B-004]
+title = "B-004 bench run-ui, độ trễ tới lúc giao diện vẽ"
+allow = [
+  "bench/**",
+]
+shared_owner_of = ["bench/main.py", "bench/requirements.txt", "bench/requirements-dev.txt"]
+
+[lanes.S-002]
+title = "S-002 chất lượng mô hình trên dữ liệu thật D-1a (chép từ wave7.toml)"
+allow = [
+  "scripts/survey/s002_*.py",
+  "scripts/survey/tests/test_s002_*.py",
+  "scripts/survey/README_s002.md",
+  "scripts/survey/requirements-survey.txt",
+  "results/survey/s002_*",
+]
+shared_owner_of = ["scripts/survey/requirements-survey.txt"]

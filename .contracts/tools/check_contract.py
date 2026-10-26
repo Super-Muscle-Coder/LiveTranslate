@@ -89,6 +89,12 @@ def check_type(t, names, where):
             err(f"{where}: kiểu không xác định '{base}'")
 
 
+def _base(t):
+    """Kiểu gốc để so input với output: bỏ list[...] (input có thể là danh sách của kiểu output)."""
+    m = re.match(r"^list\[(.*)\]$", str(t).strip())
+    return m.group(1) if m else str(t).strip()
+
+
 def main(d):
     ds = yaml.safe_load(Path(d, "data_schema.yaml").read_text(encoding="utf-8"))
     api = yaml.safe_load(Path(d, "api_contract.yaml").read_text(encoding="utf-8"))
@@ -158,6 +164,11 @@ def main(d):
                     )
                     if not ok:
                         err(f"{w}.in.{i}: from {x} nhưng {x} không có output consumed_by {w}")
+                    elif spec["type"] != "resource" and not any(
+                        s["consumed_by"] != "none" and w in s["consumed_by"] and _base(s["type"]) == _base(spec["type"])
+                        for s in wf[x][1]["output_guaranteed"].values()
+                    ):
+                        err(f"{w}.in.{i}: from {x} nhưng {x} không có output kiểu {spec['type']} consumed_by {w}")
         for o, s in v["output_guaranteed"].items():
             if s["consumed_by"] == "none":
                 continue

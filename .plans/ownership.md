@@ -80,6 +80,18 @@ Giữa hai đợt không có tệp chung nào đổi chủ giữa chừng: đợ
 
 Hai làn không chung tệp nào. S-002 có thể mở muộn hơn U-003 (khi D-1a thu xong); snapshot vẫn chỉ chụp một lần.
 
+## 2g. Bảng chủ — đợt 8: E-009b ∥ U-004 ∥ B-004 (cấu hình: `.plans/lanes/wave8.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009b | Làn duy nhất của engine trong đợt, nên là chủ mọi tệp dùng chung của engine, **kể cả** `engine/configs/shared_values.toml` (chép 1.2.0). Khung test chung (`tests/conftest.py`, `tests/contract/contract_types.py`) chỉ sửa khi không đọc được kiểu của 1.2.0 |
+| `ui/**` | U-004 | Không sửa `engine/`. Chạy engine thật chỉ theo Việc 6 của plan (engine đang được E-009b sửa) |
+| `bench/**` | B-004 | Không sửa `engine/`, `ui/`. Chủ `bench/main.py`, `bench/requirements*.txt` (thêm `playwright`) |
+| `scripts/survey/s002_*`, `results/survey/s002_*` (tệp mới) | S-002 | Chép từ đợt 7: S-002 chờ D-1a và không chặn đợt 8. Mở theo `wave8.toml` nếu chưa mở; đang chạy dở theo `wave7.toml` thì chưa chụp ảnh đợt 8 |
+| `results/**` khác | **Không làn nào** | Đổi là "ngoài mọi làn" |
+
+Bốn làn không chung tệp nào. Giao diện giữa E-009b và B-004 là lệnh `engine replay-web`: hành vi chốt ở plan E-009b (R1-R7) và chép nguyên vào plan B-004. Bên nào cần đổi thì ghi "Cần Orchestrator biết", không tự đổi.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

@@ -1,5 +1,7 @@
 # Danh sách mở rộng hợp đồng chờ bản 1.2.0
 
+> **26/10 (O-7):** đã quyết cả 19 mục, bản nháp 1.2.0 ở `.plans/contract_1_2/` (quyết định từng mục: `decisions.md` mục 2). Vào 1.2.0: 1, 2, 4, 5, 6, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21 (20, 21 thêm sau audit U-003). Đóng không cần hợp đồng: 3, 8. Hoãn: 7 (E-010), 14 (sau số đo B-004, O-3/1.3.0). Bảng dưới giữ nguyên làm lịch sử.
+
 Soạn: Orchestrator, 23/10/2026. Hợp đồng hiện **1.1.0** (khóa). Mỗi mục dưới đây cần thay đổi hợp đồng; **chưa làm**, gom lại để quyết một lần cùng plan phiên liên quan thay vì sửa lắt nhắt giữa chừng một đợt. Chủ dự án đồng ý trước khi mở Điều khoản (`CLAUDE.md` mục 3).
 
 | # | Vấn đề | Nguồn | Phương án | Quyết ở |
@@ -23,5 +25,7 @@ Soạn: Orchestrator, 23/10/2026. Hợp đồng hiện **1.1.0** (khóa). Mỗi 
 | 17 | Người dùng bấm Dừng thì luồng phụ đề không có thông báo nào; thẻ khác chỉ biết khi đọc lại `GET /session/current` (U-002 đọc lại mỗi 30 s) | audit U-002 | Thêm `notice_code` `session_stopped` (mức `info`), phát khi phiên dừng theo yêu cầu | 1.2.0 |
 | 18 | Đo độ trễ tới màn hình (B-004) cần engine chế độ web và một giao diện thật trong vòng lặp; `replay_order` chỉ chạy `engine replay` (không có máy chủ, không có `ui_rendered`) | audit đợt 6 | Thêm cách bench chạy engine `--mode web`, mở giao diện bằng trình duyệt tự động với `client_id` đã biết, rồi lọc `ui_rendered` theo `client_id` đó (trường mới ở `replay_order` hoặc workflow bench mới) | **trước B-004** |
 | 19 | Danh sách micro (`GET /audio/devices`) gồm cả thiết bị không phải micro (`Stereo Mix`, loa) và tên thô của trình điều khiển Bluetooth (`@System32\drivers\bthhfenum.sys…`, WDM-KS) | audit U-002 | Không đổi hợp đồng: `inspect_audio_input` chỉ liệt kê MME và WASAPI, bỏ thiết bị không có kênh vào hoặc tên thô (ghi trong mô tả) | phiên engine kế tiếp |
+| 20 | Gói đang dùng gỡ được: audit U-003 gỡ được cả ba gói của một phiên đang chạy (200), dù `remove_pack` khai 409. `manage_packs` không biết gói nào đang dùng | audit U-003 (mục chuyển từ E-006) | Kiểu `packs_in_use`, điểm `translate_live.get_packs_in_use`; 409 cho gỡ và nhập đè | 1.2.0 |
+| 21 | Giao diện không biết phiên đang chạy có ghi chữ hay không (nhãn "Đang ghi chữ để đo" là ước đoán) | audit U-003 | `session_started.log_text` | 1.2.0 |
 
 Mục chuyển từ các audit trước (chưa đóng, chờ plan tương ứng): gói đang dùng bị gỡ → 409 (E-006), chọn tuyến theo tầng máy (E-006), `stream_ms` sau khi mất micro (E-006), kiểm token/Host/Origin cho HTTP (E-007), `run_calibration` (E-008).
