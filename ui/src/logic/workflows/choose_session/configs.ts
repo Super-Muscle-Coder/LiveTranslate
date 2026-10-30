@@ -6,7 +6,7 @@ const IMPLICIT = { '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as const
 
 export const CHOOSE_SESSION_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.inspect_audio_input.endpoints.list_devices
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.inspect_audio_input.endpoints.list_devices
     listDevices: {
       method: 'GET',
       path: '/audio/devices',
@@ -14,28 +14,28 @@ export const CHOOSE_SESSION_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.inspect_audio_input.endpoints.probe_device
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.inspect_audio_input.endpoints.probe_device
     probeDevice: {
       method: 'POST',
       path: '/audio/probe',
       timeoutMs: 10000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '424': 'ERR_DEVICE_UNAVAILABLE', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.manage_packs.endpoints.list_installed_http
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_packs.endpoints.list_installed_http
     listPacks: {
       method: 'GET',
       path: '/packs',
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.translate_live.endpoints.get_session_state
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.get_session_state
     getSessionState: {
       method: 'GET',
       path: '/session/current',
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.translate_live.endpoints.start_session
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.start_session
     startSession: {
       method: 'POST',
       path: '/session/start',
@@ -52,7 +52,7 @@ export const CHOOSE_SESSION_CONFIGS = {
         ...IMPLICIT,
       } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.translate_live.endpoints.stop_session
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.stop_session
     stopSession: {
       method: 'POST',
       path: '/session/stop',
@@ -60,14 +60,14 @@ export const CHOOSE_SESSION_CONFIGS = {
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '404': 'ERR_NOT_FOUND', ...IMPLICIT } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v1.1.0 formats.id / language_code / session_started
+  // [CONTRACT] data_schema.yaml v1.2.0 formats.id / language_code / session_started
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
   languageCodePattern: '^[a-z]{2}$',
   // [UI-ONLY] id of a direction option: source and target language code ("vi>en")
   directionIdPattern: '^[a-z]{2}>[a-z]{2}$',
-  // [CONTRACT] data_schema.yaml v1.1.0 audio_source: a microphone source always has realtime_factor 1.0
+  // [CONTRACT] data_schema.yaml v1.2.0 audio_source: a microphone source always has realtime_factor 1.0
   microphoneRealtimeFactor: 1.0,
-  // [CONTRACT] data_schema.yaml v1.1.0 probe_request: duration_ms is 1000 to 2000
+  // [CONTRACT] data_schema.yaml v1.2.0 probe_request: duration_ms is 1000 to 2000
   probeDurationMs: 1500,
 
   // [UI-ONLY] POST /session/start answers 503 until the machine profile is applied: apply it and try this many more times
@@ -96,6 +96,7 @@ export const CHOOSE_SESSION_CONFIGS = {
   noticeEffects: {
     session_ready: 'running',
     source_ended: 'ended',
+    session_stopped: 'ended',
     mic_silent: 'none',
     mic_lost: 'none',
     mic_recovered: 'none',
@@ -111,7 +112,7 @@ export const CHOOSE_SESSION_CONFIGS = {
     ok: { severity: 'ok', text: 'Micro thu được tiếng bình thường.' },
     digital_silence: {
       severity: 'problem',
-      text: 'Micro không thu được chút tiếng nào. Hãy kiểm tra Cài đặt Windows → Quyền riêng tư → Micro, và chắc chắn micro không bị tắt tiếng.',
+      text: 'Micro không thu được chút tiếng nào. Thường là do Windows đang chặn quyền micro, hoặc micro bị tắt tiếng.',
     },
     too_quiet: {
       severity: 'warning',
@@ -119,10 +120,18 @@ export const CHOOSE_SESSION_CONFIGS = {
     },
     open_failed: {
       severity: 'problem',
-      text: 'Không mở được micro này. Hãy chọn micro khác, hoặc rút ra cắm lại rồi bấm làm mới.',
+      text: 'Không mở được micro này. Hãy chọn micro khác, hoặc rút ra cắm lại rồi bấm làm mới. Nếu micro nào cũng không mở được, hãy kiểm tra quyền micro của Windows.',
     },
   } as Record<'ok' | 'digital_silence' | 'too_quiet' | 'open_failed', { severity: ProbeSeverity; text: string }>,
-  bluetoothNote: 'Micro có vẻ chất lượng thấp (thường gặp ở tai nghe Bluetooth): nhận dạng có thể kém chính xác.',
+  // plan U-004 L1: the probe results that come with the Windows permission guide
+  probeGuides: { ok: false, digital_silence: true, too_quiet: false, open_failed: true } as Record<
+    'ok' | 'digital_silence' | 'too_quiet' | 'open_failed',
+    boolean
+  >,
+  // plan U-004 L3: said next to the "Thử micro" button, always (a probe made in silence can still read "ok")
+  probeReminder: 'Hãy nói bình thường trong lúc thử.',
+  bluetoothNote:
+    'Micro có vẻ chất lượng thấp (thường gặp ở tai nghe Bluetooth): nhận dạng có thể kém chính xác. Hãy dùng micro có dây hoặc micro của máy.',
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {

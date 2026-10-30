@@ -111,6 +111,16 @@ describe('upload (plan P1)', () => {
     }
   })
 
+  it('409 (the pack is in use by the running session) says so in its own sentence, not the generic one (plan H7)', async () => {
+    const t = build()
+    const pending = t.routers.upload(file())
+    t.upload.finish(labelled(409, { code: 'ERR_CONFLICT', message: 'm', details: null }))
+    const r = await pending
+    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_CONFLICT' })
+    expect(r.kind === 'rejected' && r.message).toBe('Gói này đang được dùng trong phiên dịch. Dừng phiên rồi thử lại.')
+    expect(t.changed()).toBe(0)
+  })
+
   it('connection lost half-way -> unreachable, progress back to idle, nothing announced', async () => {
     const t = build()
     const seen = progressOf(t)

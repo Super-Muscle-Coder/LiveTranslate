@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import types
 import time
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def import_main():
 
 
 def test_command_table_is_still_exactly_import_pack_and_replay():
-    assert set(import_main().CLI_COMMANDS) == {"import-pack", "replay"}
+    assert set(import_main().CLI_COMMANDS) == {"import-pack", "replay", "replay-web"}
 
 
 def test_web_options_with_cli_mode_are_validation_errors(run_main, data_root):
@@ -63,10 +64,13 @@ def test_web_routers_reuse_the_pipeline_publish_subtitles_router_not_a_second_on
     event_log = main.build_event_log(config)
     try:
         marker = {name: object() for name in ("translate_live", "manage_packs", "manage_glossary", "publish_subtitles")}
+        # E-009b A4: manage_settings nay do build_pipeline_routers dựng (translate_text cần get_settings_local), web dùng lại đúng đối tượng đó.
+        marker["manage_settings"] = types.SimpleNamespace(get_settings_local=lambda: (200, {}))
         monkeypatch.setattr(main, "build_pipeline_routers", lambda context: marker)
         routers = main.build_web_routers(main.EngineContext(config=config, event_log=event_log))
         assert routers["publish_subtitles"] is marker["publish_subtitles"]
         assert routers["manage_packs"] is marker["manage_packs"] and routers["manage_glossary"] is marker["manage_glossary"]
+        assert routers["manage_settings"] is marker["manage_settings"]
     finally:
         event_log.close()
 

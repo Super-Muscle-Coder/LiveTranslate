@@ -56,7 +56,8 @@ def manifest_dict(manifest: RunManifest) -> dict:
 
 
 class RunReplayRouter:
-    """Điểm giao tiếp run_cli (form cli, `bench run`) và read_run (in_process, `read_run_manifest`).
+    """Điểm giao tiếp run_cli (form cli, `bench run`), run_ui_cli (form cli, `bench run-ui`) và read_run (in_process,
+    `read_run_manifest`).
 
     Chỉ kiểm hình dạng và đổi định dạng. read_run không có mã 400: input sai hình dạng và tệp sai hình dạng là ValueError.
     """
@@ -68,9 +69,15 @@ class RunReplayRouter:
         self._language_re = re.compile(config.language_pattern)
 
     def run_cli(self, order: object) -> Result:
+        return self._run(order, ui=False)
+
+    def run_ui_cli(self, order: object) -> Result:
+        return self._run(order, ui=True)
+
+    def _run(self, order: object, ui: bool) -> Result:
         try:
             parsed = self._parse_order(order)
-            return LABEL_OK, [manifest_dict(m) for m in self._service.run(parsed)]
+            return LABEL_OK, [manifest_dict(m) for m in self._service.run(parsed, ui)]
         except RunError as exc:
             return LABELS_BY_CODE[exc.code], error_body(exc.code, exc.message, exc.details)
         except Exception as exc:  # noqa: BLE001 - lỗi không lường trước

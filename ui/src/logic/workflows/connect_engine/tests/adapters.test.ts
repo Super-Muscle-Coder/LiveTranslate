@@ -108,6 +108,7 @@ describe('getSessionState (GET /session/current)', () => {
       expect(Object.keys(r.data.current ?? {}).sort()).toEqual([
         'direction',
         'log_path',
+        'log_text',
         'partials_enabled',
         'pivot_used',
         'session_id',

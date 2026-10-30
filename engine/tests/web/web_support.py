@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from cross_cutting.web_server.app import create_app
-from cross_cutting.web_server.config import WebConfig
+from cross_cutting.web_server.config import WebConfig, WsCloseCodes
 from cross_cutting.web_server.launcher import LocalServer, bind_loopback_socket
 from cross_cutting.web_server.routes import (
     FORM_DOWNLOAD,
@@ -54,6 +54,13 @@ class FakeRouter:
         return call
 
 
+def _shared_values() -> dict:
+    import tomllib
+
+    with open(Path(__file__).resolve().parents[2] / "configs" / "shared_values.toml", "rb") as handle:
+        return tomllib.load(handle)
+
+
 def fake_routers() -> dict:
     routers = {name: FakeRouter() for name in ROUTER_NAMES}
     for route in ROUTES:
@@ -69,6 +76,7 @@ def make_config(tmp_path: Path | None = None, **overrides) -> WebConfig:
         "ws_max_clients": 16, "ws_max_message_bytes": 4096, "ws_send_timeout_s": 5.0, "ws_poll_interval_s": 0.05,
     }
     values.update(overrides)
+    values.setdefault("ws_close_codes", WsCloseCodes.from_values(_shared_values()["subtitle_stream_close_codes"]))
     return WebConfig(**values)
 
 

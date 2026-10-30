@@ -192,9 +192,9 @@ describe('listening starts at creation, not at first subscribe', () => {
 })
 
 describe('notices (plan Q7)', () => {
-  it('every one of the 11 notice codes has a sentence, a severity and an effect in Configs (walked from the contract list)', () => {
+  it('every one of the 12 notice codes has a sentence, a severity and an effect in Configs (walked from the contract list)', () => {
     const codes: NoticeCodeName[] = [
-      'session_ready', 'source_ended', 'mic_silent', 'mic_lost', 'mic_recovered', 'audio_dropped',
+      'session_ready', 'source_ended', 'session_stopped', 'mic_silent', 'mic_lost', 'mic_recovered', 'audio_dropped',
       'low_quality_microphone', 'partials_paused_overload', 'mt_fallback_active', 'recognition_failed', 'translation_failed',
     ]
     expect(Object.keys(CFG.notices).sort()).toEqual([...codes].sort())

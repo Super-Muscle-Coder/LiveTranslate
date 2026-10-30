@@ -9,3 +9,7 @@ low_quality_native_rate_hz = 16000
 dbfs_full_scale = 32768
 dbfs_decimals = 1
 mono_fallback_max_channels = 2
+# Danh sách thiết bị (E-009b A8): chỉ giữ thiết bị có >= 1 kênh vào, thuộc các host API này (đúng chuỗi sounddevice trả),
+# và tên không bắt đầu bằng ký tự này (đường dẫn thiết bị thô "@System32\drivers\..."). Không lọc theo tên khác (tên đổi theo ngôn ngữ Windows).
+listed_host_apis = ["MME", "Windows WASAPI"]
+hidden_name_prefix = "@"

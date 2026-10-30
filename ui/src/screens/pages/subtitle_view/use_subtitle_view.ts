@@ -66,6 +66,12 @@ export function useSubtitleView() {
 
   useEffect(() => chooseSession.subscribeSession((view) => setRecordsText(view.recordsText)), [chooseSession])
 
+  // A page opened (or a connection restored) while a session already runs learns from the engine whether it records text.
+  const connectionOpen = connection?.phase === 'open'
+  useEffect(() => {
+    if (connectionOpen) void chooseSession.readSession()
+  }, [chooseSession, connectionOpen])
+
   const openWindow = useCallback(() => {
     setWindowResult(showSubtitles.openSubtitlesOnlyWindow())
   }, [showSubtitles])

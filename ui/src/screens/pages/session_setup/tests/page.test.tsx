@@ -31,6 +31,7 @@ const setupView = (over: Partial<SetupView> = {}): SetupView => ({
   ],
   selectedDirectionId: 'vi>en',
   noDirectionText: null,
+  probeReminder: 'Hãy nói bình thường trong lúc thử.',
   session: idle,
   ...over,
 })
@@ -95,6 +96,7 @@ const probeView = (over: Partial<ProbeView> = {}): ProbeView => ({
   levelFraction: 0.66,
   levelText: '-20,0 dBFS',
   qualityNote: null,
+  guide: null,
   ...over,
 })
 
@@ -426,5 +428,51 @@ describe('keyboard and labels', () => {
     await screen.findByLabelText('Micro')
     t.unmount()
     expect(t.chooseSession.subscribeSession).toHaveBeenCalledOnce()
+  })
+})
+
+describe('plan U-004 L1-L3: the Windows microphone permission guide', () => {
+  const guide = {
+    title: 'Cho phép ứng dụng máy tính dùng micro',
+    steps: ['Mở Cài đặt của Windows.', 'Chọn Quyền riêng tư và bảo mật, rồi chọn Micro.'],
+    linkLabel: 'Mở trang Micro trong Cài đặt Windows',
+    linkHref: 'ms-settings:privacy-microphone',
+    note: 'Quyền micro của trình duyệt không liên quan.',
+  }
+
+  it.each([['digital_silence'], ['open_failed']] as const)('%s: the guide is shown with its steps, the link to the Windows page and the note', async () => {
+    mount({ probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, levelText: null, guide }) })) })
+    await screen.findByLabelText('Micro')
+    await click('Thử micro')
+    expect(await screen.findByText(guide.title)).toBeTruthy()
+    const steps = screen.getByRole('list')
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(2)
+    const link = screen.getByRole('link', { name: guide.linkLabel }) as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('ms-settings:privacy-microphone')
+    expect(link.getAttribute('rel')).toContain('noopener')
+    expect(screen.getByText(guide.note)).toBeTruthy()
+  })
+
+  it('a probe that is fine shows no guide', async () => {
+    mount()
+    await screen.findByLabelText('Micro')
+    await click('Thử micro')
+    await screen.findByRole('meter')
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('the reminder "Hãy nói bình thường trong lúc thử." is always beside the button', async () => {
+    mount()
+    await screen.findByLabelText('Micro')
+    expect(screen.getByText('Hãy nói bình thường trong lúc thử.')).toBeTruthy()
+  })
+
+  it('the page never asks the browser for the microphone', async () => {
+    const getUserMedia = vi.fn()
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true })
+    mount()
+    await screen.findByLabelText('Micro')
+    await click('Thử micro')
+    expect(getUserMedia).not.toHaveBeenCalled()
   })
 })

@@ -10,9 +10,7 @@ default_subtitle_theme = "system"
 default_show_source_line = true
 default_measurement_mode = false
 default_glossary_enabled = true
-# S2: khoảng hợp lệ của cỡ chữ phụ đề và độ dài tối đa tên thiết bị / loại driver.
-font_scale_min = 0.5
-font_scale_max = 3.0
+# S2: độ dài tối đa tên thiết bị / loại driver. Dải cỡ chữ phụ đề không ở đây: lấy từ shared_values.subtitle_font_scale_range.
 device_text_max_chars = 256
 # S3: dạng hợp lệ của mã ngôn ngữ (ISO 639-1 chữ thường).
 language_code_pattern = '^[a-z]{2}$'

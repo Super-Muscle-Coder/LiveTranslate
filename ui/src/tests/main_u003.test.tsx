@@ -265,12 +265,12 @@ describe('D2 (audit U-002): the start-up assessment', () => {
 })
 
 describe('the new pages are in the menu', () => {
-  it('Gói ngôn ngữ, Thuật ngữ and Cài đặt are menu pages after the session pages', async () => {
+  it('Gói ngôn ngữ, Thuật ngữ, Cài đặt, Kiểm tra máy and Chẩn đoán are menu pages after the session pages', async () => {
     await boot([VI_ASR])
     const names = within(screen.getByRole('navigation', { name: 'Các trang' }))
       .getAllByRole('button')
       .map((b) => b.textContent)
-    expect(names).toEqual(['Chuẩn bị phiên', 'Phụ đề', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Kết nối'])
+    expect(names).toEqual(['Chuẩn bị phiên', 'Phụ đề', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Kiểm tra máy', 'Chẩn đoán', 'Kết nối'])
   })
 })
 

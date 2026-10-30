@@ -1,4 +1,4 @@
-# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (1.1.0). Không thêm, không bớt.
+# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (1.2.0). Không thêm, không bớt.
 log_schema_version = 1
 
 [audio_pcm_format]
@@ -9,7 +9,7 @@ chunk_ms = 30
 
 [log_event_names]
 session = ["session_start", "session_end", "session_error", "clock_offset_estimated"]
-machine = ["hardware_inspected", "calibration_run", "tier_chosen"]
+machine = ["hardware_inspected", "calibration_run", "tier_chosen", "diagnostics_exported"]
 pack = ["pack_verified", "pack_imported", "pack_rejected", "pack_removed", "pack_loaded"]
 capture = ["device_opened", "device_lost", "device_recovered", "chunk_dropped", "source_ended"]
 vad = ["speech_start", "speech_end", "forced_cut"]
@@ -30,3 +30,13 @@ required_files = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
 
 [pack_file_layouts.ct2_seq2seq]
 required_files = ["model.bin", "config.json", "source.spm", "target.spm", "ct2_options.json"]
+
+[subtitle_font_scale_range]
+min = 0.5
+max = 3.0
+
+[subtitle_stream_close_codes]
+replaced = 1000
+engine_stopping = 1001
+message_too_big = 1009
+try_later = 1013

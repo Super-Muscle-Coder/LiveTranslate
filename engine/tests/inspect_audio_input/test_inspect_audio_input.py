@@ -113,13 +113,13 @@ def test_stereo_fallback_averages_channels_and_reports_default_rate():
 
 @pytest.mark.parametrize("rate,flag", [(8000, True), (16000, True), (16001, False), (44100, False), (48000, False)])
 def test_bluetooth_flag_is_less_or_equal_threshold(rate, flag):
-    backend = FakeBackend([make_device(0, "Mic", "WASAPI", rate, is_default=True)], signal=constant(5000))
+    backend = FakeBackend([make_device(0, "Mic", "Windows WASAPI", rate, is_default=True)], signal=constant(5000))
     body = probe(make_router(backend))[1]
     assert body["low_quality_bluetooth_suspected"] is flag and body["native_sample_rate"] == rate
 
 
 def test_probe_asks_the_backend_for_requested_duration_and_bounded_wait():
-    backend = FakeBackend([make_device(4, "Mic", "WASAPI", 48000, is_default=True)], signal=constant(5000))
+    backend = FakeBackend([make_device(4, "Mic", "Windows WASAPI", 48000, is_default=True)], signal=constant(5000))
     probe(make_router(backend), duration_ms=1500)
     index, rate, channels, frames, timeout = backend.calls[0]
     assert (index, rate, frames) == (4, 48000, 48000 * 1500 // 1000)
@@ -128,7 +128,7 @@ def test_probe_asks_the_backend_for_requested_duration_and_bounded_wait():
 
 # ---------------- thăm dò: lỗi ----------------
 def test_open_failure_is_200_open_failed_with_default_rate():
-    backend = FakeBackend([make_device(0, "Mic", "WASAPI", 44100, channels=1, is_default=True)],
+    backend = FakeBackend([make_device(0, "Mic", "Windows WASAPI", 44100, channels=1, is_default=True)],
                           errors=[ProbeOpenFailed("busy")])
     code, body = probe(make_router(backend))
     assert code == 200
@@ -219,13 +219,13 @@ def test_list_devices_filters_inputs_marks_default_and_keeps_same_name_across_ho
         device_dict("Mic", 1, 1, 0, 48000.4),
         device_dict("Headset", 1, 1, 1, 16000.0),
     ]
-    monkeypatch.setitem(sys.modules, "sounddevice", fake_sounddevice(devices, [{"name": "MME"}, {"name": "WASAPI"}], 2))
+    monkeypatch.setitem(sys.modules, "sounddevice", fake_sounddevice(devices, [{"name": "MME"}, {"name": "Windows WASAPI"}], 2))
     code, body = make_router(SoundDeviceBackend()).list_devices()
     assert code == 200
     assert body == [
         {"name": "Mic", "host_api": "MME", "max_input_channels": 2, "default_sample_rate": 44100, "is_default": False},
-        {"name": "Mic", "host_api": "WASAPI", "max_input_channels": 1, "default_sample_rate": 48000, "is_default": True},
-        {"name": "Headset", "host_api": "WASAPI", "max_input_channels": 1, "default_sample_rate": 16000, "is_default": False},
+        {"name": "Mic", "host_api": "Windows WASAPI", "max_input_channels": 1, "default_sample_rate": 48000, "is_default": True},
+        {"name": "Headset", "host_api": "Windows WASAPI", "max_input_channels": 1, "default_sample_rate": 16000, "is_default": False},
     ]
 
 

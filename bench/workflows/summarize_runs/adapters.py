@@ -43,6 +43,7 @@ def _record_from_score(body: dict) -> RunRecord:
             flicker_ratio=float(body["flicker_ratio"]), mean_revisions_per_segment=float(body["mean_revisions_per_segment"]),
             placeholders_broken=int(body["placeholders_broken"]), chunks_dropped=int(body["chunks_dropped"]),
             reading_speed_over_limit_ratio=body["reading_speed_over_limit_ratio"],
+            finalize_decode=_percentiles(latency["finalize_decode_ms"]), unassigned_segments=int(body["unassigned_segments"]),
         )
     except (KeyError, TypeError) as exc:
         raise ValueError("score_run returned a body that is not a run_score") from exc
@@ -84,12 +85,14 @@ class RunMetaFiles:
             with open(manifest_path, encoding="utf-8-sig") as handle:
                 manifest = json.load(handle)
             dataset_id, limit, log_name = manifest["dataset_id"], manifest["cpu_core_limit"], manifest["log_events_path"]
+            ui_client_id, ui_browser = manifest["ui_client_id"], manifest["ui_browser"]
             if not isinstance(dataset_id, str) or not isinstance(log_name, str) \
-                    or (limit is not None and (not isinstance(limit, int) or isinstance(limit, bool))):
+                    or (limit is not None and (not isinstance(limit, int) or isinstance(limit, bool))) \
+                    or any(x is not None and not isinstance(x, str) for x in (ui_client_id, ui_browser)):
                 raise ValueError("types")
         except (OSError, ValueError, KeyError, TypeError):
             raise RunInvalid("run manifest is not valid", self._c.run_manifest_name) from None
-        return RunMeta(dataset_id, limit, self._session_detail(run_dir, log_name))
+        return RunMeta(dataset_id, limit, self._session_detail(run_dir, log_name), ui_client_id, ui_browser)
 
     def _session_detail(self, run_dir: str, log_name: str) -> str | None:
         if not log_name or os.path.isabs(log_name) or ".." in log_name.replace("\\", "/").split("/"):

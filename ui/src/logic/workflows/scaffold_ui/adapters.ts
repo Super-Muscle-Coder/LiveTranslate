@@ -38,6 +38,8 @@
 // ===WCA-CHECKPOINT-END===
 import type {
   Clock,
+  DownloadTransport,
+  FileDownloader,
   HostLocation,
   HttpClient,
   IdSource,
@@ -124,6 +126,59 @@ export function createUploadClient(base: string, token: string, cfg: ScaffoldUiC
         form.append(file.part, file.content, file.fileName)
         request.send(form)
       })
+    },
+  }
+}
+
+// Download by fetch -> Blob -> a temporary link with the `download` attribute. A plain link to the engine would save the
+// engine's JSON error body as a file when the answer is an error; fetch lets us look at the status first.
+export function createFileDownloader(base: string, token: string, cfg: ScaffoldUiConfigs): FileDownloader {
+  return {
+    async fetchAndSave(path, { query, fileName, timeoutMs }): Promise<DownloadTransport> {
+      const url = new URL(path, base)
+      for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v)
+      url.searchParams.set(cfg.tokenQueryKey, token)
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), timeoutMs)
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          signal: controller.signal,
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        })
+        if (res.status !== 200) {
+          const text = await res.text()
+          let parsed: unknown = null
+          try {
+            parsed = text === '' ? null : (JSON.parse(text) as unknown)
+          } catch {
+            parsed = null
+          }
+          return { kind: 'response', label: res.status, body: parsed }
+        }
+        const blob = await res.blob()
+        const objectUrl = URL.createObjectURL(blob)
+        try {
+          const link = document.createElement('a')
+          link.href = objectUrl
+          link.download = fileName
+          link.rel = 'noopener'
+          document.body.append(link)
+          link.click()
+          link.remove()
+        } finally {
+          URL.revokeObjectURL(objectUrl)
+        }
+        return { kind: 'saved' }
+      } catch (e) {
+        // Only the error's class name: messages of network errors can contain the URL (and so the token).
+        const name = typeof e === 'object' && e !== null && 'name' in e ? (e as { name: unknown }).name : null
+        return { kind: 'unreachable', reason: typeof name === 'string' ? name : 'request failed' }
+      } finally {
+        clearTimeout(timer)
+      }
     },
   }
 }

@@ -1,5 +1,5 @@
 // Test doubles and contract-shaped sample data shared by the tests of the interface workflows.
-import type { HttpClient, Transport } from '../resources'
+import type { DownloadTransport, FileDownloader, HttpClient, Transport } from '../resources'
 
 export type HttpCall = { method: string; path: string; query: Record<string, string> | null; body: unknown; timeoutMs: number }
 
@@ -17,6 +17,22 @@ export class FakeHttp implements HttpClient {
   }
 }
 
+export type DownloadCall = { path: string; query: Record<string, string>; fileName: string; timeoutMs: number }
+
+// A downloader that records what it was asked and "saves" a file only when the handler says 'saved'.
+export class FakeDownloader implements FileDownloader {
+  readonly calls: DownloadCall[] = []
+  readonly saved: string[] = []
+  constructor(public handler: (call: DownloadCall) => DownloadTransport | Promise<DownloadTransport> = () => ({ kind: 'saved' })) {}
+  async fetchAndSave(path: string, options: { query: Record<string, string>; fileName: string; timeoutMs: number }): Promise<DownloadTransport> {
+    const call: DownloadCall = { path, ...options }
+    this.calls.push(call)
+    const result = await this.handler(call)
+    if (result.kind === 'saved') this.saved.push(options.fileName)
+    return result
+  }
+}
+
 export const ok = (body: unknown): Transport => ({ kind: 'response', label: 200, body })
 export const labelled = (label: number, body: unknown): Transport => ({ kind: 'response', label, body })
 export const unreachable: Transport = { kind: 'unreachable', reason: 'refused' }
@@ -24,6 +40,23 @@ export const errorBody = (code: string) => ({ code, message: 'server text', deta
 
 export const MESSAGES = {
   unreachable: 'MSG_UNREACHABLE',
+  timedOut: 'MSG_TIMEOUT',
+  guides: {
+    micPermission: { title: 'GUIDE_TITLE', steps: ['GUIDE_STEP_1', 'GUIDE_STEP_2'], linkLabel: 'GUIDE_LINK', linkHref: 'ms-settings:privacy-microphone', note: 'GUIDE_NOTE' },
+  },
+  errors: {
+    ERR_VALIDATION: 'COMMON_ERR_VALIDATION',
+    ERR_UNAUTHORIZED: 'COMMON_ERR_UNAUTHORIZED',
+    ERR_NOT_FOUND: 'COMMON_ERR_NOT_FOUND',
+    ERR_CONFLICT: 'COMMON_ERR_CONFLICT',
+    ERR_NOT_READY: 'COMMON_ERR_NOT_READY',
+    ERR_PACK_MISSING: 'COMMON_ERR_PACK_MISSING',
+    ERR_PACK_INVALID: 'COMMON_ERR_PACK_INVALID',
+    ERR_DEVICE_UNAVAILABLE: 'COMMON_ERR_DEVICE_UNAVAILABLE',
+    ERR_DATASET_INVALID: 'COMMON_ERR_DATASET_INVALID',
+    ERR_ENGINE_FAILED: 'COMMON_ERR_ENGINE_FAILED',
+    ERR_INTERNAL: 'COMMON_ERR_INTERNAL',
+  },
   contractViolation: 'MSG_VIOLATION',
   inputSummary: 'MSG_INPUT',
   input: {
@@ -59,6 +92,7 @@ export const sessionStarted = (over: Record<string, unknown> = {}) => ({
   partials_enabled: true,
   tier: 'minimum',
   log_path: 'logs/x.jsonl',
+  log_text: false,
   ...over,
 })
 

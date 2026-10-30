@@ -2,8 +2,8 @@
 # workflow: assess_machine
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-24#009
-# last_updated_at: 2026-10-24T20:30:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: assess_machine-EXP-001
@@ -43,6 +43,12 @@
 #       cho assess_machine gọi GET /session/current; apply_machine_profile không có nhãn 409): hồ sơ mới chỉ tác dụng với phiên kế tiếp.
 #       (e) Chưa có hồ sơ -> PUT tier 409 theo plan A8, dù hợp đồng cho phép tier_source manual với measurements null.
 #     written_at: 2026-10-24
+#   - content: >
+#       E-009b A5: Router chuyển nguyên nhãn 422 của run_calibration (ASSESS_PASSTHROUGH = 404, 409, 422); trước đó 422 thành 500
+#       (ghi chú cũ của E-008 hết hiệu lực). details do translate_live tạo: tên tệp đoạn (404) hoặc tên tệp/ngôn ngữ + lý do ngắn
+#       (422), không đường dẫn đầy đủ. Test cũ đổi: test_assess_machine.py::test_other_port_labels_become_500 (bỏ 422 khỏi danh sách,
+#       thêm test 422 chuyển nguyên).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

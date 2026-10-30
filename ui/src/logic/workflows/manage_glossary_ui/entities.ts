@@ -1,4 +1,4 @@
-// Entities of `manage_glossary_ui`: types only. Contract field names verbatim (data_schema.yaml v1.1.0).
+// Entities of `manage_glossary_ui`: types only. Contract field names verbatim (data_schema.yaml v1.2.0).
 
 // Realises data_schema `direction` (also `glossary_query`, the input of GET /glossary).
 export type Direction = {

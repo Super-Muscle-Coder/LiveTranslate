@@ -361,8 +361,8 @@ describe('the frame stream (plan Q7)', () => {
     expect(seen[seen.length - 1]).toMatchObject({ running: true, canStop: true })
   })
 
-  it('every one of the 11 notice codes has an effect in Configs', () => {
-    expect(Object.keys(CFG.noticeEffects)).toHaveLength(11)
+  it('every one of the 12 notice codes has an effect in Configs', () => {
+    expect(Object.keys(CFG.noticeEffects)).toHaveLength(12)
     for (const effect of Object.values(CFG.noticeEffects)) expect(['running', 'ended', 'none']).toContain(effect)
   })
 })

@@ -40,9 +40,9 @@ class QuickClock(SystemClock):
         pass
 
 
-def make_stack(packs_dir: Path, *, files: PackFiles | None = None, events: Events | None = None, **overrides):
+def make_stack(packs_dir: Path, *, files: PackFiles | None = None, events: Events | None = None, packs_in_use=None, **overrides):
     config = load_config(packs_dir, **overrides)
-    service = ManagePacksService(config, files or PackFiles(), ZipOpener(), QuickClock(), events)
+    service = ManagePacksService(config, files or PackFiles(), ZipOpener(), QuickClock(), events, packs_in_use)
     return service, ManagePacksRouter(service, config), config
 
 

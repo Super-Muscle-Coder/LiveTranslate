@@ -49,3 +49,9 @@ ws_max_clients = 16
 ws_max_message_bytes = 4096
 ws_send_timeout_s = 5
 ws_poll_interval_s = 0.25
+
+# engine replay-web (E-009b R3, cho bench): hạn chờ máy chủ nền nhận kết nối (giây), hạn chờ tắt êm (giây), hậu tố tệp tạm của tệp sẵn sàng.
+[replay_web]
+server_start_timeout_s = 30
+server_stop_timeout_s = 10
+ready_file_temp_suffix = ".tmp"

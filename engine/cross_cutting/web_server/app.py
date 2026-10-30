@@ -2,8 +2,8 @@
 # workflow: cross_cutting.web_server
 # clause: clause_b_engine
 # component: app
-# last_updated_by: coding-agent@2026-10-25#010
-# last_updated_at: 2026-10-25T00:00:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: web_server-EXP-001
@@ -91,6 +91,13 @@
 #       attachment với tên chỉ gồm [A-Za-z0-9._-] (sai -> 500, không bao giờ đưa ký tự lạ vào tiêu đề). Cả nội dung gói nằm trong bộ nhớ khi tải (diagnostic_file.content là bytes theo hợp đồng);
 #       chưa có đường trả tệp theo luồng và cũng chưa cần (trần 200 MB ở export_diagnostics). Ở test: web_support.call_route đặt token vào query cho form http_download; fake_routers kịch bản sẵn thân tải về.
 #     written_at: 2026-10-25
+#   - content: >
+#       E-009b: bốn mã đóng WS lấy từ shared_values (WebConfig.ws_close_codes, kiểu WsCloseCodes; WsRegistry và các vòng gửi/nhận của
+#       subtitles_ws.py nhận nó, không còn hằng số ghi tay). Nhánh message_too_big trong _receive_loop chỉ là đường dự phòng
+#       (uvicorn/wsproto tự cắt 1009 trước ở ws_max_size). routes.py: nhãn 409 thêm cho /packs/import, /packs/upload; 422 cho
+#       /machine/assess. launcher.py thêm start_background_server/BackgroundServer/ServerStartError (máy chủ luồng nền cho engine
+#       replay-web: không in gì, không trình duyệt, chờ started và một kết nối TCP, stop() tắt êm đóng WebSocket 1001).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -326,7 +333,7 @@ def create_app(routers: dict, config: WebConfig, token: str, port: int) -> FastA
         app.add_api_route(route.path, _make_handler(route, routers[route.router], config), methods=[route.method])
         api_methods.setdefault(route.path, set()).add(route.method)
 
-    registry = WsRegistry(config.ws_max_clients)
+    registry = WsRegistry(config.ws_max_clients, config.ws_close_codes)
     app.state.ws_registry = registry  # launcher đóng hết kết nối WebSocket trước khi dừng máy chủ (E-007b X11)
     for ws_route in WS_ROUTES:
         app.router.add_websocket_route(ws_route.path, make_subtitles_endpoint(ws_route, routers[ws_route.router], config, registry))

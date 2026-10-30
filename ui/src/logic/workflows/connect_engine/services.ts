@@ -2,8 +2,8 @@
 // workflow: connect_engine
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-25#U002
-// last_updated_at: 2026-10-25T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: connect_engine-EXP-001
@@ -13,9 +13,18 @@
 //       403 (bad token) and a dead engine both look like close code 1006. The probe tells them apart.
 //   - id: connect_engine-EXP-002
 //     content: >
-//       Close code 1000 means "replaced" only because the engine sends it when the same client_id reconnects
-//       (engine/README_dev.md, E-007b). Our own deliberate close also uses 1000 but resets the socket id first, so its
-//       close event is ignored as stale. 1000 is never retried automatically.
+//       U-004: the close codes are now in the contract (shared_values.subtitle_stream_close_codes). `replaced` (1000) means
+//       another connection with the same client_id took ours over: make a new client_id (stored for this tab), open once more,
+//       and if it is replaced again within 10 s stop (a second window really shares the connection). Our own deliberate close
+//       also uses 1000 but resets the socket id first, so its close event is ignored as stale (checked by generation).
+//   - id: connect_engine-EXP-004
+//     content: >
+//       U-004: engine_stopping (1001) reconnects at most 5 times (the attempt counter is shared with the 10 of an unreachable
+//       engine; the smaller limit applies while `stopping` is set) and says "Engine đã tắt."; after that the failure text tells the
+//       person to open the app again, because a new engine has a new port and token and this page cannot find it. message_too_big
+//       (1009) is our own fault: counted as a contract violation, then reconnect. try_later (1013) and 1006 reconnect as before.
+//       The engine refuses a connection beyond the maximum BEFORE the handshake (HTTP 403, like a bad token), so a browser cannot
+//       tell it from 1006 and no branch exists for it.
 //   - id: connect_engine-EXP-003
 //     content: >
 //       Every event from a socket or timer is checked against the current socket id / generation, so a late callback of
@@ -24,8 +33,7 @@
 // UNSOLVED_PROBLEMS:
 //   - id: connect_engine-PROB-001
 //     content: >
-//       The contract does not describe WebSocket close codes; they come from the plan and engine/README_dev.md.
-//       Orchestrator may want them in the contract (backlog 1.2).
+//       RESOLVED by contract 1.2.0 (U-004): the close codes are in shared_values and Configs compares them with the YAML.
 //     attempts: []
 //   - id: connect_engine-PROB-002
 //     content: >
@@ -34,6 +42,12 @@
 //     attempts: []
 //
 // EVIDENCE:
+//   - id: connect_engine-EV-002
+//     content: >
+//       2026-10-27 (U-004): tests for replaced (new client_id, one reconnect; second within 10 s stops; after 10 s reconnects again),
+//       1001 (message, at most 5 reconnects, then the failure text), 1009 (violation counted, reconnect), 1013, session_stopped
+//       (immediate), close codes equal to the YAML. Bite: same client_id after replaced, endless 1001, session_stopped without
+//       effect - all caught (npm run check: see main-EV-011).
 //   - id: connect_engine-EV-001
 //     content: >
 //       2026-10-25 (U-002): `npm run check` x3 exit 0. New tests: fresh client_id for a tab opened with a fragment (adapters),
@@ -45,7 +59,7 @@
 //     and from GET /session/current at connect and on every clock probe (F3 of U-001). The connection itself is kept by
 //     the app root (screens), not by the status page.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
 import type { ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { TimerHandle } from '../../shared/resources'
 import type { ConnectEngineAdapters } from './adapters'
@@ -77,6 +91,8 @@ export function createConnectEngineServices(
   let clockOffsetMs: number | null = null
   let roundTripMs: number | null = null
   let attempt = 0
+  let stopping = false // the engine said it is shutting down (1001): fewer reconnects, own wording
+  let lastReplacedAt: number | null = null
   let subscription: Subscription | null = null
   let socketId = 0 // id of the socket whose events count; 0 = none
   let socketCounter = 0
@@ -87,7 +103,7 @@ export function createConnectEngineServices(
   const frameListeners = new Set<(frame: StreamMessage) => void>()
 
   function messageFor(code: string): string {
-    return cfg.errorMessages[code] ?? messages.contractViolation
+    return sentenceForError(code, cfg.errorMessages, messages)
   }
 
   function buildView(): ConnectionView {
@@ -97,7 +113,8 @@ export function createConnectEngineServices(
       phase,
       severity: cfg.severities[phase],
       phaseLabel: cfg.phaseLabels[phase],
-      statusMessage: failure === null ? null : cfg.failureMessages[failure],
+      statusMessage:
+        failure !== null ? cfg.failureMessages[failure] : stopping && phase === 'reconnecting' ? cfg.engineStoppingText : null,
       clientIdText: clientId ?? cfg.notMeasuredText,
       framesReceivedText: numbers.format(framesReceived),
       lastSeqText: framesReceived === 0 ? cfg.notMeasuredText : numbers.format(lastSeq),
@@ -132,7 +149,7 @@ export function createConnectEngineServices(
   function enterFailed(reason: FailureReason): void {
     generation += 1
     stopTimers()
-    dropSocket(cfg.closeCodes.normal, 'failed')
+    dropSocket(cfg.ownCloseCode, 'failed')
     phase = 'failed'
     failure = reason
     emit()
@@ -140,6 +157,10 @@ export function createConnectEngineServices(
 
   function scheduleReconnect(): void {
     attempt += 1
+    if (stopping && attempt > cfg.engineStoppingMaxAttempts) {
+      enterFailed('engine_stopped')
+      return
+    }
     if (attempt > cfg.reconnect.maxAttempts) {
       enterFailed('unreachable')
       return
@@ -206,6 +227,21 @@ export function createConnectEngineServices(
     })
   }
 
+  // Another connection with the same client_id replaced ours (a duplicated tab copies sessionStorage). Take a new id and
+  // open once more; replaced again within the window means a second window really shares the connection.
+  function handleReplaced(): void {
+    const now = adapters.nowWallMs()
+    if (lastReplacedAt !== null && now - lastReplacedAt <= cfg.replacedRetryWindowMs) {
+      enterFailed('replaced')
+      return
+    }
+    lastReplacedAt = now
+    clientId = adapters.renewClientId()
+    attempt = 0
+    openSocket()
+    emit()
+  }
+
   function openSocket(): void {
     if (clientId === null) return
     socketCounter += 1
@@ -218,6 +254,7 @@ export function createConnectEngineServices(
         onOpen: () => {
           if (mine !== socketId) return
           attempt = 0
+          stopping = false
           phase = 'open'
           failure = null
           emit()
@@ -246,9 +283,15 @@ export function createConnectEngineServices(
             void diagnoseFailedHandshake()
             return
           }
-          if (closure.code === cfg.closeCodes.normal) enterFailed('replaced')
-          else if (closure.code === cfg.closeCodes.messageTooLarge) enterFailed('protocol')
-          else scheduleReconnect() // 1001 server stopping, 1013 too slow, 1006 and anything else
+          const codes = cfg.subtitleStreamCloseCodes
+          if (closure.code === codes.replaced) handleReplaced()
+          else if (closure.code === codes.engine_stopping) {
+            stopping = true
+            scheduleReconnect()
+          } else if (closure.code === codes.message_too_big) {
+            violations += 1 // a message this page sent was too big: our own fault, not the engine's; the adapter logged it
+            scheduleReconnect()
+          } else scheduleReconnect() // try_later (1013), 1006 and anything else
         },
       },
     )
@@ -294,7 +337,7 @@ export function createConnectEngineServices(
   }
 
   function rejectedFrom(error: ErrorBody): ViewResult<ConnectionView> {
-    return { kind: 'rejected', origin: 'system', code: error.code, message: messageFor(error.code), fieldErrors: {} }
+    return systemRejection(error, messageFor(error.code))
   }
 
   return {
@@ -303,9 +346,11 @@ export function createConnectEngineServices(
       generation += 1
       const myGeneration = generation
       stopTimers()
-      dropSocket(cfg.closeCodes.normal, 'reconnect')
+      dropSocket(cfg.ownCloseCode, 'reconnect')
       failure = null
       attempt = 0
+      stopping = false
+      lastReplacedAt = null
       phase = 'connecting'
       clientId = adapters.ensureClientId()
       emit()
@@ -339,10 +384,12 @@ export function createConnectEngineServices(
     disconnect(): ViewResult<ConnectionView> {
       generation += 1
       stopTimers()
-      dropSocket(cfg.closeCodes.normal, 'client closed')
+      dropSocket(cfg.ownCloseCode, 'client closed')
       phase = 'idle'
       failure = null
       attempt = 0
+      stopping = false
+      lastReplacedAt = null
       emit()
       return { kind: 'ok', view: buildView() }
     },

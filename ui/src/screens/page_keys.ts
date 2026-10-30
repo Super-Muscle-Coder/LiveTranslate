@@ -7,6 +7,8 @@ export const PAGE_KEYS = {
   packs: 'packs',
   glossary: 'glossary',
   settings: 'settings',
+  machineCheck: 'machine_check',
+  diagnostics: 'diagnostics',
   subtitlesOnly: 'subtitles_only',
 } as const
 

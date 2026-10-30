@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_c_bench
 # component: main
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T19:00:00+07:00
+# last_updated_by: coding-agent@2026-10-27#004
+# last_updated_at: 2026-10-27T11:45:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -57,6 +57,9 @@
 #       chạy bằng venv riêng bench\comet\.venv trong tiến trình con, chỉ CPU, offline. Importing main vẫn không nạp torch, comet,
 #       jiwer hay sacrebleu (test).
 #     written_at: 2026-10-23
+#   - content: >
+#       B-004 thêm lệnh con run-ui (--input <replay_order>) cùng khuôn với run: run_replay_router(context, with_browser=True) ráp BrowserFactory từ bảng [web] của workflows/run_replay/configs.toml (kênh, headless, khung, thời hạn, tên tiến trình trình duyệt) và trao cho Services; lệnh run không có BrowserFactory. playwright chỉ nạp lười trong BrowserSession.launch() (import main không nạp playwright, có test). Mã thoát theo bảng cli_exit_codes như các lệnh khác (502 -> 7).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -213,8 +216,8 @@ def engine_command(engine_executable: str, repo_root: Path) -> list[str]:
     return [str(repo_root / token) if (repo_root / token).exists() else token for token in tokens]
 
 
-def run_replay_router(context: BenchContext):
-    from workflows.run_replay.adapters import ClipAudioStore, Clock, EngineRunner, Notifier, RunFiles
+def run_replay_router(context: BenchContext, with_browser: bool = False):
+    from workflows.run_replay.adapters import BrowserFactory, ClipAudioStore, Clock, EngineRunner, Notifier, RunFiles
     from workflows.run_replay.entities import RunReplayConfig
     from workflows.run_replay.routers import RunReplayRouter
     from workflows.run_replay.services import RunReplayService
@@ -223,7 +226,10 @@ def run_replay_router(context: BenchContext):
     config = RunReplayConfig.from_toml(read_toml(RUN_REPLAY_TOML), audio_format)
     clock = Clock()
     runner = EngineRunner(engine_command(context.engine_executable, context.repo_root), clock)
-    service = RunReplayService(config, RunFiles(), ClipAudioStore(), runner, clock, Notifier())
+    web = config.web
+    browsers = BrowserFactory(web.browser_channel, web.headless, web.viewport_width, web.viewport_height,
+                              web.browser_timeout_ms, web.browser_process_names) if with_browser else None
+    service = RunReplayService(config, RunFiles(), ClipAudioStore(), runner, clock, Notifier(), browsers)
     return RunReplayRouter(service, config)
 
 
@@ -236,6 +242,18 @@ def run_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
 
 
 CLI_COMMANDS["run"] = run_command
+
+
+def run_ui_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    """B-004: như `run` nhưng gọi `engine replay-web` và mở giao diện chỉ phụ đề bằng trình duyệt tự động (playwright nạp lười)."""
+    try:
+        order = parse_input_order(args, "bench run-ui")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return run_replay_router(context, with_browser=True).run_ui_cli(order)
+
+
+CLI_COMMANDS["run-ui"] = run_ui_command
 
 
 def read_number_words() -> dict[str, dict]:

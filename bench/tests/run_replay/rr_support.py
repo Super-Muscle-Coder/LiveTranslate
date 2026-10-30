@@ -96,12 +96,12 @@ class Stack:
         return order
 
 
-def make_stack(root: Path, command: list[str] | None = None, **config_overrides) -> Stack:
+def make_stack(root: Path, command: list[str] | None = None, browsers=None, **config_overrides) -> Stack:
     config = load_config(**{**FAST, **config_overrides})
     clock = Clock()
     runner = EngineRunner(command or [sys.executable, str(FAKE_ENGINE)], clock)
     notifier = ListNotifier()
-    service = RunReplayService(config, RunFiles(), ClipAudioStore(), runner, clock, notifier)
+    service = RunReplayService(config, RunFiles(), ClipAudioStore(), runner, clock, notifier, browsers)
     return Stack(service, RunReplayRouter(service, config), notifier, config, root)
 
 

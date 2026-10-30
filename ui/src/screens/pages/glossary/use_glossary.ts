@@ -19,7 +19,7 @@ const LEAVE_MESSAGE = 'Bảng thuật ngữ có thay đổi chưa lưu. Rời tr
 // Screen hook of the glossary page: holds the rows being edited and the last result of each call. It decides when to
 // call; whether the rows differ from what the engine holds is asked of Routers (hasChanges), not worked out here.
 export function useGlossary() {
-  const { manageGlossary } = useLogic()
+  const { manageGlossary, manageSettings } = useLogic()
   const { setLeaveGuard } = useNavigation()
   const alive = useRef(true)
   const nextKey = useRef(1)
@@ -34,6 +34,8 @@ export function useGlossary() {
   const [pendingDirection, setPendingDirection] = useState<string | null>(null)
   const [focusRequest, setFocusRequest] = useState<{ row: number; token: number } | null>(null)
   const [busy, setBusy] = useState<'prepare' | 'load' | 'save' | null>(null)
+  // plan U-004 H5: the glossary switch lives on the settings page; this page only reminds when it is off
+  const [glossaryOff, setGlossaryOff] = useState(false)
 
   const withKeys = useCallback((table: GlossaryRowView[]): DraftRow[] => {
     return table.map((row) => {
@@ -144,6 +146,12 @@ export function useGlossary() {
   }, [setLeaveGuard, dirty])
 
   useEffect(() => {
+    const unsubscribe = manageSettings.subscribe((view) => setGlossaryOff(!view.glossaryEnabled))
+    void manageSettings.load()
+    return unsubscribe
+  }, [manageSettings])
+
+  useEffect(() => {
     alive.current = true
     void prepare()
     return () => {
@@ -152,6 +160,7 @@ export function useGlossary() {
   }, [prepare])
 
   return {
+    glossaryOff,
     setup,
     directionId,
     rows,

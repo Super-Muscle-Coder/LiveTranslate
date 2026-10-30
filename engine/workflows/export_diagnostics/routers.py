@@ -25,7 +25,7 @@ def _error(label: int, code: str, message: str, details: str | None = None) -> t
 class ExportDiagnosticsRouter:
     """Mỗi phương thức là một điểm giao tiếp; tên = khóa endpoint trong api_contract. get_settings_local: lối vào Router của manage_settings."""
 
-    def __init__(self, config: ExportDiagnosticsConfig, get_settings_local, *, logs=None, store=None, names=None):
+    def __init__(self, config: ExportDiagnosticsConfig, get_settings_local, event_log, *, logs=None, store=None, names=None):
         self._config = config
         self._service = ExportDiagnosticsService(
             config,
@@ -33,6 +33,7 @@ class ExportDiagnosticsRouter:
             store or BundleStore(config.exports_dir, config.bundle_name_pattern, config.temp_suffix),
             SettingsPort(get_settings_local),
             names or NameSource(SystemClock(), config.bundle_prefix, config.bundle_suffix, config.bundle_random_bytes),
+            event_log,
         )
 
     # address: "POST /diagnostics/export"

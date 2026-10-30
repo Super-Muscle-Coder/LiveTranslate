@@ -54,8 +54,8 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
         <Stack gap="sm">
           <Notice tone="info" message={`Cỡ chữ phụ đề: ${view.fontScaleText}`} />
           <Stack gap="sm" direction="row">
-            <Button label="Nhỏ hơn" onPress={() => void page.stepFontScale('smaller')} disabled={working} secondary />
-            <Button label="Lớn hơn" onPress={() => void page.stepFontScale('larger')} disabled={working} secondary />
+            <Button label="Nhỏ hơn" onPress={() => void page.stepFontScale('smaller')} disabled={working || !view.canSmaller} secondary />
+            <Button label="Lớn hơn" onPress={() => void page.stepFontScale('larger')} disabled={working || !view.canLarger} secondary />
             <Button label="Mặc định" onPress={() => void page.stepFontScale('default')} disabled={working} secondary />
           </Stack>
         </Stack>
@@ -91,6 +91,18 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
             </SubtitleStage>
           </ThemeScope>
         </PreviewFrame>
+      </Stack>
+
+      <Stack gap="md">
+        <SectionHeading text="Dịch" />
+        <Toggle
+          id="glossaryEnabled"
+          label="Dùng bảng thuật ngữ khi dịch"
+          description="Áp dụng từ phiên dịch sau."
+          checked={view.glossaryEnabled}
+          onChange={(checked) => void page.setGlossaryEnabled(checked)}
+          disabled={working}
+        />
       </Stack>
 
       <Stack gap="md">

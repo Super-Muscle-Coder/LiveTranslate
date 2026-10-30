@@ -116,6 +116,9 @@ export function GlossaryPage() {
     <>
       <Heading text="Thuật ngữ" />
       <Text text="Mỗi dòng cho engine biết một thuật ngữ gốc cần được dịch theo một cách cố định trong chiều dịch đã chọn. Bảng nằm trên máy này; bạn lưu cả bảng một lần." muted />
+      {page.glossaryOff ? (
+        <Notice tone="info" message="Bảng thuật ngữ đang tắt nên chưa được dùng khi dịch. Bật lại ở trang Cài đặt (áp dụng từ phiên dịch sau)." />
+      ) : null}
       <SetupBlock page={page} />
     </>
   )

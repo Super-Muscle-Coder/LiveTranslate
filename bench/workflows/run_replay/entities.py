@@ -18,8 +18,11 @@ SESSION_SUMMARY_KEYS = (
 )
 RUN_MANIFEST_KEYS = (
     "run_id", "label", "dataset_id", "direction", "repeat_index", "cpu_core_limit", "tuning", "engine_version",
-    "started_wall_ms", "clip_offsets", "log_events_path", "resource_samples_path", "session",
+    "started_wall_ms", "clip_offsets", "log_events_path", "resource_samples_path", "session", "ui_client_id",
+    "ui_browser",
 )
+WEB_REPLAY_ORDER_KEYS = ("session", "ui_wait_ms", "ui_linger_ms")
+WEB_READY_INFO_KEYS = ("ui_url",)
 RESOURCE_SAMPLE_KEYS = ("wall_ms", "cpu_percent", "rss_mb")
 
 
@@ -48,6 +51,14 @@ class DatasetInvalid(RunError):
 
 class EngineFailed(RunError):
     code = ERR_ENGINE_FAILED
+
+
+class BrowserUnavailable(Exception):
+    """Adapter báo trình duyệt đo không mở được. `reason` chỉ là tên lớp lỗi: thông điệp của Playwright có thể chứa URL (và token)."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 class ClipUnreadable(Exception):
@@ -161,6 +172,8 @@ class RunManifest:
     log_events_path: str
     resource_samples_path: str
     session: SessionSummary
+    ui_client_id: str | None
+    ui_browser: str | None
 
     @classmethod
     def from_dict(cls, raw: object, ended_reasons: tuple[str, ...]) -> "RunManifest":
@@ -174,6 +187,9 @@ class RunManifest:
                 raise ValueError(f"run_manifest.{key} must be an integer")
         if data["cpu_core_limit"] is not None and not _is_int(data["cpu_core_limit"]):
             raise ValueError("run_manifest.cpu_core_limit must be an integer or null")
+        for key in ("ui_client_id", "ui_browser"):
+            if data[key] is not None and not isinstance(data[key], str):
+                raise ValueError(f"run_manifest.{key} must be a string or null")
         if not isinstance(data["clip_offsets"], list):
             raise ValueError("run_manifest.clip_offsets must be a list")
         return cls(
@@ -184,6 +200,7 @@ class RunManifest:
             clip_offsets=tuple(ClipOffset.from_dict(o) for o in data["clip_offsets"]),
             log_events_path=data["log_events_path"], resource_samples_path=data["resource_samples_path"],
             session=SessionSummary.from_dict(data["session"], ended_reasons),
+            ui_client_id=data["ui_client_id"], ui_browser=data["ui_browser"],
         )
 
 
@@ -230,6 +247,56 @@ class EngineResult:
 
 
 @dataclass(frozen=True)
+class WebConfig:
+    """B-004: giá trị của `bench run-ui` (configs.toml, bảng [web])."""
+
+    command: str
+    order_name: str
+    ready_dir_prefix: str
+    ready_file_name: str
+    ready_url_prefix: str
+    ready_poll_ms: int
+    ready_timeout_s: float
+    exit_collect_s: float
+    ui_wait_ms: int
+    ui_linger_ms: int
+    view_fragment: str
+    browser_channel: str
+    headless: bool
+    viewport_width: int
+    viewport_height: int
+    browser_timeout_ms: int
+    browser_process_names: tuple[str, ...]
+    process_log_dir: str
+    process_log_prefix: str
+    process_log_suffix: str
+    client_events: tuple[str, ...]
+    token_pattern: str
+    token_replacement: str
+    code_not_ready: str
+    prefix_ui: str
+    prefix_browser: str
+    stderr_note_chars: int
+
+    @classmethod
+    def from_toml(cls, raw: dict) -> "WebConfig":
+        return cls(
+            command=raw["command"], order_name=raw["order_name"], ready_dir_prefix=raw["ready_dir_prefix"],
+            ready_file_name=raw["ready_file_name"], ready_url_prefix=raw["ready_url_prefix"],
+            ready_poll_ms=raw["ready_poll_ms"], ready_timeout_s=float(raw["ready_timeout_s"]),
+            exit_collect_s=float(raw["exit_collect_s"]), ui_wait_ms=raw["ui_wait_ms"], ui_linger_ms=raw["ui_linger_ms"],
+            view_fragment=raw["view_fragment"], browser_channel=raw["browser_channel"], headless=bool(raw["headless"]),
+            viewport_width=raw["viewport_width"], viewport_height=raw["viewport_height"],
+            browser_timeout_ms=raw["browser_timeout_ms"],
+            browser_process_names=tuple(raw["browser_process_names"]), process_log_dir=raw["process_log_dir"],
+            process_log_prefix=raw["process_log_prefix"], process_log_suffix=raw["process_log_suffix"],
+            client_events=tuple(raw["client_events"]), token_pattern=raw["token_pattern"],
+            token_replacement=raw["token_replacement"], code_not_ready=raw["code_not_ready"],
+            prefix_ui=raw["prefix_ui"], prefix_browser=raw["prefix_browser"], stderr_note_chars=raw["stderr_note_chars"],
+        )
+
+
+@dataclass(frozen=True)
 class RunReplayConfig:
     engine_mode: str
     manifest_name: str
@@ -269,6 +336,7 @@ class RunReplayConfig:
     code_audio_missing: str
     code_audio_format: str
     sample_rate_hz: int
+    web: "WebConfig"
 
     @classmethod
     def from_toml(cls, raw: dict, audio_pcm_format: dict) -> "RunReplayConfig":
@@ -294,7 +362,7 @@ class RunReplayConfig:
             code_manifest_shape=codes["manifest_shape"], code_id_format=codes["id_format"],
             code_duplicate_clip_id=codes["duplicate_clip_id"], code_audio_path=codes["audio_path"],
             code_audio_missing=codes["audio_missing"], code_audio_format=codes["audio_format"],
-            sample_rate_hz=audio_pcm_format["sample_rate_hz"],
+            sample_rate_hz=audio_pcm_format["sample_rate_hz"], web=WebConfig.from_toml(raw["web"]),
         )
 
     def max_label_chars(self, repeat_count: int) -> int:

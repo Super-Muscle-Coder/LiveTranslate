@@ -12,12 +12,14 @@ from .entities import (
     NOTICE_LEVELS,
     RENDER_ACK_KEYS,
     SESSION_NOTICE_KEYS,
+    SUBSCRIBER_WAIT_KEYS,
     PublishSubtitlesConfig,
 )
 from .services import PublishSubtitlesService, Subscriber
 
 
 ERR_VALIDATION = "ERR_VALIDATION"
+ERR_NOT_READY = "ERR_NOT_READY"
 
 
 def _is_int(value) -> bool:
@@ -76,6 +78,16 @@ class PublishSubtitlesRouter:
         except ValueError as exc:
             return 400, {"code": ERR_VALIDATION, "message": "invalid clock_probe", "details": str(exc)}
         return 200, self._service.probe_clock(payload)
+
+    # address: "wait_for_subscriber" (engine replay-web). Đầu vào sai hình dạng là lỗi lập trình (ValueError); hết hạn là 503.
+    def wait_for_subscriber(self, payload: dict) -> tuple[int, dict]:
+        _exact_keys(payload, SUBSCRIBER_WAIT_KEYS, "subscriber_wait")
+        if not _is_int(payload["timeout_ms"]) or payload["timeout_ms"] < 0:
+            raise ValueError("timeout_ms must be an integer >= 0")
+        info = self._service.wait_for_subscriber(payload["timeout_ms"])
+        if info is None:
+            return 503, {"code": ERR_NOT_READY, "message": "no UI connected", "details": "no UI opened the subtitle stream and probed the clock"}
+        return 200, info
 
     # ---- API nội bộ cho E-007 ----
     def subscribe(self, client_id: str, last_seq: int) -> Subscriber:

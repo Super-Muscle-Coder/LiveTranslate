@@ -2,11 +2,16 @@
 from __future__ import annotations
 
 import copy
+import tomllib
 from pathlib import Path
 
 from workflows.manage_settings.adapters import read_workflow_configs
 from workflows.manage_settings.entities import ManageSettingsConfig
 from workflows.manage_settings.routers import ManageSettingsRouter
+
+# Dải cỡ chữ lấy từ shared_values (nguồn duy nhất), như Main.
+with open(Path(__file__).resolve().parents[2] / "configs" / "shared_values.toml", "rb") as _f:
+    FONT_SCALE_RANGE = tomllib.load(_f)["subtitle_font_scale_range"]
 
 # Ngôn ngữ trong test chỉ là dữ liệu mẫu; workflow không biết ngôn ngữ nào.
 VALID = {
@@ -29,7 +34,7 @@ def valid(**changes) -> dict:
 
 
 def make_config(path: Path, **overrides) -> ManageSettingsConfig:
-    return ManageSettingsConfig.from_values(str(path), {**read_workflow_configs(), **overrides})
+    return ManageSettingsConfig.from_values(str(path), FONT_SCALE_RANGE, {**read_workflow_configs(), **overrides})
 
 
 def make_router(tmp_path: Path, **overrides) -> tuple[ManageSettingsRouter, Path]:

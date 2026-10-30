@@ -1,0 +1,73 @@
+page: machine_check
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>`; giao diện đã biên dịch
+  (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge hoặc
+  Chrome thật, rồi chọn thẻ "Kiểm tra máy". Đoạn hiệu chuẩn `engine\calibration\cal_vi.wav`, `cal_en.wav` chỉ cần cho bước đo.
+steps:
+  - id: S1
+    setup: >
+      Đã có hồ sơ máy (đã đo một lần ở thẻ "Chuẩn bị phiên").
+    action: >
+      Mở thẻ "Kiểm tra máy".
+    expect: >
+      Có mục "Mức máy" với tên mức bằng chữ, dòng "Theo lần đo lúc <giờ địa phương>", bảng "Số đo của lần đo máy" có ba hàng
+      (thời gian chốt câu, thời gian dịch một câu, hệ số nhận dạng) mỗi hàng kèm một câu giải thích, không có ngưỡng và không
+      có màu đạt hay không đạt; các lời khuyên (nếu có) là câu nói rõ việc cần làm. Mục "Phần cứng" là bảng 11 hàng có đơn vị
+      (RAM và ổ đĩa theo GB; "Số thanh RAM" hoặc "WebView2" ghi "không đọc được" hoặc "không có (chế độ web không cần)" khi
+      thiếu).
+    covers: [ok]
+  - id: S2
+    setup: >
+      Thư mục dữ liệu rỗng (chưa có hồ sơ máy).
+    action: >
+      Mở thẻ "Kiểm tra máy".
+    expect: >
+      Hiện "Chưa đo máy" và nút "Đo máy"; bảng "Phần cứng" vẫn có. Trang không tự đo.
+    covers: [ok]
+  - id: S3
+    setup: >
+      Có đoạn hiệu chuẩn; không có phiên đang chạy.
+    action: >
+      Bấm "Đo lại máy".
+    expect: >
+      Hiện hộp hỏi "Đo lại máy?" với câu "Mất khoảng 20-60 giây, máy sẽ bận trong lúc đo." và tiêu điểm ở nút "Không đo". "Không
+      đo" (hoặc Escape) thì không có gì xảy ra. "Đo lại máy" thì nút quay (đang bận), dòng trạng thái đọc "Đang đo máy (khoảng
+      20-60 giây)…", rồi "Đã đo xong máy." và giờ đo mới trong dòng "Theo lần đo lúc".
+    covers: [ok]
+  - id: S4
+    setup: >
+      Có hồ sơ máy.
+    action: >
+      Ở ô "Mức máy dùng cho phiên dịch" chọn "Mức tối thiểu", rồi chọn lại "Tự động (theo lần đo)".
+    expect: >
+      Sau lần đầu dòng nguồn đổi thành "Chọn bằng tay" và ô hiện "Mức tối thiểu"; sau lần hai trở lại "Theo lần đo lúc <giờ>".
+      Thẻ "Chuẩn bị phiên" cũng hiện mức mới.
+    covers: [ok]
+  - id: S5
+    setup: >
+      Đang có một phiên dịch chạy.
+    action: >
+      Mở thẻ "Kiểm tra máy".
+    expect: >
+      Nút "Đo lại máy" và ô chọn mức đều tắt, kèm câu "Đang có phiên dịch: hãy dừng phiên rồi mới đo lại máy hoặc đổi mức
+      được."
+    covers: [ok]
+  - id: S6
+    setup: >
+      Một thẻ khác bắt đầu phiên dịch ngay sau khi thẻ này mở, trước khi thẻ này biết (hoặc engine chưa có đoạn hiệu chuẩn).
+    action: >
+      Bấm "Đo lại máy" rồi xác nhận.
+    expect: >
+      Hiện khung đỏ có câu của đúng lỗi ("Đang có phiên dịch hoặc đang đo. Dừng phiên rồi thử lại.", hoặc "Thiếu gói ngôn ngữ hoặc
+      đoạn mẫu dùng để đo máy.", hoặc "Đoạn mẫu dùng để đo máy không dùng được."), kèm mục "Chi tiết kỹ thuật" đóng sẵn; mở ra
+      thấy mã lỗi. Mức máy cũ vẫn như trước.
+    covers: [rejected_system]
+  - id: S7
+    setup: >
+      Tắt engine (Ctrl+C trong cửa sổ engine) sau khi trang đã mở.
+    action: >
+      Bấm "Đo lại máy" rồi xác nhận.
+    expect: >
+      Hiện khung đỏ "Không kết nối được tới engine..." và nút "Thử lại". Mở lại engine bằng địa chỉ mới rồi tải lại trang: bảng
+      hiện lại bình thường.
+    covers: [unreachable]

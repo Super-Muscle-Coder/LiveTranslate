@@ -1,6 +1,6 @@
 # I1 — Phân rã giao diện (iWCA) · Live Translate
 
-Phiên U-001, 24/10/2026. Căn cứ: `.contracts/api_contract.yaml` và `data_schema.yaml` bản **1.1.0** (`approved`), skill iWCA, `CLAUDE.md`. Tài liệu này là đầu ra của I1 và là bản ghi I2.1 (bố cục) / I2.2 (công nghệ). Giao diện là bên gọi `external`; không có Điều khoản trong hợp đồng. Mọi trang đều tổng quát, không có trang hay nhánh dành riêng cho một tình huống ứng dụng (điều cấm 13).
+Phiên U-001, 24/10/2026; cập nhật U-004, 27/10/2026. Căn cứ: `.contracts/api_contract.yaml` và `data_schema.yaml` bản **1.2.0** (`approved`; U-001..U-003 viết theo 1.1.0), skill iWCA, `CLAUDE.md`. Tài liệu này là đầu ra của I1 và là bản ghi I2.1 (bố cục) / I2.2 (công nghệ). Giao diện là bên gọi `external`; không có Điều khoản trong hợp đồng. Mọi trang đều tổng quát, không có trang hay nhánh dành riêng cho một tình huống ứng dụng (điều cấm 13).
 
 ## 1. Màn hình (trang) của bản đầu
 
@@ -13,8 +13,8 @@ Phiên U-001, 24/10/2026. Căn cứ: `.contracts/api_contract.yaml` và `data_sc
 | `packs` (U-003 đổi tên từ `pack_manager`) | Gói ngôn ngữ đã cài, kiểm tra toàn vẹn, thêm (tải lên zip, hai pha), gỡ (có hỏi lại), và mục Giấy phép (mở/đóng được) | `manage_packs_ui` | U-003 | `hoàn_tất` đề xuất (chạy thật bằng proxy thử, xem NOTES của `main`) |
 | `settings` | Cỡ chữ (nhỏ hơn / lớn hơn / mặc định), chủ đề, hiện dòng nguồn, chế độ đo (hỏi lại khi bật); xem thử | `manage_settings_ui` | U-003 | `hoàn_tất` đề xuất |
 | `glossary` (tách khỏi `settings`) | Chọn chiều, bảng hai cột sửa được, thêm/xóa dòng, Lưu, Hoàn tác, hỏi lại khi rời trang hoặc đổi chiều với thay đổi chưa lưu | `manage_glossary_ui` (tên cũ `edit_glossary_ui`) | U-003 | `hoàn_tất` đề xuất |
-| `machine_check` | Phần cứng, hồ sơ máy, đánh giá, chọn bậc cấu hình | `check_machine_ui` | U-004 | chưa làm (engine E-008) |
-| `diagnostics` | Xuất gói chẩn đoán, tải về | `export_diagnostics_ui` | U-004 | chưa làm (engine E-009) |
+| `machine_check` | Phần cứng (bảng 11 hàng), mức máy bằng chữ, nguồn (lần đo hay chọn tay), ba số đo kèm câu giải thích, lời khuyên, "Đo lại máy" (có hỏi lại), chọn mức bằng tay | `check_machine_ui`, `choose_session` (chỉ để biết có phiên) | U-004 | `hoàn_tất` đề xuất (đã chạy thật một phần, xem NOTES `main`) |
+| `diagnostics` | Giải thích gói chẩn đoán gồm gì (không âm thanh, không chữ), tạo gói, tải về bằng `fetch` + Blob | `export_diagnostics_ui` | U-004 | `hoàn_tất` đề xuất (xem NOTES `main`) |
 | `licenses` | Không còn là trang riêng: mục "Giấy phép" trong trang `packs` (quyết định P5 của plan U-003) | `manage_packs_ui` | U-003 | gộp vào `packs` |
 
 ## 2. Workflow giao diện
@@ -37,7 +37,7 @@ Quyết định thực hiện ở U-003 (workflow vẫn không import nhau; mỗ
 - `scaffold_ui` thêm `UploadClient` (XMLHttpRequest, có tiến trình), `VisibilitySource` (thẻ hiện lại) và `createSignal`.
 - `manage_packs_ui` báo "gói đã đổi" qua tín hiệu `packsChanged`; `choose_session` nghe và dựng lại chiều (không đo lại máy; lần bắt đầu phiên sau trả 503 thì luồng `ensureProfile` của U-002 xử lý).
 - `manage_settings_ui.subscribe` phát cài đặt đã xác nhận cho trang Phụ đề cùng thẻ; thẻ khác đọc lại khi `visibilitychange`.
-- `glossary_enabled` không hiện trên trang nào (chưa có đường đưa cờ tới bộ dịch: backlog 1.2.0 mục 2); luôn ghi lại nguyên giá trị.
+- ~~`glossary_enabled` không hiện trên trang nào~~ — từ U-004 (hợp đồng 1.2.0, E-009b) hiện thành công tắc "Dùng bảng thuật ngữ khi dịch" ở trang Cài đặt; trang Thuật ngữ nhắc khi công tắc tắt.
 - Trang có việc dở dang đăng ký "chốt chặn rời trang" qua `NavigationContext.setLeaveGuard`; `AppRoot` hỏi trước khi đổi trang.
 
 Quyết định thực hiện ở U-002 (workflow không import nhau, R2; Main trao tài nguyên, mỗi cái một dòng):
@@ -63,8 +63,8 @@ Hợp đồng có **56** điểm: 53 điểm trong Điều khoản B/C cộng 3 
 | `GET /settings`, `PUT /settings` | http | `manage_settings_ui` | có |
 | `GET /glossary`, `PUT /glossary` | http | `edit_glossary_ui` | có |
 | `GET /audio/devices`, `POST /audio/probe` | http | `choose_session` | có |
-| `GET /machine/hardware`, `POST /machine/assess`, `GET /machine/profile`, `PUT /machine/tier` | http | `check_machine_ui` | **404** tới E-008 |
-| `POST /diagnostics/export`, `GET /diagnostics/download` | http / http_download | `export_diagnostics_ui` | **404** tới E-009 |
+| `GET /machine/hardware`, `POST /machine/assess`, `GET /machine/profile`, `PUT /machine/tier` | http | `check_machine_ui` | có (E-008, E-009) |
+| `POST /diagnostics/export`, `GET /diagnostics/download` | http / http_download | `export_diagnostics_ui` | có (E-009) |
 
 Mã đóng WebSocket (1000/1001/1009/1013) **không** nằm trong hợp đồng; lấy từ plan U-001 và `engine/README_dev.md`. Ghi nhận cho Orchestrator (backlog hợp đồng 1.2).
 
@@ -110,3 +110,13 @@ Phiên bản chọn bảo thủ (TS 5.9, ESLint 9, Vite 7, Vitest 3) dù có b�
 | R13 | `@typescript-eslint/switch-exhaustiveness-check` (default không tính là đủ) + `assertNever` | `eslint.config.js` |
 
 Mở rộng so với ma trận gốc (ghi để Orchestrator biết): R4 cấm thêm `location`, `history` (và R5 cấm thêm `EventSource`, `indexedDB`); không import `main.tsx` từ đâu cả. Bằng chứng "cắn" của từng luật nằm ở EVIDENCE của khối checkpoint `main` (`src/main.tsx`).
+
+
+## 7. Quyết định thực hiện ở U-004 (27/10/2026)
+
+- **Hợp đồng 1.2.0:** `notice_code` thêm `session_stopped` (đổi trạng thái phiên ngay ở mọi thẻ); `session_started.log_text` (nhãn "Đang ghi chữ để đo" lấy từ phiên engine báo, kể cả cửa sổ chỉ phụ đề; `choose_session.readSession` chỉ đọc `GET /session/current`, không liệt kê micro hay gói); nhãn 422 của `POST /machine/assess`; nhãn 409 của `POST /packs/upload`; dải cỡ chữ `subtitle_font_scale_range` (chỉ nằm ở `manage_settings_ui/configs.ts`, kẹp ở `services.ts`, nút tắt ở biên); bốn mã đóng WebSocket (`replaced` → `client_id` mới rồi nối lại một lần, lần hai trong 10 s thì dừng; `engine_stopping` → tối đa 5 lần rồi hướng dẫn mở lại; `message_too_big` → ghi một dòng vi phạm rồi nối lại; `try_later` → nối lại).
+- **Workflow mới:** `export_diagnostics_ui` (năm lớp). `check_machine_ui` mở rộng: `loadDetails`, `remeasure`, `chooseTier`. Cả hai dùng chung bảng lỗi ở `LAYER_CONFIGS.resultMessages.errors` (11 mã, có test đối chiếu YAML) và ba câu riêng (mất kết nối, hết hạn chờ, vi phạm hợp đồng).
+- **Tài nguyên nền tảng mới:** `FileDownloader` (`scaffold_ui/adapters.createFileDownloader`): `fetch` → `Blob` → thẻ `<a download>` tạm. Cần `document`, nên luật `no-restricted-globals` của riêng tệp đó được nới đúng một chữ (`document`). Token chỉ được thêm vào query ở đây.
+- **Hướng dẫn quyền micro:** nội dung ở `LAYER_CONFIGS.resultMessages.guides.micPermission`; hiện ở thử micro (`digital_silence`, `open_failed`) và thông báo `mic_silent`. Không `getUserMedia` (test quét mã).
+- **`ViewResult` 'rejected'** có thêm trường `details?: string` (chỉ origin `system`, chỉ khi engine gửi). Trang hiện trong mục "Chi tiết kỹ thuật" đóng sẵn cùng mã lỗi. Không dùng `details` để chọn câu.
+- **M8:** không cần tín hiệu chéo workflow: trang Kiểm tra máy và trang Chuẩn bị phiên cùng đọc `check_machine_ui`, nên đo lại hay chọn mức xong, `subscribeState` báo ngay cho cả hai.

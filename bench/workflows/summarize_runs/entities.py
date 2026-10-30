@@ -62,7 +62,8 @@ class SummarizeConfig:
     report_prefix: str
     report_suffix: str
     timestamp_format: str
-    latency_source: str
+    latency_source_engine: str
+    latency_source_ui: str
     run_manifest_name: str
     session_start_event: str
     ignored_speaker_ids: tuple[str, ...]
@@ -88,7 +89,8 @@ class SummarizeConfig:
             min_bootstrap_rounds=raw["min_bootstrap_rounds"], bootstrap_seed=raw["bootstrap_seed"],
             ci_lower_percent=float(raw["ci_lower_percent"]), ci_upper_percent=float(raw["ci_upper_percent"]),
             tie_ms=float(raw["tie_ms"]), report_prefix=raw["report_prefix"], report_suffix=raw["report_suffix"],
-            timestamp_format=raw["timestamp_format"], latency_source=raw["latency_source"],
+            timestamp_format=raw["timestamp_format"],
+            latency_source_engine=raw["latency_source_engine"], latency_source_ui=raw["latency_source_ui"],
             run_manifest_name=raw["run_manifest_name"], session_start_event=raw["session_start_event"],
             ignored_speaker_ids=tuple(raw["ignored_speaker_ids"]), unknown_speaker_text=raw["unknown_speaker_text"],
             simulated_dataset_ids=tuple(raw["simulated_dataset_ids"]),
@@ -155,15 +157,19 @@ class RunRecord:
     placeholders_broken: int
     chunks_dropped: int
     reading_speed_over_limit_ratio: float | None
+    finalize_decode: Percentiles
+    unassigned_segments: int
 
 
 @dataclass(frozen=True)
 class RunMeta:
-    """Phần đọc thẳng từ thư mục lần chạy: bộ dữ liệu, giả lập nhân và `detail` của session_start."""
+    """Phần đọc thẳng từ thư mục lần chạy: bộ dữ liệu, giả lập nhân, `detail` của session_start và giao diện đã đo."""
 
     dataset_id: str
     cpu_core_limit: int | None
     session_detail: str | None
+    ui_client_id: str | None
+    ui_browser: str | None
 
 
 # ---------------------------------------------------------------------------------------------------- chỉ số chất lượng
@@ -255,6 +261,10 @@ class GroupSummary:
     cpu_core_limit: int | None
     session_detail: str | None
     clips: dict[str, ClipMean]
+    finalize_decode: Percentiles
+    unassigned_segments: int
+    from_ui: bool                          # mốc độ trễ lấy từ ui_rendered (mọi lần chạy có ui_client_id)
+    ui_browser: str | None
 
 
 def _percentiles_of(records: list[RunRecord], name: str) -> Percentiles:
@@ -267,6 +277,10 @@ def _percentiles_of(records: list[RunRecord], name: str) -> Percentiles:
 
 
 def summarize_group(label: str, records: list[RunRecord], metas: list[RunMeta]) -> GroupSummary:
+    sources = {meta.ui_client_id is not None for meta in metas}
+    if len(sources) > 1:
+        raise OrderInvalid("runs mix latency sources", label)     # Q12: trong một cấu hình, hoặc mọi lần có giao diện, hoặc không lần nào
+    browsers = sorted({meta.ui_browser for meta in metas if meta.ui_browser is not None})
     qualities = [run_quality(r) for r in records]
     return GroupSummary(
         label=label, run_ids=tuple(r.run_id for r in records), source_lang=records[0].source_lang,
@@ -281,6 +295,9 @@ def summarize_group(label: str, records: list[RunRecord], metas: list[RunMeta]) 
         placeholders_broken=max(r.placeholders_broken for r in records), chunks_dropped=max(r.chunks_dropped for r in records),
         reading_speed_over_limit_ratio=median_of([r.reading_speed_over_limit_ratio for r in records]),
         cpu_core_limit=metas[0].cpu_core_limit, session_detail=metas[0].session_detail, clips=clip_means(records),
+        finalize_decode=_percentiles_of(records, "finalize_decode"),
+        unassigned_segments=max(r.unassigned_segments for r in records), from_ui=sources == {True},
+        ui_browser="; ".join(browsers) if browsers else None,
     )
 
 

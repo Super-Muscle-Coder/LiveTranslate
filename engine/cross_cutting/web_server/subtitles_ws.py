@@ -17,17 +17,13 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response
 from starlette.websockets import WebSocket
 
-from .config import WebConfig
+from .config import WebConfig, WsCloseCodes
 from .routes import WsRoute
 
 ERR_VALIDATION = "ERR_VALIDATION"
 JSON_MEDIA_TYPE = "application/json; charset=utf-8"
 DENIAL_STATUS = 400
 DENIAL_EXTENSION = "websocket.http.response"
-WS_CLOSE_NORMAL = 1000
-WS_CLOSE_GOING_AWAY = 1001
-WS_CLOSE_TOO_BIG = 1009
-WS_CLOSE_TRY_LATER = 1013
 REASON_REPLACED = "replaced"
 REASON_SLOW = "send timeout"
 REASON_SHUTDOWN = "server shutdown"
@@ -120,8 +116,9 @@ class _Connection:
 class WsRegistry:
     """Các kết nối đang mở (chỉ dùng trong vòng sự kiện). Giới hạn số giao diện; đóng hết khi tắt máy chủ."""
 
-    def __init__(self, max_clients: int):
+    def __init__(self, max_clients: int, close_codes: WsCloseCodes):
         self._max = max_clients
+        self._codes = close_codes
         self._active: dict[str, _Connection] = {}
 
     def __len__(self) -> int:
@@ -140,14 +137,14 @@ class WsRegistry:
     async def close_all(self, timeout_s: float) -> None:
         """Tắt êm: yêu cầu mọi kết nối đóng với mã 1001 và chờ tới khi chúng dọn xong (hoặc hết hạn)."""
         for connection in list(self._active.values()):
-            connection.request_close(WS_CLOSE_GOING_AWAY, REASON_SHUTDOWN)
+            connection.request_close(self._codes.engine_stopping, REASON_SHUTDOWN)
         loop = asyncio.get_running_loop()
         deadline = loop.time() + timeout_s
         while self._active and loop.time() < deadline:
             await asyncio.sleep(0.01)
 
 
-async def _deny_validation(websocket: WebSocket) -> None:
+async def _deny_validation(websocket: WebSocket, try_later: int) -> None:
     """Hợp đồng nhãn 400 ERR_VALIDATION của subtitle_stream: trả bắt tay HTTP 400 (phần mở rộng websocket.http.response) trước khi chấp nhận."""
     body = json.dumps(
         {"code": ERR_VALIDATION, "message": "invalid subscribe_request", "details": None}, separators=(",", ":")
@@ -155,22 +152,22 @@ async def _deny_validation(websocket: WebSocket) -> None:
     if DENIAL_EXTENSION in websocket.scope.get("extensions", {}):
         await websocket.send_denial_response(Response(content=body, status_code=DENIAL_STATUS, media_type=JSON_MEDIA_TYPE))
     else:
-        await websocket.close(code=WS_CLOSE_TRY_LATER)
+        await websocket.close(code=try_later)
 
 
 def _encode(message: dict) -> str:
     return json.dumps(message, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 
-async def _send_loop(websocket: WebSocket, pump: _Pump, send_timeout_s: float) -> tuple[int, str] | None:
+async def _send_loop(websocket: WebSocket, pump: _Pump, send_timeout_s: float, codes: WsCloseCodes) -> tuple[int, str] | None:
     while True:
         message = await pump.next()
         if message is None:
-            return WS_CLOSE_NORMAL, REASON_REPLACED
+            return codes.replaced, REASON_REPLACED
         try:
             await asyncio.wait_for(websocket.send_text(_encode(message)), send_timeout_s)
         except asyncio.TimeoutError:
-            return WS_CLOSE_TRY_LATER, REASON_SLOW
+            return codes.try_later, REASON_SLOW
 
 
 def _parse_ack(text: str, client_id: str) -> dict | None:
@@ -183,7 +180,9 @@ def _parse_ack(text: str, client_id: str) -> dict | None:
     return payload
 
 
-async def _receive_loop(websocket: WebSocket, connection: _Connection, router, route: WsRoute, max_bytes: int) -> tuple[int, str] | None:
+async def _receive_loop(
+    websocket: WebSocket, connection: _Connection, router, route: WsRoute, max_bytes: int, codes: WsCloseCodes,
+) -> tuple[int, str] | None:
     """Nhận render_ack. Bản tin sai bị bỏ và ghi một dòng stderr không kèm nội dung; kết nối không đóng vì bản tin sai."""
     ack = getattr(router, route.ack_method_name)
     while True:
@@ -192,7 +191,7 @@ async def _receive_loop(websocket: WebSocket, connection: _Connection, router, r
             return None
         text, data = event.get("text"), event.get("bytes")
         if (len(text.encode("utf-8")) if text is not None else len(data or b"")) > max_bytes:
-            return WS_CLOSE_TOO_BIG, REASON_TOO_BIG
+            return codes.message_too_big, REASON_TOO_BIG
         payload = _parse_ack(text, connection.client_id) if text is not None else None
         if payload is not None:
             try:
@@ -208,8 +207,10 @@ async def _receive_loop(websocket: WebSocket, connection: _Connection, router, r
 
 async def _serve(websocket: WebSocket, connection: _Connection, pump: _Pump, router, route: WsRoute, config: WebConfig) -> None:
     tasks = {
-        asyncio.ensure_future(_send_loop(websocket, pump, config.ws_send_timeout_s)),
-        asyncio.ensure_future(_receive_loop(websocket, connection, router, route, config.ws_max_message_bytes)),
+        asyncio.ensure_future(_send_loop(websocket, pump, config.ws_send_timeout_s, config.ws_close_codes)),
+        asyncio.ensure_future(
+            _receive_loop(websocket, connection, router, route, config.ws_max_message_bytes, config.ws_close_codes)
+        ),
         asyncio.ensure_future(connection.stop_event.wait()),
     }
     done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
@@ -232,16 +233,16 @@ def make_subtitles_endpoint(route: WsRoute, router, config: WebConfig, registry:
     async def endpoint(websocket: WebSocket) -> None:
         parsed = parse_subscribe_query(websocket.scope.get("query_string", b""))
         if parsed is None:
-            await _deny_validation(websocket)
+            await _deny_validation(websocket, config.ws_close_codes.try_later)
             return
         client_id, last_seq = parsed
         if not registry.admits(client_id):
-            await websocket.close(code=WS_CLOSE_TRY_LATER)
+            await websocket.close(code=config.ws_close_codes.try_later)
             return
         try:
             subscriber = router.subscribe(client_id, last_seq)
         except ValueError:
-            await _deny_validation(websocket)
+            await _deny_validation(websocket, config.ws_close_codes.try_later)
             return
         connection = _Connection(client_id, websocket)
         pump = _Pump(subscriber, config.ws_poll_interval_s, asyncio.get_running_loop())

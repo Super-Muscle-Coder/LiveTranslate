@@ -2,8 +2,8 @@
 # workflow: manage_settings
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-24#007a
-# last_updated_at: 2026-10-24T09:45:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_settings-EXP-001
@@ -36,6 +36,11 @@
 #       từ environment_config (engine.toml paths.settings_file dưới data_root). Workflow không dùng event_log (hợp đồng không có tên
 #       sự kiện cho nó). get_settings_local là lối vào in_process cho export_diagnostics (E-009).
 #     written_at: 2026-10-24
+#   - content: >
+#       E-009b A2: dải cỡ chữ lấy từ shared_values.subtitle_font_scale_range (ManageSettingsConfig.from_values(settings_file,
+#       font_scale_range, internal)); font_scale_min/font_scale_max đã bỏ khỏi configs.toml, không còn hai nguồn. Main ráp trong
+#       build_pipeline_routers (không còn trong build_web_routers). get_settings_local còn bên gọi translate_text (glossary_enabled).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

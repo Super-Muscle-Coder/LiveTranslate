@@ -120,13 +120,39 @@ describe('font size buttons (plan P7)', () => {
     expect(r.kind === 'ok' && r.view.fontScaleText).toBe('100%')
   })
 
-  it('there is no range in the interface: a huge or tiny scale is just stepped, and the engine decides', async () => {
-    const big = engine({ subtitle_font_scale: 50 })
-    await big.routers.setFontScale('larger')
-    expect((big.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(55)
-    const small = engine({ subtitle_font_scale: 0.05 })
-    await small.routers.setFontScale('smaller')
-    expect(small.puts()).toHaveLength(1)
+  it('H3: the buttons stop at the contract range: 3.0 is the biggest and 0.5 the smallest, and the button is off there', async () => {
+    const big = engine({ subtitle_font_scale: 2.9 })
+    const r = await big.routers.setFontScale('larger')
+    expect((big.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(3)
+    expect(r.kind === 'ok' && [r.view.canLarger, r.view.canSmaller]).toEqual([false, true])
+    const small = engine({ subtitle_font_scale: 0.55 })
+    const s = await small.routers.setFontScale('smaller')
+    expect((small.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(0.5)
+    expect(s.kind === 'ok' && [s.view.canLarger, s.view.canSmaller]).toEqual([true, false])
+  })
+
+  it('H3: a stored scale far outside the range is pulled back into it by the next step, never sent as it was', async () => {
+    const huge = engine({ subtitle_font_scale: 50 })
+    await huge.routers.setFontScale('larger')
+    expect((huge.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(3)
+    const tiny = engine({ subtitle_font_scale: 0.05 })
+    await tiny.routers.setFontScale('smaller')
+    expect((tiny.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(0.5)
+  })
+
+  it('H3: in the middle of the range both buttons are on', async () => {
+    const e = engine({ subtitle_font_scale: 1.5 })
+    const r = await e.routers.load()
+    expect(r.kind === 'ok' && [r.view.canLarger, r.view.canSmaller]).toEqual([true, true])
+  })
+
+  it('H5: the glossary switch changes only glossary_enabled and still sends all nine keys', async () => {
+    const e = engine({ glossary_enabled: true })
+    const r = await e.routers.setGlossaryEnabled(false)
+    expect(r.kind === 'ok' && r.view.glossaryEnabled).toBe(false)
+    const put = e.stored() as Record<string, unknown>
+    expect(put.glossary_enabled).toBe(false)
+    expect(Object.keys(put)).toHaveLength(9)
   })
 
   it('a scale that cannot be a scale (0, negative) is stepped from the fallback', async () => {

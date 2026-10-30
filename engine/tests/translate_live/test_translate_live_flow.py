@@ -30,7 +30,8 @@ def test_start_order_and_session_started_shape():
     h = Harness()
     h.ready()
     started = h.start_ok(log_text=True)
-    assert list(started) == ["session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path"]
+    assert list(started) == ["session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path", "log_text"]
+    assert started["log_text"] is True
     assert started["session_id"] == SESSION_ID and started["tier"] == "minimum" and started["partials_enabled"] is True
     assert started["log_path"].endswith(SESSION_ID + ".jsonl") and started["pivot_used"] is False
     assert h.timeline.names({"port", "log"})[:5] == ["resolve_route", "begin_session", "session_start", "begin_translation", "begin_recognition"]

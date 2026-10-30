@@ -63,6 +63,21 @@ export interface UploadClient {
   ): Promise<Transport>
 }
 
+// Fetches one file from the engine (api_contract endpoint form `http_download`) and hands it to the user as a saved file. The
+// token travels in the query string as the form requires; it is added here and goes nowhere else. On an error label the
+// body is the engine's JSON error_body, and nothing is saved.
+export type DownloadTransport =
+  | { kind: 'saved' }
+  | { kind: 'response'; label: number; body: unknown }
+  | { kind: 'unreachable'; reason: string }
+
+export interface FileDownloader {
+  fetchAndSave(
+    path: string,
+    options: { query: Record<string, string>; fileName: string; timeoutMs: number },
+  ): Promise<DownloadTransport>
+}
+
 // The user came back to this tab (it became visible again). Tells every listener; returns the unsubscribe function.
 export interface VisibilitySource {
   subscribe(listener: () => void): () => void

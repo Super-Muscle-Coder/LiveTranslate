@@ -9,6 +9,10 @@ SESSION_TUNING_KEYS = ("asr_threads", "mt_threads", "partials_enabled", "partial
 SESSION_REQUEST_KEYS = ("source", "direction", "log_text")
 FILE_SESSION_REQUEST_KEYS = ("source", "direction", "log_text", "tuning")
 SESSION_REF_KEYS = ("session_id",)
+WEB_REPLAY_ORDER_KEYS = ("session", "ui_wait_ms", "ui_linger_ms")
+SUBSCRIBER_WAIT_KEYS = ("timeout_ms",)
+SUBSCRIBER_INFO_KEYS = ("client_id", "clock_offset_ms")
+PACKS_IN_USE_KEYS = ("pack_ids",)
 CALIBRATION_REQUEST_KEYS = ("tuning",)
 MACHINE_PROFILE_KEYS = ("tier", "tier_source", "tuning", "measurements", "advice", "calibrated_wall_ms", "pack_fingerprint")
 MEASUREMENT_KEYS = ("asr_rtf", "finalize_ms", "translate_ms")
@@ -24,7 +28,7 @@ PACK_RUNTIME_INFO_KEYS = (
     "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode", "needs_punctuation",
     "recommended_threads", "files_dir", "glossary_file",
 )
-SESSION_STARTED_KEYS = ("session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path")
+SESSION_STARTED_KEYS = ("session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path", "log_text")
 SESSION_SUMMARY_KEYS = (
     "session_id", "ended_reason", "error_code", "audio_duration_ms", "final_segment_count",
     "translated_segment_count", "chunks_dropped", "log_path",
@@ -38,7 +42,7 @@ ADVICE_CODES = ("add_second_ram_stick", "use_light_mode", "machine_unsupported",
 NOTICE_CODES = (
     "session_ready", "source_ended", "mic_silent", "mic_lost", "mic_recovered", "audio_dropped",
     "low_quality_microphone", "partials_paused_overload", "mt_fallback_active", "recognition_failed",
-    "translation_failed",
+    "translation_failed", "session_stopped",
 )
 TIER_NONE = "none"  # chỉ trong session_start.detail của phiên tệp (không có hồ sơ máy)
 
@@ -81,6 +85,10 @@ class RouteInvalid(Exception):
     """Đường gói do manage_packs trả không đúng hình dạng hợp đồng."""
 
 
+class UiNotConnected(Exception):
+    """engine replay-web: không giao diện nào mở luồng phụ đề và hỏi giờ trong ui_wait_ms (ERR_NOT_READY)."""
+
+
 class ClipMissing(Exception):
     """Thiếu đoạn hiệu chuẩn đi kèm bộ cài (ERR_PACK_MISSING; không tự tạo âm thanh, điều cấm 4)."""
 
@@ -114,6 +122,11 @@ class TranslateLiveConfig:
     calibration_realtime_factor: float
     calibration_wait_margin_s: float
     calibration_min_sentences: int
+    calibration_clip_max_channels: int
+    ui_wait_ms_min: int
+    ui_wait_ms_max: int
+    ui_linger_ms_min: int
+    ui_linger_ms_max: int
     calibration_warmup_text: dict
 
     @classmethod
@@ -236,10 +249,12 @@ def parse_pack_route(raw) -> PackRoute:
     )
 
 
-def make_session_started(session_id: str, direction: Direction, pivot_used: bool, partials_enabled: bool, tier: str, log_path: str) -> dict:
+def make_session_started(
+    session_id: str, direction: Direction, pivot_used: bool, partials_enabled: bool, tier: str, log_path: str, log_text: bool,
+) -> dict:
     return {
         "session_id": session_id, "direction": direction.as_dict(), "pivot_used": pivot_used,
-        "partials_enabled": partials_enabled, "tier": tier, "log_path": log_path,
+        "partials_enabled": partials_enabled, "tier": tier, "log_path": log_path, "log_text": log_text,
     }
 
 

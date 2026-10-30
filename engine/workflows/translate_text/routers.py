@@ -62,14 +62,16 @@ class TranslateTextRouter:
 
     glossary_lookup(direction: dict) -> (nhãn, glossary_table) do bên ráp nối trao
     (ManageGlossaryRouter.get_glossary_local); workflow này không import workflow kia.
+    settings_lookup() -> (nhãn, user_settings) cũng do bên ráp nối trao (ManageSettingsRouter.get_settings_local); chỉ đọc
+    glossary_enabled, đúng một lần ở begin_translation (1.2.0).
     """
 
-    def __init__(self, config: TranslateTextConfig, event_log, glossary_lookup, *, model_factory=None, clock=None):
+    def __init__(self, config: TranslateTextConfig, event_log, glossary_lookup, settings_lookup, *, model_factory=None, clock=None):
         self._config = config
         self._session_re = re.compile(config.session_id_pattern)
         self._language_re = re.compile(config.language_code_pattern)
         self._service = TranslateTextService(
-            config, event_log, glossary_lookup, model_factory or _default_model_factory, clock or SystemClock(),
+            config, event_log, glossary_lookup, settings_lookup, model_factory or _default_model_factory, clock or SystemClock(),
         )
 
     # address: "begin_translation"

@@ -29,7 +29,7 @@ class _Backend:
 
 
 def _router(devices=None, errors=()):
-    devices = [DeviceInfo(0, "Mic", "WASAPI", 1, 48000.0, True)] if devices is None else devices
+    devices = [DeviceInfo(0, "Mic", "Windows WASAPI", 1, 48000.0, True)] if devices is None else devices
     return InspectAudioInputRouter(InspectAudioInputConfig.from_values(read_workflow_configs()), _Backend(devices, errors))
 
 

@@ -1,6 +1,9 @@
-// Plan U-003, Dieu cam 3: values the engine decides (font-size range 0.5..3.0, upload size limit, number of glossary rows)
-// are not in the contract, so the interface source must not hold a copy of them. The engine answers 400 and the
-// interface shows a sentence. This test walks the source of the logic and screens zones.
+// Plan U-003, Dieu cam 3: values the engine decides (upload size limit, number of glossary rows) are not in the contract, so
+// the interface source must not hold a copy of them. The engine answers 400 and the interface shows a sentence.
+// Plan U-004 D2 (a deliberate exception, written down in NOTES of manage_settings_ui): since contract 1.2.0 the font-size
+// range 0.5..3.0 IS in the contract (shared_values.subtitle_font_scale_range). It may be held in exactly one place,
+// manage_settings_ui/configs.ts (a test compares it with the YAML), and clamped in exactly one place,
+// manage_settings_ui/services.ts, which reads it from Configs. This test walks the logic and screens zones.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -31,16 +34,28 @@ describe('the interface holds no copy of an engine-decided range', () => {
     expect(sources.length).toBeGreaterThan(30)
   })
 
-  it('no font-size bound 0.5 or 3.0 in the logic or screens code', () => {
+  const RANGE_FILE = 'logic/workflows/manage_settings_ui/configs.ts'
+  const CLAMP_FILE = 'logic/workflows/manage_settings_ui/services.ts'
+
+  it('the font-size bound 0.5 or 3.0 appears only in manage_settings_ui/configs.ts', () => {
     const hits = sources.filter((f) => /(^|[^.\w])(0\.5|3\.0)(?![\w.])/.test(code(f.text))).map((f) => f.rel)
-    expect(hits).toEqual([])
+    expect(hits).toEqual([RANGE_FILE])
   })
 
-  it('no min / max / clamp of the font scale', () => {
+  it('the font scale is clamped only in manage_settings_ui/services.ts', () => {
     const hits = sources
       .filter((f) => /(fontScale|font_scale|FontScale)[\s\S]{0,60}\b(min|max)\b|Math\.(min|max)\([^)]*(fontScale|font_scale)/.test(code(f.text)))
       .map((f) => f.rel)
-    expect(hits).toEqual([])
+      .filter((rel) => rel !== RANGE_FILE)
+    expect(hits).toEqual([CLAMP_FILE])
+  })
+
+  it('the one clamp reads the range from Configs and holds no number of its own', () => {
+    const clamp = sources.find((f) => f.rel === CLAMP_FILE)
+    const text = code(clamp?.text ?? '')
+    expect(text).toMatch(/cfg\.fontScaleRange\.min/)
+    expect(text).toMatch(/cfg\.fontScaleRange\.max/)
+    expect(text).not.toMatch(/Math\.(min|max)\(\s*-?\d/)
   })
 
   it('no upload size limit or glossary row limit in the code', () => {

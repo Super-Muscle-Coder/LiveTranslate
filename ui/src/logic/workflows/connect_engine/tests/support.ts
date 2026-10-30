@@ -162,6 +162,7 @@ export const sessionStarted = () => ({
   partials_enabled: true,
   tier: 'recommended',
   log_path: 'logs/x.jsonl',
+  log_text: false,
 })
 
 export const sessionState = (active: boolean) => ({ active, current: active ? sessionStarted() : null })

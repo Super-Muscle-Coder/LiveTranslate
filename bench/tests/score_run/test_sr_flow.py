@@ -172,13 +172,15 @@ def test_a_sentence_in_the_silence_after_a_clip_belongs_to_that_clip(world):
     assert clips["c2"]["asr_errors"] == 6                              # đoạn c2 không có câu: xóa hết 6 từ
 
 
-def test_a_sentence_outside_every_window_is_ignored_with_a_warning(world):
+def test_a_sentence_outside_every_window_is_ignored_and_counted_in_unassigned_segments(world):
+    # B-004 (Q11): trước 1.2.0 đây là một dòng cảnh báo ra stderr; nay là trường run_score.unassigned_segments.
     stack, dataset, tmp = world
     segs = [Seg(1, 1100, 3000, final="hòa bình là mục tiêu của chúng ta"), Seg(2, 4200, 4500, final="câu lạc")]
     score = score_of(stack, write_run(tmp, "stray", dataset, STANDARD_OFFSETS, segs), dataset)
     assert clip_map(score)["c1"]["asr_errors"] == 0
     assert sum(c["subtitles_generated"] for c in score["clip_scores"]) == 1
-    assert len(stack.notifier.notes) == 1 and "1 segment" in stack.notifier.notes[0]
+    assert score["unassigned_segments"] == 1
+    assert stack.notifier.notes == []
 
 
 def test_subtitles_generated_counts_distinct_segments_with_text_in_a_silent_clip(world):
@@ -265,12 +267,13 @@ def test_empty_samples_are_zero(world):
     assert score["reading_speed_over_limit_ratio"] is None
 
 
-def test_ui_rendered_events_are_not_supported_yet(world):
+def test_ui_rendered_events_are_ignored_when_the_run_has_no_ui_client(world):
+    # B-004 (Q9): trước 1.2.0 gặp ui_rendered là ValueError; nay bỏ qua và giữ nguyên mốc trong engine (bảng M của B-003).
     stack, dataset, tmp = world
-    extra = [event("ui_rendered", "ui", 1.0, segment_id=1, peer_wall_ms=5, client_id="c")]
-    run = write_run(tmp, "ui", dataset, STANDARD_OFFSETS, [Seg(1, 1100, 3050)], extra_events=extra)
-    with pytest.raises(ValueError, match="ui_rendered"):
-        stack.router.score_in_process({"run_dir": str(run), "dataset_dir": str(dataset)})
+    extra = [event("ui_rendered", "ui", 1.0, segment_id=1, peer_wall_ms=5, client_id="c", count=1)]
+    plain = score_of(stack, write_run(tmp, "plain", dataset, STANDARD_OFFSETS, [Seg(1, 1100, 3050)]), dataset)
+    with_ui = score_of(stack, write_run(tmp, "ui", dataset, STANDARD_OFFSETS, [Seg(1, 1100, 3050)], extra_events=extra), dataset)
+    assert with_ui["latency"] == plain["latency"]
 
 
 # ---------------------------------------------------------------- M3: tài nguyên

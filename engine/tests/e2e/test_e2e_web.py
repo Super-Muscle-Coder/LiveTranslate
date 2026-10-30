@@ -125,11 +125,13 @@ def test_web_engine_process_end_to_end(tmp_path):
         assert status == 503 and json.loads(raw)["code"] == "ERR_NOT_READY"
         assert first.request("GET", "/session/current")[2] == b'{"active":false,"current":null}'
         # E-008: báo cáo phần cứng thật; chưa có hồ sơ; chưa có gói / đoạn hiệu chuẩn thì assess 404 ERR_PACK_MISSING (không bịa).
-        status, _, raw = first.request("GET", "/machine/hardware")
-        report = json.loads(raw)
-        assert status == 200 and report["cpu_logical_threads"] >= report["cpu_physical_cores"] >= 1 and report["ram_total_mb"] > 0
-        print("\nhardware_report:", json.dumps(report, ensure_ascii=True))
-        assert first.request("GET", "/machine/hardware", token=None)[0] == 401
+        # Chỉ Windows: bước đọc phần cứng thật dùng API Windows (E-009b C1); các bước khác chạy mọi nơi.
+        if sys.platform == "win32":
+            status, _, raw = first.request("GET", "/machine/hardware")
+            report = json.loads(raw)
+            assert status == 200 and report["cpu_logical_threads"] >= report["cpu_physical_cores"] >= 1 and report["ram_total_mb"] > 0
+            print("\nhardware_report:", json.dumps(report, ensure_ascii=True))
+            assert first.request("GET", "/machine/hardware", token=None)[0] == 401
         status, _, raw = first.request("GET", "/machine/profile")
         assert status == 404 and json.loads(raw)["code"] == "ERR_NOT_FOUND"
         status, _, raw = first.request("POST", "/machine/assess", body={"force_recalibration": False})

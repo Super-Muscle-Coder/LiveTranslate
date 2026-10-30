@@ -68,7 +68,9 @@ class Real:
         self.log = FakeEventLog()
         self.clock = FakeClock()
         self.user_glossary = user_glossary or {}
-        self.router = TranslateTextRouter(make_config(), self.log, self.lookup)
+        self.router = TranslateTextRouter(
+            make_config(), self.log, self.lookup, lambda: (200, {"glossary_enabled": True}),
+        )
 
     def lookup(self, direction):
         pairs = self.user_glossary.get((direction["source_lang"], direction["target_lang"]), [])

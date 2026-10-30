@@ -29,7 +29,7 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
         "run_assessment": ["assessment_request"], "get_profile": "none", "set_tier": ["tier_choice"],
     }
     assert {k: set(e["output"]) for k, e in endpoints.items()} == {
-        "run_assessment": {200, 400, 404, 409}, "get_profile": {200, 404}, "set_tier": {200, 400, 409},
+        "run_assessment": {200, 400, 404, 409, 422}, "get_profile": {200, 404}, "set_tier": {200, 400, 409},
     }
     assert all(e["output"][200] == {"ref": "machine_profile"} for e in endpoints.values())
 
@@ -38,6 +38,7 @@ def test_error_codes_equal_the_contract_declaration():
     endpoints = _endpoints()
     assert endpoints["run_assessment"]["output"][404]["code"] == "ERR_PACK_MISSING"
     assert endpoints["run_assessment"]["output"][409]["code"] == routers.ERR_CONFLICT
+    assert endpoints["run_assessment"]["output"][422]["code"] == "ERR_PACK_INVALID"  # 1.2.0
     assert endpoints["run_assessment"]["output"][400]["code"] == routers.ERR_VALIDATION
     assert endpoints["get_profile"]["output"][404]["code"] == routers.ERR_NOT_FOUND
     codes = {e["code"] for e in load_api_contract()["clause_a_common"]["error_codes"]}

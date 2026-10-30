@@ -4,6 +4,7 @@ import { CHECK_MACHINE_UI_CONFIGS as CFG } from '../configs'
 import { createCheckMachineUiRouters } from '../routers'
 import { createCheckMachineUiServices } from '../services'
 import type { MachineView } from '../entities'
+import { sentenceForError } from '../../../shared/results'
 import { FakeHttp, MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
 import type { HttpCall } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
@@ -28,7 +29,7 @@ function build(handler: (call: HttpCall) => Transport | Promise<Transport>) {
   const http = new FakeHttp(handler)
   const adapters = createCheckMachineUiAdapters({ http }, CFG)
   const services = createCheckMachineUiServices(adapters, CFG, MESSAGES)
-  const routers = createCheckMachineUiRouters(services)
+  const routers = createCheckMachineUiRouters(services, CFG.tierChoiceIds)
   const views: MachineView[] = []
   routers.subscribeState((v) => views.push(v))
   return { http, adapters, routers, views, last: () => views[views.length - 1] as MachineView }
@@ -174,7 +175,8 @@ describe('Services: the start-up path (plan U-002 Q4)', () => {
   it('every error code, tier and advice code has a sentence in Configs (walked, not listed by hand)', () => {
     const codes = new Set<string>()
     for (const ep of Object.values(CFG.endpoints)) for (const label of Object.values(ep.labels)) if (label !== 'ok') codes.add(label)
-    for (const code of codes) expect(CFG.errorMessages[code], code).toBeTruthy()
+    // a code with no sentence of its own here falls back to the layer's common table, never to the contract-violation text
+    for (const code of codes) expect(sentenceForError(code, CFG.errorMessages, MESSAGES), code).not.toBe(MESSAGES.contractViolation)
     for (const tier of ['below_minimum', 'minimum', 'recommended'] as const) {
       expect(CFG.tierTexts[tier]).toBeTruthy()
       expect(CFG.tierSeverities[tier]).toBeTruthy()

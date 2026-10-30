@@ -2,8 +2,8 @@
 # workflow: export_diagnostics
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-25#010
-# last_updated_at: 2026-10-25T00:00:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: export_diagnostics-EXP-001
@@ -48,6 +48,12 @@
 #       Hợp đồng không có tên sự kiện nhật ký cho việc xuất chẩn đoán (log_event_names) nên KHÔNG ghi sự kiện (điều cấm 3); chỉ một dòng stderr
 #       không có nội dung. Đề xuất backlog: sự kiện machine/diagnostics_exported.
 #     written_at: 2026-10-25
+#   - content: >
+#       E-009b A6: ExportDiagnosticsRouter/Service nhận event_log (ghi, không đọc nhật ký qua nó): sau khi zip ghi nguyên tử và dọn
+#       gói cũ, ghi machine.diagnostics_exported (count = files_included, detail = bytes=<size_bytes>); lỗi ghi nhật ký chỉ cảnh báo
+#       một lần, không hỏng việc xuất. Bỏ dòng stderr 'bundle exported' (D5 của E-009). Sự kiện nằm sau gói (không có trong gói vừa
+#       tạo).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -67,6 +73,9 @@ from .entities import (
     sanitize_log_line,
 )
 
+STAGE_MACHINE = "machine"
+EVENT_EXPORTED = "diagnostics_exported"
+DETAIL_BYTES_KEY = "bytes"
 TARGET_PATH_ERROR = "target_path is only accepted in desktop mode"
 SETTINGS_INDENT = 2
 
@@ -76,7 +85,9 @@ def _warn(message: str) -> None:
 
 
 class ExportDiagnosticsService:
-    def __init__(self, config: ExportDiagnosticsConfig, logs, store, settings, names) -> None:
+    def __init__(self, config: ExportDiagnosticsConfig, logs, store, settings, names, event_log) -> None:
+        self._event_log = event_log
+        self._event_warned = False
         self._config = config
         self._logs = logs
         self._store = store
@@ -111,8 +122,18 @@ class ExportDiagnosticsService:
                 self._prune(file_name)
         if dropped:
             _warn(f"dropped {dropped} unreadable log line(s)")
-        _warn("bundle exported")
+        self._log_exported(files, size)
         return make_bundle(destination, size, files)
+
+    def _log_exported(self, files: int, size: int) -> None:
+        """machine.diagnostics_exported (1.2.0): count = files_included, detail = bytes=<size>. Không tên tệp, không đường dẫn.
+        Lỗi ghi nhật ký không làm hỏng việc xuất (gói đã ghi xong)."""
+        try:
+            self._event_log.emit(STAGE_MACHINE, EVENT_EXPORTED, count=files, detail=f"{DETAIL_BYTES_KEY}={size}")
+        except Exception as exc:
+            if not self._event_warned:
+                self._event_warned = True
+                _warn(f"event log failed ({type(exc).__name__}); further failures are silent")
 
     def fetch(self, ref: BundleRef) -> dict:
         return make_diagnostic_file(ref.file_name, self._store.read(ref.file_name))

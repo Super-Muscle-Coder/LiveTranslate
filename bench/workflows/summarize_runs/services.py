@@ -2,8 +2,8 @@
 # workflow: summarize_runs
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-24#003b
-# last_updated_at: 2026-10-24T09:30:00+07:00
+# last_updated_by: coding-agent@2026-10-27#004
+# last_updated_at: 2026-10-27T11:45:00+07:00
 #
 # EXPERIENCES:
 #   - id: summarize_runs-EXP-001
@@ -15,6 +15,9 @@
 #     content: >
 #       run_score chỉ mang điểm câu của chrF++ (không có thống kê n-gram), nên chrF++ mức bộ không tính lại được từ clip_scores.
 #       Báo cáo và bootstrap dùng trung bình điểm câu (ghi rõ trong dòng cảnh báo). Muốn chrF++ mức bộ cần thêm trường vào run_score.
+#   - id: summarize_runs-EXP-003
+#     content: >
+#       Nguồn mốc độ trễ là thuộc tính của TỪNG CẤU HÌNH (label), không của cả báo cáo: một báo cáo có thể có cấu hình "engine" (bench run) và "giao diện" (bench run-ui). Trộn hai nguồn trong cùng một label là lỗi 400 vì trung vị/p95 gộp lẫn hai đại lượng khác nghĩa; giữa các label thì được phép nhưng báo cáo ghi rõ không so sánh độ trễ.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -52,6 +55,9 @@
 #       báo stderr). (h) Đọc trực tiếp từ thư mục lần chạy hai thứ run_score không mang: run_manifest.json (dataset_id,
 #       cpu_core_limit, log_events_path) và `detail` của session_start trong nhật ký; không đọc chữ.
 #     written_at: 2026-10-23
+#   - content: >
+#       Y1-Y5 mở rộng theo plan B-004 Q12, làm đúng như plan. Chỗ plan để mở, đã chọn: (a) Bảng độ trễ thêm cột "Nguồn mốc" ở CUỐI (giữ nguyên thứ tự sáu cột cũ); tiêu đề "## Độ trễ (mốc engine|giao diện)" hoặc "(nguồn mốc theo từng cấu hình)" khi lẫn. (b) Mục mới "## Chốt câu: giải mã và chờ VAD": giải mã (trung vị / p95), chờ VAD dứt câu ≈ trung vị chốt câu − trung vị giải mã, ghi rõ là xấp xỉ. (c) unassigned_segments của cấu hình = giá trị lớn nhất các lần lặp (như chunks_dropped), vào khối cảnh báo khi > 0; dòng cũ "chỉ cảnh báo ở stderr" được thay. (d) RunMetaFiles đọc ui_client_id/ui_browser từ run_manifest.json và thiếu khóa là 422 (manifest trước 1.2.0). (e) latency_source trong configs.toml tách thành latency_source_engine / latency_source_ui.
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -178,14 +184,21 @@ class SummarizeRunsService:
             lines.append(f"| {self._name(label, baseline_label)} | {len(g.run_ids)} | {self._pct(q['wer'])} | {self._pct(q['cer'])} | "
                          f"{fmt(q['chrf'], 1)} | {fmt(q['comet'], 3)} | {self._pct(q['terms'])} |")
         lines += ["", "Mỗi ô là trung vị của các lần chạy lặp (tổng lỗi chia tổng từ của cả bộ trong từng lần).", ""]
-        lines += ["## Độ trễ (mốc " + self._c.latency_source + ")", "",
-                  "| Cấu hình | Chữ đầu tiên (trung vị / p95, ms) | Chốt câu gốc | Tới bản dịch | Dịch một câu | Tốc độ nhận dạng (RTF) |",
-                  "|---|---|---|---|---|---|"]
+        lines += ["## Độ trễ (" + self._latency_heading(groups) + ")", "",
+                  "| Cấu hình | Chữ đầu tiên (trung vị / p95, ms) | Chốt câu gốc | Tới bản dịch | Dịch một câu | Tốc độ nhận dạng (RTF) | Nguồn mốc |",
+                  "|---|---|---|---|---|---|---|"]
         for label, g in groups.items():
             lines.append(f"| {self._name(label, baseline_label)} | {self._lat(g.first_text)} | {self._lat(g.finalize)} | "
-                         f"{self._lat(g.translation)} | {self._lat(g.translate_only)} | {fmt(g.asr_rtf_median, 3)} |")
+                         f"{self._lat(g.translation)} | {self._lat(g.translate_only)} | {fmt(g.asr_rtf_median, 3)} | "
+                         f"{self._source(g)} |")
         lines += ["", "p95 theo thứ hạng gần nhất trong từng lần chạy, rồi trung vị các lần. \"không có mẫu\" nghĩa là không đo được "
-                      "đại lượng đó trong nhật ký.", ""]
+                      "đại lượng đó trong nhật ký. Dịch một câu và RTF luôn theo mốc trong engine.", ""]
+        lines += ["## Chốt câu: giải mã và chờ VAD", "",
+                  "| Cấu hình | Giải mã (trung vị / p95, ms) | Chờ VAD dứt câu ≈ (ms) |", "|---|---|---|"]
+        for label, g in groups.items():
+            lines.append(f"| {self._name(label, baseline_label)} | {self._lat(g.finalize_decode)} | {self._vad_wait(g)} |")
+        lines += ["", "Chờ VAD ≈ trung vị chốt câu gốc trừ trung vị giải mã: **xấp xỉ** (hiệu của hai trung vị, không phải trung vị của "
+                      "hiệu; mốc chốt câu có thể theo giao diện còn giải mã luôn theo engine).", ""]
         lines += ["## Tài nguyên và độ dễ đọc", "",
                   "| Cấu hình | CPU p95 (%) | Bộ nhớ đỉnh (MB) | Độ nhấp nháy | Số lần sửa mỗi câu | Ký hiệu giữ chỗ hỏng | Chunk mất | Tốc độ đọc vượt |",
                   "|---|---|---|---|---|---|---|---|"]
@@ -211,9 +224,23 @@ class SummarizeRunsService:
         dataset_ids = sorted({m.dataset_id for _, metas in scored.values() for m in metas})
         out = ["> **Cảnh báo (đọc trước khi dùng số liệu):**",
                f"> - Số người nói trong bộ dữ liệu: {speaker_text}."
-               + (" Kết luận chỉ chắc cho giọng này; chưa tổng quát hóa cho người khác." if len(speakers) == 1 else ""),
-               f"> - Mốc độ trễ lấy từ **{c.latency_source}** (chặng 1, chưa có mốc giao diện): đây là độ trễ trong engine, "
-               f"chưa tính tới lúc chữ được vẽ lên màn hình."]
+               + (" Kết luận chỉ chắc cho giọng này; chưa tổng quát hóa cho người khác." if len(speakers) == 1 else "")]
+        engine_labels = [label for label, g in groups.items() if not g.from_ui]
+        if engine_labels:
+            out.append(f"> - Mốc độ trễ lấy từ **{c.latency_source_engine}** (chặng 1, chưa có mốc giao diện): đây là độ trễ trong engine, "
+                       f"chưa tính tới lúc chữ được vẽ lên màn hình."
+                       + ("" if len(engine_labels) == len(groups) else " Áp dụng cho: " + ", ".join(f"`{x}`" for x in engine_labels) + "."))
+        for label, g in groups.items():
+            if g.from_ui:
+                out.append(f"> - Cấu hình `{label}`: mốc độ trễ lấy từ **{c.latency_source_ui}** (ui_rendered của một giao diện chỉ phụ "
+                           f"đề mở bằng trình duyệt tự động: {g.ui_browser or 'không rõ'}), đồng hồ giao diện đã hiệu chỉnh độ lệch; "
+                           f"tính tới lúc khung hình chứa chữ đã hiện. Chạy kiểm chức năng trên máy không yên thì không phải số đo chính thức.")
+        if engine_labels and len(engine_labels) != len(groups):
+            out.append("> - Các cấu hình dùng nguồn mốc độ trễ khác nhau (engine và giao diện): không so sánh độ trễ giữa chúng.")
+        for label, g in groups.items():
+            if g.unassigned_segments > 0:
+                out.append(f"> - Cấu hình `{label}`: **{g.unassigned_segments} câu chốt không quy được về đoạn nào** (mốc dứt câu nằm "
+                           f"ngoài mọi đoạn); các câu này bị bỏ khỏi chất lượng từng đoạn (giá trị lớn nhất của các lần chạy).")
         for label, g in groups.items():
             if g.cpu_core_limit is None:
                 out.append(f"> - Cấu hình `{label}`: đo nguyên máy; CPU là phần trăm của cả máy đo.")
@@ -226,7 +253,7 @@ class SummarizeRunsService:
                 "> - chrF++ và COMET tính trên bản dịch của chuỗi xử lý (nhận dạng rồi dịch); điểm dịch trên chữ đúng (cô lập lỗi nhận "
                 "dạng) là việc của S-002. chrF++ ở đây là trung bình điểm câu, không phải điểm mức bộ.",
                 "> - Công cụ chỉ đề xuất theo bước 3-5 của quy tắc 7.1; bước 1-2 (giấy phép, ngưỡng) do người quyết định.",
-                "> - Câu nằm ngoài mọi đoạn bị bỏ qua khi chấm (chỉ cảnh báo ở stderr lúc chấm)."]
+                "> - Câu chốt nằm ngoài mọi đoạn bị bỏ qua khi chấm chất lượng; số câu ấy của từng cấu hình có ở cảnh báo riêng khi khác 0."]
         return out
 
     def _comparison_section(self, comparisons: list[Comparison], baseline_label: str | None) -> list[str]:
@@ -274,6 +301,23 @@ class SummarizeRunsService:
         if not suggestions:
             lines.append("")
         return lines + [""]
+
+    def _source(self, g: GroupSummary) -> str:
+        return self._c.latency_source_ui if g.from_ui else self._c.latency_source_engine
+
+    def _latency_heading(self, groups: dict[str, GroupSummary]) -> str:
+        sources = {g.from_ui for g in groups.values()}
+        if sources == {True}:
+            return "mốc " + self._c.latency_source_ui
+        if sources == {False}:
+            return "mốc " + self._c.latency_source_engine
+        return "nguồn mốc theo từng cấu hình"
+
+    @staticmethod
+    def _vad_wait(g: GroupSummary) -> str:
+        if g.finalize.sample_count == 0 or g.finalize_decode.sample_count == 0:
+            return "không có mẫu"
+        return fmt(g.finalize.median - g.finalize_decode.median, 0)
 
     @staticmethod
     def _name(label: str, baseline_label: str | None) -> str:

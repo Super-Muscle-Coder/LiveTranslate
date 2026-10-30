@@ -3,7 +3,7 @@ const IMPLICIT = { '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as const
 
 export const MANAGE_GLOSSARY_UI_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.manage_packs.endpoints.list_installed_http
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_packs.endpoints.list_installed_http
     listPacks: {
       method: 'GET',
       path: '/packs',
@@ -11,14 +11,14 @@ export const MANAGE_GLOSSARY_UI_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.manage_glossary.endpoints.get_glossary_http
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_glossary.endpoints.get_glossary_http
     getGlossary: {
       method: 'GET',
       path: '/glossary',
       timeoutMs: 10000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.manage_glossary.endpoints.save_glossary
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_glossary.endpoints.save_glossary
     saveGlossary: {
       method: 'PUT',
       path: '/glossary',
@@ -26,11 +26,11 @@ export const MANAGE_GLOSSARY_UI_CONFIGS = {
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', ...IMPLICIT } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v1.1.0 language_code: ISO 639-1, lowercase
+  // [CONTRACT] data_schema.yaml v1.2.0 language_code: ISO 639-1, lowercase
   languageCodePattern: '^[a-z]{2}$',
   // [UI-ONLY] id of a direction option: source and target language code ("vi>en")
   directionIdPattern: '^[a-z]{2}>[a-z]{2}$',
-  // [CONTRACT] api_contract.yaml v1.1.0 glossary_query: the direction travels as these two query fields
+  // [CONTRACT] api_contract.yaml v1.2.0 glossary_query: the direction travels as these two query fields
   queryKeys: { source: 'source_lang', target: 'target_lang' },
 
   // [UI-ONLY] presentation

@@ -2,8 +2,8 @@
 # workflow: score_run
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T19:00:00+07:00
+# last_updated_by: coding-agent@2026-10-27#004
+# last_updated_at: 2026-10-27T11:45:00+07:00
 #
 # EXPERIENCES:
 #   - id: score_run-EXP-001
@@ -17,6 +17,12 @@
 #     content: >
 #       run_score chỉ có điểm câu (chrf_plus_plus) chứ không có thống kê n-gram, nên chrF++ mức bộ (corpus) không tính lại được
 #       từ clip_scores; summarize_runs dùng trung bình điểm câu cho chrF++ (ghi rõ trong báo cáo).
+#   - id: score_run-EXP-003
+#     content: >
+#       Hai nhật ký cùng phục vụ một lần chạy run-ui: lượt hỏi giờ của giao diện (clock_offset_estimated, session_id null) đến TRƯỚC phiên nên nằm ở nhật ký tiến trình engine-*.jsonl; ui_rendered nằm ở nhật ký phiên. Phải gộp theo wall_ms (nhật ký tiến trình trước khi cùng wall_ms) rồi mới chọn độ lệch gần nhất ghi trước mỗi ui_rendered.
+#   - id: score_run-EXP-004
+#     content: >
+#       ui_rendered là xác nhận DỒN: count = N phủ mọi bản tin seq <= N. Dùng RenderIndex (xếp theo count, nhỏ nhất đuôi) để render(seq) = min thời điểm vẽ trên các xác nhận có count >= seq; so count == seq làm hầu hết bản tin thành "không có xác nhận".
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -50,6 +56,13 @@
 #       (14) bỏ tie_ms, (15) chrF++ khi chỉ phụ đề, (16) gán câu bằng stream_ms bắt đầu: đều đỏ. (13) lần cập nhật đầu của chữ tạm lúc đầu
 #       sống sót, đã thêm test (chữ tạm chỉ có count 2) rồi đỏ.
 #     recorded_at: 2026-10-23T18:45:00+07:00
+#   - claim: >
+#       Mốc giao diện trên lần chạy thật: bảng U cho số mẫu và chênh so với mốc engine hợp lý.
+#     how: >
+#       bench summarize (run-ui là cấu hình, bench run là nền) trên ds-clean vi->en 10 đoạn đầu của selection.
+#     result: >
+#       Cùng một lần chạy chấm hai cách (mốc giao diện / mốc engine bằng cách đặt ui_client_id = null trên bản sao), trung vị ms, n = 10: không giới hạn nhân first_text 384/359, finalize 759/734, translation 1211/1180 (giao diện chậm hơn 25/25/31 ms); 4 nhân first_text 355/328, finalize 600/578, translation 738/719 (chậm hơn 27/22/19 ms). Không âm, dưới 500 ms. unassigned_segments 0. Báo cáo summarize (nền engine, cấu hình giao diện) ghi nguồn từng cấu hình, bảng giải mã/chờ VAD (ui: giải mã 266 / chờ VAD ≈ 493 ms).
+#     recorded_at: 2026-10-27T11:45:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -65,6 +78,9 @@
 #       chữ chốt có text null. (g) ui_rendered trong nhật ký -> ValueError (chặng 1 chưa hỗ trợ). (h) COMET thiếu thư mục mô hình ->
 #       404 ERR_NOT_FOUND (comet_model_dir), chỉ khi có ít nhất một đoạn cần chấm.
 #     written_at: 2026-10-23
+#   - content: >
+#       Bảng U và Q9-Q11 của plan B-004 làm đúng như plan. Chỗ plan để mở, đã chọn: (a) unassigned_segments đếm các final_emitted mà assign_to_clip (cửa sổ [start, end + gap_assign_ms] như S1) không gán được; đoạn không có final_emitted không tính (Q11 nói final_emitted). Dùng cùng hàm gán với chất lượng từng đoạn để con số và việc bỏ câu khỏi clip_scores luôn khớp. (b) decode_ms: final_emitted có detail mà không khớp ^decode_ms=(\d+\.\d)$ thì 422 details "decode_ms"; final_emitted KHÔNG có detail (nhật ký log_text tắt hay fixture B-003) thì bỏ qua, không thêm mẫu. Vì vậy rtf cũng dùng khớp chặt (trước đây lỏng). (c) Độ lệch đồng hồ: lượt hỏi gần nhất cùng client_id ghi trước ui_rendered; chưa có lượt nào trước thì dùng lượt đầu tiên của client; không có lượt nào thì 422 "clock_offset". (d) "Số bản tin cần đo" của max_unacked_ratio đếm theo (câu, đại lượng): mỗi câu tối đa ba phép đo (chữ đầu tiên, chốt câu gốc, bản dịch) có bản tin và có mốc nền (t_start/t_ref); bản tin thông báo (segment_id null) không tính. (e) first_text_ms không có partial_emitted count 1 thì t_start := t_ref (đúng chữ plan), ghi ở đây. (f) ui_rendered khác session_id của run_manifest.session.session_id bị bỏ. (g) run_score: latency thêm finalize_decode_ms ở cuối, run_score thêm unassigned_segments ở cuối (đúng thứ tự hợp đồng 1.2.0).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -84,10 +100,14 @@ from .entities import (
     assign_to_clip,
     group_segments,
     has_visible_text,
+    RenderIndex,
     normalize_text,
+    ordered_events,
+    parse_decode_ms,
     percentile_pair,
     revisions_of,
     segment_stream_ms,
+    ui_render_points,
 )
 
 MS_PER_SECOND = 1000
@@ -115,24 +135,25 @@ class ScoreRunService:
         self._check_consistency(run, dataset)
         events = self._logs.events(run_dir, run.log_events_path)
         samples = self._logs.samples(run_dir, run.resource_samples_path)
-        if any(e.event == c.events.ui_rendered for e in events):
-            raise ValueError("ui_rendered events are not supported yet (B-004 defines UI-based latency)")
         if any(e.event in (c.events.partial, c.events.final) and e.text is None for e in events):
             raise RunInvalid("run has no text (log_text was off)", "text")
-        segments = group_segments(events, c.events, c.message_kind_translation)
+        segments = group_segments(events, c.events, c.message_kind_translation, c.message_kind_partial,
+                                  c.message_kind_final)
         by_clip, unassigned = self._assign(run, segments)
-        if unassigned:
-            self._notify.note(f"warning: {run.run_id}: {unassigned} segment(s) with text fall outside every clip window "
-                              f"and are ignored in clip_scores")
+        if run.ui_client_id is None:
+            latency = self._latency(events, segments)
+        else:
+            latency = self._latency_ui(run, events, self._logs.process_events(run_dir), segments)
         clip_scores = self._score_clips(run, dataset, by_clip)
         flicker_ratio, mean_revisions = self._flicker(segments)
         return RunScore(
             run_id=run.run_id, label=run.label, source_lang=run.source_lang, target_lang=run.target_lang,
-            clip_scores=tuple(clip_scores), latency=self._latency(events, segments), resources=self._resources(samples),
+            clip_scores=tuple(clip_scores), latency=latency, resources=self._resources(samples),
             flicker_ratio=flicker_ratio, mean_revisions_per_segment=mean_revisions,
             placeholders_broken=sum((e.count if e.count is not None else 1) for e in events
                                     if e.event == c.events.placeholder_broken),
             chunks_dropped=run.chunks_dropped, reading_speed_over_limit_ratio=self._reading_speed(run, segments),
+            unassigned_segments=unassigned,
         )
 
     # ------------------------------------------------------------------ M6
@@ -152,7 +173,7 @@ class ScoreRunService:
             position = segment_stream_ms(record)
             index = None if position is None else assign_to_clip(position, run.clip_offsets, self._c.gap_assign_ms)
             if index is None:
-                unassigned += 1 if has_visible_text(record) else 0
+                unassigned += 1 if record.final is not None else 0       # Q11: đếm câu chốt (final_emitted) không quy được
             else:
                 by_clip.setdefault(index, []).append(record)
         return by_clip, unassigned
@@ -210,7 +231,7 @@ class ScoreRunService:
     # ------------------------------------------------------------------ M1
     def _latency(self, events: list, segments: dict[int, SegmentRecord]) -> dict:
         c = self._c
-        first_text, finalize, translation, translate_only, rtf = [], [], [], [], []
+        first_text, finalize, translation, translate_only, rtf, decodes = [], [], [], [], [], []
         speech_end_ms = {}
         for event in events:
             if event.event == c.events.speech_end and event.stream_ms is not None and event.value_ms:
@@ -227,6 +248,8 @@ class ScoreRunService:
                 if sent is not None and sent.mono_ms is not None and final.mono_ms is not None:
                     translation.append(sent.mono_ms - final.mono_ms + final.value_ms)
                 decode = self._decode_ms(final.detail)
+                if decode is not None:
+                    decodes.append(decode)
                 length = speech_end_ms.get(final.stream_ms) if final.stream_ms is not None else None
                 if decode is not None and length:
                     rtf.append(decode / length)
@@ -236,15 +259,68 @@ class ScoreRunService:
         return {
             "first_text_ms": percentile_pair(first_text, p), "finalize_ms": percentile_pair(finalize, p),
             "translation_ms": percentile_pair(translation, p), "translate_only_ms": percentile_pair(translate_only, p),
-            "asr_rtf_median": percentile_pair(rtf, p)["median"],
+            "asr_rtf_median": percentile_pair(rtf, p)["median"], "finalize_decode_ms": percentile_pair(decodes, p),
         }
 
     def _decode_ms(self, detail: str | None) -> float | None:
-        if not detail:
+        """Q10: khớp chặt `decode_ms=<x.y>`; sai dạng thì 422 vì nhật ký trái hợp đồng."""
+        try:
+            return parse_decode_ms(detail, self._c.decode_ms_pattern)
+        except ValueError:
+            raise RunInvalid("final_emitted detail is not decode_ms=<x.y>", "decode_ms") from None
+
+    # ------------------------------------------------------------------ bảng U: độ trễ tới lúc giao diện vẽ
+    def _latency_ui(self, run: RunInfo, events: list, process_events: list, segments: dict[int, SegmentRecord]) -> dict:
+        c = self._c
+        merged = ordered_events(process_events, events)
+        index = RenderIndex.build(ui_render_points(merged, c.events, run.ui_client_id, run.session_id))
+        first_text, finalize, translation = [], [], []
+        needed = unacked = 0
+        for record in segments.values():
+            t_ref = self._moment(record.final)
+            t_start = self._first_partial_start(record)
+            first_message = record.partial_sent if record.partial_sent is not None else record.final_sent
+            for samples, message, base in (
+                (first_text, first_message, t_start if t_start is not None else t_ref),
+                (finalize, record.final_sent, t_ref),
+                (translation, record.translation_sent, t_ref),
+            ):
+                if message is None or base is None or message.count is None:
+                    continue
+                if message.wall_ms is None:
+                    raise RunInvalid("message_sent has no wall_ms", "wall_ms")
+                needed += 1
+                rendered = index.at(message.count)
+                if rendered is None:
+                    unacked += 1
+                    continue
+                if rendered - message.wall_ms < -c.clock_tolerance_ms:
+                    raise RunInvalid("UI render time precedes the message by more than the clock tolerance",
+                                     f"clock seq {message.count}")
+                samples.append(rendered - base)
+        if needed and unacked / needed > c.max_unacked_ratio:
+            raise RunInvalid("too many messages were never acknowledged by the UI", f"unacked {unacked}/{needed}")
+        if unacked:
+            self._notify.note(f"warning: {run.run_id}: {unacked}/{needed} message(s) have no ui_rendered ack and are left "
+                              f"out of the latency sample")
+        out = self._latency(events, segments)       # translate_only_ms, asr_rtf_median, finalize_decode_ms: mốc trong engine (M1)
+        p = c.p95_percent
+        out.update({"first_text_ms": percentile_pair(first_text, p), "finalize_ms": percentile_pair(finalize, p),
+                    "translation_ms": percentile_pair(translation, p)})
+        return out
+
+    @staticmethod
+    def _moment(event) -> float | None:
+        """Lúc dứt câu theo đồng hồ hệ thống của engine: wall_ms − value_ms (đúng mốc t_ref của bảng U)."""
+        if event is None or event.wall_ms is None or event.value_ms is None:
             return None
-        prefix = self._c.decode_ms_prefix
-        match = re.search(re.escape(prefix) + r"(-?\d+(?:\.\d+)?)", detail)
-        return float(match.group(1)) if match else None
+        return event.wall_ms - event.value_ms
+
+    def _first_partial_start(self, record: SegmentRecord) -> float | None:
+        for partial in record.partials:
+            if partial.count == self._c.first_partial_update_index:
+                return self._moment(partial)
+        return None
 
     # ------------------------------------------------------------------ M3
     def _resources(self, samples: list) -> dict:

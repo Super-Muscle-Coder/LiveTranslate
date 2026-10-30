@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { CheckMachineUiRouters } from '../logic/workflows/check_machine_ui/routers'
 import type { ChooseSessionRouters } from '../logic/workflows/choose_session/routers'
 import type { ConnectEngineRouters } from '../logic/workflows/connect_engine/routers'
+import type { ExportDiagnosticsUiRouters } from '../logic/workflows/export_diagnostics_ui/routers'
 import type { ManageGlossaryUiRouters } from '../logic/workflows/manage_glossary_ui/routers'
 import type { ManagePacksUiRouters } from '../logic/workflows/manage_packs_ui/routers'
 import type { ManageSettingsUiRouters } from '../logic/workflows/manage_settings_ui/routers'
@@ -16,6 +17,7 @@ export type LogicRouters = {
   manageSettings: ManageSettingsUiRouters
   managePacks: ManagePacksUiRouters
   manageGlossary: ManageGlossaryUiRouters
+  exportDiagnostics: ExportDiagnosticsUiRouters
 }
 
 export const LogicContext = createContext<LogicRouters | null>(null)

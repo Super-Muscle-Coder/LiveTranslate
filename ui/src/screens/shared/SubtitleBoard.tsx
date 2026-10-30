@@ -4,6 +4,7 @@ import type { ConnectionView } from '../../logic/workflows/connect_engine/router
 import type { SettingsView } from '../../logic/workflows/manage_settings_ui/routers'
 import type { NoticeSeverity, PhaseName, SubtitleBoardView, ViewResult } from '../../logic/workflows/show_subtitles/routers'
 import { assertNever } from '../assert_never'
+import { GuideBlock } from './GuideBlock'
 import { OperationNotice } from './OperationNotice'
 
 // How the subtitles look when the settings could not be read (the settings result is shown beside them).
@@ -60,6 +61,7 @@ export function BoardStatus({ board }: { board: SubtitleBoardView }) {
       {board.noticeText === null || board.noticeSeverity === null ? null : (
         <Notice tone={noticeTone(board.noticeSeverity)} message={board.noticeText} />
       )}
+      {board.noticeGuide === null ? null : <GuideBlock guide={board.noticeGuide} />}
     </Stack>
   )
 }

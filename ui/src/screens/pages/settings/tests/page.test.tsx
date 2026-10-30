@@ -15,6 +15,8 @@ const view = (over: Partial<SettingsView> = {}): SettingsView => ({
   showSourceLine: true,
   measurementMode: false,
   glossaryEnabled: true,
+  canSmaller: true,
+  canLarger: true,
   selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
   ...over,
 })
@@ -23,7 +25,7 @@ const sys = (code: string, message: string): Failure<'rejected'> => ({ kind: 're
 const unreachable: Failure<'unreachable'> = { kind: 'unreachable', message: 'Không kết nối được tới engine.' }
 const violation: Failure<'contract_violation'> = { kind: 'contract_violation', message: 'Engine trả về dữ liệu không đúng hợp đồng.' }
 
-type Over = Partial<Record<'load' | 'setFontScale' | 'setTheme' | 'setShowSourceLine' | 'setMeasurementMode', ReturnType<typeof vi.fn>>>
+type Over = Partial<Record<'load' | 'setFontScale' | 'setTheme' | 'setShowSourceLine' | 'setMeasurementMode' | 'setGlossaryEnabled', ReturnType<typeof vi.fn>>>
 
 function mount(over: Over = {}, first: SettingsView = view()) {
   let push: (v: SettingsView) => void = () => undefined
@@ -38,6 +40,7 @@ function mount(over: Over = {}, first: SettingsView = view()) {
     setFontScale: over.setFontScale ?? vi.fn(async (a: string) => confirmed({ fontScale: a === 'larger' ? 1.1 : 1, fontScaleText: a === 'larger' ? '110%' : '100%' })()),
     setTheme: over.setTheme ?? vi.fn(async (t: string) => confirmed({ theme: t as SettingsView['theme'] })()),
     setShowSourceLine: over.setShowSourceLine ?? vi.fn(async (s: boolean) => confirmed({ showSourceLine: s })()),
+    setGlossaryEnabled: over.setGlossaryEnabled ?? vi.fn(async (g: boolean) => confirmed({ glossaryEnabled: g })()),
     setMeasurementMode: over.setMeasurementMode ?? vi.fn(async (m: boolean) => confirmed({ measurementMode: m })()),
     subscribe: vi.fn((l: (v: SettingsView) => void) => {
       push = l
@@ -81,11 +84,11 @@ describe('opening the page', () => {
     expect(screen.getByText('Xin chào các bạn.')).toBeTruthy()
   })
 
-  it('the settings the page does not offer are not on it (glossary switch, language, micro)', async () => {
+  it('offers exactly the switches the contract settings need here (source line, glossary, measurement mode) and no language or micro', async () => {
     mount()
     await screen.findByText('Cỡ chữ phụ đề: 100%')
-    expect(screen.queryByText(/thuật ngữ/i)).toBeNull()
-    expect(screen.getAllByRole('switch')).toHaveLength(2)
+    expect(screen.getAllByRole('switch').map((s) => s.getAttribute('id'))).toEqual(['showSourceLine', 'glossaryEnabled', 'measurementMode'])
+    expect(screen.queryByText(/ngôn ngữ giao diện|micro/i)).toBeNull()
   })
 
   it('the preview is hidden from assistive technology, so changing a setting does not read the sample out', async () => {
@@ -237,5 +240,46 @@ describe('measurement mode (plan P8)', () => {
   it('the warning says it applies from the next session', async () => {
     mount()
     expect(await screen.findByText(/Có hiệu lực từ phiên sau/)).toBeTruthy()
+  })
+})
+
+describe('plan U-004 H3: the font-size buttons stop at the range', () => {
+  it('at the biggest size "Lớn hơn" is off and "Nhỏ hơn" is on; at the smallest the other way round', async () => {
+    mount({}, view({ fontScale: 3, fontScaleText: '300%', canLarger: false, canSmaller: true }))
+    await screen.findByText('Cỡ chữ phụ đề: 300%')
+    expect(button('Lớn hơn').disabled).toBe(true)
+    expect(button('Nhỏ hơn').disabled).toBe(false)
+    cleanup()
+    mount({}, view({ fontScale: 0.5, fontScaleText: '50%', canLarger: true, canSmaller: false }))
+    await screen.findByText('Cỡ chữ phụ đề: 50%')
+    expect(button('Nhỏ hơn').disabled).toBe(true)
+    expect(button('Lớn hơn').disabled).toBe(false)
+  })
+
+  it('in the middle of the range both are on', async () => {
+    mount()
+    await screen.findByText('Cỡ chữ phụ đề: 100%')
+    expect(button('Nhỏ hơn').disabled).toBe(false)
+    expect(button('Lớn hơn').disabled).toBe(false)
+  })
+})
+
+describe('plan U-004 H5: the glossary switch', () => {
+  it('is a switch named "Dùng bảng thuật ngữ khi dịch" with the line "Áp dụng từ phiên dịch sau"; flipping it asks the engine', async () => {
+    const t = mount()
+    await screen.findByText('Cỡ chữ phụ đề: 100%')
+    const toggle = screen.getByRole('switch', { name: 'Dùng bảng thuật ngữ khi dịch' }) as HTMLInputElement
+    expect(toggle.checked).toBe(true)
+    expect(screen.getByText('Áp dụng từ phiên dịch sau.')).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(toggle)
+    })
+    expect(t.manageSettings.setGlossaryEnabled).toHaveBeenCalledWith(false)
+  })
+
+  it('shows the state the engine confirmed when it is off', async () => {
+    mount({}, view({ glossaryEnabled: false }))
+    await screen.findByText('Cỡ chữ phụ đề: 100%')
+    expect((screen.getByRole('switch', { name: 'Dùng bảng thuật ngữ khi dịch' }) as HTMLInputElement).checked).toBe(false)
   })
 })

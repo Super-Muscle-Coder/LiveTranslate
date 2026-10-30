@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-25#010
-# last_updated_at: 2026-10-25T00:00:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -102,6 +102,15 @@
 #       Mã CŨ (HEAD, trung vị, không khởi động) trên cùng đoạn: vi {0.208, 511, 125}, en {0.707, 1654, 204}. Qua POST assess: mới {rtf 0.625, 1435, 250} mức minimum;
 #       cũ {0.686, 1530, 220}. Dao động giữa các lần chạy của asr_rtf (0,62-0,78) lớn hơn khác biệt do phép gộp; mức máy ở biên là nhạy (xem NOTES).
 #     recorded_at: 2026-10-25T01:30:00+07:00
+#   - claim: >
+#       Test translate_live (e009b) khóa: session_stopped đúng thứ tự và chỉ khi user_stop; get_packs_in_use gồm VAD, ASR, mọi chặng
+#       MT, cả lúc hiệu chuẩn; hồ sơ mới áp dụng từ phiên sau; câu chốt rỗng không tính trong hiệu chuẩn; giữ chỗ phiên, 503, linger,
+#       stop giữa chừng của replay-web.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\translate_live -q
+#     result: >
+#       translate_live 213 passed; 18 phép cắn trong plan: tất cả bị test bắt; cả bộ engine 2024 passed + 32 skipped x3.
+#     recorded_at: 2026-10-27T09:34:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -147,6 +156,24 @@
 #       và mic_lost không dừng phiên; KHÔNG phải sửa mã (tests/web/test_mic_notices_ws.py). capture_notice.stream_ms là integer >= 0 (không null) nên Router từ chối null.
 #       (e) Tiền đề cũ hết hiệu lực nên đổi: test_translate_live_calibration (kịch bản 1 câu -> 3 câu, trung vị -> max).
 #     written_at: 2026-10-25
+#   - content: >
+#       E-009b: (1) session_stopped: _announce_stopped trong _stop, SAU _drain/end_translation (mọi bản dịch đã xả) và TRƯỚC
+#       session_end, chỉ khi reason còn là user_stop (sau khi failing đổi thành error thì không phát); stream_ms =
+#       (chunks_total-1)*chunk_ms, null nếu 0 khối. (2) get_packs_in_use: session.pack_ids đặt ngay sau khi parse tuyến trong _begin;
+#       lần hiệu chuẩn đặt _calibration_pack_ids sau _plan_clips. (3) run_web_file (engine replay-web): cờ _reserved giữ chỗ ngay
+#       (start/run_calibration/_open đều kiểm), get_state trả active true, current null khi đang giữ chỗ không có phiên; chờ
+#       wait_for_subscriber (503 thành UiNotConnected, 503 ERR_NOT_READY), _open(reserved=True), phiên chạy bằng đúng đường mã
+#       run_file, _linger (đồng hồ tiêm được: clock.sleep) giữ chỗ thêm ui_linger_ms. start() kiểm chỗ TRƯỚC hồ sơ máy nên 409 thắng
+#       503. (4) session_started mang log_text. (5) CalibrationClips(directory, max_channels): WAV PCM 16 bit, 1-2 kênh, mọi tần số
+#       (capture_audio đã đổi tần số và trộn kênh khi phát, adapter chỉ kiểm và đọc độ dài; không cần soxr thêm ở đây).
+#     written_at: 2026-10-27
+#   - content: >
+#       Router: OrderParser (lớp cha) chứa các hàm kiểm đơn bắt đầu phiên để Main kiểm web_replay_order TRƯỚC khi mở máy chủ qua hàm
+#       cấp module parse_web_replay_order mà không thêm phương thức công khai ngoài hợp đồng. Miền ui_wait_ms/ui_linger_ms ở
+#       configs.toml. Test cũ đổi: test_translate_live_flow.py::test_start_order_and_session_started_shape (khóa log_text mới);
+#       test_translate_live_clips.py (spec 'chỉ 16 kHz mono' đổi theo C3); test_translate_live_contract.py (hợp đồng 1.2.0: hai điểm
+#       mới, khóa kiểu mới).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -170,6 +197,7 @@ from .entities import (
     LEVEL_INFO,
     LEVEL_WARN,
     TIER_NONE,
+    UiNotConnected,
     MachineProfile,
     NotReady,
     ClipInvalid,
@@ -232,6 +260,7 @@ class _Session:
         self.accepting = True
         self.mt_enabled = False
         self.log_path = ""
+        self.pack_ids: tuple = ()
         self.started: dict | None = None
         self.summary: dict | None = None
         self.failing = False
@@ -275,9 +304,11 @@ class TranslateLiveService:
         self._pipe = pipeline
         self._clock = clock
         self._ids = id_source
-        self._clips = clips or CalibrationClips(config.calibration_clips_dir, config.sample_rate_hz, config.channels)
+        self._clips = clips or CalibrationClips(config.calibration_clips_dir, config.calibration_clip_max_channels)
         self._lock = threading.Lock()
         self._calibrating = False
+        self._calibration_pack_ids: tuple = ()
+        self._reserved = False  # engine replay-web: phiên được giữ chỗ từ lúc lệnh bắt đầu tới lúc trả
         self._clip: _ClipRun | None = None
         self._profile: MachineProfile | None = None
         self._current: _Session | None = None
@@ -292,13 +323,25 @@ class TranslateLiveService:
 
     def get_state(self) -> dict:
         with self._lock:
-            session = self._current
+            session, reserved = self._current, self._reserved
         if session is None or session.state not in (STATE_RUNNING, STATE_STOPPING):
-            return {"active": False, "current": None}
+            return {"active": reserved, "current": None}
         return {"active": True, "current": copy.deepcopy(session.started)}
+
+    def get_packs_in_use(self) -> dict:
+        """pack_id của mọi gói mà phiên đang chạy (kể cả đang khởi động/dừng) hay lần hiệu chuẩn đang chạy dùng; rỗng khi không có."""
+        with self._lock:
+            session, calibration = self._current, self._calibration_pack_ids
+        ids = set(calibration)
+        if session is not None:
+            ids.update(session.pack_ids)
+        return {"pack_ids": sorted(ids)}
 
     def start(self, request: SessionStartRequest) -> dict:
         with self._lock:
+            if self._current is not None or self._calibrating or self._reserved:
+                # Chỗ phiên (kể cả chỗ giữ của replay-web) thắng "chưa có hồ sơ máy": 409 trước 503.
+                raise SessionConflict("a session or a calibration is already active")
             profile = self._profile
         if profile is None:
             raise NotReady("no machine profile")
@@ -333,6 +376,44 @@ class TranslateLiveService:
             if self._last_summary is session.summary:
                 self._last_summary = None
         return session.summary
+
+    def run_web_file(self, session_request: SessionStartRequest, ui_wait_ms: int, ui_linger_ms: int) -> dict:
+        """engine replay-web (R4): giữ chỗ ngay, chờ một giao diện, phát phiên tệp như run_file, giữ chỗ thêm ui_linger_ms rồi trả tóm tắt."""
+        with self._lock:
+            if self._current is not None or self._calibrating or self._reserved:
+                raise SessionConflict("a session or a calibration is already active")
+            self._reserved = True
+        try:
+            try:
+                self._pipe.wait_for_subscriber(ui_wait_ms)
+            except PortFailure as exc:
+                if exc.label == 503:
+                    raise UiNotConnected("no UI connected within ui_wait_ms") from exc
+                raise
+            session = self._open(session_request, session_request.tuning, TIER_NONE, reserved=True)
+            try:
+                while not session.done.wait(self._config.wait_poll_ms / MS_PER_SECOND):
+                    pass
+            except KeyboardInterrupt:
+                self._stop(session, ENDED_USER_STOP, None)
+                raise
+            self._linger(ui_linger_ms)
+            with self._lock:
+                if self._last_summary is session.summary:
+                    self._last_summary = None
+            return session.summary
+        finally:
+            with self._lock:
+                self._reserved = False
+
+    def _linger(self, linger_ms: int) -> None:
+        """Giữ máy chủ thêm để các xác nhận đã vẽ cuối cùng kịp tới. Chia nhỏ theo wait_poll_ms để Ctrl+C ngắt được."""
+        deadline = self._clock.monotonic() + linger_ms / MS_PER_SECOND
+        while True:
+            remaining = deadline - self._clock.monotonic()
+            if remaining <= 0:
+                return
+            self._clock.sleep(min(remaining, self._config.wait_poll_ms / MS_PER_SECOND))
 
     # ---- đầu nhận từ workflow khác (L7, L8); False = nhãn 409 ----
 
@@ -401,16 +482,22 @@ class TranslateLiveService:
     def run_calibration(self, tuning: SessionTuning) -> dict:
         """Chạy chuỗi thật (thu theo thời gian thực, nhận dạng và dịch cùng lúc) trên từng đoạn mẫu; không phát phụ đề."""
         with self._lock:
-            if self._current is not None or self._calibrating:
+            if self._current is not None or self._calibrating or self._reserved:
                 raise SessionConflict("a session or a calibration is already active")
             self._calibrating = True
         started = self._clock.monotonic()
         try:
             plans = self._plan_clips()
+            with self._lock:
+                self._calibration_pack_ids = tuple(sorted({
+                    pack["pack_id"] for _clip, _path, _ms, route in plans
+                    for pack in (route.vad_pack, route.asr_pack, *(hop["pack"] for hop in route.mt_hops))
+                }))
             results = [self._measure_clip(plan, tuning) for plan in plans]
         finally:
             with self._lock:
                 self._calibrating = False
+                self._calibration_pack_ids = ()
                 self._clip = None
         self._log_calibration(tuning, results, (self._clock.monotonic() - started) * MS_PER_SECOND)
         return {"tuning": tuning.as_dict(), "clips": results}
@@ -558,9 +645,9 @@ class TranslateLiveService:
 
     # ---- bắt đầu (L3) ----
 
-    def _open(self, request: SessionStartRequest, tuning: SessionTuning, tier: str) -> _Session:
+    def _open(self, request: SessionStartRequest, tuning: SessionTuning, tier: str, *, reserved: bool = False) -> _Session:
         with self._lock:
-            if self._current is not None or self._calibrating:
+            if self._current is not None or self._calibrating or (self._reserved and not reserved):
                 raise SessionConflict("a session or a calibration is already active")
             self._last_summary = None
             session = _Session(self._ids.new(), request, tuning, tier)
@@ -580,6 +667,9 @@ class TranslateLiveService:
     def _begin(self, session: _Session) -> None:
         request, tuning, sid = session.request, session.tuning, session.session_id
         route = parse_pack_route(self._pipe.resolve_route(request.direction.as_dict()))
+        session.pack_ids = tuple(sorted({
+            pack["pack_id"] for pack in (route.vad_pack, route.asr_pack, *(hop["pack"] for hop in route.mt_hops))
+        }))
         session.mt_enabled = bool(route.mt_hops)
         undo: list = []
         session.log_path = self._events.begin_session(sid, request.log_text)
@@ -612,6 +702,7 @@ class TranslateLiveService:
         if session.tier != TIER_NONE:
             session.started = make_session_started(
                 sid, request.direction, route.pivot_used, tuning.partials_enabled, session.tier, session.log_path,
+                request.log_text,
             )
         session.state = STATE_RUNNING
         self._pipe.publish_notice(make_session_notice(sid, LEVEL_INFO, "session_ready", None, None))
@@ -658,6 +749,8 @@ class TranslateLiveService:
                 self._attempt("end_translation", lambda: self._pipe.end_translation({"session_id": sid}), None)
             if session.failing:
                 reason, error_code = ENDED_ERROR, ERROR_CODE_INTERNAL
+            if reason == ENDED_USER_STOP:
+                self._announce_stopped(session, report["chunks_total"])
             self._log(session, "session_end", detail=f"ended_reason={reason}")
             with session.lock:
                 finals, translated = session.final_count, session.translated_count
@@ -674,6 +767,13 @@ class TranslateLiveService:
                 self._last_summary = summary
             session.done.set()
             return summary
+
+    def _announce_stopped(self, session: _Session, chunks_total: int) -> None:
+        """Thông báo session_stopped (1.2.0): một lần, sau mọi bản tin phụ đề của phiên (bản dịch đã xả) và trước khi stop_session trả.
+        stream_ms = vị trí đầu của khối âm thanh cuối đã xử lý, null nếu chưa có khối nào."""
+        stream_ms = (chunks_total - 1) * self._config.chunk_ms if chunks_total > 0 else None
+        notice = make_session_notice(session.session_id, LEVEL_INFO, "session_stopped", None, stream_ms)
+        self._attempt("publish_notice", lambda: self._pipe.publish_notice(notice), None)
 
     def _drain(self, session: _Session) -> None:
         thread = session.translator

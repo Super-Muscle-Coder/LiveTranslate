@@ -137,10 +137,10 @@ export function describeEndpointConformance(
   inputs: Record<string, string[] | 'none'>,
 ): void {
   describe('Configs match api_contract.yaml', () => {
-    it('is the approved 1.1.0 these workflows were written against', () => {
-      expect(api.api_version).toBe('1.1.0')
+    it('is the approved 1.2.0 these workflows were written against', () => {
+      expect(api.api_version).toBe('1.2.0')
       expect(api.contract_state).toBe('approved')
-      expect(schema.schema_version).toBe('1.1.0')
+      expect(schema.schema_version).toBe('1.2.0')
     })
 
     for (const { key, workflow, endpoint } of refs) {

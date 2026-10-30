@@ -57,7 +57,8 @@ export default tseslint.config(
     files: ['src/logic/workflows/scaffold_ui/adapters.ts'],
     rules: {
       // localStorage and indexedDB stay forbidden here too (CLAUDE.md quy ước 12; U-001 finding F1).
-      'no-restricted-globals': globalsRule(['window', 'document', 'navigator', 'localStorage', 'indexedDB', ...BYPASS]),
+      // `document` is allowed since U-004 only for createFileDownloader (a temporary <a download> to save a fetched Blob).
+      'no-restricted-globals': globalsRule(['window', 'navigator', 'localStorage', 'indexedDB', ...BYPASS]),
       'no-restricted-properties': 'off',
     },
   },

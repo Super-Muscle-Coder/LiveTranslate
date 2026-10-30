@@ -15,6 +15,14 @@ calibration_realtime_factor = 1.0
 calibration_wait_margin_s = 30
 # Số câu chốt tối thiểu một đoạn phải cho; ít hơn thì đoạn mẫu không đủ để đo (ERR_PACK_INVALID).
 calibration_min_sentences = 3
+# Số kênh tối đa của đoạn mẫu (WAV PCM 16 bit, mọi tần số, một hoặc hai kênh; capture_audio đổi về 16 kHz mono khi phát).
+calibration_clip_max_channels = 2
+
+# engine replay-web (E-009b R2): miền hợp lệ của web_replay_order. ui_wait_ms: chờ giao diện kết nối; ui_linger_ms: giữ máy chủ sau phiên.
+ui_wait_ms_min = 1000
+ui_wait_ms_max = 600000
+ui_linger_ms_min = 0
+ui_linger_ms_max = 60000
 
 # Câu khởi động: dịch một lần (bỏ kết quả, không đo) trước khi thu mỗi đoạn để lần dịch đầu không mang chi phí nạp nguội.
 # Khóa là ngôn ngữ nguồn của đoạn.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import bisect
 import json
 import re
 import statistics
@@ -11,7 +12,8 @@ ERR_DATASET_INVALID = "ERR_DATASET_INVALID"
 
 QUERY_KEYS = ("run_dir", "dataset_dir")
 PERCENTILE_KEYS = ("median", "p95", "sample_count")
-LATENCY_KEYS = ("first_text_ms", "finalize_ms", "translation_ms", "translate_only_ms", "asr_rtf_median")
+LATENCY_KEYS = ("first_text_ms", "finalize_ms", "translation_ms", "translate_only_ms", "asr_rtf_median",
+                "finalize_decode_ms")
 RESOURCE_KEYS = ("cpu_p95_percent", "rss_peak_mb", "rss_last_mb")
 CLIP_SCORE_KEYS = (
     "clip_id", "speaker_id", "ref_words", "asr_errors", "ref_chars", "asr_char_errors", "chrf_plus_plus", "comet",
@@ -20,6 +22,7 @@ CLIP_SCORE_KEYS = (
 RUN_SCORE_KEYS = (
     "run_id", "label", "direction", "clip_scores", "latency", "resources", "flicker_ratio",
     "mean_revisions_per_segment", "placeholders_broken", "chunks_dropped", "reading_speed_over_limit_ratio",
+    "unassigned_segments",
 )
 DIRECTION_KEYS = ("source_lang", "target_lang")
 
@@ -137,6 +140,7 @@ class EventNames:
     translate_done: str
     message_sent: str
     placeholder_broken: str
+    clock_offset_estimated: str
     ui_rendered: str
 
 
@@ -149,8 +153,14 @@ class ScoreRunConfig:
     reading_limits: dict[str, float]
     events: EventNames
     message_kind_translation: str
-    decode_ms_prefix: str
+    message_kind_partial: str
+    message_kind_final: str
+    decode_ms_pattern: str
     first_partial_update_index: int
+    clock_tolerance_ms: float
+    max_unacked_ratio: float
+    process_log_prefix: str
+    process_log_suffix: str
     tone_marks: frozenset[str]
     apostrophes: tuple[str, ...]
     number_pattern: str
@@ -175,8 +185,11 @@ class ScoreRunConfig:
             gap_assign_ms=raw["gap_assign_ms"], p95_percent=raw["p95_percent"],
             reading_limits={k: float(v) for k, v in raw["reading_limits_chars_per_second"].items()},
             events=EventNames(**raw["events"]),
-            message_kind_translation=fields["message_kind_translation"], decode_ms_prefix=fields["decode_ms_prefix"],
-            first_partial_update_index=fields["first_partial_update_index"],
+            message_kind_translation=fields["message_kind_translation"],
+            message_kind_partial=fields["message_kind_partial"], message_kind_final=fields["message_kind_final"],
+            decode_ms_pattern=fields["decode_ms_pattern"], first_partial_update_index=fields["first_partial_update_index"],
+            clock_tolerance_ms=float(raw["ui"]["clock_tolerance_ms"]), max_unacked_ratio=float(raw["ui"]["max_unacked_ratio"]),
+            process_log_prefix=raw["ui"]["process_log_prefix"], process_log_suffix=raw["ui"]["process_log_suffix"],
             tone_marks=frozenset(norm["tone_marks"]), apostrophes=tuple(norm["apostrophes"]),
             number_pattern=norm["number_pattern"], max_spoken_number=norm["max_spoken_number"],
             tone_rules=tuple(ToneRule(r["first"], tuple(r["second"])) for r in norm["tone_rules"]),
@@ -234,6 +247,8 @@ class RunInfo:
     log_events_path: str
     resource_samples_path: str
     chunks_dropped: int
+    session_id: str
+    ui_client_id: str | None
 
     @classmethod
     def from_manifest(cls, raw: object) -> "RunInfo":
@@ -247,7 +262,8 @@ class RunInfo:
                     for o in raw["clip_offsets"]
                 ),
                 log_events_path=_str(raw["log_events_path"]), resource_samples_path=_str(raw["resource_samples_path"]),
-                chunks_dropped=_int(raw["session"]["chunks_dropped"]),
+                chunks_dropped=_int(raw["session"]["chunks_dropped"]), session_id=_str(raw["session"]["session_id"]),
+                ui_client_id=None if raw["ui_client_id"] is None else _str(raw["ui_client_id"]),
             )
         except (KeyError, TypeError, ValueError):
             raise RunInvalid("run manifest is not valid", "run_manifest") from None
@@ -276,6 +292,11 @@ class LogEvent:
     text: str | None
     detail: str | None
     mono_ms: float | None
+    wall_ms: float | None = None
+    session_id: str | None = None
+    peer_wall_ms: float | None = None
+    clock_offset_ms: float | None = None
+    client_id: str | None = None
 
     @classmethod
     def from_json_line(cls, line: str) -> "LogEvent":
@@ -292,6 +313,11 @@ class LogEvent:
                 text=raw["text"] if isinstance(raw.get("text"), str) else None,
                 detail=raw["detail"] if isinstance(raw.get("detail"), str) else None,
                 mono_ms=float(raw["mono_ms"]) if _is_number(raw.get("mono_ms")) else None,
+                wall_ms=float(raw["wall_ms"]) if _is_number(raw.get("wall_ms")) else None,
+                session_id=raw["session_id"] if isinstance(raw.get("session_id"), str) else None,
+                peer_wall_ms=float(raw["peer_wall_ms"]) if _is_number(raw.get("peer_wall_ms")) else None,
+                clock_offset_ms=float(raw["clock_offset_ms"]) if _is_number(raw.get("clock_offset_ms")) else None,
+                client_id=raw["client_id"] if isinstance(raw.get("client_id"), str) else None,
             )
         except (ValueError, TypeError) as exc:
             raise ValueError("log line is not a log_event") from exc
@@ -388,11 +414,15 @@ class SegmentRecord:
     final: LogEvent | None = None
     translate_done: LogEvent | None = None
     translation_sent: LogEvent | None = None
+    partial_sent: LogEvent | None = None       # message_sent đầu tiên có detail source_partial
+    final_sent: LogEvent | None = None         # message_sent đầu tiên có detail source_final
     speech_start_ms: int | None = None
 
 
-def group_segments(events: list[LogEvent], names: EventNames, translation_kind: str) -> dict[int, SegmentRecord]:
-    """Gom sự kiện theo segment_id: chữ tạm theo thứ tự tệp, câu chốt, bản dịch xong, bản tin bản dịch rời engine."""
+def group_segments(events: list[LogEvent], names: EventNames, translation_kind: str, partial_kind: str | None = None,
+                   final_kind: str | None = None) -> dict[int, SegmentRecord]:
+    """Gom sự kiện theo segment_id: chữ tạm theo thứ tự tệp, câu chốt, bản dịch xong, bản tin rời engine (bản dịch, chữ tạm
+    đầu, câu gốc chốt đầu; hai loại sau chỉ khi người gọi đưa `partial_kind`, `final_kind`)."""
     segments: dict[int, SegmentRecord] = {}
     for event in events:
         if event.segment_id is None:
@@ -406,6 +436,12 @@ def group_segments(events: list[LogEvent], names: EventNames, translation_kind: 
             record.translate_done = event
         elif event.event == names.message_sent and event.detail == translation_kind and record.translation_sent is None:
             record.translation_sent = event
+        elif event.event == names.message_sent and partial_kind is not None and event.detail == partial_kind \
+                and record.partial_sent is None:
+            record.partial_sent = event
+        elif event.event == names.message_sent and final_kind is not None and event.detail == final_kind \
+                and record.final_sent is None:
+            record.final_sent = event
         elif event.event == names.speech_start and record.speech_start_ms is None:
             record.speech_start_ms = event.stream_ms
     return segments
@@ -479,3 +515,69 @@ class RunScore:
     placeholders_broken: int
     chunks_dropped: int
     reading_speed_over_limit_ratio: float | None
+    unassigned_segments: int = 0
+
+
+# ---------------------------------------------------------------------------------------------------- Q10: decode_ms
+def parse_decode_ms(detail: str | None, pattern: str) -> float | None:
+    """`detail` của final_emitted: không có thì None; có mà không đúng dạng của hợp đồng thì ValueError (nhật ký trái hợp đồng)."""
+    if detail is None:
+        return None
+    match = re.match(pattern, detail)
+    if match is None:
+        raise ValueError("final_emitted.detail is not decode_ms=<x.y>")
+    return float(match.group(1))
+
+
+# ---------------------------------------------------------------------------------------------------- bảng U: mốc giao diện vẽ
+def ordered_events(process_events: list[LogEvent], session_events: list[LogEvent]) -> list[LogEvent]:
+    """Gộp hai nhật ký theo wall_ms (đồng hồ hệ thống của engine). Cùng wall_ms: nhật ký tiến trình trước (lượt hỏi giờ đến trước)."""
+    tagged = [(e.wall_ms if e.wall_ms is not None else float("-inf"), rank, index, e)
+              for rank, group in enumerate((process_events, session_events)) for index, e in enumerate(group)]
+    tagged.sort(key=lambda item: item[:3])
+    return [item[3] for item in tagged]
+
+
+def ui_render_points(events: list[LogEvent], names: EventNames, client_id: str, session_id: str) -> list[tuple[int, float]]:
+    """[(count, thời điểm vẽ theo đồng hồ engine)] của các ui_rendered của ĐÚNG giao diện `client_id` trong ĐÚNG phiên.
+
+    Đồng hồ giao diện đổi về đồng hồ engine bằng peer_wall_ms − clock_offset_ms (clock_offset_ms = giao diện trừ engine) với
+    độ lệch của clock_offset_estimated gần nhất của cùng client_id ghi trước đó; chưa có lượt nào trước thì dùng lượt đầu tiên.
+    """
+    first = next((e.clock_offset_ms for e in events if e.event == names.clock_offset_estimated and e.client_id == client_id
+                  and e.clock_offset_ms is not None), None)
+    current = None
+    points: list[tuple[int, float]] = []
+    for e in events:
+        if e.event == names.clock_offset_estimated and e.client_id == client_id and e.clock_offset_ms is not None:
+            current = e.clock_offset_ms
+        elif e.event == names.ui_rendered and e.client_id == client_id and e.session_id == session_id \
+                and e.count is not None and e.peer_wall_ms is not None:
+            offset = current if current is not None else first
+            if offset is None:
+                raise RunInvalid("UI client has no clock offset estimate", "clock_offset")
+            points.append((e.count, e.peer_wall_ms - offset))
+    return points
+
+
+@dataclass(frozen=True)
+class RenderIndex:
+    """render(seq) = nhỏ nhất của thời điểm vẽ trên các xác nhận có count >= seq (xác nhận dồn)."""
+
+    counts: tuple[int, ...]
+    suffix_min: tuple[float, ...]
+
+    @classmethod
+    def build(cls, points: list[tuple[int, float]]) -> "RenderIndex":
+        ordered = sorted(points)
+        best: list[float] = []
+        running = float("inf")
+        for _, moment in reversed(ordered):
+            running = min(running, moment)
+            best.append(running)
+        best.reverse()
+        return cls(tuple(count for count, _ in ordered), tuple(best))
+
+    def at(self, seq: int) -> float | None:
+        index = bisect.bisect_left(self.counts, seq)
+        return None if index >= len(self.counts) else self.suffix_min[index]

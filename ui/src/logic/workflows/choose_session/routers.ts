@@ -9,6 +9,11 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
       return services.prepare()
     },
 
+    // Reads only the running session (used by the screens that never list micros, like the subtitles-only window).
+    readSession(): Promise<ViewResult<SessionView>> {
+      return services.readSession()
+    },
+
     // `selectedDeviceId` is the micro now selected; the answer says which stays selected.
     refreshDevices(selectedDeviceId: string): Promise<ViewResult<DeviceListView>> {
       return services.refreshDevices(selectedDeviceId)
@@ -44,7 +49,7 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
 
 // Everything the screens zone needs, importable from this file only (R8).
 export type ChooseSessionRouters = ReturnType<typeof createChooseSessionRouters>
-export type { ViewResult } from '../../shared/results'
+export type { GuideContent, ViewResult } from '../../shared/results'
 export type {
   DeviceDraft,
   DeviceListView,

@@ -33,6 +33,8 @@ describe('load', () => {
         showSourceLine: false,
         measurementMode: false,
         glossaryEnabled: true,
+        canSmaller: true,
+        canLarger: true,
         selection: { sourceLang: 'vi', targetLang: 'en', deviceName: 'Mic', hostApi: null, measurementMode: false },
       },
     })

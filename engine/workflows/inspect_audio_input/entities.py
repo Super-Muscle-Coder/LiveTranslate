@@ -50,10 +50,22 @@ class InspectAudioInputConfig:
     dbfs_full_scale: int
     dbfs_decimals: int
     mono_fallback_max_channels: int
+    listed_host_apis: tuple
+    hidden_name_prefix: str
 
     @classmethod
     def from_values(cls, internal: dict) -> "InspectAudioInputConfig":
-        return cls(**internal)
+        values = dict(internal)
+        values["listed_host_apis"] = tuple(values["listed_host_apis"])
+        return cls(**values)
+
+    def lists(self, device: "DeviceInfo") -> bool:
+        """Thiết bị có được liệt kê và thăm dò không (A8)."""
+        return (
+            device.max_input_channels >= 1
+            and device.host_api in self.listed_host_apis
+            and not device.name.startswith(self.hidden_name_prefix)
+        )
 
 
 def make_audio_device(info: DeviceInfo) -> dict:

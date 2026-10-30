@@ -8,6 +8,8 @@ SESSION_NOTICE_KEYS = ("session_id", "level", "code", "detail", "stream_ms")
 STREAM_MESSAGE_KEYS = ("seq", "channel", "engine_wall_ms", "subtitle", "notice")
 RENDER_ACK_KEYS = ("client_id", "session_id", "seq", "rendered_wall_ms")
 CLOCK_PROBE_KEYS = ("client_id", "client_wall_ms")
+SUBSCRIBER_WAIT_KEYS = ("timeout_ms",)
+SUBSCRIBER_INFO_KEYS = ("client_id", "clock_offset_ms")
 CLOCK_PROBE_REPLY_KEYS = ("client_wall_ms", "engine_wall_ms")
 
 KIND_PARTIAL = "source_partial"
@@ -16,7 +18,7 @@ KIND_TRANSLATION = "translation"
 DISPLAY_KINDS = (KIND_PARTIAL, KIND_FINAL, KIND_TRANSLATION)
 NOTICE_LEVELS = ("info", "warn", "error")
 NOTICE_CODES = (
-    "session_ready", "source_ended", "mic_silent", "mic_lost", "mic_recovered", "audio_dropped",
+    "session_ready", "source_ended", "session_stopped", "mic_silent", "mic_lost", "mic_recovered", "audio_dropped",
     "low_quality_microphone", "partials_paused_overload", "mt_fallback_active", "recognition_failed",
     "translation_failed",
 )

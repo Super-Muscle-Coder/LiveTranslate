@@ -1,5 +1,7 @@
 // Entities of `show_subtitles`: types only. The frames it receives (stream_message, display_item, session_notice)
-// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v1.1.0 by its own conformance test.
+// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v1.2.0 by its own conformance test.
+
+import type { GuideContent } from '../../shared/results'
 
 export type NoticeSeverity = 'info' | 'warning' | 'problem'
 // What a notice says about the session: it is (now) running, it ended, or nothing.
@@ -35,6 +37,8 @@ export type SubtitleBoardView = {
   // latest notice sentence (null when none yet); cleared by clear()
   noticeText: string | null
   noticeSeverity: NoticeSeverity | null
+  // how to fix what the notice says (plan U-004 L1: mic_silent -> the Windows microphone permission); null when there is none
+  noticeGuide: GuideContent | null
   // what to acknowledge once this view has been painted; null before any frame
   paintTarget: PaintTarget | null
 }

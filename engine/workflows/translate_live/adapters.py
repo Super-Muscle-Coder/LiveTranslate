@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .entities import CAPTURE_REPORT_KEYS, TRANSLATED_SEGMENT_KEYS, ClipInvalid, ClipMissing
+from .entities import CAPTURE_REPORT_KEYS, SUBSCRIBER_INFO_KEYS, TRANSLATED_SEGMENT_KEYS, ClipInvalid, ClipMissing
 
 CONFIGS_TOML = Path(__file__).with_name("configs.toml")
 LABEL_OK = 200
@@ -32,6 +32,9 @@ class SystemClock:
     def monotonic(self) -> float:
         return time.monotonic()
 
+    def sleep(self, seconds: float) -> None:
+        time.sleep(seconds)
+
     def process_cpu(self) -> float:
         """Giây CPU của cả tiến trình (mọi luồng); chỉ để đo hiệu chuẩn."""
         return time.process_time()
@@ -44,10 +47,9 @@ PCM_SAMPLE_WIDTH_BYTES = 2  # sample_format int16_le của audio_pcm_format
 class CalibrationClips:
     """Đoạn hiệu chuẩn đi kèm bộ cài (C2). Chỉ đọc; không tạo âm thanh."""
 
-    def __init__(self, directory: str, sample_rate_hz: int, channels: int) -> None:
+    def __init__(self, directory: str, max_channels: int) -> None:
         self._dir = directory
-        self._rate = sample_rate_hz
-        self._channels = channels
+        self._max_channels = max_channels
 
     def path_of(self, file_name: str) -> str:
         path = os.path.join(self._dir, file_name)
@@ -62,8 +64,9 @@ class CalibrationClips:
                 frames = clip.getnframes()
         except (wave.Error, EOFError, OSError) as exc:
             raise ClipInvalid(f"{os.path.basename(path)}: {type(exc).__name__}") from exc
-        if rate != self._rate or channels != self._channels or width != PCM_SAMPLE_WIDTH_BYTES:
-            raise ClipInvalid(f"{os.path.basename(path)}: expected {self._rate} Hz, {self._channels} channel, 16-bit PCM")
+        # Mọi tần số: capture_audio (nguồn tệp) tự đổi về 16 kHz mono bằng soxr và lấy trung bình hai kênh khi phát đoạn.
+        if rate < 1 or not 1 <= channels <= self._max_channels or width != PCM_SAMPLE_WIDTH_BYTES:
+            raise ClipInvalid(f"{os.path.basename(path)}: expected 16-bit PCM WAV with 1 to {self._max_channels} channels")
         return int(frames * MS_PER_SECOND / rate)
 
 
@@ -100,6 +103,7 @@ class PipelinePorts:
     end_translation: Callable
     publish_item: Callable
     publish_notice: Callable
+    wait_for_subscriber: Callable | None = None  # chỉ engine replay-web cần (publish_subtitles.wait_for_subscriber)
 
 
 class Pipeline:
@@ -144,6 +148,15 @@ class Pipeline:
 
     def end_translation(self, request: dict) -> None:
         self._call("end_translation", request)
+
+    def wait_for_subscriber(self, timeout_ms: int) -> dict:
+        """Chờ một giao diện đã mở luồng phụ đề và hỏi giờ; 503 (hết hạn) thành PortFailure(503)."""
+        if self._ports.wait_for_subscriber is None:
+            raise PortFailure(500, None)
+        body = self._call("wait_for_subscriber", {"timeout_ms": timeout_ms})
+        if not isinstance(body, dict) or not set(SUBSCRIBER_INFO_KEYS) <= set(body):
+            raise PortFailure(500, None)
+        return {k: body[k] for k in SUBSCRIBER_INFO_KEYS}
 
     def publish_item(self, item: dict) -> None:
         self._publish("publish_item", item)

@@ -2,7 +2,7 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_by: coding-agent@2026-10-27#U004
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -71,7 +71,8 @@
 //       Runner: coding agent U002, no human on the micro.
 //
 // NOTES:
-//   - Pages listed in docs/i1_decomposition.md but not yet in this table are intentional (U-003, U-004).
+//   - U-004: two menu pages added (machine_check "Kiểm tra máy", diagnostics "Chẩn đoán"), each with a walkthrough.yaml.
+//   - Pages listed in docs/i1_decomposition.md but not yet in this table are intentional.
 //   - FALLBACK_DISPLAY (shared/SubtitleBoard.tsx) is what the subtitles look like when GET /settings failed; the failure
 //     is shown beside them, never hidden.
 // ===WCA-CHECKPOINT-END===
@@ -79,7 +80,9 @@ import type { ComponentType } from 'react'
 import { PAGE_KEYS } from './page_keys'
 import type { PageKey } from './page_keys'
 import { ConnectionStatusPage } from './pages/connection_status/ConnectionStatusPage'
+import { DiagnosticsPage } from './pages/diagnostics/DiagnosticsPage'
 import { GlossaryPage } from './pages/glossary/GlossaryPage'
+import { MachineCheckPage } from './pages/machine_check/MachineCheckPage'
 import { PacksPage } from './pages/packs/PacksPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { SessionSetupPage } from './pages/session_setup/SessionSetupPage'
@@ -103,6 +106,8 @@ export const NAVIGATION: readonly NavigationEntry[] = [
   { key: PAGE_KEYS.packs, title: 'Gói ngôn ngữ', layout: 'main', inMenu: true, page: PacksPage },
   { key: PAGE_KEYS.glossary, title: 'Thuật ngữ', layout: 'main', inMenu: true, page: GlossaryPage },
   { key: PAGE_KEYS.settings, title: 'Cài đặt', layout: 'main', inMenu: true, page: SettingsPage },
+  { key: PAGE_KEYS.machineCheck, title: 'Kiểm tra máy', layout: 'main', inMenu: true, page: MachineCheckPage },
+  { key: PAGE_KEYS.diagnostics, title: 'Chẩn đoán', layout: 'main', inMenu: true, page: DiagnosticsPage },
   { key: PAGE_KEYS.connectionStatus, title: 'Kết nối', layout: 'main', inMenu: true, page: ConnectionStatusPage },
   { key: PAGE_KEYS.subtitlesOnly, title: 'Chỉ phụ đề', layout: 'bare', inMenu: false, page: SubtitlesOnlyPage },
 ]

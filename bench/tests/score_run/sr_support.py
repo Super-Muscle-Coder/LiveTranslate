@@ -151,7 +151,9 @@ def write_run(root: Path, name: str, dataset_dir: Path, clip_offsets: list[tuple
               *, label: str = "synthetic-cfg", dataset_id: str = "synthetic-set", direction=("vi", "en"),
               samples: list[tuple[float, float]] | None = None, extra_events: list[dict] | None = None,
               session_detail: str = "engine_version=0.0.0-test;asr=asr-a@1;mt=mt-a@1;asr_threads=1;mt_threads=1;partials=true",
-              cpu_core_limit: int | None = None, chunks_dropped: int = 0, repeat_index: int = 0) -> Path:
+              cpu_core_limit: int | None = None, chunks_dropped: int = 0, repeat_index: int = 0,
+              ui_client_id: str | None = None, ui_browser: str | None = None,
+              process_events: list[dict] | None = None) -> Path:
     """Dựng thư mục `synthetic_run_<name>` đủ run_manifest.json, log_events.jsonl, resource_samples.jsonl."""
     run_dir = root / "runs" / f"synthetic_run_{name}"
     run_dir.mkdir(parents=True)
@@ -161,6 +163,9 @@ def write_run(root: Path, name: str, dataset_dir: Path, clip_offsets: list[tuple
     rows += extra_events or []
     rows.append(event("session_end", "session", 200_000.0))
     (run_dir / "log_events.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    if process_events is not None:        # B-004: nhật ký tiến trình `engine-*.jsonl` do `bench run-ui` chép vào thư mục lần chạy
+        (run_dir / "engine-20261023t000000.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in process_events), encoding="utf-8")
     sample_rows = samples or []
     (run_dir / "resource_samples.jsonl").write_text(
         "".join(json.dumps({"wall_ms": 1_700_000_000_000 + i * 1000, "cpu_percent": cpu, "rss_mb": rss}) + "\n"
@@ -177,6 +182,7 @@ def write_run(root: Path, name: str, dataset_dir: Path, clip_offsets: list[tuple
         "session": {"session_id": SESSION_ID, "ended_reason": "source_ended", "error_code": None, "audio_duration_ms": 25000,
                     "final_segment_count": len(segs), "translated_segment_count": len(segs), "chunks_dropped": chunks_dropped,
                     "log_path": "log_events.jsonl"},
+        "ui_client_id": ui_client_id, "ui_browser": ui_browser,
     }
     (run_dir / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
     return run_dir

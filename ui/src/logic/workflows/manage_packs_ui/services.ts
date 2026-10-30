@@ -54,7 +54,7 @@
 //   - Not run for real: a 409 (pack in use by a running session) and a 422 (not a pack) from the real engine; both are proved
 //     against the contract shapes in tests only. Connection lost half-way through an upload: tests only.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForError } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { ManagePacksUiAdapters } from './adapters'
 import type { ManagePacksUiConfigs } from './configs'
@@ -152,7 +152,7 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
 
   function rejected(operation: PackOperation, error: ErrorBody): ViewResult<never> {
     const table = cfg.errorMessages[operation]
-    const sentence = table?.[error.code] ?? cfg.errorMessages.common?.[error.code] ?? messages.contractViolation
+    const sentence = table?.[error.code] ?? cfg.errorMessages.common?.[error.code] ?? sentenceForError(error.code, {}, messages)
     return {
       kind: 'rejected',
       origin: 'system',

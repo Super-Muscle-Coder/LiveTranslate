@@ -2,8 +2,8 @@
 // workflow: check_machine_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-25#U002
-// last_updated_at: 2026-10-25T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: check_machine_ui-EXP-001
@@ -18,8 +18,10 @@
 //       answer the second with 409).
 //   - id: check_machine_ui-EXP-003
 //     content: >
-//       This is the minimal part: tier, source of the tier and the advice sentences. The full machine screen (hardware
-//       report, manual tier choice) is U-004.
+//       U-004 adds the machine page: loadDetails (hardware + profile, never measures), remeasure (the only caller that sends
+//       force_recalibration true; a failure puts the previous view back so the set-up page is not left on "failed"), chooseTier
+//       ('auto' = tier null). Every number is the engine's; no threshold or verdict colour (điều cấm 3). M8 needs no signal:
+//       both pages read this same workflow, so subscribeState tells the set-up page at once.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -39,11 +41,20 @@
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
-import type { ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection, unreachableMessage } from '../../shared/results'
+import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { CheckMachineUiAdapters } from './adapters'
 import type { CheckMachineUiConfigs } from './configs'
-import type { MachineProfile, MachineView } from './entities'
+import type {
+  HardwareReport,
+  HardwareRowView,
+  MachineDetailView,
+  MachineProfile,
+  MachineView,
+  MeasurementRowView,
+  ProfileDetailView,
+  TierChoiceId,
+} from './entities'
 
 export function createCheckMachineUiServices(
   adapters: CheckMachineUiAdapters,
@@ -59,8 +70,20 @@ export function createCheckMachineUiServices(
     progressText: null,
     failureText: null,
   }
+  const numbers = new Intl.NumberFormat(cfg.displayLocale)
+  const gigabytes = new Intl.NumberFormat(cfg.displayLocale, {
+    minimumFractionDigits: cfg.gigabyteFractionDigits,
+    maximumFractionDigits: cfg.gigabyteFractionDigits,
+  })
+  const ratios = new Intl.NumberFormat(cfg.displayLocale, {
+    minimumFractionDigits: cfg.rtfFractionDigits,
+    maximumFractionDigits: cfg.rtfFractionDigits,
+  })
+  const moments = new Intl.DateTimeFormat(cfg.displayLocale, { dateStyle: 'medium', timeStyle: 'short' })
   let view: MachineView = idleView
   let inflight: Promise<ViewResult<MachineView>> | null = null
+  let remeasuring = false
+  let hardwareRows: HardwareRowView[] = []
   const listeners = new Set<(view: MachineView) => void>()
 
   function publish(next: MachineView): void {
@@ -91,15 +114,24 @@ export function createCheckMachineUiServices(
   }
 
   function rejected(error: ErrorBody): ViewResult<never> {
-    return {
-      kind: 'rejected',
-      origin: 'system',
-      code: error.code,
-      message: cfg.errorMessages[error.code] ?? messages.contractViolation,
-      fieldErrors: {},
+    return systemRejection(error, sentenceForError(error.code, cfg.errorMessages, messages))
+  }
+
+  // Every failed call as the result the screen shows (never 'ok').
+  function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
+    switch (r.kind) {
+      case 'declared_error':
+        return rejected(r.error)
+      case 'unreachable':
+        return { kind: 'unreachable', message: unreachableMessage(r.reason, messages) }
+      case 'contract_violation':
+        return { kind: 'contract_violation', message: messages.contractViolation }
+      default:
+        return assertNever(r)
     }
   }
 
+  // The start-up path (U-002): publishes its progress and its failure for the set-up page.
   async function flow(): Promise<ViewResult<MachineView>> {
     publish(checking(cfg.checkingText))
     const existing = await adapters.getProfile()
@@ -112,28 +144,17 @@ export function createCheckMachineUiServices(
         progress = cfg.measuringText // no profile yet: the first measurement runs for 20-60 s
         break
       case 'unreachable':
-        return failed({ kind: 'unreachable', message: messages.unreachable })
+        return failed(failureOf(existing))
       case 'contract_violation':
-        return failed({ kind: 'contract_violation', message: messages.contractViolation })
+        return failed(failureOf(existing))
       default:
         return assertNever(existing)
     }
     publish(checking(progress))
     const assessed = await adapters.runAssessment(cfg.assessRequest)
-    switch (assessed.kind) {
-      case 'ok': {
-        publish(readyView(assessed.data))
-        return { kind: 'ok', view }
-      }
-      case 'declared_error':
-        return failed(rejected(assessed.error))
-      case 'unreachable':
-        return failed({ kind: 'unreachable', message: messages.unreachable })
-      case 'contract_violation':
-        return failed({ kind: 'contract_violation', message: messages.contractViolation })
-      default:
-        return assertNever(assessed)
-    }
+    if (assessed.kind !== 'ok') return failed(failureOf(assessed))
+    publish(readyView(assessed.data))
+    return { kind: 'ok', view }
   }
 
   function run(): Promise<ViewResult<MachineView>> {
@@ -143,6 +164,63 @@ export function createCheckMachineUiServices(
     })
     inflight = mine
     return mine
+  }
+
+  // ---- the machine page (plan U-004 M) ----
+
+  function gigabytesOf(megabytes: number): string {
+    return `${gigabytes.format(megabytes / cfg.megabytesPerGigabyte)} ${cfg.hardwareValueTexts.gigabyte}`
+  }
+
+  function hardwareRowsOf(h: HardwareReport): HardwareRowView[] {
+    const t = cfg.hardwareValueTexts
+    const l = cfg.hardwareLabels
+    return [
+      { label: l.os, value: `${h.os_name} (${t.build} ${h.os_build})` },
+      { label: l.cpu, value: h.cpu_name },
+      { label: l.cores, value: numbers.format(h.cpu_physical_cores) },
+      { label: l.threads, value: numbers.format(h.cpu_logical_threads) },
+      { label: l.avx2, value: h.cpu_has_avx2 ? t.yes : t.no },
+      { label: l.ram, value: gigabytesOf(h.ram_total_mb) },
+      { label: l.sticks, value: h.ram_stick_count === null ? t.unreadable : numbers.format(h.ram_stick_count) },
+      { label: l.channel, value: t.channel[h.ram_channel_mode] },
+      { label: l.disk, value: gigabytesOf(h.disk_free_mb) },
+      { label: l.webview2, value: h.webview2_version ?? t.noWebview2 },
+      { label: l.power, value: t.power[h.power_source] },
+    ]
+  }
+
+  function measurementRowsOf(m: NonNullable<MachineProfile['measurements']>): MeasurementRowView[] {
+    const t = cfg.measurementTexts
+    const ms = cfg.millisecondsUnit
+    return [
+      { label: t.finalize.label, value: `${numbers.format(m.finalize_ms)} ${ms}`, explanation: t.finalize.explanation },
+      { label: t.translate.label, value: `${numbers.format(m.translate_ms)} ${ms}`, explanation: t.translate.explanation },
+      { label: t.rtf.label, value: ratios.format(m.asr_rtf), explanation: t.rtf.explanation },
+    ]
+  }
+
+  function profileDetailOf(profile: MachineProfile): ProfileDetailView {
+    const manual = profile.tier_source === 'manual'
+    return {
+      tierText: cfg.tierDetailTexts[profile.tier],
+      sourceText: manual ? cfg.manualSourceText : `${cfg.measuredSourcePrefix} ${moments.format(profile.calibrated_wall_ms)}`,
+      tierChoiceId: manual ? profile.tier : 'auto',
+      measurements: profile.measurements === null ? null : measurementRowsOf(profile.measurements),
+      noMeasurementsText: profile.measurements === null ? cfg.noMeasurementsText : null,
+      adviceTexts: profile.advice.map((code) => cfg.adviceTexts[code]),
+    }
+  }
+
+  function detailView(profile: MachineProfile | null): MachineDetailView {
+    return {
+      hardware: hardwareRows,
+      profile: profile === null ? null : profileDetailOf(profile),
+      noProfileText: profile === null ? cfg.noProfileText : null,
+      tierChoices: cfg.tierChoiceIds.map((id) => ({ id, label: cfg.tierChoiceLabels[id] })),
+      appliesLaterText: cfg.appliesLaterText,
+      remeasureWarningText: cfg.remeasureWarningText,
+    }
   }
 
   return {
@@ -163,6 +241,49 @@ export function createCheckMachineUiServices(
       return () => {
         listeners.delete(listener)
       }
+    },
+
+    // M1: hardware and profile, read when the machine page opens. It never measures.
+    async loadDetails(): Promise<ViewResult<MachineDetailView>> {
+      const [hardware, profile] = await Promise.all([adapters.getHardware(), adapters.getProfile()])
+      if (hardware.kind !== 'ok') return failureOf(hardware)
+      hardwareRows = hardwareRowsOf(hardware.data)
+      if (profile.kind === 'ok') {
+        return { kind: 'ok', view: detailView(profile.data) }
+      }
+      if (profile.kind === 'declared_error' && profile.error.code === 'ERR_NOT_FOUND') {
+        return { kind: 'ok', view: detailView(null) }
+      }
+      return failureOf(profile)
+    },
+
+    // M6: the only caller that asks for a fresh measurement. A failure leaves the previous profile as it was.
+    async remeasure(): Promise<ViewResult<MachineDetailView>> {
+      if (remeasuring || inflight !== null) {
+        return rejected({ code: 'ERR_CONFLICT', message: '', details: null })
+      }
+      remeasuring = true
+      const before = view
+      publish(checking(cfg.measuringText))
+      try {
+        const assessed = await adapters.runAssessment(cfg.forcedAssessRequest)
+        if (assessed.kind !== 'ok') {
+          publish(before)
+          return failureOf(assessed)
+        }
+        publish(readyView(assessed.data)) // M8: the set-up page shows the new tier at once
+        return { kind: 'ok', view: detailView(assessed.data) }
+      } finally {
+        remeasuring = false
+      }
+    },
+
+    // M7: choose a tier by hand ('auto' = back to the measured tier).
+    async chooseTier(choice: TierChoiceId): Promise<ViewResult<MachineDetailView>> {
+      const set = await adapters.setTier({ tier: choice === 'auto' ? null : choice })
+      if (set.kind !== 'ok') return failureOf(set)
+      publish(readyView(set.data)) // M8
+      return { kind: 'ok', view: detailView(set.data) }
     },
 
     // Fixed function for Routers: Routers detect, Services choose the words.

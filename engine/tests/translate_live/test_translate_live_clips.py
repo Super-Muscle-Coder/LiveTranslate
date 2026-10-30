@@ -11,6 +11,7 @@ from workflows.translate_live.entities import ClipInvalid, ClipMissing
 
 RATE = 16000
 CHANNELS = 1
+MAX_CHANNELS = 2
 
 
 def write_wav(path, *, rate=RATE, channels=CHANNELS, width=2, frames=RATE // 2):
@@ -23,7 +24,7 @@ def write_wav(path, *, rate=RATE, channels=CHANNELS, width=2, frames=RATE // 2):
 
 @pytest.fixture
 def clips(tmp_path):
-    return CalibrationClips(str(tmp_path), RATE, CHANNELS)
+    return CalibrationClips(str(tmp_path), MAX_CHANNELS)
 
 
 def test_a_missing_file_is_clip_missing(clips):
@@ -59,8 +60,15 @@ def test_a_valid_wav_reports_its_duration(tmp_path, clips):
     assert clips.duration_ms(clips.path_of("ok.wav")) == 1500
 
 
-@pytest.mark.parametrize("kwargs", [{"rate": 44100}, {"rate": 8000}, {"channels": 2}, {"width": 1}, {"width": 4}])
-def test_a_wav_that_is_not_16k_mono_16bit_is_clip_invalid(tmp_path, clips, kwargs):
+@pytest.mark.parametrize("rate,channels", [(44100, 2), (44100, 1), (48000, 2), (8000, 1), (22050, 2), (16000, 2)])
+def test_any_rate_with_one_or_two_channels_is_accepted_and_reports_the_duration(tmp_path, clips, rate, channels):
+    """E-009b C3 (F3 của audit E-009): chủ dự án đặt thẳng tệp thu bằng dt.py (44,1 kHz) mà không phải đổi tay."""
+    write_wav(tmp_path / "ok.wav", rate=rate, channels=channels, frames=rate * 3 // 2)
+    assert abs(clips.duration_ms(clips.path_of("ok.wav")) - 1500) <= 1
+
+
+@pytest.mark.parametrize("kwargs", [{"channels": 3}, {"width": 1}, {"width": 3}, {"width": 4}])
+def test_a_wav_that_is_not_16_bit_pcm_with_one_or_two_channels_is_clip_invalid(tmp_path, clips, kwargs):
     write_wav(tmp_path / "wrong.wav", **kwargs)
     with pytest.raises(ClipInvalid):
         clips.duration_ms(clips.path_of("wrong.wav"))

@@ -252,7 +252,15 @@ def test_calibration_conflict_is_passed_through_as_409(rig):
     assert rig.assess() == (409, body)
 
 
-@pytest.mark.parametrize("label", [422, 500, 503])
+def test_calibration_clip_invalid_is_passed_through_as_422_with_the_clip_name_only(rig):
+    """Hợp đồng 1.2.0 nhãn 422 của run_assessment (trước đó thành 500). Test cũ khóa '422 -> 500' đã đổi theo hợp đồng."""
+    body = {"code": "ERR_PACK_INVALID", "message": "calibration clip is not usable", "details": "cal_vi.wav: expected 16000 Hz"}
+    rig.ports.calibration_result = lambda: (422, body)
+    assert rig.assess() == (422, body)
+    assert not os.path.exists(rig.path) and rig.ports.applied == []
+
+
+@pytest.mark.parametrize("label", [500, 503])
 def test_other_port_labels_become_500(rig, label):
     rig.ports.calibration_result = lambda: (label, {"code": "ERR_PACK_INVALID", "message": "m", "details": None})
     got, body = rig.assess()

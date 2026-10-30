@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-25#010
-# last_updated_at: 2026-10-25T00:00:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -40,6 +40,18 @@
 #     result: >
 #       tests\main nằm trong 610 passed x3 của làn E-007a; e2e web 4 passed (44 s). Khởi động `--mode web` tới dòng listening: 1,33 s.
 #     recorded_at: 2026-10-24T09:45:00+07:00
+#   - claim: >
+#       engine replay-web chạy thật: máy chủ web thật + Router phát phụ đề thật, tiến trình cli, mô hình thật vi->en và vi->vi; giao
+#       diện giả (WebSocket + render_ack dồn) nhận đủ phụ đề, ui_rendered đúng client_id, đóng 1001 trước khi stdout in một dòng, tệp
+#       sẵn sàng bị xóa, token không ở stdout/stderr/nhật ký; không giao diện: 503 mã thoát 8.
+#     how: >
+#       $env:LT_PACKS_DIR='E:\LiveTranslate_models\packs'; $env:LT_MODELS_DIR='E:\LiveTranslate_models'; engine\.venv\Scripts\python
+#       -m pytest engine\tests\e2e\test_e2e_replay_web.py -m e2e -q (và tests\main\test_main_replay_web.py không cần mô hình)
+#     result: >
+#       e2e 6 passed (84 s); tests\main\test_main_replay_web.py 35 passed. Chạy tay: giao diện thật (ui\dist trong trình duyệt của
+#       ứng dụng, view=subtitles_only) hiện 3 câu vi và 3 bản dịch en, summary source_ended final 3 translated 3, 11 dòng
+#       ui_rendered, thoát 0.
+#     recorded_at: 2026-10-27T09:34:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -118,6 +130,29 @@
 #       từ khóa của build_web_routers, False ở web; E-010 truyền True ở desktop) và settings.get_settings_local của CHÍNH Router manage_settings
 #       đang phục vụ GET/PUT /settings. Workflow đọc nhật ký từ đĩa (event_log chỉ ghi), nên không nhận event_log. Chế độ cli không đổi.
 #     written_at: 2026-10-25
+#   - content: >
+#       E-009b: build_pipeline_routers dựng thêm ManageSettingsRouter (cho engine replay cũng có cờ glossary_enabled):
+#       TranslateTextRouter nhận settings.get_settings_local làm settings_lookup, build_web_routers dùng lại ĐÚNG đối tượng đó (không
+#       có hai bản cài đặt). Main nối translate_live.get_packs_in_use vào ManagePacksService qua _LateBound.call (không đối số) để
+#       gỡ/nhập đè gói đang dùng là 409; build_manage_packs_router nhận packs_in_use (None = cli import-pack, luôn rỗng).
+#       PipelinePorts có thêm wait_for_subscriber (publish_subtitles). ManageSettingsConfig.from_values nhận
+#       subtitle_font_scale_range của shared_values; WebConfig.from_values nhận subtitle_stream_close_codes.
+#     written_at: 2026-10-27
+#   - content: >
+#       engine replay-web (E-009b R1-R7): replay_web_command(args, context, routers_factory=None) đăng ký trong CLI_COMMANDS. Thứ tự:
+#       parse_replay_web_args (hai cờ bắt buộc, --ready-file tuyệt đối, cha có sẵn, chưa tồn tại) -> kiểm đơn bằng
+#       parse_web_replay_order của translate_live.routers (TRƯỚC khi mở máy chủ) -> build_web_routers ->
+#       launcher.start_background_server (không in địa chỉ, chờ started VÀ một kết nối TCP) -> write_ready_file (tệp tạm +
+#       os.replace) -> routers['translate_live'].run_web_file_session -> finally: server.stop, xóa tệp. run() in một dòng JSON sau
+#       khi handler trả (máy chủ đã tắt). Hạn nằm ở engine.toml [replay_web] (server_start_timeout_s 30, server_stop_timeout_s 10,
+#       ready_file_temp_suffix). Token chỉ đi qua tệp sẵn sàng.
+#     written_at: 2026-10-27
+#   - content: >
+#       Test cũ đổi theo hợp đồng 1.2.0 / thay đổi mới (điều cấm 11, không nới ngưỡng): tests/main/test_main_import_pack.py,
+#       test_main_replay.py, test_main_web.py (bảng lệnh con nay có replay-web);
+#       test_main_web.py::test_web_routers_reuse_the_pipeline_... (marker có manage_settings vì build_pipeline_routers dựng nó).
+#       tests/web/web_support.py make_config thêm ws_close_codes.
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -143,6 +178,7 @@ LABEL_OK = 200
 LABEL_VALIDATION = 400
 LABEL_INTERNAL = 500
 ERR_VALIDATION = "ERR_VALIDATION"
+ERR_INTERNAL = "ERR_INTERNAL"
 MODES = ("cli", "web", "desktop")
 DEFAULT_MODE = "web"
 DESKTOP_NOT_AVAILABLE = "chế độ desktop chưa có ở bản này (E-010)"
@@ -273,7 +309,7 @@ def build_event_log(config: EngineConfig):
     return PrepareRuntimeService(runtime_config, LogFiles(), SystemClock()).prepare()
 
 
-def build_manage_packs_router(context: EngineContext):
+def build_manage_packs_router(context: EngineContext, packs_in_use=None):
     from workflows.manage_packs.adapters import PackFiles, SystemClock, ZipOpener
     from workflows.manage_packs.entities import ManagePacksConfig
     from workflows.manage_packs.routers import ManagePacksRouter
@@ -282,7 +318,7 @@ def build_manage_packs_router(context: EngineContext):
     config = ManagePacksConfig.from_toml(
         context.config.packs_dir, context.config.engine_version, read_toml(MANAGE_PACKS_TOML)
     )
-    service = ManagePacksService(config, PackFiles(), ZipOpener(), SystemClock(), context.event_log)
+    service = ManagePacksService(config, PackFiles(), ZipOpener(), SystemClock(), context.event_log, packs_in_use)
     return ManagePacksRouter(service, config)
 
 
@@ -327,6 +363,10 @@ class _LateBound:
     def sink(self, method: str) -> Callable:
         return lambda payload: getattr(self.target, method)(payload)
 
+    def call(self, method: str) -> Callable:
+        """Như sink nhưng cho điểm giao tiếp không có input (get_packs_in_use)."""
+        return lambda: getattr(self.target, method)()
+
 
 def build_pipeline_routers(context: EngineContext) -> dict:
     """Ráp chuỗi xử lý (E-006, L1) và trả mọi Router đã dựng theo tên workflow. Chỉ nối dây: không chọn gói, không tính tuning.
@@ -337,6 +377,9 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     from workflows.manage_glossary import adapters as glossary_adapters
     from workflows.manage_glossary.entities import ManageGlossaryConfig
     from workflows.manage_glossary.routers import ManageGlossaryRouter
+    from workflows.manage_settings import adapters as settings_adapters
+    from workflows.manage_settings.entities import ManageSettingsConfig
+    from workflows.manage_settings.routers import ManageSettingsRouter
     from workflows.publish_subtitles import adapters as publish_adapters
     from workflows.publish_subtitles.entities import PublishSubtitlesConfig
     from workflows.publish_subtitles.routers import PublishSubtitlesRouter
@@ -353,13 +396,19 @@ def build_pipeline_routers(context: EngineContext) -> dict:
 
     shared = read_toml(SHARED_VALUES_TOML)
     pcm, layouts, log, env = shared["audio_pcm_format"], shared["pack_file_layouts"], context.event_log, context.config
-    packs = build_manage_packs_router(context)
+    live = _LateBound()
+    packs = build_manage_packs_router(context, live.call("get_packs_in_use"))
     glossary = ManageGlossaryRouter(ManageGlossaryConfig.from_values(env.glossary_file, glossary_adapters.read_workflow_configs()))
+    settings = ManageSettingsRouter(
+        ManageSettingsConfig.from_values(
+            env.settings_file, shared["subtitle_font_scale_range"], settings_adapters.read_workflow_configs(),
+        )
+    )
     translate = TranslateTextRouter(
         TranslateTextConfig.from_values(layouts, text_adapters.read_workflow_configs()), log, glossary.get_glossary_local,
+        settings.get_settings_local,
     )
     publish = PublishSubtitlesRouter(PublishSubtitlesConfig.from_values(publish_adapters.read_workflow_configs()), log)
-    live = _LateBound()
     recognize = RecognizeSpeechRouter(
         RecognizeSpeechConfig.from_values(pcm, layouts, recognize_adapters.read_workflow_configs()), log,
         live.sink("on_partial_segment"), live.sink("on_final_segment"), live.sink("on_recognition_failure"),
@@ -373,6 +422,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
         begin_recognition=recognize.begin_recognition, end_recognition=recognize.end_recognition,
         begin_translation=translate.begin_translation, translate_sentence=translate.translate_sentence,
         end_translation=translate.end_translation, publish_item=publish.publish_item, publish_notice=publish.publish_notice,
+        wait_for_subscriber=publish.wait_for_subscriber,
     )
     live.target = TranslateLiveRouter(
         TranslateLiveConfig.from_values(
@@ -381,7 +431,8 @@ def build_pipeline_routers(context: EngineContext) -> dict:
         log, ports,
     )
     return {
-        "manage_packs": packs, "manage_glossary": glossary, "translate_text": translate, "publish_subtitles": publish,
+        "manage_packs": packs, "manage_glossary": glossary, "manage_settings": settings, "translate_text": translate,
+        "publish_subtitles": publish,
         "recognize_speech": recognize, "capture_audio": capture, "translate_live": live.target,
     }
 
@@ -406,14 +457,9 @@ def build_web_routers(context: EngineContext, *, accept_target_path: bool = Fals
     from workflows.inspect_audio_input import adapters as inspect_adapters
     from workflows.inspect_audio_input.entities import InspectAudioInputConfig
     from workflows.inspect_audio_input.routers import InspectAudioInputRouter
-    from workflows.manage_settings import adapters as settings_adapters
-    from workflows.manage_settings.entities import ManageSettingsConfig
-    from workflows.manage_settings.routers import ManageSettingsRouter
 
     pipeline = build_pipeline_routers(context)
-    settings = ManageSettingsRouter(
-        ManageSettingsConfig.from_values(context.config.settings_file, settings_adapters.read_workflow_configs())
-    )
+    settings = pipeline["manage_settings"]
     inspect = InspectAudioInputRouter(InspectAudioInputConfig.from_values(inspect_adapters.read_workflow_configs()))
     env = context.config
     hardware = InspectHardwareRouter(
@@ -427,7 +473,7 @@ def build_web_routers(context: EngineContext, *, accept_target_path: bool = Fals
         ExportDiagnosticsConfig.from_values(
             env.log_dir, env.exports_dir, accept_target_path, export_adapters.read_workflow_configs(),
         ),
-        settings.get_settings_local,
+        settings.get_settings_local, context.event_log,
     )
     return {
         "translate_live": pipeline["translate_live"], "manage_packs": pipeline["manage_packs"],
@@ -445,7 +491,8 @@ def web_command(args: argparse.Namespace, context: EngineContext, web_values: di
     from cross_cutting.web_server.app import create_app
     from cross_cutting.web_server.config import WebConfig
 
-    web_config = WebConfig.from_values(web_values, REPO_ROOT, port_override=args.port)
+    close_codes = read_toml(SHARED_VALUES_TOML)["subtitle_stream_close_codes"]
+    web_config = WebConfig.from_values(web_values, REPO_ROOT, close_codes, port_override=args.port)
     routers = (routers_factory or build_web_routers)(context)
     token = secrets.token_urlsafe(TOKEN_BYTES)
     return launcher.run_web(
@@ -475,6 +522,101 @@ def replay_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
 
 
 CLI_COMMANDS["replay"] = replay_command
+
+
+READY_FILE_OPTION = "--ready-file"
+
+
+def parse_replay_web_args(args: list[str]) -> tuple[dict, str]:
+    """R1: đúng hai cờ --input (đường dẫn tệp JSON web_replay_order) và --ready-file (đường dẫn tuyệt đối, thư mục cha có sẵn, tệp chưa có)."""
+    parser = _Parser(prog="engine replay-web", add_help=False, allow_abbrev=False)
+    parser.add_argument("--input", dest="input_path", default=None)
+    parser.add_argument(READY_FILE_OPTION, dest="ready_file", default=None)
+    parsed = parser.parse_args(args)
+    if parsed.input_path is None:
+        raise UsageError("give --input <web_replay_order.json>")
+    if parsed.ready_file is None:
+        raise UsageError(f"give {READY_FILE_OPTION} <absolute path>")
+    ready = Path(parsed.ready_file)
+    if not ready.is_absolute():
+        raise UsageError(f"{READY_FILE_OPTION} must be an absolute path")
+    if not ready.parent.is_dir():
+        raise UsageError(f"the folder of {READY_FILE_OPTION} does not exist")
+    if ready.exists():
+        raise UsageError(f"{READY_FILE_OPTION} already exists; it is never overwritten")
+    return read_input_object(parsed.input_path), str(ready)
+
+
+def write_ready_file(path: str, ui_url: str, temp_suffix: str) -> None:
+    """R3 (5)/R6: tệp tạm cùng thư mục rồi os.replace; UTF-8, đúng một khóa ui_url. Chỉ Main ghi."""
+    temp = path + temp_suffix
+    try:
+        with open(temp, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump({"ui_url": ui_url}, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp, path)
+    except BaseException:
+        remove_quietly(temp)
+        raise
+
+
+def remove_quietly(path: str) -> None:
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def replay_web_command(args: list[str], context: EngineContext, routers_factory=None) -> tuple[int, dict]:
+    """engine replay-web (E-009b R1-R7). Thứ tự: kiểm cờ và đơn; dựng Router như chế độ web; mở máy chủ nền (không in địa chỉ);
+    chờ nó nhận kết nối; ghi tệp sẵn sàng; chạy phiên tệp có giao diện trên luồng chính; tắt máy chủ; xóa tệp; trả kết quả cho
+    run() in đúng một dòng JSON. Không in URL hay token ra stdout/stderr: địa chỉ chỉ đi qua tệp sẵn sàng."""
+    import secrets
+
+    from cross_cutting.web_server import launcher
+    from cross_cutting.web_server.app import create_app
+    from cross_cutting.web_server.config import WebConfig
+    from workflows.translate_live import adapters as live_adapters
+    from workflows.translate_live.entities import TranslateLiveConfig
+    from workflows.translate_live.routers import parse_web_replay_order
+
+    try:
+        order, ready_file = parse_replay_web_args(args)
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    engine_toml = read_toml(ENGINE_TOML)
+    shared = read_toml(SHARED_VALUES_TOML)
+    env = context.config
+    live_config = TranslateLiveConfig.from_values(
+        shared["audio_pcm_format"], env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+    )
+    try:
+        parse_web_replay_order(live_config, order)
+    except ValueError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+
+    values = engine_toml["replay_web"]
+    web_config = WebConfig.from_values(engine_toml["web"], REPO_ROOT, shared["subtitle_stream_close_codes"])
+    routers = (routers_factory or build_web_routers)(context)
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    try:
+        server = launcher.start_background_server(
+            lambda port: create_app(routers, web_config, token, port), web_config, token,
+            start_timeout_s=values["server_start_timeout_s"],
+        )
+    except launcher.ServerStartError as exc:
+        return LABEL_INTERNAL, error_body(ERR_INTERNAL, str(exc))
+    try:
+        write_ready_file(ready_file, server.ui_url, values["ready_file_temp_suffix"])
+        return routers["translate_live"].run_web_file_session(order)
+    finally:
+        if not server.stop(values["server_stop_timeout_s"]):
+            sys.stderr.write("replay-web: the web server did not stop in time\n")
+        remove_quietly(ready_file)
+
+
+CLI_COMMANDS["replay-web"] = replay_web_command
 
 
 def run(argv: list[str]) -> int:

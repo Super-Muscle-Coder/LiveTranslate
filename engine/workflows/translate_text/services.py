@@ -2,8 +2,8 @@
 # workflow: translate_text
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#005
-# last_updated_at: 2026-10-23T15:25:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_text-EXP-001
@@ -92,6 +92,12 @@
 #       không liệt kê: đã thử nạp gói bỏ shared_vocabulary.json thì lỗi "Cannot load the target vocabulary from the model directory";
 #       workflow trả 422 an toàn, nhưng manage_packs sẽ không bắt thiếu tệp này lúc nhập gói.
 #     written_at: 2026-10-23
+#   - content: >
+#       E-009b A4: TranslateTextService/Router nhận settings_lookup (ManageSettingsRouter.get_settings_local do Main trao), gọi MỘT
+#       lần ở begin: glossary_enabled false -> terms rỗng (không gọi glossary_lookup, không đọc bộ mặc định của gói); nhãn khác 200,
+#       ngoại lệ, giá trị không phải bool -> coi như true, một dòng stderr không chữ. Thay ghi chú cũ (2) 'glossary_enabled không tới
+#       được translate_text'. Hiệu chuẩn cũng theo cờ vì đi qua begin_translation. Harness test có glossary_enabled/settings_lookup.
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -155,10 +161,11 @@ class _Run:
 
 
 class TranslateTextService:
-    def __init__(self, config: TranslateTextConfig, event_log, glossary_lookup, model_factory, clock):
+    def __init__(self, config: TranslateTextConfig, event_log, glossary_lookup, settings_lookup, model_factory, clock):
         self._config = config
         self._event_log = event_log
         self._glossary_lookup = glossary_lookup
+        self._settings_lookup = settings_lookup
         self._model_factory = model_factory
         self._clock = clock
         self._placeholder_re = placeholder_regex(config.placeholder_template)
@@ -174,7 +181,7 @@ class TranslateTextService:
             if self._run is not None:
                 raise TranslationConflict("a translation is already active")
             hops = tuple(self._prepare_hop(request, hop) for hop in request.hops)
-            terms = self._applicable_terms(request.hops)
+            terms = self._applicable_terms(request.hops) if self._glossary_enabled() else ()
             self._run = _Run(request.session_id, hops, request.log_text, terms)
 
     def translate(self, request: TranslationRequest) -> dict:
@@ -257,6 +264,19 @@ class TranslateTextService:
         return model
 
     # ---- thuật ngữ (T5) ----
+
+    def _glossary_enabled(self) -> bool:
+        """user_settings.glossary_enabled, đọc đúng một lần mỗi phiên (begin). Lỗi/nhãn khác 200/giá trị lạ -> true (mặc định)."""
+        try:
+            label, settings = self._settings_lookup()
+        except Exception as exc:
+            self._warn_once("settings", f"settings lookup raised {type(exc).__name__}; glossary stays enabled")
+            return True
+        enabled = settings.get("glossary_enabled") if label == LABEL_OK and isinstance(settings, dict) else None
+        if not isinstance(enabled, bool):
+            self._warn_once("settings", f"settings lookup returned {label} without glossary_enabled; glossary stays enabled")
+            return True
+        return enabled
 
     def _applicable_terms(self, hops: tuple) -> tuple:
         if len(hops) == 1:

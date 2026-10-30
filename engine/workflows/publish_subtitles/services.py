@@ -2,8 +2,8 @@
 # workflow: publish_subtitles
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-24#008
-# last_updated_at: 2026-10-24T11:30:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: publish_subtitles-EXP-001
@@ -71,6 +71,13 @@
 #       E-007b đã làm: WebSocket (cross_cutting/web_server/subtitles_ws.py gọi subscribe/unsubscribe/acknowledge_render), render_ack, probe_clock.
 #       Cho giao diện (U-001): F5, không giả định session_ready đến trước source_ended với tệp rất ngắn; client_id 1..64 ký tự a-z0-9-.
 #     written_at: 2026-10-24
+#   - content: >
+#       E-009b R5: wait_for_subscriber(timeout_ms) cho engine replay-web: _connected (client_id -> (thứ tự kết nối, người nhận)) theo
+#       subscribe/unsubscribe, _probed_offsets (lượt hỏi giờ gần nhất theo client_id) theo probe_clock; Condition riêng _ui_cond,
+#       KHÔNG dùng khóa toàn cục (đường phát giữ khóa đó). Điều kiện: vừa đang kết nối vừa đã hỏi giờ (thứ tự bất kỳ); trả giao diện
+#       kết nối sớm nhất thỏa điều kiện; hết hạn -> 503. notice_code thêm session_stopped. Lượt hỏi giờ trước phiên ghi
+#       clock_offset_estimated với session_id null.
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -89,6 +96,7 @@ from .entities import (
 )
 
 STAGE_PUBLISH = "publish"
+MS_PER_SECOND = 1000.0
 STAGE_UI = "ui"
 STAGE_SESSION = "session"
 EVENT_UI_RENDERED = "ui_rendered"
@@ -206,6 +214,12 @@ class PublishSubtitlesService:
         self._seq = 0
         self._history: deque = deque(maxlen=config.history_max)
         self._subscribers: dict[str, Subscriber] = {}
+        # engine replay-web (R5): giao diện đang kết nối (client_id -> (thứ tự kết nối, người nhận)) và lượt hỏi giờ gần nhất của từng client_id.
+        # Điều kiện chờ riêng với khóa toàn cục: _publish giữ khóa toàn cục khi đẩy bản tin, người chờ không được làm chậm nó.
+        self._ui_cond = threading.Condition()
+        self._connected: dict[str, tuple[int, Subscriber]] = {}
+        self._probed_offsets: dict[str, int] = {}
+        self._connection_counter = 0
         self._text_state: tuple[str, bool] | None = None
         self._warned: set[str] = set()
 
@@ -228,13 +242,36 @@ class PublishSubtitlesService:
             if last_seq > 0:
                 subscriber.prefill(self._resume_messages(last_seq))
             self._subscribers[client_id] = subscriber
+            with self._ui_cond:
+                self._connection_counter += 1
+                self._connected[client_id] = (self._connection_counter, subscriber)
+                self._ui_cond.notify_all()
             return subscriber
 
     def unsubscribe(self, subscriber: Subscriber) -> None:
         with self._lock:
             if self._subscribers.get(subscriber.client_id) is subscriber:
                 del self._subscribers[subscriber.client_id]
+        with self._ui_cond:
+            entry = self._connected.get(subscriber.client_id)
+            if entry is not None and entry[1] is subscriber:
+                del self._connected[subscriber.client_id]
+                self._ui_cond.notify_all()
         subscriber.close()
+
+    def wait_for_subscriber(self, timeout_ms: int) -> dict | None:
+        """Chặn tới khi có một client_id đang kết nối VÀ đã hỏi giờ ít nhất một lần; trả giao diện kết nối sớm nhất thỏa điều kiện
+        (clock_offset_ms = lượt hỏi gần nhất của nó). None khi hết hạn. Chờ bằng Condition, không vòng chờ bận."""
+        with self._ui_cond:
+            self._ui_cond.wait_for(lambda: self._ready_subscriber() is not None, timeout_ms / MS_PER_SECOND)
+            return self._ready_subscriber()
+
+    def _ready_subscriber(self) -> dict | None:
+        ready = [(order, client_id) for client_id, (order, _) in self._connected.items() if client_id in self._probed_offsets]
+        if not ready:
+            return None
+        _, client_id = min(ready)
+        return {"client_id": client_id, "clock_offset_ms": self._probed_offsets[client_id]}
 
     @property
     def last_seq(self) -> int:
@@ -254,10 +291,11 @@ class PublishSubtitlesService:
         """Một lượt hỏi đáp đồng hồ. clock_offset_ms = client_wall_ms - engine_wall_ms (một chiều, gồm độ trễ gửi).
         session_id không truyền: event_log tự gắn phiên đang mở, hoặc null khi không có phiên."""
         engine_wall_ms = self._clock.wall_ms()
-        self._safe_emit(
-            STAGE_SESSION, EVENT_CLOCK_OFFSET, client_id=probe["client_id"],
-            clock_offset_ms=probe["client_wall_ms"] - engine_wall_ms,
-        )
+        offset = probe["client_wall_ms"] - engine_wall_ms
+        self._safe_emit(STAGE_SESSION, EVENT_CLOCK_OFFSET, client_id=probe["client_id"], clock_offset_ms=offset)
+        with self._ui_cond:
+            self._probed_offsets[probe["client_id"]] = offset
+            self._ui_cond.notify_all()
         return {"client_wall_ms": probe["client_wall_ms"], "engine_wall_ms": engine_wall_ms}
 
     # ---- nội bộ ----

@@ -18,7 +18,7 @@ ERR_VALIDATION = "ERR_VALIDATION"
 ERR_NOT_FOUND = "ERR_NOT_FOUND"
 ERR_CONFLICT = "ERR_CONFLICT"
 ERR_INTERNAL = "ERR_INTERNAL"
-ASSESS_PASSTHROUGH = (404, 409)  # nhãn của run_assessment mà cổng ra được chuyển nguyên (422 -> 500, ghi NOTES)
+ASSESS_PASSTHROUGH = (404, 409, 422)  # nhãn của run_assessment mà cổng ra được chuyển nguyên (422: hợp đồng 1.2.0)
 
 
 def _error(label: int, code: str, message: str, details: str | None = None) -> tuple[int, dict]:

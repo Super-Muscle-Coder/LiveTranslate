@@ -68,7 +68,7 @@ export function build(
       case 'POST /audio/probe':
         return routes.probe?.(c) ?? ok({ status: 'ok', rms_dbfs: -20, native_sample_rate: 48000, low_quality_bluetooth_suspected: false })
       case 'POST /session/start':
-        return routes.start?.(c) ?? ok(sessionStarted())
+        return routes.start?.(c) ?? ok(sessionStarted({ log_text: (c.body as { log_text?: boolean } | null)?.log_text ?? false }))
       case 'POST /session/stop':
         return (
           routes.stop?.(c) ??

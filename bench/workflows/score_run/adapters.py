@@ -114,6 +114,16 @@ class RunLogFiles:
                     raise RunInvalid("log file has a bad line", f"{relative_path}:{number}") from None
         return events
 
+    def process_events(self, run_dir: str) -> list[LogEvent]:
+        """Sự kiện của mọi nhật ký tiến trình (`engine-*.jsonl`) mà `bench run-ui` chép vào thư mục lần chạy."""
+        c = self._c
+        events: list[LogEvent] = []
+        names = sorted(n for n in os.listdir(run_dir) if n.startswith(c.process_log_prefix)
+                       and n.endswith(c.process_log_suffix) and os.path.isfile(os.path.join(run_dir, n)))
+        for name in names:
+            events.extend(self.events(run_dir, name))
+        return events
+
     def samples(self, run_dir: str, relative_path: str) -> list[ResourceRow]:
         path = self._resolve(run_dir, relative_path)
         rows = []

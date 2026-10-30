@@ -64,7 +64,7 @@
 // NOTES:
 //   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { StreamFrame } from '../../shared/frames'
 import type { ChooseSessionAdapters } from './adapters'
@@ -201,13 +201,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
   // ---- results ----
 
   function rejected(error: ErrorBody): ViewResult<never> {
-    return {
-      kind: 'rejected',
-      origin: 'system',
-      code: error.code,
-      message: cfg.errorMessages[error.code] ?? messages.contractViolation,
-      fieldErrors: {},
-    }
+    return systemRejection(error, sentenceForError(error.code, cfg.errorMessages, messages))
   }
 
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
@@ -249,10 +243,34 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     if (frame.notice === null) return
     const effect = cfg.noticeEffects[frame.notice.code]
     if (effect === 'ended') setStopped()
-    else if (effect === 'running' && currentSessionId !== frame.notice.session_id) setRunning(frame.notice.session_id, currentText, currentRecordsText)
+    else if (effect === 'running' && currentSessionId !== frame.notice.session_id) {
+      // A session another card started: its direction and log_text are only in GET /session/current.
+      const sessionId = frame.notice.session_id
+      setRunning(sessionId, currentText, currentRecordsText)
+      void adapters.getSessionState().then((state) => {
+        if (state.kind !== 'ok' || state.data.current === null || state.data.current.session_id !== sessionId) return
+        if (currentSessionId !== sessionId) return
+        setRunning(sessionId, `${cfg.runningText}: ${directionText(state.data.current.direction)}`, state.data.current.log_text)
+      })
+    }
   })
 
   return {
+    // Only the running session, from GET /session/current: what the subtitles-only window needs to know (it never lists
+    // micros or packs). The label "Đang ghi chữ để đo" comes from the log_text of that session (plan U-004 H6).
+    async readSession(): Promise<ViewResult<SessionView>> {
+      const state = await adapters.getSessionState()
+      if (state.kind !== 'ok') return failureOf(state)
+      if (state.data.active && state.data.current !== null) {
+        setRunning(
+          state.data.current.session_id,
+          `${cfg.runningText}: ${directionText(state.data.current.direction)}`,
+          state.data.current.log_text,
+        )
+      } else setStopped()
+      return { kind: 'ok', view: sessionView() }
+    },
+
     async prepare(): Promise<ViewResult<SetupView>> {
       const listed = await adapters.listDevices()
       if (listed.kind !== 'ok') return failureOf(listed)
@@ -268,8 +286,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       if (state.data.active && state.data.current !== null) {
         currentSessionId = state.data.current.session_id
         currentText = `${cfg.runningText}: ${directionText(state.data.current.direction)}`
-        // The engine does not say whether a session it already runs writes text to the log: the setting is the best guess.
-        currentRecordsText = measurementMode
+        currentRecordsText = state.data.current.log_text
       } else {
         currentSessionId = null
         currentText = null
@@ -291,6 +308,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
           directions: directionOptions,
           selectedDirectionId,
           noDirectionText: directionOptions.length === 0 ? cfg.noDirectionText : null,
+          probeReminder: cfg.probeReminder,
           session: sessionView(),
         },
       }
@@ -323,6 +341,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
           levelFraction: fraction,
           levelText: rms === null ? null : `${numbers.format(rms)} dBFS`,
           qualityNote: r.data.low_quality_bluetooth_suspected ? cfg.bluetoothNote : null,
+          guide: cfg.probeGuides[r.data.status] ? messages.guides.micPermission : null,
         },
       }
     },
@@ -360,7 +379,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
         r = await adapters.startSession(request)
       }
       if (r.kind !== 'ok') return failureOf(r)
-      setRunning(r.data.session_id, `${cfg.runningText}: ${directionText(r.data.direction)}`, request.log_text)
+      setRunning(r.data.session_id, `${cfg.runningText}: ${directionText(r.data.direction)}`, r.data.log_text)
       return { kind: 'ok', view: sessionView() }
     },
 

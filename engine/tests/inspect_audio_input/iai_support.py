@@ -26,7 +26,7 @@ class FakeBackend:
     """record trả mảng do `signal(rate, channels, frames)` dựng (hoặc ném lỗi theo `errors` từng lần gọi)."""
 
     def __init__(self, devices=None, signal=None, errors=None):
-        self.devices = devices if devices is not None else [make_device(0, "Mic", "WASAPI", 16000, is_default=True)]
+        self.devices = devices if devices is not None else [make_device(0, "Mic", "Windows WASAPI", 16000, is_default=True)]
         self.signal = signal or (lambda rate, channels, frames: np.zeros(frames * channels, dtype="<i2"))
         self.errors = list(errors or [])
         self.list_error: str | None = None

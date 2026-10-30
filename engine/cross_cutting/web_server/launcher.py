@@ -118,6 +118,57 @@ def stop_active_session(live_router) -> None:
         sys.stderr.write(f"cannot stop the active session on shutdown ({type(exc).__name__})\n")
 
 
+class ServerStartError(Exception):
+    """Máy chủ nền không nhận kết nối trong hạn (engine replay-web). Không chứa địa chỉ hay token."""
+
+
+class BackgroundServer:
+    """Máy chủ cục bộ chạy ở luồng nền cho engine replay-web: Main chờ nó nhận kết nối, ghi địa chỉ qua tệp sẵn sàng, rồi tắt êm."""
+
+    def __init__(self, server: LocalServer, thread: threading.Thread, url: str) -> None:
+        self._server = server
+        self._thread = thread
+        self.ui_url = url
+
+    def stop(self, timeout_s: float) -> bool:
+        """Yêu cầu tắt êm (mọi WebSocket đóng 1001) và chờ luồng máy chủ kết thúc. True nếu đã tắt trong hạn."""
+        self._server.request_exit()
+        self._thread.join(timeout_s)
+        return not self._thread.is_alive()
+
+
+def _accepts_connections(port: int, timeout_s: float) -> bool:
+    try:
+        with socket.create_connection((LOOPBACK, port), timeout=timeout_s):
+            return True
+    except OSError:
+        return False
+
+
+def start_background_server(
+    app_factory: Callable[[int], object], config: WebConfig, token: str, *, start_timeout_s: float,
+) -> BackgroundServer:
+    """Bind 127.0.0.1 (cổng theo config), chạy uvicorn ở luồng nền, chờ tới khi máy chủ đã khởi động VÀ nhận được một kết nối TCP.
+    Không in gì (không địa chỉ, không token), không mở trình duyệt. Quá hạn hoặc không bind được: ServerStartError."""
+    try:
+        sock = bind_loopback_socket(config.server_port)
+    except OSError as exc:
+        raise ServerStartError(f"cannot bind {LOOPBACK}: {type(exc).__name__}") from exc
+    server = LocalServer(app_factory(sock.getsockname()[1]), sock, config)
+    thread = threading.Thread(target=server.serve_forever, name="web-server", daemon=True)
+    thread.start()
+    deadline = time.monotonic() + start_timeout_s
+    while not server.started:
+        if not thread.is_alive() or time.monotonic() >= deadline:
+            server.request_exit()
+            raise ServerStartError("web server did not start in time")
+        time.sleep(STARTED_POLL_S)
+    if not _accepts_connections(server.port, max(deadline - time.monotonic(), STARTED_POLL_S)):
+        server.request_exit()
+        raise ServerStartError("web server does not accept connections")
+    return BackgroundServer(server, thread, page_url(server.port, token))
+
+
 def run_web(
     app_factory: Callable[[int], object],
     config: WebConfig,

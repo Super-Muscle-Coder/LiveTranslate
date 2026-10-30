@@ -1,4 +1,4 @@
-// Entities of `check_machine_ui`: types only. Contract field names verbatim (data_schema.yaml v1.1.0).
+// Entities of `check_machine_ui`: types only. Contract field names verbatim (data_schema.yaml v1.2.0).
 
 // Realises data_schema `tier_name`.
 export type TierName = 'below_minimum' | 'minimum' | 'recommended'
@@ -31,6 +31,27 @@ export type AssessmentRequest = {
   force_recalibration: boolean
 }
 
+// Realises data_schema `hardware_report` (GET /machine/hardware).
+export type HardwareReport = {
+  os_name: string
+  os_build: string
+  cpu_name: string
+  cpu_physical_cores: number
+  cpu_logical_threads: number
+  cpu_has_avx2: boolean
+  ram_total_mb: number
+  ram_stick_count: number | null
+  ram_channel_mode: 'single' | 'dual_or_more' | 'unknown'
+  disk_free_mb: number
+  webview2_version: string | null
+  power_source: 'ac' | 'battery' | 'unknown'
+}
+
+// Realises data_schema `tier_choice` (input of PUT /machine/tier). tier null = back to automatic (the measured tier).
+export type TierChoice = {
+  tier: TierName | null
+}
+
 // --- View models (the interface tier's own) ---
 
 export type MachineStatus = 'idle' | 'checking' | 'ready' | 'failed'
@@ -47,4 +68,33 @@ export type MachineView = {
   progressText: string | null
   // shown when status is 'failed'; null otherwise
   failureText: string | null
+}
+
+// "auto" = the tier the measurement gave (tier_choice.tier null); the others are the three tier_name values.
+export type TierChoiceId = 'auto' | TierName
+
+export type HardwareRowView = { label: string; value: string }
+export type MeasurementRowView = { label: string; value: string; explanation: string }
+
+export type ProfileDetailView = {
+  tierText: string
+  // "Theo lần đo lúc <giờ>" or "Chọn bằng tay"
+  sourceText: string
+  tierChoiceId: TierChoiceId
+  // null: the profile has no measurements (a tier chosen by hand before any measurement)
+  measurements: MeasurementRowView[] | null
+  noMeasurementsText: string | null
+  adviceTexts: string[]
+}
+
+// What the machine page shows. The numbers are the engine's; the page ranks nothing (CLAUDE.md dieu cam 3).
+export type MachineDetailView = {
+  hardware: HardwareRowView[]
+  // null: there is no profile yet
+  profile: ProfileDetailView | null
+  noProfileText: string | null
+  tierChoices: Array<{ id: TierChoiceId; label: string }>
+  // said when the tier was changed while a session runs
+  appliesLaterText: string
+  remeasureWarningText: string
 }

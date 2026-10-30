@@ -243,12 +243,16 @@ ws://127.0.0.1:<cổng>/ws/subtitles?client_id=<id>&last_seq=<n>&token=<token>
 
 Mỗi khung là **một khung văn bản JSON UTF-8** đúng hình `stream_message` (`seq`, `channel`, `engine_wall_ms`, `subtitle`, `notice`), `seq` tăng dần, không nhảy với một giao diện không chậm. Nối lại theo `last_seq` (EXP-004 của `publish_subtitles`): `0` chỉ bản tin mới; còn trong lịch sử thì từ `last_seq+1`, bỏ chữ tạm đã chốt hoặc bị thay; quá cũ hoặc lớn hơn `seq` hiện có thì chỉ câu chốt và bản dịch còn trong lịch sử. Người nhận chậm: hàng đợi giới hạn bỏ chữ tạm cũ, không bao giờ bỏ câu chốt (`queue_replaced` trong nhật ký); người phát không bị chậm.
 
-| Mã | Khi nào |
-|---|---|
-| 1000 `replaced` | cùng `client_id` nối lại; kết nối cũ đóng |
-| 1001 | tắt máy chủ (đóng hết trước khi dừng, trong ~0,3 s) |
-| 1009 | khung nhận vượt `ws_max_message_bytes` (4096) |
-| 1013 | gửi một khung quá `ws_send_timeout_s` (5 s): giao diện treo bị đóng |
+**Bốn mã đóng lấy từ `shared_values.subtitle_stream_close_codes`** (hợp đồng 1.2.0; `configs/shared_values.toml`, `WebConfig.ws_close_codes`), không còn hằng số ghi tay trong `subtitles_ws.py`. Sau khi đã mở, engine chỉ đóng bằng các mã này; mã khác (ví dụ 1006) nghĩa là mất kết nối. Sai token, Host hay Origin lúc mở là **HTTP 403 không thân** (trước bắt tay), cả khi vượt `ws_max_clients`; lỗi định dạng `subscribe_request` là HTTP 400 có `error_body` — hai loại này không có mã đóng.
+
+| Khóa (`shared_values`) | Mã | Khi nào |
+|---|---|---|
+| `replaced` | 1000 | cùng `client_id` nối lại; kết nối cũ đóng |
+| `engine_stopping` | 1001 | tắt máy chủ (đóng hết trước khi dừng, trong ~0,3 s) |
+| `message_too_big` | 1009 | khung nhận vượt `ws_max_message_bytes` (4096) |
+| `try_later` | 1013 | gửi một khung quá `ws_send_timeout_s` (5 s): giao diện treo bị đóng |
+
+Cài đặt `subtitle_font_scale` cũng đọc dải từ `shared_values.subtitle_font_scale_range` ({min 0.5, max 3.0}, hai đầu được nhận); `configs.toml` của `manage_settings` không còn `font_scale_min/max` (một nguồn duy nhất).
 
 ### `render_ack` (khung văn bản JSON gửi lên)
 
@@ -283,13 +287,13 @@ Mọi lệnh gọi hệ thống nằm sau giao diện probe (`adapters.WindowsHa
 
 ### Hiệu chuẩn (`translate_live.run_calibration`)
 
-Hai đoạn WAV 16 kHz mono 16 bit, 10-12 s, **4-5 câu ngắn** (xem "Thu đoạn mẫu" dưới), **do chủ dự án cung cấp** (bản ghi thật, bộ `calibration` của D-1a) đặt ở `engine\calibration\cal_vi.wav` và `cal_en.wav` (tên và mã ngôn ngữ trong `translate_live/configs.toml`). Thiếu hoặc hỏng: `404 ERR_PACK_MISSING` / `422 ERR_PACK_INVALID` (không bao giờ tự tạo âm thanh). Mỗi đoạn chạy chuỗi thật **theo thời gian thực** (thu tệp hệ số 1.0, nhận dạng và dịch cùng lúc, không phát phụ đề, không ghi chữ): tổng cộng 20-25 s. Đoạn tiếng Việt dịch sang tiếng Anh và ngược lại (ngôn ngữ của đoạn kia). Đoạn không có đường dịch bị bỏ (cảnh báo stderr); không còn đoạn nào: `404`.
+Hai đoạn WAV PCM 16 bit, **một hoặc hai kênh, mọi tần số** (từ E-009b: chủ dự án đặt thẳng tệp thu bằng `dt.py`, 44,1 kHz, không cần đổi tay; `capture_audio` đổi về 16 kHz mono bằng `soxr` và lấy trung bình hai kênh khi phát đoạn, adapter của `translate_live` chỉ kiểm định dạng và đọc độ dài), 10-12 s, **4-5 câu ngắn** (xem "Thu đoạn mẫu" dưới), **do chủ dự án cung cấp** (bản ghi thật, bộ `calibration` của D-1a) đặt ở `engine\calibration\cal_vi.wav` và `cal_en.wav` (tên và mã ngôn ngữ trong `translate_live/configs.toml`). Thiếu: `404 ERR_PACK_MISSING` (`details` chỉ có **tên tệp**, ví dụ `cal_vi.wav`); không phải WAV PCM 16 bit, quá 2 kênh, hỏng hoặc không đủ câu để đo: `422 ERR_PACK_INVALID` (`details` có tên tệp hoặc mã ngôn ngữ của đoạn và lý do ngắn, không đường dẫn đầy đủ). `POST /machine/assess` chuyển nguyên các nhãn này (404, 409, 422; trước E-009b nhãn 422 thành 500). Không bao giờ tự tạo âm thanh. Mỗi đoạn chạy chuỗi thật **theo thời gian thực** (thu tệp hệ số 1.0, nhận dạng và dịch cùng lúc, không phát phụ đề, không ghi chữ): tổng cộng 20-25 s. Đoạn tiếng Việt dịch sang tiếng Anh và ngược lại (ngôn ngữ của đoạn kia). Đoạn không có đường dịch bị bỏ (cảnh báo stderr); không còn đoạn nào: `404`.
 
 Định nghĩa số đo (mỗi đoạn, từ E-009): `finalize_ms` = **giá trị lớn nhất** của (lúc câu chốt tới - lúc thu bắt đầu - `end_stream_ms`), không âm, đồng hồ đơn điệu, làm tròn lên; `translate_ms` = **giá trị lớn nhất** thời gian một lần `translate_sentence`, làm tròn lên. Với <= 19 mẫu, lớn nhất chính là p95 của Bảng 7.2 (ngưỡng giữ nguyên, phép gộp chặt hơn trung vị của E-008). Trước khi thu mỗi đoạn có **một lần dịch khởi động** (câu cố định `calibration_warmup_text` theo ngôn ngữ của đoạn, bỏ kết quả, không đo, không ghi chữ) để lần dịch đầu không mang chi phí nạp nguội vào số đo. Đoạn cho **ít hơn `calibration_min_sentences` (3) câu chốt có chữ** là đoạn mẫu không đủ để đo: `422 ERR_PACK_INVALID`, `details` ghi "đoạn mẫu cần ít nhất 3 câu". `asr_rtf` = giây CPU của **cả tiến trình** trong lúc thu / giây âm thanh. Đó là cận trên của CPU nhận dạng (gồm VAD, thu, dịch cùng lúc), không phải riêng bộ nhận dạng. Hiệu chuẩn và phiên dịch loại trừ nhau: `409 ERR_CONFLICT` cả hai chiều.
 
 ### Thu đoạn mẫu (`cal_vi.wav`, `cal_en.wav`)
 
-Mỗi đoạn: **10-12 s, 4-5 câu ngắn** (mỗi câu 1-2 s) cách nhau khoảng lặng **~1 s**, giọng tự nhiên, micro gần; định dạng WAV 16 kHz một kênh 16 bit (adapter từ chối định dạng khác bằng `422`). Đọc câu có nghĩa đầy đủ, dứt câu rõ (bộ nhận dạng chốt câu ở chỗ lặng). Một đoạn chỉ có 1-2 câu dài sẽ bị `422`. Đặt ở `engine\calibration\`; tiếng Anh và tiếng Việt cùng quy cách. Bản test đầu-cuối ghép từ `test_wavs` của nhà phát hành (dài tới 15 s vì không có đoạn 10 s đủ ba câu).
+Mỗi đoạn: **10-12 s, 4-5 câu ngắn** (mỗi câu 1-2 s) cách nhau khoảng lặng **~1 s**, giọng tự nhiên, micro gần; định dạng WAV PCM 16 bit, một hoặc hai kênh, tần số bất kỳ (tệp thu thẳng bằng `dt.py` ở 44,1 kHz dùng được; adapter chỉ từ chối bằng `422` khi không phải PCM 16 bit hoặc quá hai kênh). Đọc câu có nghĩa đầy đủ, dứt câu rõ (bộ nhận dạng chốt câu ở chỗ lặng). Một đoạn chỉ có 1-2 câu dài sẽ bị `422`. Đặt ở `engine\calibration\`; tiếng Anh và tiếng Việt cùng quy cách. Bản test đầu-cuối ghép từ `test_wavs` của nhà phát hành (dài tới 15 s vì không có đoạn 10 s đủ ba câu).
 
 ### `assess_machine`
 
@@ -335,7 +339,7 @@ Hai điểm: `POST /diagnostics/export` (`export_diagnostics.export_bundle`, nh�
 
 **Tên và nơi lưu:** `diagnostics-<yyyymmddThhmmss UTC>-<4 hex>.zip` trong `exports_dir` (chế độ web), ghi nguyên tử (tệp tạm cùng thư mục + `os.replace`); sau mỗi lần xuất giữ `keep_bundles` (5) gói mới nhất (gói vừa tạo luôn được giữ), không đụng tệp khác trong `exports_dir`. `target_path` khác `null` ở chế độ web: `400 ERR_VALIDATION` "target_path is only accepted in desktop mode" (Main trao cờ `accept_target_path`, mặc định false; E-010 bật ở desktop). Tải về: `file_name` phải khớp ĐÚNG `bundle_name_pattern`, sai (`..`, `/`, `\`, `%2f` giải mã, NUL, tên lạ) -> `400`; đúng mẫu mà không có tệp -> `404 ERR_NOT_FOUND`. Cả gói nằm trong bộ nhớ khi tải (hợp đồng ghi nội dung là `bytes`; trần 200 MB của nhật ký giữ đỉnh chấp nhận được, zip nén nhỏ hơn nhiều).
 
-**Không ghi sự kiện nhật ký** cho việc xuất: hợp đồng không có tên sự kiện (điều cấm 3); chỉ một dòng stderr không có nội dung. Đề xuất backlog: sự kiện `machine`/`diagnostics_exported`.
+**Sự kiện nhật ký (E-009b, hợp đồng 1.2.0):** mỗi lần xuất **thành công** ghi đúng một `machine.diagnostics_exported` (`count` = `files_included`, `detail` = `bytes=<size_bytes>`), **sau** khi zip đã ghi nguyên tử; không tên tệp, không đường dẫn, không chữ. Xuất lỗi thì không có sự kiện; lỗi ghi nhật ký không làm hỏng việc xuất (một dòng stderr cảnh báo, không nội dung). Dòng stderr `bundle exported` của E-009 đã bỏ. Sự kiện nằm trong nhật ký **sau** gói vừa tạo (gói không chứa chính sự kiện của nó). Tải về (`GET /diagnostics/download`) không ghi sự kiện.
 
 ### Nhãn lỗi cho U-004 (giao diện chẩn đoán)
 
@@ -348,6 +352,62 @@ Hai điểm: `POST /diagnostics/export` (`export_diagnostics.export_bundle`, nh�
 | cả hai | 401 | `ERR_UNAUTHORIZED` | thiếu/sai token, Host hay Origin lạ | Như mọi điểm khác |
 
 Giao diện tải bằng liên kết `GET /diagnostics/download?file_name=<tên>&token=<token>` (điều hướng/`<a download>`), tên lấy từ phần tên tệp cuối của `zip_path`.
+
+## Đưa engine lên hợp đồng 1.2.0 (E-009b)
+
+### Danh sách micro (`inspect_audio_input`)
+
+`GET /audio/devices` chỉ trả thiết bị có `max_input_channels >= 1`, `host_api` thuộc `listed_host_apis = ["MME", "Windows WASAPI"]` (đúng chuỗi `sounddevice` trả; `configs.toml` của workflow) và tên **không** bắt đầu bằng `@` (đường dẫn thiết bị thô như `@System32\drivers\...`). Không lọc theo tên khác: tên đổi theo ngôn ngữ Windows (cũng không loại "Microsoft Sound Mapper" hay "Stereo Mix"). `POST /audio/probe` với thiết bị ngoài danh sách là `424 ERR_DEVICE_UNAVAILABLE` (nhãn đã có), kể cả khi thiết bị đó là mặc định nhưng bị lọc. **`capture_audio` không đổi**: thiết bị đã lưu trong cài đặt mà nay bị lọc thì thu âm vẫn tìm theo tên + host API như trước, giao diện nên để người dùng chọn lại khi tên không còn trong danh sách.
+
+### `glossary_enabled`
+
+`ManageSettingsRouter` do `build_pipeline_routers` dựng (nên `engine replay` cũng có), `build_web_routers` dùng lại đúng đối tượng đó. `TranslateTextRouter` nhận `settings_lookup` (`get_settings_local`) và đọc cờ **đúng một lần** ở `begin_translation`: `false` thì không gọi `glossary_lookup`, không đọc bộ thuật ngữ mặc định của gói, không có ký hiệu giữ chỗ nào cho tới `end_translation` (hiệu chuẩn cũng theo cờ vì đi qua cùng `begin_translation`). Nhãn khác 200, giá trị không phải bool hay ngoại lệ: coi như `true`, một dòng stderr không chứa chữ. Đổi cài đặt giữa phiên không tác dụng với phiên đang chạy; phiên sau theo cài đặt mới.
+
+### Gói đang dùng (409)
+
+`translate_live.get_packs_in_use` trả `pack_ids` của tuyến (VAD, ASR, mọi chặng dịch) của phiên đang chạy (từ lúc có tuyến tới lúc phiên kết thúc hẳn, kể cả đang dừng), của lần hiệu chuẩn đang chạy, rỗng khi không có. Main nối nó vào `ManagePacksService` (như `glossary_lookup`). `POST /packs/remove` và hai điểm nhập (`POST /packs/import`, `POST /packs/upload`) hỏi **ngay lúc** thao tác: `pack_id` nằm trong danh sách thì `409 ERR_CONFLICT`, `message` "pack in use by the running session", `details` = `pack_id`, không đổi gì trên đĩa. Nhập gói **mới** vẫn được khi có phiên. Nhập hỏi hai lần (sau khi đọc manifest, và ngay trước khi đổi tên thư mục). Lối vào lỗi (nhãn khác 200) là `500`, không đoán là "không dùng". `engine import-pack` (cli) không có phiên nên không bao giờ 409.
+
+### Thông báo `session_stopped`
+
+Khi `stop_session` dừng một phiên đang chạy (`ended_reason = user_stop`), `translate_live` phát `session_notice {level: "info", code: "session_stopped", detail: null, stream_ms}` đúng một lần, **sau** bản tin phụ đề cuối của phiên (mọi bản dịch đã xả) và **trước** khi `stop_session` trả (và trước `session_end` trong nhật ký). `stream_ms` = vị trí **đầu** khối âm thanh cuối đã xử lý (`(chunks_total - 1) * chunk_ms`), `null` nếu chưa có khối nào. Không phát khi phiên kết thúc vì `source_ended` hay lỗi.
+
+### `session_started.log_text`
+
+Mang đúng `log_text` của `session_request` (có ở `POST /session/start` và `GET /session/current`). Phiên tệp (`engine replay`, `replay-web`) không có `session_started` (không có hồ sơ máy nên không có `tier`): `GET /session/current` trả `current: null` kể cả khi đang chạy.
+
+### Bảng nhãn cho U-004
+
+| Điểm | Nhãn | `code` | `details` / ghi chú | Nên hiện |
+|---|---|---|---|---|
+| `POST /machine/assess` | 404 | `ERR_PACK_MISSING` | tên tệp đoạn thiếu, ví dụ `cal_vi.wav`; hoặc thiếu gói để dịch | "Thiếu đoạn mẫu / gói: cài lại" |
+| `POST /machine/assess` | 409 | `ERR_CONFLICT` | đang có phiên, hiệu chuẩn hay lệnh `replay-web` giữ chỗ | "Đang bận" |
+| `POST /machine/assess` | **422** | `ERR_PACK_INVALID` | tên tệp/ngôn ngữ của đoạn và lý do ngắn (không PCM 16 bit, quá 2 kênh, hỏng, dưới 3 câu có chữ); không đường dẫn | "Đoạn mẫu hỏng: cài lại bản chuẩn" |
+| `POST /packs/remove` | **409** | `ERR_CONFLICT` | `message` "pack in use by the running session", `details` = `pack_id` | "Gói đang được phiên dùng: dừng phiên trước" |
+| `POST /packs/import`, `POST /packs/upload` | **409** | `ERR_CONFLICT` | như trên (nhập đè gói đang dùng) | như trên |
+| `POST /session/start` | 409 | `ERR_CONFLICT` | cũng khi `replay-web` đang giữ chỗ (409 thắng 503 "chưa có hồ sơ máy") | |
+| `GET /session/current` | 200 | | `current.log_text` (mới); `active: true, current: null` khi `replay-web` chờ giao diện hoặc chạy phiên tệp | |
+
+Thứ tự `session_stopped`: bản tin phụ đề cuối -> `notice session_stopped` -> `POST /session/stop` trả 200. Bốn mã đóng WebSocket: 1000 `replaced`, 1001 `engine_stopping`, 1009 `message_too_big`, 1013 `try_later` (xem "Bản tin và mã đóng"). Mở WebSocket sai token/Host/Origin: HTTP **403** không thân (trình duyệt chỉ thấy "không kết nối được").
+
+## `engine replay-web` (cho bench)
+
+Bench (B-004) dùng lệnh này để đo độ trễ tới lúc **một giao diện thật vẽ**. Chế độ cli, máy chủ web thật, không trình duyệt:
+
+```
+engine --mode cli [--data-root D] replay-web --input <web_replay_order.json> --ready-file <đường dẫn tuyệt đối>
+```
+
+Đơn (`--input`, đúng ba khóa): `{"session": <file_session_request>, "ui_wait_ms": 1000..600000, "ui_linger_ms": 0..60000}` (miền ở `translate_live/configs.toml`). `--ready-file` bắt buộc: **đường dẫn tuyệt đối**, thư mục cha có sẵn, tệp **chưa tồn tại** (có rồi: 400, không ghi đè). Cờ thiếu, lạ, `--port`, `--no-browser`, đơn sai: **400** (mã thoát 2), trước khi mở máy chủ.
+
+Thứ tự (R3): (1) kiểm cờ và đơn; (2) dựng Router như chế độ web (cùng đối tượng với chuỗi phiên); (3) mở máy chủ (cùng `create_app`, `127.0.0.1`, cổng ngẫu nhiên, token mới, mọi luật token/Host/Origin giữ nguyên, **không mở trình duyệt, không in địa chỉ**); (4) chờ máy chủ nhận kết nối tối đa `[replay_web].server_start_timeout_s` (30 s) — quá hạn: 500, không ghi tệp; (5) ghi `{"ui_url": "<url>"}` vào `--ready-file` (tệp tạm cạnh nó rồi `os.replace`, UTF-8, đúng một khóa); (6) `translate_live.run_web_file_session` trên luồng chính; (7) khi nó trả: máy chủ tắt (mọi WebSocket đóng **1001**), chờ tắt xong (`server_stop_timeout_s` 10 s); (8) xóa `--ready-file` nếu còn (cả khi lỗi/Ctrl+C); (9) in **một** dòng JSON kết quả ra stdout (sau khi máy chủ đã tắt) rồi thoát. `ui_url` có dạng `http://127.0.0.1:<cổng>/#api=<...>&token=<...>`; **token không bao giờ ra stdout, stderr hay nhật ký** — chỉ đi qua tệp sẵn sàng (chứa token: bên đọc xóa sau khi đọc; bên mở trang có thể thêm khóa `view` vào fragment).
+
+`run_web_file_session` (R4): **giữ chỗ phiên ngay khi được gọi** — `POST /session/start` và `POST /machine/assess` trả 409, `GET /session/current` trả `{"active": true, "current": null}` — rồi `publish_subtitles.wait_for_subscriber({timeout_ms: ui_wait_ms})`. Không giao diện nào trong hạn: nhả chỗ, `503 ERR_NOT_READY` (`details` "no UI connected within ui_wait_ms"), mã thoát 8. Có giao diện: chạy phiên tệp bằng **đúng đường mã của `engine replay`** (tuning tường minh, không cần hồ sơ máy, `tier=none`, cùng nhật ký), phiên xong thì giữ chỗ và máy chủ thêm `ui_linger_ms` (để `render_ack` cuối tới) rồi trả `session_summary`. `POST /session/stop` giữa chừng dừng phiên như thường (`user_stop`, có `session_stopped`). Trong lúc phiên chạy, gỡ/nhập đè gói của nó là 409.
+
+`wait_for_subscriber` (R5): giao diện phải **vừa đang kết nối** (`WS /ws/subtitles`) **vừa đã hỏi giờ** (`POST /clock/probe`) ít nhất một lần (thứ tự bất kỳ). Trả giao diện kết nối sớm nhất thỏa điều kiện kèm `clock_offset_ms` của lượt hỏi gần nhất của nó. Chờ bằng `threading.Condition` (không vòng chờ bận, không giữ khóa của đường phát). Lượt hỏi giờ diễn ra **trước** phiên nên sự kiện `clock_offset_estimated` có `session_id = null` và nằm ở tệp nhật ký tiến trình (`engine-*.jsonl`), không ở tệp của phiên; bench đọc cả hai.
+
+Mã thoát (R7, bảng `[cli_exit_codes]`): 200 -> 0; 400 -> 2; 404 -> 3; 422 -> 5; 424 -> 6; 503 -> 8; lỗi khác -> 1. Số đo thời gian khởi động (máy phát triển: i5-12450HX, Windows 11, Python 3.11.9, máy yên, 5 lần): từ lúc chạy lệnh tới khi tệp sẵn sàng xuất hiện **1,31-2,11 s** (trung vị 1,50 s); đây là phần nạp thư viện và dựng Router, máy chủ tự nó nhận kết nối trong vài chục ms sau đó. Phiên thật tệp 14,7 s ở hệ số 1,0 cho `source_ended` sau ~16 s.
+
+Kiểm thử: `tests/main/test_main_replay_web.py` (máy chủ thật, Router phát phụ đề thật, Router phiên giả), `tests/translate_live/test_translate_live_e009b.py`, `tests/publish_subtitles/test_wait_for_subscriber.py`; đầu-cuối mô hình thật vi->en và vi->vi: `tests/e2e/test_e2e_replay_web.py` (cần `LT_PACKS_DIR`, `LT_MODELS_DIR`).
 
 ## Kiểm tay micro (M2, chủ dự án làm trên Windows)
 

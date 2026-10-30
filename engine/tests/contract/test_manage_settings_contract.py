@@ -42,7 +42,7 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
         "save_settings": ("http", "PUT /settings"),
         "get_settings_local": ("in_process", "get_user_settings"),
     }
-    assert endpoints["get_settings_local"]["called_by"] == ["export_diagnostics"]
+    assert endpoints["get_settings_local"]["called_by"] == ["export_diagnostics", "translate_text"]  # translate_text: 1.2.0
     assert endpoints["get_settings"]["called_by"] == endpoints["save_settings"]["called_by"] == ["external"]
 
 

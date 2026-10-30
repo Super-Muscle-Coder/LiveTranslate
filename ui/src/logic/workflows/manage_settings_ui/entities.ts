@@ -1,4 +1,4 @@
-// Entities of `manage_settings_ui`: types only. Contract field names verbatim (data_schema.yaml v1.1.0).
+// Entities of `manage_settings_ui`: types only. Contract field names verbatim (data_schema.yaml v1.2.0).
 
 // Realises data_schema `direction`.
 export type Direction = {
@@ -38,6 +38,9 @@ export type SettingsView = {
   showSourceLine: boolean
   measurementMode: boolean
   glossaryEnabled: boolean
+  // the font-size buttons stop at the contract range (plan U-004 H3)
+  canSmaller: boolean
+  canLarger: boolean
   selection: SelectionView
 }
 

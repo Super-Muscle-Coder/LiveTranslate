@@ -138,7 +138,7 @@ class Harness:
     """Router + bản giả. glossary: dict {(source, target): [(từ nguồn, từ đích)...]} cho bộ của người dùng."""
 
     def __init__(self, tmp_path: Path, *, models: dict | None = None, user_glossary: dict | None = None,
-                 lookup=None, config: dict | None = None, log_fail: bool = False):
+                 lookup=None, config: dict | None = None, log_fail: bool = False, glossary_enabled=True, settings_lookup=None):
         self.tmp_path = tmp_path
         self.log = FakeEventLog(fail=log_fail)
         self.clock = FakeClock()
@@ -147,14 +147,23 @@ class Harness:
         self.lookups: list[dict] = []
         self.user_glossary = user_glossary or {}
         self._lookup = lookup
+        self.glossary_enabled = glossary_enabled
+        self.settings_reads = 0
+        self._settings_lookup = settings_lookup
         self.router = TranslateTextRouter(
-            make_config(**(config or {})), self.log, self.glossary_lookup,
+            make_config(**(config or {})), self.log, self.glossary_lookup, self.settings_lookup,
             model_factory=self.model_factory, clock=self.clock,
         )
 
     def model_factory(self, pack, required_files, threads, config):
         self.loads.append((pack.pack_id, pack.version, threads))
         return self.models.setdefault(pack.pack_id, FakeModel())
+
+    def settings_lookup(self):
+        self.settings_reads += 1
+        if self._settings_lookup is not None:
+            return self._settings_lookup()
+        return 200, {"glossary_enabled": self.glossary_enabled}
 
     def glossary_lookup(self, direction: dict):
         self.lookups.append(dict(direction))

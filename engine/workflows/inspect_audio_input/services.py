@@ -2,8 +2,8 @@
 # workflow: inspect_audio_input
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T10:15:00+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
 #   - id: inspect_audio_input-EXP-001
@@ -54,6 +54,13 @@
 #       POST /audio/probe thuộc E-007. Ngưỡng too_quiet chỉnh sau số đo micro thật (D-1): trên máy phát triển, micro
 #       mặc định đo được -96,7 dBFS khi phòng yên (có thể micro đang tắt tiếng hoặc bị chặn quyền).
 #     written_at: 2026-10-23
+#   - content: >
+#       E-009b A8: _listed lọc danh sách từ backend: max_input_channels >= 1, host_api trong listed_host_apis (configs.toml: MME,
+#       Windows WASAPI), tên không bắt đầu bằng hidden_name_prefix ('@'); list_devices và probe cùng dùng nó nên thăm dò thiết bị
+#       ngoài danh sách là 424. capture_audio không đổi. Test cũ đổi: dữ liệu giả dùng host_api 'Windows WASAPI' (chuỗi thật của
+#       sounddevice) thay 'WASAPI' trong tests/inspect_audio_input và tests/contract/test_inspect_audio_input_contract.py (tiền đề dữ
+#       liệu, hành vi được bảo vệ giữ nguyên).
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -110,9 +117,12 @@ class InspectAudioInputService:
         self._config = config
         self._backend = backend
 
+    def _listed(self) -> list[DeviceInfo]:
+        return [d for d in self._backend.list_input_devices() if self._config.lists(d)]
+
     def list_devices(self) -> list[DeviceInfo]:
         try:
-            return self._backend.list_input_devices()
+            return self._listed()
         except DeviceUnavailable:
             # Hợp đồng chỉ cho nhãn 200 ở điểm này: danh sách rỗng là câu trả lời trung thực "không thấy thiết bị".
             print("inspect_audio_input: cannot list input devices:", file=sys.stderr)
@@ -121,7 +131,7 @@ class InspectAudioInputService:
 
     def probe(self, device_name: str | None, host_api: str | None, duration_ms: int) -> dict:
         cfg = self._config
-        device = select_input_device(self._backend.list_input_devices(), device_name, host_api)
+        device = select_input_device(self._listed(), device_name, host_api)
         rate = int(round(device.default_samplerate))
         low_quality = rate <= cfg.low_quality_native_rate_hz
         channel_options = [1]

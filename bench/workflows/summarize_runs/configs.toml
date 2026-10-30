@@ -14,7 +14,9 @@ tie_ms = 20
 report_prefix = "findings_"
 report_suffix = ".md"
 timestamp_format = "%Y%m%dT%H%M%S"
-latency_source = "engine"        # mốc độ trễ chặng 1 lấy từ engine, chưa phải mốc giao diện (B-004)
+# B-004: nguồn mốc độ trễ theo từng cấu hình: "ui" khi mọi lần chạy có run_manifest.ui_client_id, "engine" khi không lần nào có.
+latency_source_engine = "engine"
+latency_source_ui = "giao diện"
 
 run_manifest_name = "run_manifest.json"
 session_start_event = "session_start"

@@ -1,0 +1,6 @@
+.live {
+  min-height: var(--size-touch-min);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+}

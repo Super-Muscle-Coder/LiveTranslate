@@ -42,6 +42,10 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
       return services.setShowSourceLine(show)
     },
 
+    setGlossaryEnabled(on: boolean): Promise<ViewResult<SettingsView>> {
+      return services.setGlossaryEnabled(on)
+    },
+
     setMeasurementMode(on: boolean): Promise<ViewResult<SettingsView>> {
       return services.setMeasurementMode(on)
     },

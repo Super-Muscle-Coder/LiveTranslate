@@ -6,6 +6,7 @@ import pytest
 
 from ca_support import (
     CALLBACK_THREAD_NAME,
+    build_config,
     SESSION_ID,
     Collector,
     FakeBackend,
@@ -207,16 +208,23 @@ def test_digital_silence_notice_once_per_episode(make_harness):
 
 
 def test_single_nonzero_sample_resets_silence_run(make_harness):
-    harness = started(make_harness)
+    # E-009b C4 (N3 của audit E-009): khi máy bận, hàng đợi 64 khối của callback đầy và khối mang mẫu khác 0 có thể bị bỏ, nên đợt
+    # im lặng dài ra và mic_silent phát đúng theo thiết kế (mã đúng, test sai). Hàng đợi đủ lớn cho cả 3 * needed khối để không khối nào bị bỏ,
+    # và chờ tới khi chunks + dropped = số khối đã đẩy (không giả định không bỏ khối).
+    queue_max = 4096
+    harness = started(make_harness, config=build_config(queue_max_blocks=queue_max))
     stream = harness.backend.stream
     needed = -(-harness.config.digital_silence_notice_ms // harness.config.chunk_ms)
-    for i in range(needed * 3):
+    pushed = needed * 3
+    assert pushed < queue_max
+    for i in range(pushed):
         block = np.zeros(BLOCK_FRAMES, dtype="<i2")
         if i % (needed - 1) == 0:
             block[7] = 1
         stream.push(block.tobytes())
-    assert wait_for(lambda: len(harness.chunks.chunks) == needed * 3)
-    harness.stop()
+    assert wait_for(lambda: len(harness.chunks.chunks) + sum(e.get("count", 0) or 0 for e in harness.log.events("chunk_dropped")) == pushed)
+    code, report = harness.stop()
+    assert code == 200 and report["chunks_dropped"] == 0 and harness.log.events("chunk_dropped") == []
     assert harness.notices.with_code("mic_silent") == []
 
 

@@ -53,6 +53,7 @@ const board = (over: Partial<SubtitleBoardView> = {}): SubtitleBoardView => ({
   phaseText: 'Đang nghe',
   noticeText: null,
   noticeSeverity: null,
+  noticeGuide: null,
   paintTarget: { seq: 5, sessionId: SESSION },
   ...over,
 })
@@ -65,6 +66,8 @@ const settings = (over: Partial<SettingsView> = {}): SettingsView => ({
   showSourceLine: true,
   measurementMode: false,
   glossaryEnabled: true,
+  canSmaller: true,
+  canLarger: true,
   selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
   ...over,
 })
@@ -109,6 +112,7 @@ function mount(opts: Opts = {}) {
   const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
   let pushSettings: (v: SettingsView) => void = () => undefined
   let pushSession: (recordsText: boolean) => void = () => undefined
+  const readSession = vi.fn(async () => ({ kind: 'ok' as const, view: { running: false, recordsText: false } }))
   const routers = {
     showSubtitles,
     manageSettings: {
@@ -119,6 +123,7 @@ function mount(opts: Opts = {}) {
       }),
     },
     chooseSession: {
+      readSession: readSession,
       subscribeSession: vi.fn((l: (v: { recordsText: boolean }) => void) => {
         pushSession = (recordsText) => l({ recordsText })
         l({ recordsText: opts.recordsText ?? false })
@@ -135,6 +140,7 @@ function mount(opts: Opts = {}) {
   )
   return {
     showSubtitles,
+    readSession,
     load,
     unsubscribe,
     push: (b: SubtitleBoardView) => act(() => push(b)),
@@ -458,5 +464,57 @@ describe('U-003: settings changes, the measurement label and the duplicate ackno
     await frame()
     expect(t.showSubtitles.acknowledgeRendered).toHaveBeenCalledTimes(1)
     expect(t.showSubtitles.acknowledgeRendered).toHaveBeenCalledWith({ seq: 5, sessionId: SESSION })
+  })
+})
+
+describe('plan U-004 H6: the label comes from the session the engine reports, in both windows', () => {
+  it('a page opened on an open connection reads the running session once', async () => {
+    const t = mount({})
+    await act(async () => undefined)
+    expect(t.readSession).toHaveBeenCalledTimes(1)
+  })
+
+  it('no read while the connection is not open', async () => {
+    const t = mount({ connection: connection({ phase: 'reconnecting', phaseLabel: 'Đang nối lại' }) })
+    await act(async () => undefined)
+    expect(t.readSession).not.toHaveBeenCalled()
+  })
+
+  it('the subtitles-only window shows the label too, and the main page shows it when the session says so', async () => {
+    const only = mount({ page: 'only', recordsText: true })
+    expect(await screen.findByText('Đang ghi chữ để đo')).toBeTruthy()
+    only.unmount()
+    const main = mount({ recordsText: true })
+    expect(await screen.findByText('Đang ghi chữ để đo')).toBeTruthy()
+    main.unmount()
+    mount({ page: 'only', recordsText: false })
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
+  })
+})
+
+describe('plan U-004 L1: mic_silent comes with the Windows permission guide, in both windows', () => {
+  const guide = {
+    title: 'Cho phép ứng dụng máy tính dùng micro',
+    steps: ['Mở Cài đặt của Windows.'],
+    linkLabel: 'Mở trang Micro trong Cài đặt Windows',
+    linkHref: 'ms-settings:privacy-microphone',
+    note: 'Quyền micro của trình duyệt không liên quan.',
+  }
+  const silent = board({ noticeText: 'Micro đang im lặng.', noticeSeverity: 'warning', noticeGuide: guide })
+
+  it.each([['main'], ['only']] as const)('%s window: the guide is under the notice', async (which) => {
+    const t = mount(which === 'only' ? { page: 'only' } : {})
+    t.push(silent)
+    await frame()
+    expect(screen.getByText(guide.title)).toBeTruthy()
+    expect((screen.getByRole('link', { name: guide.linkLabel }) as HTMLAnchorElement).getAttribute('href')).toBe('ms-settings:privacy-microphone')
+  })
+
+  it('a notice without a guide shows none', async () => {
+    const t = mount()
+    t.push(board({ noticeText: 'Mất micro, đang chờ kết nối lại.', noticeSeverity: 'warning' }))
+    await frame()
+    expect(screen.getByText('Mất micro, đang chờ kết nối lại.')).toBeTruthy()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })

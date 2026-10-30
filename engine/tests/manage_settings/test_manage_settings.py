@@ -199,3 +199,24 @@ def test_vietnamese_device_name_round_trips_as_utf8(tmp_path):
     router.save_settings(valid(input_device_name="Micrô (Realtek)", input_host_api="Windows WASAPI"))
     assert "Micrô" in path.read_text(encoding="utf-8")
     assert router.get_settings()[1]["input_device_name"] == "Micrô (Realtek)"
+
+
+def test_font_scale_range_comes_from_shared_values_only(tmp_path):
+    """A2: không có hai nguồn. configs.toml không có dải; đổi dải ở shared_values thì đổi giới hạn."""
+    from workflows.manage_settings.adapters import read_workflow_configs
+
+    assert "font_scale_min" not in read_workflow_configs() and "font_scale_max" not in read_workflow_configs()
+    from workflows.manage_settings.entities import ManageSettingsConfig
+    from workflows.manage_settings.routers import ManageSettingsRouter
+
+    narrow = ManageSettingsConfig.from_values(str(tmp_path / "s.json"), {"min": 1.0, "max": 2.0}, read_workflow_configs())
+    router = ManageSettingsRouter(narrow)
+    assert router.save_settings(valid(subtitle_font_scale=2.0))[0] == 200
+    assert router.save_settings(valid(subtitle_font_scale=0.9))[0] == 400
+    assert router.save_settings(valid(subtitle_font_scale=2.1))[0] == 400
+
+
+@pytest.mark.parametrize("scale,label", [(0.5, 200), (3.0, 200), (0.49, 400), (3.01, 400)])
+def test_font_scale_range_edges_from_contract_values(tmp_path, scale, label):
+    router, _ = make_router(tmp_path)
+    assert router.save_settings(valid(subtitle_font_scale=scale))[0] == label

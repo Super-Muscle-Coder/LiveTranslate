@@ -1,4 +1,4 @@
-"""Đối chiếu translate_live với hợp đồng 1.1.0 (hình dạng, nhãn, khóa, tên sự kiện). Không cần mô hình."""
+"""Đối chiếu translate_live với hợp đồng 1.2.0 (hình dạng, nhãn, khóa, tên sự kiện). Không cần mô hình."""
 from __future__ import annotations
 
 import inspect
@@ -50,6 +50,8 @@ def test_entity_keys_match_contract_object_keys():
         "CAPTURE_REPORT_KEYS": "capture_report", "TRANSLATED_SEGMENT_KEYS": "translated_segment",
         "PACK_ROUTE_KEYS": "pack_route", "ROUTE_HOP_KEYS": "route_hop", "PACK_RUNTIME_INFO_KEYS": "pack_runtime_info",
         "SESSION_STARTED_KEYS": "session_started", "SESSION_SUMMARY_KEYS": "session_summary",
+        "WEB_REPLAY_ORDER_KEYS": "web_replay_order", "SUBSCRIBER_WAIT_KEYS": "subscriber_wait",
+        "SUBSCRIBER_INFO_KEYS": "subscriber_info", "PACKS_IN_USE_KEYS": "packs_in_use",
     }
     for constant, type_name in pairs.items():
         assert list(getattr(entities, constant)) == object_keys(type_name), constant
@@ -85,20 +87,23 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
     assert {k: (e["form"], e["address"]) for k, e in endpoints.items()} == {
         "get_session_state": ("http", "GET /session/current"), "start_session": ("http", "POST /session/start"),
         "stop_session": ("http", "POST /session/stop"), "run_file_session": ("cli", "engine replay"),
+        "run_web_file_session": ("cli", "engine replay-web"), "get_packs_in_use": ("in_process", "get_packs_in_use"),
         "run_calibration": ("in_process", "run_calibration"), "apply_profile": ("in_process", "apply_machine_profile"),
         "on_partial_segment": ("in_process", "on_partial_segment"), "on_final_segment": ("in_process", "on_final_segment"),
         "on_capture_notice": ("in_process", "on_capture_notice"), "on_recognition_failure": ("in_process", "on_recognition_failure"),
     }
     assert {k: e["called_by"] for k, e in endpoints.items() if k in public} == {
         "get_session_state": ["external"], "start_session": ["external"], "stop_session": ["external"],
-        "run_file_session": ["run_replay"], "run_calibration": ["assess_machine"], "apply_profile": ["assess_machine"],
+        "run_file_session": ["run_replay"], "run_web_file_session": ["run_replay"], "get_packs_in_use": ["manage_packs"],
+        "run_calibration": ["assess_machine"], "apply_profile": ["assess_machine"],
         "on_partial_segment": ["recognize_speech"],
         "on_final_segment": ["recognize_speech"], "on_capture_notice": ["capture_audio"],
         "on_recognition_failure": ["recognize_speech"],
     }
     assert {k: e["input"] for k, e in endpoints.items() if k in public} == {
         "get_session_state": "none", "start_session": ["session_request"], "stop_session": ["session_ref"],
-        "run_file_session": ["file_session_request"], "run_calibration": ["calibration_request"],
+        "run_file_session": ["file_session_request"], "run_web_file_session": ["web_replay_order"], "get_packs_in_use": "none",
+        "run_calibration": ["calibration_request"],
         "apply_profile": ["machine_profile"], "on_partial_segment": ["partial_segment"], "on_final_segment": ["final_segment"],
         "on_capture_notice": ["capture_notice"], "on_recognition_failure": ["recognition_failure"],
     }
@@ -109,6 +114,7 @@ def test_declared_labels_and_error_codes():
     assert {k: set(e["output"]) for k, e in endpoints.items() if k not in NOT_IN_THIS_SESSION} == {
         "get_session_state": {200}, "start_session": {200, 400, 404, 409, 422, 424, 503},
         "stop_session": {200, 400, 404}, "run_file_session": {200, 400, 404, 422, 424}, "apply_profile": {200, 400},
+        "run_web_file_session": {200, 400, 404, 422, 424, 503}, "get_packs_in_use": {200},
         "run_calibration": {200, 404, 409, 422}, "on_partial_segment": {200, 409}, "on_final_segment": {200, 409}, "on_capture_notice": {200, 409},
         "on_recognition_failure": {200, 409},
     }

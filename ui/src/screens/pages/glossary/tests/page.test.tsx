@@ -33,7 +33,7 @@ const tableOf = (directionId: string, rows: Array<[string, string]>): GlossaryTa
   rows: rows.map(([source, target]) => ({ source, target })),
 })
 
-type Over = Partial<Record<'prepare' | 'load' | 'save', ReturnType<typeof vi.fn>>>
+type Over = Partial<Record<'prepare' | 'load' | 'save', ReturnType<typeof vi.fn>>> & { glossaryEnabled?: boolean }
 
 function mount(over: Over = {}, saved: Record<string, Array<[string, string]>> = { 'en>vi': [['cat', 'mèo']] }) {
   // The fake keeps what the engine "holds", so hasChanges means what it means for real.
@@ -61,7 +61,15 @@ function mount(over: Over = {}, saved: Record<string, Array<[string, string]>> =
   }
   const guard = { current: null as (() => string | null) | null }
   const navigation = { goTo: vi.fn(), setLeaveGuard: vi.fn((g: (() => string | null) | null) => (guard.current = g)) }
-  const routers = { manageGlossary: manageGlossary as unknown as ManageGlossaryUiRouters } as unknown as LogicRouters
+  const settingsView = { glossaryEnabled: over.glossaryEnabled ?? true }
+  const manageSettings = {
+    subscribe: vi.fn((l: (v: typeof settingsView) => void) => {
+      l(settingsView)
+      return () => undefined
+    }),
+    load: vi.fn(async () => ({ kind: 'ok' as const, view: settingsView })),
+  }
+  const routers = { manageGlossary: manageGlossary as unknown as ManageGlossaryUiRouters, manageSettings } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <NavigationContext.Provider value={navigation}>
@@ -338,5 +346,16 @@ describe('leaving the page (plan P10)', () => {
     expect(t.guard.current).not.toBeNull()
     t.unmount()
     expect(t.guard.current).toBeNull()
+  })
+})
+
+describe('H5: the reminder when the glossary switch is off', () => {
+  it('shows one line pointing to the settings page while the switch is off, and none while it is on', async () => {
+    mount({ glossaryEnabled: false })
+    expect(await screen.findByText(/Bảng thuật ngữ đang tắt/)).toBeTruthy()
+    cleanup()
+    mount({ glossaryEnabled: true })
+    await screen.findByLabelText('Thuật ngữ gốc, dòng 1')
+    expect(screen.queryByText(/Bảng thuật ngữ đang tắt/)).toBeNull()
   })
 })

@@ -57,3 +57,34 @@ duplicate_clip_id = "E_DUPLICATE_CLIP_ID"
 audio_path = "E_AUDIO_PATH"
 audio_missing = "E_AUDIO_MISSING"
 audio_format = "E_AUDIO_FORMAT"
+
+# B-004: `bench run-ui` (engine replay-web + trình duyệt tự động). Tệp sẵn sàng chứa token nên nằm trong một thư mục tạm
+# RIÊNG, ngoài thư mục lần chạy, và bị xóa ngay sau khi đọc (Q3).
+[web]
+command = "replay-web"
+order_name = "web_replay_order.json"      # tên trong thư mục tạm của lần chạy; không chứa token
+ready_dir_prefix = "lt-bench-ready-"
+ready_file_name = "ready.json"
+ready_url_prefix = "http://127.0.0.1:"
+ready_poll_ms = 50
+ready_timeout_s = 60
+exit_collect_s = 10                       # chờ engine đã thoát trả kết quả để lấy mã lỗi và stderr
+ui_wait_ms = 60000                        # lần đầu mở Edge có thể chậm; miền engine 1000-600000
+ui_linger_ms = 3000                       # giữ máy chủ thêm để render_ack cuối tới; miền engine 0-60000
+view_fragment = "&view=subtitles_only"    # giao diện chỉ nghe: không đo máy, không bắt đầu/dừng phiên
+browser_channel = "msedge"                # Edge có sẵn trên Windows; KHÔNG tải trình duyệt (điều cấm 8)
+headless = true
+viewport_width = 1280
+viewport_height = 720
+browser_timeout_ms = 60000
+browser_process_names = ["msedge.exe", "chrome.exe", "chromium", "headless_shell"]   # tên tiến trình (so khớp chữ thường)
+process_log_dir = "logs"                  # trong thư mục dữ liệu riêng của lần chạy
+process_log_prefix = "engine-"            # nhật ký tiến trình: lượt hỏi giờ của giao diện nằm đây (session_id = null)
+process_log_suffix = ".jsonl"
+client_events = ["clock_offset_estimated", "ui_rendered"]
+token_pattern = 'token=[^\s&"<>]+'
+token_replacement = "token=<redacted>"
+code_not_ready = "ERR_NOT_READY"
+prefix_ui = "ui:"
+prefix_browser = "browser:"
+stderr_note_chars = 400

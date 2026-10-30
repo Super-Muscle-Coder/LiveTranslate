@@ -29,6 +29,7 @@ export function useSettings() {
   const stepFontScale = useCallback((action: FontScaleAction) => run(() => manageSettings.setFontScale(action)), [manageSettings, run])
   const setTheme = useCallback((theme: string) => run(() => manageSettings.setTheme(theme)), [manageSettings, run])
   const setShowSourceLine = useCallback((show: boolean) => run(() => manageSettings.setShowSourceLine(show)), [manageSettings, run])
+  const setGlossaryEnabled = useCallback((on: boolean) => run(() => manageSettings.setGlossaryEnabled(on)), [manageSettings, run])
 
   // Turning measurement mode on asks first (it writes recognised text to disk); turning it off needs no question.
   const setMeasurementMode = useCallback(
@@ -67,6 +68,7 @@ export function useSettings() {
     stepFontScale,
     setTheme,
     setShowSourceLine,
+    setGlossaryEnabled,
     setMeasurementMode,
     confirmMeasurement,
     cancelMeasurement,

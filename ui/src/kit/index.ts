@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-10-26#U003
+// last_updated_by: coding-agent@2026-10-27#U004
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -53,7 +53,9 @@
 //       (values, unknown amount, clamping), Toggle, FilePicker (reset so the same file can be chosen again), DataTable, Disclosure,
 //       ScrollText. Bite: dialog focusing the destructive answer, no focus back after removing a row - caught.
 //
-// NOTES: []
+// NOTES:
+//   - U-004 components: ExternalLink (rel noopener noreferrer, no target), StepList (native ol), StatusLive (polite status
+//     region that always exists). Tests: src/tests/kit_components_u004.test.tsx.
 // ===WCA-CHECKPOINT-END===
 export { Button } from './components/Button/Button'
 export type { ButtonProps } from './components/Button/Button'
@@ -107,3 +109,9 @@ export { Toggle } from './components/Toggle/Toggle'
 export type { ToggleProps } from './components/Toggle/Toggle'
 export { PreviewFrame } from './components/PreviewFrame/PreviewFrame'
 export type { PreviewFrameProps } from './components/PreviewFrame/PreviewFrame'
+export { ExternalLink } from './components/ExternalLink/ExternalLink'
+export type { ExternalLinkProps } from './components/ExternalLink/ExternalLink'
+export { StepList } from './components/StepList/StepList'
+export type { StepListProps } from './components/StepList/StepList'
+export { StatusLive } from './components/StatusLive/StatusLive'
+export type { StatusLiveProps } from './components/StatusLive/StatusLive'

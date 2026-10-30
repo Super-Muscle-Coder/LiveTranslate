@@ -202,6 +202,9 @@ class FakePorts:
     def end_translation(self, payload):
         return self._call("end_translation", payload, (200, None))
 
+    def wait_for_subscriber(self, payload):
+        return self._call("wait_for_subscriber", payload, (200, {"client_id": "web-1", "clock_offset_ms": 5}))
+
     def publish_item(self, payload):
         self.timeline.add("publish", payload["kind"], payload["segment_id"])
         with self._lock:
@@ -237,12 +240,12 @@ class SequentialIds:
 
 
 class Harness:
-    def __init__(self, mt: bool = True, direction=VI_EN, **config_overrides):
+    def __init__(self, mt: bool = True, direction=VI_EN, clock=None, **config_overrides):
         self.timeline = Timeline()
         self.log = FakeEventLog(self.timeline)
         self.ports = FakePorts(self.timeline, route_dict(direction, mt=mt))
         self.config = make_config(**config_overrides)
-        self.router = TranslateLiveRouter(self.config, self.log, self.ports, id_source=SequentialIds())
+        self.router = TranslateLiveRouter(self.config, self.log, self.ports, id_source=SequentialIds(), clock=clock)
 
     def ready(self) -> None:
         assert self.router.apply_profile(profile()) == (200, None)

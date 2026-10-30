@@ -3,6 +3,7 @@ import type { Tone } from '../../../kit'
 import type { MachineSeverity, MachineView } from '../../../logic/workflows/check_machine_ui/routers'
 import type { ProbeSeverity, ProbeView, SetupView, ViewResult } from '../../../logic/workflows/choose_session/routers'
 import { assertNever } from '../../assert_never'
+import { GuideBlock } from '../../shared/GuideBlock'
 import { OperationNotice } from '../../shared/OperationNotice'
 import { useSessionSetup } from './use_session_setup'
 
@@ -76,6 +77,7 @@ function ProbeBlock({ result, retry }: { result: ViewResult<ProbeView> | null; r
           <LevelMeter label="Mức âm của micro" fraction={result.view.levelFraction} valueText={result.view.levelText} />
           <Notice tone={probeTone(result.view.severity)} message={result.view.statusText} />
           {result.view.qualityNote === null ? null : <Notice tone="warning" message={result.view.qualityNote} />}
+          {result.view.guide === null ? null : <GuideBlock guide={result.view.guide} />}
         </Stack>
       )
     case 'rejected':
@@ -112,6 +114,7 @@ function SetupForm(props: {
           <Button label="Thử micro" onPress={() => void page.probe()} busy={page.busy === 'probe'} disabled={running || working} secondary />
           <Button label="Làm mới danh sách micro" onPress={() => void page.refreshDevices()} busy={page.busy === 'refresh'} disabled={running || working} secondary />
         </Stack>
+        <Text text={view.probeReminder} muted />
         <OperationNotice result={page.refreshResult} okMessage={null} retryLabel="Làm mới lại" onRetry={() => void page.refreshDevices()} />
         <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
       </Stack>

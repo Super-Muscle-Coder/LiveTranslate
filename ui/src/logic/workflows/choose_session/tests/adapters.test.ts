@@ -130,7 +130,7 @@ describe('bodies', () => {
     const r = await make(ok([{ ...device('A'), color: 'red' }])).adapters.listDevices()
     expect(r.kind === 'ok' && Object.keys(r.data[0] ?? {}).sort()).toEqual(['default_sample_rate', 'host_api', 'is_default', 'max_input_channels', 'name'])
     const s = await make(ok({ active: true, current: { ...sessionStarted(), extra: 1 }, more: 2 })).adapters.getSessionState()
-    expect(s.kind === 'ok' && Object.keys(s.data.current ?? {}).sort()).toEqual(['direction', 'log_path', 'partials_enabled', 'pivot_used', 'session_id', 'tier'])
+    expect(s.kind === 'ok' && Object.keys(s.data.current ?? {}).sort()).toEqual(['direction', 'log_path', 'log_text', 'partials_enabled', 'pivot_used', 'session_id', 'tier'])
   })
 })
 

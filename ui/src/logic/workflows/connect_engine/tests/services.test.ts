@@ -23,6 +23,21 @@ import {
 
 const MESSAGES: ResultMessages = {
   unreachable: 'MSG-unreachable',
+  timedOut: 'MSG-timeout',
+  guides: { micPermission: { title: 't', steps: ['s'], linkLabel: 'l', linkHref: 'ms-settings:privacy-microphone', note: 'n' } },
+  errors: {
+    ERR_VALIDATION: 'COMMON-ERR_VALIDATION',
+    ERR_UNAUTHORIZED: 'COMMON-ERR_UNAUTHORIZED',
+    ERR_NOT_FOUND: 'COMMON-ERR_NOT_FOUND',
+    ERR_CONFLICT: 'COMMON-ERR_CONFLICT',
+    ERR_NOT_READY: 'COMMON-ERR_NOT_READY',
+    ERR_PACK_MISSING: 'COMMON-ERR_PACK_MISSING',
+    ERR_PACK_INVALID: 'COMMON-ERR_PACK_INVALID',
+    ERR_DEVICE_UNAVAILABLE: 'COMMON-ERR_DEVICE_UNAVAILABLE',
+    ERR_DATASET_INVALID: 'COMMON-ERR_DATASET_INVALID',
+    ERR_ENGINE_FAILED: 'COMMON-ERR_ENGINE_FAILED',
+    ERR_INTERNAL: 'COMMON-ERR_INTERNAL',
+  },
   contractViolation: 'MSG-violation',
   inputSummary: 'MSG-summary',
   input: {
@@ -262,7 +277,19 @@ describe('session state (F3 of U-001)', () => {
   })
 
   it('every notice code has an effect entry', () => {
-    expect(Object.keys(CONNECT_ENGINE_CONFIGS.noticeSessionEffects)).toHaveLength(11)
+    expect(Object.keys(CONNECT_ENGINE_CONFIGS.noticeSessionEffects)).toHaveLength(12)
+  })
+
+  it('session_stopped turns the session state to "no session" at once, without waiting for the periodic re-read', async () => {
+    const t = setup({
+      http: (path) => (path === '/clock/probe' ? ok({ client_wall_ms: 1_000_000, engine_wall_ms: 999_950 }) : ok(sessionState(true))),
+    })
+    await t.services.connect()
+    t.sockets.last().serverOpens()
+    await flush()
+    expect(t.view().sessionText).toBe('Có phiên đang chạy')
+    t.sockets.last().serverSends(streamMessage(7, { channel: 'notice', subtitle: null, notice: sessionNotice({ code: 'session_stopped' }) }))
+    expect(t.view().sessionText).toBe('Chưa có phiên')
   })
 
   it('the periodic clock probe also re-reads GET /session/current (a user stop sends no notice)', async () => {
@@ -314,23 +341,70 @@ describe('closing and reconnecting', () => {
     expect(t.view().phase).toBe('reconnecting')
   })
 
-  it('1000 after opening means replaced: failed(replaced), no reconnect, no timers', async () => {
+  it('1000 (replaced) after opening: a new client_id is made and the stream is opened once more', async () => {
     const t = await open()
-    const socketsBefore = t.sockets.opened.length
+    const first = t.sockets.last()
+    const idBefore = first.query.client_id
+    first.serverCloses(1000)
+    expect(t.sockets.opened).toHaveLength(2)
+    expect(t.sockets.last().query.client_id).not.toBe(idBefore)
+    expect(t.store.get(CONNECT_ENGINE_CONFIGS.clientIdStorageKey)).toBe(t.sockets.last().query.client_id)
+    expect(t.view().phase).toBe('connecting')
+    t.sockets.last().serverOpens()
+    expect(t.view().phase).toBe('open')
+    // the close event of the socket we dropped arrives late: ignored
+    first.serverCloses(1000, true)
+    expect(t.sockets.opened).toHaveLength(2)
+    expect(t.view().phase).toBe('open')
+  })
+
+  it('replaced a second time within 10 s stops: failed, one sentence, can connect again, no timers', async () => {
+    const t = await open()
     t.sockets.last().serverCloses(1000)
+    t.sockets.last().serverOpens()
+    t.timers.advance(9_000)
+    t.sockets.last().serverCloses(1000)
+    expect(t.sockets.opened).toHaveLength(2)
     expect(t.view()).toMatchObject({ phase: 'failed', canConnect: true })
     expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.replaced)
     t.timers.advance(60_000)
-    expect(t.sockets.opened).toHaveLength(socketsBefore)
+    expect(t.sockets.opened).toHaveLength(2)
   })
 
-  it('1009 means protocol failure: failed(protocol), no reconnect', async () => {
+  it('replaced a second time after more than 10 s reconnects again with another new client_id', async () => {
+    const t = await open()
+    t.sockets.last().serverCloses(1000)
+    const second = t.sockets.last().query.client_id
+    t.sockets.last().serverOpens()
+    t.timers.advance(CONNECT_ENGINE_CONFIGS.replacedRetryWindowMs + 1_000)
+    t.sockets.last().serverCloses(1000)
+    expect(t.sockets.opened).toHaveLength(3)
+    expect(t.sockets.last().query.client_id).not.toBe(second)
+  })
+
+  it('1009 (message too big) is our own fault: counted as a violation, then it reconnects', async () => {
     const t = await open()
     t.sockets.last().serverCloses(1009)
-    expect(t.view()).toMatchObject({ phase: 'failed' })
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.protocol)
-    t.timers.advance(60_000)
-    expect(t.sockets.opened).toHaveLength(1)
+    expect(t.view().phase).toBe('reconnecting')
+    expect(t.view().violationsText).toBe('1')
+    t.timers.advance(10_000)
+    expect(t.sockets.opened).toHaveLength(2)
+  })
+
+  it('1001 (engine stopping) says so and reconnects at most 5 times, then shows how to start again', async () => {
+    const t = await open()
+    t.sockets.last().serverCloses(1001)
+    expect(t.view()).toMatchObject({ phase: 'reconnecting', statusMessage: CONNECT_ENGINE_CONFIGS.engineStoppingText })
+    for (let i = 0; i < 20 && t.view().phase !== 'failed'; i++) {
+      t.timers.advance(10_000)
+      await flush()
+      const last = t.sockets.last()
+      if (!last.isOpen) last.serverCloses(1006, false) // the engine is gone: the handshake never opens
+      await flush()
+    }
+    expect(t.view()).toMatchObject({ phase: 'failed', canConnect: true })
+    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.engine_stopped)
+    expect(t.sockets.opened).toHaveLength(1 + CONNECT_ENGINE_CONFIGS.engineStoppingMaxAttempts)
   })
 
   it('back-off doubles up to the cap and a successful open resets it', async () => {
@@ -518,7 +592,7 @@ describe('configuration completeness', () => {
       expect(CONNECT_ENGINE_CONFIGS.phaseLabels[phase]).toBeTruthy()
       expect(CONNECT_ENGINE_CONFIGS.severities[phase]).toBeTruthy()
     }
-    for (const reason of ['unauthorized', 'unreachable', 'contract_violation', 'server_error', 'replaced', 'protocol'] as const) {
+    for (const reason of ['unauthorized', 'unreachable', 'contract_violation', 'server_error', 'replaced', 'engine_stopped'] as const) {
       expect(CONNECT_ENGINE_CONFIGS.failureMessages[reason]).toBeTruthy()
     }
   })

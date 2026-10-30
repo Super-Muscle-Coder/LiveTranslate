@@ -36,8 +36,13 @@ class ManageSettingsConfig:
     language_code_pattern: str
 
     @classmethod
-    def from_values(cls, settings_file: str, internal: dict) -> "ManageSettingsConfig":
-        return cls(settings_file=settings_file, **internal)
+    def from_values(cls, settings_file: str, font_scale_range: dict, internal: dict) -> "ManageSettingsConfig":
+        """font_scale_range: shared_values.subtitle_font_scale_range ({min, max}), nguồn duy nhất của dải cỡ chữ."""
+        return cls(
+            settings_file=settings_file,
+            font_scale_min=float(font_scale_range["min"]), font_scale_max=float(font_scale_range["max"]),
+            **internal,
+        )
 
 
 @dataclass(frozen=True)

@@ -131,10 +131,10 @@ function entityFields(entity: string): Record<string, ts.TypeNode> {
 }
 
 describe('contract version', () => {
-  it('is the approved 1.1.0 this workflow was written against', () => {
-    expect(api.api_version).toBe('1.1.0')
+  it('is the approved 1.2.0 this workflow was written against', () => {
+    expect(api.api_version).toBe('1.2.0')
     expect(api.contract_state).toBe('approved')
-    expect(schema.schema_version).toBe('1.1.0')
+    expect(schema.schema_version).toBe('1.2.0')
   })
 })
 
@@ -205,6 +205,12 @@ describe('Configs match api_contract.yaml', () => {
     expect(new RegExp(CONNECT_ENGINE_CONFIGS.sessionIdPattern).test('s20261020T095300-A1B2')).toBe(false)
     expect(new RegExp(CONNECT_ENGINE_CONFIGS.clientIdPattern).test('a'.repeat(64))).toBe(true)
     expect(new RegExp(CONNECT_ENGINE_CONFIGS.clientIdPattern).test('a'.repeat(65))).toBe(false)
+  })
+})
+
+describe('values copied from shared_values', () => {
+  it('the WebSocket close codes are the contract subtitle_stream_close_codes', () => {
+    expect(CONNECT_ENGINE_CONFIGS.subtitleStreamCloseCodes).toEqual(schema.clause_a_common.shared_values.subtitle_stream_close_codes.value)
   })
 })
 

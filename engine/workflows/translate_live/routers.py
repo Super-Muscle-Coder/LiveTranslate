@@ -13,6 +13,7 @@ from .entities import (
     DIRECTION_KEYS,
     FILE_SESSION_REQUEST_KEYS,
     FINAL_SEGMENT_KEYS,
+    WEB_REPLAY_ORDER_KEYS,
     MACHINE_PROFILE_KEYS,
     MEASUREMENT_KEYS,
     NOTICE_CODES,
@@ -38,6 +39,7 @@ from .entities import (
     SessionStartRequest,
     SessionTuning,
     TranslateLiveConfig,
+    UiNotConnected,
 )
 from .services import TranslateLiveService
 
@@ -70,15 +72,95 @@ def _exact_keys(value, keys: tuple, what: str) -> None:
         raise ValueError(f"{what} must be an object with exactly the keys {', '.join(keys)}")
 
 
-class TranslateLiveRouter:
+class OrderParser:
+    """Kiểm hình dạng các đơn bắt đầu phiên (session_request, file_session_request, web_replay_order). Router kế thừa; Main dùng
+    parse_web_replay_order để kiểm đơn replay-web TRƯỚC khi mở máy chủ."""
+
+    def __init__(self, config: TranslateLiveConfig) -> None:
+        self._config = config
+        self._language_re = re.compile(config.language_code_pattern)
+
+    @staticmethod
+    def _ranged(value, what: str, low: int, high: int) -> None:
+        if not _is_int(value) or not low <= value <= high:
+            raise ValueError(f"{what} must be an integer between {low} and {high}")
+
+    def _parse_direction(self, value) -> Direction:
+        _exact_keys(value, DIRECTION_KEYS, "direction")
+        for key in DIRECTION_KEYS:
+            if not isinstance(value[key], str) or not self._language_re.fullmatch(value[key]):
+                raise ValueError(f"direction.{key} is not a language code")
+        return Direction(value["source_lang"], value["target_lang"])
+
+    @staticmethod
+    def _parse_source(value) -> AudioSource:
+        _exact_keys(value, AUDIO_SOURCE_KEYS, "source")
+        for key in ("device_name", "host_api", "file_path"):
+            if value[key] is not None and not isinstance(value[key], str):
+                raise ValueError(f"source.{key} must be a string or null")
+        factor = value["realtime_factor"]
+        if not _is_number(factor):
+            raise ValueError("source.realtime_factor must be a number")
+        if value["kind"] == SOURCE_MICROPHONE:
+            if value["file_path"] is not None or factor != 1.0:
+                raise ValueError("a microphone source needs file_path null and realtime_factor 1.0")
+        elif value["kind"] == SOURCE_FILE:
+            if not value["file_path"]:
+                raise ValueError("a file source needs a non-empty file_path")
+            if value["device_name"] is not None or value["host_api"] is not None:
+                raise ValueError("a file source needs device_name and host_api null")
+            if not math.isfinite(factor) or factor <= 0:
+                raise ValueError("a file source needs a finite realtime_factor > 0")
+        else:
+            raise ValueError("source.kind must be 'microphone' or 'file'")
+        return AudioSource(**value)
+
+    @staticmethod
+    def _parse_tuning(value) -> SessionTuning:
+        _exact_keys(value, SESSION_TUNING_KEYS, "tuning")
+        for key in ("asr_threads", "mt_threads", "partial_interval_min_ms", "partial_interval_max_ms"):
+            if not _is_int(value[key]):
+                raise ValueError(f"tuning.{key} must be an integer")
+        if not isinstance(value["partials_enabled"], bool):
+            raise ValueError("tuning.partials_enabled must be a boolean")
+        return SessionTuning(**value)
+
+    def _parse_session_request(self, payload, keys: tuple) -> SessionStartRequest:
+        _exact_keys(payload, keys, "session request")
+        if not isinstance(payload["log_text"], bool):
+            raise ValueError("log_text must be a boolean")
+        tuning = self._parse_tuning(payload["tuning"]) if "tuning" in keys else None
+        return SessionStartRequest(
+            source=self._parse_source(payload["source"]), direction=self._parse_direction(payload["direction"]),
+            log_text=payload["log_text"], tuning=tuning,
+        )
+
+    def _parse_web_replay_order(self, payload) -> tuple:
+        """-> (SessionStartRequest, ui_wait_ms, ui_linger_ms). ValueError nếu sai hình dạng, kiểu hay miền."""
+        _exact_keys(payload, WEB_REPLAY_ORDER_KEYS, "web_replay_order")
+        request = self._parse_session_request(payload["session"], FILE_SESSION_REQUEST_KEYS)
+        if request.source.kind != SOURCE_FILE:
+            raise ValueError("source.kind must be 'file' for a file session")
+        config = self._config
+        self._ranged(payload["ui_wait_ms"], "ui_wait_ms", config.ui_wait_ms_min, config.ui_wait_ms_max)
+        self._ranged(payload["ui_linger_ms"], "ui_linger_ms", config.ui_linger_ms_min, config.ui_linger_ms_max)
+        return request, payload["ui_wait_ms"], payload["ui_linger_ms"]
+
+
+def parse_web_replay_order(config: TranslateLiveConfig, payload) -> tuple:
+    """Kiểm đơn replay-web ngoài Router (Main gọi trước khi dựng máy chủ). Cùng luật với run_web_file_session."""
+    return OrderParser(config)._parse_web_replay_order(payload)
+
+
+class TranslateLiveRouter(OrderParser):
     """Khuôn Routers của plan E-006: mỗi điểm giao tiếp là một phương thức, nhận dict, trả (nhãn, thân).
 
     ports (PipelinePorts hoặc đối tượng cùng thuộc tính) do Main trao: các lối vào Routers của workflow khác.
     """
 
     def __init__(self, config: TranslateLiveConfig, event_log, ports, *, clock=None, id_source=None, clips=None) -> None:
+        super().__init__(config)
         self._session_re = re.compile(config.session_id_pattern)
-        self._language_re = re.compile(config.language_code_pattern)
         clock = clock or SystemClock()
         self._service = TranslateLiveService(
             config, event_log, Pipeline(ports), clock, id_source or SessionIdSource(clock), clips,
@@ -132,6 +214,25 @@ class TranslateLiveRouter:
             raise ValueError("a session is already active") from exc
         except Exception as exc:
             return self._failure(exc, FILE_LABELS)
+
+    # address: "engine replay-web"
+    def run_web_file_session(self, payload: dict) -> tuple[int, dict]:
+        try:
+            request, ui_wait_ms, ui_linger_ms = self._parse_web_replay_order(payload)
+        except ValueError as exc:
+            return _error(400, ERR_VALIDATION, str(exc))
+        try:
+            return 200, self._service.run_web_file(request, ui_wait_ms, ui_linger_ms)
+        except SessionConflict as exc:
+            raise ValueError("a session is already active") from exc
+        except UiNotConnected as exc:
+            return _error(503, ERR_NOT_READY, "no UI connected", str(exc))
+        except Exception as exc:
+            return self._failure(exc, FILE_LABELS)
+
+    # address: "get_packs_in_use"
+    def get_packs_in_use(self) -> tuple[int, dict]:
+        return 200, self._service.get_packs_in_use()
 
     # address: "run_calibration"
     def run_calibration(self, payload: dict) -> tuple[int, dict]:
@@ -237,56 +338,6 @@ class TranslateLiveRouter:
     def _stream_ms(value, what: str) -> None:
         if not _is_int(value) or value < 0:
             raise ValueError(f"{what} must be an integer >= 0")
-
-    def _parse_direction(self, value) -> Direction:
-        _exact_keys(value, DIRECTION_KEYS, "direction")
-        for key in DIRECTION_KEYS:
-            if not isinstance(value[key], str) or not self._language_re.fullmatch(value[key]):
-                raise ValueError(f"direction.{key} is not a language code")
-        return Direction(value["source_lang"], value["target_lang"])
-
-    @staticmethod
-    def _parse_source(value) -> AudioSource:
-        _exact_keys(value, AUDIO_SOURCE_KEYS, "source")
-        for key in ("device_name", "host_api", "file_path"):
-            if value[key] is not None and not isinstance(value[key], str):
-                raise ValueError(f"source.{key} must be a string or null")
-        factor = value["realtime_factor"]
-        if not _is_number(factor):
-            raise ValueError("source.realtime_factor must be a number")
-        if value["kind"] == SOURCE_MICROPHONE:
-            if value["file_path"] is not None or factor != 1.0:
-                raise ValueError("a microphone source needs file_path null and realtime_factor 1.0")
-        elif value["kind"] == SOURCE_FILE:
-            if not value["file_path"]:
-                raise ValueError("a file source needs a non-empty file_path")
-            if value["device_name"] is not None or value["host_api"] is not None:
-                raise ValueError("a file source needs device_name and host_api null")
-            if not math.isfinite(factor) or factor <= 0:
-                raise ValueError("a file source needs a finite realtime_factor > 0")
-        else:
-            raise ValueError("source.kind must be 'microphone' or 'file'")
-        return AudioSource(**value)
-
-    @staticmethod
-    def _parse_tuning(value) -> SessionTuning:
-        _exact_keys(value, SESSION_TUNING_KEYS, "tuning")
-        for key in ("asr_threads", "mt_threads", "partial_interval_min_ms", "partial_interval_max_ms"):
-            if not _is_int(value[key]):
-                raise ValueError(f"tuning.{key} must be an integer")
-        if not isinstance(value["partials_enabled"], bool):
-            raise ValueError("tuning.partials_enabled must be a boolean")
-        return SessionTuning(**value)
-
-    def _parse_session_request(self, payload, keys: tuple) -> SessionStartRequest:
-        _exact_keys(payload, keys, "session request")
-        if not isinstance(payload["log_text"], bool):
-            raise ValueError("log_text must be a boolean")
-        tuning = self._parse_tuning(payload["tuning"]) if "tuning" in keys else None
-        return SessionStartRequest(
-            source=self._parse_source(payload["source"]), direction=self._parse_direction(payload["direction"]),
-            log_text=payload["log_text"], tuning=tuning,
-        )
 
     def _parse_profile(self, payload) -> MachineProfile:
         _exact_keys(payload, MACHINE_PROFILE_KEYS, "machine_profile")

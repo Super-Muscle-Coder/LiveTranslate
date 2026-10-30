@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-10-26#U003
+// last_updated_by: coding-agent@2026-10-27#U004
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -119,6 +119,13 @@
 //       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
 //
 // NOTES:
+//   - U-004 (27/10/2026): `npm run check` x3 exit 0 (48 files, 944 tests; `npm ci` NOT re-run this session). New: export_diagnostics_ui
+//     is wired with createFileDownloader; check_machine_ui gets the tier list; ResultMessages gained timedOut, errors (11 codes) and
+//     guides. Real run (web engine, 4 real packs, temp data root, Chromium pane): machine page (hardware table, no profile ->
+//     "Chưa đo máy", forced measure -> 404 sentence "Thiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy." + closed "Chi tiết kỹ
+//     thuật"; there are no calibration clips under engine\calibration), diagnostics (make, download 200, zip = 5 logs + settings.json).
+//     NOT run (chưa kiểm): manual tier on a real profile (needs the clips), turning the Windows microphone permission off (a system
+//     setting: left to the owner), steps 4-7 of Việc 6 (need a running session, which needs the clips; Edge "Nhân bản thẻ").
 //   - U-003 real run: the engine's CSP (connect-src 'self') blocks a page from fetching a local file, and the built-in browser has
 //     no native file chooser. So the four packs were handed to the page through a TEST-ONLY node proxy (same origin as the page, no
 //     CSP header, Host/Origin rewritten to the engine's, plus /__packs/<zip> straight from E:\LiveTranslate_models\packs): the page
@@ -146,6 +153,7 @@ import { FatalMessage } from './kit'
 import {
   createClock,
   createHostLocation,
+  createFileDownloader,
   createHttpClient,
   createIdSource,
   createSessionStore,
@@ -170,6 +178,10 @@ import { createConnectEngineAdapters } from './logic/workflows/connect_engine/ad
 import { CONNECT_ENGINE_CONFIGS } from './logic/workflows/connect_engine/configs'
 import { createConnectEngineRouters } from './logic/workflows/connect_engine/routers'
 import { createConnectEngineServices } from './logic/workflows/connect_engine/services'
+import { createExportDiagnosticsUiAdapters } from './logic/workflows/export_diagnostics_ui/adapters'
+import { EXPORT_DIAGNOSTICS_UI_CONFIGS } from './logic/workflows/export_diagnostics_ui/configs'
+import { createExportDiagnosticsUiRouters } from './logic/workflows/export_diagnostics_ui/routers'
+import { createExportDiagnosticsUiServices } from './logic/workflows/export_diagnostics_ui/services'
 import { createManageGlossaryUiAdapters } from './logic/workflows/manage_glossary_ui/adapters'
 import { MANAGE_GLOSSARY_UI_CONFIGS } from './logic/workflows/manage_glossary_ui/configs'
 import { createManageGlossaryUiRouters } from './logic/workflows/manage_glossary_ui/routers'
@@ -258,6 +270,7 @@ export function start(container: HTMLElement, rawHash: string): Root {
       CHECK_MACHINE_UI_CONFIGS,
       LAYER_CONFIGS.resultMessages,
     ),
+    CHECK_MACHINE_UI_CONFIGS.tierChoiceIds,
   )
   const settingsPort: SettingsPort = {
     load: async () => {
@@ -305,9 +318,20 @@ export function start(container: HTMLElement, rawHash: string): Root {
     new RegExp(MANAGE_GLOSSARY_UI_CONFIGS.directionIdPattern),
   )
 
+  const exportDiagnostics = createExportDiagnosticsUiRouters(
+    createExportDiagnosticsUiServices(
+      createExportDiagnosticsUiAdapters(
+        { http, downloader: createFileDownloader(api, token, SCAFFOLD_UI_CONFIGS) },
+        EXPORT_DIAGNOSTICS_UI_CONFIGS,
+      ),
+      EXPORT_DIAGNOSTICS_UI_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+  )
+
   // 5. Hand the Routers to the screens zone and render.
   root.render(
-    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary }}>
+    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics }}>
       <AppRoot launchView={launch.view} />
     </LogicContext.Provider>,
   )

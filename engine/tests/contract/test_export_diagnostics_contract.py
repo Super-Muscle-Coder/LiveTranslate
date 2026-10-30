@@ -57,9 +57,10 @@ def test_inputs_come_from_the_contract_and_the_only_settings_source_is_manage_se
     inputs = load_data_schema()["clause_b_engine"]["export_diagnostics"]["input_expected"]
     assert inputs["log_dir"]["from"] == inputs["exports_dir"]["from"] == "environment_config"
     assert inputs["user_settings"]["from"] == "manage_settings"
-    assert set(inputs) == {"log_dir", "exports_dir", "logged_events", "user_settings", "export_request", "bundle_ref"}
+    assert set(inputs) == {"log_dir", "exports_dir", "logged_events", "user_settings", "export_request", "bundle_ref", "event_log"}  # event_log: 1.2.0
+    assert inputs["event_log"]["from"] == "prepare_runtime"
     settings_endpoint = load_api_contract()["clause_b_engine"]["manage_settings"]["endpoints"]["get_settings_local"]
-    assert settings_endpoint["called_by"] == ["export_diagnostics"]
+    assert settings_endpoint["called_by"] == ["export_diagnostics", "translate_text"]  # translate_text: 1.2.0
 
 
 def test_every_returned_label_is_declared_and_outputs_have_contract_shape(tmp_path):

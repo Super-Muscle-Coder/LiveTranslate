@@ -1,5 +1,5 @@
 // Entities of `connect_engine`: types only. Field names are the contract's, verbatim
-// (data_schema.yaml v1.1.0). tests/contract_conformance.test.ts compares them with the YAML.
+// (data_schema.yaml v1.2.0). tests/contract_conformance.test.ts compares them with the YAML.
 import type { CallResult } from '../../shared/results'
 
 // --- Data received from the engine (output: extra fields are dropped by Adapters) ---
@@ -21,6 +21,7 @@ export type SessionStarted = {
   partials_enabled: boolean
   tier: TierName
   log_path: string
+  log_text: boolean
 }
 
 // Realises data_schema `session_state` (GET /session/current).
@@ -44,6 +45,7 @@ export type DisplayItem = {
 export type NoticeCode =
   | 'session_ready'
   | 'source_ended'
+  | 'session_stopped'
   | 'mic_silent'
   | 'mic_lost'
   | 'mic_recovered'
@@ -124,7 +126,7 @@ export type FailureReason =
   | 'contract_violation'
   | 'server_error'
   | 'replaced'
-  | 'protocol'
+  | 'engine_stopped'
 
 export type ConnectionSeverity = 'idle' | 'working' | 'ok' | 'problem'
 

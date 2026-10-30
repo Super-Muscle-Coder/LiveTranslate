@@ -54,7 +54,7 @@
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { ManageSettingsUiAdapters } from './adapters'
 import type { ManageSettingsUiConfigs } from './configs'
@@ -84,6 +84,8 @@ export function createManageSettingsUiServices(
       showSourceLine: s.show_source_line,
       measurementMode: s.measurement_mode,
       glossaryEnabled: s.glossary_enabled,
+      canSmaller: fontScale > cfg.fontScaleRange.min,
+      canLarger: fontScale < cfg.fontScaleRange.max,
       selection: {
         sourceLang: s.direction.source_lang,
         targetLang: s.direction.target_lang,
@@ -103,13 +105,7 @@ export function createManageSettingsUiServices(
 
   function rejected(error: ErrorBody, operation: string | null): ViewResult<never> {
     const specific = error.code === 'ERR_VALIDATION' && operation !== null ? cfg.operationValidationMessages[operation] : undefined
-    return {
-      kind: 'rejected',
-      origin: 'system',
-      code: error.code,
-      message: specific ?? cfg.errorMessages[error.code] ?? messages.contractViolation,
-      fieldErrors: {},
-    }
+    return systemRejection(error, specific ?? sentenceForError(error.code, cfg.errorMessages, messages))
   }
 
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>, operation: string | null): ViewResult<never> {
@@ -138,11 +134,12 @@ export function createManageSettingsUiServices(
   function steppedScale(current: number, action: FontScaleAction): number {
     const base = safeScale(current)
     const factor = 10 ** cfg.fontScale.decimals
+    const within = (scale: number): number => Math.min(cfg.fontScaleRange.max, Math.max(cfg.fontScaleRange.min, scale))
     switch (action) {
       case 'larger':
-        return Math.round(base * cfg.fontScale.step * factor) / factor
+        return within(Math.round(base * cfg.fontScale.step * factor) / factor)
       case 'smaller':
-        return Math.round((base / cfg.fontScale.step) * factor) / factor
+        return within(Math.round((base / cfg.fontScale.step) * factor) / factor)
       case 'default':
         return cfg.fontScale.fallback
       default:
@@ -184,6 +181,11 @@ export function createManageSettingsUiServices(
 
     setShowSourceLine(show: boolean): Promise<ViewResult<SettingsView>> {
       return change('showSourceLine', (current) => ({ ...current, show_source_line: show }))
+    },
+
+    // plan U-004 H5: "Dùng bảng thuật ngữ khi dịch"; it applies from the next session
+    setGlossaryEnabled(on: boolean): Promise<ViewResult<SettingsView>> {
+      return change('glossaryEnabled', (current) => ({ ...current, glossary_enabled: on }))
     },
 
     setMeasurementMode(on: boolean): Promise<ViewResult<SettingsView>> {

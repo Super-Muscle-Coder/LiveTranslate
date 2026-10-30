@@ -125,14 +125,23 @@ describe('recordsText: a running session that writes text to the log is labelled
     expect(r.kind === 'ok' && r.view.recordsText).toBe(false)
   })
 
-  it('a session found already running follows the measurement-mode setting (the engine does not say)', async () => {
-    const running = { active: true, current: sessionStarted() }
-    const on = build({ state: () => ok(running) }, { saved: saved(true) })
+  it('a session found already running says so itself: the label follows its log_text, not the setting (plan H6)', async () => {
+    const withText = { active: true, current: sessionStarted({ log_text: true }) }
+    const on = build({ state: () => ok(withText) }, { saved: saved(false) })
     const a = await on.routers.prepare()
     expect(a.kind === 'ok' && a.view.session.recordsText).toBe(true)
-    const off = build({ state: () => ok(running) }, { saved: saved(false) })
+    const noText = { active: true, current: sessionStarted({ log_text: false }) }
+    const off = build({ state: () => ok(noText) }, { saved: saved(true) })
     const b = await off.routers.prepare()
     expect(b.kind === 'ok' && b.view.session.recordsText).toBe(false)
+  })
+
+  it('the label follows the log_text the engine answered to POST /session/start, not the one asked for', async () => {
+    const t = build({ start: () => ok(sessionStarted({ log_text: false })) }, { saved: saved(true) })
+    await t.routers.prepare()
+    const r = await t.routers.start({ deviceId: '', directionId: 'vi>en' })
+    expect(t.http.calls.find((c) => c.path === '/session/start')?.body).toMatchObject({ log_text: true })
+    expect(r.kind === 'ok' && r.view.recordsText).toBe(false)
   })
 
   it('an idle session never carries the label', async () => {

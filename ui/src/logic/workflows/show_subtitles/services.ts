@@ -74,6 +74,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
   let endedSessionId: string | null = null
   let noticeText: string | null = null
   let noticeSeverity: SubtitleBoardView['noticeSeverity'] = null
+  let noticeGuide: SubtitleBoardView['noticeGuide'] = null
   let paintTarget: PaintTarget | null = null
   const listeners = new Set<(view: SubtitleBoardView) => void>()
 
@@ -98,6 +99,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       phaseText: cfg.phaseTexts[phase],
       noticeText,
       noticeSeverity,
+      noticeGuide,
       paintTarget,
     }
   }
@@ -154,6 +156,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     const entry = cfg.notices[notice.code]
     noticeText = entry.text
     noticeSeverity = entry.severity
+    noticeGuide = entry.guide === 'mic_permission' ? messages.guides.micPermission : null
     if (entry.effect === 'running') {
       phase = 'running'
       endedSessionId = null
@@ -195,6 +198,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       lines = []
       noticeText = null
       noticeSeverity = null
+      noticeGuide = null
       emit()
       return { kind: 'ok', view: buildView() }
     },

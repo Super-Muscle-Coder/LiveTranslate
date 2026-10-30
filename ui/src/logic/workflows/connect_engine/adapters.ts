@@ -77,6 +77,7 @@ const CHANNELS = ['subtitle', 'notice'] as const
 const NOTICE_CODES: readonly NoticeCode[] = [
   'session_ready',
   'source_ended',
+  'session_stopped',
   'mic_silent',
   'mic_lost',
   'mic_recovered',
@@ -138,6 +139,8 @@ export function createConnectEngineAdapters(
     if (!tier.ok) return tier
     const logPath = readString(o.value, 'log_path', p)
     if (!logPath.ok) return logPath
+    const logText = readBoolean(o.value, 'log_text', p)
+    if (!logText.ok) return logText
     return {
       ok: true,
       value: {
@@ -147,6 +150,7 @@ export function createConnectEngineAdapters(
         partials_enabled: partials.value,
         tier: tier.value,
         log_path: logPath.value,
+        log_text: logText.value,
       },
     }
   }
@@ -293,6 +297,13 @@ export function createConnectEngineAdapters(
       return fresh
     },
 
+    // A new client_id after the engine closed this one as `replaced`: the same tab keeps working, the id changes.
+    renewClientId(): string {
+      const fresh = resources.ids.newClientId()
+      resources.store.set(cfg.clientIdStorageKey, fresh)
+      return fresh
+    },
+
     async getSessionState(): Promise<CallResult<SessionState>> {
       const ep = cfg.endpoints.getSessionState
       const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
@@ -326,7 +337,12 @@ export function createConnectEngineAdapters(
           )
         },
         onNonText: () => handlers.onFrame(violation('stream_message: frame is not text')),
-        onClose: (closure) => handlers.onClose(closure),
+        onClose: (closure) => {
+          if (closure.code === cfg.subtitleStreamCloseCodes.message_too_big) {
+            violation('subtitle_stream: the engine closed the stream because a message we sent was too big')
+          }
+          handlers.onClose(closure)
+        },
       })
       return {
         sendRenderAck(ack: RenderAck): boolean {

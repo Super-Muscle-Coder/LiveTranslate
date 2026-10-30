@@ -89,7 +89,7 @@ describe('uploadPack', () => {
     expect((await p1).kind).toBe('unreachable')
     const b = build()
     const p2 = b.adapters.uploadPack(input, hooks)
-    b.upload.finish(labelled(409, errorBody('ERR_CONFLICT')))
+    b.upload.finish(labelled(404, errorBody('ERR_NOT_FOUND')))
     expect((await p2).kind).toBe('contract_violation')
   })
 

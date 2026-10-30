@@ -35,7 +35,7 @@ def _clip_dict(clip: ClipScore) -> dict:
 def run_score_dict(score: RunScore) -> dict:
     """Đúng các trường của kiểu run_score; không trường nội bộ nào đi ra ranh giới."""
     latency = {key: score.latency[key] for key in LATENCY_KEYS}
-    for key in LATENCY_KEYS[:4]:
+    for key in LATENCY_KEYS[:4] + LATENCY_KEYS[5:]:
         assert tuple(latency[key]) == PERCENTILE_KEYS
     data = {
         "run_id": score.run_id, "label": score.label,
@@ -45,6 +45,7 @@ def run_score_dict(score: RunScore) -> dict:
         "flicker_ratio": score.flicker_ratio, "mean_revisions_per_segment": score.mean_revisions_per_segment,
         "placeholders_broken": score.placeholders_broken, "chunks_dropped": score.chunks_dropped,
         "reading_speed_over_limit_ratio": score.reading_speed_over_limit_ratio,
+        "unassigned_segments": score.unassigned_segments,
     }
     assert tuple(data) == RUN_SCORE_KEYS
     return data

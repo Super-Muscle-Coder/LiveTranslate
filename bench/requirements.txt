@@ -3,6 +3,8 @@
 # psutil (lấy mẫu CPU/RSS, đặt affinity), soxr (đổi tần số) và numpy cho run_replay (B-002).
 # torch/transformers chỉ để chuyển đổi mô hình (workflows/build_pack/convert_ct2.py, tiến trình con); phiên bản
 # trùng bản S-001 đã chạy thật. numpy 2.4.6: bản pip chọn được cho torch 2.14.1 + ctranslate2 4.8.3, trùng S-001.
+# playwright 1.63.0 (PyPI 15/9/2026; bản 1.64.0 ra 13/10 chưa đủ 14 ngày tới 27/10) + greenlet, pyee: bench run-ui (B-004) mở Edge
+# có sẵn bằng channel="msedge"; KHÔNG chạy `playwright install` (không tải trình duyệt, điều cấm 8).
 # jiwer, sacrebleu (B-003: score_run) và thư viện kéo theo. COMET chạy ở venv riêng: bench\comet\requirements.txt.
 --extra-index-url https://download.pytorch.org/whl/cpu
 annotated-doc==0.0.5
@@ -12,6 +14,7 @@ colorama==0.4.6
 ctranslate2==4.8.3
 filelock==4.2.4
 fsspec==2026.9.0
+greenlet==3.5.6
 h11==0.16.0
 hf-xet==1.7.0
 httpcore2==2.16.0
@@ -28,8 +31,10 @@ mpmath==1.3.0
 networkx==3.6.1
 numpy==2.4.6
 packaging==26.3
+playwright==1.63.0
 portalocker==4.4.1
 psutil==7.2.2
+pyee==13.0.1
 Pygments==2.21.0
 PyYAML==6.0.3
 rapidfuzz==3.14.6

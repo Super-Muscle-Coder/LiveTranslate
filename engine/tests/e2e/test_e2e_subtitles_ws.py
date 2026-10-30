@@ -182,3 +182,54 @@ def test_real_session_reaches_two_websocket_clients_in_seq_order_and_render_ack_
     (event,) = ui_rendered_events(log_dir)
     assert (event["stage"], event["session_id"], event["count"], event["client_id"]) == ("ui", started["session_id"], last["seq"], "e2e-ui")
     assert event["text"] is None and isinstance(event["peer_wall_ms"], int)
+
+
+# ---------------------------------------------------------------- E-009b: gói đang dùng (A11), session_stopped (A7), log_text (A12)
+
+def test_real_session_blocks_removal_of_its_packs_and_announces_session_stopped_after_the_last_translation(ws_env, tmp_path):
+    """Kịch bản audit U-003: trong lúc phiên vi->en chạy, gỡ ba gói của nó phải là 409 (trước đây 200 cả ba). Rồi dừng giữa chừng:
+    WebSocket nhận session_stopped sau bản tin phụ đề cuối, trước khi POST /session/stop trả."""
+    from web_support import make_config, running_server
+    from ws_support import WsClient, subtitles_target
+
+    routers, models, _ = ws_env
+    packs_dir = Path(__import__("os").environ["LT_PACKS_DIR"])
+    wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
+    request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
+               "direction": VI_EN, "log_text": True}
+    in_use = ("mt-envit5", "asr-vi-zipformer", "vad-silero")
+    with running_server(routers, make_config(), token=TOKEN) as (server, _):
+        client = WsClient(server.port, subtitles_target("e2e-stop", "0", token=TOKEN))
+        try:
+            status, started = http_json(server, "POST", "/session/start", request, token=TOKEN)
+            assert status == 200 and started["log_text"] is True, started
+            assert http_json(server, "GET", "/session/current", token=TOKEN)[1]["current"]["log_text"] is True
+            messages, deadline = [], time.monotonic() + SESSION_TIMEOUT_S
+            while not any(m["channel"] == "subtitle" and m["subtitle"]["kind"] == "translation" for m in messages):
+                assert time.monotonic() < deadline, "no translation arrived"
+                messages.append(client.recv_json(60))
+            for pack_id in in_use:
+                status, body = http_json(server, "POST", "/packs/remove", {"pack_id": pack_id}, token=TOKEN)
+                assert status == 409 and body["code"] == "ERR_CONFLICT" and body["message"] == "pack in use by the running session", (pack_id, body)
+            status, body = http_json(server, "POST", "/packs/import", {"archive_path": str(packs_dir / "vad-silero-1.0.0.zip")}, token=TOKEN)
+            assert status == 409 and body["code"] == "ERR_CONFLICT", body
+            installed = {p["pack_id"] for p in http_json(server, "GET", "/packs", token=TOKEN)[1]}
+            assert set(in_use) <= installed
+            assert http_json(server, "POST", "/machine/assess", {"force_recalibration": True}, token=TOKEN)[0] == 409
+            status, summary = http_json(server, "POST", "/session/stop", {"session_id": started["session_id"]}, token=TOKEN, timeout=60)
+            assert status == 200 and summary["ended_reason"] == "user_stop", summary
+            messages += client.drain_json(1.5)
+            # sau khi phiên xong, gói gỡ được (rồi nhập lại để các test sau còn gói)
+            assert http_json(server, "POST", "/packs/remove", {"pack_id": "vad-silero"}, token=TOKEN)[0] == 200
+            label, body = routers["manage_packs"].import_pack_http({"archive_path": str(packs_dir / "vad-silero-1.0.0.zip")})
+            assert label == 200, body
+        finally:
+            client.abort()
+    wav.unlink(missing_ok=True)
+
+    stopped = [m for m in messages if m["channel"] == "notice" and m["notice"]["code"] == "session_stopped"]
+    assert len(stopped) == 1 and stopped[0]["notice"]["level"] == "info" and stopped[0]["notice"]["session_id"] == started["session_id"]
+    last_subtitle = max(m["seq"] for m in messages if m["channel"] == "subtitle")
+    assert stopped[0]["seq"] > last_subtitle, "session_stopped phát sau bản tin phụ đề cuối của phiên"
+    assert messages[-1]["seq"] == stopped[0]["seq"] or all(m["channel"] == "notice" for m in messages if m["seq"] > stopped[0]["seq"])
+    print(f"\nsession_stopped seq {stopped[0]['seq']} after last subtitle seq {last_subtitle}; summary {json.dumps(summary, ensure_ascii=True)}")

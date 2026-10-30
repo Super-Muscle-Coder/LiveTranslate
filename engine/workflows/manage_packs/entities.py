@@ -12,6 +12,7 @@ INTEGRITY_NOT_VERIFIED = "not_verified"
 INTEGRITY_FAILED = "failed"
 
 ERR_VALIDATION = "ERR_VALIDATION"
+ERR_CONFLICT = "ERR_CONFLICT"
 ERR_NOT_FOUND = "ERR_NOT_FOUND"
 ERR_PACK_MISSING = "ERR_PACK_MISSING"
 ERR_PACK_INVALID = "ERR_PACK_INVALID"
@@ -35,6 +36,10 @@ class PackInvalidError(PackError):
 
 class PackNotFoundError(PackError):
     code = ERR_NOT_FOUND
+
+
+class PackConflictError(PackError):
+    code = ERR_CONFLICT
 
 
 class PackMissingError(PackError):

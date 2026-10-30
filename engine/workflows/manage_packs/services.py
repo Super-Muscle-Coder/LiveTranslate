@@ -2,8 +2,8 @@
 # workflow: manage_packs
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#002
-# last_updated_at: 2026-10-23T10:57:23+07:00
+# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -57,6 +57,12 @@
 #       mức máy (E-006/assess_machine). Chưa kiểm: đổi tên thư mục khi phần mềm diệt virus đang giữ handle trên
 #       Windows (có thử lại rename_retries lần, test chỉ giả lập lỗi); chưa chạy với gói thật (B-001).
 #     written_at: 2026-10-23
+#   - content: >
+#       E-009b A11: ManagePacksService(…, packs_in_use=None) nhận hàm (nhãn, {'pack_ids': [...]}) do Main trao; _refuse_if_in_use ném
+#       PackConflictError (409 ERR_CONFLICT 'pack in use by the running session', details = pack_id) trong remove_pack (sau kiểm 404)
+#       và khi nhập: hai lần hỏi (sau khi đọc manifest, và ngay trước khi đổi tên trong _install). Lối vào trả nhãn khác 200 ->
+#       RuntimeError (500), không đoán. Nhập gói mới vẫn được khi có phiên. cli import-pack không truyền hàm: luôn rỗng.
+#     written_at: 2026-10-27
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -66,6 +72,7 @@ import re
 import sys
 import threading
 from dataclasses import dataclass, field
+from typing import Callable
 
 from .adapters import PackFiles, SystemClock, ZipOpener, absolute_path
 from .entities import (
@@ -81,6 +88,7 @@ from .entities import (
     LicenseEntry,
     ManagePacksConfig,
     PackCheckReport,
+    PackConflictError,
     PackError,
     PackFile,
     PackImportResult,
@@ -301,7 +309,10 @@ class ManifestValidator:
 
 class ManagePacksService:
     def __init__(self, config: ManagePacksConfig, files: PackFiles, opener: ZipOpener, clock: SystemClock,
-                 event_log: object | None) -> None:
+                 event_log: object | None, packs_in_use: Callable[[], tuple[int, object]] | None = None) -> None:
+        # packs_in_use: lối vào get_packs_in_use của translate_live do Main trao (không import workflow kia); None = không có phiên
+        # nào (engine import-pack ở chế độ cli).
+        self._packs_in_use = packs_in_use or (lambda: (200, {"pack_ids": []}))
         self._c = config
         self._files = files
         self._opener = opener
@@ -473,6 +484,7 @@ class ManagePacksService:
             target = os.path.join(self._c.packs_dir, pack_id)
             if not self._files.is_dir(target):
                 raise PackNotFoundError("pack is not installed", pack_id)
+            self._refuse_if_in_use(pack_id)
             gone = os.path.join(self._staging, f"{pack_id}.{self._clock.new_id()}{self._c.removed_suffix}")
             self._files.make_dirs(self._staging)
             self._rename(target, gone)
@@ -480,6 +492,15 @@ class ManagePacksService:
             self._integrity.pop(pack_id, None)
             self._refresh()
             self._emit("pack_removed", pack_id)
+
+    def _refuse_if_in_use(self, pack_id: str) -> None:
+        """409 ERR_CONFLICT nếu phiên (hay lần hiệu chuẩn) đang chạy dùng gói này; hỏi ngay lúc đó, không đổi gì trên đĩa.
+        Lối vào lỗi hay nhãn khác 200 là lỗi nội bộ (500), không đoán là 'không dùng'."""
+        label, body = self._packs_in_use()
+        if label != 200 or not isinstance(body, dict) or not isinstance(body.get("pack_ids"), list):
+            raise RuntimeError(f"packs_in_use returned {label}")
+        if pack_id in body["pack_ids"]:
+            raise PackConflictError("pack in use by the running session", pack_id)
 
     # ------------------------------------------------------------------ nhập
     def import_archive(self, archive_path: str) -> PackImportResult:
@@ -523,6 +544,7 @@ class ManagePacksService:
                     root = self._check_entries(entries)
                     manifest, manifest_bytes = self._read_manifest(source, entries, root)
                     attempt.pack_id = manifest.pack_id
+                    self._refuse_if_in_use(manifest.pack_id)
                     self._check_manifest_against_engine(manifest)
                     if root != f"{manifest.pack_id}-{manifest.version}":
                         raise PackInvalidError("root directory name does not match pack_id and version", root)
@@ -622,6 +644,7 @@ class ManagePacksService:
         self._files.write_bytes(os.path.join(staged, self._c.manifest_name), manifest_bytes)
 
     def _install(self, manifest: PackManifest, staged: str) -> PackImportResult:
+        self._refuse_if_in_use(manifest.pack_id)  # lần hỏi cuối, ngay trước khi đổi tên thư mục (giải nén có thể mất lâu)
         target = os.path.join(self._c.packs_dir, manifest.pack_id)
         previous = self._scan.records.get(manifest.pack_id)
         replaced_version = previous.manifest.version if previous else None

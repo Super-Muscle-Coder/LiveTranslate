@@ -1,10 +1,11 @@
-// Types only. Realises data_schema.yaml v1.1.0 `stream_message`, `display_item`, `session_notice`, `notice_code` for
+// Types only. Realises data_schema.yaml v1.2.0 `stream_message`, `display_item`, `session_notice`, `notice_code` for
 // the interface workflows that receive frames from the workflow that holds the socket (R2: they never import it).
 // shared/tests/frames_conformance.test.ts compares these with the YAML.
 
 export type NoticeCodeName =
   | 'session_ready'
   | 'source_ended'
+  | 'session_stopped'
   | 'mic_silent'
   | 'mic_lost'
   | 'mic_recovered'

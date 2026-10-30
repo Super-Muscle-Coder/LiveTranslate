@@ -164,6 +164,8 @@ export function createChooseSessionAdapters(
     if (!tier.ok) return tier
     const logPath = readString(o.value, 'log_path', path)
     if (!logPath.ok) return logPath
+    const logText = readBoolean(o.value, 'log_text', path)
+    if (!logText.ok) return logText
     return {
       ok: true,
       value: {
@@ -173,6 +175,7 @@ export function createChooseSessionAdapters(
         partials_enabled: partials.value,
         tier: tier.value,
         log_path: logPath.value,
+        log_text: logText.value,
       },
     }
   }

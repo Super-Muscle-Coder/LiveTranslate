@@ -33,12 +33,22 @@ speech_end = "speech_end"
 translate_done = "translate_done"
 message_sent = "message_sent"
 placeholder_broken = "placeholder_broken"
-ui_rendered = "ui_rendered"    # chặng 1 chưa hỗ trợ: gặp thì ValueError
+clock_offset_estimated = "clock_offset_estimated"
+ui_rendered = "ui_rendered"    # có trong nhật ký mà run_manifest.ui_client_id là null thì bỏ qua (Q9)
 
 [log_fields]
 message_kind_translation = "translation"     # message_sent.detail của bản dịch (engine plan E-006 P4)
-decode_ms_prefix = "decode_ms="              # final_emitted.detail (engine plan E-004 R8)
+message_kind_partial = "source_partial"      # message_sent.detail (hợp đồng 1.2.0, chú thích log_event_names)
+message_kind_final = "source_final"
+decode_ms_pattern = '^decode_ms=(\d+\.\d)$'     # final_emitted.detail, khớp chặt; sai dạng là 422 (Q10)
 first_partial_update_index = 1               # partial_emitted.count của lần cập nhật đầu của mỗi câu
+
+# B-004, bảng U: độ trễ tới lúc giao diện vẽ.
+[ui]
+clock_tolerance_ms = 20        # render(seq) - wall_ms(message_sent) âm quá mức này nghĩa là đồng hồ lệch hay ghép sai -> 422
+max_unacked_ratio = 0.02       # tỷ lệ bản tin cần đo mà không có ui_rendered nào phủ; quá mức này -> 422, dưới thì cảnh báo
+process_log_prefix = "engine-" # nhật ký tiến trình (lượt hỏi giờ của giao diện, session_id = null) do `bench run-ui` chép vào thư mục lần chạy
+process_log_suffix = ".jsonl"
 
 # S3: chuẩn hóa chữ. Dấu thanh đặt theo kiểu mới ở oa, oe, uy (hòa -> hoà, thủy -> thuỷ).
 [normalization]

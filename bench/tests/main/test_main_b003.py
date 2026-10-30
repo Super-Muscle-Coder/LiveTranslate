@@ -49,10 +49,11 @@ def order(tmp_path: Path, dataset: Path, runs: list[Path], baseline: list[Path],
     return path
 
 
-def test_command_table_is_the_four_bench_commands():
+def test_command_table_is_the_five_bench_commands():
+    # B-004 thêm run-ui (trước đó bốn lệnh).
     import main
 
-    assert set(main.CLI_COMMANDS) == {"build-pack", "validate-dataset", "run", "summarize"}
+    assert set(main.CLI_COMMANDS) == {"build-pack", "validate-dataset", "run", "run-ui", "summarize"}
 
 
 def test_environment_config_names_the_comet_python_and_model_directory():

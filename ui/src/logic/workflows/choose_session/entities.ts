@@ -1,4 +1,6 @@
-// Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v1.1.0).
+import type { GuideContent } from '../../shared/results'
+
+// Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v1.2.0).
 
 // Realises data_schema `direction`.
 export type Direction = {
@@ -74,6 +76,7 @@ export type SessionStarted = {
   partials_enabled: boolean
   tier: TierName
   log_path: string
+  log_text: boolean
 }
 
 // Realises data_schema `session_state` (GET /session/current).
@@ -134,6 +137,8 @@ export type SetupView = {
   selectedDirectionId: string | null
   // shown when no direction can be offered (no recognition pack installed); null otherwise
   noDirectionText: string | null
+  // always shown beside the "Thử micro" button (plan U-004 L3)
+  probeReminder: string
   session: SessionView
 }
 
@@ -159,6 +164,8 @@ export type ProbeView = {
   levelText: string | null
   // set when the microphone looks like a low-quality (Bluetooth) one
   qualityNote: string | null
+  // how to turn the Windows microphone permission on; set when the probe shows silence or a device that did not open (plan U-004 L1)
+  guide: GuideContent | null
 }
 
 export type StopView = {

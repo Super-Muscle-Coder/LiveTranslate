@@ -37,7 +37,7 @@
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { ManageGlossaryUiAdapters } from './adapters'
 import type { ManageGlossaryUiConfigs } from './configs'
@@ -105,8 +105,8 @@ export function createManageGlossaryUiServices(adapters: ManageGlossaryUiAdapter
   // ---- results ----
 
   function rejected(operation: Operation, error: ErrorBody): ViewResult<never> {
-    const sentence = cfg.errorMessages[operation]?.[error.code] ?? cfg.errorMessages.common?.[error.code] ?? messages.contractViolation
-    return { kind: 'rejected', origin: 'system', code: error.code, message: sentence, fieldErrors: {} }
+    const own = cfg.errorMessages[operation]?.[error.code] ?? cfg.errorMessages.common?.[error.code]
+    return systemRejection(error, own ?? sentenceForError(error.code, {}, messages))
   }
 
   function failureOf(operation: Operation, r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {

@@ -42,7 +42,9 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
     endpoints = _endpoints()
     public = {n for n, _ in inspect.getmembers(PublishSubtitlesRouter, lambda m: inspect.isfunction(m) or isinstance(m, property)) if not n.startswith("_")}
     assert set(endpoints) - NOT_A_ROUTER_METHOD == public - INTERNAL_API
-    assert public - INTERNAL_API == {"publish_item", "publish_notice", "acknowledge_render", "probe_clock"}
+    assert public - INTERNAL_API == {
+        "publish_item", "publish_notice", "acknowledge_render", "probe_clock", "wait_for_subscriber",
+    }
     for name, address, input_name in (
         ("publish_item", "publish_display_item", "display_item"), ("publish_notice", "publish_session_notice", "session_notice"),
     ):
@@ -50,6 +52,15 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
         assert endpoint["form"] == "in_process" and endpoint["address"] == address
         assert endpoint["called_by"] == ["translate_live"] and endpoint["input"] == [input_name]
         assert endpoint["output"] == {200: {"ref": "none"}}
+
+
+def test_wait_for_subscriber_matches_the_contract():
+    endpoint = _endpoints()["wait_for_subscriber"]
+    assert (endpoint["form"], endpoint["address"], endpoint["called_by"], endpoint["input"]) == (
+        "in_process", "wait_for_subscriber", ["translate_live"], ["subscriber_wait"])
+    assert endpoint["output"] == {200: {"ref": "subscriber_info"}, 503: {"code": "ERR_NOT_READY"}}
+    assert list(entities.SUBSCRIBER_WAIT_KEYS) == object_keys("subscriber_wait")
+    assert list(entities.SUBSCRIBER_INFO_KEYS) == object_keys("subscriber_info")
 
 
 def test_ui_facing_endpoints_match_the_contract():

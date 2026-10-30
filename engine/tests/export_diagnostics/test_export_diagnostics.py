@@ -163,7 +163,7 @@ def test_the_size_limit_binds_even_when_a_line_straddles_the_cut(tmp_path):
 
 def test_bundles_are_written_in_exports_dir_with_the_pattern_name(tmp_path):
     rig = Rig(tmp_path, names=None)
-    rig.router = rig.router.__class__(rig.config, rig.settings.get_settings_local)  # tên thật theo đồng hồ
+    rig.router = rig.router.__class__(rig.config, rig.settings.get_settings_local, rig.events)  # tên thật theo đồng hồ
     path = rig.export_ok()["zip_path"]
     assert os.path.dirname(path) == str(rig.exports_dir)
     assert rig.config.name_re.fullmatch(os.path.basename(path))
@@ -315,7 +315,7 @@ def test_the_final_name_appears_only_after_the_zip_is_complete(rig, monkeypatch)
 
 
 def test_settings_unavailable_is_500_and_no_file_is_created(rig):
-    rig.router = rig.router.__class__(rig.config, lambda: (500, {"code": "ERR_INTERNAL", "message": "m", "details": None}), names=StepNames())
+    rig.router = rig.router.__class__(rig.config, lambda: (500, {"code": "ERR_INTERNAL", "message": "m", "details": None}), rig.events, names=StepNames())
     label, body = rig.export()
     assert label == 500 and body["code"] == "ERR_INTERNAL"
     assert not rig.exports_dir.exists() or rig.bundles() == []
@@ -323,7 +323,7 @@ def test_settings_unavailable_is_500_and_no_file_is_created(rig):
 
 def test_settings_with_extra_keys_keep_only_the_user_settings_keys(rig):
     full = rig.settings.get_settings_local()[1]
-    rig.router = rig.router.__class__(rig.config, lambda: (200, {**full, "secret_extra": "boom"}), names=StepNames())
+    rig.router = rig.router.__class__(rig.config, lambda: (200, {**full, "secret_extra": "boom"}), rig.events, names=StepNames())
     with zipfile.ZipFile(rig.export_ok()["zip_path"]) as z:
         assert set(json.loads(z.read("settings.json"))) == set(full)
 

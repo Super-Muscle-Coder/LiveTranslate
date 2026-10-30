@@ -3,7 +3,7 @@ import type { ConnectionPhase, ConnectionSeverity, FailureReason, NoticeCode } f
 
 export const CONNECT_ENGINE_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.translate_live.endpoints.get_session_state
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.get_session_state
     // Used as the authenticated probe: it is a GET, has no input and mutates nothing.
     getSessionState: {
       method: 'GET',
@@ -13,7 +13,7 @@ export const CONNECT_ENGINE_CONFIGS = {
       // 401 and 500 are implicit for every HTTP endpoint (data_schema mandatory_rules, last rule of the section).
       labels: { '200': 'ok', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.publish_subtitles.endpoints.probe_clock
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.probe_clock
     probeClock: {
       method: 'POST',
       path: '/clock/probe',
@@ -23,37 +23,38 @@ export const CONNECT_ENGINE_CONFIGS = {
         string
       >,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.publish_subtitles.endpoints.subtitle_stream
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.subtitle_stream
     // Message label 200 = a stream_message frame. Label 400 is a handshake answer that browsers do not expose.
     subtitleStream: {
       path: '/ws/subtitles',
       labels: { '200': 'ok', '400': 'ERR_VALIDATION' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.1.0 clause_b_engine.publish_subtitles.endpoints.acknowledge_render
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.acknowledge_render
     acknowledgeRender: {
       address: 'WS-MSG render_ack',
       labels: { '200': 'ok' } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v1.1.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
+  // [CONTRACT] data_schema.yaml v1.2.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
-  // [CONTRACT] data_schema.yaml v1.1.0 subscribe_request: client_id is 1..64 chars of a-z0-9-
+  // [CONTRACT] data_schema.yaml v1.2.0 subscribe_request: client_id is 1..64 chars of a-z0-9-
   clientIdPattern: '^[a-z0-9-]{1,64}$',
-  // [CONTRACT] data_schema.yaml v1.1.0 language_code: ISO 639-1, lowercase
+  // [CONTRACT] data_schema.yaml v1.2.0 language_code: ISO 639-1, lowercase
   languageCodePattern: '^[a-z]{2}$',
-  // [CONTRACT] data_schema.yaml v1.1.0 subscribe_request: last_seq 0 means "only new messages from now"
+  // [CONTRACT] data_schema.yaml v1.2.0 subscribe_request: last_seq 0 means "only new messages from now"
   initialLastSeq: 0,
   // [UI-ONLY] storage key of this tab's client_id (sessionStorage)
   clientIdStorageKey: 'lt.client_id',
 
-  // [UI-ONLY] WebSocket close codes. Source: plan U-001 Viec 3 and engine/README_dev.md "Bản tin và mã đóng"
-  // (not part of the contract, which says nothing about close codes).
-  closeCodes: {
-    normal: 1000, // we close on purpose; also what the engine sends when the same client_id connects again
-    serverStopping: 1001,
-    messageTooLarge: 1009,
-    tooSlow: 1013,
-  },
+  // [CONTRACT] data_schema.yaml v1.2.0 shared_values.subtitle_stream_close_codes (compared with the YAML by a test).
+  subtitleStreamCloseCodes: { replaced: 1000, engine_stopping: 1001, message_too_big: 1009, try_later: 1013 },
+  // [UI-ONLY] the code of a close we ask for on purpose (RFC 6455 normal closure). Its close event is ignored as stale.
+  ownCloseCode: 1000,
+  // [UI-ONLY] plan U-004 W: after `replaced` a new client_id is made and the stream is opened once more; replaced again
+  // inside this window means another window really shares the connection, so stop.
+  replacedRetryWindowMs: 10000,
+  // [UI-ONLY] plan U-004 W: after `engine_stopping`, at most this many reconnects, then show how to open the app again.
+  engineStoppingMaxAttempts: 5,
   // [UI-ONLY] reconnect back-off: delay = min(maxDelayMs, initialDelayMs * factor^(attempt-1))
   reconnect: { initialDelayMs: 500, factor: 2, maxDelayMs: 8000, maxAttempts: 10 },
   // [UI-ONLY] period of POST /clock/probe while connected (also one probe right after the first connect)
@@ -66,6 +67,7 @@ export const CONNECT_ENGINE_CONFIGS = {
   noticeSessionEffects: {
     session_ready: 'active',
     source_ended: 'inactive',
+    session_stopped: 'inactive',
     mic_silent: 'none',
     mic_lost: 'none',
     mic_recovered: 'none',
@@ -99,9 +101,11 @@ export const CONNECT_ENGINE_CONFIGS = {
     unreachable: 'Không kết nối được tới engine sau nhiều lần thử.',
     contract_violation: 'Engine trả về dữ liệu không đúng hợp đồng. Đây là lỗi phần mềm.',
     server_error: 'Engine báo lỗi nội bộ khi kiểm tra kết nối.',
-    replaced: 'Một thẻ hoặc cửa sổ khác đã dùng cùng mã giao diện, nên kết nối này đã bị thay thế.',
-    protocol: 'Engine đóng kết nối vì một bản tin gửi lên quá lớn.',
+    replaced: 'Một cửa sổ khác đang dùng cùng kết nối.',
+    engine_stopped:
+      'Engine đã tắt. Hãy mở lại ứng dụng Live Translate; engine mở lại sẽ có địa chỉ mới nên trang này không tự tìm được.',
   } as Record<FailureReason, string>,
+  engineStoppingText: 'Engine đã tắt.',
   sessionTexts: {
     active: 'Có phiên đang chạy',
     inactive: 'Chưa có phiên',

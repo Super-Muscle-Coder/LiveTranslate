@@ -5,6 +5,7 @@ import {
   readEnum,
   readInteger,
   readList,
+  readNullableString,
   readNumber,
   readObject,
   readString,
@@ -12,10 +13,20 @@ import {
 import type { Read } from '../../shared/readers'
 import type { CallResult } from '../../shared/results'
 import type { CheckMachineUiConfigs } from './configs'
-import type { AdviceCode, AssessmentRequest, MachineProfile, SessionTuning, TierName } from './entities'
+import type {
+  AdviceCode,
+  AssessmentRequest,
+  HardwareReport,
+  MachineProfile,
+  SessionTuning,
+  TierChoice,
+  TierName,
+} from './entities'
 
 const TIERS: readonly TierName[] = ['below_minimum', 'minimum', 'recommended']
 const SOURCES = ['calibration', 'manual'] as const
+const CHANNEL_MODES = ['single', 'dual_or_more', 'unknown'] as const
+const POWER_SOURCES = ['ac', 'battery', 'unknown'] as const
 const ADVICE: readonly AdviceCode[] = ['add_second_ram_stick', 'use_light_mode', 'machine_unsupported', 'plug_in_power']
 
 function readTuning(x: unknown): Read<SessionTuning> {
@@ -93,8 +104,65 @@ function readMachineProfile(x: unknown): Read<MachineProfile> {
   }
 }
 
+function readHardwareReport(x: unknown): Read<HardwareReport> {
+  const p = 'hardware_report'
+  const o = readObject(x, p)
+  if (!o.ok) return o
+  const osName = readString(o.value, 'os_name', p)
+  if (!osName.ok) return osName
+  const osBuild = readString(o.value, 'os_build', p)
+  if (!osBuild.ok) return osBuild
+  const cpuName = readString(o.value, 'cpu_name', p)
+  if (!cpuName.ok) return cpuName
+  const cores = readInteger(o.value, 'cpu_physical_cores', p, 0)
+  if (!cores.ok) return cores
+  const threads = readInteger(o.value, 'cpu_logical_threads', p, 0)
+  if (!threads.ok) return threads
+  const avx2 = readBoolean(o.value, 'cpu_has_avx2', p)
+  if (!avx2.ok) return avx2
+  const ram = readInteger(o.value, 'ram_total_mb', p, 0)
+  if (!ram.ok) return ram
+  let sticks: number | null = null
+  if (o.value.ram_stick_count !== null) {
+    const read = readInteger(o.value, 'ram_stick_count', p, 0)
+    if (!read.ok) return read
+    sticks = read.value
+  }
+  const channel = readEnum(o.value, 'ram_channel_mode', p, CHANNEL_MODES)
+  if (!channel.ok) return channel
+  const disk = readInteger(o.value, 'disk_free_mb', p, 0)
+  if (!disk.ok) return disk
+  const webview2 = readNullableString(o.value, 'webview2_version', p)
+  if (!webview2.ok) return webview2
+  const power = readEnum(o.value, 'power_source', p, POWER_SOURCES)
+  if (!power.ok) return power
+  return {
+    ok: true,
+    value: {
+      os_name: osName.value,
+      os_build: osBuild.value,
+      cpu_name: cpuName.value,
+      cpu_physical_cores: cores.value,
+      cpu_logical_threads: threads.value,
+      cpu_has_avx2: avx2.value,
+      ram_total_mb: ram.value,
+      ram_stick_count: sticks,
+      ram_channel_mode: channel.value,
+      disk_free_mb: disk.value,
+      webview2_version: webview2.value,
+      power_source: power.value,
+    },
+  }
+}
+
 export function createCheckMachineUiAdapters(resources: { http: HttpClient }, cfg: CheckMachineUiConfigs) {
   return {
+    async getHardware(): Promise<CallResult<HardwareReport>> {
+      const ep = cfg.endpoints.getHardware
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
+      return classifyResponse('check_machine_ui', 'get_hardware', ep.labels, t, readHardwareReport)
+    },
+
     async getProfile(): Promise<CallResult<MachineProfile>> {
       const ep = cfg.endpoints.getProfile
       const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
@@ -107,6 +175,14 @@ export function createCheckMachineUiAdapters(resources: { http: HttpClient }, cf
       const body = { force_recalibration: input.force_recalibration }
       const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
       return classifyResponse('check_machine_ui', 'run_assessment', ep.labels, t, readMachineProfile)
+    },
+
+    async setTier(input: TierChoice): Promise<CallResult<MachineProfile>> {
+      const ep = cfg.endpoints.setTier
+      // Exactly the contract's field, nothing else.
+      const body = { tier: input.tier }
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
+      return classifyResponse('check_machine_ui', 'set_tier', ep.labels, t, readMachineProfile)
     },
   }
 }

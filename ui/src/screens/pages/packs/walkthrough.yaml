@@ -1,0 +1,84 @@
+page: packs
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm rỗng>`; giao diện đã
+  biên dịch (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge
+  hoặc Chrome thật, rồi chọn thẻ "Gói ngôn ngữ". Có bốn tệp gói thật ở E:\LiveTranslate_models\packs (vad-silero,
+  asr-vi-zipformer, asr-en-parakeet, mt-envit5, đuôi .zip).
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Nhìn trang khi chưa cài gói nào (thư mục dữ liệu rỗng).
+    expect: >
+      Có tiêu đề "Gói ngôn ngữ", nút "Thêm gói" và "Kiểm tra gói", và khung "Chưa có gói ngôn ngữ nào..." thay cho bảng.
+      Phần "Giấy phép" nói chưa có giấy phép nào để hiện.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Bấm "Thêm gói" rồi chọn tệp asr-vi-zipformer-1.0.0.zip; nhìn thanh tiến trình cho tới khi xong.
+    expect: >
+      Có thanh tiến trình với chữ "Đang tải lên 0%", "10%", ... tăng dần; sau khi tải đủ, chữ đổi thành "Đang kiểm và cài gói…"
+      và thanh nhấp nháy (không có phần trăm). Xong thì hiện khung "Đã cài gói asr-vi bản 1.0.0." và bảng có thêm một dòng
+      "Nhận dạng giọng nói" với dung lượng, tình trạng "Toàn vẹn" và giấy phép. Hai nút trên cùng bị khóa trong lúc tải.
+    covers: [ok]
+  - id: S3
+    setup: >
+      Có tệp không phải gói (ví dụ đổi tên một tệp văn bản thành giả.zip).
+    action: >
+      Bấm "Thêm gói" và chọn tệp đó.
+    expect: >
+      Hiện khung đỏ "Tệp này không phải gói ngôn ngữ hợp lệ hoặc gói bị hỏng..." (có thể kèm chi tiết do engine nêu); bảng
+      không đổi; bấm "Thêm gói" lại được ngay.
+    covers: [rejected_system]
+  - id: S4
+    setup: null
+    action: >
+      Tải lần lượt ba gói còn lại; sang thẻ "Chuẩn bị phiên".
+    expect: >
+      Bảng đủ bốn gói. Ở "Chuẩn bị phiên", ô "Chiều dịch" có bốn chiều (Tiếng Anh → Tiếng Việt, Tiếng Việt → Tiếng Anh, hai
+      chiều "Chỉ phụ đề") mà không phải tải lại trang.
+    covers: [ok]
+  - id: S5
+    setup: null
+    action: >
+      Bấm "Kiểm tra gói".
+    expect: >
+      Nút bận trong lúc đọc lại các tệp; xong hiện "Mọi gói đều toàn vẹn." cùng bảng "Kết quả kiểm tra gói" mỗi gói một dòng
+      "Toàn vẹn (n tệp đã kiểm)."; cột "Tình trạng" của bảng gói đổi thành "Toàn vẹn".
+    covers: [ok]
+  - id: S6
+    setup: null
+    action: >
+      Bấm "Gỡ" ở dòng mt-envit5, đọc hộp hỏi, rồi bấm "Giữ lại". Bấm "Gỡ" lần nữa và bấm "Gỡ gói".
+    expect: >
+      Hộp hỏi hiện ra, tiêu điểm nằm ở nút "Giữ lại"; Escape cũng đóng hộp; Tab chỉ quay vòng giữa hai nút. "Giữ lại" thì gói
+      còn nguyên. "Gỡ gói" thì hiện "Đã gỡ gói mt-envit5." và dòng biến mất; ở "Chuẩn bị phiên" chỉ còn hai chiều "Chỉ phụ
+      đề". Tải gói lên lại thì hai chiều dịch trở lại.
+    covers: [ok]
+  - id: S7
+    setup: >
+      Bắt đầu một phiên ở thẻ "Chuẩn bị phiên" (gói mt-envit5 đang được dùng).
+    action: >
+      Quay lại thẻ "Gói ngôn ngữ", bấm "Gỡ" ở gói đang dùng và xác nhận.
+    expect: >
+      Hiện khung đỏ "Gói đang được dùng trong phiên. Hãy dừng phiên trước khi gỡ gói."; gói vẫn còn trong bảng.
+    covers: [rejected_system]
+  - id: S8
+    setup: >
+      Mở phần "Giấy phép" sau khi đã cài bốn gói.
+    action: >
+      Bấm vào một mục giấy phép, rồi dùng phím Tab để vào khung văn bản và cuộn bằng phím mũi tên.
+    expect: >
+      Mục mở ra: câu ghi nguồn, dòng "Nguồn: <địa chỉ>" (chữ thường, không bấm mở được) và toàn văn giấy phép trong khung
+      chữ đơn cách, cuộn được bằng bàn phím.
+    covers: [ok]
+  - id: S9
+    setup: >
+      Dừng engine bằng Ctrl+C trong cửa sổ đang chạy nó khi trang đang mở.
+    action: >
+      Bấm "Kiểm tra gói", rồi thử "Thêm gói" với một tệp nhỏ; sau đó chạy lại engine và mở địa chỉ mới do nó in ra.
+    expect: >
+      Mỗi thao tác hiện khung đỏ "Không kết nối được tới engine..." (kiểm tra gói có nút "Kiểm tra lại"), bảng không bị xóa.
+      Sau khi mở địa chỉ mới, trang đọc lại được danh sách gói và các thao tác dùng lại được.
+    covers: [unreachable]

@@ -1,8 +1,10 @@
-import type { ViewResult } from '../../shared/results'
-import type { MachineView } from './entities'
+import type { InputFormatCode, ViewResult } from '../../shared/results'
+import type { MachineDetailView, MachineView, TierChoiceId } from './entities'
 import type { CheckMachineUiServices } from './services'
 
-export function createCheckMachineUiRouters(services: CheckMachineUiServices) {
+export type TierChoiceDraft = { choiceId: string }
+
+export function createCheckMachineUiRouters(services: CheckMachineUiServices, tierChoiceIds: readonly TierChoiceId[]) {
   return {
     ensureProfile(): Promise<ViewResult<MachineView>> {
       return services.ensureProfile()
@@ -16,10 +18,36 @@ export function createCheckMachineUiRouters(services: CheckMachineUiServices) {
     subscribeState(listener: (view: MachineView) => void): () => void {
       return services.subscribeState(listener)
     },
+
+    loadDetails(): Promise<ViewResult<MachineDetailView>> {
+      return services.loadDetails()
+    },
+
+    remeasure(): Promise<ViewResult<MachineDetailView>> {
+      return services.remeasure()
+    },
+
+    chooseTier(draft: TierChoiceDraft): Promise<ViewResult<MachineDetailView>> {
+      const errors: Record<string, InputFormatCode> = {}
+      const choice = tierChoiceIds.find((id) => id === draft.choiceId)
+      if (draft.choiceId === '') errors.choiceId = 'required'
+      else if (choice === undefined) errors.choiceId = 'not_in_list'
+      if (choice === undefined || Object.keys(errors).length > 0) return Promise.resolve(services.rejectInput(errors))
+      return services.chooseTier(choice)
+    },
   }
 }
 
 // Everything the screens zone needs, importable from this file only (R8).
 export type CheckMachineUiRouters = ReturnType<typeof createCheckMachineUiRouters>
 export type { ViewResult } from '../../shared/results'
-export type { MachineSeverity, MachineStatus, MachineView } from './entities'
+export type {
+  HardwareRowView,
+  MachineDetailView,
+  MachineSeverity,
+  MachineStatus,
+  MachineView,
+  MeasurementRowView,
+  ProfileDetailView,
+  TierChoiceId,
+} from './entities'

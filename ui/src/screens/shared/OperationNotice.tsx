@@ -1,6 +1,16 @@
-import { Button, Notice, Stack } from '../../kit'
+import { Button, Disclosure, Notice, Stack, Text } from '../../kit'
 import type { ViewResult } from '../../logic/workflows/connect_engine/routers'
 import { assertNever } from '../assert_never'
+
+// The code and the engine's own text, closed at first: the sentence above is for people, this is for whoever helps them.
+export function TechnicalDetails({ code, details }: { code: string; details: string | null }) {
+  return (
+    <Disclosure summary="Chi tiết kỹ thuật">
+      <Text text={`Mã lỗi: ${code}`} muted />
+      {details === null ? null : <Text text={details} muted />}
+    </Disclosure>
+  )
+}
 
 export type OperationNoticeProps<V> = {
   // the last result of one operation; null = it has not run yet (nothing is shown)
@@ -23,7 +33,12 @@ export function OperationNotice<V>({ result, okMessage, retryLabel, onRetry, fie
       return okMessage === null ? null : <Notice tone="ok" message={okMessage} />
     case 'rejected':
       if (fieldErrorsShownElsewhere && result.origin === 'input') return null
-      return <Notice tone="danger" message={result.message} />
+      return (
+        <Stack gap="sm">
+          <Notice tone="danger" message={result.message} />
+          {result.origin === 'system' ? <TechnicalDetails code={result.code} details={result.details ?? null} /> : null}
+        </Stack>
+      )
     case 'unreachable':
       return (
         <Stack gap="sm">
