@@ -199,11 +199,15 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
   - Tích hợp **Đạt có điều kiện** (`audit_engine_integration_wave8.md`). **C1:** `.gitignore` 1.1 (`packs/`, `models/`) đã bỏ qua mã nguồn: `ui/src/screens/pages/packs/` (U-003) và `bench/tests/models/test_installed_packs.py` (B-001) chưa từng lên GitHub; sửa bằng `.gitignore` 1.2 và commit đợt 8. **C2:** phép đo máy dao động mạnh: 7 lần trên máy chủ dự án ra cả ba mức; phần giải mã tiếng Anh chậm 5-8 lần ở vài lần đo. Phải sửa (E-009c) trước Cổng chặng 2.
   - `asr_rtf` đo hai cách (backlog 14): engine 0,72-0,78, bench 0,043, khác nhau 16-30 lần → backlog 24, chủ dự án quyết ở 1.3.0.
 - **Góp ý UI/UX của chủ dự án (30/10):** bố cục bỏ trống hai bên (trang thường rộng tối đa 720px), nhiều thông tin thừa với người dùng thường. Ghi ở `.plans/ui_ux_polish_backlog.md` → phiên U-006 trước đóng gói.
+- **Đợt 9 (30/10): E-009c → S-002 ∥ P-000** (mở E-009c trước, một mình; hai làn kia sau dòng `CỔNG YÊN LẶNG: XONG`).
+  - E-009c **Đạt có điều kiện** (`audit_engine_session012.md`). Thí nghiệm 5 điều kiện × 8 lần đo; Orchestrator tính lại `S` và tỷ lệ khớp G0/G1/G2: trùng. Chọn theo bảng: không áp thiết lập tiến trình, phép gộp **G2** (3 lượt, trung vị của giá trị lớn nhất từng lượt); đo máy ~80 s (trước ~28 s); xác nhận 8/8 `recommended`. **Nhưng** thí nghiệm không tái hiện dao động của 28/10 ở `default` (chỉ thấy ở `high_priority`), và máy chủ dự án chỉ cách ngưỡng khuyến nghị 4-15 %. R2 của đợt 8 **đóng một phần**. Điều kiện: C1 thêm ≥ 15 lần đo `default` rải nhiều giờ (cùng B-005); C2 chủ dự án bấm "Đo lại máy" trên giao diện một lần (~80 s) xem không hết hạn. Test engine 2029 + 32 ×3 trên Windows là lời khai (Orchestrator chưa chạy lại).
+  - S-002 **Đạt** (`audit_scripts_session007.md`). Orchestrator tính lại WER và COMET từ số thô: trùng. Zipformer-vi WER 3,5 % < PhoWhisper 5,7 % (khoảng tin cậy sát 0); Parakeet 14,2 % < Moonshine 34-36 %; envit5 COMET 0,899 / 0,942 > OPUS-MT 0,846 / 0,874. WER tiếng Anh cao do phát âm của người nói: thứ hạng đúng, chất lượng en tuyệt đối chưa đo được. 0 đoạn `test` bị nạp.
+  - P-000 **Đạt** (`audit_packaging_p000.md`). PyInstaller 6.22.3 onedir 159 MB (zip 57 MB), không PyTorch, chạy đúng 2(a)-(g) từ `dist`. Cho P-001/E-010: giao diện đặt ở `<cài>\ui\dist`; Main nhận biết `sys.frozen`; ghim `PyYAML`. `GET /` kèm token trả 404 là đúng thiết kế. Chưa kiểm: Defender, máy sạch.
 - **Việc kế tiếp:**
-  - Chủ dự án commit đợt 8 (`CAC:` rồi `OAC:`, kèm `.gitignore` 1.2), push, `git status --short` trống, kiểm `git status --short --ignored` không còn tệp mã.
-  - S-002 mở được ngay (đủ manifest; plan S-002 + ghi chú từ đệm của `ds-disfluent`). Chụp snapshot mới trước khi mở.
-  - Orchestrator soạn plan E-009c (đo máy bền + F1, F2) và U-006 (sau khi chủ dự án đánh dấu màn hình); hợp đồng 1.2.1 (backlog 22, 23, chỉ sửa chữ).
-  - P-000 chạy được bất cứ lúc nào.
+  - Chủ dự án commit đợt 9 (`CAC:` rồi `OAC:`), push, `git status --short` trống. Kiểm C2 của E-009c.
+  - Orchestrator: O-3 (chốt mô hình mặc định: Zipformer-vi, Parakeet, envit5; ghi rủi ro một giọng), plan B-005 (chạy dài, đo máy rải nhiều giờ = C1 của E-009c), hợp đồng 1.2.1 (backlog 22, 23).
+  - D-1b (thêm người nói, nhất là tiếng Anh) trước khi kết luận chất lượng tuyệt đối.
+  - Giao diện vẫn đóng băng tới Cổng chặng 3; U-006 thêm câu "đo máy ~80 s".
   - Khi chủ dự án báo đóng phiên Orchestrator: viết báo cáo tổng hợp vào `.reviews/orchestrator_reports/`.
 
 ## 8. Bản đồ tài liệu
