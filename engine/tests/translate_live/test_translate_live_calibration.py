@@ -68,6 +68,7 @@ class Rig:
         self.ports = FakePorts(self.timeline, route_dict())
         self.clock = FakeClock()
         self.clips = FakeClips()
+        config_overrides.setdefault("calibration_passes", 1)  # các test cũ mô tả MỘT lượt; nhiều lượt: phần E-009c cuối tệp
         self.config = make_config(**config_overrides)
         self.router = TranslateLiveRouter(self.config, self.log, self.ports, clock=self.clock, id_source=SequentialIds(), clips=self.clips)
         # kịch bản theo ngôn ngữ nguồn: finals = [(giây tới, end_stream_ms, chữ)], cpu = giây CPU, translate_s = thời gian một lần dịch
@@ -462,3 +463,63 @@ def test_a_final_that_arrives_after_end_recognition_is_refused_and_not_translate
     rig.calibrate_ok()
     assert late == [409, 409]
     assert rig.names().count("translate_sentence") == 2 * (1 + 3)  # khởi động + ba câu thật mỗi đoạn, không có câu muộn
+
+
+# ---- E-009c: nhiều lượt (G2) ----
+
+def test_the_default_config_runs_three_passes():
+    assert make_config().calibration_passes == 3
+    with pytest.raises(ValueError):
+        make_config(calibration_passes=0)
+
+
+def test_three_passes_capture_every_clip_three_times_pass_major_and_warm_up_only_once():
+    rig = Rig(calibration_passes=3)
+    rig.calibrate_ok()
+    languages = [p["language"] for p in rig.ports.payloads["begin_recognition"]]
+    assert languages == ["vi", "en"] * 3  # lượt-chính-trước
+    assert len(rig.ports.payloads["start_capture"]) == 6
+    assert [w[0] for w in rig.warmups] == ["vi", "en"]  # khởi động chỉ ở lượt đầu
+    assert len(rig.ports.payloads["translate_sentence"]) == 2 + 6 * 3
+    assert rig.names().count("end_translation") == 6 and rig.names().count("end_recognition") == 6
+    events = [e for e in rig.log.events if e.get("event") == "calibration_run"]
+    assert len(events) == 1 and events[0]["count"] == 2 and "clips=vi,en" in events[0]["detail"]
+
+
+def test_merge_passes_takes_the_median_of_the_per_pass_maxima_and_pools_cpu_over_all_passes():
+    merged = TranslateLiveService_merge([
+        {"language": "en", "audio_ms": 10000, "asr_rtf": 0.5, "finalize_ms": 900, "translate_ms": 100},
+        {"language": "en", "audio_ms": 10000, "asr_rtf": 1.5, "finalize_ms": 4000, "translate_ms": 90},
+        {"language": "en", "audio_ms": 10000, "asr_rtf": 0.4, "finalize_ms": 1000, "translate_ms": 300},
+    ])
+    assert merged == {"language": "en", "audio_ms": 10000, "asr_rtf": pytest.approx(0.8), "finalize_ms": 1000, "translate_ms": 100}
+
+
+def test_merge_passes_with_unequal_audio_weights_cpu_by_seconds():
+    merged = TranslateLiveService_merge([
+        {"language": "vi", "audio_ms": 10000, "asr_rtf": 1.0, "finalize_ms": 1, "translate_ms": 1},
+        {"language": "vi", "audio_ms": 30000, "asr_rtf": 0.2, "finalize_ms": 1, "translate_ms": 1},
+    ])
+    assert merged["asr_rtf"] == pytest.approx((10.0 + 6.0) / 40.0)
+
+
+def test_a_later_pass_below_the_minimum_sentences_is_422():
+    rig = Rig(calibration_passes=3)
+    original = rig.ports.overrides["start_capture"]
+    calls = []
+
+    def start_capture(payload):
+        calls.append(payload)
+        if len(calls) == 4:  # lượt hai, đoạn en
+            rig.script["en"]["finals"] = rig.script["en"]["finals"][:2]
+        return original(payload)
+
+    rig.ports.overrides["start_capture"] = start_capture
+    label, body = rig.calibrate()
+    assert label == 422 and body["code"] == "ERR_PACK_INVALID"
+    assert rig.names().count("end_translation") == rig.names().count("begin_translation")
+
+
+def TranslateLiveService_merge(passes):
+    from workflows.translate_live.services import TranslateLiveService
+    return TranslateLiveService._merge_passes(passes)

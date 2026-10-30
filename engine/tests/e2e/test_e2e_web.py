@@ -134,9 +134,10 @@ def test_web_engine_process_end_to_end(tmp_path):
             assert first.request("GET", "/machine/hardware", token=None)[0] == 401
         status, _, raw = first.request("GET", "/machine/profile")
         assert status == 404 and json.loads(raw)["code"] == "ERR_NOT_FOUND"
-        status, _, raw = first.request("POST", "/machine/assess", body={"force_recalibration": False})
-        assert status == 404 and json.loads(raw)["code"] == "ERR_PACK_MISSING"
-        assert first.request("PUT", "/machine/tier", body={"tier": "minimum"})[0] == 409
+        if sys.platform == "win32":  # E-009c D1: hai bước này đọc phần cứng Windows (assess) nên chỉ chạy trên Windows
+            status, _, raw = first.request("POST", "/machine/assess", body={"force_recalibration": False})
+            assert status == 404 and json.loads(raw)["code"] == "ERR_PACK_MISSING"
+            assert first.request("PUT", "/machine/tier", body={"tier": "minimum"})[0] == 409
         assert first.request("POST", "/machine/assess", body={"force_recalibration": 1})[0] == 400
         assert first.stop_gracefully() == 0
         stderr = "\n".join(first.stderr_lines)

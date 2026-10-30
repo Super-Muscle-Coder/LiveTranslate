@@ -24,6 +24,7 @@ pytestmark = pytest.mark.e2e
 
 CALIBRATION_TUNING = {"asr_threads": 1, "mt_threads": 2, "partials_enabled": True, "partial_interval_min_ms": 500, "partial_interval_max_ms": 1500}
 REALTIME_SLACK_S = 20
+CALIBRATION_PASSES = 3  # translate_live/configs.toml
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +59,9 @@ def test_run_calibration_on_real_packs_gives_plausible_numbers_in_real_time(live
     for clip in result["clips"]:
         assert set(clip) == {"language", "audio_ms", "asr_rtf", "finalize_ms", "translate_ms"}
         assert 0 < clip["audio_ms"] <= 15_030 and clip["asr_rtf"] > 0 and clip["translate_ms"] > 0 and clip["finalize_ms"] >= 0
-    assert sum(c["audio_ms"] for c in result["clips"]) / 1000 - 1 <= elapsed <= sum(c["audio_ms"] for c in result["clips"]) / 1000 + REALTIME_SLACK_S
+    # E-009c: mỗi đoạn đo calibration_passes lượt theo thời gian thực; audio_ms là độ dài MỘT lượt.
+    audio_s = sum(c["audio_ms"] for c in result["clips"]) / 1000 * CALIBRATION_PASSES
+    assert audio_s - 1 <= elapsed <= audio_s + REALTIME_SLACK_S * CALIBRATION_PASSES
     # không còn phiên, không ghi chữ: nhật ký chỉ có số và cờ
     assert routers["translate_live"].get_session_state() == (200, {"active": False, "current": None})
     log_text = "".join(p.read_text(encoding="utf-8") for p in Path(config.log_dir).glob("*.jsonl"))

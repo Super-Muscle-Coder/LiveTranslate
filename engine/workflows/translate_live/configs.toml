@@ -15,6 +15,9 @@ calibration_realtime_factor = 1.0
 calibration_wait_margin_s = 30
 # Số câu chốt tối thiểu một đoạn phải cho; ít hơn thì đoạn mẫu không đủ để đo (ERR_PACK_INVALID).
 calibration_min_sentences = 3
+# E-009c (L2 = G2): số lượt đo mỗi đoạn. Mỗi lượt thu cả hai đoạn theo thứ tự (lượt-chính-trước); kết quả mỗi đoạn là TRUNG VỊ của giá trị lớn nhất từng lượt
+# (finalize_ms, translate_ms); asr_rtf = CPU của mọi lượt / giây âm thanh của mọi lượt. calibration_min_sentences áp cho TỪNG lượt.
+calibration_passes = 3
 # Số kênh tối đa của đoạn mẫu (WAV PCM 16 bit, mọi tần số, một hoặc hai kênh; capture_audio đổi về 16 kHz mono khi phát).
 calibration_clip_max_channels = 2
 

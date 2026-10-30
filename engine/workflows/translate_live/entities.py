@@ -122,6 +122,7 @@ class TranslateLiveConfig:
     calibration_realtime_factor: float
     calibration_wait_margin_s: float
     calibration_min_sentences: int
+    calibration_passes: int
     calibration_clip_max_channels: int
     ui_wait_ms_min: int
     ui_wait_ms_max: int
@@ -148,6 +149,8 @@ class TranslateLiveConfig:
             raise ValueError("calibration_clips needs at least two clips with distinct languages")
         if config.calibration_min_sentences < 1:
             raise ValueError("calibration_min_sentences must be positive")
+        if config.calibration_passes < 1:
+            raise ValueError("calibration_passes must be positive")
         if any(not str(config.calibration_warmup_text.get(c.language, "")).strip() for c in clips):
             raise ValueError("calibration_warmup_text needs a non-empty text for every clip language")
         return config

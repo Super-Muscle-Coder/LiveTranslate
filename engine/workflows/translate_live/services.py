@@ -2,7 +2,7 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
+# last_updated_by: coding-agent@2026-10-30#012
 # last_updated_at: 2026-10-27T09:34:00+07:00
 #
 # EXPERIENCES:
@@ -43,10 +43,23 @@
 #       (asr_rtf giữ định nghĩa cũ, backlog 1.2.0 mục 14.) Test luồng dịch của đồng hồ giả dùng đồng hồ riêng theo luồng (tránh đua giữa luồng giao hàng và luồng dịch); thứ tự lời gọi
 #       translate_sentence so với stop_capture/end_recognition KHÔNG xác định (chạy đồng thời) nên test chỉ ràng buộc nó nằm giữa start_capture
 #       và end_translation (một lần chạy thật 1/100 từng đỏ vì khẳng định thứ tự cứng).
+#   - id: translate_live-EXP-007
+#     content: >
+#       E-009c: hiệu chuẩn đo calibration_passes (3) lượt, lượt-chính-trước (vi, en, vi, en, ...); mỗi đoạn gộp bằng _merge_passes (G2): finalize_ms/translate_ms =
+#       trung vị của giá trị lớn nhất từng lượt, asr_rtf = CPU mọi lượt / giây âm thanh mọi lượt. Lần dịch khởi động chỉ ở lượt đầu; calibration_min_sentences áp từng
+#       lượt. Lý do: một lượt dao động theo trạng thái máy (results/engine/e009c_calibration_report.md: G0 khớp mức chuẩn 88 %, G2 100 %; không thiết lập tiến trình nào
+#       qua L1). Thời gian đo máy ~84 s. Các test cũ của calibrate đặt calibration_passes=1 trong Rig để mô tả một lượt.
 #
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE:
+#   - claim: >
+#       E-009c: G2 (3 lượt, trung vị) cho cùng một mức ở 8/8 lần đo máy thật (default), mỗi lần ~80 s.
+#     how: >
+#       engine\.venv\Scripts\python engine\tests\assess_machine\calibration_experiment.py --conditions default --runs 8 --label confirm --out results\engine\e009c_calibration_confirm.jsonl
+#     result: >
+#       8/8 recommended (i5-12450HX, cắm sạc); cả bộ engine 2029 passed + 32 skipped x3; 3/3 phép cắn (quay về max, khởi động mọi lượt, bỏ kiểm số câu lượt sau) bị bắt.
+#     recorded_at: 2026-10-30T14:30:00+07:00
 #   - claim: >
 #       Test của làn translate_live xanh, ổn định, và 21 phép cắn đều bị bắt.
 #     how: >
@@ -180,6 +193,7 @@ from __future__ import annotations
 import copy
 import math
 import queue
+import statistics
 import sys
 import threading
 
@@ -493,7 +507,11 @@ class TranslateLiveService:
                     pack["pack_id"] for _clip, _path, _ms, route in plans
                     for pack in (route.vad_pack, route.asr_pack, *(hop["pack"] for hop in route.mt_hops))
                 }))
-            results = [self._measure_clip(plan, tuning) for plan in plans]
+            passes = [
+                [self._measure_clip(plan, tuning, warm_up=pass_index == 0) for plan in plans]
+                for pass_index in range(self._config.calibration_passes)
+            ]
+            results = [self._merge_passes([one_pass[index] for one_pass in passes]) for index in range(len(plans))]
         finally:
             with self._lock:
                 self._calibrating = False
@@ -501,6 +519,18 @@ class TranslateLiveService:
                 self._clip = None
         self._log_calibration(tuning, results, (self._clock.monotonic() - started) * MS_PER_SECOND)
         return {"tuning": tuning.as_dict(), "clips": results}
+
+    @staticmethod
+    def _merge_passes(clip_passes: list) -> dict:
+        """G2 (E-009c): finalize_ms, translate_ms = trung vị của giá trị lớn nhất từng lượt (làm tròn lên); asr_rtf = CPU mọi lượt / giây âm thanh mọi lượt."""
+        audio_ms = clip_passes[0]["audio_ms"]
+        cpu = sum(p["asr_rtf"] * p["audio_ms"] for p in clip_passes)
+        total_audio = sum(p["audio_ms"] for p in clip_passes)
+        return {
+            "language": clip_passes[0]["language"], "audio_ms": audio_ms, "asr_rtf": cpu / total_audio,
+            "finalize_ms": math.ceil(statistics.median(p["finalize_ms"] for p in clip_passes)),
+            "translate_ms": math.ceil(statistics.median(p["translate_ms"] for p in clip_passes)),
+        }
 
     def _plan_clips(self) -> list:
         """Mỗi đoạn dịch sang ngôn ngữ của đoạn kế (vòng). Đoạn không có đường dịch bị bỏ (cảnh báo); không còn đoạn nào -> lỗi cổng cuối."""
@@ -527,7 +557,7 @@ class TranslateLiveService:
             raise last_failure or PortFailure(404, None)
         return plans
 
-    def _measure_clip(self, plan, tuning: SessionTuning) -> dict:
+    def _measure_clip(self, plan, tuning: SessionTuning, *, warm_up: bool = True) -> dict:
         clip, path, duration_ms, route = plan
         sid = self._ids.new()
         run = _ClipRun(sid)
@@ -544,9 +574,10 @@ class TranslateLiveService:
             })
             undo.append(lambda: self._pipe.end_recognition({"session_id": sid}))
             # K2: một lần dịch khởi động, bỏ kết quả, không đo (mô hình dịch còn nguội); không ghi chữ ra đâu.
-            self._pipe.translate_sentence({
-                "session_id": sid, "segment_id": CALIBRATION_WARMUP_SEGMENT_ID, "text": self._config.calibration_warmup_text[clip.language],
-            })
+            if warm_up:  # chỉ ở lượt đầu (E-009c S2): mô hình dịch đã nóng từ lượt hai
+                self._pipe.translate_sentence({
+                    "session_id": sid, "segment_id": CALIBRATION_WARMUP_SEGMENT_ID, "text": self._config.calibration_warmup_text[clip.language],
+                })
             translator = threading.Thread(target=self._clip_translate_loop, args=(run,), name=f"translate-live-cal-{sid}", daemon=True)
             translator.start()
             source = {
