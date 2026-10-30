@@ -1,4 +1,5 @@
 # Live Translate — .gitignore
+# Phiên bản 1.2 · 30/10/2026 · Orchestrator soạn, chủ dự án duyệt. (1.2: ngoại lệ cho ui/src/screens/pages/packs/ và bench/tests/models/)
 # Phiên bản 1.1 · 21/10/2026 · Orchestrator soạn, chủ dự án duyệt. (1.1: thêm *.err; nhắc: ignore không gỡ được tệp ĐÃ theo dõi, dùng `git rm -r --cached`)
 # Nguyên tắc: chỉ loại thứ SINH RA được, THỨ NẶNG, hoặc THỨ RIÊNG TƯ.
 # Không bao giờ ignore: .contracts/ .docs/ .plans/ .reviews/ .claude/ CLAUDE.md
@@ -39,6 +40,9 @@ installer/Output/
 # ── Mô hình và gói ngôn ngữ (nặng, có giấy phép riêng, tải về khi cần)
 models/
 packs/
+# Ngoại lệ: thư mục MÃ NGUỒN trùng tên mẫu trên (audit đợt 8, 30/10: hai thư mục này chưa từng vào git).
+!ui/src/screens/pages/packs/
+!bench/tests/models/
 *.onnx
 *.ort
 *.safetensors

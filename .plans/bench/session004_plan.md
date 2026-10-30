@@ -191,3 +191,10 @@ Theo khuôn B-003, cộng:
 - kết quả Việc 4;
 - NOTES về test cũ đã đổi;
 - mục "Cần Orchestrator biết", đặc biệt mọi chỗ hành vi engine khác mục "Giao diện với `engine replay-web`".
+
+## Bổ sung 27/10 (sau khi E-009b xong, Orchestrator đọc `engine/README_dev.md` mục "`engine replay-web`")
+
+Hành vi thật khớp mục "Giao diện với `engine replay-web`" ở trên. Một điểm phải làm thêm:
+
+- **Lượt hỏi giờ nằm ngoài tệp nhật ký của phiên.** Giao diện hỏi giờ **trước** khi phiên bắt đầu, nên `clock_offset_estimated` có `session_id = null` và nằm trong tệp nhật ký tiến trình `<data-root>\logs\engine-*.jsonl`, không ở tệp phiên (`session_summary.log_path`). Với `bench run-ui`, chép **cả** tệp `engine-*.jsonl` của thư mục dữ liệu riêng của lần chạy vào thư mục lần chạy, cạnh nhật ký phiên. Q7 (lấy `ui_client_id`) và bảng U (`clock_offset_ms`) đọc sự kiện từ **cả hai** tệp. Ghi cách đặt tên tệp chép trong `bench/README_dev.md`. Test: lần chạy giả có `clock_offset_estimated` chỉ ở tệp tiến trình vẫn ra đúng `ui_client_id` và đúng độ lệch.
+- Phiên tệp của `replay-web` không có `session_started` và có `tier=none`, như `engine replay`: không cần xử lý riêng.

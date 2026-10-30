@@ -101,7 +101,7 @@ Orchestrator chạy 22 phép cắn trên mã U-003, cộng 3 biến thể qua m�
 | `replaced` (1000) | Kết nối của thẻ này bị một kết nối mới **cùng `client_id`** thay (ví dụ thẻ nhân bản chép cả `sessionStorage`). Tạo `client_id` mới, nối lại ngay **một lần**. Bị thay lần nữa trong 10 s [UI-ONLY]: dừng, hiện "Một cửa sổ khác đang dùng cùng kết nối" kèm nút "Kết nối lại". Đóng của một socket cũ mà thẻ đã bỏ thì bỏ qua (kiểm theo thế hệ, như đã có) |
 | `engine_stopping` (1001) | Hiện "Engine đã tắt." Thử nối lại theo nhịp lùi dần đã có, tối đa 5 lần [UI-ONLY], rồi dừng và hiện hướng dẫn mở lại ứng dụng (engine mở lại sẽ có cổng mới, nên trang này không tự tìm được) |
 | `message_too_big` (1009) | Lỗi của chính giao diện: ghi một dòng vi phạm hợp đồng (không chữ), nối lại |
-| `try_later` (1013) | Nối lại theo nhịp lùi dần (hành vi đã có). Khóa bằng test |
+| `try_later` (1013) | Nối lại theo nhịp lùi dần (hành vi đã có). Khóa bằng test. **Lưu ý (27/10, sau E-009b):** engine chỉ đóng 1013 khi gửi quá chậm; khi đã đủ số kết nối tối đa, engine từ chối **trước bắt tay** (HTTP 403, giống sai token), không phải 1013 như chú thích hợp đồng ghi. Giao diện không phân biệt được hai trường hợp 403, nên giữ cách xử lý "không kết nối được" hiện có; không viết nhánh riêng cho "đủ kết nối" |
 | Mã khác (1006…) | Mất kết nối: hành vi đã có |
 
 Sai token/Host/Origin lúc mở là HTTP 403 trước bắt tay. Trình duyệt không thấy mã này, nên giữ cách xử lý hiện tại (không kết nối được).

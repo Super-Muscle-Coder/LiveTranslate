@@ -144,13 +144,13 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 
 > Mục duy nhất cập nhật mỗi phiên. Chỉ ghi số tự chạy lại.
 
-- **Ngày:** 26/10/2026.
+- **Ngày:** 30/10/2026.
 - **Hợp đồng:** `data_schema` 1.2.0, `api_contract` 1.2.0 (**chủ dự án duyệt 26/10 13:06**, mở rộng của 1.1.0; quyết định từng mục: `.plans/contract_1_2/decisions.md`) — `approved`, mọi Điều khoản `locked`. 18 workflow, 57 điểm giao tiếp, 102 kiểu. `check_contract.py` (bản có luật khớp kiểu input/output): 0 lỗi. Từ lúc này test đối chiếu hợp đồng của engine, ui, bench **đỏ có chủ đích** ở phần 1.2.0 thêm, cho tới khi E-009b, U-004, B-004 xong.
 - **Chặng:** 0 → 1. Cổng 0a (kỹ thuật) **đạt 22/10**; Cổng 0b (mô hình, O-3) chờ D-1a và S-002. Code engine bắt đầu với bộ mô hình tạm (roadmap 1.1). Thứ tự chặng: chuỗi xử lý → ứng dụng web → độ bền → đóng gói và phát hành.
 - **Số kiểm thử:**
-  - engine 1852 + 27 bỏ qua (cây gộp sau E-009, Linux, tự chạy lại 3/3, 25/10). Còn 1 test đỏ chỉ do Linux (`test_web_engine_process_end_to_end`) và 1 test chập chờn cũ của E-003 (2/20 khi máy bận).
-  - ui 785 (sau U-003, `npm run check` ×3, Node 22, 26/10).
-  - bench 509 + 11 bỏ qua (sau B-003b, tự chạy lại 3/3 trên Linux 2 nhân, 24/10; 512 + 8 theo agent trên Windows); công cụ thu dữ liệu 43 (tự chạy lại 3/3 trên Python 3.11, 23/10).
+  - engine 2021 + 34 bỏ qua (sau E-009b, Linux, tự chạy lại 3/3, 30/10; tổng 2056 = số agent trên Windows). Còn 1 test đỏ chỉ do Linux (`test_web_engine_process_end_to_end`, F1). Đầu-cuối mô hình thật 21/21.
+  - ui 944 (sau U-004, `npm run check` ×3, 30/10; cần 4 tệp `ui/src/screens/pages/packs/` trước đây bị `.gitignore` bỏ qua).
+  - bench 606 + 12 bỏ qua (sau B-004, tự chạy lại 3/3 trên Linux, 30/10; tổng 618 = số agent); công cụ thu dữ liệu 43 (tự chạy lại 3/3 trên Python 3.11, 23/10).
 - **Việc vừa xong:** tài liệu 01-03 bản 1.1; tài liệu 04 bản 1.0; hợp đồng 1.0.0; roadmap 1.0; phiên khảo sát S-001 (agent xong 20/10: 300 + 24 + 12 dòng đo, 15 mô hình, bản chụp giấy phép). Audit S-001 **bản cuối (21/10): Đạt có điều kiện**. Chạy lại 3 lần: 7/11 ô lệch ≤15%; 4 ô vượt đã giải thích hoặc đặt ngoặc trong bảng sửa số (audit mục 9.3, trích số theo bảng đó); quá tải luồng tái lập và nặng hơn lần đầu. Điều kiện giấy phép (Zipformer-vi, envit5) đã đóng bằng quyết định 22/10: chấp nhận theo thẻ model card, không hỏi tác giả (doc 04 Phần 5 số 13).
 - **S-001b (22/10):** đo xong 100 dòng (ASR 37, dịch 33, đồng thời 30) trên 5 bộ nhân giả lập. Audit cuối **Đạt có điều kiện**; chạy lại 10 ô × 3 lần: 7/10 lệch ≤15%, 3 ô đã giải thích (audit `audit_scripts_s001b.md` mục 3, trích số theo bảng errata). Quy tắc chia luồng (R1-R6, mục 5 audit): nhận dạng 1 luồng khi chạy cùng dịch, dịch ≤ min(3, CPU logic − 1) cùng nhận dạng, dịch riêng ≤ 4, không tắt chờ bận. Giới hạn: đo ở tải bão hòa, bộ nhân giả lập.
 - **Tồn đọng chính:** dữ liệu thử thật (D-1); máy thử; O-3 (mô hình mặc định). Rủi ro chấp nhận: giấy phép Zipformer-vi và envit5 chỉ theo thẻ, xác minh lại trước phát hành doanh nghiệp. Đã xong (21/10): đổi tên `.reviews/*/backend` thành `engine`; gỡ `.venv/` khỏi git và khỏi lịch sử GitHub; dọn di sản GPU (`scripts/*.py|txt` cũ, `results/vram.jsonl`); chuyển `claude_md_skeleton.md` vào `.plans/`.
@@ -191,11 +191,18 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
   - Chạy thật trong Chromium: bốn gói thật tải lên **qua hộp chọn tệp thật**, gỡ/thêm lại, kiểm toàn vẹn, cài đặt giữ `glossary_enabled`, engine từ chối cỡ chữ > 3,0, thuật ngữ lưu và còn sau tải lại.
   - **Lỗi thật của engine:** trong lúc có phiên vẫn gỡ được cả ba gói đang dùng (200; hợp đồng khai 409). Đưa vào 1.2.0 (mục 20) và E-009b A11. Thêm mục 21 (`session_started.log_text`).
   - Plan U-004 lên bản 1.1 (H6, H7, bảng "Dọn U-003" D1-D4).
+- **D-1a xong (28/10):** đủ 6 bộ thử khó (40 câu mỗi bộ: `ds-quiet`, `ds-slow`, `ds-fast`, `ds-loud`, `ds-disfluent`, `ds-mispron`), `ds-silence` (3 đoạn nhiễu 60 s), hai đoạn mẫu hiệu chuẩn của engine (`engine\calibration\cal_vi.wav`, `cal_en.wav`, 44,1 kHz, 13 s, đỉnh -12,4/-11,2 dBFS; **không vào git**). `validate-dataset` ok cả 7 bộ (Orchestrator đọc kết quả). Orchestrator kiểm mức âm: `ds-loud` không vỡ (3 đoạn chạm trần 1-6 mẫu), `ds-quiet` không đều (10/40 đoạn đỉnh trên -18 dBFS). `ds-disfluent`: 40/40 đáp án trùng kịch bản, từ đệm không ghi trong đáp án (S-002 bỏ từ đệm khi chấm).
+- **Đợt 8 (26-30/10): E-009b ∥ U-004 ∥ B-004.**
+  - E-009b **Đạt** (`audit_engine_session011.md`): 17/18 phép cắn của Orchestrator, 1 tương đương; `replay-web` thật với giao diện thật; 409 gói đang dùng đã đóng (lỗi tìm thấy ở audit U-003); `session_stopped` đúng thứ tự. F1 (test Linux), F2 (403 thay 1013) → E-009c.
+  - U-004 **Đạt** (`audit_ui_session004.md`): 13/14 phép cắn; tải chẩn đoán thật qua trình duyệt; `replaced`, 409, `session_stopped`, 1001 chạy thật. Chủ dự án kiểm tay M2 a-c trên Windows: thấy cả ba.
+  - B-004 **Đạt** (`audit_bench_session004.md`): 11/13 phép cắn; Bảng U do Orchestrator tự tính trùng số bench trên Edge/Windows (384/759/1211 ms) và Chromium/Linux (386/713/1168 ms); mốc giao diện chậm hơn mốc engine 25-38 ms.
+  - Tích hợp **Đạt có điều kiện** (`audit_engine_integration_wave8.md`). **C1:** `.gitignore` 1.1 (`packs/`, `models/`) đã bỏ qua mã nguồn: `ui/src/screens/pages/packs/` (U-003) và `bench/tests/models/test_installed_packs.py` (B-001) chưa từng lên GitHub; sửa bằng `.gitignore` 1.2 và commit đợt 8. **C2:** phép đo máy dao động mạnh: 7 lần trên máy chủ dự án ra cả ba mức; phần giải mã tiếng Anh chậm 5-8 lần ở vài lần đo. Phải sửa (E-009c) trước Cổng chặng 2.
+  - `asr_rtf` đo hai cách (backlog 14): engine 0,72-0,78, bench 0,043, khác nhau 16-30 lần → backlog 24, chủ dự án quyết ở 1.3.0.
+- **Góp ý UI/UX của chủ dự án (30/10):** bố cục bỏ trống hai bên (trang thường rộng tối đa 720px), nhiều thông tin thừa với người dùng thường. Ghi ở `.plans/ui_ux_polish_backlog.md` → phiên U-006 trước đóng gói.
 - **Việc kế tiếp:**
-  - `check_scope ... wave7.toml check` sẽ báo `D1_RECORDING_GUIDE.md` ở gốc kho: do Orchestrator ghi 25/10 sau snapshot, không phải vi phạm của agent; bản sao đã ở `.plans/owner/d001_recording_guide.md`, chủ dự án xóa bản ở gốc kho trước khi commit.
-  - Thu nốt D-1a khi môi trường đủ tốt: `ds-quiet` (còn 38 câu), `ds-slow`, `ds-fast`, `ds-loud`, `ds-disfluent`, `ds-mispron`, `ds-silence`, và hai đoạn hiệu chuẩn của engine (`engine\calibration\cal_vi.wav`, `cal_en.wav`; sau E-009b nhận thẳng WAV 44,1 kHz của `dt.py`). Đặt xong đoạn hiệu chuẩn thì chạy một lần đo máy khi máy rảnh và kiểm tay phần micro của U-002, M2 của E-009.
-  - S-002 mở khi đủ manifest các bộ thử khó: theo `wave7.toml` nếu mở trước đợt 8, theo `wave8.toml` nếu mở sau (không chụp ảnh đợt 8 khi S-002 đang chạy dở).
-  - Chủ dự án commit `CAC:` (U-003) rồi `OAC:` (audit U-003 + hợp đồng 1.2.0 + plan đợt 8), push, `git status --short` trống → snapshot `wave8.toml` → mở ba phiên: E-009b (`.reviews/prompts/engine/session011_opening_prompt.md`), U-004 (`ui/session004`), B-004 (`bench/session004`). S-002 không chặn, làn của nó có trong `wave8.toml`.
+  - Chủ dự án commit đợt 8 (`CAC:` rồi `OAC:`, kèm `.gitignore` 1.2), push, `git status --short` trống, kiểm `git status --short --ignored` không còn tệp mã.
+  - S-002 mở được ngay (đủ manifest; plan S-002 + ghi chú từ đệm của `ds-disfluent`). Chụp snapshot mới trước khi mở.
+  - Orchestrator soạn plan E-009c (đo máy bền + F1, F2) và U-006 (sau khi chủ dự án đánh dấu màn hình); hợp đồng 1.2.1 (backlog 22, 23, chỉ sửa chữ).
   - P-000 chạy được bất cứ lúc nào.
   - Khi chủ dự án báo đóng phiên Orchestrator: viết báo cáo tổng hợp vào `.reviews/orchestrator_reports/`.
 
@@ -220,6 +227,7 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **Cổng cục bộ ngẫu nhiên làm mất localStorage** → cấu hình giao diện lưu phía engine (quy ước 12).
 - **Phạm vi bị bó vào một tình huống làm thiết kế hẹp đi** (bản nháp đầu gắn với cuộc họp) → sản phẩm tổng quát, mọi tình huống chỉ là ví dụ ứng dụng (điều cấm 13).
 - **PyInstaller gom mọi thư viện import được**: chỉ một import gián tiếp là PyTorch vào bộ cài → venv sạch cho bản phát hành (quy ước 9).
+- **Audit trên cây lấy thẳng từ máy không thấy tệp bị `.gitignore` bỏ qua**: mẫu chung `packs/`, `models/` đã giữ mã của U-003 và B-001 ngoài git suốt nhiều ngày → từ đợt 8, audit dựng cây từ commit (`git archive`) rồi phủ tệp của làn, và so tổng số test với số agent khai.
 - **Người vừa phát triển vừa đánh giá dễ chấm cao hơn thực tế** → phần chọn lựa (60%) và phần kiểm tra (40%) tách theo người nói; phần kiểm tra chỉ dùng một lần.
 
 ## Cập nhật mỗi phiên
