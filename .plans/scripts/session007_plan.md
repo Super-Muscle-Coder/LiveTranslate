@@ -107,3 +107,41 @@ Kết luận một dòng; bảng chính (WER, COMET, chrF++ với khoảng tin c
 Kết luận chỉ đúng cho **một giọng, một micro laptop**.
 
 **Phạm vi ghi:** kiểm bằng `check_scope.py --lanes-file .plans\lanes\wave7.toml check` (làn S-002), thay cho tiêu chí 5. Tệp `results/` khác bị đổi là vi phạm. Đợt 7 chạy song song với U-003 (chỉ ghi `ui/**`).
+
+## Bổ sung 30/10/2026 (Orchestrator, sau khi D-1a thu xong; thay mục "Phạm vi ghi" của bổ sung 25/10)
+
+**Dữ liệu đã đủ.** Chủ dự án thu 25-28/10. Orchestrator đọc kết quả `bench validate-dataset` (`ok` cả 7 bộ mới; cảnh báo duy nhất là `W_SPEAKER_IN_BOTH_SPLITS`, đúng hợp đồng) và tự kiểm mức âm của `ds-quiet`, `ds-loud`.
+
+| Bộ | Đoạn | `selection` / `test` | Ghi chú |
+|---|---|---|---|
+| `ds-clean` | 200 | 120 / 80 | Bộ chính, dùng để chọn |
+| `ds-quiet` | 40 | 24 / 16 | Nói nhỏ **không đều**: 5/40 đoạn đỉnh ≤ -24 dBFS, 25 đoạn -24..-18, 10 đoạn trên -18 (tức gần mức bình thường). Ghi câu này vào báo cáo |
+| `ds-slow` | 40 | 24 / 16 | 4,73 phút |
+| `ds-fast` | 40 | 24 / 16 | 2,59 phút |
+| `ds-loud` | 40 | 24 / 16 | Đỉnh trung vị -4,8 dBFS; 3 đoạn chạm trần 1-6 mẫu (không đáng kể) |
+| `ds-disfluent` | 40 | 24 / 16 | Xem quy tắc từ đệm dưới |
+| `ds-mispron` | 40 | 24 / 16 | Đáp án = câu kịch bản (40/40); người nói cố ý ngọng, sai âm, sai ngữ điệu |
+| `ds-terms` | 50 | 30 / 20 | Dẫn xuất từ `ds-clean` |
+| `ds-silence` | 3 | `none` | Im lặng và nhiễu, mỗi đoạn 60 s: `phong-yen-tinh`, `may-quat`, `ban-phim`; `expect_silence: true` |
+
+Điều kiện thu như bổ sung 25/10 (một giọng, micro laptop Realtek, 30 cm, âm lượng thu 85%).
+
+**Quy tắc từ đệm cho `ds-disfluent`** (mới, bắt buộc):
+- Người nói chèn từ đệm vào tiếng nhưng **không** ghi vào đáp án (40/40 đáp án trùng kịch bản).
+- Báo **hai** WER/CER cho bộ này: (1) như mọi bộ; (2) sau khi bỏ khỏi **bản nhận dạng** (không đụng đáp án) các từ đệm đứng riêng thành một từ sau chuẩn hóa:
+  - tiếng Việt: `à`, `ừm`, `ừ`, `ờ`, `ơ`, `ừa`, `ạ`;
+  - tiếng Anh: `uh`, `um`, `uhm`, `er`, `ah`, `hmm`.
+- Danh sách nằm ở Configs của script, có test.
+- Chỉ áp cho `ds-disfluent`, không áp cho bộ khác.
+
+**`ds-silence` (mới, chỉ mô tả):** chạy mọi mô hình nhận dạng trên 3 đoạn (cả hai ngôn ngữ của mô hình). Báo số từ mô hình sinh ra trên mỗi đoạn (lý tưởng là 0) và vài chữ đầu đã chuẩn hóa. Không có WER.
+
+**COMET:** bench (B-004) đã chạy COMET thật trên máy này, nên mô hình có sẵn ở `E:\LiveTranslate_models\comet\` (xem `bench/README_dev.md` mục COMET: `comet_model_dir` trong `bench/configs/bench.toml`). **Dùng lại, không tải lại.** Thiếu mới tải theo mục "Phạm vi ghi" gốc và ghi commit.
+
+**Đối chiếu chuẩn hóa với bench** (B-003 đã xong): **bắt buộc**, không còn là "nếu". Chạy hàm chuẩn hóa của bench trong tiến trình con `bench\.venv\Scripts\python` (không import chéo) trên mọi câu tham chiếu `selection` của `ds-clean`. Số câu khác nhau phải bằng 0. Khác thì dừng và báo.
+
+**Làn và phạm vi ghi:**
+- Đợt 9, `.plans/lanes/wave9.toml`, làn S-002 (cùng `allow` như cũ).
+- Kiểm bằng `check_scope.py --lanes-file .plans\lanes\wave9.toml check`.
+- Chạy song song với E-009c (engine) và P-000 (đóng gói thử). **Chỉ mở sau khi phiên E-009c in `CỔNG YÊN LẶNG: XONG`.**
+- Máy sẽ bận vì P-000 chạy cùng lúc: `decode_seconds` chỉ để tham khảo, ghi rõ "máy bận, không phải số đo tốc độ".

@@ -1,8 +1,8 @@
 # Prompt mở đầu — phiên 007, scripts/survey (S-002: chất lượng mô hình trên dữ liệu thật)
 
-> Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, **máy cục bộ, không phải đám mây** — dữ liệu thử nằm trên máy và không được rời máy). Mở khi D-1a đã thu xong các bộ thử khó (Orchestrator đã kiểm hình dạng `ds-clean`, `ds-terms`, `ds-calibration` ngày 25/10: xem mục "Bổ sung 25/10" cuối plan). Thuộc đợt 7, song song với U-003 theo `.plans\lanes\wave7.toml`; không cần máy yên.
+> Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, **máy cục bộ, không phải đám mây** — dữ liệu thử nằm trên máy và không được rời máy). Không cần máy yên.
 >
-> **Cập nhật 26/10:** U-003 đã xong. Nếu lúc mở phiên này đợt 8 (E-009b, U-004, B-004) **đã chụp ảnh**, thay `wave7.toml` bằng `wave8.toml` ở mọi lệnh bên dưới và **không** chụp lại ảnh (làn S-002 có sẵn trong `wave8.toml`, cùng phạm vi ghi). Nếu đợt 8 chưa chụp ảnh, dùng `wave7.toml` như cũ.
+> **Cập nhật 30/10 (thay mọi ghi chú cũ về wave7/wave8):** D-1a đã thu xong; đọc mục **"Bổ sung 30/10"** cuối plan (bảng dữ liệu, quy tắc từ đệm, `ds-silence`, dùng lại COMET, đối chiếu chuẩn hóa bắt buộc). Phiên thuộc **đợt 9**, ba làn theo `.plans\lanes\wave9.toml` (E-009c ∥ S-002 ∥ P-000): ở mọi lệnh bên dưới dùng `wave9.toml`. **Chỉ mở sau khi phiên E-009c in `CỔNG YÊN LẶNG: XONG`**; snapshot đợt 9 đã chụp trước khi mở E-009c, **không** chụp lại.
 
 ## 1. Vai trò và bối cảnh
 
@@ -33,16 +33,10 @@ Gặp chuyện plan chưa nêu: chọn phương án an toàn nhất, ghi lý do,
 
 Không sửa tệp S-001/S-001b, `engine/`, `bench/`, `scripts/dataset_tools/`, `.contracts/`, `.docs/`, `.plans/`, `.reviews/`, `.claude/`, `CLAUDE.md`. Không sửa hay xóa số đo cũ trong `results/`. Không chép âm thanh ra ngoài thư mục tạm. Không tải mô hình nào ngoài COMET plan nêu. Không `git add/commit/push`; không đẩy lên nhánh khác hay mở phiên đám mây.
 
-Snapshot của đợt 7 chụp một lần trước phiên mở đầu tiên. Nếu chưa ai chụp:
-
-```
-py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave7.toml snapshot
-```
-
 Trước khi báo cáo, chạy rồi dán kết quả thật:
 
 ```
-py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave7.toml check
+py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave9.toml check
 ```
 
 ## 7. Ghi chú bàn giao

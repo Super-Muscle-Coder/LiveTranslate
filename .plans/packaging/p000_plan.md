@@ -37,3 +37,25 @@ Bảng: bước, lệnh, kết quả, vấn đề, cách xử lý; danh sách t�
 ## Tiêu chí hoàn tất
 
 Bước 2(a)-(c) chạy được từ `dist` **hoặc** báo cáo nêu chính xác chỗ hỏng và đã thử những gì; bước 3 không có PyTorch; báo cáo và tệp sự kiện có mặt; `git status --short` chỉ hiện `results/packaging/`. Thời gian dự kiến 2-3 giờ.
+
+## Bổ sung 30/10/2026 (Orchestrator, trước khi mở ở đợt 9)
+
+Từ 23/10, engine đã thêm chế độ web (FastAPI, uvicorn, h11, wsproto, pydantic-core), đọc phần cứng Windows (E-008), chẩn đoán (E-009) và lệnh `replay-web` (E-009b). Phiên chạy ở **đợt 9**, song song với E-009c, phiên đang **sửa `engine/`**.
+
+**Mã nguồn để dựng: bản đã commit, không phải cây làm việc.**
+- Lấy bằng `git archive --format=zip -o E:\LiveTranslate_build\p000\src.zip HEAD engine`, rồi giải nén vào `E:\LiveTranslate_build\p000\src\`. Ghi mã commit (`git rev-parse HEAD`) vào báo cáo.
+- `git archive` chỉ đọc kho, được phép. **Không** `checkout`/`stash`/`worktree`.
+- Tệp **không có trong git**, chép thêm vào bản dựng (chỉ đọc, ghi vào báo cáo):
+  - `engine\calibration\cal_vi.wav`, `cal_en.wav`: đoạn mẫu thật của chủ dự án, sẽ đi kèm bộ cài;
+  - `ui\dist\` nếu có. Chưa có thì không build: trang chẩn đoán cố định của engine là đủ cho bước 2(e).
+
+**Thêm vào Việc:**
+- 2(f) `engine.exe --mode web --no-browser`: một kết nối `WS /ws/subtitles` thật (bắt tay, nhận được khung). `POST /machine/assess` (đọc phần cứng Windows thật, hiệu chuẩn bằng hai đoạn mẫu đi kèm) → 200. Ghi API phần cứng nào hỏng trong bản dựng (ctypes, gọi tiến trình ngoài).
+- 2(g) `engine.exe --mode cli replay-web --input <đơn> --ready-file <tệp>` với `ui_wait_ms` 5000 và không giao diện nào → mã thoát 8, đúng một dòng `ERR_NOT_READY` ở stdout, tệp sẵn sàng đã bị xóa.
+- 3: liệt kê thêm `_internal` có `fastapi`, `uvicorn`, `h11`, `wsproto`, `pydantic_core` không; vẫn không được có `torch`.
+- 5: cách Main tìm `configs\`, các `configs.toml` của workflow, `calibration\` và `ui_dist_dir` khi chạy từ `dist\` (đường dẫn tương đối với `main.py` hay `sys._MEIPASS`). Đây là dữ liệu đầu vào chính cho P-001.
+
+**Làn và phạm vi ghi:**
+- Cấu hình làn `.plans/lanes/wave9.toml`, làn P-000: trong kho **chỉ** `results/packaging/p000_*` (tệp mới); ngoài kho `E:\LiveTranslate_build\p000\`.
+- Thay tiêu chí "`git status --short` chỉ hiện `results/packaging/`" bằng `check_scope.py --lanes-file .plans\lanes\wave9.toml check`.
+- **Chỉ mở sau khi phiên E-009c in `CỔNG YÊN LẶNG: XONG`.** Thời gian khởi động (Việc 5) đo khi máy bận (S-002 chạy cùng): ghi rõ "máy bận, tham khảo".

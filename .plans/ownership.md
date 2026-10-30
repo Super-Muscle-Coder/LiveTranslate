@@ -92,6 +92,18 @@ Hai làn không chung tệp nào. S-002 có thể mở muộn hơn U-003 (khi D-
 
 Bốn làn không chung tệp nào. Giao diện giữa E-009b và B-004 là lệnh `engine replay-web`: hành vi chốt ở plan E-009b (R1-R7) và chép nguyên vào plan B-004. Bên nào cần đổi thì ghi "Cần Orchestrator biết", không tự đổi.
 
+## 2h. Bảng chủ — đợt 9: E-009c ∥ S-002 ∥ P-000 (cấu hình: `.plans/lanes/wave9.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009c | Làn duy nhất của engine, chủ mọi tệp dùng chung của engine (kể cả `configs/engine.toml`, `README_dev.md`) |
+| `results/engine/e009c_*` (tệp mới) | E-009c | Số đo thí nghiệm và báo cáo phân tích |
+| `scripts/survey/s002_*`, `scripts/survey/tests/test_s002_*`, `README_s002.md`, `requirements-survey.txt`, `results/survey/s002_*` (tệp mới) | S-002 | Như đợt 7-8 |
+| `results/packaging/p000_*` (tệp mới) | P-000 | Dựng ngoài kho `E:\LiveTranslate_build\p000\` từ `git archive HEAD engine`, không từ cây làm việc |
+| `results/**` khác | **Không làn nào** | |
+
+Ba làn không chung tệp nào. Ràng buộc thứ tự (không phải chia tệp): E-009c mở trước và một mình; S-002, P-000 mở sau dòng `CỔNG YÊN LẶNG: XONG` (thí nghiệm cần máy yên, `lanes.md` mục 1 điều 3). Ba làn cùng lúc là ngoại lệ có chủ đích với "tối đa hai làn" (như đợt 8, chủ dự án đồng ý 30/10).
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
