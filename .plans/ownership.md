@@ -114,6 +114,16 @@ Ba làn không chung tệp nào. Ràng buộc thứ tự (không phải chia t�
 
 Một làn nên không có tệp dùng chung nào để chia. Chạy một mình vì thí nghiệm phủ cửa sổ toàn màn hình lên màn hình chính và cần máy yên (hai khối, ~90 và ~50 phút); mở xong đợt 9 (đã commit) mới chụp snapshot.
 
+## 2j. Bảng chủ — đợt 11: E-009e (một làn; cấu hình: `.plans/lanes/wave11.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009e | Làn duy nhất của engine, chủ mọi tệp dùng chung (`main.py`, `configs/engine.toml`, `README_dev.md`) |
+| `results/engine/e009e_*` (tệp mới) | E-009e | Dự phòng; phiên này không đo |
+| `results/**` khác | **Không làn nào** | |
+
+Một làn nên không có tệp dùng chung để chia. Không cần máy yên.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
