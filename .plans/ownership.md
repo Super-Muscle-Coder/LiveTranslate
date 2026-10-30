@@ -104,6 +104,16 @@ Bốn làn không chung tệp nào. Giao diện giữa E-009b và B-004 là lệ
 
 Ba làn không chung tệp nào. Ràng buộc thứ tự (không phải chia tệp): E-009c mở trước và một mình; S-002, P-000 mở sau dòng `CỔNG YÊN LẶNG: XONG` (thí nghiệm cần máy yên, `lanes.md` mục 1 điều 3). Ba làn cùng lúc là ngoại lệ có chủ đích với "tối đa hai làn" (như đợt 8, chủ dự án đồng ý 30/10).
 
+## 2i. Bảng chủ — đợt 10: E-009d (một làn; cấu hình: `.plans/lanes/wave10.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009d | Làn duy nhất của engine, chủ mọi tệp dùng chung (kể cả `configs/engine.toml`, `README_dev.md`, `main.py`) |
+| `results/engine/e009d_*` (tệp mới) | E-009d | Số đo thí nghiệm che cửa sổ, xác nhận, phiên thật và báo cáo |
+| `results/**` khác | **Không làn nào** | |
+
+Một làn nên không có tệp dùng chung nào để chia. Chạy một mình vì thí nghiệm phủ cửa sổ toàn màn hình lên màn hình chính và cần máy yên (hai khối, ~90 và ~50 phút); mở xong đợt 9 (đã commit) mới chụp snapshot.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
