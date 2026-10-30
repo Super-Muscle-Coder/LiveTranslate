@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-10-30#014
+# last_updated_at: 2026-10-30T21:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -153,6 +153,11 @@
 #       test_main_web.py::test_web_routers_reuse_the_pipeline_... (marker có manage_settings vì build_pipeline_routers dựng nó).
 #       tests/web/web_support.py make_config thêm ws_close_codes.
 #     written_at: 2026-10-27
+#   - content: >
+#       E-009e: run() đọc [process_qos] của engine.toml (ProcessQosConfig.from_values; thiếu/sai kiểu -> ValueError, in ERR_INTERNAL) và gọi
+#       cross_cutting.process_qos.apply_process_qos đúng MỘT lần, sau kiểm module cấm và TRƯỚC build_config/event_log/Router/luồng nặng, ở
+#       cli, web và desktop. enabled = false thì hàm không làm gì. Lỗi API Windows chỉ thành một dòng stderr, không sập.
+#     written_at: 2026-10-30
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -166,6 +171,8 @@ import traceback
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+
+from cross_cutting import process_qos
 
 ENGINE_DIR = Path(__file__).resolve().parent
 ENGINE_TOML = ENGINE_DIR / "configs" / "engine.toml"
@@ -645,6 +652,9 @@ def run(argv: list[str]) -> int:
         forbidden = find_forbidden_modules(engine_toml["runtime_guard"]["forbidden_modules"])
         if forbidden:
             return fail(LABEL_INTERNAL, "ERR_INTERNAL", "forbidden module importable: " + ", ".join(forbidden))
+
+        qos_config = process_qos.ProcessQosConfig.from_values(engine_toml.get("process_qos"))
+        process_qos.apply_process_qos(qos_config)  # đúng một lần, mọi chế độ, trước khi dựng Router và luồng nặng (E-009e)
 
         config = build_config(engine_toml, args.data_root)
         Path(config.data_root).mkdir(parents=True, exist_ok=True)

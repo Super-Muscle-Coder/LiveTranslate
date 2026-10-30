@@ -189,7 +189,7 @@ def ready_env(web_env):
     return routers, models, archives
 
 
-CALIBRATION_TIMEOUT_S = 120  # POST /machine/assess hiệu chuẩn theo thời gian thực (~25 s)
+CALIBRATION_TIMEOUT_S = 300  # POST /machine/assess hiệu chuẩn theo thời gian thực, 3 lượt (E-009c): khoảng 80-105 s
 
 
 def http_json(server, method, path, body=None, token="tok-e2e-web", timeout=15):

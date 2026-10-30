@@ -55,3 +55,9 @@ ws_poll_interval_s = 0.25
 server_start_timeout_s = 30
 server_stop_timeout_s = 10
 ready_file_temp_suffix = ".tmp"
+
+# Tắt điều tiết thực thi (EcoQoS) của chính tiến trình engine trên Windows (E-009e). Main đọc và gọi đúng một lần lúc khởi động, ở mọi chế độ.
+# apply_to_parent = true: áp thêm lên tiến trình cha, chỉ khi cha cùng ảnh với sys.executable (bộ chuyển tiếp của venv); mặc định false.
+[process_qos]
+enabled = true
+apply_to_parent = false

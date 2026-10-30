@@ -291,7 +291,30 @@ Hai đoạn WAV PCM 16 bit, **một hoặc hai kênh, mọi tần số** (từ E
 
 Định nghĩa số đo (mỗi đoạn, từ E-009): `finalize_ms` = **giá trị lớn nhất** của (lúc câu chốt tới - lúc thu bắt đầu - `end_stream_ms`), không âm, đồng hồ đơn điệu, làm tròn lên; `translate_ms` = **giá trị lớn nhất** thời gian một lần `translate_sentence`, làm tròn lên. Với <= 19 mẫu, lớn nhất chính là p95 của Bảng 7.2 (ngưỡng giữ nguyên, phép gộp chặt hơn trung vị của E-008). Trước khi thu mỗi đoạn có **một lần dịch khởi động** (câu cố định `calibration_warmup_text` theo ngôn ngữ của đoạn, bỏ kết quả, không đo, không ghi chữ) để lần dịch đầu không mang chi phí nạp nguội vào số đo. Đoạn cho **ít hơn `calibration_min_sentences` (3) câu chốt có chữ** là đoạn mẫu không đủ để đo: `422 ERR_PACK_INVALID`, `details` ghi "đoạn mẫu cần ít nhất 3 câu". `asr_rtf` = giây CPU của **cả tiến trình** trong lúc thu / giây âm thanh. Đó là cận trên của CPU nhận dạng (gồm VAD, thu, dịch cùng lúc), không phải riêng bộ nhận dạng. Hiệu chuẩn và phiên dịch loại trừ nhau: `409 ERR_CONFLICT` cả hai chiều.
 
-**Phép đo nhiều lượt (E-009c, G2).** Phép đo một lượt dao động theo trạng thái máy (thí nghiệm: `results/engine/e009c_calibration_report.md`, công cụ `tests/assess_machine/calibration_experiment.py` và `calibration_analysis.py`). Từ E-009c mỗi đoạn được đo `calibration_passes` (= 3, `translate_live/configs.toml`) lượt, theo thứ tự lượt-chính-trước (vi, en, vi, en, vi, en). Kết quả mỗi đoạn: `finalize_ms` và `translate_ms` = **trung vị của giá trị lớn nhất từng lượt** (làm tròn lên); `asr_rtf` = CPU của mọi lượt / giây âm thanh của mọi lượt; `audio_ms` = độ dài một lượt. Lần dịch khởi động chỉ ở lượt đầu của mỗi đoạn. `calibration_min_sentences` áp cho TỪNG lượt (một lượt thiếu câu: 422). Hình dạng `calibration_result` không đổi. **Thời gian đo máy: ~84 s** (3 lượt x ~28 s) thay cho ~28 s; giao diện đang ghi "20-60 giây" (ghi cho Orchestrator). Thiết lập tiến trình (điều tiết năng lượng, ưu tiên): thí nghiệm không cho thấy thiết lập nào ổn định hơn nên engine không áp thiết lập nào (xem báo cáo).
+**Phép đo nhiều lượt (E-009c, G2).** Phép đo một lượt dao động theo trạng thái máy (thí nghiệm: `results/engine/e009c_calibration_report.md`, công cụ `tests/assess_machine/calibration_experiment.py` và `calibration_analysis.py`). Từ E-009c mỗi đoạn được đo `calibration_passes` (= 3, `translate_live/configs.toml`) lượt, theo thứ tự lượt-chính-trước (vi, en, vi, en, vi, en). Kết quả mỗi đoạn: `finalize_ms` và `translate_ms` = **trung vị của giá trị lớn nhất từng lượt** (làm tròn lên); `asr_rtf` = CPU của mọi lượt / giây âm thanh của mọi lượt; `audio_ms` = độ dài một lượt. Lần dịch khởi động chỉ ở lượt đầu của mỗi đoạn. `calibration_min_sentences` áp cho TỪNG lượt (một lượt thiếu câu: 422). Hình dạng `calibration_result` không đổi. **Thời gian đo máy: ~84 s** (3 lượt x ~28 s) thay cho ~28 s; giao diện đang ghi "20-60 giây" (ghi cho Orchestrator). Thiết lập tiến trình: E-009c không thấy thiết lập nào ổn định hơn; từ E-009e engine tự tắt điều tiết thực thi của chính nó (mục "Tắt điều tiết năng lượng" ngay dưới).
+
+### Tắt điều tiết năng lượng (E-009e, `cross_cutting/process_qos.py`)
+
+**Nguyên nhân.** Khi cửa sổ console chạy engine bị cửa sổ khác che, Windows hạ tốc độ tiến trình (điều tiết thực thi, EcoQoS): nhận dạng tiếng Anh chậm 4-6 lần (`decode_ms` 1100-1800 ms thay cho ~300 ms) và phép đo máy ra `below_minimum` dù máy mạnh. Bằng chứng (chủ dự án, 30/10): cmd bị che chưa có biện pháp là chậm 6/7 lần; tắt điều tiết bằng tay là nhanh 3/3. Chi tiết: `.reviews/audits/engine/audit_engine_session013.md`, mục "Cập nhật 30/10". Công cụ tự động của E-009d không tái hiện được lỗi (`results/engine/e009d_report.md`).
+
+**Biện pháp.** `apply_process_qos(config)` gọi `SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling = 4, {Version 1, ControlMask EXECUTION_SPEED = 1, StateMask 0})` rồi đọc lại bằng `GetProcessInformation`. `StateMask = 0` là TẮT điều tiết (1 mới là bật). Chỉ Windows; nền khác không làm gì. Không cần admin. Lỗi API chỉ thành đúng một dòng stderr `process_qos: <API> failed, win32 error <mã>`, engine vẫn chạy. Main gọi **đúng một lần** ở mọi chế độ (cli, web, desktop), sau khi đọc cấu hình và TRƯỚC khi dựng Router.
+
+**Cấu hình** (`configs/engine.toml`, mục `[process_qos]`; Main đọc, thiếu hay sai kiểu thì lỗi rõ ràng):
+
+| Khóa | Mặc định | Ý nghĩa |
+|---|---|---|
+| `enabled` | `true` | `false`: không làm gì |
+| `apply_to_parent` | `false` | `true`: áp thêm lên tiến trình CHA, nhưng chỉ khi ảnh của cha (`QueryFullProcessImageNameW`) bằng `sys.executable`. Đó là bộ chuyển tiếp của venv (`.venv\Scripts\python.exe` chạy thông dịch viên thật làm tiến trình con; mã engine chạy ở tiến trình con). Không bao giờ chạm `cmd.exe`, `wt.exe`, `explorer.exe` hay tiến trình khác |
+
+Chưa biết có cần `apply_to_parent` không (phép thử tay đã áp cả hai tiến trình). Dùng giai đoạn 1 (`false`) trước; không đạt thì đổi dòng này thành `true` (không cần sửa mã).
+
+**Kiểm lại bằng tay** (máy thật, cắm sạc): chạy engine bình thường trong cmd (không chạy script tắt điều tiết nào), mở giao diện, bấm "Đo lại máy" nhiều lần: 2 lần hai cửa sổ cạnh nhau, rồi 3 lần với trình duyệt phóng to che cmd, 3 lần với Notepad phóng to che cả hai. Đọc `decode_ms` trung vị của đoạn en trong nhật ký và mức máy. Tiêu chí đạt ở `.plans/engine/session014_plan.md`, Việc 3.
+
+### Cho P-001 / E-010
+
+- Kiểm lại từ `engine.exe` đã đóng gói (PyInstaller onedir): ở đó không có bộ chuyển tiếp của venv, cha là `cmd.exe`/`explorer.exe`, nên `apply_to_parent` không có tác dụng và không cần; chỉ phép áp lên chính tiến trình là việc đáng kiểm (cùng phép đo máy với cửa sổ bị che).
+- Chế độ `desktop` (E-010) dùng đúng hàm này qua Main (một lần, trước Router); không viết bản riêng. Cửa sổ pywebview là cửa sổ của chính tiến trình, nên kiểm thêm khi cửa sổ ứng dụng bị che.
+- Chưa kiểm trên Windows 10 (chỉ máy Windows 11 của chủ dự án).
 
 ### Thu đoạn mẫu (`cal_vi.wav`, `cal_en.wav`)
 
