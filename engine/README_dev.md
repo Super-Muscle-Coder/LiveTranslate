@@ -316,6 +316,13 @@ Chưa biết có cần `apply_to_parent` không (phép thử tay đã áp cả h
 - Chế độ `desktop` (E-010) dùng đúng hàm này qua Main (một lần, trước Router); không viết bản riêng. Cửa sổ pywebview là cửa sổ của chính tiến trình, nên kiểm thêm khi cửa sổ ứng dụng bị che.
 - Chưa kiểm trên Windows 10 (chỉ máy Windows 11 của chủ dự án).
 
+### Bản chạy thử `.exe` (P-001a)
+
+- **Đã làm:** `packaging\build_portable.py` (dựng lặp lại được: nguồn từ `git ls-files`, venv dựng riêng ở `E:\LiveTranslate_build\p001a\venv`, PyInstaller 6.22.3 onedir từ `packaging\engine.spec`, `ui\dist` cạnh `engine.exe`, thư mục `data` rỗng, zip di động); `packaging\smoke_portable.py` (kiểm khói hai nơi, một nơi có dấu cách và tiếng Việt có dấu); bộ chạy thử `packaging\portable_kit\`. Lệnh: `py -3.11 packaging\build_portable.py` rồi `py -3.11 packaging\smoke_portable.py`.
+- **Main nhận biết đóng băng:** `resolve_base_dirs` trong `main.py`. Frozen: `ENGINE_DIR = sys._MEIPASS` (`_internal`), `REPO_ROOT` = thư mục chứa `engine.exe`; giao diện ở `<thư mục chứa engine.exe>\ui\dist` (`ui_dist_dir = "ui/dist"` không đổi). `engine\calibration\*.wav` bị `.gitignore` nên script chép từ cây làm việc (bắt buộc có).
+- **`PyYAML==6.0.3`** đã ghim trong `requirements.txt` (kéo theo bởi `ctranslate2`).
+- **Còn lại cho E-010 / P-001:** chế độ `desktop` (pywebview, `native_dialogs`) và `--noconsole` hoặc exe thứ hai (bản này là console: đóng cmd là tắt engine); Inno Setup cài theo người dùng; ký số; kiểm Defender/SmartScreen và Windows 10 trên máy thật; phép đo máy từ `engine.exe` (`POST /machine/assess`) và micro thật.
+
 ### Thu đoạn mẫu (`cal_vi.wav`, `cal_en.wav`)
 
 Mỗi đoạn: **10-12 s, 4-5 câu ngắn** (mỗi câu 1-2 s) cách nhau khoảng lặng **~1 s**, giọng tự nhiên, micro gần; định dạng WAV PCM 16 bit, một hoặc hai kênh, tần số bất kỳ (tệp thu thẳng bằng `dt.py` ở 44,1 kHz dùng được; adapter chỉ từ chối bằng `422` khi không phải PCM 16 bit hoặc quá hai kênh). Đọc câu có nghĩa đầy đủ, dứt câu rõ (bộ nhận dạng chốt câu ở chỗ lặng). Một đoạn chỉ có 1-2 câu dài sẽ bị `422`. Đặt ở `engine\calibration\`; tiếng Anh và tiếng Việt cùng quy cách. Bản test đầu-cuối ghép từ `test_wavs` của nhà phát hành (dài tới 15 s vì không có đoạn 10 s đủ ba câu).

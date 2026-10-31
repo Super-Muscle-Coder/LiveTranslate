@@ -1,0 +1,5 @@
+# Công cụ dựng bản chạy di động (P-001a). KHÔNG vào engine/requirements.txt, KHÔNG vào bộ cài.
+# Cài vào venv dựng riêng cùng với engine/requirements.txt (xem build_portable.py).
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.9
+pefile==2024.8.26

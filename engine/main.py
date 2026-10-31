@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-30#014
-# last_updated_at: 2026-10-30T21:00:00+07:00
+# last_updated_by: coding-agent@2026-10-31#P001a
+# last_updated_at: 2026-10-31T10:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -158,6 +158,10 @@
 #       cross_cutting.process_qos.apply_process_qos đúng MỘT lần, sau kiểm module cấm và TRƯỚC build_config/event_log/Router/luồng nặng, ở
 #       cli, web và desktop. enabled = false thì hàm không làm gì. Lỗi API Windows chỉ thành một dòng stderr, không sập.
 #     written_at: 2026-10-30
+#   - content: >
+#       P-001a: ENGINE_DIR và REPO_ROOT qua resolve_base_dirs. Bản đóng băng (sys.frozen): ENGINE_DIR = sys._MEIPASS (_internal), REPO_ROOT = thư
+#       mục chứa engine.exe (nơi đặt ui\dist và data); thiếu _MEIPASS -> RuntimeError. Không đóng băng: như cũ (cha của main.py).
+#     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -174,12 +178,26 @@ from typing import Callable
 
 from cross_cutting import process_qos
 
-ENGINE_DIR = Path(__file__).resolve().parent
+
+
+def resolve_base_dirs(frozen: bool, meipass: str | None, executable: str, module_file: str) -> tuple[Path, Path]:
+    """(ENGINE_DIR, REPO_ROOT). Bản đóng băng (PyInstaller onedir): ENGINE_DIR = _internal (sys._MEIPASS), REPO_ROOT = thư mục
+    chứa engine.exe; không dựa vào __file__ giả lập của PyInstaller. Thiếu _MEIPASS khi frozen: lỗi rõ ràng, không đoán."""
+    if frozen:
+        if not meipass:
+            raise RuntimeError("frozen build without sys._MEIPASS")
+        return Path(meipass).resolve(), Path(executable).resolve().parent
+    engine_dir = Path(module_file).resolve().parent
+    return engine_dir, engine_dir.parent
+
+
+ENGINE_DIR, REPO_ROOT = resolve_base_dirs(
+    bool(getattr(sys, "frozen", False)), getattr(sys, "_MEIPASS", None), sys.executable, __file__
+)
 ENGINE_TOML = ENGINE_DIR / "configs" / "engine.toml"
 SHARED_VALUES_TOML = ENGINE_DIR / "configs" / "shared_values.toml"
 PREPARE_RUNTIME_TOML = ENGINE_DIR / "workflows" / "prepare_runtime" / "configs.toml"
 MANAGE_PACKS_TOML = ENGINE_DIR / "workflows" / "manage_packs" / "configs.toml"
-REPO_ROOT = ENGINE_DIR.parent
 
 LABEL_OK = 200
 LABEL_VALIDATION = 400
