@@ -2,8 +2,8 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P001a
-# last_updated_at: 2026-10-31T10:00:00+07:00
+# last_updated_by: coding-agent@2026-10-31#P001b
+# last_updated_at: 2026-10-31T14:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -22,7 +22,7 @@
 # ===WCA-CHECKPOINT-END===
 """Kiểm khói bản chạy di động.
 
-    py -3.11 packaging\\smoke_portable.py [--out E:\\LiveTranslate_build\\p001a] [--skip-engine-run]
+    py -3.11 packaging\\smoke_portable.py [--out E:\\LiveTranslate_build\\p001b] [--skip-engine-run]
 """
 from __future__ import annotations
 
@@ -43,7 +43,10 @@ import urllib.parse
 import wave
 from pathlib import Path
 
-DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p001a")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_guard  # noqa: E402
+
+DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p001b")
 MODELS = Path(os.environ.get("LT_MODELS_DIR", r"E:\LiveTranslate_models"))
 PACKS = Path(os.environ.get("LT_PACKS_DIR", str(MODELS / "packs")))
 PACK_NAMES = ("vad-silero", "asr-vi-zipformer", "asr-en-parakeet", "mt-envit5")
@@ -61,8 +64,17 @@ ALLOWED_WAV = ("cal_vi.wav", "cal_en.wav")
 USER_DATA_NAMES = ("settings.json", "glossary.json", "machine_profile.json", "consent")
 
 
+BUILD_ROOT: Path | None = None
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def _rm(path: Path) -> None:
+    """Mọi lần xóa của kiểm khói đi qua build_guard.safe_remove (chỉ dưới <out>\\run, và <out> phải có .lt_build_root)."""
+    assert BUILD_ROOT is not None
+    build_guard.safe_remove(path, BUILD_ROOT)
 
 
 class Recorder:
@@ -204,14 +216,12 @@ def dist_data_findings(dist_engine: Path) -> list[str]:
 
 def smoke_location(label: str, dist_engine: Path, loc_dir: Path, work: Path, root: Path) -> Recorder:
     rec = Recorder(label)
-    if loc_dir.exists():
-        shutil.rmtree(loc_dir)
+    _rm(loc_dir)
     loc_dir.mkdir(parents=True)
     target = loc_dir / "engine"
     shutil.copytree(dist_engine, target)
     exe = target / "engine.exe"
-    if root.exists():
-        shutil.rmtree(root)
+    _rm(root)
     log(f"[{label}] engine copied to {target}")
 
     rec.check("data dir initially empty", target.joinpath("data").is_dir() and not any(target.joinpath("data").iterdir()))
@@ -272,8 +282,7 @@ def smoke_location(label: str, dist_engine: Path, loc_dir: Path, work: Path, roo
 def non_ascii_data_root_finding(rec: Recorder, exe: Path, root: Path, work: Path, _replay) -> None:
     """Ghi nhận (không làm hỏng kiểm khói): data-root có ký tự không ASCII. Phát hiện P-001a: sentencepiece 0.2.2 không mở được đường
     dẫn không ASCII trên Windows nên gói dịch không nạp được (cũng xảy ra khi chạy từ mã nguồn, không riêng bản .exe)."""
-    if root.exists():
-        shutil.rmtree(root)
+    _rm(root)
     for name in PACK_NAMES:
         run_cli(exe, root, "import-pack", "--archive_path", str(PACKS / f"{name}-1.0.0.zip"), rec=rec)
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(work / "vi.wav"), "realtime_factor": 1.0},
@@ -303,8 +312,14 @@ def main(argv: list[str] | None = None) -> int:
         if not need.exists():
             log(f"missing test input: {need}")
             return 2
+    global BUILD_ROOT
+    BUILD_ROOT = args.out
     work = args.out / "run" / "work"
-    shutil.rmtree(work, ignore_errors=True)
+    try:
+        _rm(work)
+    except build_guard.UnsafeRemoval as e:
+        log(f"refusing to delete: {e} (--out must be a build folder made by build_portable.py)")
+        return 2
     work.mkdir(parents=True)
     results: dict = {"dist": str(dist_engine), "locations": {}}
     ok_all = True

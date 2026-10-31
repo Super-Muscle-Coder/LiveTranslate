@@ -1,0 +1,211 @@
+{
+ "caught": 27,
+ "total": 27,
+ "results": [
+  {
+   "mutation": "M01 drive-root check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_drive_root.test_refuses_drive_root"
+   ]
+  },
+  {
+   "mutation": "M02 home/parent-of-home check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_home.test_refuses_home",
+    "test_build_guard.OutDirRefusals.test_refuses_parent_of_home.test_refuses_parent_of_home"
+   ]
+  },
+  {
+   "mutation": "M02b parent-of-home check removed (home itself kept)",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_parent_of_home.test_refuses_parent_of_home"
+   ]
+  },
+  {
+   "mutation": "M02c home-itself check removed (parent kept)",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_home.test_refuses_home"
+   ]
+  },
+  {
+   "mutation": "M03 repo-itself check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_repo.test_refuses_repo"
+   ]
+  },
+  {
+   "mutation": "M04 parent-of-repo check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_parent_of_repo.test_refuses_parent_of_repo"
+   ]
+  },
+  {
+   "mutation": "M05 inside-repo check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_portable.MainRefusals.test_dangerous_out_is_refused_before_anything_is_touched.test_dangerous_out_is_refused_before_anything_is_touched",
+    "test_build_guard.OutDirRefusals.test_dotdot_is_resolved.test_dotdot_is_resolved",
+    "test_build_guard.OutDirRefusals.test_refuses_inside_repo.test_refuses_inside_repo"
+   ]
+  },
+  {
+   "mutation": "M06 .git check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_folder_containing_git.test_refuses_folder_containing_git"
+   ]
+  },
+  {
+   "mutation": "M07 non-empty-without-marker check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_nonempty_with_forged_marker.test_refuses_nonempty_with_forged_marker",
+    "test_build_guard.OutDirRefusals.test_refuses_nonempty_without_marker.test_refuses_nonempty_without_marker"
+   ]
+  },
+  {
+   "mutation": "M08 not-a-directory check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_a_file.test_refuses_a_file"
+   ]
+  },
+  {
+   "mutation": "M09 marker content not verified",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_refuses_nonempty_with_forged_marker.test_refuses_nonempty_with_forged_marker"
+   ]
+  },
+  {
+   "mutation": "M10 safe_remove marker check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_refuses_when_build_folder_has_no_marker.test_refuses_when_build_folder_has_no_marker"
+   ]
+  },
+  {
+   "mutation": "M11 safe_remove link/junction check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_refuses_junction_to_another_folder_inside_out.test_refuses_junction_to_another_folder_inside_out"
+   ]
+  },
+  {
+   "mutation": "M12 safe_remove prefix check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_refuses_outside_path.test_refuses_outside_path",
+    "test_build_guard.SafeRemove.test_refuses_sibling_with_same_prefix.test_refuses_sibling_with_same_prefix",
+    "test_build_guard.SafeRemove.test_refuses_the_build_folder_itself.test_refuses_the_build_folder_itself"
+   ]
+  },
+  {
+   "mutation": "M12b safe_remove prefix check is plain startswith",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_refuses_sibling_with_same_prefix.test_refuses_sibling_with_same_prefix"
+   ]
+  },
+  {
+   "mutation": "M13 safe_remove known-folder check removed",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_refuses_unknown_subfolder.test_refuses_unknown_subfolder",
+    "test_build_guard.SafeRemove.test_refuses_zip_and_index_and_marker.test_refuses_zip_and_index_and_marker"
+   ]
+  },
+  {
+   "mutation": "M14 index.jsonl rewritten instead of appended",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.IndexFile.test_append_only_keeps_old_bytes.test_append_only_keeps_old_bytes",
+    "test_build_guard.IndexFile.test_survives_missing_trailing_newline_without_touching_old_line.test_survives_missing_trailing_newline_without_touching_old_line"
+   ]
+  },
+  {
+   "mutation": "M15 DLL source rule accepts anything",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.VcProvenance.test_dotdot_trick_is_refused.test_dotdot_trick_is_refused",
+    "test_build_guard.VcProvenance.test_lookalike_folder_is_refused.test_lookalike_folder_is_refused",
+    "test_build_guard.VcProvenance.test_other_path_is_refused.test_other_path_is_refused",
+    "test_build_guard.VcProvenance.test_visual_studio_insiders_is_refused.test_visual_studio_insiders_is_refused"
+   ]
+  },
+  {
+   "mutation": "M16 DLL source rule is a prefix match",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.VcProvenance.test_lookalike_folder_is_refused.test_lookalike_folder_is_refused"
+   ]
+  },
+  {
+   "mutation": "M17 unknown DLL source not a problem",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.VcProvenance.test_unknown_source_is_refused_not_guessed.test_unknown_source_is_refused_not_guessed"
+   ]
+  },
+  {
+   "mutation": "M18 disallowed DLL source not a problem",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.VcProvenance.test_dotdot_trick_is_refused.test_dotdot_trick_is_refused",
+    "test_build_guard.VcProvenance.test_lookalike_folder_is_refused.test_lookalike_folder_is_refused",
+    "test_build_guard.VcProvenance.test_other_path_is_refused.test_other_path_is_refused",
+    "test_build_guard.VcProvenance.test_visual_studio_insiders_is_refused.test_visual_studio_insiders_is_refused"
+   ]
+  },
+  {
+   "mutation": "M19 clean targets everything",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_clean_removes_only_known_folders.test_clean_removes_only_known_folders",
+    "test_build_portable.MainRefusals.test_dry_run_clean_lists_and_does_not_delete.test_dry_run_clean_lists_and_does_not_delete",
+    "test_build_guard.SafeRemove.test_dry_run_deletes_nothing.test_dry_run_deletes_nothing"
+   ]
+  },
+  {
+   "mutation": "M20 dry-run still deletes",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.SafeRemove.test_dry_run_deletes_nothing.test_dry_run_deletes_nothing"
+   ]
+  },
+  {
+   "mutation": "M21 marker rewritten every time",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.OutDirRefusals.test_marker_is_written_once.test_marker_is_written_once"
+   ]
+  },
+  {
+   "mutation": "M22 zip name may reuse an existing zip",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_portable.ZipName.test_never_reuses_an_existing_zip.test_never_reuses_an_existing_zip"
+   ]
+  },
+  {
+   "mutation": "M23 PyInstaller PATH inherits user PATH",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_portable.MinimalPath.test_path_has_only_three_entries.test_path_has_only_three_entries"
+   ]
+  },
+  {
+   "mutation": "M24 node_modules never checked against lock",
+   "result": "caught",
+   "failing_tests": [
+    "test_build_guard.NodeModules.test_package_not_installed.test_package_not_installed"
+   ]
+  }
+ ]
+}

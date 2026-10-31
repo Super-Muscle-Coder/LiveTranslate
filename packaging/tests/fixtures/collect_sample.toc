@@ -1,0 +1,7 @@
+# Sample taken verbatim (subset of entries) from E:\\LiveTranslate_build\\p001a\\work\\engine\\COLLECT-00.toc, a real PyInstaller 6.22.3 run of P-001a (2026-10-31).
+([('MSVCP140.dll', 'C:\\Windows\\System32\\MSVCP140.dll', 'BINARY'),
+  ('VCRUNTIME140.dll', 'C:\\Users\\A\\AppData\\Local\\Programs\\Python\\Python311\\VCRUNTIME140.dll', 'BINARY'),
+  ('VCRUNTIME140_1.dll', 'C:\\Users\\A\\AppData\\Local\\Programs\\Python\\Python311\\VCRUNTIME140_1.dll', 'BINARY'),
+  ('_ssl.pyd', 'C:\\Users\\A\\AppData\\Local\\Programs\\Python\\Python311\\DLLs\\_ssl.pyd', 'EXTENSION'),
+  ('engine.exe', 'E:\\LiveTranslate_build\\p001a\\work\\engine\\engine.exe', 'EXECUTABLE'),
+  ('python311.dll', 'C:\\Users\\A\\AppData\\Local\\Programs\\Python\\Python311\\python311.dll', 'BINARY')],)

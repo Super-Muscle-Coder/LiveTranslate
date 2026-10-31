@@ -61,3 +61,35 @@ ready_file_temp_suffix = ".tmp"
 [process_qos]
 enabled = true
 apply_to_parent = false
+
+# Chế độ desktop (E-010): cửa sổ pywebview chứa giao diện. Main đọc và trao xuống cross_cutting/desktop_shell.
+# Kích thước cửa sổ không lưu giữa các lần chạy. webview_storage_subdir: dữ liệu WebView2 nằm dưới data_root.
+# exit_code_shell_failed: máy chủ nền chết hay lỗi cửa sổ sau khi đã hiện. exit_code_instance_busy: đã có bản chạy cùng data_root.
+# webview2_client_id: khóa EdgeUpdate chuẩn của WebView2 Runtime (chỉ đọc). instance_mutex_prefix + băm data_root = tên mutex.
+[desktop]
+window_title = "Live Translate"
+window_width = 1100
+window_height = 760
+window_min_width = 640
+window_min_height = 480
+webview_storage_subdir = "webview2"
+server_start_timeout_s = 30
+server_stop_timeout_s = 10
+watch_poll_interval_s = 0.5
+webview2_client_id = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+instance_mutex_prefix = 'Local\LiveTranslate.Desktop.'
+instance_busy_title = "Live Translate"
+instance_busy_message = "Live Translate đang chạy. Hãy dùng cửa sổ đã mở."
+exit_code_shell_failed = 10
+exit_code_instance_busy = 11
+
+# Hộp thoại hệ điều hành qua cầu nối JS của cửa sổ desktop (E-010). system_settings_targets: giá trị `target` của hợp đồng -> địa chỉ ms-settings.
+[native_dialogs]
+pack_filter_label = "Gói ngôn ngữ"
+pack_filter_pattern = "*.zip"
+default_save_name = "diagnostics.zip"
+max_save_name_chars = 120
+forbidden_name_chars = '<>:"/\|?*'
+
+[native_dialogs.system_settings_targets]
+microphone_privacy = "ms-settings:privacy-microphone"

@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 import uvicorn
 
+from ..safe_io import write_stderr
 from .config import WebConfig
 from .subtitles_ws import WsRegistry
 
@@ -69,7 +70,8 @@ class LocalServer:
         options = {} if web_config is None else {"ws_max_size": web_config.ws_max_message_bytes}
         config = uvicorn.Config(
             app, log_level="warning", access_log=False, lifespan="off", http="h11", loop="asyncio", ws="wsproto",
-            ws_per_message_deflate=False, server_header=False, date_header=False, **options,
+            ws_per_message_deflate=False, server_header=False, date_header=False,
+            use_colors=False, **options,
         )
         self._server = _GracefulServer(config, getattr(app.state, "ws_registry", None))
 
@@ -115,7 +117,7 @@ def stop_active_session(live_router) -> None:
         if label == 200 and state["active"] and state["current"] is not None:
             live_router.stop_session({"session_id": state["current"]["session_id"]})
     except Exception as exc:
-        sys.stderr.write(f"cannot stop the active session on shutdown ({type(exc).__name__})\n")
+        write_stderr(f"cannot stop the active session on shutdown ({type(exc).__name__})\n")
 
 
 class ServerStartError(Exception):
@@ -129,6 +131,9 @@ class BackgroundServer:
         self._server = server
         self._thread = thread
         self.ui_url = url
+
+    def alive(self) -> bool:
+        return self._thread.is_alive()
 
     def stop(self, timeout_s: float) -> bool:
         """Yêu cầu tắt êm (mọi WebSocket đóng 1001) và chờ luồng máy chủ kết thúc. True nếu đã tắt trong hạn."""
@@ -182,23 +187,22 @@ def run_web(
     try:
         sock = bind_loopback_socket(config.server_port)
     except OSError as exc:
-        sys.stderr.write(f"cannot bind {LOOPBACK}:{config.server_port}: {type(exc).__name__}\n")
+        write_stderr(f"cannot bind {LOOPBACK}:{config.server_port}: {type(exc).__name__}\n")
         return EXIT_BIND_FAILED
     server = LocalServer(app_factory(sock.getsockname()[1]), sock, config)
     url = page_url(server.port, token)
 
     def announce() -> None:
         if not server.wait_started(config.browser_open_timeout_s):
-            sys.stderr.write("web server did not start in time\n")
+            write_stderr("web server did not start in time\n")
             return
-        sys.stderr.write(f"{PUBLISH_LINE_PREFIX}{url}\n")
-        sys.stderr.flush()
+        write_stderr(f"{PUBLISH_LINE_PREFIX}{url}\n")
         if not open_browser:
             return
         try:
             browser_opener(url)
         except Exception as exc:
-            sys.stderr.write(f"cannot open the browser ({type(exc).__name__}); open the address above manually\n")
+            write_stderr(f"cannot open the browser ({type(exc).__name__}); open the address above manually\n")
 
     threading.Thread(target=announce, name="web-announce", daemon=True).start()
     _install_signal_guards()

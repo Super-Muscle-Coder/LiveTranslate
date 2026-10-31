@@ -26,7 +26,7 @@ Test không ghi vào `%LOCALAPPDATA%\LiveTranslate`: tiến trình con chạy v�
 engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--data-root DIR] <lệnh_con> ...
 ```
 
-Chế độ `cli` (E-001, E-002, E-006) và `web` (E-007a, mặc định) chạy được; `desktop` (E-010) in thông báo ra stderr, mã thoát 1. Lệnh con của `cli`: `import-pack`, `replay`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr. Chế độ `web` không có lệnh con (đưa lệnh con vào: `ERR_VALIDATION` ra stderr, mã thoát 2).
+Chế độ `cli` (E-001, E-002, E-006), `web` (E-007a, mặc định) và `desktop` (E-010; xem mục "Chế độ desktop") chạy được. Lệnh con của `cli`: `import-pack`, `replay`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr. Chế độ `web` không có lệnh con (đưa lệnh con vào: `ERR_VALIDATION` ra stderr, mã thoát 2).
 
 Main từ chối chạy (mã thoát 1) nếu `torch`, `faster_whisper` hoặc `whisper` import được.
 
@@ -453,3 +453,23 @@ Phần tự động (M1, `tests/web/test_mic_notices_ws.py`) chứng minh các t
 ## Đường dẫn có dấu (E-009f)
 
 `sentencepiece` trên Windows không mở được đường dẫn không ASCII, nên `Ct2Translator.load` đọc `.model` bằng Python và nạp bằng `model_proto` (bytes). Kiểm: `tests/translate_text/test_translate_text_spm_bytes.py` (giả + mô hình thật, `-m models`) và `tests/e2e/test_e2e_accented_path.py` (`import-pack` và `replay` vi->en, en->vi dưới `data_root` có dấu và dấu cách, `-m e2e`, chỉ Windows).
+
+## Chế độ desktop (E-010)
+
+Chạy: `engine\.venv\Scripts\python engine\main.py --mode desktop [--data-root DIR]`. Một cửa sổ pywebview (WebView2) hiện giao diện `ui\dist`; không mở trình duyệt, không cần cmd. Workflow giữ nguyên; chỉ Main và hạ tầng cắt ngang đổi.
+
+- **Ráp (Main, `desktop_command`):** cùng `build_web_routers` như `web` nhưng `accept_target_path=True` (đường dẫn từ `pick_save_path` đi vào `export_diagnostics` như dữ liệu từ end_user). Máy chủ uvicorn chạy ở luồng nền (`launcher.start_background_server`), cửa sổ ở luồng chính (pywebview bắt buộc). URL trang giống `web`: `http://127.0.0.1:<cổng>/#api=...&token=...`. Bảng `[desktop]` và `[native_dialogs]` của `engine.toml` (kích thước cửa sổ không lưu giữa các lần chạy).
+- **Vòng đời (`cross_cutting/desktop_shell/services.py`, `run_desktop`):** khóa một bản chạy → kiểm WebView2 → máy chủ nền → luồng canh → cửa sổ. Đóng cửa sổ: `server.stop` (WebSocket đóng 1001, chờ tối đa `WS_CLOSE_WAIT_S`), rồi `launcher.stop_active_session`, thoát 0. Máy chủ nền chết hay lỗi sau khi cửa sổ đã hiện: đóng cửa sổ, thoát `exit_code_shell_failed` (10).
+- **Một bản chạy:** mutex tên `Local\LiveTranslate.Desktop.<16 hex băm data_root đã giải quyết>`. Bản thứ hai cùng `data_root` hiện `MessageBoxW` (`instance_busy_message`) rồi thoát 11. Khác `data_root` chạy song song. Chỉ `desktop` dùng mutex.
+- **Lùi về web:** thiếu WebView2 Runtime (Registry EdgeUpdate, chỉ đọc), hoặc pywebview ném lỗi / trả về mà cửa sổ chưa từng hiện → tắt máy chủ nền, chạy `launcher.run_web` (mở trình duyệt mặc định) với CÙNG Router; một dòng stderr (nếu có stderr). Lỗi sau khi cửa sổ đã hiện không lùi (tránh hai giao diện). `gui='edgechromium'` bị ép, nếu không pywebview tự lùi sang mshtml (IE) và giao diện không chạy.
+- **Cầu nối (`cross_cutting/native_dialogs/`):** `NativeDialogsBridge` là `js_api`, công khai đúng ba phương thức `pick_pack_archive`, `pick_save_path(suggested_name)`, `open_system_settings(target)`; mọi thứ khác gạch dưới đầu (pywebview phơi MỌI thuộc tính công khai, kể cả đối tượng lồng nhau). Trả `{path}` (hủy: `path: null`), `null` cho `open_system_settings`; lỗi là `error_body` (đầu vào sai `ERR_VALIDATION`, bất ngờ `ERR_INTERNAL` chỉ kèm tên lớp). Hộp thoại thật đứng sau `DialogBackend` (test thay bằng giả).
+- **Dữ liệu WebView2:** `storage_path = <data_root>/webview2` (pywebview dùng đúng thư mục này làm UserDataFolder). Sau chạy thật không có gì mới ở `%LOCALAPPDATA%`.
+- **Không có stdout/stderr (đóng băng không cmd):** mọi ghi chữ qua `cross_cutting/safe_io.py`; uvicorn đặt `use_colors=False` (nếu không nó gọi `sys.stdout.isatty()` trên `None`).
+- **CHƯA khóa điều hướng (Việc 4.3, dừng báo Orchestrator):** pywebview 6.2.1 không có móc hủy `NavigationStarting` và nạp `js_api` vào mọi trang trong cửa sổ, không tách theo nguồn. Đã làm phần pywebview cho phép: `debug=False` (tắt công cụ nhà phát triển, menu chuột phải, phím tắt trình duyệt), `OPEN_EXTERNAL_LINKS_IN_BROWSER=True` (cửa sổ mới → trình duyệt mặc định). Điều hướng cùng cửa sổ (liên kết không `target`, `location=`) tới nguồn khác vẫn tải trong cửa sổ và nhận cầu nối.
+- **Kiểm thử:** `tests/native_dialogs`, `tests/desktop` (cửa sổ/máy chủ/mutex giả; mutex thật và Registry thật chỉ trên Windows); chạy thật: `$env:LT_DESKTOP_E2E='1'; engine\.venv\Scripts\python -m pytest engine	ests\e2e	est_e2e_desktop.py -m e2e -s -q` (mở một cửa sổ thật ~15 s).
+
+### Cho P-002 (đóng gói cửa sổ)
+
+- Thêm `pywebview` (và `webview.platforms.edgechromium`, `webview.platforms.winforms`, `clr_loader`, `pythonnet`) vào `engine.spec` ẩn import; kèm DLL của `webview\lib` (`Microsoft.Web.WebView2.*.dll`) và của pythonnet (`Python.Runtime.dll`); PyInstaller có hook `webview/__pyinstaller`. Kiểm bằng bản đóng băng thật.
+- Tệp thực thi cửa sổ: `console=False` (stdout/stderr là `None`; đã an toàn). Cần `--mode desktop` làm mặc định của tệp này (hiện mặc định là `web`).
+- Giấy phép gói mới: `results/engine/e010_licenses.md`.

@@ -2,8 +2,8 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P001a
-# last_updated_at: 2026-10-31T10:00:00+07:00
+# last_updated_by: coding-agent@2026-10-31#P001b
+# last_updated_at: 2026-10-31T14:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -13,16 +13,35 @@
 #
 # NOTES:
 #   - content: >
-#       Script dựng bản chạy di động (P-001a Việc 3). Chạy bằng Python hệ thống 3.11, chỉ thư viện chuẩn. Bảy bước: nguồn từ git ls-files
-#       (cảnh báo tệp chưa theo dõi, cờ cây bẩn), venv dựng sạch (pip của Python hệ thống, quy ước 16), ui\dist, PyInstaller onedir từ
-#       packaging\engine.spec, sau dựng (ui\dist cạnh engine.exe, data rỗng, bộ chạy thử, bỏ PortAudio không dùng nếu /audio/devices vẫn
-#       200), kiểm sạch (không torch/whisper/nvidia/cuda, đúng một onnxruntime.dll, đủ 3 DLL VC++), zip. Mọi đầu ra ở --out (ngoài kho).
+#       Script dựng bản chạy di động (P-001a Việc 3, làm chắc ở P-001b). Chạy bằng Python hệ thống 3.11, chỉ thư viện chuẩn. Tám bước:
+#       nguồn từ git ls-files, venv dựng sạch (pip của Python hệ thống, quy ước 16), ui\dist (tự npm ci/npm run build khi cũ), PyInstaller
+#       onedir với PATH tối thiểu, sau dựng, nguồn DLL VC++ (đọc COLLECT-00.toc; nguồn ngoài System32/Python dựng thì dừng), kiểm sạch, zip.
+#       Logic thuần (an toàn --out, hàm xóa duy nhất, index.jsonl, phân tích .toc) ở build_guard.py có unittest (packaging\tests).
 #       engine\calibration\*.wav bị .gitignore nên được chép từ cây làm việc (bắt buộc có). Không git add/commit.
 #     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 """Dựng bản chạy di động của engine.
 
-    py -3.11 packaging\\build_portable.py [--out E:\\LiveTranslate_build\\p001a] [--clean]
+    py -3.11 packaging\\build_portable.py [--out E:\\LiveTranslate_build\\p001b] [--clean | --dry-run-clean]
+
+--out        Thư mục đầu ra, phải nằm ngoài kho. Lần đầu phải rỗng hoặc chưa có; script ghi tệp đánh dấu `.lt_build_root`.
+             Bị từ chối (không xóa gì) nếu là gốc ổ đĩa, thư mục người dùng hoặc cha của nó, kho, cha/bên trong kho, chứa `.git`,
+             hoặc đã có tệp mà không có tệp đánh dấu hợp lệ.
+--clean      Xóa CHỈ các thư mục con script biết (venv, work, dist, src, run, portaudio_backup) rồi dựng lại.
+             Không đụng zip, `index.jsonl`, `*.BUILD_INFO.json`, `*.manifest.json`, `*.diff.json`.
+--from-head  Lấy engine/ (và requirements.txt) từ commit HEAD thay vì cây làm việc. Dùng khi cây làm việc đang được sửa dở.
+--dry-run-clean  In những gì --clean sẽ xóa rồi thoát (không xóa, không dựng).
+
+Đầu ra trong --out (mỗi lần dựng một zip mới, không bao giờ ghi đè zip cũ):
+  LiveTranslate-portable-<sha7>[-dirty]-<YYYYMMDD-HHMMSS>.zip
+  <zip>.BUILD_INFO.json   bản BUILD_INFO của zip đó (trong zip vẫn có BUILD_INFO.json)
+  <zip>.manifest.json     đường dẫn -> cỡ của dist\\engine; <zip>.diff.json: khác biệt so với lần dựng liền trước
+  index.jsonl             MỖI LẦN DỰNG MỘT DÒNG JSON, chỉ thêm, không sửa: zip, zip_sha256, git_head, dirty_tree, built_at (đồng hồ
+                          hệ thống), pyinstaller, manifest. Tìm "zip này dựng từ commit nào": lọc dòng theo `zip` hoặc `zip_sha256`.
+  BUILD_INFO.json         bản sao BUILD_INFO của lần dựng mới nhất
+
+BUILD_INFO ghi thêm: nguồn + SHA-256 + phiên bản + chữ ký của từng DLL VC++ (`vc_dll_sources`), phiên bản node/npm, SHA-256 của
+ui\\dist\\index.html và của cả cây ui\\dist. PyInstaller chạy với PATH tối thiểu (System32, SystemRoot, Scripts của venv dựng).
 """
 from __future__ import annotations
 
@@ -30,6 +49,7 @@ import argparse
 import contextlib
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import platform
@@ -37,15 +57,17 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+import build_guard  # noqa: E402
 import smoke_portable  # noqa: E402  (dùng lại web_session để kiểm /audio/devices sau khi xóa PortAudio)
 
-DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p001a")
+DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p001b")
 PYINSTALLER_VERSION = "6.22.3"
 EXCLUDED_PREFIXES = ("engine/tests/",)
 EXCLUDED_FILES = ("engine/engine.py", "engine/engine.pyproj", "engine/pytest.ini", "engine/requirements-dev.txt")
@@ -55,7 +77,21 @@ PORTAUDIO_KEEP = ("libportaudio64bit.dll", "README.md")
 FORBIDDEN = re.compile(r"(^|[^a-z0-9])(torch|faster_whisper|faster-whisper|whisper|nvidia|cuda|onnxruntime[-_]gpu)", re.I)
 VC_DLLS = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 UI_SOURCE_PATHS = ("src", "index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig.json")
-STEPS = 7
+STEPS = 8
+TOOLS: dict[str, str] = {}
+
+POWERSHELL_VC_INFO = r"""
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$paths = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$rows = foreach ($p in $paths) {
+  $i = Get-Item -LiteralPath $p
+  $s = Get-AuthenticodeSignature -LiteralPath $p
+  [pscustomobject]@{ path = $p; file_version = $i.VersionInfo.FileVersion; company = $i.VersionInfo.CompanyName;
+                     signature = [string]$s.Status; signer = $s.SignerCertificate.Subject }
+}
+ConvertTo-Json -InputObject @($rows) -Compress
+"""
 
 
 def step(n: int, text: str) -> None:
@@ -67,15 +103,25 @@ def die(text: str) -> None:
     sys.exit(1)
 
 
-def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None, what: str = "") -> str:
-    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def resolve_tools() -> None:
+    """Đường dẫn tuyệt đối của py/git/node/npm, lấy TRƯỚC khi bất kỳ lệnh nào chạy với PATH thu hẹp."""
+    for name, candidates in (("py", ("py",)), ("git", ("git",)), ("node", ("node",)), ("npm", ("npm.cmd", "npm"))):
+        found = next((p for p in (shutil.which(c) for c in candidates) if p), None)
+        if not found:
+            hint = " Install Node.js LTS (https://nodejs.org) and reopen the terminal." if name in ("node", "npm") else ""
+            die(f"'{name}' not found on PATH.{hint}")
+        TOOLS[name] = str(Path(found).resolve())
+
+
+def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None, what: str = "", input_text: str | None = None) -> str:
+    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", input=input_text)
     if r.returncode != 0:
         die(f"{what or cmd[0]} failed (exit {r.returncode})\n{r.stdout[-2000:]}\n{r.stderr[-3000:]}")
     return r.stdout
 
 
 def git(*args: str) -> str:
-    return run(["git", *args], cwd=REPO, what="git " + args[0])
+    return run([TOOLS["git"], *args], cwd=REPO, what="git " + args[0])
 
 
 def sha256(path: Path) -> str:
@@ -90,32 +136,66 @@ def tree_manifest(root: Path) -> dict[str, int]:
     return {p.relative_to(root).as_posix(): p.stat().st_size for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def minimal_env(venv_scripts: Path) -> dict[str, str]:
+    """Môi trường cho PyInstaller: PATH chỉ gồm System32, SystemRoot, Scripts của venv dựng (F5)."""
+    root = os.environ.get("SystemRoot") or r"C:\Windows"
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PATH", "PYTHONPATH", "PYTHONHOME")}
+    env["PATH"] = os.pathsep.join([str(Path(root) / "System32"), root, str(venv_scripts)])
+    return env
+
+
 # ── 1. nguồn ────────────────────────────────────────────────────────────────
-def step_source(out: Path) -> dict:
-    step(1, "source: engine/ from git ls-files")
-    tracked = [x for x in git("ls-files", "-z", "--", "engine").split("\0") if x]
-    untracked = [x for x in git("ls-files", "-z", "--others", "--exclude-standard", "--", "engine").split("\0") if x]
-    untracked_relevant = [x for x in untracked if not x.startswith(EXCLUDED_PREFIXES) and x not in EXCLUDED_FILES]
-    if untracked_relevant:
-        print("WARNING: untracked files in engine/ are NOT in the build (not git-added by this script):", flush=True)
-        for x in untracked_relevant:
-            print(f"  ? {x}", flush=True)
-    dirty = bool(git("status", "--porcelain", "--", "engine").strip())
-    src = out / "src"
-    if src.exists():
-        shutil.rmtree(src)
+def is_excluded(rel: str) -> bool:
+    return rel.startswith(EXCLUDED_PREFIXES) or rel in EXCLUDED_FILES
+
+
+def stage_from_head(src: Path) -> int:
+    """Chép engine/ đúng như commit HEAD (git archive), không phụ thuộc cây làm việc (làn khác có thể đang sửa dở)."""
+    r = subprocess.run([TOOLS["git"], "archive", "--format=tar", "HEAD", "--", "engine"], cwd=REPO, capture_output=True)
+    if r.returncode != 0:
+        die(f"git archive failed: {r.stderr.decode('utf-8', 'replace')[-1000:]}")
     count = 0
-    for rel in tracked:
-        if rel.startswith(EXCLUDED_PREFIXES) or rel in EXCLUDED_FILES:
-            continue
-        source_file = REPO / rel
-        if not source_file.is_file():
-            print(f"WARNING: tracked but missing on disk: {rel}", flush=True)
-            continue
-        dest = src / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source_file, dest)
-        count += 1
+    with tarfile.open(fileobj=io.BytesIO(r.stdout)) as tar:
+        for m in tar.getmembers():
+            if not m.isfile() or is_excluded(m.name):
+                continue
+            dest = src / m.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(tar.extractfile(m).read())  # type: ignore[union-attr]
+            count += 1
+    return count
+
+
+def step_source(out: Path, from_head: bool) -> dict:
+    step(1, f"source: engine/ from {'git HEAD (git archive)' if from_head else 'git ls-files (working-tree content)'}")
+    src = out / "src"
+    build_guard.safe_remove(src, out)
+    untracked_relevant: list[str] = []
+    if from_head:
+        count = stage_from_head(src)
+        # engine/ đến từ HEAD; packaging/ và ui/ vẫn lấy từ cây làm việc nên chúng quyết định cờ bẩn
+        dirty = bool(git("status", "--porcelain", "--", "packaging", "ui").strip())
+    else:
+        tracked = [x for x in git("ls-files", "-z", "--", "engine").split("\0") if x]
+        untracked = [x for x in git("ls-files", "-z", "--others", "--exclude-standard", "--", "engine").split("\0") if x]
+        untracked_relevant = [x for x in untracked if not is_excluded(x)]
+        if untracked_relevant:
+            print("WARNING: untracked files in engine/ are NOT in the build (not git-added by this script):", flush=True)
+            for x in untracked_relevant:
+                print(f"  ? {x}", flush=True)
+        dirty = bool(git("status", "--porcelain", "--", "engine", "packaging", "ui").strip())
+        count = 0
+        for rel in tracked:
+            if is_excluded(rel):
+                continue
+            source_file = REPO / rel
+            if not source_file.is_file():
+                print(f"WARNING: tracked but missing on disk: {rel}", flush=True)
+                continue
+            dest = src / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_file, dest)
+            count += 1
     calib = src / "engine" / "calibration"
     calib.mkdir(parents=True, exist_ok=True)
     for name in CALIBRATION_WAVS:
@@ -123,8 +203,9 @@ def step_source(out: Path) -> dict:
         if not wav.is_file():
             die(f"missing {wav} (not in git by design; needed by the machine assessment)")
         shutil.copy2(wav, calib / name)
-    print(f"      {count} files copied (+{len(CALIBRATION_WAVS)} calibration wavs from the working tree); dirty_tree={dirty}", flush=True)
-    return {"git_head": git("rev-parse", "HEAD").strip(), "dirty_tree": dirty, "untracked_in_engine": untracked_relevant, "source_files": count}
+    print(f"      {count} files staged (+{len(CALIBRATION_WAVS)} calibration wavs from the working tree); dirty_tree={dirty}", flush=True)
+    return {"git_head": git("rev-parse", "HEAD").strip(), "dirty_tree": dirty, "untracked_in_engine": untracked_relevant, "source_files": count,
+            "source_mode": "head" if from_head else "worktree"}
 
 
 # ── 2. venv dựng ───────────────────────────────────────────────────────────
@@ -133,8 +214,8 @@ def step_venv(out: Path) -> Path:
     venv = out / "venv"
     py = venv / "Scripts" / "python.exe"
     if not py.is_file():
-        run(["py", "-3.11", "-m", "venv", str(venv)], what="venv create")
-    run(["py", "-3.11", "-m", "pip", "--python", str(py), "install", "-r", str(REPO / "engine" / "requirements.txt"),
+        run([TOOLS["py"], "-3.11", "-m", "venv", str(venv)], what="venv create")
+    run([TOOLS["py"], "-3.11", "-m", "pip", "--python", str(py), "install", "-r", str(out / "src" / "engine" / "requirements.txt"),
          "-r", str(HERE / "requirements-build.txt")], what="pip install")
     return py
 
@@ -151,40 +232,57 @@ def newest_mtime(paths: list[Path]) -> float:
     return best
 
 
+def dist_fingerprint(dist: Path) -> dict:
+    files = sorted(p for p in dist.rglob("*") if p.is_file())
+    tree = hashlib.sha256()
+    total = 0
+    for p in files:
+        total += p.stat().st_size
+        tree.update(f"{p.relative_to(dist).as_posix()}\0{sha256(p)}\n".encode("utf-8"))
+    return {"ui_dist_index_sha256": sha256(dist / "index.html"), "ui_dist_files": len(files), "ui_dist_bytes": total,
+            "ui_dist_tree_sha256": tree.hexdigest()}
+
+
 def step_ui() -> dict:
-    step(3, "ui: ui/dist (npm run build unless dist is newer than the sources)")
+    step(3, "ui: ui/dist (npm ci when node_modules != lock, npm run build when dist is missing or older than the sources)")
     ui = REPO / "ui"
     dist_index = ui / "dist" / "index.html"
+    node = run([TOOLS["node"], "--version"], what="node --version").strip()
+    npm = run([TOOLS["npm"], "--version"], cwd=ui, what="npm --version").strip()
     before = git("status", "--porcelain", "--", "ui")
     sources = newest_mtime([ui / s for s in UI_SOURCE_PATHS])
     how = "reused existing ui/dist (newer than sources)"
     if not dist_index.is_file() or dist_index.stat().st_mtime < sources:
-        npm = shutil.which("npm.cmd") or shutil.which("npm")
-        if not npm:
-            die("npm not found")
-        run([npm, "run", "build"], cwd=ui, what="npm run build")
-        how = "npm run build"
+        matches, why = build_guard.node_modules_matches_lock(ui)
+        if matches:
+            how = f"npm run build (node_modules already matches package-lock.json: {why})"
+        else:
+            run([TOOLS["npm"], "ci"], cwd=ui, what="npm ci")
+            how = f"npm ci + npm run build ({why})"
+        run([TOOLS["npm"], "run", "build"], cwd=ui, what="npm run build")
     after = git("status", "--porcelain", "--", "ui")
     if after != before:
-        die(f"npm run build changed git-tracked files in ui/:\n{after}")
+        die(f"the ui build changed git-tracked files in ui/:\n{after}")
     if not dist_index.is_file():
         die("ui/dist/index.html missing after build")
-    print(f"      {how}", flush=True)
-    return {"ui_dist": how}
+    info = {"ui_dist": how, "node": node, "npm": npm, **dist_fingerprint(ui / "dist")}
+    print(f"      {how}; node {node}, npm {npm}; ui/dist {info['ui_dist_files']} files", flush=True)
+    return info
 
 
 # ── 4. PyInstaller ──────────────────────────────────────────────────────────
-def step_pyinstaller(out: Path, py: Path) -> None:
-    step(4, f"PyInstaller {PYINSTALLER_VERSION} onedir from packaging/engine.spec")
+def step_pyinstaller(out: Path, py: Path) -> dict:
+    step(4, f"PyInstaller {PYINSTALLER_VERSION} onedir from packaging/engine.spec (minimal PATH)")
     dist, work = out / "dist", out / "work"
     for d in (dist, work):
-        if d.exists():
-            shutil.rmtree(d)
-    env = dict(os.environ, LT_ENGINE_SRC=str(out / "src" / "engine"))
+        build_guard.safe_remove(d, out)
+    env = minimal_env(py.parent)
+    env["LT_ENGINE_SRC"] = str(out / "src" / "engine")
     run([str(py), "-m", "PyInstaller", "--noconfirm", "--clean", "--distpath", str(dist), "--workpath", str(work), str(HERE / "engine.spec")],
         cwd=out, env=env, what="PyInstaller")
     if not (dist / "engine" / "engine.exe").is_file():
         die("PyInstaller finished but engine.exe is missing")
+    return {"pyinstaller_path_env": env["PATH"]}
 
 
 # ── 5. sau dựng ─────────────────────────────────────────────────────────────
@@ -203,16 +301,15 @@ def step_post(out: Path) -> dict:
     note = "PortAudio dir not found"
     if pa_dir.is_dir():
         backup = out / "portaudio_backup"
-        if backup.exists():
-            shutil.rmtree(backup)
+        build_guard.safe_remove(backup, out)
         backup.mkdir()
         candidates = [f for f in pa_dir.iterdir() if f.is_file() and f.name not in PORTAUDIO_KEEP]
         for f in candidates:
             shutil.move(str(f), backup / f.name)
         probe_root = out / "run" / "probe_data"
-        shutil.rmtree(probe_root, ignore_errors=True)
+        build_guard.safe_remove(probe_root, out)
         status = smoke_portable.probe_audio_devices(eng / "engine.exe", probe_root)
-        shutil.rmtree(probe_root, ignore_errors=True)
+        build_guard.safe_remove(probe_root, out)
         if status == 200:
             removed = sorted(f.name for f in candidates)
             note = f"removed {len(removed)} unused PortAudio files; GET /audio/devices still 200"
@@ -220,14 +317,68 @@ def step_post(out: Path) -> dict:
             for f in backup.iterdir():
                 shutil.move(str(f), pa_dir / f.name)
             note = f"kept PortAudio files: GET /audio/devices returned {status} after removal"
-        shutil.rmtree(backup, ignore_errors=True)
+        build_guard.safe_remove(backup, out)
     print(f"      {note}", flush=True)
     return {"portaudio_removed": removed, "portaudio_note": note}
 
 
-# ── 6. kiểm sạch ────────────────────────────────────────────────────────────
+# ── 6. nguồn DLL VC++ ───────────────────────────────────────────────────────
+def powershell_file_info(paths: list[str]) -> dict[str, dict]:
+    """Phiên bản tệp + nhà phát hành + chữ ký bằng PowerShell có sẵn của Windows; không đọc được thì trả {} (không phải lỗi dựng)."""
+    exe = Path(os.environ.get("SystemRoot") or r"C:\Windows") / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    if not exe.is_file() or not paths:
+        return {}
+    r = subprocess.run([str(exe), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", POWERSHELL_VC_INFO],
+                       input=json.dumps(paths), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        return {}
+    try:
+        return {row["path"]: row for row in json.loads(r.stdout)}
+    except (ValueError, KeyError, TypeError):
+        return {}
+
+
+def step_vc_provenance(out: Path, py: Path) -> dict:
+    step(6, "VC++ DLL provenance: COLLECT-00.toc -> source of every msvcp/vcruntime DLL (System32 or the build Python only)")
+    eng = out / "dist" / "engine"
+    toc = out / "work" / "engine" / "COLLECT-00.toc"
+    if not toc.is_file():
+        toc = next((out / "work").rglob("COLLECT-00.toc"), toc)
+    if not toc.is_file():
+        die("COLLECT-00.toc not found under work/ (cannot establish where the VC++ DLLs came from)")
+    try:
+        entries = build_guard.parse_collect_toc(toc.read_text(encoding="utf-8", errors="replace"))
+    except ValueError as e:
+        die(str(e))
+    base = run([str(py), "-c", "import sys; print(sys.base_prefix)"], what="base_prefix").strip()
+    allowed = build_guard.allowed_vc_dirs(os.environ.get("SystemRoot") or r"C:\Windows", base)
+    vc_files = [p.relative_to(eng).as_posix() for p in eng.rglob("*") if p.is_file() and build_guard.is_vc_dll(p.name)]
+    records, problems = build_guard.check_vc_provenance(vc_files, entries, allowed)
+    missing = [d for d in VC_DLLS if d not in [Path(r["path"]).name.lower() for r in records]]
+    if missing:
+        problems.append(f"missing VC++ DLLs: {missing}")
+    for r in records:
+        if not r["source"] or not Path(r["source"]).is_file():
+            continue
+        r["source_sha256"] = sha256(Path(r["source"]))
+        r["built_sha256"] = sha256(eng / r["path"])
+        if r["source_sha256"] != r["built_sha256"]:
+            problems.append(f"{r['path']}: bytes in the build differ from its source {r['source']}")
+    if problems:
+        die("VC++ DLL provenance check failed (no zip made):\n  " + "\n  ".join(problems)
+            + f"\n  allowed folders: {[str(a) for a in allowed]}")
+    meta = powershell_file_info([r["source"] for r in records])
+    for r in records:
+        m = meta.get(r["source"], {})
+        r.update({"file_version": m.get("file_version"), "company": m.get("company"), "signature": m.get("signature"), "signer": m.get("signer")})
+    for r in records:
+        print(f"      {r['path']}  <-  {r['source']}  v{r.get('file_version')}  {r.get('signature')}", flush=True)
+    return {"vc_dll_sources": records, "vc_allowed_folders": [str(a) for a in allowed]}
+
+
+# ── 7. kiểm sạch ────────────────────────────────────────────────────────────
 def step_clean_check(out: Path) -> dict:
-    step(6, "clean check: no torch/whisper/nvidia/cuda, one onnxruntime.dll, VC++ DLLs present")
+    step(7, "clean check: no torch/whisper/nvidia/cuda, one onnxruntime.dll, VC++ DLLs present")
     eng = out / "dist" / "engine"
     bad = [p.relative_to(eng).as_posix() for p in eng.rglob("*") if FORBIDDEN.search(p.relative_to(eng).as_posix())]
     pyz_toc = next((out / "work").rglob("PYZ-00.toc"), None)
@@ -255,14 +406,45 @@ def step_clean_check(out: Path) -> dict:
     return {"forbidden_found": 0, "onnxruntime_dll_count": onnx, "vc_dlls": list(VC_DLLS)}
 
 
-# ── 7. zip ──────────────────────────────────────────────────────────────────
+# ── 8. zip ──────────────────────────────────────────────────────────────────
+def unique_zip_path(out: Path, info: dict, now: dt.datetime) -> Path:
+    base = f"LiveTranslate-portable-{info['git_head'][:7]}{'-dirty' if info['dirty_tree'] else ''}-{now.strftime('%Y%m%d-%H%M%S')}"
+    path, n = out / f"{base}.zip", 1
+    while path.exists():
+        n += 1
+        path = out / f"{base}-{n}.zip"
+    return path
+
+
+def compare_with_previous(out: Path, zip_name: str, current: dict[str, int]) -> None:
+    records, bad = build_guard.read_index(out)
+    if bad:
+        print(f"      WARNING: index.jsonl has unreadable lines {bad} (kept as is)", flush=True)
+    if not records:
+        return
+    prev_manifest = out / str(records[-1].get("manifest", ""))
+    if not prev_manifest.is_file():
+        print(f"      WARNING: manifest of the previous build ({records[-1].get('zip')}) not found; no diff", flush=True)
+        return
+    prev = json.loads(prev_manifest.read_text(encoding="utf-8"))
+    only_prev = sorted(set(prev) - set(current))
+    only_cur = sorted(set(current) - set(prev))
+    changed = sorted(k for k in set(prev) & set(current) if prev[k] != current[k])
+    report = {"previous_zip": records[-1].get("zip"), "only_in_previous": only_prev, "only_in_current": only_cur,
+              "size_changed": [(k, prev[k], current[k]) for k in changed]}
+    (out / f"{zip_name}.diff.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"      vs {records[-1].get('zip')}: {len(only_prev)} removed, {len(only_cur)} added, {len(changed)} size changed ({zip_name}.diff.json)", flush=True)
+
+
 def step_zip(out: Path, info: dict) -> Path:
-    step(7, "zip")
+    step(8, "zip + index.jsonl")
     eng = out / "dist" / "engine"
     exe = eng / "engine.exe"
     manifest = tree_manifest(eng)
+    now = dt.datetime.now().astimezone()
     info.update({
-        "built_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "built_at": now.isoformat(timespec="seconds"),
+        "build_script_version": build_guard.SCRIPT_VERSION,
         "python": platform.python_version(),
         "pyinstaller": PYINSTALLER_VERSION,
         "engine_exe_sha256": sha256(exe),
@@ -271,10 +453,7 @@ def step_zip(out: Path, info: dict) -> Path:
         "dist_bytes": sum(manifest.values()),
     })
     (eng / "BUILD_INFO.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
-    stamp = dt.date.today().strftime("%Y%m%d")
-    zip_path = out / f"LiveTranslate-portable-{info['git_head'][:7]}-{stamp}.zip"
-    if zip_path.exists():
-        zip_path.unlink()
+    zip_path = unique_zip_path(out, info, now)
     top = "LiveTranslate-portable"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(eng.rglob("*")):
@@ -287,7 +466,16 @@ def step_zip(out: Path, info: dict) -> Path:
     info["zip"] = zip_path.name
     info["zip_bytes"] = zip_path.stat().st_size
     info["zip_sha256"] = sha256(zip_path)
+    manifest_name = f"{zip_path.name}.manifest.json"
+    (out / manifest_name).write_text(json.dumps(manifest, indent=0, sort_keys=True), encoding="utf-8")
+    (out / f"{zip_path.name}.BUILD_INFO.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
     (out / "BUILD_INFO.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
+    compare_with_previous(out, zip_path.name, manifest)
+    build_guard.append_index(out, {
+        "zip": zip_path.name, "zip_sha256": info["zip_sha256"], "zip_bytes": info["zip_bytes"], "git_head": info["git_head"],
+        "dirty_tree": info["dirty_tree"], "built_at": info["built_at"], "pyinstaller": info["libraries"].get("pyinstaller", PYINSTALLER_VERSION),
+        "build_script_version": build_guard.SCRIPT_VERSION, "manifest": manifest_name,
+    })
     return zip_path
 
 
@@ -296,51 +484,42 @@ def freeze_versions(py: Path) -> dict:
     return {line.split("==")[0]: line.split("==")[1] for line in out.splitlines() if "==" in line}
 
 
-def compare_with_previous(out: Path) -> None:
-    eng = out / "dist" / "engine"
-    current = tree_manifest(eng)
-    cur_file, prev_file = out / "dist_manifest.json", out / "dist_manifest.prev.json"
-    if cur_file.is_file():
-        shutil.copy2(cur_file, prev_file)
-    cur_file.write_text(json.dumps(current, indent=0, sort_keys=True), encoding="utf-8")
-    if not prev_file.is_file():
-        return
-    prev = json.loads(prev_file.read_text(encoding="utf-8"))
-    only_prev = sorted(set(prev) - set(current))
-    only_cur = sorted(set(current) - set(prev))
-    changed = sorted(k for k in set(prev) & set(current) if prev[k] != current[k])
-    report = {"only_in_previous": only_prev, "only_in_current": only_cur, "size_changed": [(k, prev[k], current[k]) for k in changed]}
-    (out / "build_diff.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"      vs previous build: {len(only_prev)} removed, {len(only_cur)} added, {len(changed)} size changed (build_diff.json)", flush=True)
-
-
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         with contextlib.suppress(Exception):
             stream.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    ap.add_argument("--clean", action="store_true", help="xóa cả venv dựng trước khi dựng (trạng thái sạch hoàn toàn)")
+    ap.add_argument("--from-head", action="store_true", help="engine/ lấy từ commit HEAD (git archive) thay vì cây làm việc; requirements cũng từ HEAD")
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--clean", action="store_true", help="xóa các thư mục con do script tạo (venv, work, dist, src, run) trước khi dựng")
+    group.add_argument("--dry-run-clean", action="store_true", help="in những gì --clean sẽ xóa rồi thoát")
     args = ap.parse_args(argv)
-    out: Path = args.out.resolve()
-    if REPO in out.parents or out == REPO:
-        die(f"--out must be outside the repository ({REPO})")
-    if args.clean and out.exists():
-        for child in out.iterdir():
-            if child.name.startswith("dist_manifest"):
-                continue
-            shutil.rmtree(child) if child.is_dir() else child.unlink()
-    out.mkdir(parents=True, exist_ok=True)
+    try:
+        out = build_guard.check_out_dir(args.out, REPO, Path.home())
+    except build_guard.BuildRootError as e:
+        die(f"refused --out: {e}")
+    if args.dry_run_clean:
+        targets = build_guard.clean_targets(out) if out.exists() else []
+        print(f"--dry-run-clean in {out}: " + ("nothing to delete" if not targets else f"would delete {len(targets)} folder(s):"))
+        for t in targets:
+            print(f"  - {t}")
+        return 0
+    resolve_tools()
+    build_guard.ensure_marker(out, REPO)
+    if args.clean:
+        removed = build_guard.clean(out)
+        print(f"--clean removed: {[t.name for t in removed] or 'nothing'}", flush=True)
 
-    info = step_source(out)
+    info = step_source(out, args.from_head)
     py = step_venv(out)
     info["libraries"] = freeze_versions(py)
     info.update(step_ui())
-    step_pyinstaller(out, py)
+    info.update(step_pyinstaller(out, py))
     info.update(step_post(out))
+    info.update(step_vc_provenance(out, py))
     info.update(step_clean_check(out))
     zip_path = step_zip(out, info)
-    compare_with_previous(out)
     print(f"DONE: {zip_path}  {info['zip_bytes'] / 1e6:.1f} MB  sha256={info['zip_sha256']}", flush=True)
     return 0
 

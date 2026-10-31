@@ -11,6 +11,7 @@ fastapi==0.143.0
 uvicorn==0.54.0
 python-multipart==0.0.32
 wsproto==1.3.2
+pywebview==6.2.1
 # Nhóm kéo theo (pip tự cài, ghim lại để bản dựng lặp lại được):
 cffi==2.1.1
 pycparser==3.12
@@ -28,3 +29,8 @@ click==8.5.0
 colorama==0.4.6
 opentelemetry-api==1.45.1
 PyYAML==6.0.3
+# Kéo theo của pywebview trên Windows (E-010):
+pythonnet==3.2.1
+clr_loader==0.3.1
+proxy_tools==0.1.0
+bottle==0.13.4

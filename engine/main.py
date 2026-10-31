@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-31#P001a
-# last_updated_at: 2026-10-31T10:00:00+07:00
+# last_updated_by: coding-agent@2026-10-31#E010
+# last_updated_at: 2026-10-31T21:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -162,6 +162,18 @@
 #       P-001a: ENGINE_DIR và REPO_ROOT qua resolve_base_dirs. Bản đóng băng (sys.frozen): ENGINE_DIR = sys._MEIPASS (_internal), REPO_ROOT = thư
 #       mục chứa engine.exe (nơi đặt ui\dist và data); thiếu _MEIPASS -> RuntimeError. Không đóng băng: như cũ (cha của main.py).
 #     written_at: 2026-10-31
+#   - content: >
+#       E-010: chế độ desktop. desktop_command(args, context, engine_toml, routers_factory=None, ports=None) chỉ nối dây: DesktopConfig/[desktop], build_web_routers
+#       với accept_target_path=True (functools.partial; Router dựng muộn, sau mutex), launcher.start_background_server (luồng nền) cho cửa sổ ở luồng chính,
+#       NativeDialogsBridge (js_api) với [native_dialogs], launcher.run_web làm lối lùi về web với CÙNG Router. Vòng đời, mutex, lùi, canh máy chủ nằm ở
+#       cross_cutting/desktop_shell; hộp thoại ở cross_cutting/native_dialogs. Lệnh con ở desktop: ERR_VALIDATION, mã 2 (như web). Mọi ghi chữ qua
+#       cross_cutting/safe_io (stdout/stderr có thể là None khi đóng băng không cmd). process_qos vẫn gọi đúng một lần cho cả ba chế độ.
+#     written_at: 2026-10-31
+#   - content: >
+#       Test cũ đổi vì tiền đề "desktop chưa có" hết hiệu lực (điều cấm 11 không vi phạm, hành vi được bảo vệ giữ): tests/main/test_main_cli.py
+#       test_desktop_mode_not_available -> test_desktop_mode_rejects_a_subcommand_without_opening_a_window; test_decoy_local_appdata_untouched
+#       không chạy --mode desktop nữa (nó sẽ mở cửa sổ thật; phần data_root của desktop do tests/desktop và e2e phủ).
+#     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -177,6 +189,7 @@ from pathlib import Path
 from typing import Callable
 
 from cross_cutting import process_qos
+from cross_cutting.safe_io import write_stderr, write_stdout
 
 
 
@@ -206,8 +219,8 @@ ERR_VALIDATION = "ERR_VALIDATION"
 ERR_INTERNAL = "ERR_INTERNAL"
 MODES = ("cli", "web", "desktop")
 DEFAULT_MODE = "web"
-DESKTOP_NOT_AVAILABLE = "chế độ desktop chưa có ở bản này (E-010)"
 MODE_WEB = "web"
+MODE_DESKTOP = "desktop"
 MODE_CLI = "cli"
 WEB_ONLY_OPTIONS = ("--port", "--no-browser")
 TOKEN_BYTES = 32
@@ -278,8 +291,7 @@ def error_body(code: str, message: str, details: str | None = None) -> dict:
 
 
 def print_result(payload: dict) -> None:
-    sys.stdout.write(json.dumps(payload, ensure_ascii=True, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
+    write_stdout(json.dumps(payload, ensure_ascii=True, separators=(",", ":")) + "\n")
 
 
 def find_forbidden_modules(names: list[str]) -> list[str]:
@@ -527,6 +539,60 @@ def web_command(args: argparse.Namespace, context: EngineContext, web_values: di
     )
 
 
+def desktop_command(args: argparse.Namespace, context: EngineContext, engine_toml: dict, routers_factory=None, ports=None) -> int:
+    """Chế độ desktop (E-010): ráp như web (cùng Router, cùng máy chủ nền) nhưng cửa sổ pywebview thay cho trình duyệt. Main chỉ nối dây: vòng đời,
+    mutex, lùi về web, cầu nối nằm ở cross_cutting/desktop_shell và native_dialogs. ports chỉ để test thay cổng thật bằng cổng giả."""
+    import functools
+    import secrets
+
+    from cross_cutting.desktop_shell import adapters as shell_adapters
+    from cross_cutting.desktop_shell.config import DesktopConfig
+    from cross_cutting.desktop_shell.services import DesktopPorts, run_desktop
+    from cross_cutting.native_dialogs.adapters import WebviewDialogBackend
+    from cross_cutting.native_dialogs.config import NativeDialogsConfig
+    from cross_cutting.native_dialogs.routers import NativeDialogsBridge
+    from cross_cutting.native_dialogs.services import NativeDialogsService
+    from cross_cutting.web_server import launcher
+    from cross_cutting.web_server.app import create_app
+    from cross_cutting.web_server.config import WebConfig
+
+    desktop = DesktopConfig.from_values(engine_toml["desktop"])
+    close_codes = read_toml(SHARED_VALUES_TOML)["subtitle_stream_close_codes"]
+    web_config = WebConfig.from_values(engine_toml["web"], REPO_ROOT, close_codes, port_override=args.port)
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    built: dict = {}
+
+    def routers() -> dict:  # dựng muộn: bản chạy thứ hai thoát ở mutex trước khi chạm dữ liệu
+        if "routers" not in built:
+            built["routers"] = (routers_factory or functools.partial(build_web_routers, accept_target_path=True))(context)
+        return built["routers"]
+
+    def start_server():
+        return launcher.start_background_server(
+            lambda port: create_app(routers(), web_config, token, port), web_config, token,
+            start_timeout_s=desktop.server_start_timeout_s,
+        )
+
+    def fallback_to_web() -> int:
+        return launcher.run_web(
+            lambda port: create_app(routers(), web_config, token, port), web_config, token, open_browser=not args.no_browser,
+            on_shutdown=lambda: launcher.stop_active_session(routers()["translate_live"]),
+        )
+
+    shell = shell_adapters.PywebviewShell()
+    if ports is None:
+        bridge = NativeDialogsBridge(
+            NativeDialogsService(NativeDialogsConfig.from_values(engine_toml["native_dialogs"]), WebviewDialogBackend(shell.current_window))
+        )
+        ports = DesktopPorts(
+            shell=shell, lock=shell_adapters.InstanceLock(), webview2_version=lambda: shell_adapters.webview2_version(desktop.webview2_client_id),
+            message_box=shell_adapters.message_box, start_server=start_server,
+            stop_session=lambda: launcher.stop_active_session(routers()["translate_live"]), fallback_to_web=fallback_to_web, js_api=bridge,
+        )
+    storage_path = str(Path(context.config.data_root) / desktop.webview_storage_subdir)
+    return run_desktop(desktop, ports, data_root=context.config.data_root, storage_path=storage_path)
+
+
 def import_pack_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
     try:
         order = parse_import_pack_args(args)
@@ -637,7 +703,7 @@ def replay_web_command(args: list[str], context: EngineContext, routers_factory=
         return routers["translate_live"].run_web_file_session(order)
     finally:
         if not server.stop(values["server_stop_timeout_s"]):
-            sys.stderr.write("replay-web: the web server did not stop in time\n")
+            write_stderr("replay-web: the web server did not stop in time\n")
         remove_quietly(ready_file)
 
 
@@ -653,7 +719,7 @@ def run(argv: list[str]) -> int:
         if cli:
             print_result(error_body(code, message))
         else:
-            sys.stderr.write(f"{code}: {message}\n")
+            write_stderr(f"{code}: {message}\n")
         return exit_codes.get(str(label), 1)
 
     try:
@@ -684,9 +750,10 @@ def run(argv: list[str]) -> int:
             if args.command is not None:
                 return fail(LABEL_VALIDATION, "ERR_VALIDATION", f"the web mode has no subcommands: {args.command}")
             return web_command(args, context, engine_toml["web"])
-        if args.mode != MODE_CLI:
-            sys.stderr.write(DESKTOP_NOT_AVAILABLE + "\n")
-            return exit_codes[str(LABEL_INTERNAL)]
+        if args.mode == MODE_DESKTOP:
+            if args.command is not None:
+                return fail(LABEL_VALIDATION, "ERR_VALIDATION", f"the desktop mode has no subcommands: {args.command}")
+            return desktop_command(args, context, engine_toml)
         if args.command is None:
             return fail(LABEL_VALIDATION, "ERR_VALIDATION", "missing subcommand")
         handler = CLI_COMMANDS.get(args.command)
@@ -698,7 +765,8 @@ def run(argv: list[str]) -> int:
     except KeyboardInterrupt:
         return fail(LABEL_INTERNAL, "ERR_INTERNAL", "interrupted")
     except Exception as exc:
-        traceback.print_exc(file=sys.stderr)
+        if sys.stderr is not None:
+            traceback.print_exc(file=sys.stderr)
         return fail(LABEL_INTERNAL, "ERR_INTERNAL", f"{type(exc).__name__}: {exc}")
     finally:
         if event_log is not None:
@@ -706,6 +774,8 @@ def run(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if sys.stdout is not None:
+        sys.stdout.reconfigure(encoding="utf-8")
+    if sys.stderr is not None:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(run(sys.argv[1:]))
