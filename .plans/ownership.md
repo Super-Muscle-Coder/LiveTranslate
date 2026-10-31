@@ -174,6 +174,21 @@ Ba làn không có tệp dùng chung. **Điều kiện chặn chung:** không l�
 
 Hai làn không có tệp dùng chung. P-001b **đọc** `engine/**` lúc dựng (không ghi); zip của đợt này luôn `dirty_tree: true` và không phải bản giao. E-010 thêm `pywebview` vào engine: `engine.spec` (làn packaging) chưa biết, việc ẩn import là của P-002.
 
+## 2o. Bảng chủ — đợt 16: U-005 ∥ P-002 ∥ E-009g (cấu hình: `.plans/lanes/wave16.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `ui/**` (trừ `ui/node_modules`, `ui/dist`) | U-005 | |
+| `results/ui/u005_*` (tệp mới) | U-005 | |
+| `packaging/**` (gồm `packaging/installer/` mới) | P-002 | |
+| `results/packaging/p002_*` (tệp mới) | P-002 | |
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009g | Chủ mọi tệp dùng chung của engine |
+| `results/engine/e009g_*` (tệp mới) | E-009g | |
+| `bench/**`, `scripts/**`, `results/**` khác | **Không làn nào** | |
+| Đầu ra dựng | Ngoài kho | `E:\LiveTranslate_build\p002\` |
+
+Ba làn không có tệp dùng chung. P-002 **đọc** `engine/**` và `ui/**` lúc dựng (không ghi); bộ cài dựng trong đợt này luôn `dirty_tree: true`. Cầu nối `native_dialogs`: E-009g chỉ thêm kiểm nguồn bên trong, **không đổi tên hay hình dạng ba lối vào** (U-005 dựa vào đó).
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

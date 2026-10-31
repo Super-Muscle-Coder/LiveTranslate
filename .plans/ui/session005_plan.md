@@ -1,6 +1,6 @@
 # Plan phiên U-005 — ui (dùng `native_dialogs` khi chạy trong cửa sổ ứng dụng)
 
-Mã trong roadmap: U-005 · Soạn: Orchestrator, 31/10/2026 · **Bản 0.9 (nháp)** — rà lại sau khi audit E-010 · Trạng thái: nháp
+Mã trong roadmap: U-005 · Soạn: Orchestrator, 31/10/2026 · Bản 1.0 · Trạng thái: chính thức (rà sau audit E-010, 31/10)
 
 **Căn cứ:** hợp đồng 1.2.0 (**không đổi**): `cross_cutting.native_dialogs` (3 lối vào `js_bridge`: `pick_pack_archive`, `pick_save_path`, `open_system_settings`), `POST /packs/import`, `POST /diagnostics/export`; `data_schema` (native_dialogs chỉ ở chế độ `desktop`; ở `web` dùng tải lên/tải về); `CLAUDE.md` quy ước 12, 13, 14; skill iWCA.
 
@@ -25,6 +25,10 @@ Phạm vi: lớp logic bọc cầu nối + ba màn hình dùng nó. **Ngoài ph�
 ## Việc 0 — Đọc
 
 `CLAUDE.md`, plan này, skill iWCA (`SKILL.md` và tệp liên quan), hợp đồng các mục đã nêu; `ui/src/logic/workflows/manage_packs_ui/`, `export_diagnostics_ui/`, `connect_engine/`, `ui/src/configs/layer_configs.ts` (hướng dẫn quyền micro: `linkHref`); `results/engine/e010_*` (cách cầu nối hoạt động, tên phương thức, định dạng kết quả).
+
+## Hình dạng kết quả của cầu nối (theo E-010, đã audit)
+
+Thành công: `pick_pack_archive`/`pick_save_path` trả `{path: string|null}`; `open_system_settings` trả `null`. Lỗi: cầu nối **trả về** (không ném) một đối tượng `{code, message, details}` (`code` là `ERR_VALIDATION` khi đầu vào sai, `ERR_INTERNAL` khi lỗi bất ngờ hoặc khi cầu nối từ chối vì cửa sổ không ở nguồn của engine). Phân biệt bằng sự hiện diện của khóa `code`. Giao diện coi mọi `code` là lỗi hiển thị bằng thông điệp thân thiện đã có, không bao giờ hiện `message` thô của cầu nối.
 
 ## Việc 1 — Bọc cầu nối (logic)
 

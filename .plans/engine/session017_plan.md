@@ -2,7 +2,7 @@
 
 Mã trong roadmap: E-009g · Soạn: Orchestrator, 31/10/2026 · Bản 1.0 · Trạng thái: chính thức
 
-> **Dời sang đợt 16 (31/10, ưu tiên bộ cài):** đợt 15 giờ là E-010 ∥ P-001b. Mọi chỗ nhắc `wave15.toml`, `ownership 2n` và "P-001b là làn song song" dưới đây sẽ được cập nhật thành `wave16.toml`, `2o` và làn song song thật khi Orchestrator soạn đợt 16 (E-009g chạy cạnh U-005 và P-002, ba làn rời nhau).
+> **Đợt 16 (31/10):** chạy song song với U-005 (ui) và P-002 (packaging, bộ cài). Gồm Việc A (C1 của audit E-010) rồi nấc 1-2.
 
 **Căn cứ:** số đo tay của chủ dự án 31/10 (máy 32 GB, `--mode web`, hai chiều, đang mở nhiều ứng dụng khác): đỉnh working set 1894 MB, working set 1331 MB, **private 3548 MB, đỉnh commit 4094 MB**; tài liệu 02 Bảng 7.2 (RSS đỉnh ≤ 2 GB mức tối thiểu, ≤ 3 GB mức khuyến nghị); audit B-005 (`audit_b005_soak_run.md`: RSS ×1,04 trong 3 giờ); hợp đồng 1.2.0 (**không đổi**); `CLAUDE.md` quy ước 2, 5, 8, 11; điều cấm 3, 6, 7, 8, 11.
 
@@ -10,7 +10,7 @@ Mã trong roadmap: E-009g · Soạn: Orchestrator, 31/10/2026 · Bản 1.0 · Tr
 
 Đỉnh working set 1894 MB nằm dưới ngưỡng 2048 MB nhưng chỉ dư ~7%. Trên máy tối thiểu (8 GB RAM, trình duyệt và hệ điều hành chiếm phần lớn) mức **private/commit 3,5-4 GB** còn đáng lo hơn working set, vì Windows có thể phải dùng tệp hoán đổi khi áp lực bộ nhớ, và working set bị cắt theo áp lực (số đo hiện tại có thể thấp hơn thật khi máy chật). Chưa ai biết phần giữ chỗ ~2 GB chênh giữa private và working set nằm ở đâu: vùng đệm onnxruntime (arena), bộ đệm CTranslate2, vùng nhớ Python, hay mô hình nạp cả hai chiều cùng lúc (`model_cache_max = 2`).
 
-Phiên có **hai nấc**, nấc 2 chỉ làm nếu nấc 1 chỉ ra việc an toàn:
+Phiên gồm **Việc A** (vá nhỏ sau audit E-010, bắt buộc) và **hai nấc** đo bộ nhớ, nấc 2 chỉ làm nếu nấc 1 chỉ ra việc an toàn:
 
 - **Nấc 1 (bắt buộc): đo và quy trách nhiệm.** Dựng bộ đo lặp lại được, ghi từng giai đoạn của vòng đời engine: private, working set, commit, và phân loại vùng nhớ. Kết luận bằng số: phần nào của ~3,5-4 GB thuộc về cái gì.
 - **Nấc 2 (có điều kiện): giảm.** Chỉ những thay đổi (a) nằm trong cấu hình hoặc cách dùng thư viện đã ghim, (b) không đổi hợp đồng, ngưỡng, hành vi nghiệp vụ, (c) chứng minh giảm bằng số đo ≥ 3 lần và **không làm xấu** độ trễ chốt hay WER (đối chiếu bench hoặc bộ test có sẵn). Nếu không có thay đổi nào đạt, kết luận **"giải thích, không đổi"** là kết quả hợp lệ và đủ.
@@ -19,8 +19,8 @@ Phiên có **hai nấc**, nấc 2 chỉ làm nếu nấc 1 chỉ ra việc an to
 
 ## Làn và phạm vi ghi
 
-- Cấu hình: `.plans/lanes/wave15.toml`, làn `E-009g`. **Được ghi:** `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) và tệp **mới** `results/engine/e009g_*`. Làn này là chủ mọi tệp dùng chung của engine.
-- Làn song song: **P-001b** (`packaging/**`). Không làn nào đọc hay sửa tệp của làn kia. Dựng PyInstaller của P-001b nặng CPU/RAM; **số đo bộ nhớ của phiên này nhạy với tải nền ít hơn số đo thời gian**, nhưng chủ dự án vẫn nên hạn chế mở ứng dụng nặng khác trong lúc đo. Mỗi số đo ghi rõ có tiến trình nặng khác đang chạy không.
+- Cấu hình: `.plans/lanes/wave16.toml`, làn `E-009g`. **Được ghi:** `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) và tệp **mới** `results/engine/e009g_*`. Làn này là chủ mọi tệp dùng chung của engine.
+- Làn song song: **U-005** (`ui/**`) và **P-002** (`packaging/**`). Không làn nào đọc hay sửa tệp của làn kia. Dựng PyInstaller/Inno Setup của P-002 nặng CPU/RAM/ổ đĩa; **số đo bộ nhớ của phiên này nhạy với tải nền ít hơn số đo thời gian**, nhưng chủ dự án vẫn nên hạn chế mở ứng dụng nặng khác trong lúc đo. Mỗi số đo ghi rõ có tiến trình nặng khác đang chạy không.
 - Luật L1-L9 của `.plans/lanes.md` mục 2 áp dụng. Pytest chỉ trên `engine/tests` (L2). Không `pip` (không thư viện mới; công cụ đo chỉ dùng thư viện chuẩn, `ctypes`, PowerShell có sẵn). Không tải công cụ ngoài (điều cấm 8): Sysinternals VMMap **không** dùng; tự duyệt vùng nhớ bằng `VirtualQueryEx` qua `ctypes`.
 
 ## Ràng buộc
@@ -33,7 +33,7 @@ Phiên có **hai nấc**, nấc 2 chỉ làm nếu nấc 1 chỉ ra việc an to
 
 ## Việc 0 — Đọc
 
-1. `CLAUDE.md` (mục 2, 4, 5, 6) và plan này; `.plans/lanes.md` mục 2; `.plans/ownership.md` mục 2n.
+1. `CLAUDE.md` (mục 2, 4, 5, 6) và plan này; `.plans/lanes.md` mục 2; `.plans/ownership.md` mục 2o.
 2. Skill WCA `SKILL.md`, `04`, `06`, `07`.
 3. `engine/workflows/recognize_speech/` và `engine/workflows/translate_text/` (khối checkpoint, `adapters.py`, `services.py`, `configs.toml`: `model_cache_max`, số luồng); `engine/workflows/assess_machine/`; `engine/main.py`, `engine/README_dev.md`.
 4. Tài liệu 02 Bảng 7.2 và mục về bộ nhớ.
@@ -98,7 +98,7 @@ Nếu không thay đổi nào đạt: ghi "giải thích, không đổi", nêu t
 1. Việc 1-2 xong: tệp số đo thô `results/engine/e009g_*.jsonl`, bảng `e009g_attribution.md` trả lời ba câu, mỗi mốc ≥ 3 lần.
 2. Nếu có Việc 3: số trước/sau, phép cắn, bằng chứng không xấu độ trễ/WER; bộ test engine xanh 3 lần liên tiếp (dán số).
 3. Nếu không có Việc 3: kết luận "giải thích, không đổi" kèm lý do cụ thể; test engine vẫn xanh 3 lần.
-4. `check_scope --lanes-file .plans\lanes\wave15.toml check`: ghi chỉ trong `engine/**` và `results/engine/e009g_*`.
+4. `check_scope --lanes-file .plans\lanes\wave16.toml check`: ghi chỉ trong `engine/**` và `results/engine/e009g_*`.
 5. Phần chưa kiểm ghi thẳng: máy 8 GB thật, áp lực bộ nhớ thật, hai thanh RAM, Windows 10.
 
 ## Ghi chú bàn giao

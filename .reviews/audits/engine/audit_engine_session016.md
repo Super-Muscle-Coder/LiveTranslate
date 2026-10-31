@@ -69,3 +69,7 @@ Giao diện vẽ đúng bằng mắt; hộp thoại chọn tệp/"Lưu thành"/m
 ## 8. Việc kế tiếp
 
 C1 vào plan 017 (Việc A). U-005 và P-002 dùng cầu nối hiện có (tên và hình dạng không đổi). Roadmap: E-010 xong, audit Đạt có điều kiện.
+
+## 9. Xác nhận của chủ dự án (31/10 19:42, bổ sung sau audit)
+
+Chủ dự án tự chạy trên Windows: test chạy thật `test_e2e_desktop.py` **1 passed (14,72 s)**; `unittest` của P-001b **55 tests OK**; `--mode desktop --data-root E:\lt_desk_test`: giao diện hiện thật, mượt, thoát mã 0; AVG và RAV không cảnh báo. Mở phiên chưa được vì máy thử chưa có gói ngôn ngữ (đúng dự kiến; bộ cài P-002 sẽ giải quyết). Lần chạy này in 4 dòng `calibration clip ... skipped: no pack route` ra cmd khi chưa có gói: vô hại, nhưng ở bản không console sẽ không thấy. Số của agent (F4 và mục 2) nay đã có xác nhận độc lập trên Windows cho e2e; "nhìn giao diện bằng mắt" đã làm; còn lại mục 7.

@@ -1,0 +1,38 @@
+# Đợt 16: U-005 (ui) ∥ P-002 (packaging, bộ cài) ∥ E-009g (engine), ba làn rời nhau. Soạn 31/10/2026.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave16.toml <lệnh>. Chụp snapshot MỘT lần, sau commit plan đợt 16
+# (git status --short trống) và trước khi mở phiên.
+# Lưu ý: P-002 đọc engine/** và ui/** lúc dựng trong khi E-009g/U-005 đang sửa; bộ cài của đợt này luôn dirty_tree=true,
+# không phải bản giao. Bản giao dựng lại từ cây git sạch sau khi cả ba làn được audit và commit.
+# [repo] chép từ wave15.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-005]
+title = "U-005 giao diện dùng native_dialogs khi chạy trong cửa sổ ứng dụng"
+allow = [
+  "ui/**",
+  "results/ui/u005_*",
+]
+
+[lanes.P-002]
+title = "P-002 bộ cài exe Inno Setup, gói mô hình đi cùng"
+allow = [
+  "packaging/**",
+  "results/packaging/p002_*",
+]
+
+[lanes.E-009g]
+title = "E-009g vá cầu nối (C1 audit E-010) và đo bộ nhớ giữ chỗ của engine"
+allow = [
+  "engine/**",
+  "results/engine/e009g_*",
+]

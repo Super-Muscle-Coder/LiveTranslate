@@ -1,6 +1,6 @@
 # Plan phiên P-002 — bộ cài `.exe` (Inno Setup, cài theo người dùng, gói mô hình đi cùng)
 
-Mã trong roadmap: P-002 · Soạn: Orchestrator, 31/10/2026 · **Bản 0.9 (nháp)** — rà lại sau khi audit đợt 15 (E-010, P-001b) xong; không giao agent trước khi đó · Trạng thái: nháp
+Mã trong roadmap: P-002 · Soạn: Orchestrator, 31/10/2026 · Bản 1.0 · Trạng thái: chính thức (rà sau audit đợt 15, 31/10)
 
 **Căn cứ:** quyết định chủ dự án 31/10: bộ cài `.exe` cho người dùng lạ, **không đòi hỏi họ làm gì**; gói ngôn ngữ/mô hình **đi cùng bộ cài và tự nạp**; không ký số; cấu hình tùy chọn (standard/custom) để sau. `.plans/owner/common_cases.md` (tiêu chí nghiệm thu: mục A); tài liệu 02 mục 4.12, 5.2; tài liệu 03 Bảng 6.1 số 1, 2, 3, 10 và Bảng 8.1; hợp đồng 1.2.0 (**không đổi**); `CLAUDE.md` quy ước 5, 6, 9, 14, 16; điều cấm 2, 4, 5, 6, 7, 8, 12.
 
@@ -14,7 +14,7 @@ Phạm vi: (1) hai tệp chạy từ cùng một thư mục dựng; (2) script I
 
 - Cấu hình: `.plans/lanes/wave16.toml` (soạn sau audit đợt 15), làn `P-002`. **Được ghi:** `packaging/**` (gồm thư mục mới `packaging/installer/`) và tệp **mới** `results/packaging/p002_*`. **Chỉ đọc:** `engine/**`, `ui/**` (chạy `npm run build` qua script P-001b), `bench/`, `scripts/`.
 - Đầu ra dựng ngoài kho: `E:\LiveTranslate_build\p002\`. Gói nguồn: thư mục chủ dự án trỏ bằng `--packs-dir` (hiện `E:\LiveTranslate_models\packs\*.zip`, ~970 MB), **không** chép vào kho (quy tắc "mô hình không vào git").
-- Luật L1-L9 của `.plans/lanes.md` mục 2 áp dụng. Công cụ Inno Setup 6 (`ISCC.exe`) là chương trình cài trên máy, không phải thư viện Python: **không cài giúp**; nếu thiếu, dừng và báo (mục "Dừng và báo khi").
+- Luật L1-L9 của `.plans/lanes.md` mục 2 áp dụng. Công cụ Inno Setup (`ISCC.exe`; máy chủ dự án cài **Inno Setup 7.1.1** tại `C:\Program Files\Inno Setup 7\ISCC.exe`) là chương trình cài trên máy, không phải thư viện Python: **không cài giúp**; nếu thiếu, dừng và báo (mục "Dừng và báo khi").
 
 ## Ràng buộc
 
@@ -38,6 +38,14 @@ Phạm vi: (1) hai tệp chạy từ cùng một thư mục dựng; (2) script I
 ## Việc 2 — Script Inno Setup
 
 `packaging/installer/LiveTranslate.iss` (khối checkpoint ở đầu bằng chú thích). Nội dung: `AppId` cố định (nâng cấp đè lên bản cũ nhận ra nhau), `DefaultDirName={localappdata}\Programs\LiveTranslate`, `DisableDirPage`, `DisableProgramGroupPage`, `PrivilegesRequired=lowest`, tệp từ thư mục dựng, lối tắt Start Menu và màn hình nền, mục "Mở Live Translate" lúc hoàn tất, `UninstallDisplayName`, phiên bản lấy từ `BUILD_INFO`. Tham số dòng lệnh thêm `/DataRoot=<thư_mục>` (để thử không đụng dữ liệu thật của chủ dự án): khi có, lối tắt truyền `--data-root` và bước nạp gói dùng thư mục đó; khi không có, dùng mặc định của engine.
+
+### Lưu ý phiên bản Inno Setup (7.1.1, không phải 6)
+
+Plan viết theo kiến thức về Inno Setup 6. Bản trên máy là **7.1.1**: trước khi viết `.iss`, chạy `ISCC.exe /?` và đọc tài liệu đi kèm bản cài (thư mục cài) để xác nhận từng chỉ thị dùng (`PrivilegesRequired=lowest`, `DefaultDirName`, `DisableDirPage`, `CloseApplications`, `[Code]`, `Compression`, `DiskSpanning`...) còn đúng cú pháp và mặc định; **ghi các điểm khác Inno 6 vào báo cáo**. Chỉ dùng nguồn là tài liệu cài kèm hoặc trang chính thức của tác giả. Chỉ thị nào không còn thì dừng và báo.
+
+### Giọng thu mẫu (`cal_vi.wav`, `cal_en.wav`) là DỮ LIỆU, thay được
+
+Chủ dự án (31/10): hai clip đi cùng bộ cài chỉ là giải pháp giai đoạn phát triển; sau này đổi được giọng. Do đó: `build_installer.py` lấy các clip từ một thư mục nguồn duy nhất (`engine/calibration/` mặc định, tham số `--calibration-dir` để đổi), tên tệp và danh sách đọc từ cấu hình hiện có của engine (quy ước 5), **không** viết cứng giọng hay tên trong `.iss`; SHA-256 từng clip ghi vào `BUILD_INFO`. Đổi giọng = thay tệp trong thư mục nguồn (hoặc chỉ thư mục khác) rồi dựng lại; không sửa mã. Trong báo cáo nêu rõ hai tệp này, độ dài, và việc thay nằm ở đâu.
 
 ## Việc 3 — Nạp gói lúc cài (không đòi người dùng làm gì)
 
@@ -63,7 +71,7 @@ Script tạo tệp từ **dữ liệu có thật**: metadata gói pip trong `eng
 
 ## Việc 7 — Script dựng bộ cài
 
-`packaging/build_installer.py [--out E:\LiveTranslate_build\p002] [--packs-dir <thư_mục>] [--clean]`: dùng lại các bước của `build_portable.py` (nhập, không sao chép mã) → hai tệp chạy → `THIRD_PARTY_NOTICES` → gọi `ISCC.exe` (tìm theo thứ tự: tham số `--iscc`, đường dẫn cài mặc định; thiếu thì dừng nói rõ) → `LiveTranslate-Setup-<commit>-<ngày>.exe` + tệp `BUILD_INFO` kèm theo (commit, `dirty_tree`, SHA-256 bộ cài, SHA-256 gói, phiên bản công cụ), thêm một dòng vào `index.jsonl`. Dùng lại các bảo vệ F3-F5 của P-001b (PATH tối thiểu, nguồn DLL VC++ hợp lệ, `--clean` an toàn). Bộ cài chính thức chỉ dựng từ cây git sạch (`dirty_tree: false`) và **không** dùng `--from-head` (`source_mode` phải là `worktree`; script từ chối ngược lại ở chế độ phát hành); bản dirty chỉ để thử và có tên cờ.
+`packaging/build_installer.py [--out E:\LiveTranslate_build\p002] [--packs-dir <thư_mục>] [--clean]`: dùng lại các bước của `build_portable.py` (nhập, không sao chép mã) → hai tệp chạy → `THIRD_PARTY_NOTICES` → gọi `ISCC.exe` (tìm theo thứ tự: tham số `--iscc`, `C:\Program Files\Inno Setup 7\ISCC.exe`, `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`, `ISCC.exe` trên PATH; thiếu thì dừng nói rõ; ghi phiên bản `ISCC` vào BUILD_INFO) → `LiveTranslate-Setup-<commit>-<ngày>.exe` + tệp `BUILD_INFO` kèm theo (commit, `dirty_tree`, SHA-256 bộ cài, SHA-256 gói, phiên bản công cụ), thêm một dòng vào `index.jsonl`. Dùng lại các bảo vệ F3-F5 của P-001b (PATH tối thiểu, nguồn DLL VC++ hợp lệ, `--clean` an toàn). Bộ cài chính thức chỉ dựng từ cây git sạch (`dirty_tree: false`) và **không** dùng `--from-head` (`source_mode` phải là `worktree`; script từ chối ngược lại ở chế độ phát hành); bản dirty chỉ để thử và có tên cờ.
 
 ## Việc 8 — Kiểm thử và dựng thật
 
@@ -84,7 +92,7 @@ Script tạo tệp từ **dữ liệu có thật**: metadata gói pip trong `eng
 
 ## Dừng và báo khi
 
-- Không có `ISCC.exe` (báo; chủ dự án cài Inno Setup 6).
+- Không có `ISCC.exe` (báo; chủ dự án kiểm lại cài đặt Inno Setup).
 - Cần đổi hợp đồng, mã nguồn `engine/` hay `ui/`, hoặc ghi ngoài vùng cho phép.
 - `LiveTranslate.exe` đóng băng không mở được cửa sổ mà nguyên nhân nằm ở pywebview/PyInstaller (báo kèm đầu ra, đừng vòng).
 - `import-pack` lúc cài cần quyền hoặc đường dẫn mà bộ cài theo người dùng không có.
