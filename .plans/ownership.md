@@ -161,6 +161,19 @@ Ba làn không có tệp dùng chung. **Điều kiện chặn chung:** không l�
 | `bench/**`, `engine/**`, `ui/**`, `scripts/` khác, `results/**` khác | **Không làn nào** | S-007 chỉ gọi `bench validate`, `bench run` |
 | Bộ dữ liệu dài, kết quả chạy | Ngoài kho | `E:\LiveTranslateData\soak\`, `soak_dry\` |
 
+## 2n. Bảng chủ — đợt 15: E-009g ∥ P-001b (cấu hình: `.plans/lanes/wave15.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009g | Chủ mọi tệp dùng chung của engine |
+| `results/engine/e009g_*` (tệp mới) | E-009g | |
+| `packaging/**` | P-001b | Gồm `packaging/tests/` mới |
+| `results/packaging/p001b_*` (tệp mới) | P-001b | |
+| `ui/**`, `bench/**`, `scripts/**`, `results/**` khác | **Không làn nào** | |
+| Đầu ra dựng | Ngoài kho | `E:\LiveTranslate_build\p001b\` |
+
+Hai làn không có tệp dùng chung. P-001b **đọc** `engine/**` lúc dựng (không ghi); zip của đợt này luôn `dirty_tree: true` và không phải bản giao. Bản giao dựng lại từ cây sạch sau khi hai làn được commit.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
