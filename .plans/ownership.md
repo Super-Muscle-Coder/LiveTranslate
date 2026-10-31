@@ -151,6 +151,16 @@ Một làn nên không có tệp dùng chung để chia. Không cần máy yên 
 
 Ba làn không có tệp dùng chung. **Điều kiện chặn chung:** không làn nào sửa hay kết luận về bộ nhớ engine (chờ số đo của chủ dự án → E-009g). **Phối hợp CPU:** E-009f chạy e2e mô hình thật trước (báo `E-009f: E2E XONG`); S-006 chỉ chạy bước nặng khi chủ dự án gõ `chạy`. S-005 nhẹ, không cần phối hợp.
 
+
+## 2m. Bảng chủ — đợt 14: S-007 (cấu hình: `.plans/lanes/wave14.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `scripts/soak/**` (thư mục mới) | S-007 | Chỉ thư viện chuẩn, không venv |
+| `results/soak/s007_*` (tệp mới) | S-007 | |
+| `bench/**`, `engine/**`, `ui/**`, `scripts/` khác, `results/**` khác | **Không làn nào** | S-007 chỉ gọi `bench validate`, `bench run` |
+| Bộ dữ liệu dài, kết quả chạy | Ngoài kho | `E:\LiveTranslateData\soak\`, `soak_dry\` |
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

@@ -1,0 +1,23 @@
+# Đợt 14: S-007 (scripts/soak), một làn. Soạn 31/10/2026.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave14.toml <lệnh>. Chụp snapshot MỘT lần, sau commit plan đợt 14
+# (git status --short trống) và trước khi mở phiên.
+# Sau phiên: chủ dự án chạy lượt 3 giờ (B-005) theo scripts/soak/README.md, máy để yên, không phiên agent nào khác.
+# [repo] chép từ wave13.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-007]
+title = "S-007 công cụ dựng bộ dữ liệu dài và phân tích chạy liên tục 3 giờ (B-005), chỉ thư viện chuẩn"
+allow = [
+  "scripts/soak/**",
+  "results/soak/s007_*",
+]
