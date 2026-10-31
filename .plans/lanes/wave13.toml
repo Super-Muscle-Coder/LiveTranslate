@@ -1,0 +1,45 @@
+# Đợt 13: E-009f (engine) ∥ S-005 (scripts/log_tools) ∥ S-006 (scripts/survey). Soạn 31/10/2026.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave13.toml <lệnh>. Chụp snapshot MỘT lần, sau commit plan đợt 13
+# (git status --short trống) và trước khi mở phiên đầu tiên. Đừng chụp lại giữa chừng.
+# Điều kiện chặn chung (chủ dự án 31/10): không làn nào sửa hay tối ưu bộ nhớ engine; số đo bộ nhớ của chủ dự án mở phiên riêng E-009g.
+# Phối hợp CPU: E-009f chạy e2e mô hình thật trước; S-006 chỉ chạy bước giải mã nặng khi chủ dự án gõ "chạy".
+# [repo] chép từ wave12.toml. results/** không cấm chung: mỗi làn chỉ được ghi tệp MỚI theo mẫu riêng.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-009f]
+title = "E-009f SentencePiece nạp bằng bytes: dịch chạy được khi thư mục dữ liệu có dấu"
+allow = [
+  "engine/**",
+  "results/engine/e009f_*",
+]
+shared_owner_of = [
+  "engine/main.py", "engine/requirements.txt", "engine/requirements-dev.txt",
+  "engine/configs/engine.toml", "engine/configs/shared_values.toml", "engine/README_dev.md",
+]
+
+[lanes.S-005]
+title = "S-005 công cụ tính độ trễ tới lúc giao diện vẽ từ nhật ký engine (chỉ thư viện chuẩn)"
+allow = [
+  "scripts/log_tools/**",
+  "results/log_tools/s005_*",
+]
+
+[lanes.S-006]
+title = "S-006 đối chiếu WER tiếng Anh trên LibriSpeech test-clean (chẩn đoán)"
+allow = [
+  "scripts/survey/s006_*.py",
+  "scripts/survey/tests/test_s006_*.py",
+  "scripts/survey/README_s006.md",
+  "results/survey/s006_*",
+  "results/survey/s006_license/**",
+]

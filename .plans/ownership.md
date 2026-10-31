@@ -136,6 +136,21 @@ Một làn nên không có tệp dùng chung để chia. Không cần máy yên.
 
 Một làn nên không có tệp dùng chung để chia. Không cần máy yên (không đo thời gian, không chạy `POST /machine/assess`).
 
+## 2l. Bảng chủ — đợt 13: E-009f ∥ S-005 ∥ S-006 (cấu hình: `.plans/lanes/wave13.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-009f | Làn duy nhất của engine; chủ mọi tệp dùng chung của engine |
+| `results/engine/e009f_*` (tệp mới) | E-009f | |
+| `scripts/log_tools/**` (thư mục mới) | S-005 | Chỉ thư viện chuẩn, không venv |
+| `results/log_tools/s005_*` (tệp mới) | S-005 | |
+| `scripts/survey/s006_*.py`, `scripts/survey/tests/test_s006_*.py`, `scripts/survey/README_s006.md` | S-006 | `requirements-survey.txt` chỉ đọc (không làn nào sửa) |
+| `results/survey/s006_*` (tệp mới, kể cả `s006_license/`) | S-006 | |
+| `bench/**`, `ui/**`, `scripts/` khác, `results/**` khác | **Không làn nào** | S-005 đọc `bench/workflows/score_run/` và `E:\LiveTranslateData\b004_functional\` |
+| Dữ liệu LibriSpeech | Ngoài kho | `E:\LiveTranslateData\public\librispeech\` |
+
+Ba làn không có tệp dùng chung. **Điều kiện chặn chung:** không làn nào sửa hay kết luận về bộ nhớ engine (chờ số đo của chủ dự án → E-009g). **Phối hợp CPU:** E-009f chạy e2e mô hình thật trước (báo `E-009f: E2E XONG`); S-006 chỉ chạy bước nặng khi chủ dự án gõ `chạy`. S-005 nhẹ, không cần phối hợp.
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
