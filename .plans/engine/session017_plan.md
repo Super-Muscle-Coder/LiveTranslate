@@ -38,6 +38,15 @@ Phiên có **hai nấc**, nấc 2 chỉ làm nếu nấc 1 chỉ ra việc an to
 3. `engine/workflows/recognize_speech/` và `engine/workflows/translate_text/` (khối checkpoint, `adapters.py`, `services.py`, `configs.toml`: `model_cache_max`, số luồng); `engine/workflows/assess_machine/`; `engine/main.py`, `engine/README_dev.md`.
 4. Tài liệu 02 Bảng 7.2 và mục về bộ nhớ.
 
+## Việc A — Vá nhỏ sau audit E-010 (C1, làm trước nấc 1)
+
+Audit E-010 (`audit_engine_session016.md`, mục 4) quyết định: cầu nối `native_dialogs` chưa kiểm nguồn của cửa sổ. Thêm một lớp phòng thủ nhỏ, trong `engine/cross_cutting/native_dialogs/` và `desktop_shell/`, không đụng hợp đồng:
+
+1. Mỗi phương thức công khai của cầu nối (`pick_pack_archive`, `pick_save_path`, `open_system_settings`) trước khi làm gì kiểm `window.get_current_url()` của cửa sổ pywebview: nguồn (scheme + host + cổng) phải **bằng** nguồn của máy chủ engine (`http://127.0.0.1:<cổng>`). Khác, hoặc không lấy được URL → trả lỗi định dạng đúng kiểu hiện có (không mở hộp thoại, không mở trang cài đặt). Nguồn đúng được trao vào qua Configs/tham số dựng (không đọc biến toàn cục); hàm lấy URL đứng sau cổng giả để test.
+2. Test: URL cùng nguồn → qua; nguồn khác (`https://example.com/`, `http://127.0.0.1:<cổng khác>`, `http://localhost:<cổng>` nếu chủ đích không cho), URL rỗng/không có cửa sổ → từ chối cả ba phương thức. Phép cắn: bỏ kiểm → test đỏ.
+3. Chạy thật: mở `--mode desktop` như e2e hiện có (`LT_DESKTOP_E2E=1`) và chứng minh cầu nối vẫn dùng được khi cửa sổ ở trang của ta (gọi `pick_pack_archive` bằng cách khác với hộp thoại thật khó tự động: chỉ cần chứng minh kiểm nguồn trả đúng ở mức đơn vị và không làm hỏng e2e).
+4. Không đổi tên/hình dạng ba lối vào (U-005 và giao diện dựa vào đó). Bộ test engine xanh 3 lần. Không tính vào thời gian nấc 1.
+
 ## Việc 1 — Bộ đo (nấc 1)
 
 Tạo công cụ đo trong thư mục **mới** `engine/tools/memprobe/` hoặc nơi bố cục engine cho phép đặt công cụ phát triển không vào bộ cài (nếu bố cục không có chỗ phù hợp, đặt trong `engine/tests/memprobe/` và ghi lý do; **không** đưa vào đường import của sản phẩm, để PyInstaller không gom). Công cụ:

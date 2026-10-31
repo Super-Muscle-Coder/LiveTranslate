@@ -10,9 +10,9 @@ Cột "Bằng chứng" ghi những gì Orchestrator **thực sự biết** đã 
 |---|---|---|---|
 | 1 | Chạy bộ cài không cần quyền admin, cài xong có biểu tượng mở được | P-002 + chủ dự án (máy sạch/VM) | Chưa có (P-002) |
 | 2 | Tên tài khoản Windows có dấu tiếng Việt | Agent (e2e) | E-009f: dịch chạy được với thư mục dữ liệu có dấu |
-| 3 | Mở ứng dụng: cửa sổ riêng, không cmd, không mở trình duyệt | E-010 + chủ dự án | Chưa có (E-010) |
-| 4 | Mở ứng dụng lần hai khi đang chạy (bấm đúp hai lần) | E-010 | Chưa có (E-010 Việc 6) |
-| 5 | Lần đầu: chưa có gói ngôn ngữ, ứng dụng nói rõ phải làm gì | P-002 + chủ dự án | Chưa rõ: cách giao gói cùng bộ cài chưa chốt |
+| 3 | Mở ứng dụng: cửa sổ riêng, không cmd, không mở trình duyệt | E-010 + chủ dự án | E-010: cửa sổ thật hiện (agent tự chạy, Orchestrator chưa chạy lại trên Windows); chưa nhìn bằng mắt |
+| 4 | Mở ứng dụng lần hai khi đang chạy (bấm đúp hai lần) | E-010 | Có test (mutex, hộp thông báo, mã 11); chưa thử bằng tay |
+| 5 | Cài xong là dùng được ngay: gói tiếng Anh/Việt và dịch hai chiều **đi cùng bộ cài, tự nạp**, người dùng không làm gì (chủ dự án chốt 31/10) | P-002 + chủ dự án | Chưa có (P-002 Việc 3); nếu nạp lỗi, ứng dụng nói rõ gói nào thiếu |
 | 6 | Gỡ cài đặt sạch (hỏi giữ hay xóa dữ liệu) | P-002 + chủ dự án | Chưa có (P-002) |
 | 7 | Cài lại/nâng cấp đè lên bản cũ, giữ cài đặt và gói | P-002 + chủ dự án | Chưa có (P-002) |
 | 8 | Máy không có mạng | Thiết kế (chạy cục bộ) | Chạy cục bộ theo thiết kế; chưa thử riêng trên bản cài |
@@ -25,7 +25,7 @@ Cột "Bằng chứng" ghi những gì Orchestrator **thực sự biết** đã 
 | 10 | Đổi chiều dịch giữa phiên | Agent | Có (đã đo ở S-001b/E-009; sau E-010 thử lại 1 lần bằng tay) |
 | 11 | Chỉ phụ đề (không dịch) | Agent | Có theo hợp đồng và test |
 | 12 | Phiên dài 1-3 giờ không chậm dần, không đầy RAM | Agent + chủ dự án | Có: B-005 3 giờ trên máy phát triển, Đạt |
-| 13 | Đóng cửa sổ giữa phiên: tắt sạch, không tiến trình treo | E-010 | Chưa có (E-010 Việc 3) |
+| 13 | Đóng cửa sổ giữa phiên: tắt sạch, không tiến trình treo | E-010 | E-010: `WM_CLOSE` → thoát 0, không tiến trình mồ côi (e2e thật của agent); test dừng phiên khi đóng có phép cắn |
 | 14 | Nhập gói zip bằng hộp chọn tệp; gói hỏng bị từ chối rõ ràng | Agent + chủ dự án | Một phần: nhập/kiểm gói có test; hộp chọn tệp desktop chưa |
 | 15 | Cài đặt (cỡ chữ, chủ đề, micro đã chọn) còn nguyên sau khi mở lại | Agent | Có test lưu cài đặt ở engine |
 | 16 | Xuất chẩn đoán để gửi báo lỗi | Agent + chủ dự án | Một phần: xuất qua web có; hộp "Lưu thành" desktop chưa |
