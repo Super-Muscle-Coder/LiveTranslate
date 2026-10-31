@@ -215,6 +215,7 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
   - Chủ dự án commit S-007 và audit B-005 (`CAC:` rồi `OAC:`).
   - Orchestrator: sửa tài liệu 02/04 theo O-3; chọn phiên tiếp (P-001: F3/F4/F5; U-006 + hợp đồng 1.2.1/1.3.0; E-010; E-009g ưu tiên thấp); giao bản chạy cho máy công ty khi bạn sẵn sàng (không phiếu đo).
   - **Ưu tiên bộ cài exe (31/10, chủ dự án chốt):** đợt 15 = E-010 (chế độ `desktop`, plan 016) ∥ P-001b (plan P-001b); đợt 16 = U-005 ∥ P-002 (bộ cài) ∥ E-009g (plan 017, thấp). Không ký số. Zip chỉ còn nội bộ. Plan và lane của đợt 15 chờ chủ dự án commit.
+  - **Nguyên tắc 31/10 (chủ dự án):** thực dụng, không kịch bản đo trên máy thử; bảo đảm ~80-90% tình huống phổ biến theo `.plans/owner/common_cases.md` (tiêu chí nghiệm thu bộ cài), phần hiếm chờ người dùng thật; chủ dự án tự kiểm tay ngắn gọn; chuốt giao diện (U-006: gọn, bỏ thông tin thừa) sau khi có bộ cài.
   - **Cổng chặng 2 đã bỏ (31/10, chủ dự án):** máy công ty là máy người dùng thật, giao bản chạy rồi để họ dùng tự do, lỗi phát sinh thì sửa; không kịch bản đo, không thu số trên máy đó. Trước khi giao: kiểm tay tinh gọn `.plans/owner/manual_checks_dev.md`. Ngưỡng Bảng 7.2 trên máy tối thiểu thật là **chưa kiểm**, không ghi đạt.
   - Tồn: P-001 (F3/F4/F5 của P-001a, N2 đồng ý phân phối đoạn hiệu chuẩn), U-006 (hợp đồng 1.2.1/1.3.0), E-010, P-002, O-4; sửa tài liệu 02/04 theo O-3.
   - Khi chủ dự án báo đóng phiên Orchestrator: viết báo cáo tổng hợp vào `.reviews/orchestrator_reports/`.
