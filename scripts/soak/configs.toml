@@ -1,0 +1,66 @@
+# Hằng số của build_soak_dataset.py và analyze_soak.py (S-007, phục vụ B-005). Mỗi dòng ghi nguồn.
+# Phần [verdict] là "Quy tắc chốt trước" của plan session010: KHÔNG đổi sau khi thấy số của lượt chạy.
+
+[dataset]
+# Plan 010 Việc 1: khối B = mọi đoạn selection tiếng Việt của các bộ này, theo thứ tự bộ rồi clip_id.
+sets = ["ds-clean", "ds-disfluent", "ds-fast", "ds-loud", "ds-mispron", "ds-quiet", "ds-slow", "ds-terms"]
+language = "vi"
+split = "selection"                   # tuyệt đối không "test" (bài học dự án: phần kiểm tra chỉ dùng một lần)
+silence_set = "ds-silence"            # 3 đoạn im lặng/nhiễu đặt cuối khối
+silence_split = "none"
+kind = "long_session"                 # data_schema dataset_kind (validate_dataset/configs.toml: dataset_kinds)
+dataset_id = "soak-b005"
+manifest_name = "dataset_manifest.json"
+audio_subdir = "audio"
+dry_clips_repeat = 2                  # --clips-limit: số lần lặp cố định (plan Việc 1)
+id_pattern = '^[a-z0-9._-]{1,64}$'    # formats.id của hợp đồng
+repeat_prefix = "r"
+repeat_min_digits = 2
+
+[timing]
+# nguồn: bench/workflows/run_replay/configs.toml  lead_silence_ms, gap_ms
+lead_silence_ms = 1000
+gap_ms = 2000
+
+[order]
+# Mức `minimum` ở 4 nhân giả lập (quyết định chủ dự án 31/10). Số luồng tính bằng R1-R6 của
+# engine/workflows/assess_machine (asr_threads_with_mt_cap, mt_threads_with_asr_max), không gõ tay.
+assess_machine_configs = "engine/workflows/assess_machine/configs.toml"
+tier = "minimum"
+cpu_core_limit = 4
+repeat_count = 1
+label = "b005"
+source_lang = "vi"
+target_lang = "en"
+# pack_archives lấy từ mẫu này (chỉ đọc); engine_data_root/out_dir đặt trong thư mục soak.
+template_order = "E:/LiveTranslateData/b004_functional/order_engine.json"
+engine_data_subdir = "engine_data"
+runs_subdir = "runs"
+
+[verdict]
+# nguồn: tài liệu 03 Bảng 6.1 số 11 ("không tăng quá 20%", "không tăng quá 10%")
+latency_max_percent = 120             # R2: p95 cuối <= 120% p95 đầu (finalize_ms và translation_ms)
+rss_max_percent = 110                 # R3: median rss_mb cuối <= 110% median đầu
+warmup_audio_s = 120                  # mốc đầu: bỏ 120 s âm thanh đầu của lần lặp 1 (khởi động)
+p95_percent = 95                      # nguồn: score_run/configs.toml p95_percent (thứ hạng gần nhất)
+# Báo kèm, không phải tiêu chí
+rss_peak_limit_mb = 2048              # tài liệu 02 Bảng 7.2, mức tối thiểu
+cpu_p95_limit_percent = 60
+segment_count_deviation_percent = 10
+sample_gap_limit_s = 5
+bytes_per_mb = 1048576
+
+[labels]
+machine_note = "giả lập 4 nhân trên máy phát triển; máy mức tối thiểu thật: chưa kiểm"
+pass = "đạt"
+fail = "không đạt"
+insufficient = "không đủ dữ liệu"
+
+[files]
+run_manifest = "run_manifest.json"
+session_error_event = "session_error"
+final_event = "final_emitted"
+translate_done_event = "translate_done"
+message_sent_event = "message_sent"
+session_start_event = "session_start"
+translation_kind = "translation"
