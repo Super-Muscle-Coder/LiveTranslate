@@ -2,8 +2,8 @@
 # workflow: translate_text
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-10-31#015
+# last_updated_at: 2026-10-31T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_text-EXP-001
@@ -27,6 +27,11 @@
 #       Bộ thuật ngữ được chụp một lần ở begin_translation (glossary_lookup gọi đúng một lần cho mỗi bộ cần): lưu bộ mới giữa phiên
 #       không ảnh hưởng phiên đang chạy. Đường trung gian chỉ dùng bộ người dùng của chiều tổng; bộ mặc định của hai gói không dùng.
 #       glossary_lookup là hàm do Main trao (workflow không import manage_glossary); nhãn khác 200 hoặc ngoại lệ coi như rỗng.
+#   - id: translate_text-EXP-005
+#     content: >
+#       sentencepiece 0.2.2 trên Windows không mở được đường dẫn không ASCII: Ct2Translator.load đọc tệp .model bằng Python
+#       (open rb) rồi SentencePieceProcessor(model_proto=bytes); lỗi đọc hoặc nội dung hỏng là PackInvalid không kèm đường dẫn.
+#       CTranslate2 và sherpa-onnx nạp được thư mục có dấu (kiểm e2e E-009f). Không chép mô hình sang thư mục tạm ASCII.
 #
 # UNSOLVED_PROBLEMS: []
 #

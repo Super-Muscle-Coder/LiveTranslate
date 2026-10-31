@@ -1,0 +1,32 @@
+{
+  "session": "S-006",
+  "model": "parakeet_tdt_0.6b_v2",
+  "dataset": "ds-clean",
+  "split": "selection",
+  "clips": 60,
+  "ref_words": 740,
+  "ref_words_expanded": 755,
+  "errors": 105,
+  "errors_expanded": 98,
+  "wer_official_percent": 14.18918918918919,
+  "wer_diagnostic_percent": 12.980132450331125,
+  "official_ci": [
+    10.222804718217562,
+    18.370165745856355
+  ],
+  "diagnostic_ci": [
+    9.114249037227214,
+    17.178770949720672
+  ],
+  "difference_points": -1.2090567388580649,
+  "difference_ci": [
+    -2.459170264689316,
+    -0.2254927726675433
+  ],
+  "difference_excludes_zero": true,
+  "bootstrap_rounds": 1000,
+  "bootstrap_seed": 20261030,
+  "clips_with_changed_error_count": 5,
+  "contraction_list": "irregular: won't->will not, can't->can not, cannot->can not, shan't->shall not, let's->let us, gonna->going to, wanna->want to, gotta->got to; suffixes: n't->not, 'll->will, 're->are, 've->have, 'm->am, 'd->would; 's -> is after he, here, how, it, she, that, there, what, when, where, who, why; other 's untouched",
+  "diagnostic_only": true
+}

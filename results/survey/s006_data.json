@@ -1,0 +1,24 @@
+{
+  "session": "S-006",
+  "source_page": "https://www.openslr.org/12/",
+  "archive_url": "https://www.openslr.org/resources/12/test-clean.tar.gz",
+  "md5sum_url": "https://www.openslr.org/resources/12/md5sum.txt",
+  "license": "CC BY 4.0",
+  "license_text_on_page": true,
+  "md5_expected": "32fa31d27d2e1cad72775fee3f4849a9",
+  "md5_actual": "32fa31d27d2e1cad72775fee3f4849a9",
+  "md5_match": true,
+  "archive_bytes": 346663984,
+  "local_dir": "E:\\LiveTranslateData\\public\\librispeech\\LibriSpeech\\test-clean",
+  "utterances": 2620,
+  "hours": 5.4035,
+  "seconds": 19452.48,
+  "speakers": 40,
+  "sample_rates": [
+    16000
+  ],
+  "model_card_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2/raw/ae9ad07059c7c739ffaf932226a8fe64ae2620b0/README.md",
+  "published_wer_percent_librispeech_clean": 1.69,
+  "downloaded_at": "2026-10-31T10:35:14.799545+07:00",
+  "date": "2026-10-31"
+}

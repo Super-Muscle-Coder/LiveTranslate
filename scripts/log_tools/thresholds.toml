@@ -1,0 +1,24 @@
+# Ngưỡng Bảng 7.2 (.docs/LiveTranslate_02_KyThuat.md, mục 7, "Bảng 7.2. Ngưỡng dùng để chốt các lựa chọn ở Phần 4"),
+# chép nguyên giá trị, đổi sang mili-giây. Đạt khi p95 <= ngưỡng ("không quá"). Cùng giá trị với
+# bench/workflows/summarize_runs/configs.toml [thresholds]. Công cụ không tự đặt số.
+# Bảng 7.2 đo khi nhận dạng và dịch chạy cùng lúc, trong lúc máy có tải nền điển hình.
+
+# "Thời gian từ khi người nói dứt câu đến khi bản dịch hiện, p95": tối thiểu 3 giây, khuyến nghị 2 giây
+[translation_ms_p95]
+minimum = 3000
+recommended = 2000
+
+# "... đến khi câu gốc được chốt, p95": tối thiểu 1,5 giây, khuyến nghị 1 giây
+[finalize_ms_p95]
+minimum = 1500
+recommended = 1000
+
+# "Thời gian từ khi bắt đầu nói đến khi chữ tạm đầu tiên hiện, p95": tối thiểu 1,5 giây, khuyến nghị 1 giây
+[first_text_ms_p95]
+minimum = 1500
+recommended = 1000
+
+# "Thời gian dịch một câu, p95": tối thiểu 0,5 giây, khuyến nghị 0,3 giây (đo trong engine)
+[translate_only_ms_p95]
+minimum = 500
+recommended = 300

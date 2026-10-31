@@ -1,0 +1,26 @@
+[
+  {
+    "file": "openslr_slr12_page.html",
+    "url": "https://www.openslr.org/12/",
+    "http_status": 200,
+    "bytes": 8245,
+    "sha256": "9b012c60f8fe6a5435f96cf034c042ffe4222e7936c88cb835671413e74a5301",
+    "fetched_at": "2026-10-31T10:33:11.672422+07:00"
+  },
+  {
+    "file": "md5sum.txt",
+    "url": "https://www.openslr.org/resources/12/md5sum.txt",
+    "http_status": 200,
+    "bytes": 600,
+    "sha256": "efe6522682d078fdcfd2c3b2d418a53a89683b342dd5147a769a41a7e021fe3f",
+    "fetched_at": "2026-10-31T10:33:12.404106+07:00"
+  },
+  {
+    "file": "parakeet_model_card_README.md",
+    "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2/raw/ae9ad07059c7c739ffaf932226a8fe64ae2620b0/README.md",
+    "http_status": 200,
+    "bytes": 23599,
+    "sha256": "e2d10f955eb14a871092de134d2e82a59f494f001a181111fb95c74805763c65",
+    "fetched_at": "2026-10-31T10:33:12.958749+07:00"
+  }
+]

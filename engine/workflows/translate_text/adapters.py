@@ -69,6 +69,19 @@ def read_json_in_pack(files_dir: str, relative_path: str):
         raise PackInvalid(f"cannot read {os.path.basename(relative_path)} ({type(exc).__name__})") from exc
 
 
+def _load_spm(spm, path: str, role: str):
+    """Nạp một mô hình SentencePiece bằng bytes; lỗi đọc hoặc nội dung hỏng thì PackInvalid (không kèm đường dẫn đầy đủ)."""
+    try:
+        with open(path, "rb") as f:
+            proto = f.read()
+    except OSError as exc:
+        raise PackInvalid(f"cannot read {role} sentencepiece model ({type(exc).__name__})") from exc
+    try:
+        return spm.SentencePieceProcessor(model_proto=proto)
+    except Exception as exc:
+        raise PackInvalid(f"cannot load {role} sentencepiece model ({type(exc).__name__})") from exc
+
+
 class Ct2Translator:
     """Bộ dịch của một gói ct2_seq2seq: CTranslate2 (CPU, int8) cùng hai mô hình SentencePiece."""
 
@@ -83,18 +96,15 @@ class Ct2Translator:
     def load(cls, pack: PackRuntimeInfo, required_files: list[str], threads: int, beam_size: int,
              max_decoding_length: int) -> "Ct2Translator":
         spm = _sentencepiece()
-        source_path = os.path.join(pack.files_dir, role_file(required_files, ROLE_SOURCE_SPM))
-        target_path = os.path.join(pack.files_dir, role_file(required_files, ROLE_TARGET_SPM))
+        source_name = role_file(required_files, ROLE_SOURCE_SPM)
+        target_name = role_file(required_files, ROLE_TARGET_SPM)
+        # sentencepiece trên Windows không mở được đường dẫn không ASCII: Python đọc bytes, thư viện nhận nội dung.
+        sp_source = _load_spm(spm, os.path.join(pack.files_dir, source_name), ROLE_SOURCE_SPM)
+        sp_target = _load_spm(spm, os.path.join(pack.files_dir, target_name), ROLE_TARGET_SPM)
         translator = _ctranslate2().Translator(
             pack.files_dir, device=DEVICE, compute_type=COMPUTE_TYPE, intra_threads=threads, inter_threads=1,
         )
-        return cls(
-            translator,
-            spm.SentencePieceProcessor(model_file=source_path),
-            spm.SentencePieceProcessor(model_file=target_path),
-            beam_size,
-            max_decoding_length,
-        )
+        return cls(translator, sp_source, sp_target, beam_size, max_decoding_length)
 
     def encode(self, text: str) -> list[str]:
         return self._sp_source.encode(text, out_type=str)

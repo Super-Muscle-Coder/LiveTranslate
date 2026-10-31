@@ -1,0 +1,44 @@
+# Hằng số của latency_from_log.py. Mọi giá trị chép từ bench/workflows/score_run/configs.toml (nguồn ghi cạnh từng dòng);
+# công cụ không tự đặt số. Đổi ở bench thì phải đổi ở đây (test đối chiếu bench nằm ở results/log_tools/s005_crosscheck.md).
+
+# nguồn: score_run/configs.toml  p95_percent (M2: p95 theo thứ hạng gần nhất, không nội suy)
+p95_percent = 95
+
+# nguồn: score_run/configs.toml  [log_fields].first_partial_update_index
+first_partial_update_index = 1
+
+# nguồn: score_run/configs.toml  [ui].clock_tolerance_ms
+clock_tolerance_ms = 20
+
+# nguồn: score_run/configs.toml  [ui].max_unacked_ratio
+max_unacked_ratio = 0.02
+
+# nguồn: score_run/configs.toml  [log_fields].decode_ms_pattern
+decode_ms_pattern = '^decode_ms=(\d+\.\d)$'
+
+# Số mẫu tối thiểu để so với ngưỡng. Plan S-005 không nêu số; chọn 1 (chỉ coi là "không đủ mẫu" khi không có mẫu nào).
+# Với n <= 20, p95 theo thứ hạng gần nhất chính là giá trị lớn nhất; báo cáo ghi chú điều đó.
+min_samples = 1
+p95_is_max_up_to_samples = 20
+
+# nguồn: score_run/configs.toml  [log_fields]  (detail của message_sent)
+[message_kinds]
+translation = "translation"
+partial = "source_partial"
+final = "source_final"
+
+# nguồn: score_run/configs.toml  [events]  (thuộc shared_values.log_event_names của hợp đồng)
+[events]
+partial = "partial_emitted"
+final = "final_emitted"
+translate_done = "translate_done"
+message_sent = "message_sent"
+clock_offset_estimated = "clock_offset_estimated"
+ui_rendered = "ui_rendered"
+session_start = "session_start"
+
+# Khóa trong session_start.detail (hợp đồng 1.2.0, chú thích log_event_names): cặp key=value nối bằng ';'.
+[session_detail]
+pair_separator = ";"
+value_separator = "="
+keys = ["engine_version", "app_version", "tier", "vad", "asr", "mt", "asr_threads", "mt_threads", "partials"]

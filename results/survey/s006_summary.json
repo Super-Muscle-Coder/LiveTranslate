@@ -1,0 +1,24 @@
+{
+  "session": "S-006",
+  "utterances": 2620,
+  "audio_hours": 5.4034666666666755,
+  "ref_words": 52576,
+  "errors": 1015,
+  "wer_percent": 1.9305386488131466,
+  "wer_ci": [
+    1.7697081130774535,
+    2.083490601645656
+  ],
+  "wer_expanded_percent": 1.8650793650793651,
+  "wer_expanded_ci": [
+    1.706208596518256,
+    2.0137350877519493
+  ],
+  "published_wer_percent": 1.69,
+  "rule_passed": true,
+  "bootstrap_rounds": 1000,
+  "bootstrap_seed": 20261030,
+  "d1a_official_percent": 14.18918918918919,
+  "d1a_diagnostic_percent": 12.980132450331125,
+  "recorded_at": "2026-10-31T13:47:47.993997+07:00"
+}

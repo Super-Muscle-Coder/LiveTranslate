@@ -449,3 +449,7 @@ Phần tự động (M1, `tests/web/test_mic_notices_ws.py`) chứng minh các t
 2. **Rút micro USB giữa phiên:** giao diện phải nhận thông báo `mic_lost` (mức `warn`), phiên vẫn "đang chạy". **Cắm lại:** nhận `mic_recovered` (mức `info`), nói tiếp thì phụ đề chạy tiếp.
 3. **Tắt quyền micro của Windows** (Cài đặt > Quyền riêng tư > Micrô) rồi gọi `POST /audio/probe` với thiết bị đó: trả `200` với `status = "open_failed"` (thiết bị có nhưng không mở được; thiết bị không còn trong danh sách mới là `424`).
 4. Ghi kết quả (đã thấy / không thấy từng thông báo) vào báo cáo phiên.
+
+## Đường dẫn có dấu (E-009f)
+
+`sentencepiece` trên Windows không mở được đường dẫn không ASCII, nên `Ct2Translator.load` đọc `.model` bằng Python và nạp bằng `model_proto` (bytes). Kiểm: `tests/translate_text/test_translate_text_spm_bytes.py` (giả + mô hình thật, `-m models`) và `tests/e2e/test_e2e_accented_path.py` (`import-pack` và `replay` vi->en, en->vi dưới `data_root` có dấu và dấu cách, `-m e2e`, chỉ Windows).

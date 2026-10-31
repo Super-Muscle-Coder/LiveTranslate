@@ -1,0 +1,2 @@
+{"session": "S-006", "step": "librispeech", "status": "ok", "model": "parakeet_tdt_0.6b_v2", "decoded_now": 3, "load_seconds": 4.985, "recorded_at": "2026-10-31T10:35:32.327157+07:00"}
+{"session": "S-006", "step": "librispeech", "status": "ok", "model": "parakeet_tdt_0.6b_v2", "decoded_now": 2617, "load_seconds": 3.791, "recorded_at": "2026-10-31T13:47:30.352058+07:00"}
