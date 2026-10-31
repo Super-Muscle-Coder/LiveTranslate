@@ -33,3 +33,6 @@ Soạn: Orchestrator, 23/10/2026. Hợp đồng hiện **1.1.0** (khóa). Mỗi 
 | 25 | Token đi trong query của WebSocket (trình duyệt không cho đặt tiêu đề); khi nối hỏng, trình duyệt tự in địa chỉ có token vào console | audit U-004 N2 | Rủi ro chấp nhận cho 1.0; phương án: vé WebSocket ngắn hạn lấy bằng `POST` có tiêu đề token | sau 1.0 |
 
 Mục chuyển từ các audit trước (chưa đóng, chờ plan tương ứng): gói đang dùng bị gỡ → 409 (E-006), chọn tuyến theo tầng máy (E-006), `stream_ms` sau khi mất micro (E-006), kiểm token/Host/Origin cho HTTP (E-007), `run_calibration` (E-008).
+
+
+> **Quyết định 31/10 (chủ dự án):** mục 22-24 **hoãn** tới U-006 (sửa chú thích + nâng phiên bản + sửa hằng số `1.2.0` ở `ui/src/logic/shared/tests/contract_support.ts`). Nếu trước đó có thay đổi hình dạng hợp đồng (ví dụ từ B-005) thì nâng một lần lên 1.3.0 và gộp ba mục này. **Cho tới lúc đó, đọc `asr_rtf` như sau:** (1) trong `machine_profile.measurements` / `calibration_clip_result` (engine): tải CPU của cả tiến trình trên mỗi giây âm thanh (đo 0,72-0,78); (2) `latency_stats.asr_rtf_median` (bench): thời gian giải mã câu chốt chia độ dài câu (đo 0,043). Hai đại lượng khác nhau, không so với nhau.

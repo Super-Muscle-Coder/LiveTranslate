@@ -124,6 +124,18 @@ Một làn nên không có tệp dùng chung nào để chia. Chạy một mình
 
 Một làn nên không có tệp dùng chung để chia. Không cần máy yên.
 
+## 2k. Bảng chủ — đợt 12: P-001a (một làn; cấu hình: `.plans/lanes/wave12.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | P-001a | Làn duy nhất; chủ mọi tệp dùng chung (`main.py`, `requirements.txt`, `configs/engine.toml`, `README_dev.md`). Việc 1-2: `sys.frozen`, ghim PyYAML |
+| `packaging/**` (thư mục mới, ngoài ba layer) | P-001a | Script dựng, spec, kiểm khói, bộ chạy thử (`portable_kit/`), `requirements-build.txt` |
+| `results/packaging/p001a_*` (tệp mới) | P-001a | Báo cáo, facts |
+| `ui/**` | **Không làn nào** | Chỉ đọc; `npm run build` ghi `ui/dist` (bị ignore) |
+| Đầu ra dựng | Ngoài kho | `E:\LiveTranslate_build\p001a\` |
+
+Một làn nên không có tệp dùng chung để chia. Không cần máy yên (không đo thời gian, không chạy `POST /machine/assess`).
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |
