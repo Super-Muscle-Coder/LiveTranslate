@@ -50,7 +50,7 @@ Trong lúc chạy phiên (mục 3), mở Task Manager → Chi tiết, chụp dò
 
 ## 7. Việc còn thiếu (Orchestrator biết, bạn chưa cần làm)
 
-**Chưa có công cụ tính ba đại lượng độ trễ (tới lúc giao diện vẽ) từ nhật ký engine thật.** `bench run-ui` cần Python và Playwright nên không chạy được trên máy công ty. Engine ghi đủ sự kiện (`final_emitted`, `message_sent`, `ui_rendered` qua `render_ack`), nên có thể tính offline từ `data\logs` bạn mang về. Đề xuất: một công cụ nhỏ ở `scripts/` (ngoài layer, không đổi hợp đồng) đọc nhật ký và in p50/p95. Việc này cần một phiên scripts riêng; Orchestrator đề xuất làm song song với P-001a, bạn quyết.
+**Công cụ tính độ trễ đã có (S-005, audit 31/10: Đạt).** Về nhà, chạy: `py -3.11 scripts\log_tools\latency_from_log.py <thư_mục_data\logs_mang_về>` (chi tiết ở `scripts\log_tools\README.md`). Hai điều cần nhớ ở máy thử: (1) mỗi phiên nói **ít nhất 20 câu chốt** (n < 20 thì p95 chỉ là giá trị lớn nhất, nhãn đạt / không đạt kém tin cậy); (2) nhật ký **không ghi chiều dịch**, nên bạn **ghi tay** chiều dịch và giờ bắt đầu của từng phiên vào giấy để ghép với kết quả. Bộ nhớ không nằm trong nhật ký, đo bằng Task Manager như mục trên.
 
 ## 8. Mang về
 
