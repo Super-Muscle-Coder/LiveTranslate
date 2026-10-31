@@ -1,7 +1,7 @@
-# Đợt 15: E-009g (engine) ∥ P-001b (packaging), hai làn rời nhau. Soạn 31/10/2026.
+# Đợt 15: E-010 (engine, chế độ desktop) ∥ P-001b (packaging), hai làn rời nhau. Soạn 31/10/2026 (E-009g dời sang đợt 16).
 # Dùng: check_scope.py --lanes-file .plans\lanes\wave15.toml <lệnh>. Chụp snapshot MỘT lần, sau commit plan đợt 15
 # (git status --short trống) và trước khi mở phiên.
-# Lưu ý: P-001b đọc engine/** lúc dựng trong khi E-009g đang sửa; zip của đợt này luôn dirty_tree=true, không phải bản giao.
+# Lưu ý: P-001b đọc engine/** lúc dựng trong khi E-010 đang sửa; zip của đợt này luôn dirty_tree=true, không phải bản giao.
 # [repo] chép từ wave14.toml.
 
 [repo]
@@ -15,11 +15,11 @@ always_forbidden = [
 ]
 orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
 
-[lanes.E-009g]
-title = "E-009g đo và quy trách nhiệm bộ nhớ giữ chỗ của engine, giảm nếu an toàn"
+[lanes.E-010]
+title = "E-010 chế độ desktop: cửa sổ pywebview, native_dialogs, lùi về web, một bản chạy"
 allow = [
   "engine/**",
-  "results/engine/e009g_*",
+  "results/engine/e010_*",
 ]
 
 [lanes.P-001b]

@@ -1,7 +1,7 @@
 # Prompt mở đầu — P-001b (làm chắc script dựng bản chạy di động)
 
 > Dán nguyên văn vào đầu phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, **máy cục bộ**).
-> - **Đợt 15, làn P-001b** chạy song song với E-009g: `.plans\lanes\wave15.toml`. Dự kiến 2-4 giờ. Không cần máy yên. Cần `py -3.11`, `git`, `node`/`npm` và mạng cho `pip`/`npm` (vào venv dựng và `ui/node_modules`).
+> - **Đợt 15, làn P-001b** chạy song song với E-010: `.plans\lanes\wave15.toml`. Dự kiến 2-4 giờ. Không cần máy yên. Cần `py -3.11`, `git`, `node`/`npm` và mạng cho `pip`/`npm` (vào venv dựng và `ui/node_modules`).
 > - Trước khi dán: `git status --short` trống và đã chụp snapshot (mục 2).
 
 ## 1. Vai trò và bối cảnh
@@ -10,7 +10,7 @@ Bạn là coding agent của Live Translate (WCA; hợp đồng **1.2.0**, khôn
 
 ## 2. Mục tiêu và phạm vi ghi
 
-Làm Việc 0-5 của `.plans/packaging/p001b_plan.md`. **Chỉ ghi** trong `packaging/**` và tệp **mới** `results/packaging/p001b_*`. Đầu ra dựng ở `E:\LiveTranslate_build\p001b\`. `engine/**` **chỉ đọc** (làn E-009g đang sửa nó).
+Làm Việc 0-5 của `.plans/packaging/p001b_plan.md`. **Chỉ ghi** trong `packaging/**` và tệp **mới** `results/packaging/p001b_*`. Đầu ra dựng ở `E:\LiveTranslate_build\p001b\`. `engine/**` **chỉ đọc** (làn E-010 đang sửa nó).
 
 ```
 py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave15.toml snapshot
@@ -34,7 +34,7 @@ Mọi thứ đã chốt trong plan. Gặp chuyện plan chưa nêu: chọn phư�
 3. Nguồn DLL VC++ hợp lệ chỉ là `System32` hoặc thư mục DLL của chính Python dựng; nguồn khác (Visual Studio, Insiders) → dừng, không tạo zip.
 4. Engine có thể đang bị sửa dở bởi làn kia: dựng hỏng do việc đó thì chạy lại sau ít phút; zip của phiên này luôn `dirty_tree: true`, không phải bản giao.
 5. Không giết tiến trình theo tên; chỉ tiến trình do script mở.
-6. Không làm N2 (đóng gói `cal_*.wav`); chờ quyết định chủ dự án.
+6. Không làm N2 (đóng gói `cal_*.wav`) và không viết README người dùng (thuộc P-002).
 
 ## 6. Điều không làm
 

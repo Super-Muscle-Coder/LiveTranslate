@@ -213,8 +213,9 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **Đợt 10 (30/10): E-009d Đạt (dừng đúng plan)** (`audit_engine_session013.md`). Công cụ che cửa sổ (Windows Terminal, console cổ điển, hiện/che/thu nhỏ) không tái hiện được lỗi trong 30 lần đo không có người thao tác; phát hiện `python.exe` của venv là bộ chuyển tiếp (cha-con), nên thí nghiệm E-009c chưa từng áp thiết lập lên engine thật. Chủ dự án tái hiện bằng tay (nhật ký): cmd bị che chậm 6/7 lần (`decode` en 1100-1800 ms, `below_minimum`), cạnh nhau nhanh 5/5; sau khi chạy script `apply_m1.py` (tắt `ProcessPowerThrottling` EXECUTION_SPEED trên cả hai tiến trình Python) và cmd vẫn bị che: **3/3 nhanh** (`decode` ~300 ms, chốt câu 837-883 ms). Khi chậm, cả ba lượt đều chậm: phép gộp nhiều lượt không cứu được.
 - **Việc kế tiếp:**
   - Chủ dự án commit S-007 và audit B-005 (`CAC:` rồi `OAC:`).
-  - Orchestrator: sửa tài liệu 02/04 theo O-3; chọn phiên tiếp (P-001: F3/F4/F5; U-006 + hợp đồng 1.2.1/1.3.0; E-010; E-009g ưu tiên thấp); phiếu Cổng chặng 2 trên máy công ty khi có cấu hình máy từ IT.
-  - Mang zip sang máy công ty theo `gate2_checklist.md` (giải nén vào đường dẫn ASCII cho tới khi có bản dựng sau E-009f).
+  - Orchestrator: sửa tài liệu 02/04 theo O-3; chọn phiên tiếp (P-001: F3/F4/F5; U-006 + hợp đồng 1.2.1/1.3.0; E-010; E-009g ưu tiên thấp); giao bản chạy cho máy công ty khi bạn sẵn sàng (không phiếu đo).
+  - **Ưu tiên bộ cài exe (31/10, chủ dự án chốt):** đợt 15 = E-010 (chế độ `desktop`, plan 016) ∥ P-001b (plan P-001b); đợt 16 = U-005 ∥ P-002 (bộ cài) ∥ E-009g (plan 017, thấp). Không ký số. Zip chỉ còn nội bộ. Plan và lane của đợt 15 chờ chủ dự án commit.
+  - **Cổng chặng 2 đã bỏ (31/10, chủ dự án):** máy công ty là máy người dùng thật, giao bản chạy rồi để họ dùng tự do, lỗi phát sinh thì sửa; không kịch bản đo, không thu số trên máy đó. Trước khi giao: kiểm tay tinh gọn `.plans/owner/manual_checks_dev.md`. Ngưỡng Bảng 7.2 trên máy tối thiểu thật là **chưa kiểm**, không ghi đạt.
   - Tồn: P-001 (F3/F4/F5 của P-001a, N2 đồng ý phân phối đoạn hiệu chuẩn), U-006 (hợp đồng 1.2.1/1.3.0), E-010, P-002, O-4; sửa tài liệu 02/04 theo O-3.
   - Khi chủ dự án báo đóng phiên Orchestrator: viết báo cáo tổng hợp vào `.reviews/orchestrator_reports/`.
 

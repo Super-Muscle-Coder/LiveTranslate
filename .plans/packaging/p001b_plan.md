@@ -15,11 +15,11 @@ P-001a dựng được zip chạy di động, nhưng script dựng còn bốn đ
 
 Phiên này chỉ **làm chắc script**; không thêm tính năng, không Inno Setup, không `desktop`, không ký số (E-010, P-001, P-002). Không đổi nội dung engine.
 
-**Về phạm vi N2** (đồng ý đóng gói `cal_vi.wav`/`cal_en.wav`, tiếng của chủ dự án): **không làm trong phiên này**; chờ quyết định của chủ dự án. Script chỉ cần không làm hỏng việc đó khi có (không thêm cờ liên quan).
+**Về phạm vi N2** (đồng ý đóng gói `cal_vi.wav`/`cal_en.wav`, tiếng của chủ dự án): **không làm trong phiên này**; chờ quyết định của chủ dự án. README và hướng dẫn cho người dùng lạ thuộc P-002 (bộ cài), không phải phiên này. Script chỉ cần không làm hỏng việc đó khi có (không thêm cờ liên quan).
 
 ## Làn và phạm vi ghi
 
-- Cấu hình: `.plans/lanes/wave15.toml`, làn `P-001b`. **Được ghi:** `packaging/**` và tệp **mới** `results/packaging/p001b_*`. **Chỉ đọc:** `engine/**` (làn E-009g đang sửa), `ui/**`, `bench/`, `scripts/`, `.contracts/`.
+- Cấu hình: `.plans/lanes/wave15.toml`, làn `P-001b`. **Được ghi:** `packaging/**` và tệp **mới** `results/packaging/p001b_*`. **Chỉ đọc:** `engine/**` (làn E-010 đang sửa), `ui/**`, `bench/`, `scripts/`, `.contracts/`.
 - Mọi đầu ra dựng ở `E:\LiveTranslate_build\p001b\` (khác `p001a`, để không đụng bản cũ). Luật L1-L9 của `.plans/lanes.md` mục 2 áp dụng. `pip` chỉ vào venv dựng (quy ước 16), không vào Python toàn cục hay `engine\.venv`.
 - **Hệ quả của làn song song:** `engine/**` có thể đang bị sửa dở trong lúc bạn dựng. Một lần dựng hỏng vì engine dở dang **không phải lỗi của bạn**: chạy lại sau ít phút; nếu hỏng ổn định mà bạn không sửa được trong làn, ghi vào báo cáo. Bản zip phát hành thật sẽ do chủ dự án dựng lại từ cây git sạch sau khi hai làn commit, nên mọi zip của phiên này có `dirty_tree: true` và **không** được coi là bản giao.
 
