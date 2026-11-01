@@ -189,6 +189,14 @@ Hai làn không có tệp dùng chung. P-001b **đọc** `engine/**` lúc dựng
 
 Ba làn không có tệp dùng chung. P-002 **đọc** `engine/**` và `ui/**` lúc dựng (không ghi); bộ cài dựng trong đợt này luôn `dirty_tree: true`. Cầu nối `native_dialogs`: E-009g chỉ thêm kiểm nguồn bên trong, **không đổi tên hay hình dạng ba lối vào** (U-005 dựa vào đó).
 
+## 2p. Bảng chủ — đợt 17: E-011 (cấu hình: `.plans/lanes/wave17.toml`)
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `engine/**` (trừ `engine/engine.py`, `engine/engine.pyproj`) | E-011 | Thực tế chỉ `capture_audio` và test |
+| `results/engine/e011_*` (tệp mới) | E-011 | |
+| `ui/**`, `packaging/**`, `bench/**`, `scripts/**`, `results/**` khác | **Không làn nào** | |
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

@@ -1,0 +1,22 @@
+# Đợt 17: E-011 (engine), một làn. Soạn 01/11/2026. Đợt vá lỗi sau kiểm tay bản giao 70147a1.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave17.toml <lệnh>. Chụp snapshot MỘT lần, sau commit plan đợt 17
+# (git status --short trống) và trước khi mở phiên.
+# [repo] chép từ wave16.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-011]
+title = "E-011 phát mic_recovered khi tiếng trở lại sau mic_silent (F-1 bản giao 70147a1)"
+allow = [
+  "engine/**",
+  "results/engine/e011_*",
+]
