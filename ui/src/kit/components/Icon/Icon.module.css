@@ -1,0 +1,35 @@
+.medium,
+.small {
+  flex: 0 0 auto;
+}
+
+.medium {
+  inline-size: var(--size-icon);
+  block-size: var(--size-icon);
+}
+
+.small {
+  inline-size: var(--size-icon-small);
+  block-size: var(--size-icon-small);
+}
+
+.glow {
+  filter: var(--glow-nav);
+}
+
+.spin {
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: the busy mark stays, but it no longer turns. */
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

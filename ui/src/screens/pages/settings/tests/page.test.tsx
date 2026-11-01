@@ -4,6 +4,7 @@ import type { ManageSettingsUiRouters, SettingsView, ViewResult } from '../../..
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SettingsPage } from '../SettingsPage'
+import { chooseOption, selectedValue } from '../../../../tests/select_support'
 
 afterEach(cleanup)
 
@@ -75,7 +76,7 @@ describe('opening the page', () => {
     mount()
     expect(await screen.findByText('Cỡ chữ phụ đề: 100%')).toBeTruthy()
     for (const name of ['Nhỏ hơn', 'Lớn hơn', 'Mặc định']) expect(button(name)).toBeTruthy()
-    expect((screen.getByLabelText('Chủ đề phụ đề') as HTMLSelectElement).value).toBe('system')
+    expect(selectedValue('Chủ đề phụ đề')).toBe('system')
     expect((screen.getByRole('switch', { name: 'Hiện dòng chữ nguồn' }) as HTMLInputElement).checked).toBe(true)
     const measurement = screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement
     expect(measurement.checked).toBe(false)
@@ -147,9 +148,8 @@ describe('changes (plan P6, P7)', () => {
   it('theme: choosing "Tối" sends "dark"; the preview scope changes', async () => {
     const t = mount()
     await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await act(async () => {
-      fireEvent.change(screen.getByLabelText('Chủ đề phụ đề'), { target: { value: 'dark' } })
-    })
+    chooseOption('Chủ đề phụ đề', 'dark')
+    await act(async () => undefined)
     expect(t.manageSettings.setTheme).toHaveBeenCalledWith('dark')
     expect(screen.getByText('Xin chào các bạn.').closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
   })
@@ -172,9 +172,8 @@ describe('changes (plan P6, P7)', () => {
   ])('%s on a change: the sentence, never "Đã lưu cài đặt."', async (_k, result) => {
     mount({ setTheme: vi.fn(async () => result) })
     await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await act(async () => {
-      fireEvent.change(screen.getByLabelText('Chủ đề phụ đề'), { target: { value: 'light' } })
-    })
+    chooseOption('Chủ đề phụ đề', 'light')
+    await act(async () => undefined)
     expect((await screen.findByText(result.message)).closest('[role="alert"]')).not.toBeNull()
     expect(screen.queryByText('Đã lưu cài đặt.')).toBeNull()
   })
@@ -184,9 +183,8 @@ describe('changes (plan P6, P7)', () => {
     const setTheme = vi.fn(() => new Promise((resolve) => (finish = resolve)))
     mount({ setTheme })
     await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await act(async () => {
-      fireEvent.change(screen.getByLabelText('Chủ đề phụ đề'), { target: { value: 'dark' } })
-    })
+    chooseOption('Chủ đề phụ đề', 'dark')
+    await act(async () => undefined)
     expect(button('Lớn hơn').disabled).toBe(true)
     expect((screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement).disabled).toBe(true)
     await act(async () => finish({ kind: 'ok', view: view({ theme: 'dark' }) }))

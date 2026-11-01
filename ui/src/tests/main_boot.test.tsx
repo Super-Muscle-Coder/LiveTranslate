@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { start } from '../main'
+import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
 const API = 'http://127.0.0.1:54321'
@@ -121,7 +122,7 @@ describe('Main with valid launch values', () => {
 
     let root: ReturnType<typeof start> | undefined
     await act(async () => {
-      root = start(container, raw)
+      root = start(container, raw, ALL_PAGES)
     })
     await waitFor(() => expect(sockets).toHaveLength(1))
 
@@ -150,6 +151,7 @@ describe('Main with valid launch values', () => {
     await act(async () => {
       ws.open()
     })
+    fireEvent.click(screen.getByRole('button', { name: 'Kết nối' }))
     await waitFor(() => expect(screen.getAllByText('Đã kết nối').length).toBeGreaterThan(0))
     const frame = {
       seq: 7,
@@ -172,9 +174,8 @@ describe('Main with valid launch values', () => {
     // received is not painted: no acknowledgement yet
     expect(ws.sent).toHaveLength(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kết nối' }))
     expect(screen.getByText('Số khung đã nhận').nextSibling?.textContent).toBe('1')
-    fireEvent.click(screen.getByRole('button', { name: 'Phụ đề' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mở phiên' }))
     expect(await screen.findByText('CÂU PHỤ ĐỀ RIÊNG TƯ')).toBeTruthy()
     // painted (two animation frames after the commit) -> exactly one render_ack for seq 7
     await waitFor(() => expect(ws.sent).toHaveLength(1))
@@ -209,20 +210,19 @@ describe('Main with valid launch values', () => {
     await act(async () => {
       start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}`)
     })
-    const alert = await screen.findByRole('alert')
-    expect(alert.textContent).toContain('Engine từ chối mã phiên')
+    await waitFor(() => expect(screen.getAllByRole('alert').some((a) => a.textContent?.includes('Engine từ chối mã phiên'))).toBe(true))
     expect(sockets).toHaveLength(0)
     expect(document.body.textContent).not.toContain(TOKEN)
   })
 })
 
 describe('Main: start-up calls and the subtitles-only window', () => {
-  it('the main window asks for the machine profile once the connection is ok, and shows the set-up page first', async () => {
+  it('the main window asks for the machine profile once the connection is ok, and shows the Mở phiên page first', async () => {
     stubEngine(engineOk)
     await act(async () => {
       start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}`)
     })
-    expect(await screen.findByRole('heading', { name: 'Chuẩn bị phiên' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Mở phiên' })).toBeTruthy()
     await waitFor(() => expect(fetchCalls.some((c) => c.url.includes('/machine/assess'))).toBe(true))
     expect(fetchCalls.filter((c) => c.url.includes('/machine/assess'))).toHaveLength(1)
     expect(screen.getByRole('navigation', { name: 'Các trang' })).toBeTruthy()
@@ -248,7 +248,7 @@ describe('Main: start-up calls and the subtitles-only window', () => {
     await act(async () => undefined)
     expect(fetchCalls.some((c) => c.url.includes('/machine/'))).toBe(false)
     expect(fetchCalls.some((c) => c.url.includes('/session/start'))).toBe(false)
-    expect(screen.getByRole('region', { name: 'Phụ đề' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Dòng phụ đề' })).toBeTruthy()
   })
 
   it('reloading a subtitles-only tab (no fragment) keeps it a subtitles-only tab and keeps its client_id', async () => {

@@ -2,8 +2,20 @@
   color: var(--color-text);
 }
 
+/* A window of its own: as tall as the window, a column, so one child can scroll inside it. */
 .fill {
-  min-height: var(--size-viewport-full);
+  display: flex;
+  flex-direction: column;
+  block-size: var(--size-viewport-full);
   background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.stretch {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-surface-panel);
   color: var(--color-text);
 }

@@ -2,35 +2,122 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  min-width: 0;
+}
+
+.grow {
+  flex: 1 1 var(--size-control-basis);
 }
 
 .label {
   font-weight: var(--font-weight-strong);
 }
 
-.select,
-.selectError {
+.anchor {
+  position: relative;
+}
+
+.control,
+.controlError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  inline-size: 100%;
   min-height: var(--size-touch-min);
-  padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width-md) solid var(--color-border);
+  padding: 0 var(--space-field) 0 var(--space-md);
+  border: var(--border-width-md) solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background: var(--color-surface-input);
   color: var(--color-text);
   font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-.selectError {
-  border-color: var(--color-text-danger);
+.control[aria-expanded='true'] {
+  border-color: var(--color-focus);
 }
 
-.select:disabled,
-.selectError:disabled {
+.controlError {
+  border-color: var(--color-text-warning);
+}
+
+.control:disabled,
+.controlError:disabled {
   opacity: var(--opacity-tentative);
   cursor: not-allowed;
 }
 
+.shown {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron,
+.chevronOpen {
+  display: flex;
+  color: var(--color-text-muted);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.list,
+.listUp {
+  position: absolute;
+  inset-inline: 0;
+  z-index: var(--layer-list);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: var(--size-list-max);
+  margin: 0;
+  padding: var(--space-xs);
+  overflow-y: auto;
+  border: var(--border-width-md) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-list);
+  box-shadow: var(--shadow-list);
+  list-style: none;
+}
+
+.list {
+  top: 100%;
+  margin-top: var(--space-xs);
+}
+
+.listUp {
+  bottom: 100%;
+  margin-bottom: var(--space-xs);
+}
+
+.option,
+.optionChosen,
+.optionActive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--size-touch-small);
+  padding: 0 var(--space-field);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.optionChosen {
+  background: var(--color-surface-option-selected);
+}
+
+.optionActive {
+  background: var(--color-surface-control-hover);
+}
+
 .error {
   margin: 0;
-  color: var(--color-text-danger);
+  color: var(--color-text-warning);
   font-size: var(--font-size-sm);
 }

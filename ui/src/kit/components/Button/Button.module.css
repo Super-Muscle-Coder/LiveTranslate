@@ -1,22 +1,80 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
   min-height: var(--size-touch-min);
   padding: var(--space-sm) var(--space-lg);
-  border: var(--border-width-md) solid var(--color-accent);
+  border: var(--border-width-md) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
   font: inherit;
-  font-weight: var(--font-weight-strong);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: opacity var(--duration-short);
+  transition:
+    background-color var(--duration-short),
+    opacity var(--duration-short);
 }
 
-.secondary {
-  background: var(--color-surface-raised);
-  color: var(--color-accent);
+.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.ghost {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-control);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.warning {
+  min-height: var(--size-touch-small);
+  background: var(--color-text-warning);
+  color: var(--color-on-warning);
+  font-size: var(--font-size-control);
+}
+
+.stop {
+  border-color: var(--color-text-warning);
+  background: transparent;
+  color: var(--color-text-warning);
+}
+
+.iconOnly {
+  inline-size: var(--size-touch-min);
+  padding: 0;
+}
+
+/* Hover, then the busy and disabled looks last: they win over hover by order (same specificity) and need no :not(). */
+.primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.ghost:hover {
+  background: var(--color-surface-control-hover);
+}
+
+.stop:hover {
+  background: var(--color-surface-warning);
+}
+
+.primary[aria-busy='true'] {
+  background: var(--color-accent-busy);
+  color: var(--color-text);
+  cursor: progress;
 }
 
 .button:disabled {
-  opacity: 0.5;
   cursor: not-allowed;
+}
+
+.primary:disabled:not([aria-busy='true']),
+.ghost:disabled,
+.warning:disabled,
+.stop:disabled {
+  border-color: transparent;
+  background: var(--color-surface-disabled);
+  color: var(--color-text-dim);
 }

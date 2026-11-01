@@ -5,6 +5,7 @@ import type { SessionView } from '../../../../logic/workflows/choose_session/rou
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { MachineCheckPage } from '../MachineCheckPage'
+import { chooseOption, optionTexts } from '../../../../tests/select_support'
 
 afterEach(cleanup)
 
@@ -209,11 +210,9 @@ describe('choosing a tier (M7)', () => {
   it('lists "Tự động (theo lần đo)" first; picking another asks Routers with the id', async () => {
     const t = mount()
     await screen.findByRole('table', { name: 'Phần cứng của máy' })
-    const select = screen.getByLabelText('Mức máy dùng cho phiên dịch') as HTMLSelectElement
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Tự động (theo lần đo)', 'Mức tối thiểu'])
-    await act(async () => {
-      fireEvent.change(select, { target: { value: 'minimum' } })
-    })
+    expect(optionTexts('Mức máy dùng cho phiên dịch')).toEqual(['Tự động (theo lần đo)', 'Mức tối thiểu'])
+    fireEvent.click(within(screen.getByRole('listbox', { name: 'Mức máy dùng cho phiên dịch' })).getByText('Mức tối thiểu'))
+    await act(async () => undefined)
     expect(t.checkMachine.chooseTier).toHaveBeenCalledWith({ choiceId: 'minimum' })
   })
 
@@ -221,9 +220,8 @@ describe('choosing a tier (M7)', () => {
     const chooseTier = vi.fn(async () => sys('ERR_CONFLICT', 'Đang có phiên dịch hoặc đang đo. Dừng phiên rồi thử lại.'))
     mount({ chooseTier })
     await screen.findByRole('table', { name: 'Phần cứng của máy' })
-    await act(async () => {
-      fireEvent.change(screen.getByLabelText('Mức máy dùng cho phiên dịch'), { target: { value: 'minimum' } })
-    })
+    chooseOption('Mức máy dùng cho phiên dịch', 'minimum')
+    await act(async () => undefined)
     expect(await screen.findByText('Đang có phiên dịch hoặc đang đo. Dừng phiên rồi thử lại.')).toBeTruthy()
     expect(screen.getByText('Chi tiết kỹ thuật')).toBeTruthy()
   })

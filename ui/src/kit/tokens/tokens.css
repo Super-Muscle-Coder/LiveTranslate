@@ -1,140 +1,242 @@
 /* The only file where raw presentation values (colours, lengths, durations) may appear (R7).
    Two tiers: --base-* are raw values, referenced only here; components use the role tokens below.
-   Themes: the role tokens follow prefers-color-scheme on :root; a ThemeScope element with data-theme="light" or "dark"
-   sets them itself, so the choice of the user setting subtitle_theme applies inside that element. */
+   U-006a (Q4, Q5, Q6): the application is always dark (the role tokens on :root are the dark ones); lengths are rem so the
+   browser text size scales the whole layout; fonts are the system ones (no download, the app runs offline).
+   A ThemeScope sets data-theme itself: light / dark force the role tokens inside that element, system follows
+   prefers-color-scheme (subtitle_theme "Theo hệ thống" applies to the subtitle panel and the subtitles-only window only). */
 :root {
-  /* base tier */
-  --base-gray-0: #fff;
-  --base-gray-50: #f4f6f8;
-  --base-gray-200: #d5dbe1;
-  --base-gray-600: #4a5560;
-  --base-gray-900: #17202a;
-  --base-gray-950: #0d1218;
-  --base-gray-100-dark: #e6ebf0;
-  --base-gray-400-dark: #a9b4bf;
-  --base-gray-800-dark: #1f2a35;
+  /* base tier: colours */
+  --base-ink-950: #0f1115;
+  --base-ink-925: #12151a;
+  --base-ink-900: #14171c;
+  --base-ink-875: #171a20;
+  --base-ink-850: #1c2028;
+  --base-ink-825: #1f2530;
+  --base-ink-800: #232833;
+  --base-ink-750: #2a303b;
+  --base-line-700: #262b34;
+  --base-line-600: #343a45;
+  --base-snow-0: #fff;
+  --base-snow-100: #f4f5f7;
+  --base-snow-300: #c9ced6;
+  --base-snow-400: #a9b0bc;
+  --base-snow-500: #8a92a0;
+  --base-blue-500: #5b9bff;
+  --base-blue-400: #7bb0ff;
+  --base-blue-300: #8db8ff;
+  --base-blue-900: #22304a;
+  --base-navy-950: #0b1324;
+  --base-green-400: #5fd39a;
+  --base-green-950: #12301a;
+  --base-amber-300: #ffb074;
+  --base-amber-100: #e3d3c4;
+  --base-amber-950: #2a1f15;
+  --base-amber-800: #5c3d22;
+  --base-amber-ink: #1e1408;
+  --base-red-300: #ffa3a3;
+  --base-red-950: #3d1414;
+
+  /* base tier: the light palette (only inside a light subtitle scope) */
+  --base-paper-50: #f4f6f8;
+  --base-paper-200: #d5dbe1;
+  --base-paper-600: #4a5560;
+  --base-paper-900: #17202a;
   --base-blue-700: #0b4f9c;
-  --base-blue-300: #8ec1ff;
   --base-green-50: #e7f6ea;
   --base-green-800: #1b5e20;
-  --base-green-900-dark: #12301a;
-  --base-green-300-dark: #8be0a0;
   --base-amber-50: #fff3dc;
   --base-amber-900: #6b4200;
-  --base-amber-900-dark: #3a2a08;
-  --base-amber-300-dark: #ffd27a;
   --base-red-50: #fdeaea;
   --base-red-800: #9b1c1c;
-  --base-red-900-dark: #3d1414;
-  --base-red-300-dark: #ffa3a3;
-  --base-space-1: 4px;
-  --base-space-2: 8px;
-  --base-space-4: 16px;
-  --base-space-6: 24px;
-  --base-font-1: 13px;
-  --base-font-2: 15px;
-  --base-font-3: 18px;
-  --base-font-4: 24px;
-  --base-font-5: 32px;
-  --base-font-6: 44px;
-  --base-radius-1: 8px;
+
+  /* base tier: lengths (rem; 1rem = the browser text size) */
+  --base-space-1: 0.25rem;
+  --base-space-2: 0.5rem;
+  --base-space-3: 0.75rem;
+  --base-space-4: 1rem;
+  --base-space-5: 1.25rem;
+  --base-space-6: 1.5rem;
+  --base-space-8: 2rem;
+  --base-space-10: 2.5rem;
+  --base-font-1: 0.8125rem;
+  --base-font-1b: 0.875rem;
+  --base-font-2: 0.9375rem;
+  --base-font-2b: 1rem;
+  --base-font-3: 1.125rem;
+  --base-font-4: 1.5rem;
+  --base-font-5: 2rem;
+  --base-font-6: 2.75rem;
+  --base-font-7: 1.75rem;
+  --base-radius-1: 0.5rem;
+  --base-radius-2: 0.625rem;
+  --base-radius-3: 0.75rem;
+  --base-radius-pill: 1.25rem;
   --base-border-1: 1px;
   --base-border-2: 2px;
   --base-border-4: 4px;
-  --base-width-content: 720px;
-  --base-width-wide: 1280px;
+  --base-width-content: 45rem;
+  --base-width-wide: 80rem;
+  --base-width-nav: 13.75rem;
+  --base-width-main: 35rem;
+  --base-width-card: 21.25rem;
+  --base-width-control: 13.75rem;
+  --base-width-button: 9.75rem;
+  --base-width-list: 26rem;
   --base-height-viewport: 100vh;
-  --base-height-meter: 12px;
-  --base-height-stage: 320px;
-  --base-touch: 44px;
-  --base-width-dialog: 480px;
-  --base-height-scroll: 240px;
-  --base-toggle: 24px;
+  --base-height-meter: 0.5rem;
+  --base-height-stage: 20rem;
+  --base-height-panel: 24rem;
+  --base-touch: 2.75rem;
+  --base-touch-small: 2.25rem;
+  --base-width-dialog: 30rem;
+  --base-height-scroll: 15rem;
+  --base-toggle: 1.5rem;
+  --base-icon: 1.25rem;
+  --base-icon-small: 0.875rem;
   --base-layer-overlay: 10;
+  --base-layer-list: 6;
   --base-motion-1: 120ms;
+  --base-motion-spin: 800ms;
   --base-motion-pulse: 1400ms;
   --base-opacity-muted: 0.6;
   --base-opacity-backdrop: 0.5;
+  --base-shadow-list: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+  --base-shadow-pill: 0 0.375rem 1.25rem rgb(0 0 0 / 40%);
+  --base-glow-nav: drop-shadow(0 0 0.375rem rgb(141 184 255 / 75%));
   --base-font-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
+  --base-font-system: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
 
-  /* role tier: light */
-  --color-text: var(--base-gray-900);
-  --color-text-muted: var(--base-gray-600);
-  --color-surface: var(--base-gray-50);
-  --color-surface-raised: var(--base-gray-0);
-  --color-border: var(--base-gray-200);
-  --color-accent: var(--base-blue-700);
-  --color-on-accent: var(--base-gray-0);
-  --color-focus: var(--base-blue-700);
-  --color-surface-ok: var(--base-green-50);
-  --color-text-ok: var(--base-green-800);
-  --color-surface-warning: var(--base-amber-50);
-  --color-text-warning: var(--base-amber-900);
-  --color-surface-danger: var(--base-red-50);
-  --color-text-danger: var(--base-red-800);
+  /* role tier: dark (the application) */
+  --color-text: var(--base-snow-100);
+  --color-text-strong: var(--base-snow-0);
+  --color-text-muted: var(--base-snow-400);
+  --color-text-dim: var(--base-snow-500);
+  --color-surface: var(--base-ink-950);
+  --color-surface-nav: var(--base-ink-900);
+  --color-surface-card: var(--base-ink-875);
+  --color-surface-panel: var(--base-ink-925);
+  --color-surface-raised: var(--base-ink-875);
+  --color-surface-input: var(--base-ink-950);
+  --color-surface-control: var(--base-ink-850);
+  --color-surface-control-hover: var(--base-ink-800);
+  --color-surface-selected: var(--base-ink-825);
+  --color-surface-option-selected: var(--base-blue-900);
+  --color-surface-disabled: var(--base-ink-750);
+  --color-surface-list: var(--base-ink-875);
+  --color-border: var(--base-line-700);
+  --color-border-strong: var(--base-line-600);
+  --color-accent: var(--base-blue-500);
+  --color-accent-hover: var(--base-blue-400);
+  --color-accent-text: var(--base-blue-300);
+  --color-accent-busy: var(--base-blue-900);
+  --color-on-accent: var(--base-navy-950);
+  --color-focus: var(--base-blue-300);
+  --color-surface-ok: var(--base-green-950);
+  --color-text-ok: var(--base-green-400);
+  --color-surface-warning: var(--base-amber-950);
+  --color-border-warning: var(--base-amber-800);
+  --color-text-warning: var(--base-amber-300);
+  --color-text-warning-body: var(--base-amber-100);
+  --color-on-warning: var(--base-amber-ink);
+  --color-surface-danger: var(--base-red-950);
+  --color-text-danger: var(--base-red-300);
+  --color-meter-fill: var(--base-green-400);
   --space-xs: var(--base-space-1);
   --space-sm: var(--base-space-2);
   --space-md: var(--base-space-4);
   --space-lg: var(--base-space-6);
-  --space-xl: var(--base-space-6);
+  --space-xl: var(--base-space-8);
+  --space-card: var(--base-space-5);
+  --space-field: var(--base-space-3);
+  --space-gutter: var(--base-space-10);
   --font-size-sm: var(--base-font-1);
+  --font-size-control: var(--base-font-1b);
   --font-size-md: var(--base-font-2);
   --font-size-lg: var(--base-font-3);
   --font-size-xl: var(--base-font-4);
-  --font-size-subtitle-source: var(--base-font-5);
-  --font-size-subtitle-translation: var(--base-font-6);
+  --font-size-subtitle-source: var(--base-font-2b);
+  --font-size-subtitle-translation: var(--base-font-7);
+  --font-size-subtitle-source-large: var(--base-font-5);
+  --font-size-subtitle-translation-large: var(--base-font-6);
   --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --font-weight-strong: 700;
   --line-height-md: 1.5;
-  --radius-md: var(--base-radius-1);
+  --radius-sm: var(--base-radius-1);
+  --radius-md: var(--base-radius-2);
+  --radius-card: var(--base-radius-3);
+  --radius-pill: var(--base-radius-pill);
   --border-width-md: var(--base-border-1);
   --border-width-focus: var(--base-border-2);
   --border-width-marker: var(--base-border-4);
   --size-content-max: var(--base-width-content);
   --size-content-wide: var(--base-width-wide);
+  --size-nav-basis: var(--base-width-nav);
+  --size-main-basis: var(--base-width-main);
+  --size-card-basis: var(--base-width-card);
+  --size-control-basis: var(--base-width-control);
+  --size-button-min: var(--base-width-button);
+  --size-list-max: var(--base-width-list);
   --size-viewport-full: var(--base-height-viewport);
   --size-touch-min: var(--base-touch);
+  --size-touch-small: var(--base-touch-small);
+  --size-icon: var(--base-icon);
+  --size-icon-small: var(--base-icon-small);
   --size-meter-height: var(--base-height-meter);
   --size-dialog-max: var(--base-width-dialog);
   --size-scroll-box: var(--base-height-scroll);
   --size-toggle: var(--base-toggle);
+  --size-panel-min: var(--base-height-panel);
   --layer-overlay: var(--base-layer-overlay);
+  --layer-list: var(--base-layer-list);
   --opacity-backdrop: var(--base-opacity-backdrop);
   --font-family-mono: var(--base-font-mono);
+  --font-family-system: var(--base-font-system);
   --size-subtitle-stage-min: var(--base-height-stage);
   --duration-short: var(--base-motion-1);
+  --duration-spin: var(--base-motion-spin);
   --duration-pulse: var(--base-motion-pulse);
   --opacity-tentative: var(--base-opacity-muted);
+  --shadow-list: var(--base-shadow-list);
+  --shadow-pill: var(--base-shadow-pill);
+  --glow-nav: var(--base-glow-nav);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text: var(--base-gray-100-dark);
-    --color-text-muted: var(--base-gray-400-dark);
-    --color-surface: var(--base-gray-950);
-    --color-surface-raised: var(--base-gray-800-dark);
-    --color-border: var(--base-gray-600);
-    --color-accent: var(--base-blue-300);
-    --color-on-accent: var(--base-gray-950);
-    --color-focus: var(--base-blue-300);
-    --color-surface-ok: var(--base-green-900-dark);
-    --color-text-ok: var(--base-green-300-dark);
-    --color-surface-warning: var(--base-amber-900-dark);
-    --color-text-warning: var(--base-amber-300-dark);
-    --color-surface-danger: var(--base-red-900-dark);
-    --color-text-danger: var(--base-red-300-dark);
+/* A scope that follows the system: the light palette when the system is light, the dark one (from :root) otherwise. */
+@media (prefers-color-scheme: light) {
+  [data-theme='system'] {
+    --color-text: var(--base-paper-900);
+    --color-text-strong: var(--base-paper-900);
+    --color-text-muted: var(--base-paper-600);
+    --color-text-dim: var(--base-paper-600);
+    --color-surface: var(--base-paper-50);
+    --color-surface-panel: var(--base-snow-0);
+    --color-surface-raised: var(--base-snow-0);
+    --color-border: var(--base-paper-200);
+    --color-accent: var(--base-blue-700);
+    --color-on-accent: var(--base-snow-0);
+    --color-focus: var(--base-blue-700);
+    --color-surface-ok: var(--base-green-50);
+    --color-text-ok: var(--base-green-800);
+    --color-surface-warning: var(--base-amber-50);
+    --color-text-warning: var(--base-amber-900);
+    --color-surface-danger: var(--base-red-50);
+    --color-text-danger: var(--base-red-800);
   }
 }
 
-/* An explicit theme inside a ThemeScope wins over the system one (the attribute sits on the element itself). */
 [data-theme='light'] {
-  --color-text: var(--base-gray-900);
-  --color-text-muted: var(--base-gray-600);
-  --color-surface: var(--base-gray-50);
-  --color-surface-raised: var(--base-gray-0);
-  --color-border: var(--base-gray-200);
+  --color-text: var(--base-paper-900);
+  --color-text-strong: var(--base-paper-900);
+  --color-text-muted: var(--base-paper-600);
+  --color-text-dim: var(--base-paper-600);
+  --color-surface: var(--base-paper-50);
+  --color-surface-panel: var(--base-snow-0);
+  --color-surface-raised: var(--base-snow-0);
+  --color-border: var(--base-paper-200);
   --color-accent: var(--base-blue-700);
-  --color-on-accent: var(--base-gray-0);
+  --color-on-accent: var(--base-snow-0);
   --color-focus: var(--base-blue-700);
   --color-surface-ok: var(--base-green-50);
   --color-text-ok: var(--base-green-800);
@@ -145,18 +247,21 @@
 }
 
 [data-theme='dark'] {
-  --color-text: var(--base-gray-100-dark);
-  --color-text-muted: var(--base-gray-400-dark);
-  --color-surface: var(--base-gray-950);
-  --color-surface-raised: var(--base-gray-800-dark);
-  --color-border: var(--base-gray-600);
-  --color-accent: var(--base-blue-300);
-  --color-on-accent: var(--base-gray-950);
+  --color-text: var(--base-snow-100);
+  --color-text-strong: var(--base-snow-0);
+  --color-text-muted: var(--base-snow-400);
+  --color-text-dim: var(--base-snow-500);
+  --color-surface: var(--base-ink-950);
+  --color-surface-panel: var(--base-ink-925);
+  --color-surface-raised: var(--base-ink-875);
+  --color-border: var(--base-line-700);
+  --color-accent: var(--base-blue-500);
+  --color-on-accent: var(--base-navy-950);
   --color-focus: var(--base-blue-300);
-  --color-surface-ok: var(--base-green-900-dark);
-  --color-text-ok: var(--base-green-300-dark);
-  --color-surface-warning: var(--base-amber-900-dark);
-  --color-text-warning: var(--base-amber-300-dark);
-  --color-surface-danger: var(--base-red-900-dark);
-  --color-text-danger: var(--base-red-300-dark);
+  --color-surface-ok: var(--base-green-950);
+  --color-text-ok: var(--base-green-400);
+  --color-surface-warning: var(--base-amber-950);
+  --color-text-warning: var(--base-amber-300);
+  --color-surface-danger: var(--base-red-950);
+  --color-text-danger: var(--base-red-300);
 }

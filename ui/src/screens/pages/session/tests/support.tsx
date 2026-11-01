@@ -1,0 +1,237 @@
+// Shared test double for the "Mở phiên" page and the subtitles-only window: every Router the two hooks call, as fakes.
+import { act, render } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { vi } from 'vitest'
+import type { MachineView } from '../../../../logic/workflows/check_machine_ui/routers'
+import type { ConnectionView } from '../../../../logic/workflows/connect_engine/routers'
+import type { ProbeView, SessionView, SetupView, StopView, ViewResult as ChooseResult } from '../../../../logic/workflows/choose_session/routers'
+import type { SettingsView } from '../../../../logic/workflows/manage_settings_ui/routers'
+import type { OpenWindowView, SubtitleBoardView, SubtitleLineView, ViewResult } from '../../../../logic/workflows/show_subtitles/routers'
+import { ScreenSettingsContext } from '../../../layer_settings'
+import { LogicContext } from '../../../logic_context'
+import type { LogicRouters } from '../../../logic_context'
+import { NavigationContext } from '../../../navigation_context'
+import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
+
+export const SESSION = 's20261025T090000-a1b2'
+export const FOLLOW_MS = 10_000
+
+// A manual animation-frame clock: nothing runs until the test says a frame has passed.
+let queue: Map<number, FrameRequestCallback>
+let nextId: number
+export function stubFrames() {
+  queue = new Map()
+  nextId = 0
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    nextId += 1
+    queue.set(nextId, cb)
+    return nextId
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => queue.delete(id))
+}
+export const frame = () =>
+  act(() => {
+    const due = [...queue.values()]
+    queue.clear()
+    for (const cb of due) cb(0)
+  })
+// Applying a board takes one animation frame; acknowledging it takes two more after the commit.
+export const paint = async () => {
+  await frame()
+  await frame()
+  await frame()
+}
+
+export const idle: SessionView = { running: false, recordsText: false, runningText: null, canStart: true, canStop: false }
+export const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true }
+
+export const setupView = (over: Partial<SetupView> = {}): SetupView => ({
+  devices: [
+    { id: '', label: 'Micro mặc định của hệ thống' },
+    { id: 'WASAPI||USB Mic', label: 'USB Mic (WASAPI)' },
+  ],
+  selectedDeviceId: '',
+  directions: [
+    { id: 'vi>en', label: 'Tiếng Việt → Tiếng Anh', sourceLang: 'vi', targetLang: 'en', subtitlesOnly: false },
+    { id: 'vi>vi', label: 'Chỉ phụ đề: tiếng việt', sourceLang: 'vi', targetLang: 'vi', subtitlesOnly: true },
+  ],
+  selectedDirectionId: 'vi>en',
+  noDirectionText: null,
+  probeReminder: 'Hãy nói bình thường trong lúc thử.',
+  session: idle,
+  ...over,
+})
+
+export const machineReady: MachineView = {
+  status: 'ready',
+  severity: 'ok',
+  tierText: 'Mức khuyến nghị',
+  sourceText: 'Đã đo trên máy này',
+  adviceTexts: ['Cắm sạc để máy chạy nhanh hơn.'],
+  progressText: null,
+  failureText: null,
+}
+
+export const probeView = (over: Partial<ProbeView> = {}): ProbeView => ({
+  severity: 'ok',
+  statusText: 'Micro thu được tiếng bình thường.',
+  levelFraction: 0.66,
+  levelText: '-20,0 dBFS',
+  qualityNote: null,
+  guide: null,
+  ...over,
+})
+
+export const guide = {
+  title: 'Không mở được micro',
+  steps: ['Cài đặt Windows → Quyền riêng tư và bảo mật → Micro.', 'Bật “Cho phép ứng dụng máy tính truy cập micro”.', 'Quay lại đây, bấm Thử micro.'],
+  linkLabel: 'Mở cài đặt quyền micro',
+  linkHref: 'ms-settings:privacy-microphone',
+  note: 'Quyền micro của trình duyệt không liên quan.',
+}
+
+export const sys = (code: string, message: string): ViewResult<never> => ({ kind: 'rejected', origin: 'system', code, message, fieldErrors: {} })
+
+export const line = (over: Partial<SubtitleLineView> = {}): SubtitleLineView => ({
+  key: `${SESSION}:1`,
+  sourceStable: 'Xin chào.',
+  sourceTentative: '',
+  sourceFinal: true,
+  translation: 'Hello.',
+  sourceLang: 'vi',
+  translationLang: 'en',
+  ...over,
+})
+
+export const board = (over: Partial<SubtitleBoardView> = {}): SubtitleBoardView => ({
+  lines: [line()],
+  phase: 'running',
+  phaseText: 'Đang nghe',
+  noticeText: null,
+  noticeSeverity: null,
+  noticeGuide: null,
+  paintTarget: { seq: 5, sessionId: SESSION },
+  ...over,
+})
+
+export const settings = (over: Partial<SettingsView> = {}): SettingsView => ({
+  uiLanguage: 'vi',
+  fontScale: 1,
+  fontScaleText: '100%',
+  theme: 'system',
+  showSourceLine: true,
+  measurementMode: false,
+  glossaryEnabled: true,
+  canSmaller: true,
+  canLarger: true,
+  selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
+  ...over,
+})
+
+export const connection = (over: Partial<ConnectionView> = {}): ConnectionView => ({
+  phase: 'open',
+  severity: 'ok',
+  phaseLabel: 'Đã kết nối',
+  statusMessage: null,
+  clientIdText: 'x',
+  framesReceivedText: '0',
+  lastSeqText: '—',
+  clockOffsetText: '—',
+  roundTripText: '—',
+  sessionText: '—',
+  violationsText: '0',
+  canConnect: false,
+  canDisconnect: true,
+  ...over,
+})
+
+type Fakes = Partial<Record<'prepare' | 'refreshDevices' | 'probe' | 'start' | 'stop', ReturnType<typeof vi.fn>>>
+
+export type MountOptions = {
+  fakes?: Fakes
+  machine?: MachineView
+  session?: SessionView
+  ensureProfile?: ReturnType<typeof vi.fn>
+  settings?: () => Promise<ViewResult<SettingsView>>
+  open?: () => ViewResult<OpenWindowView>
+  connection?: ConnectionView
+  native?: Parameters<typeof fakeNativeDialogs>[0]
+  packsEnabled?: boolean
+}
+
+// Renders `page` with all Routers of the two screen hooks faked.
+export function mountPage(page: ReactElement, opts: MountOptions = {}) {
+  const fakes = opts.fakes ?? {}
+  let pushBoard: (b: SubtitleBoardView) => void = () => undefined
+  const sessionListeners: ((v: SessionView) => void)[] = []
+  let pushSettings: (v: SettingsView) => void = () => undefined
+  const unsubscribeBoard = vi.fn()
+  const chooseSession = {
+    prepare: fakes.prepare ?? vi.fn(async () => ({ kind: 'ok', view: setupView() })),
+    refreshDevices: fakes.refreshDevices ?? vi.fn(async () => ({ kind: 'ok', view: { devices: setupView().devices, selectedDeviceId: '' } })),
+    probe: fakes.probe ?? vi.fn(async () => ({ kind: 'ok', view: probeView() })),
+    start: fakes.start ?? vi.fn(async () => ({ kind: 'ok', view: running })),
+    stop: fakes.stop ?? vi.fn(async () => ({ kind: 'ok', view: { text: 'Đã dừng phiên. 4 câu đã chốt.' } satisfies StopView })),
+    subscribeDirections: vi.fn(() => () => undefined),
+    subscribeSession: vi.fn((l: (v: SessionView) => void) => {
+      sessionListeners.push(l)
+      l(opts.session ?? idle)
+      return () => undefined
+    }),
+    readSession: vi.fn(async () => ({ kind: 'ok' as const, view: { running: false, recordsText: false } })),
+  }
+  const ensureProfile = opts.ensureProfile ?? vi.fn(async () => ({ kind: 'ok', view: machineReady }))
+  const checkMachine = {
+    ensureProfile,
+    reassess: vi.fn(),
+    subscribeState: vi.fn((l: (v: MachineView) => void) => {
+      l(opts.machine ?? machineReady)
+      return () => undefined
+    }),
+  }
+  const showSubtitles = {
+    subscribe: vi.fn((l: (b: SubtitleBoardView) => void) => {
+      pushBoard = l
+      return unsubscribeBoard
+    }),
+    acknowledgeRendered: vi.fn(() => ({ kind: 'ok', view: { sent: true } })),
+    openSubtitlesOnlyWindow: vi.fn(opts.open ?? (() => ({ kind: 'ok' as const, view: { opened: true, message: null } }))),
+    clear: vi.fn(() => ({ kind: 'ok' as const, view: board({ lines: [] }) })),
+  }
+  const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
+  const manageSettings = {
+    load,
+    subscribe: vi.fn((l: (v: SettingsView) => void) => {
+      pushSettings = l
+      return () => undefined
+    }),
+  }
+  const connectEngine = { connect: vi.fn(async () => ({ kind: 'ok' as const, view: {} })), disconnect: vi.fn(), subscribeState: vi.fn((l: (c: ConnectionView) => void) => (l(opts.connection ?? connection()), () => undefined)) }
+  const native = fakeNativeDialogs(opts.native)
+  const goTo = vi.fn()
+  const navigation = { goTo, setLeaveGuard: vi.fn(), isEnabled: (key: string) => (key === 'packs' ? (opts.packsEnabled ?? false) : true) }
+  const routers = { chooseSession, checkMachine, showSubtitles, manageSettings, connectEngine, nativeDialogs: native.routers } as unknown as LogicRouters
+  const utils = render(
+    <LogicContext.Provider value={routers}>
+      <ScreenSettingsContext.Provider value={{ followResumeMs: FOLLOW_MS }}>
+        <NavigationContext.Provider value={navigation}>{page}</NavigationContext.Provider>
+      </ScreenSettingsContext.Provider>
+    </LogicContext.Provider>,
+  )
+  return {
+    chooseSession: chooseSession as typeof chooseSession & Record<'prepare' | 'refreshDevices' | 'probe' | 'start' | 'stop', ReturnType<typeof vi.fn>>,
+    checkMachine,
+    showSubtitles,
+    manageSettings,
+    load,
+    native,
+    goTo,
+    unsubscribeBoard,
+    push: (b: SubtitleBoardView) => act(() => pushBoard(b)),
+    pushSession: (v: SessionView) => act(() => sessionListeners.forEach((l) => l(v))),
+    pushSettings: (v: SettingsView) => act(() => pushSettings(v)),
+    ...utils,
+  }
+}
+
+export type { ChooseResult }

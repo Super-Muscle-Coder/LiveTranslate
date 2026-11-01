@@ -84,7 +84,7 @@ export const CHOOSE_SESSION_CONFIGS = {
   arrow: '→',
   subtitlesOnlyLabel: 'Chỉ phụ đề',
   noDirectionText:
-    'Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy thêm gói ở trang Gói ngôn ngữ.',
+    'Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng.',
   runningText: 'Đang chạy',
   stopTexts: {
     user_stop: 'Đã dừng phiên.',
@@ -138,7 +138,7 @@ export const CHOOSE_SESSION_CONFIGS = {
     ERR_VALIDATION: 'Engine không chấp nhận lựa chọn này vì sai định dạng.',
     ERR_PACK_MISSING: 'Chưa có gói ngôn ngữ cho chiều dịch này. Hãy chọn chiều khác hoặc nhập gói còn thiếu.',
     ERR_CONFLICT: 'Đang có một phiên chạy rồi. Hãy dừng phiên đó trước.',
-    ERR_PACK_INVALID: 'Gói ngôn ngữ bị hỏng hoặc không nạp được. Hãy nhập lại gói.',
+    ERR_PACK_INVALID: 'Gói ngôn ngữ bị hỏng hoặc không nạp được. Hãy cài lại ứng dụng.',
     ERR_DEVICE_UNAVAILABLE: 'Không mở được micro đã chọn. Hãy chọn micro khác hoặc rút ra cắm lại.',
     ERR_NOT_READY: 'Máy chưa được kiểm tra xong nên chưa bắt đầu phiên được. Hãy thử lại sau ít giây.',
     ERR_NOT_FOUND: 'Không còn phiên nào đang chạy với mã này.',

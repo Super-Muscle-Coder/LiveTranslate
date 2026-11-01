@@ -41,7 +41,7 @@ export function ConnectionStatusPage() {
 
   return (
     <>
-      <Heading text="Kết nối tới engine" />
+      <Heading text="Kết nối tới engine" visuallyHidden />
       {view === null ? (
         <Text text="Đang khởi tạo…" muted />
       ) : (

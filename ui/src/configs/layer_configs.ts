@@ -12,8 +12,8 @@ export const LAYER_CONFIGS = {
       ERR_NOT_FOUND: 'Không tìm thấy thứ cần tìm (phiên, gói hoặc tệp).',
       ERR_CONFLICT: 'Việc này chưa làm được lúc này (ví dụ đang có phiên dịch). Hãy dừng phiên rồi thử lại.',
       ERR_NOT_READY: 'Máy chưa được kiểm tra xong nên chưa làm được. Hãy thử lại sau ít giây.',
-      ERR_PACK_MISSING: 'Thiếu gói ngôn ngữ hoặc tài nguyên đi kèm. Hãy thêm gói còn thiếu ở trang Gói ngôn ngữ.',
-      ERR_PACK_INVALID: 'Gói ngôn ngữ hoặc tài nguyên đi kèm bị hỏng hay không dùng được. Hãy nhập lại gói.',
+      ERR_PACK_MISSING: 'Thiếu gói ngôn ngữ hoặc tài nguyên đi kèm. Hãy cài lại ứng dụng.',
+      ERR_PACK_INVALID: 'Gói ngôn ngữ hoặc tài nguyên đi kèm bị hỏng hay không dùng được. Hãy cài lại ứng dụng.',
       ERR_DEVICE_UNAVAILABLE: 'Không mở được micro hoặc nguồn âm thanh. Hãy chọn thiết bị khác hoặc rút ra cắm lại.',
       ERR_DATASET_INVALID: 'Bộ dữ liệu thử không đạt kiểm tra.',
       ERR_ENGINE_FAILED: 'Tiến trình engine bị lỗi hoặc chạy quá hạn.',
@@ -23,14 +23,13 @@ export const LAYER_CONFIGS = {
       // plan U-004 L2: the engine records sound, not this page, so the permission to turn on is the one of Windows for desktop
       // apps. The browser's own microphone permission has nothing to do with it.
       micPermission: {
-        title: 'Cho phép ứng dụng máy tính dùng micro',
+        title: 'Không mở được micro',
         steps: [
-          'Mở Cài đặt của Windows.',
-          'Chọn Quyền riêng tư và bảo mật, rồi chọn Micro.',
-          'Bật "Cho phép ứng dụng máy tính truy cập micro".',
-          'Quay lại đây và bấm "Thử micro" lần nữa.',
+          'Cài đặt Windows → Quyền riêng tư và bảo mật → Micro.',
+          'Bật “Cho phép ứng dụng máy tính truy cập micro”.',
+          'Quay lại đây, bấm Thử micro.',
         ],
-        linkLabel: 'Mở trang Micro trong Cài đặt Windows',
+        linkLabel: 'Mở cài đặt quyền micro',
         linkHref: 'ms-settings:privacy-microphone',
         note: 'Quyền micro của trình duyệt không liên quan: micro do engine thu, không phải trang này.',
       },
@@ -48,6 +47,12 @@ export const LAYER_CONFIGS = {
       violates_type_constraint: 'Giá trị vượt giới hạn cho phép.',
     },
   } satisfies ResultMessages,
+  // [UI-ONLY] U-006a Q2-Q3: the pages that are on. The menu shows 'session' and 'settings'; 'subtitles_only' is the window
+  // without a menu. packs, glossary, machine_check, diagnostics and connection_status are hidden (kept, not removed): add their
+  // keys here to bring one back (the page, its logic and its tests are all still there).
+  enabledPages: ['session', 'settings', 'subtitles_only'] as readonly string[],
+  // [UI-ONLY] the subtitle panel: scrolled up and still for this long (ms), it goes back to the newest line by itself
+  subtitleFollowResumeMs: 10_000,
   // [UI-ONLY] startup failure screen (Main, step 1)
   startupFailure: {
     title: 'Không khởi động được giao diện',

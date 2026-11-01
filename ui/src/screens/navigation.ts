@@ -2,7 +2,7 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_by: coding-agent@2026-11-01#U006a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -43,6 +43,15 @@
 //       window never shows it (it does not know how the session was started). Settings confirmed on the settings page reach the
 //       subtitle hook through manage_settings_ui.subscribe.
 //
+//   - id: screens-EXP-008
+//     content: >
+//       U-006a (Q1-Q3, Q8, Q10): the menu has two pages, session ("Mở phiên": the set-up and the subtitle panel in one page)
+//       and settings. Packs, glossary, machine_check, diagnostics and connection_status are HIDDEN, not removed: they stay in
+//       this table (so the walkthrough check, the tests and a switch-back keep working) but AppRoot only offers and accepts
+//       the pages of `enabledPages` (LAYER_CONFIGS, read by Main). NavigationContext.isEnabled(key) lets a page offer a button
+//       to another page only when that page is on. The session page no longer switches page after Start; the panel follows the
+//       newest line by itself (kit FollowScroll, resume delay from LAYER_CONFIGS).
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
@@ -56,6 +65,16 @@
 //       Real run 2026-10-26, built-in browser + real engine (walkthrough packs S1-S6, S8; settings S1-S3; glossary S2-S4): see
 //       main-EV-010. NOT run in a real browser (page tests only): packs S7 (409 with a running session), packs S9 / settings S8 /
 //       glossary S9 (engine stopped), settings S4-S7, glossary S1, S5-S8.
+//   - id: screens-EV-005
+//     content: >
+//       2026-11-01 (U-006a), baseline before the change `npm run check` 57 files / 1027 tests; after: `npm run check` three times exit
+//       0, 61 files / 1098 tests each. Page tests: session 84 (every ViewResult kind of prepare, probe, refresh, start, stop, the four
+//       states of the main button, machine warning only when it matters, the microphone-permission alert in browser and application
+//       window, the panel: painting, acknowledging, settings kinds, window button, label of the measurement mode), subtitles_only 8,
+//       app_root 9 (menu of enabled pages, goTo refuses a hidden page, isEnabled), hidden_pages 6 (no sentence names a hidden page).
+//       Six deliberate bites caught (a-f of the report). Opened in the built-in browser with a TEMPORARY fake-router harness (deleted):
+//       1280x800 gives nav 220 px + main 1060 px, cards side by side, the panel fills the height left, the page does not scroll; the
+//       follow-scroll paused, counted and returned in a real DOM. NOT run: the real engine, the WebView2 window, Windows 10, text 150%.
 //   - id: screens-EV-001
 //     content: >
 //       2026-10-25, `npm run check` x3 exit 0. Page tests: session_setup 35 (every ViewResult kind of prepare, probe,
@@ -71,6 +90,7 @@
 //       Runner: coding agent U002, no human on the micro.
 //
 // NOTES:
+//   - U-006a: session_setup and subtitle_view are replaced by session (their hooks live in pages/session/).
 //   - U-004: two menu pages added (machine_check "Kiểm tra máy", diagnostics "Chẩn đoán"), each with a walkthrough.yaml.
 //   - Pages listed in docs/i1_decomposition.md but not yet in this table are intentional.
 //   - FALLBACK_DISPLAY (shared/SubtitleBoard.tsx) is what the subtitles look like when GET /settings failed; the failure
@@ -85,8 +105,7 @@ import { GlossaryPage } from './pages/glossary/GlossaryPage'
 import { MachineCheckPage } from './pages/machine_check/MachineCheckPage'
 import { PacksPage } from './pages/packs/PacksPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
-import { SessionSetupPage } from './pages/session_setup/SessionSetupPage'
-import { SubtitleViewPage } from './pages/subtitle_view/SubtitleViewPage'
+import { SessionPage } from './pages/session/SessionPage'
 import { SubtitlesOnlyPage } from './pages/subtitles_only/SubtitlesOnlyPage'
 
 export type LayoutKey = 'main' | 'bare'
@@ -95,14 +114,13 @@ export type NavigationEntry = {
   key: PageKey
   title: string
   layout: LayoutKey
-  // listed in the navigation tabs of the main layout
+  // listed in the navigation bar of the main layout (when the page is also in enabledPages)
   inMenu: boolean
   page: ComponentType
 }
 
 export const NAVIGATION: readonly NavigationEntry[] = [
-  { key: PAGE_KEYS.sessionSetup, title: 'Chuẩn bị phiên', layout: 'main', inMenu: true, page: SessionSetupPage },
-  { key: PAGE_KEYS.subtitleView, title: 'Phụ đề', layout: 'main', inMenu: true, page: SubtitleViewPage },
+  { key: PAGE_KEYS.session, title: 'Mở phiên', layout: 'main', inMenu: true, page: SessionPage },
   { key: PAGE_KEYS.packs, title: 'Gói ngôn ngữ', layout: 'main', inMenu: true, page: PacksPage },
   { key: PAGE_KEYS.glossary, title: 'Thuật ngữ', layout: 'main', inMenu: true, page: GlossaryPage },
   { key: PAGE_KEYS.settings, title: 'Cài đặt', layout: 'main', inMenu: true, page: SettingsPage },

@@ -7,15 +7,16 @@ Phiên U-001, 24/10/2026; cập nhật U-004, 27/10/2026. Căn cứ: `.contracts
 | Khóa trang | Nội dung | Workflow giao diện dùng | Phiên | Trạng thái |
 |---|---|---|---|---|
 | `connection_status` | Đã/chưa kết nối engine, `client_id`, số khung, `seq` cuối, độ lệch đồng hồ, độ trễ khứ hồi (trang "Kết nối", phụ; từ U-002 không còn giữ kết nối, chỉ hiển thị và cho nối lại) | `connect_engine` | U-001/U-002 | `hoàn_tất` đề xuất (U-001: chờ bằng chứng chạy thật) |
-| `subtitle_view` | Phụ đề nguồn + bản dịch theo thời gian thực; cỡ chữ, chủ đề, hiện/ẩn dòng nguồn; thanh trạng thái phiên; nút mở cửa sổ chỉ phụ đề, xóa phụ đề | `connect_engine`, `show_subtitles`, `manage_settings_ui` | U-002 | `hoàn_tất` đề xuất (chờ bằng chứng chạy thật với micro, xem NOTES) |
+| `session` (U-006a, thay `session_setup` và `subtitle_view`) | Trang "Mở phiên": thẻ Micro (chọn, thử, làm mới, mức âm, thông báo micro/phiên), thẻ Chiều dịch với một nút Bắt đầu / Đang khởi động… / Dừng, cảnh báo máy chỉ khi cần, bảng Phụ đề tự theo câu mới (xóa, mở cửa sổ lớn). Hai hook cũ `use_session_setup`, `use_subtitle_view` nằm ở `pages/session/` và được `use_session` dùng chung | `choose_session`, `check_machine_ui`, `connect_engine`, `show_subtitles`, `manage_settings_ui`, `native_dialogs_ui` | U-006a | `hoàn_tất` đề xuất (chờ audit; nhìn thật trong cửa sổ ứng dụng: chưa kiểm) |
 | `subtitles_only` | Cửa sổ chỉ có phụ đề (màn hình phụ, chia sẻ màn hình); bố cục `bare`, không nằm trong menu; mở bằng `#...&view=subtitles_only`; `client_id` riêng | `connect_engine`, `show_subtitles`, `manage_settings_ui` | U-002 | `hoàn_tất` đề xuất (như trên) |
-| `session_setup` | Mức máy khi khởi động, chọn micro, thử micro, chọn chiều dịch (suy từ gói), bắt đầu/dừng phiên | `choose_session`, `check_machine_ui`, `connect_engine` | U-002 (U-003 thêm liên kết tới trang gói) | `hoàn_tất` đề xuất (chờ bằng chứng chạy thật, xem NOTES) |
 | `packs` (U-003 đổi tên từ `pack_manager`) | Gói ngôn ngữ đã cài, kiểm tra toàn vẹn, thêm (tải lên zip, hai pha), gỡ (có hỏi lại), và mục Giấy phép (mở/đóng được) | `manage_packs_ui` | U-003 | `hoàn_tất` đề xuất (chạy thật bằng proxy thử, xem NOTES của `main`) |
 | `settings` | Cỡ chữ (nhỏ hơn / lớn hơn / mặc định), chủ đề, hiện dòng nguồn, chế độ đo (hỏi lại khi bật); xem thử | `manage_settings_ui` | U-003 | `hoàn_tất` đề xuất |
 | `glossary` (tách khỏi `settings`) | Chọn chiều, bảng hai cột sửa được, thêm/xóa dòng, Lưu, Hoàn tác, hỏi lại khi rời trang hoặc đổi chiều với thay đổi chưa lưu | `manage_glossary_ui` (tên cũ `edit_glossary_ui`) | U-003 | `hoàn_tất` đề xuất |
 | `machine_check` | Phần cứng (bảng 11 hàng), mức máy bằng chữ, nguồn (lần đo hay chọn tay), ba số đo kèm câu giải thích, lời khuyên, "Đo lại máy" (có hỏi lại), chọn mức bằng tay | `check_machine_ui`, `choose_session` (chỉ để biết có phiên) | U-004 | `hoàn_tất` đề xuất (đã chạy thật một phần, xem NOTES `main`) |
 | `diagnostics` | Giải thích gói chẩn đoán gồm gì (không âm thanh, không chữ), tạo gói, tải về bằng `fetch` + Blob | `export_diagnostics_ui` | U-004 | `hoàn_tất` đề xuất (xem NOTES `main`) |
 | `licenses` | Không còn là trang riêng: mục "Giấy phép" trong trang `packs` (quyết định P5 của plan U-003) | `manage_packs_ui` | U-003 | gộp vào `packs` |
+
+Trang hiện trong menu (U-006a, quyết định Q1-Q3): chỉ `session` và `settings`; `packs`, `glossary`, `machine_check`, `diagnostics`, `connection_status` **ẩn, không xóa** (còn trong bảng điều hướng, có mã, logic, test và walkthrough; bật lại bằng cách thêm khóa vào `LAYER_CONFIGS.enabledPages`).
 
 ## 2. Workflow giao diện
 

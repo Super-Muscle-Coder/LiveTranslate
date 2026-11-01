@@ -74,8 +74,7 @@ export function useSessionSetup() {
     if (!alive.current) return
     setStartResult(result)
     setBusy(null)
-    if (result.kind === 'ok') goTo(PAGE_KEYS.subtitleView)
-  }, [chooseSession, deviceId, directionId, goTo])
+  }, [chooseSession, deviceId, directionId])
 
   const stop = useCallback(async () => {
     setBusy('stop')

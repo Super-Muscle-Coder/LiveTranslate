@@ -1,6 +1,6 @@
 page: subtitles_only
 precondition: >
-  Như `subtitle_view`, một phiên đang chạy, và cửa sổ này được mở bằng nút "Mở cửa sổ chỉ phụ đề" của trang "Phụ đề"
+  Như `session`, một phiên đang chạy, và cửa sổ này được mở bằng nút "Mở cửa sổ phụ đề lớn" ở góc phải bảng "Phụ đề" của trang "Mở phiên"
   (địa chỉ có `view=subtitles_only` trong đoạn #, bị xóa ngay khi trang tải).
 steps:
   - id: S1

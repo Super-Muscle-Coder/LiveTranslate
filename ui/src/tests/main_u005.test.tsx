@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { start } from '../main'
+import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
 const API = 'http://127.0.0.1:54321'
@@ -102,9 +103,9 @@ let consoleText: () => string
 async function boot() {
   stubFetch()
   await act(async () => {
-    start(container, HASH)
+    start(container, HASH, ALL_PAGES)
   })
-  await screen.findByRole('heading', { name: 'Chuẩn bị phiên' })
+  await screen.findByRole('heading', { name: 'Mở phiên' })
   await act(async () => undefined)
 }
 const tab = async (name: string) => {

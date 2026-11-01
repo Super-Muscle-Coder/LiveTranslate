@@ -100,7 +100,7 @@ export function MachineCheckPage() {
     )
   return (
     <>
-      <Heading text="Kiểm tra máy" />
+      <Heading text="Kiểm tra máy" visuallyHidden />
       <Text text="Trang này chỉ cho biết máy đang ở mức nào và vì sao; các con số là của engine đo trên chính máy này." muted />
       {content}
     </>

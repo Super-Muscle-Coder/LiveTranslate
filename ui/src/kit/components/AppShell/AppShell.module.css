@@ -1,0 +1,18 @@
+.shell {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: var(--size-viewport-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.main {
+  display: flex;
+  flex: 999 1 var(--size-main-basis);
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  block-size: var(--size-viewport-full);
+  padding: var(--space-xl) var(--space-gutter) var(--space-gutter);
+  overflow-y: auto;
+}

@@ -5,6 +5,8 @@ import { ConfirmDialog } from '../kit'
 import { MainLayout } from './layouts/main_layout/MainLayout'
 import { NAVIGATION } from './navigation'
 import type { LayoutKey } from './navigation'
+import { ScreenSettingsContext } from './layer_settings'
+import type { ScreenSettings } from './layer_settings'
 import { NavigationContext } from './navigation_context'
 import { PAGE_KEYS } from './page_keys'
 import { useAppStartup } from './use_app_startup'
@@ -31,10 +33,21 @@ function Layout(props: {
   }
 }
 
-export function AppRoot({ launchView }: { launchView: LaunchViewName }) {
+export type AppRootProps = {
+  launchView: LaunchViewName
+  // the pages that are on (Main reads them from LAYER_CONFIGS); the others stay in the table but are neither offered nor reachable
+  enabledPages: readonly string[]
+  settings: ScreenSettings
+}
+
+export function AppRoot({ launchView, enabledPages, settings }: AppRootProps) {
   useAppStartup(launchView)
-  const [activeKey, setActiveKey] = useState<string>(launchView === 'subtitles_only' ? PAGE_KEYS.subtitlesOnly : PAGE_KEYS.sessionSetup)
-  const tabs = useMemo(() => NAVIGATION.filter((e) => e.inMenu).map((e) => ({ key: e.key, label: e.title })), [])
+  const [activeKey, setActiveKey] = useState<string>(launchView === 'subtitles_only' ? PAGE_KEYS.subtitlesOnly : PAGE_KEYS.session)
+  const isEnabled = useCallback((key: string) => enabledPages.includes(key), [enabledPages])
+  const tabs = useMemo(
+    () => NAVIGATION.filter((e) => e.inMenu && enabledPages.includes(e.key)).map((e) => ({ key: e.key, label: e.title })),
+    [enabledPages],
+  )
   // A page with unsaved work registers a guard; switching away asks first (the user may stay).
   const guard = useRef<(() => string | null) | null>(null)
   const current = useRef(activeKey)
@@ -44,25 +57,26 @@ export function AppRoot({ launchView }: { launchView: LaunchViewName }) {
     current.current = key
     setActiveKey(key)
   }, [])
-  // Only menu pages can be navigated to; the subtitles-only window stays what it is.
+  // Only menu pages that are on can be navigated to; the subtitles-only window stays what it is.
   const goTo = useCallback(
     (key: string) => {
-      if (launchView !== null || key === current.current || !NAVIGATION.some((e) => e.key === key && e.inMenu)) return
+      if (launchView !== null || key === current.current || !NAVIGATION.some((e) => e.key === key && e.inMenu && enabledPages.includes(key))) return
       const message = guard.current === null ? null : guard.current()
       if (message !== null) setPendingLeave({ key, message })
       else show(key)
     },
-    [launchView, show],
+    [launchView, show, enabledPages],
   )
   const setLeaveGuard = useCallback((next: (() => string | null) | null) => {
     guard.current = next
   }, [])
-  const api = useMemo(() => ({ goTo, setLeaveGuard }), [goTo, setLeaveGuard])
+  const api = useMemo(() => ({ goTo, setLeaveGuard, isEnabled }), [goTo, setLeaveGuard, isEnabled])
 
   const entry = NAVIGATION.find((e) => e.key === activeKey) ?? NAVIGATION[0]
   if (entry === undefined) return null
   const Page = entry.page
   return (
+    <ScreenSettingsContext.Provider value={settings}>
     <NavigationContext.Provider value={api}>
       <Layout layout={entry.layout} tabs={tabs} activeKey={entry.key} onSelect={goTo}>
         <Page />
@@ -82,5 +96,6 @@ export function AppRoot({ launchView }: { launchView: LaunchViewName }) {
         />
       )}
     </NavigationContext.Provider>
+    </ScreenSettingsContext.Provider>
   )
 }

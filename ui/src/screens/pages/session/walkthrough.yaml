@@ -1,0 +1,115 @@
+page: session
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>` với bốn gói thật
+  (vad-silero, asr-vi-zipformer, asr-en-parakeet, mt-envit5) đã nhập qua POST /packs/import từ E:\LiveTranslate_models\packs,
+  và có hai đoạn hiệu chuẩn thật engine\calibration\cal_vi.wav, cal_en.wav. Giao diện đã biên dịch (`npm run build`, thư mục
+  ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge hoặc Chrome thật (hoặc cửa sổ ứng
+  dụng). Có ít nhất một micro thật. Menu chỉ có hai mục: "Mở phiên" và "Cài đặt".
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Mở địa chỉ do engine in ra và nhìn trang "Mở phiên" trong lúc máy chưa có hồ sơ (lần chạy đầu với thư mục dữ liệu mới).
+    expect: >
+      Thanh điều hướng bên trái có chữ "Live Translate" ở giữa trên cùng và hai mục "Mở phiên" (đang chọn, biểu tượng sáng)
+      và "Cài đặt"; không có huy hiệu "Đã kết nối". Có dòng chờ "Đang đo máy (khoảng 20-60 giây)…"; hết chờ thì KHÔNG hiện
+      khối đo máy nếu máy tốt, chỉ hiện một thẻ cảnh báo khi máy ở mức cần lưu ý. Hai thẻ cạnh nhau: "Micro" (danh sách micro,
+      nút "Thử micro", nút làm mới) và "Chiều dịch" (danh sách chiều và nút "Bắt đầu" bấm được). Bên dưới là bảng "Phụ đề"
+      trống với câu "Bấm Bắt đầu rồi nói — phụ đề hiện ở đây.", chiếm phần chiều cao còn lại của cửa sổ.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Bấm danh sách micro bằng chuột, rồi dùng phím mũi tên, Enter và Esc; chọn một micro thật, bấm "Thử micro" và nói vài từ.
+    expect: >
+      Danh sách mở ngay dưới ô, mục đang chọn có dấu tích, Esc đóng và trả tiêu điểm về ô; sau khi thử, thanh mức âm chạy theo
+      giọng, có con số dBFS và câu "Micro thu được tiếng bình thường." ngay dưới các điều khiển trong thẻ "Micro".
+    covers: [ok]
+  - id: S3
+    setup: >
+      Tắt quyền micro cho ứng dụng máy tính trong Cài đặt Windows (hoặc rút micro USB đã chọn mà chưa làm mới danh sách).
+    action: >
+      Bấm "Thử micro".
+    expect: >
+      Trong thẻ "Micro" hiện thẻ cảnh báo màu cam "Không mở được micro" với câu giải thích, nút "Mở cài đặt quyền micro" và mục
+      thu gọn "Làm thủ công" (mở ra có các bước và câu nói quyền micro của trình duyệt không liên quan); viền ô danh sách micro
+      cũng chuyển cam nếu có lỗi ở ô đó. Bấm nút thì trang Micro của Cài đặt Windows mở ra. Không có thanh mức âm đầy.
+    covers: [rejected_system]
+  - id: S4
+    setup: >
+      Cắm micro USB vào máy sau khi trang đã mở.
+    action: >
+      Bấm nút làm mới (biểu tượng mũi tên vòng), rồi chọn micro mới trong danh sách.
+    expect: >
+      Danh sách có thêm micro mới; lựa chọn hiện tại không bị đổi nếu micro đó còn.
+    covers: [ok]
+  - id: S5
+    setup: null
+    action: >
+      Chọn chiều "Tiếng Việt → Tiếng Anh", bấm "Bắt đầu" và nói vài câu tiếng Việt.
+    expect: >
+      Nút "Bắt đầu" đổi ngay thành "Đang khởi động…" có vòng xoay và khóa; xong thì nút đổi thành "Dừng" cùng chỗ, bên cạnh
+      có nhãn trạng thái "Đang chạy: Tiếng Việt → Tiếng Anh"; hai danh sách bị khóa. Trang KHÔNG tự chuyển đi đâu; phụ đề hiện dần
+      ngay trong bảng "Phụ đề" bên dưới: chữ nguồn tạm nhạt rồi chữ chốt và bản dịch, dòng mới đẩy các dòng cũ lên.
+    covers: [ok]
+  - id: S6
+    setup: >
+      Khởi động phiên khi máy chưa có hồ sơ (xóa thư mục dữ liệu tạm rồi chạy engine mới, hoặc để thiếu đoạn hiệu chuẩn).
+    action: >
+      Bấm "Bắt đầu".
+    expect: >
+      Hiện khung đỏ có câu của mã lỗi tương ứng ("Máy chưa được kiểm tra xong ..." hoặc "Chưa có gói ngôn ngữ hoặc đoạn hiệu
+      chuẩn nên chưa đo được máy."); lựa chọn micro và chiều dịch còn nguyên; nút trở lại "Bắt đầu"; không có chữ "Phiên đã bắt đầu".
+    covers: [rejected_system]
+  - id: S7
+    setup: null
+    action: >
+      Khi phiên đang chạy, bấm "Dừng".
+    expect: >
+      Hiện câu tóm tắt "Đã dừng phiên. N câu đã chốt." như thông tin thường (không biểu tượng cảnh báo); nút trở lại "Bắt đầu"
+      bấm được; các dòng phụ đề vẫn còn trong bảng.
+    covers: [ok]
+  - id: S8
+    setup: >
+      Chọn chiều "Chỉ phụ đề: tiếng việt" (cùng một ngôn ngữ hai phía) thay cho chiều dịch.
+    action: >
+      Bấm "Bắt đầu", nói vài câu, rồi bấm "Dừng".
+    expect: >
+      Phụ đề chỉ có chữ nguồn, không có dòng bản dịch; dừng được bình thường.
+    covers: [ok]
+  - id: S9
+    setup: >
+      Dừng engine (Ctrl+C trong cửa sổ chạy nó).
+    action: >
+      Bấm "Thử micro" (hoặc "Bắt đầu"). Sau đó chạy lại engine, mở địa chỉ mới, và bấm lại đúng nút "… lại" xuất hiện ở khung lỗi.
+    expect: >
+      Trên cùng có cảnh báo "Đang nối lại ..." rồi "Kết nối thất bại ..."; thao tác báo "Không kết nối được tới engine ..." kèm nút
+      thử lại đúng thao tác vừa thất bại ("Thử micro lại" / "Thử bắt đầu lại"); lựa chọn đã nhập còn nguyên. Sau khi engine chạy lại
+      và trang mở bằng địa chỉ mới, thao tác thành công.
+    covers: [unreachable, ok]
+  - id: S10
+    setup: >
+      Rút micro USB trong lúc phiên đang chạy.
+    action: >
+      Nhìn thẻ "Micro", rồi cắm lại micro.
+    expect: >
+      Thẻ hiện "Mất micro, đang chờ kết nối lại." (không dừng phiên); sau khi cắm lại hiện "Micro đã kết nối lại." và phụ đề chạy tiếp.
+    covers: [ok]
+  - id: S11
+    setup: >
+      Phiên đang chạy và đã có hơn một màn hình phụ đề.
+    action: >
+      Cuộn bảng "Phụ đề" lên xem các dòng cũ, để yên, rồi nói thêm vài câu; sau đó đợi 10 giây không cuộn nữa. Làm lại và lần này
+      bấm nút "Câu mới nhất".
+    expect: >
+      Khi đang xem dòng cũ, bảng không tự kéo xuống và hiện nút "Câu mới nhất" khi có câu mới; mỗi lần cuộn tiếp thì đếm lại 10
+      giây; hết 10 giây yên lặng bảng tự cuộn xuống câu mới nhất; bấm nút hoặc tự kéo về đáy cũng quay lại theo dõi ngay.
+    covers: [ok]
+  - id: S12
+    setup: null
+    action: >
+      Bấm nút "Mở cửa sổ phụ đề lớn" (biểu tượng ở góc phải của bảng "Phụ đề"), rồi bấm "Xóa phụ đề".
+    expect: >
+      Một cửa sổ mới chỉ có phụ đề (không menu, không nút) và nói thêm thì cả hai cùng hiện; "Xóa phụ đề" làm bảng trống lại với câu
+      "Bấm Bắt đầu rồi nói ..." và nút bị khóa cho tới khi có dòng mới. Nếu trình duyệt chặn cửa sổ thì có khung cảnh báo nói cách cho phép.
+    covers: [ok]

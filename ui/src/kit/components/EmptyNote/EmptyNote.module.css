@@ -1,0 +1,6 @@
+.note {
+  margin: auto;
+  color: var(--color-text-dim);
+  font-size: var(--font-size-lg);
+  text-align: center;
+}

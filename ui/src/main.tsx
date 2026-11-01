@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_by: coding-agent@2026-11-01#U006a
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -119,6 +119,9 @@
 //       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
 //
 // NOTES:
+//   - U-006a (01/11/2026): Main reads LAYER_CONFIGS.enabledPages (the pages that are on: session, settings, subtitles_only) and
+//     LAYER_CONFIGS.subtitleFollowResumeMs and hands them to AppRoot. start() takes the list as an optional third argument, so a
+//     Main-level test of a hidden page (packs, glossary, machine_check, diagnostics) builds the app with the full list.
 //   - U-005 (31/10/2026): `npm run check` x3 exit 0 (57 files, 1027 tests; `npm ci` NOT re-run). New interface workflow
 //     native_dialogs_ui (the three js_bridge entries of cross_cutting.native_dialogs) and the platform resource createNativeChannel.
 //     Main builds its Routers for the screens (LogicContext.nativeDialogs) and a NativeDialogsPort for manage_packs_ui and
@@ -214,7 +217,7 @@ import type { MachinePort, NativeDialogsPort, RenderAcknowledger, SettingsPort }
 import { AppRoot } from './screens/app_root'
 import { LogicContext } from './screens/logic_context'
 
-export function start(container: HTMLElement, rawHash: string): Root {
+export function start(container: HTMLElement, rawHash: string, enabledPages: readonly string[] = LAYER_CONFIGS.enabledPages): Root {
   const root = createRoot(container)
 
   // 1. Launch values - missing or wrong: say which, and stop.
@@ -358,7 +361,7 @@ export function start(container: HTMLElement, rawHash: string): Root {
   // 5. Hand the Routers to the screens zone and render.
   root.render(
     <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics, nativeDialogs }}>
-      <AppRoot launchView={launch.view} />
+      <AppRoot launchView={launch.view} enabledPages={enabledPages} settings={{ followResumeMs: LAYER_CONFIGS.subtitleFollowResumeMs }} />
     </LogicContext.Provider>,
   )
   return root

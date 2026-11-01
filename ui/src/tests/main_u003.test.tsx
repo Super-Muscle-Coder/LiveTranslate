@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reloadWhenFragmentArrives, start } from '../main'
 import type { FragmentHost } from '../main'
+import { optionTexts, selectedValue } from './select_support'
+import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
 const API = 'http://127.0.0.1:54321'
@@ -225,13 +227,15 @@ let container: HTMLElement
 let engine: Engine
 let consoleText: () => string
 
-async function boot(packs: Pack[]) {
+// pages: the pages that are on; the default is every page (the hidden ones are what these tests are about), null = the layer configuration
+async function boot(packs: Pack[], pages: readonly string[] | null = ALL_PAGES) {
   engine = newEngine(packs)
   stubFetch(engine)
   await act(async () => {
-    start(container, HASH)
+    if (pages === null) start(container, HASH)
+    else start(container, HASH, pages)
   })
-  await screen.findByRole('heading', { name: 'Chuẩn bị phiên' })
+  await screen.findByRole('heading', { name: 'Mở phiên' })
 }
 
 const tab = (name: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Các trang' })).getByRole('button', { name }))
@@ -264,20 +268,28 @@ describe('D2 (audit U-002): the start-up assessment', () => {
   })
 })
 
-describe('the new pages are in the menu', () => {
-  it('Gói ngôn ngữ, Thuật ngữ, Cài đặt, Kiểm tra máy and Chẩn đoán are menu pages after the session pages', async () => {
-    await boot([VI_ASR])
-    const names = within(screen.getByRole('navigation', { name: 'Các trang' }))
+describe('the menu', () => {
+  const menu = () =>
+    within(screen.getByRole('navigation', { name: 'Các trang' }))
       .getAllByRole('button')
       .map((b) => b.textContent)
-    expect(names).toEqual(['Chuẩn bị phiên', 'Phụ đề', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Kiểm tra máy', 'Chẩn đoán', 'Kết nối'])
+
+  it('the layer configuration turns on two pages: Mở phiên and Cài đặt (the rest are hidden, not removed)', async () => {
+    await boot([VI_ASR], null)
+    expect(menu()).toEqual(['Mở phiên', 'Cài đặt'])
+    expect(within(screen.getByRole('navigation', { name: 'Các trang' })).getByText('Live Translate')).toBeTruthy()
+  })
+
+  it('with every page on, the hidden pages are all still there and all still work as menu pages', async () => {
+    await boot([VI_ASR])
+    expect(menu()).toEqual(['Mở phiên', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Kiểm tra máy', 'Chẩn đoán', 'Kết nối'])
   })
 })
 
 describe('packs: add a pack through the interface (plan P1, P4)', () => {
   it('uploads with progress, installs, and the direction list of the set-up page grows without reloading the page', async () => {
     await boot([VI_ASR])
-    const directions = () => within(screen.getByLabelText('Chiều dịch') as HTMLSelectElement).getAllByRole('option').map((o) => o.textContent)
+    const directions = () => optionTexts('Chọn chiều dịch')
     expect(directions()).toHaveLength(1)
 
     tab('Gói ngôn ngữ')
@@ -321,7 +333,7 @@ describe('packs: add a pack through the interface (plan P1, P4)', () => {
     expect(screen.getByText('mt-envit5 1.0.0')).toBeTruthy()
 
     // the set-up page now offers the translation directions
-    tab('Chuẩn bị phiên')
+    tab('Mở phiên')
     await waitFor(() => expect(directions().length).toBeGreaterThan(1))
     expect(directions().join(' ')).toContain('→')
     expect(consoleText()).not.toContain(TOKEN)
@@ -342,7 +354,7 @@ describe('packs: add a pack through the interface (plan P1, P4)', () => {
 })
 
 describe('settings: a change applies to the subtitle page at once (plan P9)', () => {
-  it('"Lớn hơn" sends all nine fields; the Phụ đề page then paints with the new scale; a reload keeps it', async () => {
+  it('"Lớn hơn" sends all nine fields; the Mở phiên page then paints with the new scale; a reload keeps it', async () => {
     await boot([VI_ASR])
     tab('Cài đặt')
     await screen.findByText('Cỡ chữ phụ đề: 100%')
@@ -357,8 +369,8 @@ describe('settings: a change applies to the subtitle page at once (plan P9)', ()
     )
     expect((put[0]?.body as { subtitle_font_scale: number }).subtitle_font_scale).toBe(1.1)
 
-    tab('Phụ đề')
-    const region = await screen.findByRole('region', { name: 'Phụ đề' })
+    tab('Mở phiên')
+    const region = await screen.findByRole('region', { name: 'Dòng phụ đề' })
     await waitFor(() => expect(region.style.getPropertyValue('--subtitle-scale')).toBe('1.1'))
   })
 
@@ -384,8 +396,8 @@ describe('glossary through Main', () => {
   it('add three rows, save, leave and come back: the rows are still there', async () => {
     await boot([VI_ASR, { ...MT }])
     tab('Thuật ngữ')
-    const dir = (await screen.findByLabelText('Chiều dịch')) as HTMLSelectElement
-    expect(dir.value).toBe('vi>en')
+    await screen.findByLabelText('Chiều dịch')
+    expect(selectedValue('Chiều dịch')).toBe('vi>en')
     await screen.findByText(/Bảng chưa có dòng nào/)
     for (let i = 0; i < 3; i += 1) {
       await act(async () => {
@@ -438,7 +450,7 @@ describe('leaving the glossary page with unsaved rows (plan P10)', () => {
 
   it('Escape in the question stays on the page', async () => {
     await dirtyGlossary()
-    tab('Phụ đề')
+    tab('Mở phiên')
     fireEvent.keyDown(await screen.findByRole('alertdialog'), { key: 'Escape' })
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Thuật ngữ' })).toBeTruthy()

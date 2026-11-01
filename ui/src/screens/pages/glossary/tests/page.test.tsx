@@ -11,6 +11,7 @@ import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { NavigationContext } from '../../../navigation_context'
 import { GlossaryPage } from '../GlossaryPage'
+import { chooseOption, selectedValue } from '../../../../tests/select_support'
 
 afterEach(cleanup)
 
@@ -60,7 +61,7 @@ function mount(over: Over = {}, saved: Record<string, Array<[string, string]>> =
     }),
   }
   const guard = { current: null as (() => string | null) | null }
-  const navigation = { goTo: vi.fn(), setLeaveGuard: vi.fn((g: (() => string | null) | null) => (guard.current = g)) }
+  const navigation = { goTo: vi.fn(), setLeaveGuard: vi.fn((g: (() => string | null) | null) => (guard.current = g)), isEnabled: () => true }
   const settingsView = { glossaryEnabled: over.glossaryEnabled ?? true }
   const manageSettings = {
     subscribe: vi.fn((l: (v: typeof settingsView) => void) => {
@@ -93,7 +94,7 @@ describe('opening the page', () => {
   it('ok: the first direction is chosen and its table loaded, one editable row per term', async () => {
     const t = mount()
     expect(await screen.findByLabelText('Thuật ngữ gốc, dòng 1')).toBeTruthy()
-    expect((screen.getByLabelText('Chiều dịch') as HTMLSelectElement).value).toBe('en>vi')
+    expect(selectedValue('Chiều dịch')).toBe('en>vi')
     expect(cell('Thuật ngữ gốc, dòng 1').value).toBe('cat')
     expect(cell('Cách dịch, dòng 1').value).toBe('mèo')
     expect(t.manageGlossary.load).toHaveBeenCalledWith('en>vi')
@@ -286,9 +287,8 @@ describe('editing and saving (plan P10)', () => {
 
 describe('changing direction with unsaved rows (plan P10)', () => {
   const choose = async (value: string) => {
-    await act(async () => {
-      fireEvent.change(screen.getByLabelText('Chiều dịch'), { target: { value } })
-    })
+    chooseOption('Chiều dịch', value)
+    await act(async () => undefined)
   }
 
   it('without unsaved rows it just switches and loads the other table, no question', async () => {
@@ -310,7 +310,7 @@ describe('changing direction with unsaved rows (plan P10)', () => {
     expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Ở lại bảng này' }))
     await click('Ở lại bảng này')
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect((screen.getByLabelText('Chiều dịch') as HTMLSelectElement).value).toBe('en>vi')
+    expect(selectedValue('Chiều dịch')).toBe('en>vi')
     expect(cell('Cách dịch, dòng 1').value).toBe('khác')
     expect(t.manageGlossary.load).toHaveBeenCalledTimes(1)
   })
@@ -322,7 +322,7 @@ describe('changing direction with unsaved rows (plan P10)', () => {
     await choose('vi>en')
     await click('Đổi chiều, bỏ thay đổi')
     expect(t.manageGlossary.load).toHaveBeenLastCalledWith('vi>en')
-    expect((screen.getByLabelText('Chiều dịch') as HTMLSelectElement).value).toBe('vi>en')
+    expect(selectedValue('Chiều dịch')).toBe('vi>en')
     expect(cell('Thuật ngữ gốc, dòng 1').value).toBe('mèo')
   })
 })

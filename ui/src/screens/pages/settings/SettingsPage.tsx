@@ -144,7 +144,7 @@ export function SettingsPage() {
     )
   return (
     <>
-      <Heading text="Cài đặt" />
+      <Heading text="Cài đặt" visuallyHidden />
       {content}
     </>
   )

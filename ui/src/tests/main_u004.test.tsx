@@ -2,6 +2,8 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { start } from '../main'
+import { chooseOption } from './select_support'
+import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
 const API = 'http://127.0.0.1:54321'
@@ -203,9 +205,9 @@ let consoleText: () => string
 async function boot() {
   stubFetch(engine)
   await act(async () => {
-    start(container, HASH)
+    start(container, HASH, ALL_PAGES)
   })
-  await screen.findByRole('heading', { name: 'Chuẩn bị phiên' })
+  await screen.findByRole('heading', { name: 'Mở phiên' })
   await act(async () => undefined)
 }
 
@@ -298,22 +300,22 @@ describe('the machine page', () => {
     expect(screen.getByRole('button', { name: 'Đo máy' })).toBeTruthy()
   })
 
-  it('choosing a tier by hand sends it, and the set-up page shows the new tier at once', async () => {
+  it('choosing a tier by hand sends it, and the Mở phiên page has no machine block while the machine is fine', async () => {
     await boot()
     await tab('Kiểm tra máy')
     await numbersTable()
-    await act(async () => {
-      fireEvent.change(screen.getByLabelText('Mức máy dùng cho phiên dịch'), { target: { value: 'recommended' } })
-    })
+    chooseOption('Mức máy dùng cho phiên dịch', 'recommended')
+    await act(async () => undefined)
     await waitFor(() => expect(engine.calls.some((c) => c.path === '/machine/tier')).toBe(true))
     expect(engine.calls.find((c) => c.path === '/machine/tier')?.body).toEqual({ tier: 'recommended' })
     expect(await screen.findByText('Chọn bằng tay')).toBeTruthy()
-    await tab('Chuẩn bị phiên')
-    expect(await screen.findByText('Mức khuyến nghị')).toBeTruthy()
+    await tab('Mở phiên')
+    // U-006a Q9: a fine machine is not described on the Mở phiên page any more (only a borderline one gets a warning)
+    expect(screen.queryByText('Mức khuyến nghị')).toBeNull()
     await tab('Kiểm tra máy')
-    await act(async () => {
-      fireEvent.change(await screen.findByLabelText('Mức máy dùng cho phiên dịch'), { target: { value: 'auto' } })
-    })
+    await screen.findByLabelText('Mức máy dùng cho phiên dịch')
+    chooseOption('Mức máy dùng cho phiên dịch', 'auto')
+    await act(async () => undefined)
     await waitFor(() => expect(engine.calls.filter((c) => c.path === '/machine/tier')).toHaveLength(2))
     expect(engine.calls.filter((c) => c.path === '/machine/tier')[1]?.body).toEqual({ tier: null })
   })
@@ -413,7 +415,7 @@ describe('H1 and W: the stream, through Main', () => {
     notice: { session_id: SESSION_ID, level: 'info', code, detail: null, stream_ms: null },
   })
 
-  it('session_stopped turns the running session off at once on the set-up page, without waiting for any re-read', async () => {
+  it('session_stopped turns the running session off at once on the Mở phiên page, without waiting for any re-read', async () => {
     engine.session = started({ log_text: true })
     await boot()
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0))
@@ -422,17 +424,17 @@ describe('H1 and W: the stream, through Main', () => {
     expect((screen.getByRole('button', { name: 'Dừng' }) as HTMLButtonElement).disabled).toBe(false)
     const reads = engine.calls.filter((c) => c.path === '/session/current').length
     await act(async () => FakeWebSocket.all[0]?.receive(noticeFrame(1, 'session_stopped')))
-    expect((screen.getByRole('button', { name: 'Dừng' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Dừng' })).toBeNull()
     expect((screen.getByRole('button', { name: 'Bắt đầu' }) as HTMLButtonElement).disabled).toBe(false)
     expect(engine.calls.filter((c) => c.path === '/session/current')).toHaveLength(reads)
   })
 
-  it('the Phụ đề page shows "Phiên dịch đã dừng." for session_stopped', async () => {
+  it('the Mở phiên page shows "Phiên dịch đã dừng." for session_stopped', async () => {
     await boot()
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0))
     await act(async () => FakeWebSocket.all[0]?.open())
     await act(async () => FakeWebSocket.all[0]?.receive(noticeFrame(1, 'session_stopped')))
-    await tab('Phụ đề')
+    await tab('Mở phiên')
     expect(await screen.findByText('Phiên dịch đã dừng.')).toBeTruthy()
   })
 
@@ -442,7 +444,7 @@ describe('H1 and W: the stream, through Main', () => {
     await boot()
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0))
     await act(async () => FakeWebSocket.all[0]?.open())
-    await tab('Phụ đề')
+    await tab('Mở phiên')
     expect(await screen.findByText('Đang ghi chữ để đo')).toBeTruthy()
   })
 

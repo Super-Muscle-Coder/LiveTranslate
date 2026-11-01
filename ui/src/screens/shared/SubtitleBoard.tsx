@@ -1,9 +1,10 @@
-import { Notice, Stack, StatusBadge, SubtitleLine, SubtitleStage, Text, ThemeScope } from '../../kit'
+import { EmptyNote, FollowScroll, Notice, Stack, StatusBadge, SubtitleLine, SubtitleStage, ThemeScope } from '../../kit'
 import type { Tone } from '../../kit'
 import type { ConnectionView } from '../../logic/workflows/connect_engine/routers'
 import type { SettingsView } from '../../logic/workflows/manage_settings_ui/routers'
 import type { NoticeSeverity, PhaseName, SubtitleBoardView, ViewResult } from '../../logic/workflows/show_subtitles/routers'
 import { assertNever } from '../assert_never'
+import { useScreenSettings } from '../layer_settings'
 import { GuideBlock } from './GuideBlock'
 import { OperationNotice } from './OperationNotice'
 
@@ -38,7 +39,7 @@ function phaseTone(phase: PhaseName): Tone {
   }
 }
 
-function noticeTone(severity: NoticeSeverity): 'info' | 'warning' | 'danger' {
+export function noticeTone(severity: NoticeSeverity): 'info' | 'warning' | 'danger' {
   switch (severity) {
     case 'info':
       return 'info'
@@ -51,18 +52,25 @@ function noticeTone(severity: NoticeSeverity): 'info' | 'warning' | 'danger' {
   }
 }
 
-// The status line: phase badge and the latest notice sentence.
+// The status line of the subtitles-only window: phase badge and the latest notice sentence.
 export function BoardStatus({ board }: { board: SubtitleBoardView }) {
   return (
     <Stack gap="sm">
       <Stack gap="sm" direction="row">
         <StatusBadge label={board.phaseText} tone={phaseTone(board.phase)} />
       </Stack>
-      {board.noticeText === null || board.noticeSeverity === null ? null : (
-        <Notice tone={noticeTone(board.noticeSeverity)} message={board.noticeText} />
-      )}
-      {board.noticeGuide === null ? null : <GuideBlock guide={board.noticeGuide} />}
+      <BoardNotice board={board} />
     </Stack>
+  )
+}
+
+// The latest notice sentence of the board and, when the logic tier gave one, how to fix what it says.
+export function BoardNotice({ board }: { board: SubtitleBoardView }) {
+  return (
+    <>
+      {board.noticeText === null || board.noticeSeverity === null ? null : <Notice tone={noticeTone(board.noticeSeverity)} message={board.noticeText} />}
+      {board.noticeGuide === null ? null : <GuideBlock guide={board.noticeGuide} />}
+    </>
   )
 }
 
@@ -77,27 +85,46 @@ export function SettingsNotice({ settings, onRetry }: { settings: ViewResult<Set
   return <OperationNotice result={settings} okMessage={null} retryLabel="Đọc cài đặt lại" onRetry={onRetry} />
 }
 
-export function SubtitleBoard({ board, display }: { board: SubtitleBoardView | null; display: Display }) {
+// Changes whenever the newest line changes (a new line, or more text in it): what the follow-scroll watches.
+function newestKey(board: SubtitleBoardView | null): string {
+  const last = board === null ? undefined : board.lines[board.lines.length - 1]
+  if (last === undefined) return ''
+  return `${last.key}:${last.sourceStable.length}:${last.sourceTentative.length}:${last.translation === null ? -1 : last.translation.length}`
+}
+
+// panel: the body of the Phụ đề panel of the main window (the panel supplies the frame, the theme scope is here);
+// window: the subtitles-only window (the page is already inside the theme scope of the window; big type).
+export function SubtitleBoard({ board, display, variant }: { board: SubtitleBoardView | null; display: Display; variant: 'panel' | 'window' }) {
+  const { followResumeMs } = useScreenSettings()
   const lines = board === null ? [] : board.lines
-  return (
-    <Stack gap="sm">
-      {lines.length === 0 ? <Text text="Chưa có phụ đề. Hãy bắt đầu một phiên ở trang Chuẩn bị phiên." muted /> : null}
-      <ThemeScope theme={display.theme}>
-        <SubtitleStage label="Phụ đề" scale={display.fontScale}>
-          {lines.map((line) => (
-            <SubtitleLine
-              key={line.key}
-              sourceStable={line.sourceStable}
-              sourceTentative={line.sourceTentative}
-              translation={line.translation}
-              showSource={display.showSourceLine}
-              settled={line.sourceFinal}
-              sourceLang={line.sourceLang}
-              translationLang={line.translationLang}
-            />
-          ))}
-        </SubtitleStage>
-      </ThemeScope>
-    </Stack>
+  const panel = variant === 'panel'
+  const follow = (
+    <FollowScroll label="Các dòng phụ đề" jumpLabel="Câu mới nhất" itemCount={lines.length} changeKey={newestKey(board)} resumeAfterMs={followResumeMs}>
+      {lines.length === 0 ? (
+        <EmptyNote text={panel ? 'Bấm Bắt đầu rồi nói — phụ đề hiện ở đây.' : 'Chưa có phụ đề. Hãy bắt đầu phiên ở cửa sổ chính.'} />
+      ) : null}
+      {/* the live region exists from the start, so the first line is announced */}
+      <SubtitleStage label="Dòng phụ đề" scale={display.fontScale} size={panel ? 'normal' : 'large'} framed={false}>
+        {lines.map((line) => (
+          <SubtitleLine
+            key={line.key}
+            sourceStable={line.sourceStable}
+            sourceTentative={line.sourceTentative}
+            translation={line.translation}
+            showSource={display.showSourceLine}
+            settled={line.sourceFinal}
+            sourceLang={line.sourceLang}
+            translationLang={line.translationLang}
+          />
+        ))}
+      </SubtitleStage>
+    </FollowScroll>
+  )
+  return panel ? (
+    <ThemeScope theme={display.theme} stretch>
+      {follow}
+    </ThemeScope>
+  ) : (
+    follow
   )
 }

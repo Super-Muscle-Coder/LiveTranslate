@@ -157,8 +157,8 @@ export function PacksPage() {
   const removeOk = page.removeResult?.kind === 'ok' ? page.removeResult.view.text : null
   return (
     <>
-      <Heading text="Gói ngôn ngữ" />
-      <Text text="Mỗi gói là một mô hình chạy trên máy này (nhận dạng giọng nói, dịch). Thêm gói bằng tệp .zip; các chiều dịch ở trang Chuẩn bị phiên suy ra từ những gói đã cài." muted />
+      <Heading text="Gói ngôn ngữ" visuallyHidden />
+      <Text text="Mỗi gói là một mô hình chạy trên máy này (nhận dạng giọng nói, dịch). Thêm gói bằng tệp .zip; các chiều dịch ở trang Mở phiên suy ra từ những gói đã cài." muted />
       <Stack gap="sm" direction="row">
         <FilePicker
           label="Thêm gói"

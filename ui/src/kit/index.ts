@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_by: coding-agent@2026-11-01#U006a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -41,10 +41,28 @@
 //       checkbox with role switch), FilePicker (a button that opens a hidden file input), Disclosure (native details),
 //       ScrollText (focusable pre for a licence). New tokens: dialog width, scroll box height, toggle size, overlay layer,
 //       backdrop opacity, monospace font.
+//   - id: kit-EXP-008
+//     content: >
+//       U-006a (Q4-Q6, Q10): the kit is dark on :root (ThemeScope light / dark / system overrides it inside the subtitle
+//       panel and the subtitles-only window only); lengths are rem (the 1px border is the named exception); fonts are the
+//       system ones (no download). New: Icon (inline SVG, aria-hidden), Card / CardRow / Panel / AppShell (layout without
+//       lengths in screens), SideNav (replaces NavTabs), Alert, FollowScroll, Select rebuilt as a select-only combobox with
+//       the same props plus hideLabel / grow, Button variants (primary, ghost, warning, stop, icon-only, busy label),
+//       Heading.visuallyHidden (global class lt-visually-hidden). FollowScroll decides only from the scroll position and a
+//       900 ms mark on its own scrolls (the first design guessed from mouse events and was wrong); the resume delay arrives
+//       by prop from Main's LAYER_CONFIGS.
 //
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: kit-EV-002
+//     content: >
+//       2026-11-01 (U-006a): `npm run check` three times exit 0 (61 files, 1098 tests). src/tests/kit_components_u006a.test.tsx 35
+//       (Select: ARIA wiring, Enter / Space / arrows / Home / End / Escape / Tab / type-ahead, click, blur closes, disabled, one option,
+//       none, error, hideLabel; SideNav, Button variants, Alert, Card, Panel, Heading, Icon, EmptyNote, AppShell, ThemeScope) and
+//       src/tests/kit_follow_scroll.test.tsx 13 (cases a-h of the plan, plus: the user scrolling up while new text arrives is still seen).
+//       Bite: stylelint rejects `width: 123px` in a module css. Contrast (computed): text F4F5F7 on 0F1115 17.3, muted A9B0BC on
+//       card 171A20 8.0, dim 8A92A0 on panel 12151A 5.8, on-accent 0B1324 on 5B9BFF 6.7.
 //   - id: kit-EV-001
 //     content: >
 //       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. src/tests/kit_components_u003.test.tsx 22 tests: ConfirmDialog (name, description, focus on the safe answer, Tab
@@ -58,7 +76,7 @@
 //     region that always exists). Tests: src/tests/kit_components_u004.test.tsx.
 // ===WCA-CHECKPOINT-END===
 export { Button } from './components/Button/Button'
-export type { ButtonProps } from './components/Button/Button'
+export type { ButtonProps, ButtonVariant } from './components/Button/Button'
 export { FactList } from './components/FactList/FactList'
 export type { Fact, FactListProps } from './components/FactList/FactList'
 export { FatalMessage } from './components/FatalMessage/FatalMessage'
@@ -77,8 +95,22 @@ export { Text } from './components/Text/Text'
 export type { TextProps } from './components/Text/Text'
 export { LevelMeter } from './components/LevelMeter/LevelMeter'
 export type { LevelMeterProps } from './components/LevelMeter/LevelMeter'
-export { NavTabs } from './components/NavTabs/NavTabs'
-export type { NavTab, NavTabsProps } from './components/NavTabs/NavTabs'
+export { SideNav } from './components/SideNav/SideNav'
+export type { SideNavItem, SideNavProps } from './components/SideNav/SideNav'
+export { AppShell } from './components/AppShell/AppShell'
+export type { AppShellProps } from './components/AppShell/AppShell'
+export { Icon } from './components/Icon/Icon'
+export type { IconName, IconProps } from './components/Icon/Icon'
+export { Card } from './components/Card/Card'
+export type { CardProps } from './components/Card/Card'
+export { CardRow } from './components/CardRow/CardRow'
+export type { CardRowProps } from './components/CardRow/CardRow'
+export { Panel } from './components/Panel/Panel'
+export type { PanelProps } from './components/Panel/Panel'
+export { Alert } from './components/Alert/Alert'
+export type { AlertProps } from './components/Alert/Alert'
+export { FollowScroll } from './components/FollowScroll/FollowScroll'
+export type { FollowScrollProps } from './components/FollowScroll/FollowScroll'
 export { ProgressNote } from './components/ProgressNote/ProgressNote'
 export type { ProgressNoteProps } from './components/ProgressNote/ProgressNote'
 export { Select } from './components/Select/Select'
@@ -115,3 +147,5 @@ export { StepList } from './components/StepList/StepList'
 export type { StepListProps } from './components/StepList/StepList'
 export { StatusLive } from './components/StatusLive/StatusLive'
 export type { StatusLiveProps } from './components/StatusLive/StatusLive'
+export { EmptyNote } from './components/EmptyNote/EmptyNote'
+export type { EmptyNoteProps } from './components/EmptyNote/EmptyNote'
