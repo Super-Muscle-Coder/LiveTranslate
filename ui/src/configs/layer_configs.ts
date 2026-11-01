@@ -53,6 +53,17 @@ export const LAYER_CONFIGS = {
   enabledPages: ['session', 'settings', 'subtitles_only'] as readonly string[],
   // [UI-ONLY] the subtitle panel: scrolled up and still for this long (ms), it goes back to the newest line by itself
   subtitleFollowResumeMs: 10_000,
+  // [UI-ONLY] U-006b R5: the dialog over the page when the connection to the engine is lost. graceMs: before the connection has
+  // opened once, the dialog waits this long (a normal start takes a few hundred ms); after it had opened, or when the connection
+  // gave up for good, it shows at once.
+  connectionLost: {
+    title: 'Ứng dụng đang gặp sự cố',
+    message:
+      'Phần dịch của Live Translate đã ngừng phản hồi. Ứng dụng đang tự kết nối lại. Nếu không được, hãy đóng rồi mở lại Live Translate.',
+    progressText: 'Đang kết nối lại…',
+    retryLabel: 'Thử lại ngay',
+    graceMs: 3000,
+  },
   // [UI-ONLY] startup failure screen (Main, step 1)
   startupFailure: {
     title: 'Không khởi động được giao diện',

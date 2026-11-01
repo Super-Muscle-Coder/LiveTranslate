@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ConfirmDialog, DataTable, Disclosure, EditableTable, FilePicker, ProgressBar, ScrollText, Toggle } from '../kit'
+import { ConfirmDialog, DataTable, Disclosure, EditableTable, FilePicker, ProgressBar, ScrollText } from '../kit'
 import type { EditableRow } from '../kit'
 
 afterEach(cleanup)
@@ -186,22 +186,6 @@ describe('ProgressBar', () => {
   ])('%s is held inside 0..100', (given, shown) => {
     render(<ProgressBar label="Tải" percent={given} valueText="x" />)
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe(shown)
-  })
-})
-
-describe('Toggle', () => {
-  it('is a switch with its label and description; clicking reports the new value', () => {
-    const onChange = vi.fn()
-    render(<Toggle id="t" label="Bật" description="Làm gì đó" checked={false} onChange={onChange} />)
-    const sw = screen.getByRole('switch', { name: 'Bật' }) as HTMLInputElement
-    expect(document.getElementById(sw.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Làm gì đó')
-    fireEvent.click(sw)
-    expect(onChange).toHaveBeenCalledWith(true)
-  })
-
-  it('disabled is a disabled native control (a browser sends it no clicks)', () => {
-    render(<Toggle id="t" label="Bật" checked disabled onChange={() => undefined} />)
-    expect((screen.getByRole('switch') as HTMLInputElement).disabled).toBe(true)
   })
 })
 

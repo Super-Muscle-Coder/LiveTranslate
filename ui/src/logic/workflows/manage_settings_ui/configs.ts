@@ -29,7 +29,10 @@ export const MANAGE_SETTINGS_UI_CONFIGS = {
   fontScaleRange: { min: 0.5, max: 3.0 },
   // [UI-ONLY] A value that cannot be a scale at all (zero, negative, not a number) is shown as the fallback. The buttons
   // change the scale by one step and stop at the range.
-  fontScale: { fallback: 1, step: 1.1, decimals: 2, percentScale: 100 },
+  fontScale: { fallback: 1, step: 1.1, decimals: 2, percentScale: 100, percentStep: 10 },
+  // [UI-ONLY] U-006b R3: a slider moved with the keyboard is saved once the keys were still for this long; the "saved" sentence
+  // stays this long
+  timing: { sliderCommitMs: 600, savedNoticeMs: 3000 },
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {

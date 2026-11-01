@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-01#U006a
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -51,10 +51,21 @@
 //       Heading.visuallyHidden (global class lt-visually-hidden). FollowScroll decides only from the scroll position and a
 //       900 ms mark on its own scrolls (the first design guessed from mouse events and was wrong); the resume delay arrives
 //       by prop from Main's LAYER_CONFIGS.
+//   - id: kit-EXP-009
+//     content: >
+//       U-006b: Toggle (native checkbox with role switch) is removed with its two kit tests: Switch replaces it (same label,
+//       sentence, click and disabled cases are in kit_components_u006b). Slider (a range input that separates moving from done moving: onPreview on every change, onCommit once on pointer
+//       release / after the keys were still / on blur, never without a movement), SegmentedControl (radiogroup of radio buttons,
+//       arrows move, roving tabindex), Switch (button role switch, label + sentence at the left), AlertDialog (role alertdialog,
+//       cannot be dismissed, focus to its one button and back, the busy button keeps the focus via aria-disabled). AppShell takes
+//       `inert` so the owner of a dialog can freeze the page behind it.
 //
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: kit-EV-003
+//     content: >
+//       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). src/tests/kit_components_u006b.test.tsx 20 (Slider, SegmentedControl, Switch, AlertDialog, AppShell inert). Real browser (vite dev, fake Routers): one drag of the slider = one save; the dialog sits over a frozen page.
 //   - id: kit-EV-002
 //     content: >
 //       2026-11-01 (U-006a): `npm run check` three times exit 0 (61 files, 1098 tests). src/tests/kit_components_u006a.test.tsx 35
@@ -137,8 +148,6 @@ export { ScrollText } from './components/ScrollText/ScrollText'
 export type { ScrollTextProps } from './components/ScrollText/ScrollText'
 export { SectionHeading } from './components/SectionHeading/SectionHeading'
 export type { SectionHeadingProps } from './components/SectionHeading/SectionHeading'
-export { Toggle } from './components/Toggle/Toggle'
-export type { ToggleProps } from './components/Toggle/Toggle'
 export { PreviewFrame } from './components/PreviewFrame/PreviewFrame'
 export type { PreviewFrameProps } from './components/PreviewFrame/PreviewFrame'
 export { ExternalLink } from './components/ExternalLink/ExternalLink'
@@ -149,3 +158,11 @@ export { StatusLive } from './components/StatusLive/StatusLive'
 export type { StatusLiveProps } from './components/StatusLive/StatusLive'
 export { EmptyNote } from './components/EmptyNote/EmptyNote'
 export type { EmptyNoteProps } from './components/EmptyNote/EmptyNote'
+export { Slider } from './components/Slider/Slider'
+export type { SliderProps } from './components/Slider/Slider'
+export { SegmentedControl } from './components/SegmentedControl/SegmentedControl'
+export type { SegmentOption, SegmentedControlProps } from './components/SegmentedControl/SegmentedControl'
+export { Switch } from './components/Switch/Switch'
+export type { SwitchProps } from './components/Switch/Switch'
+export { AlertDialog } from './components/AlertDialog/AlertDialog'
+export type { AlertDialogProps } from './components/AlertDialog/AlertDialog'

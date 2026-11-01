@@ -1,0 +1,35 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.label {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.value {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+}
+
+.input {
+  inline-size: 100%;
+  block-size: var(--size-slider-height);
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.input:disabled {
+  opacity: var(--opacity-tentative);
+  cursor: not-allowed;
+}

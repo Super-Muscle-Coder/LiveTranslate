@@ -2,57 +2,60 @@ page: settings
 precondition: >
   Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>`; giao diện đã biên dịch
   (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge hoặc
-  Chrome thật, rồi chọn thẻ "Cài đặt".
+  Chrome thật, rồi chọn "Cài đặt" ở thanh bên trái.
 steps:
   - id: S1
     setup: null
     action: >
-      Mở thẻ "Cài đặt" lần đầu với thư mục dữ liệu rỗng.
+      Mở "Cài đặt" lần đầu với thư mục dữ liệu rỗng.
     expect: >
-      Có dòng "Cỡ chữ phụ đề: 100%", ba nút "Nhỏ hơn", "Lớn hơn", "Mặc định", ô "Chủ đề phụ đề" (Theo hệ thống), công tắc
-      "Hiện dòng chữ nguồn" bật, công tắc "Chế độ đo" tắt kèm câu cảnh báo, và khung "Xem thử" có hai dòng mẫu.
+      Ba thẻ: "Phụ đề" (thanh trượt "Cỡ chữ" ghi 100%, nhóm chọn "Màu cửa sổ phụ đề" với "Theo hệ thống" đang chọn, công tắc
+      "Hiện câu gốc" bật), "Xem trước" (khung mẫu có câu gốc và bản dịch) và "Hỗ trợ" (nút "Lưu tệp báo lỗi…"). Không có nút
+      "Nhỏ hơn"/"Lớn hơn"/"Mặc định", không có công tắc thuật ngữ hay chế độ đo, không có hàng cảnh báo.
     covers: [ok]
   - id: S2
     setup: null
     action: >
-      Bấm "Lớn hơn" ba lần, đổi "Chủ đề phụ đề" sang "Tối", tắt "Hiện dòng chữ nguồn".
+      Kéo thanh trượt "Cỡ chữ" sang phải rồi thả; đổi "Màu cửa sổ phụ đề" sang "Tối"; tắt "Hiện câu gốc".
     expect: >
-      Sau mỗi thao tác hiện "Đã lưu cài đặt."; cỡ chữ ghi 110%, 121%, 133% và khung xem thử to dần; khung xem thử đổi nền tối;
-      khi tắt dòng nguồn khung xem thử chỉ còn bản dịch.
+      Khi kéo, con số ở góc phải và khung "Xem trước" to dần ngay, nhưng chưa có "Đã lưu cài đặt."; chỉ khi thả mới hiện
+      "Đã lưu cài đặt." (một lần), rồi tự mờ sau vài giây. Đổi màu và tắt câu gốc cũng lưu ngay; khung xem trước đổi nền tối
+      và chỉ còn bản dịch. Dùng bàn phím: phím mũi tên đổi giá trị, lưu sau khi dừng phím một lát.
     covers: [ok]
   - id: S3
     setup: null
     action: >
-      Sang thẻ "Phụ đề", rồi tải lại trang bằng F5 (mở lại bằng địa chỉ do engine in ra nếu cần) và quay lại "Cài đặt".
+      Sang "Mở phiên", rồi tải lại trang bằng F5 (mở lại bằng địa chỉ do engine in ra nếu cần) và quay lại "Cài đặt".
     expect: >
-      Trang Phụ đề dùng ngay cỡ chữ, chủ đề và cách hiện dòng nguồn mới (không cần tải lại). Sau khi tải lại, cài đặt vẫn còn
-      (133%, tối, ẩn dòng nguồn).
+      Bảng phụ đề ở "Mở phiên" dùng ngay cỡ chữ, màu và cách hiện câu gốc mới (không cần tải lại). Sau khi tải lại, cài đặt
+      vẫn còn.
     covers: [ok]
   - id: S4
-    setup: null
+    setup: >
+      Chế độ ghi chữ để đo đang bật trong tệp cài đặt (hoặc bằng một bản engine cũ); trang này không có công tắc để bật nó.
     action: >
-      Bật công tắc "Chế độ đo".
+      Mở "Cài đặt".
     expect: >
-      Hiện hộp hỏi "Bật chế độ đo?" nhắc chữ nhận dạng và bản dịch sẽ được ghi vào nhật ký trên máy này, tiêu điểm ở nút
-      "Không bật". "Không bật" (hoặc Escape) thì công tắc vẫn tắt, không có gì được lưu. "Bật chế độ đo" thì công tắc bật và
-      hiện "Đã lưu cài đặt.". Tắt công tắc thì tắt ngay, không hỏi.
+      Trên đầu có hàng cảnh báo vàng "Đang ghi chữ để đo" kèm công tắc "Ghi chữ để đo" đang bật; thẻ "Hỗ trợ" nói gói báo lỗi có
+      thể chứa lời nói và bản dịch. Tắt công tắc thì tắt ngay, không hỏi, hàng cảnh báo biến mất, thẻ "Hỗ trợ" trở lại câu thường.
     covers: [ok]
   - id: S5
-    setup: >
-      Chế độ đo đang bật; có đủ gói và hồ sơ máy.
+    setup: null
     action: >
-      Bắt đầu một phiên ở "Chuẩn bị phiên" rồi sang thẻ "Phụ đề".
+      Bấm "Lưu tệp báo lỗi…" (trong trình duyệt), rồi (trong cửa sổ ứng dụng) bấm lại và chọn nơi lưu, rồi bấm lại và đóng hộp
+      thoại.
     expect: >
-      Thanh trạng thái có nhãn vàng "Đang ghi chữ để đo" suốt phiên; dừng phiên thì nhãn biến mất. Phiên bắt đầu khi chế độ
-      đo tắt không có nhãn.
+      Mỗi lần bấm chỉ tạo một gói (nhật ký engine ghi một sự kiện xuất báo lỗi mỗi lần bấm). Trình duyệt: tệp tải về, dòng
+      "Đã tải … về máy." Cửa sổ ứng dụng: hộp thoại lưu của Windows, rồi "Đã lưu … ." (chỉ tên tệp). Đóng hộp thoại: không có
+      lỗi, không có tệp.
     covers: [ok]
   - id: S6
     setup: >
-      Dùng một bản engine từ chối cỡ chữ lớn (hoặc bấm "Lớn hơn" liên tục tới khi engine từ chối).
+      Dùng một bản engine từ chối cỡ chữ (hoặc kéo tới giá trị mà engine từ chối).
     action: >
-      Bấm "Lớn hơn" khi cỡ chữ đã rất lớn.
+      Kéo thanh trượt "Cỡ chữ" rồi thả.
     expect: >
-      Hiện khung đỏ "Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ."; dòng "Cỡ chữ phụ đề" không đổi.
+      Hiện khung đỏ "Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ."; thanh trượt trở về giá trị cũ.
     covers: [rejected_system]
   - id: S7
     setup: >
@@ -67,8 +70,18 @@ steps:
     setup: >
       Dừng engine bằng Ctrl+C trong cửa sổ đang chạy nó khi trang đang mở.
     action: >
-      Bấm "Lớn hơn", rồi chạy lại engine và mở địa chỉ mới do nó in ra.
+      Thả thanh trượt "Cỡ chữ" ở giá trị mới, rồi chạy lại engine và mở địa chỉ mới do nó in ra.
     expect: >
-      Hiện khung đỏ "Không kết nối được tới engine..." có nút "Đọc cài đặt lại"; giá trị trên màn hình không đổi. Sau khi mở
-      địa chỉ mới, trang đọc lại được cài đặt và các nút dùng lại được.
+      Cả cửa sổ bị phủ bởi hộp "Ứng dụng đang gặp sự cố" (không cần chạm vào Cài đặt); khung đỏ "Không kết nối được tới
+      engine..." có nút "Đọc cài đặt lại" nằm phía dưới, giá trị trên màn hình không đổi. Sau khi mở địa chỉ mới, trang đọc lại
+      được cài đặt và các điều khiển dùng lại được.
     covers: [unreachable]
+  - id: S9
+    setup: >
+      Trong cửa sổ ứng dụng không bấm gì; chặn việc đọc cài đặt (engine trả lỗi nội bộ khi đọc).
+    action: >
+      Mở "Cài đặt".
+    expect: >
+      Thẻ cảnh báo "Không đọc được cài đặt" kèm câu của engine và nút "Đọc lại"; không có điều khiển nào khác. "Đọc lại" đọc
+      lại một lần và hiện cài đặt khi đọc được.
+    covers: [rejected_system]

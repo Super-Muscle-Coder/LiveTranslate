@@ -24,7 +24,7 @@ export const SHOW_SUBTITLES_CONFIGS = {
       guide: 'mic_permission',
     },
     mic_lost: { text: 'Mất micro, đang chờ kết nối lại.', severity: 'warning', effect: 'none', guide: null },
-    mic_recovered: { text: 'Micro đã kết nối lại.', severity: 'info', effect: 'none', guide: null },
+    mic_recovered: { text: 'Micro đã hoạt động trở lại.', severity: 'info', effect: 'none', guide: null },
     audio_dropped: { text: 'Máy xử lý không kịp nên đã bỏ một đoạn âm thanh.', severity: 'warning', effect: 'none', guide: null },
     low_quality_microphone: {
       text: 'Micro chất lượng thấp (có thể là tai nghe Bluetooth): nhận dạng có thể kém chính xác.',

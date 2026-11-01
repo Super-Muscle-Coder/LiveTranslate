@@ -41,7 +41,27 @@ export type SettingsView = {
   // the font-size buttons stop at the contract range (plan U-004 H3)
   canSmaller: boolean
   canLarger: boolean
+  // what the font-size slider needs, all in percent: the range is the contract's, turned into percent here and nowhere else
+  fontControl: FontControlView
+  // how long the screens wait before they act (milliseconds)
+  timing: SettingsTimingView
   selection: SelectionView
+}
+
+export type FontControlView = {
+  percent: number
+  min: number
+  max: number
+  step: number
+  // scale = percent / percentScale
+  percentScale: number
+}
+
+export type SettingsTimingView = {
+  // a slider moved with the keyboard is saved once the keys have been still for this long
+  sliderCommitMs: number
+  // "saved" stays on screen this long
+  savedNoticeMs: number
 }
 
 // What the font-size buttons ask for.

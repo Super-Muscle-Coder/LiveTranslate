@@ -8,14 +8,16 @@ export type MainLayoutProps = {
   activeKey: string
   onSelect: (key: string) => void
   children: ReactNode
+  // true while a dialog stops the page (the lost-connection dialog)
+  inert?: boolean
 }
 
 // The frame of the main window: the navigation bar on the left (the name of the application at its top), the page beside it.
 // The connection is no longer shown here: a lost connection is a page-level matter (the session page warns about it).
-export function MainLayout({ tabs, activeKey, onSelect, children }: MainLayoutProps) {
+export function MainLayout({ tabs, activeKey, onSelect, children, inert = false }: MainLayoutProps) {
   const items = tabs.map((tab) => ({ ...tab, icon: NAVIGATION_ICONS[tab.key as PageKey] }))
   return (
-    <AppShell nav={<SideNav ariaLabel="Các trang" title="Live Translate" items={items} activeKey={activeKey} onSelect={onSelect} />}>
+    <AppShell inert={inert} nav={<SideNav ariaLabel="Các trang" title="Live Translate" items={items} activeKey={activeKey} onSelect={onSelect} />}>
       {children}
     </AppShell>
   )

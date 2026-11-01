@@ -1,7 +1,7 @@
 // Main driven end to end in jsdom: real Adapters and Services, real page, fake network (stubbed fetch / WebSocket).
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { start } from '../main'
+import { startTracked as start, unmountApps } from './app_roots'
 import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
@@ -106,6 +106,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  unmountApps()
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

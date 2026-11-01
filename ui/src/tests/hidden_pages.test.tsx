@@ -75,7 +75,7 @@ describe('no sentence points to a hidden page', () => {
     const t = mountPage(<SettingsPage />, { settings: async () => ({ kind: 'ok', view: settings() }) })
     await act(async () => undefined)
     t.pushSettings(settings())
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
+    await screen.findByRole('slider', { name: 'Cỡ chữ' })
     expect(document.body.textContent ?? '').not.toMatch(HIDDEN)
   })
 })

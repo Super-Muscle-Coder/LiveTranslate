@@ -2,7 +2,7 @@
 // workflow: export_diagnostics_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -24,9 +24,19 @@
 //       chosen place; the bundle made by the first button stays in the engine's folder. Closing the dialog is an ok result with
 //       view null. The text says only the file name that was written, never the folder.
 //
+//   - id: export_diagnostics_ui-EXP-004
+//     content: >
+//       U-006b R4 (open_items B4): exportAndSave is the single action behind "Lưu tệp báo lỗi…" and sends ONE POST /diagnostics/export
+//       per call (the old two-step page sent a second one in the application window). The wording of supportText is limited to what
+//       data_schema export_diagnostics says: no audio, no text unless the session was in measurement mode. The older explanation
+//       line "engine đã xóa chúng khi đóng gói" (hidden Diagnostics page) is NOT in the contract text; left as it was.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: export_diagnostics_ui-EV-002
+//     content: >
+//       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). export_and_save.test.ts 12: one POST per call in both paths (counted), cancel = ok null, a refusal is a sentence. Not run: the real dialog of Windows.
 //   - id: export_diagnostics_ui-EV-001
 //     content: >
 //       2026-10-27: 20 logic tests (+ 8 downloader tests in scaffold_ui, 16 Main-level in src/tests/main_u004.test.tsx). Real
@@ -123,6 +133,34 @@ export function createExportDiagnosticsUiServices(
       const done = await adapters.downloadBundle({ file_name: name })
       if (done.kind !== 'ok') return failureOf(done)
       return { kind: 'ok', view: { text: cfg.downloadedText(name) } }
+    },
+
+    // U-006b R4: ONE action for the "Lưu tệp báo lỗi…" button: exactly ONE POST /diagnostics/export per call, in both paths.
+    // Application window: the Windows dialog first, then the POST with the chosen place. Browser: the POST (the engine keeps
+    // the bundle in its folder), then the download of that bundle. Closing the dialog is an ok result with a null view.
+    async exportAndSave(): Promise<ViewResult<DownloadView | null>> {
+      if (adapters.nativeAvailable()) {
+        const picked = await adapters.pickSavePath(cfg.suggestedFileName)
+        if (picked.kind === 'cancelled') return { kind: 'ok', view: null }
+        if (picked.kind === 'failed') {
+          return { kind: 'rejected', origin: 'system', code: cfg.nativeFailedCode, message: picked.message, fieldErrors: {} }
+        }
+        const made = await adapters.exportBundle({ target_path: picked.path })
+        if (made.kind !== 'ok') return failureOf(made)
+        return { kind: 'ok', view: { text: cfg.savedText(lastPart(made.data.zip_path) || lastPart(picked.path)) } }
+      }
+      const made = await adapters.exportBundle(cfg.exportRequest)
+      if (made.kind !== 'ok') return failureOf(made)
+      const name = lastPart(made.data.zip_path)
+      if (name === '') return { kind: 'contract_violation', message: messages.contractViolation }
+      const done = await adapters.downloadBundle({ file_name: name })
+      if (done.kind !== 'ok') return failureOf(done)
+      return { kind: 'ok', view: { text: cfg.downloadedText(name) } }
+    },
+
+    // The sentence under "Gửi báo lỗi": true while measurement mode is on (the bundle may then hold recognised text).
+    supportText(recordingText: boolean): string {
+      return recordingText ? cfg.supportTexts.recordingText : cfg.supportTexts.normal
     },
 
     rejectInput,

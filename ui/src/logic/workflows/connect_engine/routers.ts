@@ -8,6 +8,11 @@ export function createConnectEngineRouters(services: ConnectEngineServices, sess
       return services.connect()
     },
 
+    // Try again now (skips the wait before the next automatic attempt, or connects again when the connection gave up).
+    retryNow(): Promise<ViewResult<ConnectionView>> {
+      return services.retryNow()
+    },
+
     disconnect(): ViewResult<ConnectionView> {
       return services.disconnect()
     },

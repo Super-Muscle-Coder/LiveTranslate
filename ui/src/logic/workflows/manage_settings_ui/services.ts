@@ -2,7 +2,7 @@
 // workflow: manage_settings_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-26#U003
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-26T11:00:00+07:00
 //
 // EXPERIENCES:
@@ -26,9 +26,18 @@
 //       glossary_enabled is not offered on any screen (the contract has no way to carry it to the translator, backlog 1.2.0
 //       item 2): it is read and written back unchanged. The interface holds no font-size range (backlog item 16).
 //
+//   - id: manage_settings_ui-EXP-005
+//     content: >
+//       U-006b R3: the font-size slider asks for a value (percent) through setFontPercent, which goes through the SAME clamp
+//       (`within`) as the steps; the view carries the slider's range in percent (fontControl) so no screen holds 50 or 300. The
+//       screens save on release; a drag only changes the preview.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: manage_settings_ui-EV-005
+//     content: >
+//       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). setFontPercent: 5 logic tests in changes.test.ts (nine fields, same clamp, range in percent, NaN refused, 400 keeps old value); page.test.tsx 27 + support.test.tsx 11 on the screens.
 //   - id: manage_settings_ui-EV-001
 //     content: >
 //       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: adapters 16, services/routers 17,
@@ -86,6 +95,14 @@ export function createManageSettingsUiServices(
       glossaryEnabled: s.glossary_enabled,
       canSmaller: fontScale > cfg.fontScaleRange.min,
       canLarger: fontScale < cfg.fontScaleRange.max,
+      fontControl: {
+        percent: Math.round(fontScale * cfg.fontScale.percentScale),
+        min: Math.round(cfg.fontScaleRange.min * cfg.fontScale.percentScale),
+        max: Math.round(cfg.fontScaleRange.max * cfg.fontScale.percentScale),
+        step: cfg.fontScale.percentStep,
+        percentScale: cfg.fontScale.percentScale,
+      },
+      timing: { ...cfg.timing },
       selection: {
         sourceLang: s.direction.source_lang,
         targetLang: s.direction.target_lang,
@@ -131,10 +148,14 @@ export function createManageSettingsUiServices(
     return { kind: 'ok', view: publish(toView(saved.data)) }
   }
 
+  // THE one clamp of the font scale to the contract range.
+  function within(scale: number): number {
+    return Math.min(cfg.fontScaleRange.max, Math.max(cfg.fontScaleRange.min, scale))
+  }
+
   function steppedScale(current: number, action: FontScaleAction): number {
     const base = safeScale(current)
     const factor = 10 ** cfg.fontScale.decimals
-    const within = (scale: number): number => Math.min(cfg.fontScaleRange.max, Math.max(cfg.fontScaleRange.min, scale))
     switch (action) {
       case 'larger':
         return within(Math.round(base * cfg.fontScale.step * factor) / factor)
@@ -173,6 +194,13 @@ export function createManageSettingsUiServices(
 
     setFontScale(action: FontScaleAction): Promise<ViewResult<SettingsView>> {
       return change('fontScale', (current) => ({ ...current, subtitle_font_scale: steppedScale(current.subtitle_font_scale, action) }))
+    },
+
+    // U-006b R3: the slider's value (percent), through the same clamp as the steps
+    setFontPercent(percent: number): Promise<ViewResult<SettingsView>> {
+      const factor = 10 ** cfg.fontScale.decimals
+      const scale = within(Math.round((percent / cfg.fontScale.percentScale) * factor) / factor)
+      return change('fontScale', (current) => ({ ...current, subtitle_font_scale: scale }))
     },
 
     setTheme(theme: UserSettings['subtitle_theme']): Promise<ViewResult<SettingsView>> {

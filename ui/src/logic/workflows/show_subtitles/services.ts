@@ -2,7 +2,7 @@
 // workflow: show_subtitles
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-25#U002
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -27,6 +27,9 @@
 //     content: >
 //       The board carries paintTarget (highest seq + its session). The screen acknowledges it only after the browser has
 //       painted the view (two animation frames after the commit); this workflow only validates and forwards the report.
+//   - id: show_subtitles-EXP-U006b
+//     content: >
+//       U-006b R6: mic_recovered says "Micro đã hoạt động trở lại." - true for both causes (the sound is back after silence, or the device opened again after a loss). The text is in configs.ts.
 //
 // UNSOLVED_PROBLEMS: []
 //

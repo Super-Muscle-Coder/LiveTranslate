@@ -1,8 +1,9 @@
 // U-004 through Main, in jsdom: real Adapters, Services and pages; a stateful fake engine behind stubbed fetch / WebSocket.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { start } from '../main'
+import { startTracked as start, unmountApps } from './app_roots'
 import { chooseOption } from './select_support'
+import { dragSlider, releaseSlider } from './slider_support'
 import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
@@ -235,6 +236,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  unmountApps()
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -490,8 +492,9 @@ describe('D1: nothing a person typed reaches the console', () => {
     await click('Lưu')
     await screen.findByText('Đã lưu bảng thuật ngữ.')
     await tab('Cài đặt')
-    await screen.findByText(/Cỡ chữ phụ đề/)
-    await click('Lớn hơn')
+    await screen.findByRole('slider', { name: 'Cỡ chữ' })
+    dragSlider('Cỡ chữ', 110)
+    await releaseSlider('Cỡ chữ')
     await screen.findByText('Đã lưu cài đặt.')
     const text = consoleText()
     expect(text).not.toContain('bí-mật-gốc-77')

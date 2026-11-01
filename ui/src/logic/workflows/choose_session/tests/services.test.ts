@@ -51,6 +51,8 @@ describe('directions come from the installed packs (plan Q3)', () => {
     expect(labels).toHaveLength(2)
     expect(labels[0]).toContain(CFG.arrow)
     expect(labels[1]).toContain(CFG.subtitlesOnlyLabel)
+    // U-006b A3: the language name keeps its capital, as everywhere else
+    expect(labels[1]).toMatch(/: \p{Lu}/u)
     expect(r.kind === 'ok' && r.view.directions[1]?.subtitlesOnly).toBe(true)
     expect(r.kind === 'ok' && r.view.directions[0]?.subtitlesOnly).toBe(false)
   })

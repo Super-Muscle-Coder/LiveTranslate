@@ -37,6 +37,15 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   filesText: (count: number): string => `${count} tệp`,
   downloadedText: (fileName: string): string => `Đã tải ${fileName} về máy.`,
   savedText: (fileName: string): string => `Đã lưu ${fileName}.`,
+  // [UI-ONLY] U-006b R4: the name offered in the Windows save dialog (one click saves, so no bundle exists yet to take a name from)
+  suggestedFileName: 'livetranslate-diagnostics.zip',
+  // [UI-ONLY] U-006b R4: what the "Gửi báo lỗi" card says about the contents. Only what data_schema export_diagnostics says: no audio;
+  // no recognised text or translation unless the session was in measurement mode.
+  supportTexts: {
+    normal: 'Lưu một tệp thông tin kỹ thuật để gửi kèm khi báo lỗi. Không có âm thanh; lời nói và bản dịch chỉ có nếu phiên đã bật chế độ ghi chữ.',
+    recordingText:
+      'Lưu một tệp thông tin kỹ thuật để gửi kèm khi báo lỗi. Không có âm thanh, nhưng chế độ ghi chữ đang bật nên tệp có thể chứa lời nói và bản dịch.',
+  },
   // Local code of a result the engine did not produce (not a contract code).
   nativeFailedCode: 'NATIVE_DIALOG_FAILED',
   // [UI-ONLY] plan U-004 G1: what the bundle holds, and what it never holds

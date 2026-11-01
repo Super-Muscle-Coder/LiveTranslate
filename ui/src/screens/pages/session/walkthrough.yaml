@@ -93,7 +93,7 @@ steps:
     action: >
       Nhìn thẻ "Micro", rồi cắm lại micro.
     expect: >
-      Thẻ hiện "Mất micro, đang chờ kết nối lại." (không dừng phiên); sau khi cắm lại hiện "Micro đã kết nối lại." và phụ đề chạy tiếp.
+      Thẻ hiện "Mất micro, đang chờ kết nối lại." (không dừng phiên); sau khi cắm lại hiện "Micro đã hoạt động trở lại." và phụ đề chạy tiếp.
     covers: [ok]
   - id: S11
     setup: >

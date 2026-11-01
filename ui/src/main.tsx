@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-01#U006a
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -119,6 +119,9 @@
 //       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
 //
 // NOTES:
+//   - U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). Bite: 7 of 7 temporary edits caught (slider saves while dragging, export POSTed twice, dialog before the first open, dialog that stays, warning hidden when recording is on, cancelled dialog as error, a second font clamp).
+//   - U-006b (01/11/2026): Main also hands LAYER_CONFIGS.connectionLost (the words and the grace time of the lost-connection dialog) to
+//     the app root. Settings, support card and the dialog use only Routers that already existed or were added in their workflows.
 //   - U-006a (01/11/2026): Main reads LAYER_CONFIGS.enabledPages (the pages that are on: session, settings, subtitles_only) and
 //     LAYER_CONFIGS.subtitleFollowResumeMs and hands them to AppRoot. start() takes the list as an optional third argument, so a
 //     Main-level test of a hidden page (packs, glossary, machine_check, diagnostics) builds the app with the full list.
@@ -361,7 +364,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
   // 5. Hand the Routers to the screens zone and render.
   root.render(
     <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics, nativeDialogs }}>
-      <AppRoot launchView={launch.view} enabledPages={enabledPages} settings={{ followResumeMs: LAYER_CONFIGS.subtitleFollowResumeMs }} />
+      <AppRoot launchView={launch.view} enabledPages={enabledPages} settings={{ followResumeMs: LAYER_CONFIGS.subtitleFollowResumeMs, connectionLost: LAYER_CONFIGS.connectionLost }} />
     </LogicContext.Provider>,
   )
   return root

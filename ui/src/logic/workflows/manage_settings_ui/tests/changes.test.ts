@@ -285,3 +285,55 @@ describe('listeners hear the settings (plan P9)', () => {
     expect(heard).toHaveLength(1)
   })
 })
+
+// U-006b R3: the slider asks for a value in percent and goes through the one clamp.
+describe('setFontPercent (the slider)', () => {
+  it('writes the scale of that percent into subtitle_font_scale, the other eight fields as they were', async () => {
+    const e = engine({ subtitle_font_scale: 1, subtitle_theme: 'light' })
+    const r = await e.routers.setFontPercent(130)
+    expect(r.kind === 'ok' && r.view.fontScale).toBe(1.3)
+    expect(r.kind === 'ok' && r.view.fontControl.percent).toBe(130)
+    expect(e.puts()).toHaveLength(1)
+    const sent = e.puts()[0]?.body as Record<string, unknown>
+    expect(Object.keys(sent).sort()).toEqual([...NINE].sort())
+    expect(sent.subtitle_font_scale).toBe(1.3)
+    expect(sent.subtitle_theme).toBe('light')
+  })
+
+  it('a value outside the contract range is clamped to it by the same clamp as the steps', async () => {
+    const e = engine()
+    await e.routers.setFontPercent(9000)
+    await e.routers.setFontPercent(1)
+    const sent = e.puts().map((c) => (c.body as { subtitle_font_scale: number }).subtitle_font_scale)
+    expect(sent).toEqual([CFG.fontScaleRange.max, CFG.fontScaleRange.min])
+  })
+
+  it('the view carries the slider range in percent, made from the contract range and nothing else', async () => {
+    const e = engine()
+    const r = await e.routers.load()
+    expect(r.kind === 'ok' && r.view.fontControl).toEqual({
+      percent: 150,
+      min: CFG.fontScaleRange.min * CFG.fontScale.percentScale,
+      max: CFG.fontScaleRange.max * CFG.fontScale.percentScale,
+      step: CFG.fontScale.percentStep,
+      percentScale: CFG.fontScale.percentScale,
+    })
+    expect(r.kind === 'ok' && r.view.timing).toEqual(CFG.timing)
+  })
+
+  it('a percent that is not a number is refused before any call', async () => {
+    const e = engine()
+    expect(await e.routers.setFontPercent(Number.NaN)).toMatchObject({ kind: 'rejected', origin: 'input', fieldErrors: { percent: 'IN_not_number' } })
+    expect(await e.routers.setFontPercent(Number.POSITIVE_INFINITY)).toMatchObject({ kind: 'rejected', origin: 'input' })
+    expect(e.http.calls).toHaveLength(0)
+  })
+
+  it('the engine refusing it (400): the specific sentence, nothing announced, the old value stays stored', async () => {
+    const e = engine({ subtitle_font_scale: 1.5 }, () => true)
+    const heard: SettingsView[] = []
+    e.routers.subscribe((v) => heard.push(v))
+    expect(await e.routers.setFontPercent(200)).toMatchObject({ kind: 'rejected', message: CFG.operationValidationMessages.fontScale })
+    expect(heard).toHaveLength(0)
+    expect((e.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(1.5)
+  })
+})

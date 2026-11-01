@@ -131,6 +131,34 @@ describe('Services: the start-up path (plan U-002 Q4)', () => {
     expect(t.last()).toMatchObject({ status: 'failed', failureText: CFG.errorMessages.ERR_PACK_MISSING })
   })
 
+  // U-006b A1: the sentence says WHICH measurement clip is missing, when the engine names it in `details`
+  describe('a missing measurement clip is named (A1)', () => {
+    const missing = (details: string | null) =>
+      build((c) => (c.path === '/machine/profile' ? labelled(404, errorBody('ERR_NOT_FOUND')) : labelled(404, { ...errorBody('ERR_PACK_MISSING'), details })))
+
+    it.each([
+      ['cal_vi.wav', 'Thiếu đoạn mẫu đo máy (cal_vi.wav).'],
+      ['C:\\Program Files\\engine\\cal_en.wav', 'Thiếu đoạn mẫu đo máy (cal_en.wav).'],
+      ['/opt/lt/calibration/cal_vi.wav', 'Thiếu đoạn mẫu đo máy (cal_vi.wav).'],
+    ])('details %s -> %s (the folder is never shown)', async (details, sentence) => {
+      const t = missing(details)
+      const r = await t.routers.ensureProfile()
+      expect(r).toMatchObject({ kind: 'rejected', code: 'ERR_PACK_MISSING', message: sentence })
+      expect(t.last()).toMatchObject({ status: 'failed', failureText: sentence })
+      expect(JSON.stringify(t.views)).not.toMatch(/Program Files|opt/)
+    })
+
+    it.each([null, '', 'calibration clip is missing for this language', 'a b'])('details %j that is not a plain file name keeps the general sentence', async (details) => {
+      const r = await missing(details).routers.ensureProfile()
+      expect(r).toMatchObject({ kind: 'rejected', message: CFG.errorMessages.ERR_PACK_MISSING })
+    })
+
+    it('other codes are not touched by it', async () => {
+      const t = build((c) => (c.path === '/machine/profile' ? ok(profile()) : labelled(409, { ...errorBody('ERR_CONFLICT'), details: 'cal_vi.wav' })))
+      expect(await t.routers.ensureProfile()).toMatchObject({ message: CFG.errorMessages.ERR_CONFLICT })
+    })
+  })
+
   it('409 from assess -> rejected with the "try again after the session stops" sentence', async () => {
     const t = build((c) => (c.path === '/machine/profile' ? ok(profile()) : labelled(409, errorBody('ERR_CONFLICT'))))
     expect(await t.routers.ensureProfile()).toMatchObject({ kind: 'rejected', code: 'ERR_CONFLICT', message: CFG.errorMessages.ERR_CONFLICT })

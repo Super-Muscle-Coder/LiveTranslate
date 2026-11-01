@@ -2,7 +2,7 @@
 // `pywebview` bridge. The bridge is the only difference between "the application window" and "a browser".
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { start } from '../main'
+import { startTracked as start, unmountApps } from './app_roots'
 import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
@@ -132,6 +132,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  unmountApps()
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

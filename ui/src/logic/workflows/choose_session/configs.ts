@@ -136,7 +136,7 @@ export const CHOOSE_SESSION_CONFIGS = {
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {
     ERR_VALIDATION: 'Engine không chấp nhận lựa chọn này vì sai định dạng.',
-    ERR_PACK_MISSING: 'Chưa có gói ngôn ngữ cho chiều dịch này. Hãy chọn chiều khác hoặc nhập gói còn thiếu.',
+    ERR_PACK_MISSING: 'Chưa có gói ngôn ngữ cho chiều dịch này. Hãy chọn chiều khác.',
     ERR_CONFLICT: 'Đang có một phiên chạy rồi. Hãy dừng phiên đó trước.',
     ERR_PACK_INVALID: 'Gói ngôn ngữ bị hỏng hoặc không nạp được. Hãy cài lại ứng dụng.',
     ERR_DEVICE_UNAVAILABLE: 'Không mở được micro đã chọn. Hãy chọn micro khác hoặc rút ra cắm lại.',

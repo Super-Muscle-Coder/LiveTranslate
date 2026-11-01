@@ -143,6 +143,14 @@ export const CHECK_MACHINE_UI_CONFIGS = {
       'Máy dưới yêu cầu tối thiểu nên phụ đề có thể trễ hoặc sai nhiều. Hãy đóng bớt ứng dụng khác, hoặc dùng máy mạnh hơn.',
     plug_in_power: 'Máy đang chạy bằng pin. Hãy cắm sạc để máy không giảm tốc độ khi dịch.',
   } as Record<AdviceCode, string>,
+  // [UI-ONLY] U-006b A1: when the engine says WHICH measurement clip is missing (ERR_PACK_MISSING, `details` names the resource,
+  // api_contract common errors), the sentence names it. Only the last part of the path is used, and only when it is a plain file
+  // name; anything else keeps the general sentence.
+  missingClip: {
+    pathSeparators: /[\\/]/,
+    plainName: /^[\w.-]{1,64}$/,
+    text: (name: string): string => `Thiếu đoạn mẫu đo máy (${name}).`,
+  },
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   // Only what is more specific than the common table (plan U-004 E1, H2, M6, M7).
   errorMessages: {

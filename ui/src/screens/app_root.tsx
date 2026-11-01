@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { assertNever } from './assert_never'
-import { ConfirmDialog } from '../kit'
+import { AlertDialog, ConfirmDialog } from '../kit'
 import { MainLayout } from './layouts/main_layout/MainLayout'
 import { NAVIGATION } from './navigation'
 import type { LayoutKey } from './navigation'
@@ -10,6 +10,7 @@ import type { ScreenSettings } from './layer_settings'
 import { NavigationContext } from './navigation_context'
 import { PAGE_KEYS } from './page_keys'
 import { useAppStartup } from './use_app_startup'
+import { useConnectionLost } from './use_connection_lost'
 import type { LaunchViewName } from './use_app_startup'
 
 function Layout(props: {
@@ -18,11 +19,12 @@ function Layout(props: {
   activeKey: string
   onSelect: (key: string) => void
   children: ReactNode
+  inert: boolean
 }) {
   switch (props.layout) {
     case 'main':
       return (
-        <MainLayout tabs={props.tabs} activeKey={props.activeKey} onSelect={props.onSelect}>
+        <MainLayout tabs={props.tabs} activeKey={props.activeKey} onSelect={props.onSelect} inert={props.inert}>
           {props.children}
         </MainLayout>
       )
@@ -42,6 +44,7 @@ export type AppRootProps = {
 
 export function AppRoot({ launchView, enabledPages, settings }: AppRootProps) {
   useAppStartup(launchView)
+  const lostConnection = useConnectionLost(settings.connectionLost.graceMs)
   const [activeKey, setActiveKey] = useState<string>(launchView === 'subtitles_only' ? PAGE_KEYS.subtitlesOnly : PAGE_KEYS.session)
   const isEnabled = useCallback((key: string) => enabledPages.includes(key), [enabledPages])
   const tabs = useMemo(
@@ -75,12 +78,24 @@ export function AppRoot({ launchView, enabledPages, settings }: AppRootProps) {
   const entry = NAVIGATION.find((e) => e.key === activeKey) ?? NAVIGATION[0]
   if (entry === undefined) return null
   const Page = entry.page
+  // only the main window has the dialog: the subtitles-only window has no controls to stop, and says it in its own line
+  const showLost = entry.layout === 'main' && lostConnection.lost
   return (
     <ScreenSettingsContext.Provider value={settings}>
     <NavigationContext.Provider value={api}>
-      <Layout layout={entry.layout} tabs={tabs} activeKey={entry.key} onSelect={goTo}>
+      <Layout layout={entry.layout} tabs={tabs} activeKey={entry.key} onSelect={goTo} inert={showLost}>
         <Page />
       </Layout>
+      {showLost ? (
+        <AlertDialog
+          title={settings.connectionLost.title}
+          message={settings.connectionLost.message}
+          progressText={lostConnection.trying ? settings.connectionLost.progressText : null}
+          actionLabel={settings.connectionLost.retryLabel}
+          onAction={() => void lostConnection.retry()}
+          busy={lostConnection.retrying}
+        />
+      ) : null}
       {pendingLeave === null ? null : (
         <ConfirmDialog
           title="Rời trang này?"

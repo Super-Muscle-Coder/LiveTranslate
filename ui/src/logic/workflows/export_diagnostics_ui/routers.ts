@@ -12,6 +12,15 @@ export function createExportDiagnosticsUiRouters(services: ExportDiagnosticsUiSe
       return services.createBundle()
     },
 
+    // One click, one export, saved (U-006b). A null view means the person closed the dialog of Windows.
+    exportAndSave(): Promise<ViewResult<DownloadView | null>> {
+      return services.exportAndSave()
+    },
+
+    supportText(recordingText: boolean): string {
+      return services.supportText(recordingText)
+    },
+
     // A null view means the person closed the dialog of Windows: nothing was saved and nothing went wrong.
     download(): Promise<ViewResult<DownloadView | null>> {
       return services.download()

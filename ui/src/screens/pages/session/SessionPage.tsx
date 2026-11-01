@@ -7,7 +7,7 @@ import { useNavigation } from '../../navigation_context'
 import { PAGE_KEYS } from '../../page_keys'
 import { MicBlockedAlert } from '../../shared/MicBlockedAlert'
 import { OperationNotice } from '../../shared/OperationNotice'
-import { ConnectionWarning, SettingsNotice, SubtitleBoard, displayOf, noticeTone } from '../../shared/SubtitleBoard'
+import { SettingsNotice, SubtitleBoard, displayOf, noticeTone } from '../../shared/SubtitleBoard'
 import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/routers'
 import { useSession } from './use_session'
 
@@ -231,11 +231,10 @@ function SetupCards({ page, board }: { page: Setup; board: SubtitleBoardView | n
 
 export function SessionPage() {
   const { setup, subtitles } = useSession()
-  const { board, connection, settings, recordsText, windowResult, openWindow, clear, reloadSettings } = subtitles
+  const { board, settings, recordsText, windowResult, openWindow, clear, reloadSettings } = subtitles
   return (
     <>
       <Heading text="Mở phiên" visuallyHidden />
-      <ConnectionWarning connection={connection} />
       <MachineWarning machine={setup.machine} retry={() => void setup.retryMachine()} />
       <SetupCards page={setup} board={board} />
       <WindowNotice result={windowResult} retry={openWindow} />

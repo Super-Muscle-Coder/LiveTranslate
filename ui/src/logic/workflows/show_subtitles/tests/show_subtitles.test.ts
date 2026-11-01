@@ -213,7 +213,8 @@ describe('notices (plan Q7)', () => {
     t.send(t.notice('mic_lost'))
     expect(t.last()).toMatchObject({ phase: 'running', noticeText: 'Mất micro, đang chờ kết nối lại.', noticeSeverity: 'warning' })
     t.send(t.notice('mic_recovered'))
-    expect(t.last()).toMatchObject({ phase: 'running', noticeSeverity: 'info' })
+    // U-006b R6: true for both causes (the sound is back, or the device opened again)
+    expect(t.last()).toMatchObject({ phase: 'running', noticeSeverity: 'info', noticeText: 'Micro đã hoạt động trở lại.' })
   })
 
   it.each(['source_ended', 'recognition_failed', 'translation_failed'] as const)('%s ends the session', (code) => {

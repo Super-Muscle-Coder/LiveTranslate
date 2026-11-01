@@ -1,9 +1,11 @@
 // U-003 through Main, in jsdom: real Adapters, Services, pages; a stateful fake engine behind stubbed fetch / XMLHttpRequest.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { reloadWhenFragmentArrives, start } from '../main'
+import { reloadWhenFragmentArrives } from '../main'
+import { startTracked as start, unmountApps } from './app_roots'
 import type { FragmentHost } from '../main'
 import { optionTexts, selectedValue } from './select_support'
+import { dragSlider, releaseSlider } from './slider_support'
 import { ALL_PAGES } from './all_pages'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
@@ -252,6 +254,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  unmountApps()
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -357,11 +360,11 @@ describe('settings: a change applies to the subtitle page at once (plan P9)', ()
   it('"Lớn hơn" sends all nine fields; the Mở phiên page then paints with the new scale; a reload keeps it', async () => {
     await boot([VI_ASR])
     tab('Cài đặt')
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Lớn hơn' }))
-    })
-    await screen.findByText('Cỡ chữ phụ đề: 110%')
+    await screen.findByRole('slider', { name: 'Cỡ chữ' })
+    dragSlider('Cỡ chữ', 110)
+    expect(engine.calls.some((c) => c.method === 'PUT' && c.path === '/settings')).toBe(false)
+    await releaseSlider('Cỡ chữ')
+    await waitFor(() => expect(engine.calls.filter((c) => c.method === 'PUT' && c.path === '/settings')).toHaveLength(1))
     const put = engine.calls.filter((c) => c.method === 'PUT' && c.path === '/settings')
     expect(put).toHaveLength(1)
     expect(Object.keys(put[0]?.body as object).sort()).toEqual(
@@ -374,21 +377,28 @@ describe('settings: a change applies to the subtitle page at once (plan P9)', ()
     await waitFor(() => expect(region.style.getPropertyValue('--subtitle-scale')).toBe('1.1'))
   })
 
-  it('measurement mode asks before it is turned on', async () => {
+  // U-006b R2: the page cannot turn recording of text on; when it is on it says so and offers the way out
+  it('measurement mode off: no switch for it and no warning', async () => {
     await boot([VI_ASR])
     tab('Cài đặt')
-    const toggle = (await screen.findByRole('switch', { name: 'Chế độ đo' })) as HTMLInputElement
+    await screen.findByRole('slider', { name: 'Cỡ chữ' })
+    expect(screen.queryByRole('switch', { name: 'Ghi chữ để đo' })).toBeNull()
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
+  })
+
+  it('measurement mode on: a warning with a switch that turns it off (one PUT), then the warning goes', async () => {
+    await boot([VI_ASR])
+    engine.settings.measurement_mode = true
+    tab('Cài đặt')
+    await screen.findByText('Đang ghi chữ để đo')
+    const toggle = screen.getByRole('switch', { name: 'Ghi chữ để đo' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
     await act(async () => {
       fireEvent.click(toggle)
     })
-    const dialog = screen.getByRole('alertdialog')
-    expect(dialog.textContent).toContain('ghi vào nhật ký')
-    expect(engine.calls.some((c) => c.method === 'PUT' && c.path === '/settings')).toBe(false)
-    await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Bật chế độ đo' }))
-    })
-    await waitFor(() => expect(engine.settings.measurement_mode).toBe(true))
-    expect((screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement).checked).toBe(true)
+    await waitFor(() => expect(engine.settings.measurement_mode).toBe(false))
+    await waitFor(() => expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull())
+    expect(engine.calls.filter((c) => c.method === 'PUT' && c.path === '/settings')).toHaveLength(1)
   })
 })
 

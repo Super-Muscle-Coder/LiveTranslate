@@ -2,7 +2,7 @@
 // workflow: connect_engine
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -29,6 +29,9 @@
 //     content: >
 //       Every event from a socket or timer is checked against the current socket id / generation, so a late callback of
 //       a superseded connection cannot change the state of the new one.
+//   - id: connect_engine-EXP-U006b
+//     content: >
+//       U-006b R5: retryNow() is the action of the lost-connection dialog's "Thử lại ngay": a pending back-off wait is cancelled and the socket opens at once; idle / failed connect again from the start (same as connect()); an attempt already running or an open connection is left alone.
 //
 // UNSOLVED_PROBLEMS:
 //   - id: connect_engine-PROB-001
@@ -55,6 +58,7 @@
 //       engine log had three different client_ids for three tabs and the page showed no "replaced" (see main-EV-008).
 //
 // NOTES:
+//   - U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). retry_now.test.ts 5 (wait skipped, no double attempt, failed connects again, still failing says so, open/connecting untouched).
 //   - U-002: acknowledgeOnReceipt is now false. Session state comes from the frame stream (notice effects in Configs)
 //     and from GET /session/current at connect and on every clock probe (F3 of U-001). The connection itself is kept by
 //     the app root (screens), not by the status page.
@@ -340,46 +344,64 @@ export function createConnectEngineServices(
     return systemRejection(error, messageFor(error.code))
   }
 
-  return {
-    async connect(): Promise<ViewResult<ConnectionView>> {
-      if (phase === 'connecting' || phase === 'open' || phase === 'reconnecting') return { kind: 'ok', view: buildView() }
-      generation += 1
-      const myGeneration = generation
-      stopTimers()
-      dropSocket(cfg.ownCloseCode, 'reconnect')
-      failure = null
-      attempt = 0
-      stopping = false
-      lastReplacedAt = null
-      phase = 'connecting'
-      clientId = adapters.ensureClientId()
-      emit()
+  async function connect(): Promise<ViewResult<ConnectionView>> {
+    if (phase === 'connecting' || phase === 'open' || phase === 'reconnecting') return { kind: 'ok', view: buildView() }
+    generation += 1
+    const myGeneration = generation
+    stopTimers()
+    dropSocket(cfg.ownCloseCode, 'reconnect')
+    failure = null
+    attempt = 0
+    stopping = false
+    lastReplacedAt = null
+    phase = 'connecting'
+    clientId = adapters.ensureClientId()
+    emit()
 
-      const probe = await adapters.getSessionState()
-      if (myGeneration !== generation) return { kind: 'ok', view: buildView() } // superseded by disconnect
+    const probe = await adapters.getSessionState()
+    if (myGeneration !== generation) return { kind: 'ok', view: buildView() } // superseded by disconnect
 
-      switch (probe.kind) {
-        case 'ok': {
-          const state: SessionState = probe.data
-          sessionActive = state.active
-          openSocket()
-          emit()
-          startClockProbing()
-          return { kind: 'ok', view: buildView() }
-        }
-        case 'declared_error':
-          enterFailed(probe.error.code === 'ERR_UNAUTHORIZED' ? 'unauthorized' : 'server_error')
-          return rejectedFrom(probe.error)
-        case 'unreachable':
-          enterFailed('unreachable')
-          return { kind: 'unreachable', message: messages.unreachable }
-        case 'contract_violation':
-          enterFailed('contract_violation')
-          return { kind: 'contract_violation', message: messages.contractViolation }
-        default:
-          return assertNever(probe)
+    switch (probe.kind) {
+      case 'ok': {
+        const state: SessionState = probe.data
+        sessionActive = state.active
+        openSocket()
+        emit()
+        startClockProbing()
+        return { kind: 'ok', view: buildView() }
       }
-    },
+      case 'declared_error':
+        enterFailed(probe.error.code === 'ERR_UNAUTHORIZED' ? 'unauthorized' : 'server_error')
+        return rejectedFrom(probe.error)
+      case 'unreachable':
+        enterFailed('unreachable')
+        return { kind: 'unreachable', message: messages.unreachable }
+      case 'contract_violation':
+        enterFailed('contract_violation')
+        return { kind: 'contract_violation', message: messages.contractViolation }
+      default:
+        return assertNever(probe)
+    }
+  }
+
+  // U-006b R5: the "Thử lại ngay" of the lost-connection dialog. While waiting for the next automatic attempt it skips the wait;
+  // when the connection is down for good (idle / failed) it connects again; otherwise (an attempt is already running, or the
+  // connection is open) there is nothing to do.
+  async function retryNow(): Promise<ViewResult<ConnectionView>> {
+    if (phase === 'reconnecting' && retryTimer !== null) {
+      adapters.cancel(retryTimer)
+      retryTimer = null
+      openSocket()
+      emit()
+      return { kind: 'ok', view: buildView() }
+    }
+    if (phase === 'idle' || phase === 'failed') return connect()
+    return { kind: 'ok', view: buildView() }
+  }
+
+  return {
+    connect,
+    retryNow,
 
     disconnect(): ViewResult<ConnectionView> {
       generation += 1

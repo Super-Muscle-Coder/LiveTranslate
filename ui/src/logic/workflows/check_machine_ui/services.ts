@@ -2,7 +2,7 @@
 // workflow: check_machine_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -22,6 +22,9 @@
 //       force_recalibration true; a failure puts the previous view back so the set-up page is not left on "failed"), chooseTier
 //       ('auto' = tier null). Every number is the engine's; no threshold or verdict colour (điều cấm 3). M8 needs no signal:
 //       both pages read this same workflow, so subscribeState tells the set-up page at once.
+//   - id: check_machine_ui-EXP-U006b
+//     content: >
+//       U-006b A1: for ERR_PACK_MISSING the sentence names the missing measurement clip when the engine's `details` (api_contract common errors: details name the missing resource) is, or ends in, a plain file name; the folder is never shown, and any other details keep the general sentence.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -113,8 +116,16 @@ export function createCheckMachineUiServices(
     return result
   }
 
+  // The name of the resource the engine says is missing, when `details` is (or ends in) a plain file name.
+  function missingClipName(details: string | null): string | null {
+    if (details === null) return null
+    const last = details.trim().split(cfg.missingClip.pathSeparators).pop() ?? ''
+    return cfg.missingClip.plainName.test(last) ? last : null
+  }
+
   function rejected(error: ErrorBody): ViewResult<never> {
-    return systemRejection(error, sentenceForError(error.code, cfg.errorMessages, messages))
+    const name = error.code === 'ERR_PACK_MISSING' ? missingClipName(error.details) : null
+    return systemRejection(error, name === null ? sentenceForError(error.code, cfg.errorMessages, messages) : cfg.missingClip.text(name))
   }
 
   // Every failed call as the result the screen shows (never 'ok').

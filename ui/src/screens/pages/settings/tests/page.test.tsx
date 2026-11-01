@@ -1,13 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ExportDiagnosticsUiRouters } from '../../../../logic/workflows/export_diagnostics_ui/routers'
 import type { ManageSettingsUiRouters, SettingsView, ViewResult } from '../../../../logic/workflows/manage_settings_ui/routers'
+import { dragSlider, releaseSlider, slider } from '../../../../tests/slider_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SettingsPage } from '../SettingsPage'
-import { chooseOption, selectedValue } from '../../../../tests/select_support'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
+const FONT = { percent: 100, min: 50, max: 300, step: 10, percentScale: 100 }
 const view = (over: Partial<SettingsView> = {}): SettingsView => ({
   uiLanguage: 'vi',
   fontScale: 1,
@@ -18,6 +23,8 @@ const view = (over: Partial<SettingsView> = {}): SettingsView => ({
   glossaryEnabled: true,
   canSmaller: true,
   canLarger: true,
+  fontControl: FONT,
+  timing: { sliderCommitMs: 600, savedNoticeMs: 3000 },
   selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
   ...over,
 })
@@ -26,7 +33,7 @@ const sys = (code: string, message: string): Failure<'rejected'> => ({ kind: 're
 const unreachable: Failure<'unreachable'> = { kind: 'unreachable', message: 'Không kết nối được tới engine.' }
 const violation: Failure<'contract_violation'> = { kind: 'contract_violation', message: 'Engine trả về dữ liệu không đúng hợp đồng.' }
 
-type Over = Partial<Record<'load' | 'setFontScale' | 'setTheme' | 'setShowSourceLine' | 'setMeasurementMode' | 'setGlossaryEnabled', ReturnType<typeof vi.fn>>>
+type Over = Partial<Record<'load' | 'setFontPercent' | 'setTheme' | 'setShowSourceLine' | 'setMeasurementMode', ReturnType<typeof vi.fn>>>
 
 function mount(over: Over = {}, first: SettingsView = view()) {
   let push: (v: SettingsView) => void = () => undefined
@@ -38,10 +45,11 @@ function mount(over: Over = {}, first: SettingsView = view()) {
   }
   const manageSettings = {
     load: over.load ?? vi.fn(async () => ({ kind: 'ok' as const, view: first })),
-    setFontScale: over.setFontScale ?? vi.fn(async (a: string) => confirmed({ fontScale: a === 'larger' ? 1.1 : 1, fontScaleText: a === 'larger' ? '110%' : '100%' })()),
+    setFontPercent:
+      over.setFontPercent ??
+      vi.fn(async (p: number) => confirmed({ fontScale: p / 100, fontScaleText: `${p}%`, fontControl: { ...FONT, percent: p } })()),
     setTheme: over.setTheme ?? vi.fn(async (t: string) => confirmed({ theme: t as SettingsView['theme'] })()),
     setShowSourceLine: over.setShowSourceLine ?? vi.fn(async (s: boolean) => confirmed({ showSourceLine: s })()),
-    setGlossaryEnabled: over.setGlossaryEnabled ?? vi.fn(async (g: boolean) => confirmed({ glossaryEnabled: g })()),
     setMeasurementMode: over.setMeasurementMode ?? vi.fn(async (m: boolean) => confirmed({ measurementMode: m })()),
     subscribe: vi.fn((l: (v: SettingsView) => void) => {
       push = l
@@ -55,13 +63,20 @@ function mount(over: Over = {}, first: SettingsView = view()) {
     if (r.kind === 'ok') act(() => push(r.view))
     return r
   })
-  const routers = { manageSettings: manageSettings as unknown as ManageSettingsUiRouters } as unknown as LogicRouters
+  const exportDiagnostics = {
+    exportAndSave: vi.fn(async () => ({ kind: 'ok' as const, view: { text: 'Đã lưu a.zip.' } })),
+    supportText: (recording: boolean) => (recording ? 'SUPPORT-RECORDING' : 'SUPPORT-NORMAL'),
+  }
+  const routers = {
+    manageSettings: manageSettings as unknown as ManageSettingsUiRouters,
+    exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters,
+  } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <SettingsPage />
     </LogicContext.Provider>,
   )
-  return { manageSettings, ...utils }
+  return { manageSettings, exportDiagnostics, ...utils }
 }
 
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement
@@ -70,25 +85,36 @@ const click = async (name: string) => {
     fireEvent.click(button(name))
   })
 }
+const radio = (name: string) => screen.getByRole('radio', { name }) as HTMLButtonElement
+const ready = () => screen.findByRole('slider', { name: 'Cỡ chữ' })
 
 describe('opening the page', () => {
-  it('ok: font size in words, three buttons, theme, source line, measurement mode with the warning, and a preview', async () => {
+  it('ok: the font-size slider, the colour choice, the source-line switch, a preview and the support card', async () => {
     mount()
-    expect(await screen.findByText('Cỡ chữ phụ đề: 100%')).toBeTruthy()
-    for (const name of ['Nhỏ hơn', 'Lớn hơn', 'Mặc định']) expect(button(name)).toBeTruthy()
-    expect(selectedValue('Chủ đề phụ đề')).toBe('system')
-    expect((screen.getByRole('switch', { name: 'Hiện dòng chữ nguồn' }) as HTMLInputElement).checked).toBe(true)
-    const measurement = screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement
-    expect(measurement.checked).toBe(false)
-    expect(screen.getByText(/ghi vào nhật ký trên máy này/)).toBeTruthy()
-    expect(measurement.getAttribute('aria-describedby')).toBeTruthy()
+    const size = (await ready()) as HTMLInputElement
+    expect(size.value).toBe('100')
+    expect(size.getAttribute('aria-valuetext')).toBe('100%')
+    expect(screen.getByText('100%')).toBeTruthy()
+    const group = screen.getByRole('radiogroup', { name: 'Màu cửa sổ phụ đề' })
+    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Theo hệ thống', 'Tối', 'Sáng'])
+    expect(radio('Theo hệ thống').getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('switch', { name: 'Hiện câu gốc' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('Xin chào các bạn.')).toBeTruthy()
+    for (const title of ['Phụ đề', 'Xem trước', 'Hỗ trợ']) expect(screen.getByRole('region', { name: title })).toBeTruthy()
   })
 
-  it('offers exactly the switches the contract settings need here (source line, glossary, measurement mode) and no language or micro', async () => {
+  it('the slider takes its range from the logic, not from the page', async () => {
+    mount({}, view({ fontControl: { percent: 120, min: 40, max: 250, step: 5, percentScale: 100 } }))
+    const size = (await ready()) as HTMLInputElement
+    expect([size.min, size.max, size.step, size.value]).toEqual(['40', '250', '5', '120'])
+  })
+
+  it('has no step buttons, no glossary switch and no measurement switch while recording of text is off', async () => {
     mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    expect(screen.getAllByRole('switch').map((s) => s.getAttribute('id'))).toEqual(['showSourceLine', 'glossaryEnabled', 'measurementMode'])
+    await ready()
+    for (const name of ['Nhỏ hơn', 'Lớn hơn', 'Mặc định']) expect(screen.queryByRole('button', { name })).toBeNull()
+    expect(screen.getAllByRole('switch')).toHaveLength(1) // only "Hiện câu gốc"
+    expect(screen.queryByRole('switch', { name: /thuật ngữ|chế độ đo|ghi chữ/i })).toBeNull()
     expect(screen.queryByText(/ngôn ngữ giao diện|micro/i)).toBeNull()
   })
 
@@ -101,64 +127,158 @@ describe('opening the page', () => {
   it.each([
     ['rejected', sys('ERR_INTERNAL', 'Engine báo lỗi nội bộ.')],
     ['contract_violation', violation],
-  ])('%s: the sentence, no controls', async (_k, result) => {
+    ['unreachable', unreachable],
+  ])('%s: a warning card with the sentence and "Đọc lại", no controls', async (_k, result) => {
     mount({ load: vi.fn(async () => result) })
-    expect((await screen.findByRole('alert')).textContent).toBe(result.message)
-    expect(screen.queryByRole('button', { name: 'Lớn hơn' })).toBeNull()
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).getByText('Không đọc được cài đặt')).toBeTruthy()
+    expect(within(alert).getByText(result.message)).toBeTruthy()
+    expect(screen.queryByRole('slider')).toBeNull()
+    expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
-  it('unreachable: the sentence and a retry that reads the settings again', async () => {
+  it('"Đọc lại" reads the settings again and the page then shows them', async () => {
     const load = vi.fn().mockResolvedValueOnce(unreachable).mockResolvedValue({ kind: 'ok', view: view() })
     const t = mount({ load })
-    expect((await screen.findByRole('alert')).textContent).toContain('Không kết nối được tới engine.')
-    await click('Đọc cài đặt lại')
+    await screen.findByRole('alert')
+    await click('Đọc lại')
     expect(t.manageSettings.load).toHaveBeenCalledTimes(2)
-    expect(await screen.findByText('Cỡ chữ phụ đề: 100%')).toBeTruthy()
+    expect(await ready()).toBeTruthy()
   })
 })
 
-describe('changes (plan P6, P7)', () => {
-  it('"Lớn hơn" asks for one step and the text follows what the engine confirmed', async () => {
+describe('the font-size slider (R3): the preview moves while dragging, the save happens on release', () => {
+  it('dragging changes the shown value and the preview, and sends NOTHING', async () => {
     const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await click('Lớn hơn')
-    expect(t.manageSettings.setFontScale).toHaveBeenCalledWith('larger')
-    expect(await screen.findByText('Cỡ chữ phụ đề: 110%')).toBeTruthy()
-    expect(screen.getByText('Đã lưu cài đặt.')).toBeTruthy()
-  })
-
-  it('"Nhỏ hơn" and "Mặc định" ask for their own action', async () => {
-    const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await click('Nhỏ hơn')
-    await click('Mặc định')
-    expect(t.manageSettings.setFontScale.mock.calls.map((c) => c[0])).toEqual(['smaller', 'default'])
-  })
-
-  it('the engine refuses the size (400): its sentence is shown and the old value stays', async () => {
-    const setFontScale = vi.fn(async () => sys('ERR_VALIDATION', 'Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ.'))
-    mount({ setFontScale })
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await click('Lớn hơn')
-    expect((await screen.findByText(/Engine không nhận cỡ chữ này/)).closest('[role="alert"]')).not.toBeNull()
-    expect(screen.getByText('Cỡ chữ phụ đề: 100%')).toBeTruthy()
+    await ready()
+    dragSlider('Cỡ chữ', 160)
+    expect(slider('Cỡ chữ').value).toBe('160')
+    expect(screen.getByText('160%')).toBeTruthy()
+    expect((document.querySelector('[aria-label="Xem thử phụ đề"]') as HTMLElement).style.getPropertyValue('--subtitle-scale')).toBe('1.6')
+    expect(t.manageSettings.setFontPercent).not.toHaveBeenCalled()
     expect(screen.queryByText('Đã lưu cài đặt.')).toBeNull()
   })
 
-  it('theme: choosing "Tối" sends "dark"; the preview scope changes', async () => {
+  it('letting go saves once, with the value under the thumb', async () => {
     const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    chooseOption('Chủ đề phụ đề', 'dark')
+    await ready()
+    dragSlider('Cỡ chữ', 160)
+    await releaseSlider('Cỡ chữ')
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledTimes(1)
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledWith(160)
+    expect(await screen.findByText('Đã lưu cài đặt.')).toBeTruthy()
+    expect(slider('Cỡ chữ').value).toBe('160')
+  })
+
+  it('twenty movements and one release are ONE save', async () => {
+    const t = mount()
+    await ready()
+    for (let i = 1; i <= 20; i += 1) dragSlider('Cỡ chữ', 100 + i * 5)
+    expect(t.manageSettings.setFontPercent).not.toHaveBeenCalled()
+    await releaseSlider('Cỡ chữ')
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledTimes(1)
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledWith(200)
+  })
+
+  it('a release that moved nothing saves nothing', async () => {
+    const t = mount()
+    await ready()
+    await releaseSlider('Cỡ chữ')
+    await releaseSlider('Cỡ chữ')
+    expect(t.manageSettings.setFontPercent).not.toHaveBeenCalled()
+  })
+
+  it('the keyboard: the value is saved once the keys have been still for the time the logic names', async () => {
+    vi.useFakeTimers()
+    const t = mount()
     await act(async () => undefined)
+    const size = slider('Cỡ chữ')
+    for (const value of [110, 120, 130]) {
+      fireEvent.change(size, { target: { value: String(value) } })
+      fireEvent.keyUp(size, { key: 'ArrowRight' })
+      await act(async () => {
+        vi.advanceTimersByTime(200)
+      })
+    }
+    expect(t.manageSettings.setFontPercent).not.toHaveBeenCalled() // 200 ms after the last key, 600 are needed
+    await act(async () => {
+      vi.advanceTimersByTime(399)
+    })
+    expect(t.manageSettings.setFontPercent).not.toHaveBeenCalled()
+    await act(async () => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledTimes(1)
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledWith(130)
+  })
+
+  it('leaving the slider with the focus saves a movement that was not saved yet', async () => {
+    const t = mount()
+    await ready()
+    dragSlider('Cỡ chữ', 140)
+    await act(async () => {
+      fireEvent.blur(slider('Cỡ chữ'))
+    })
+    expect(t.manageSettings.setFontPercent).toHaveBeenCalledWith(140)
+  })
+
+  it('the engine refuses (400): its sentence is shown, the old value comes back, never "Đã lưu cài đặt."', async () => {
+    const setFontPercent = vi.fn(async () => sys('ERR_VALIDATION', 'Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ.'))
+    mount({ setFontPercent })
+    await ready()
+    dragSlider('Cỡ chữ', 250)
+    await releaseSlider('Cỡ chữ')
+    expect((await screen.findByText(/Engine không nhận cỡ chữ này/)).closest('[role="alert"]')).not.toBeNull()
+    expect(slider('Cỡ chữ').value).toBe('100')
+    expect(screen.queryByText('Đã lưu cài đặt.')).toBeNull()
+  })
+
+  it('a movement made while a save is running is saved right after it, with the latest value only', async () => {
+    let finish: (v: unknown) => void = () => undefined
+    const setFontPercent = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
+      .mockImplementation(async (p: number) => ({ kind: 'ok', view: view({ fontControl: { ...FONT, percent: p } }) }))
+    mount({ setFontPercent })
+    await ready()
+    dragSlider('Cỡ chữ', 120)
+    await releaseSlider('Cỡ chữ')
+    dragSlider('Cỡ chữ', 150)
+    await releaseSlider('Cỡ chữ')
+    dragSlider('Cỡ chữ', 180)
+    await releaseSlider('Cỡ chữ')
+    expect(setFontPercent).toHaveBeenCalledTimes(1)
+    await act(async () => finish({ kind: 'ok', view: view({ fontControl: { ...FONT, percent: 120 } }) }))
+    expect(setFontPercent.mock.calls.map((c) => c[0])).toEqual([120, 180])
+  })
+})
+
+describe('colour of the subtitle window and the source line', () => {
+  it('choosing "Tối" sends "dark"; the preview scope follows', async () => {
+    const t = mount()
+    await ready()
+    await act(async () => {
+      fireEvent.click(radio('Tối'))
+    })
     expect(t.manageSettings.setTheme).toHaveBeenCalledWith('dark')
     expect(screen.getByText('Xin chào các bạn.').closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
+    expect(radio('Tối').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('the arrow key moves the choice like a radio group', async () => {
+    const t = mount()
+    await ready()
+    await act(async () => {
+      fireEvent.keyDown(radio('Theo hệ thống'), { key: 'ArrowRight' })
+    })
+    expect(t.manageSettings.setTheme).toHaveBeenCalledWith('dark')
   })
 
   it('source line off: the preview keeps only the translation', async () => {
     const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
+    await ready()
     await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Hiện dòng chữ nguồn' }))
+      fireEvent.click(screen.getByRole('switch', { name: 'Hiện câu gốc' }))
     })
     expect(t.manageSettings.setShowSourceLine).toHaveBeenCalledWith(false)
     expect(screen.queryByText('Xin chào các bạn.')).toBeNull()
@@ -171,113 +291,82 @@ describe('changes (plan P6, P7)', () => {
     ['rejected', sys('ERR_INTERNAL', 'Engine báo lỗi nội bộ.')],
   ])('%s on a change: the sentence, never "Đã lưu cài đặt."', async (_k, result) => {
     mount({ setTheme: vi.fn(async () => result) })
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    chooseOption('Chủ đề phụ đề', 'light')
-    await act(async () => undefined)
+    await ready()
+    await act(async () => {
+      fireEvent.click(radio('Sáng'))
+    })
     expect((await screen.findByText(result.message)).closest('[role="alert"]')).not.toBeNull()
     expect(screen.queryByText('Đã lưu cài đặt.')).toBeNull()
   })
 
-  it('every control is disabled while a change is being saved', async () => {
+  it('the choice and the switch are disabled while a change is being saved', async () => {
     let finish: (v: unknown) => void = () => undefined
     const setTheme = vi.fn(() => new Promise((resolve) => (finish = resolve)))
     mount({ setTheme })
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    chooseOption('Chủ đề phụ đề', 'dark')
-    await act(async () => undefined)
-    expect(button('Lớn hơn').disabled).toBe(true)
-    expect((screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement).disabled).toBe(true)
+    await ready()
+    await act(async () => {
+      fireEvent.click(radio('Tối'))
+    })
+    expect(radio('Sáng').disabled).toBe(true)
+    expect((screen.getByRole('switch', { name: 'Hiện câu gốc' }) as HTMLButtonElement).disabled).toBe(true)
     await act(async () => finish({ kind: 'ok', view: view({ theme: 'dark' }) }))
-    expect(button('Lớn hơn').disabled).toBe(false)
+    expect(radio('Sáng').disabled).toBe(false)
   })
 })
 
-describe('measurement mode (plan P8)', () => {
-  it('turning it on asks first; nothing is sent until the user confirms; the safe answer has the focus', async () => {
-    const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
+describe('"Đã lưu cài đặt." is a polite status that goes by itself', () => {
+  it('appears after a save in a status region and goes after the time the logic names', async () => {
+    vi.useFakeTimers()
+    mount()
+    await act(async () => undefined)
     await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Chế độ đo' }))
+      fireEvent.click(radio('Tối'))
     })
-    const dialog = screen.getByRole('alertdialog')
-    expect(dialog.textContent).toContain('chữ nhận dạng và bản dịch của phiên được ghi vào nhật ký')
-    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Không bật' }))
-    expect(t.manageSettings.setMeasurementMode).not.toHaveBeenCalled()
-    await click('Bật chế độ đo')
-    expect(t.manageSettings.setMeasurementMode).toHaveBeenCalledWith(true)
-    expect((screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement).checked).toBe(true)
+    const status = screen.getAllByRole('status').find((s) => s.textContent === 'Đã lưu cài đặt.')
+    expect(status).toBeTruthy()
+    await act(async () => {
+      vi.advanceTimersByTime(2999)
+    })
+    expect(screen.queryByText('Đã lưu cài đặt.')).not.toBeNull()
+    await act(async () => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(screen.queryByText('Đã lưu cài đặt.')).toBeNull()
+    expect(status?.isConnected).toBe(true) // the region stays, only its words go
   })
+})
 
-  it('"Không bật" and Escape leave it off and send nothing', async () => {
-    const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Chế độ đo' }))
-    })
-    await click('Không bật')
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Chế độ đo' }))
-    })
-    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(t.manageSettings.setMeasurementMode).not.toHaveBeenCalled()
-    expect((screen.getByRole('switch', { name: 'Chế độ đo' }) as HTMLInputElement).checked).toBe(false)
-  })
-
-  it('turning it off needs no question', async () => {
+describe('recording of text (R2): a way out whenever it is on', () => {
+  it('on: a warning that says so, with a switch that is on; switching it off asks the engine once, no question first', async () => {
     const t = mount({}, view({ measurementMode: true }))
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Chế độ đo' }))
-    })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(t.manageSettings.setMeasurementMode).toHaveBeenCalledWith(false)
-  })
-
-  it('the warning says it applies from the next session', async () => {
-    mount()
-    expect(await screen.findByText(/Có hiệu lực từ phiên sau/)).toBeTruthy()
-  })
-})
-
-describe('plan U-004 H3: the font-size buttons stop at the range', () => {
-  it('at the biggest size "Lớn hơn" is off and "Nhỏ hơn" is on; at the smallest the other way round', async () => {
-    mount({}, view({ fontScale: 3, fontScaleText: '300%', canLarger: false, canSmaller: true }))
-    await screen.findByText('Cỡ chữ phụ đề: 300%')
-    expect(button('Lớn hơn').disabled).toBe(true)
-    expect(button('Nhỏ hơn').disabled).toBe(false)
-    cleanup()
-    mount({}, view({ fontScale: 0.5, fontScaleText: '50%', canLarger: true, canSmaller: false }))
-    await screen.findByText('Cỡ chữ phụ đề: 50%')
-    expect(button('Nhỏ hơn').disabled).toBe(true)
-    expect(button('Lớn hơn').disabled).toBe(false)
-  })
-
-  it('in the middle of the range both are on', async () => {
-    mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    expect(button('Nhỏ hơn').disabled).toBe(false)
-    expect(button('Lớn hơn').disabled).toBe(false)
-  })
-})
-
-describe('plan U-004 H5: the glossary switch', () => {
-  it('is a switch named "Dùng bảng thuật ngữ khi dịch" with the line "Áp dụng từ phiên dịch sau"; flipping it asks the engine', async () => {
-    const t = mount()
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    const toggle = screen.getByRole('switch', { name: 'Dùng bảng thuật ngữ khi dịch' }) as HTMLInputElement
-    expect(toggle.checked).toBe(true)
-    expect(screen.getByText('Áp dụng từ phiên dịch sau.')).toBeTruthy()
+    await ready()
+    const warning = screen.getByText('Đang ghi chữ để đo').closest('[role="alert"]') as HTMLElement
+    expect(warning.textContent).toContain('ghi vào nhật ký trên máy này')
+    const toggle = within(warning).getByRole('switch', { name: 'Ghi chữ để đo' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
     await act(async () => {
       fireEvent.click(toggle)
     })
-    expect(t.manageSettings.setGlossaryEnabled).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(t.manageSettings.setMeasurementMode).toHaveBeenCalledTimes(1)
+    expect(t.manageSettings.setMeasurementMode).toHaveBeenCalledWith(false)
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
   })
 
-  it('shows the state the engine confirmed when it is off', async () => {
-    mount({}, view({ glossaryEnabled: false }))
-    await screen.findByText('Cỡ chữ phụ đề: 100%')
-    expect((screen.getByRole('switch', { name: 'Dùng bảng thuật ngữ khi dịch' }) as HTMLInputElement).checked).toBe(false)
+  it('off: no such warning and no switch for it (the page cannot turn it on)', async () => {
+    mount()
+    await ready()
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Ghi chữ để đo' })).toBeNull()
+  })
+
+  it('the support card follows: its sentence is the one for "text may be inside" only while it is on', async () => {
+    mount({}, view({ measurementMode: true }))
+    await ready()
+    expect(screen.getByText('SUPPORT-RECORDING')).toBeTruthy()
+    cleanup()
+    mount()
+    await ready()
+    expect(screen.getByText('SUPPORT-NORMAL')).toBeTruthy()
   })
 })

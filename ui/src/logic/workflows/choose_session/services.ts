@@ -2,7 +2,7 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-26#U003
+// last_updated_by: coding-agent@2026-11-01#U006b
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -37,6 +37,9 @@
 //       Whether a session is running is read from GET /session/current at prepare(), from POST /session/start and /stop,
 //       and from the frame stream (session_ready, source_ended, recognition_failed, translation_failed); a session ended
 //       by the engine therefore turns the set-up page back to "can start" without a reload.
+//   - id: choose_session-EXP-U006b
+//     content: >
+//       U-006b A3: the subtitles-only direction label keeps the capital of the language name ("Chỉ phụ đề: Tiếng Anh"), as every other sentence does. The ERR_PACK_MISSING sentence no longer sends the person to import a pack (that page is hidden).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -122,7 +125,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
   function directionText(d: Direction): string {
     return d.source_lang === d.target_lang
-      ? `${cfg.subtitlesOnlyLabel}: ${languageName(d.source_lang).toLocaleLowerCase(cfg.displayLocale)}`
+      ? `${cfg.subtitlesOnlyLabel}: ${languageName(d.source_lang)}`
       : `${languageName(d.source_lang)} ${cfg.arrow} ${languageName(d.target_lang)}`
   }
 

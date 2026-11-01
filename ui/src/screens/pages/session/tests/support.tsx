@@ -15,6 +15,17 @@ import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
 
 export const SESSION = 's20261025T090000-a1b2'
 export const FOLLOW_MS = 10_000
+export const GRACE_MS = 3000
+export const SCREEN_SETTINGS = {
+  followResumeMs: FOLLOW_MS,
+  connectionLost: {
+    title: 'Ứng dụng đang gặp sự cố',
+    message: 'Phần dịch của Live Translate đã ngừng phản hồi. Ứng dụng đang tự kết nối lại. Nếu không được, hãy đóng rồi mở lại Live Translate.',
+    progressText: 'Đang kết nối lại…',
+    retryLabel: 'Thử lại ngay',
+    graceMs: GRACE_MS,
+  },
+}
 
 // A manual animation-frame clock: nothing runs until the test says a frame has passed.
 let queue: Map<number, FrameRequestCallback>
@@ -124,6 +135,8 @@ export const settings = (over: Partial<SettingsView> = {}): SettingsView => ({
   glossaryEnabled: true,
   canSmaller: true,
   canLarger: true,
+  fontControl: { percent: 100, min: 50, max: 300, step: 10, percentScale: 100 },
+  timing: { sliderCommitMs: 600, savedNoticeMs: 3000 },
   selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
   ...over,
 })
@@ -206,14 +219,29 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
       return () => undefined
     }),
   }
-  const connectEngine = { connect: vi.fn(async () => ({ kind: 'ok' as const, view: {} })), disconnect: vi.fn(), subscribeState: vi.fn((l: (c: ConnectionView) => void) => (l(opts.connection ?? connection()), () => undefined)) }
+  const connectionListeners: ((c: ConnectionView) => void)[] = []
+  const retryNow = vi.fn(async () => ({ kind: 'ok' as const, view: {} }))
+  const connectEngine = {
+    connect: vi.fn(async () => ({ kind: 'ok' as const, view: {} })),
+    retryNow,
+    disconnect: vi.fn(),
+    subscribeState: vi.fn((l: (c: ConnectionView) => void) => {
+      connectionListeners.push(l)
+      l(opts.connection ?? connection())
+      return () => undefined
+    }),
+  }
   const native = fakeNativeDialogs(opts.native)
   const goTo = vi.fn()
   const navigation = { goTo, setLeaveGuard: vi.fn(), isEnabled: (key: string) => (key === 'packs' ? (opts.packsEnabled ?? false) : true) }
-  const routers = { chooseSession, checkMachine, showSubtitles, manageSettings, connectEngine, nativeDialogs: native.routers } as unknown as LogicRouters
+  const exportDiagnostics = {
+    exportAndSave: vi.fn(async () => ({ kind: 'ok' as const, view: null })),
+    supportText: (recordingText: boolean) => (recordingText ? 'Hỗ trợ: có thể có chữ.' : 'Hỗ trợ: không có chữ.'),
+  }
+  const routers = { chooseSession, checkMachine, showSubtitles, manageSettings, connectEngine, exportDiagnostics, nativeDialogs: native.routers } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
-      <ScreenSettingsContext.Provider value={{ followResumeMs: FOLLOW_MS }}>
+      <ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
         <NavigationContext.Provider value={navigation}>{page}</NavigationContext.Provider>
       </ScreenSettingsContext.Provider>
     </LogicContext.Provider>,
@@ -230,6 +258,8 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     push: (b: SubtitleBoardView) => act(() => pushBoard(b)),
     pushSession: (v: SessionView) => act(() => sessionListeners.forEach((l) => l(v))),
     pushSettings: (v: SettingsView) => act(() => pushSettings(v)),
+    pushConnection: (c: ConnectionView) => act(() => connectionListeners.forEach((l) => l(c))),
+    retryNow,
     ...utils,
   }
 }

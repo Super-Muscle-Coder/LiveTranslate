@@ -33,6 +33,12 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
       return services.setFontScale(known)
     },
 
+    // The slider: a percentage. The engine still decides whether the value is acceptable.
+    setFontPercent(percent: number): Promise<ViewResult<SettingsView>> {
+      if (!Number.isFinite(percent)) return Promise.resolve(services.rejectInput({ percent: 'not_number' }))
+      return services.setFontPercent(percent)
+    },
+
     setTheme(theme: string): Promise<ViewResult<SettingsView>> {
       if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return Promise.resolve(services.rejectInput({ theme: 'not_in_list' }))
       return services.setTheme(theme)
@@ -60,4 +66,4 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
 // Everything the screens zone needs, importable from this file only (R8).
 export type ManageSettingsUiRouters = ReturnType<typeof createManageSettingsUiRouters>
 export type { ViewResult } from '../../shared/results'
-export type { FontScaleAction, SelectionDraft, SelectionView, SettingsView } from './entities'
+export type { FontControlView, FontScaleAction, SelectionDraft, SelectionView, SettingsTimingView, SettingsView } from './entities'

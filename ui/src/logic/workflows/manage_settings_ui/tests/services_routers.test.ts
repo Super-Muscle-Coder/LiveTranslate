@@ -35,6 +35,8 @@ describe('load', () => {
         glossaryEnabled: true,
         canSmaller: true,
         canLarger: true,
+        fontControl: { percent: 150, min: 50, max: 300, step: 10, percentScale: 100 },
+        timing: { sliderCommitMs: 600, savedNoticeMs: 3000 },
         selection: { sourceLang: 'vi', targetLang: 'en', deviceName: 'Mic', hostApi: null, measurementMode: false },
       },
     })

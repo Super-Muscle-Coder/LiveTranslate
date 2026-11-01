@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRoot } from '../app_root'
-import { mountPage } from '../pages/session/tests/support'
+import { SCREEN_SETTINGS, mountPage } from '../pages/session/tests/support'
 
 vi.mock('../navigation', async () => {
   const { useNavigation } = await import('../navigation_context')
@@ -40,7 +40,7 @@ vi.mock('../navigation', async () => {
 
 afterEach(cleanup)
 
-const settingsOf = { followResumeMs: 10_000 }
+const settingsOf = SCREEN_SETTINGS
 const menu = () =>
   within(screen.getByRole('navigation', { name: 'Các trang' }))
     .getAllByRole('button')

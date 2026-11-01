@@ -792,9 +792,12 @@ describe('the buttons of the Phụ đề panel', () => {
 })
 
 describe('connection', () => {
-  it('a connection that is not open is announced above everything', async () => {
+  // U-006b R5: a lost connection is said by the dialog over the whole window (the app root), not by this page.
+  it('a connection that is not open adds no warning to the page (the dialog of the app root says it)', async () => {
     mount({ connection: connection({ phase: 'reconnecting', severity: 'working', phaseLabel: 'Đang nối lại', statusMessage: null }) })
-    expect((await screen.findByRole('alert')).textContent).toContain('Đang nối lại')
+    await act(async () => undefined)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.body.textContent).not.toContain('Đang nối lại')
   })
 
   it('an open connection shows no warning', async () => {
@@ -812,6 +815,19 @@ describe('the measurement label and the session the engine reports', () => {
     expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
     t.pushSession({ ...idle, recordsText: true })
     expect(screen.getByText('Đang ghi chữ để đo')).toBeTruthy()
+  })
+
+  // U-006b A5: a session that another window started (this page did not press Start) is labelled the same way
+  it('a session started by another window that writes text is labelled; when it stops the label goes (an always-hidden and an always-shown label both fail)', async () => {
+    const t = mount({ session: { running: true, recordsText: true, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true } })
+    expect(screen.getByText('Đang ghi chữ để đo')).toBeTruthy()
+    t.pushSession({ ...idle, running: false, recordsText: false })
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
+  })
+
+  it('a session started by another window that does NOT write text has no label', async () => {
+    mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true } })
+    expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
   })
 
   it('no label for a session that does not write text', async () => {

@@ -1,41 +1,43 @@
 import {
+  Alert,
   Button,
-  ConfirmDialog,
+  Card,
+  CardRow,
   Heading,
-  Notice,
   PreviewFrame,
   ProgressNote,
-  SectionHeading,
-  Select,
+  SegmentedControl,
+  Slider,
   Stack,
+  StatusLive,
   SubtitleLine,
   SubtitleStage,
-  Text,
+  Switch,
   ThemeScope,
-  Toggle,
 } from '../../../kit'
 import type { SettingsView, ViewResult } from '../../../logic/workflows/manage_settings_ui/routers'
 import { assertNever } from '../../assert_never'
 import { OperationNotice } from '../../shared/OperationNotice'
+import { SupportCard } from './SupportCard'
 import { useSettings } from './use_settings'
 
 const THEME_OPTIONS = [
   { value: 'system', label: 'Theo hệ thống' },
-  { value: 'light', label: 'Sáng' },
   { value: 'dark', label: 'Tối' },
+  { value: 'light', label: 'Sáng' },
 ] as const
 
-const MEASUREMENT_WARNING =
-  'Khi bật, chữ nhận dạng và bản dịch của phiên được ghi vào nhật ký trên máy này (dùng để đo chất lượng). Tắt khi dùng bình thường.'
+const RECORDING_WARNING =
+  'Chữ nhận dạng và bản dịch của phiên đang được ghi vào nhật ký trên máy này (dùng để đo chất lượng). Tắt khi dùng bình thường.'
 
 type SettingsPageState = ReturnType<typeof useSettings>
 
-// What the last change said. Success is said in words (a polite status), a refusal keeps the old value on screen.
-function ChangeNotice({ result, retry }: { result: ViewResult<SettingsView> | null; retry: () => void }) {
+// A refused change keeps the old value on screen and says why. (Success is said in words, politely, by the status region.)
+function ChangeProblem({ result, retry }: { result: ViewResult<SettingsView> | null; retry: () => void }) {
   if (result === null) return null
   switch (result.kind) {
     case 'ok':
-      return <Notice tone="ok" message="Đã lưu cài đặt." />
+      return null
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
@@ -45,89 +47,85 @@ function ChangeNotice({ result, retry }: { result: ViewResult<SettingsView> | nu
   }
 }
 
+// The settings could not be read: a warning card with the sentence and one way to read them again; no controls.
+function LoadProblem({ result, retry }: { result: ViewResult<SettingsView>; retry: () => void }) {
+  if (result.kind === 'ok') return null
+  return <Alert title="Không đọc được cài đặt" message={result.message} action={<Button label="Đọc lại" variant="warning" onPress={retry} />} />
+}
+
 function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
   const working = page.busy
+  const control = view.fontControl
+  const percent = page.previewPercent ?? control.percent
   return (
-    <Stack gap="lg">
-      <Stack gap="md">
-        <SectionHeading text="Phụ đề" />
-        <Stack gap="sm">
-          <Notice tone="info" message={`Cỡ chữ phụ đề: ${view.fontScaleText}`} />
-          <Stack gap="sm" direction="row">
-            <Button label="Nhỏ hơn" onPress={() => void page.stepFontScale('smaller')} disabled={working || !view.canSmaller} secondary />
-            <Button label="Lớn hơn" onPress={() => void page.stepFontScale('larger')} disabled={working || !view.canLarger} secondary />
-            <Button label="Mặc định" onPress={() => void page.stepFontScale('default')} disabled={working} secondary />
-          </Stack>
-        </Stack>
-        <Select
-          id="subtitleTheme"
-          label="Chủ đề phụ đề"
-          options={THEME_OPTIONS}
-          value={view.theme}
-          onChange={(value) => void page.setTheme(value)}
-          disabled={working}
-        />
-        <Toggle
-          id="showSourceLine"
-          label="Hiện dòng chữ nguồn"
-          description="Tắt thì khi đã có bản dịch chỉ hiện bản dịch. Phiên chỉ phụ đề vẫn hiện chữ nguồn."
-          checked={view.showSourceLine}
-          onChange={(checked) => void page.setShowSourceLine(checked)}
-          disabled={working}
-        />
-        <Text text="Xem thử:" muted />
-        <PreviewFrame>
-          <ThemeScope theme={view.theme}>
-            <SubtitleStage label="Xem thử phụ đề" scale={view.fontScale}>
-              <SubtitleLine
-                sourceStable="Xin chào các bạn."
-                sourceTentative=""
-                translation="Hello, everyone."
-                showSource={view.showSourceLine}
-                settled
-                sourceLang="vi"
-                translationLang="en"
-              />
-            </SubtitleStage>
-          </ThemeScope>
-        </PreviewFrame>
-      </Stack>
-
-      <Stack gap="md">
-        <SectionHeading text="Dịch" />
-        <Toggle
-          id="glossaryEnabled"
-          label="Dùng bảng thuật ngữ khi dịch"
-          description="Áp dụng từ phiên dịch sau."
-          checked={view.glossaryEnabled}
-          onChange={(checked) => void page.setGlossaryEnabled(checked)}
-          disabled={working}
-        />
-      </Stack>
-
-      <Stack gap="md">
-        <SectionHeading text="Đo chất lượng" />
-        <Toggle
-          id="measurementMode"
-          label="Chế độ đo"
-          description={`${MEASUREMENT_WARNING} Có hiệu lực từ phiên sau.`}
-          checked={view.measurementMode}
-          onChange={(checked) => void page.setMeasurementMode(checked)}
-          disabled={working}
-        />
-      </Stack>
-
-      <ChangeNotice result={page.changeResult} retry={() => void page.load()} />
-      {page.askingMeasurement ? (
-        <ConfirmDialog
-          title="Bật chế độ đo?"
-          message={MEASUREMENT_WARNING}
-          confirmLabel="Bật chế độ đo"
-          cancelLabel="Không bật"
-          onConfirm={() => void page.confirmMeasurement()}
-          onCancel={page.cancelMeasurement}
+    <Stack gap="md">
+      {view.measurementMode ? (
+        <Alert
+          title="Đang ghi chữ để đo"
+          message={RECORDING_WARNING}
+          action={
+            <Switch
+              label="Ghi chữ để đo"
+              description="Tắt thì từ phiên sau không ghi chữ nữa."
+              checked
+              onChange={() => void page.stopRecordingText()}
+              disabled={working}
+            />
+          }
         />
       ) : null}
+      <CardRow>
+        <Card id="subtitles" title="Phụ đề">
+          <Stack gap="lg">
+            <Slider
+              id="subtitleSize"
+              label="Cỡ chữ"
+              valueText={`${percent}%`}
+              value={percent}
+              min={control.min}
+              max={control.max}
+              step={control.step}
+              onPreview={page.previewFontPercent}
+              onCommit={(value) => void page.commitFontPercent(value)}
+              commitDelayMs={view.timing.sliderCommitMs}
+            />
+            <SegmentedControl
+              label="Màu cửa sổ phụ đề"
+              options={THEME_OPTIONS}
+              value={view.theme}
+              onChange={(value) => void page.setTheme(value)}
+              disabled={working}
+            />
+            <Switch
+              label="Hiện câu gốc"
+              description="Hiện lời nói gốc phía trên bản dịch"
+              checked={view.showSourceLine}
+              onChange={(checked) => void page.setShowSourceLine(checked)}
+              disabled={working}
+            />
+          </Stack>
+        </Card>
+        <Card id="preview" title="Xem trước">
+          <PreviewFrame>
+            <ThemeScope theme={view.theme}>
+              <SubtitleStage label="Xem thử phụ đề" scale={percent / control.percentScale}>
+                <SubtitleLine
+                  sourceStable="Xin chào các bạn."
+                  sourceTentative=""
+                  translation="Hello, everyone."
+                  showSource={view.showSourceLine}
+                  settled
+                  sourceLang="vi"
+                  translationLang="en"
+                />
+              </SubtitleStage>
+            </ThemeScope>
+          </PreviewFrame>
+        </Card>
+        <SupportCard recordingText={view.measurementMode} />
+      </CardRow>
+      <StatusLive text={page.savedShown ? 'Đã lưu cài đặt.' : ''} />
+      <ChangeProblem result={page.changeResult} retry={() => void page.load()} />
     </Stack>
   )
 }
@@ -140,7 +138,7 @@ export function SettingsPage() {
     ) : page.loadResult === null ? (
       <ProgressNote text="Đang đọc cài đặt…" />
     ) : (
-      <OperationNotice result={page.loadResult} okMessage={null} retryLabel="Đọc cài đặt lại" onRetry={() => void page.load()} />
+      <LoadProblem result={page.loadResult} retry={() => void page.load()} />
     )
   return (
     <>
