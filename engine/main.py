@@ -2,7 +2,7 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-31#E010
+# last_updated_by: coding-agent@2026-10-31#E009g
 # last_updated_at: 2026-10-31T21:00:00+07:00
 #
 # EXPERIENCES: []
@@ -187,6 +187,11 @@ import traceback
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+
+# E-009g: OpenBLAS của numpy cấp sẵn một đệm 32 MB cho MỖI luồng logic (11-12 khối, ~350 MB commit chưa chạm) ngay lúc import numpy; engine chỉ dùng
+# numpy cho việc nhẹ. Phải đặt TRƯỚC mọi import kéo numpy. setdefault: người vận hành vẫn ghi đè được bằng biến môi trường.
+OPENBLAS_THREADS_ENV, OPENBLAS_THREADS_VALUE = "OPENBLAS_NUM_THREADS", "1"
+os.environ.setdefault(OPENBLAS_THREADS_ENV, OPENBLAS_THREADS_VALUE)
 
 from cross_cutting import process_qos
 from cross_cutting.safe_io import write_stderr, write_stdout
@@ -550,7 +555,7 @@ def desktop_command(args: argparse.Namespace, context: EngineContext, engine_tom
     from cross_cutting.desktop_shell.services import DesktopPorts, run_desktop
     from cross_cutting.native_dialogs.adapters import WebviewDialogBackend
     from cross_cutting.native_dialogs.config import NativeDialogsConfig
-    from cross_cutting.native_dialogs.routers import NativeDialogsBridge
+    from cross_cutting.native_dialogs.routers import NativeDialogsBridge, origin_of
     from cross_cutting.native_dialogs.services import NativeDialogsService
     from cross_cutting.web_server import launcher
     from cross_cutting.web_server.app import create_app
@@ -568,10 +573,16 @@ def desktop_command(args: argparse.Namespace, context: EngineContext, engine_tom
         return built["routers"]
 
     def start_server():
-        return launcher.start_background_server(
+        server = launcher.start_background_server(
             lambda port: create_app(routers(), web_config, token, port), web_config, token,
             start_timeout_s=desktop.server_start_timeout_s,
         )
+        built["origin"] = origin_of(server.ui_url)  # nguồn duy nhất cầu nối chấp nhận
+        return server
+
+    def window_url():
+        window = shell.current_window()
+        return None if window is None else window.get_current_url()
 
     def fallback_to_web() -> int:
         return launcher.run_web(
@@ -582,7 +593,8 @@ def desktop_command(args: argparse.Namespace, context: EngineContext, engine_tom
     shell = shell_adapters.PywebviewShell()
     if ports is None:
         bridge = NativeDialogsBridge(
-            NativeDialogsService(NativeDialogsConfig.from_values(engine_toml["native_dialogs"]), WebviewDialogBackend(shell.current_window))
+            NativeDialogsService(NativeDialogsConfig.from_values(engine_toml["native_dialogs"]), WebviewDialogBackend(shell.current_window)),
+            window_url, lambda: built.get("origin"),
         )
         ports = DesktopPorts(
             shell=shell, lock=shell_adapters.InstanceLock(), webview2_version=lambda: shell_adapters.webview2_version(desktop.webview2_client_id),

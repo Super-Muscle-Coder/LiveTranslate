@@ -1,4 +1,4 @@
-import type { HttpClient, SignalPublisher, UploadClient } from '../../shared/resources'
+import type { HttpClient, NativeDialogsPort, NativePick, SignalPublisher, UploadClient } from '../../shared/resources'
 import {
   classifyResponse,
   readBoolean,
@@ -17,6 +17,7 @@ import type { ManagePacksUiConfigs } from './configs'
 import type {
   Direction,
   EngineType,
+  ImportOrder,
   InstalledPack,
   LicenseEntry,
   PackCheckReport,
@@ -35,7 +36,7 @@ const INTEGRITY = ['ok', 'not_verified', 'failed'] as const
 const TAG = 'manage_packs_ui'
 
 export function createManagePacksUiAdapters(
-  resources: { http: HttpClient; upload: UploadClient; packsChanged: SignalPublisher },
+  resources: { http: HttpClient; upload: UploadClient; packsChanged: SignalPublisher; native: NativeDialogsPort },
   cfg: ManagePacksUiConfigs,
 ) {
   const languagePattern = new RegExp(cfg.languageCodePattern)
@@ -188,6 +189,19 @@ export function createManagePacksUiAdapters(
         onSent: hooks.onSent,
       })
       return classifyResponse(TAG, 'import_pack_upload', ep.labels, t, readImportResult)
+    },
+
+    // Desktop mode: the dialog of Windows gives a path and the engine reads the archive itself (no upload).
+    async importPack(input: ImportOrder): Promise<CallResult<PackImportResult>> {
+      const ep = cfg.endpoints.importPack
+      // Exactly the contract's field, nothing else.
+      const body = { archive_path: input.archive_path }
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
+      return classifyResponse(TAG, 'import_pack_http', ep.labels, t, readImportResult)
+    },
+
+    pickPackArchive(): Promise<NativePick> {
+      return resources.native.pickPackArchive()
     },
 
     async removePack(input: RemovalOrder): Promise<CallResult<null>> {

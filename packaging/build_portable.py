@@ -2,7 +2,7 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P001b
+# last_updated_by: coding-agent@2026-10-31#P002
 # last_updated_at: 2026-10-31T14:00:00+07:00
 #
 # EXPERIENCES: []
@@ -166,7 +166,20 @@ def stage_from_head(src: Path) -> int:
     return count
 
 
-def step_source(out: Path, from_head: bool) -> dict:
+def calibration_names(engine_src: Path) -> list[str]:
+    """Tên các đoạn mẫu hiệu chuẩn, đọc từ configs.toml của translate_live (quy ước 5: không viết cứng ở đây). Rơi về mặc định cũ khi thiếu."""
+    import tomllib
+
+    toml = engine_src / "workflows" / "translate_live" / "configs.toml"
+    try:
+        clips = tomllib.loads(toml.read_text(encoding="utf-8")).get("calibration_clips", [])
+        names = [c["file"] for c in clips]
+    except (OSError, ValueError, KeyError):
+        names = []
+    return names or list(CALIBRATION_WAVS)
+
+
+def step_source(out: Path, from_head: bool, calibration_dir: Path | None = None) -> dict:
     step(1, f"source: engine/ from {'git HEAD (git archive)' if from_head else 'git ls-files (working-tree content)'}")
     src = out / "src"
     build_guard.safe_remove(src, out)
@@ -198,14 +211,18 @@ def step_source(out: Path, from_head: bool) -> dict:
             count += 1
     calib = src / "engine" / "calibration"
     calib.mkdir(parents=True, exist_ok=True)
-    for name in CALIBRATION_WAVS:
-        wav = REPO / "engine" / "calibration" / name
+    clip_names = calibration_names(src / "engine")
+    clip_dir = calibration_dir or (REPO / "engine" / "calibration")
+    clip_hashes: dict[str, str] = {}
+    for name in clip_names:
+        wav = clip_dir / name
         if not wav.is_file():
             die(f"missing {wav} (not in git by design; needed by the machine assessment)")
         shutil.copy2(wav, calib / name)
-    print(f"      {count} files staged (+{len(CALIBRATION_WAVS)} calibration wavs from the working tree); dirty_tree={dirty}", flush=True)
+        clip_hashes[name] = sha256(wav)
+    print(f"      {count} files staged (+{len(clip_names)} calibration wavs from {clip_dir}); dirty_tree={dirty}", flush=True)
     return {"git_head": git("rev-parse", "HEAD").strip(), "dirty_tree": dirty, "untracked_in_engine": untracked_relevant, "source_files": count,
-            "source_mode": "head" if from_head else "worktree"}
+            "source_mode": "head" if from_head else "worktree", "calibration_dir": str(clip_dir), "calibration_sha256": clip_hashes}
 
 
 # ── 2. venv dựng ───────────────────────────────────────────────────────────
@@ -371,9 +388,49 @@ def step_vc_provenance(out: Path, py: Path) -> dict:
     for r in records:
         m = meta.get(r["source"], {})
         r.update({"file_version": m.get("file_version"), "company": m.get("company"), "signature": m.get("signature"), "signer": m.get("signer")})
+    replaced = None
+    consistency = build_guard.check_vc_consistency(records)
+    if consistency:
+        records, replaced = unify_vc_dlls(eng, records, allowed, consistency)
     for r in records:
         print(f"      {r['path']}  <-  {r['source']}  v{r.get('file_version')}  {r.get('signature')}", flush=True)
-    return {"vc_dll_sources": records, "vc_allowed_folders": [str(a) for a in allowed]}
+    return {"vc_dll_sources": records, "vc_allowed_folders": [str(a) for a in allowed], "vc_unified": replaced}
+
+
+def unify_vc_dlls(eng: Path, records: list[dict], allowed: list[Path], why: list[str]) -> tuple[list[dict], dict]:
+    """PyInstaller lấy DLL VC++ lẫn thư mục/phiên bản: thay TOÀN BỘ bằng một bộ đầy đủ, cùng phiên bản, từ một thư mục được phép
+    (phiên bản mới nhất). Không thư mục nào đủ bộ -> dừng, không tạo zip/bộ cài."""
+    print("      VC++ DLLs are mixed (" + "; ".join(why) + ") -> looking for one complete set in the allowed folders", flush=True)
+    needed = sorted({Path(r["path"]).name for r in records})
+    wanted = [str(a / n) for a in allowed for n in needed if (a / n).is_file()]
+    meta = powershell_file_info(wanted)
+    candidates: dict[str, dict[str, str | None]] = {}
+    for a in allowed:
+        have = {n.lower(): meta[str(a / n)].get("file_version") for n in needed if str(a / n) in meta}
+        if have:
+            candidates[str(a)] = have
+    folder = build_guard.choose_vc_folder(needed, candidates)
+    if folder is None:
+        die("no allowed folder has the complete VC++ DLL set " + str(needed) + " at one file version; no zip/installer made.\n  problems: "
+            + "; ".join(why) + "\n  found: " + json.dumps(candidates, ensure_ascii=False))
+    new_records = []
+    for r in records:
+        name = Path(r["path"]).name
+        src = Path(folder) / name
+        dest = eng / r["path"]
+        shutil.copy2(src, dest)
+        m = meta[str(src)]
+        new_records.append({"name": r["name"], "path": r["path"], "source": str(src), "allowed": True, "source_sha256": sha256(src),
+                            "built_sha256": sha256(dest), "file_version": m.get("file_version"), "company": m.get("company"),
+                            "signature": m.get("signature"), "signer": m.get("signer"), "replaced_from": r["source"]})
+    still = build_guard.check_vc_consistency(new_records)
+    bad_sig = [r["path"] for r in new_records if r.get("signature") != "Valid"]
+    if still or bad_sig:
+        die("VC++ DLLs still not consistent after replacement: " + "; ".join(still) + (f"; signature not Valid: {bad_sig}" if bad_sig else ""))
+    summary = {"reason": why, "folder": folder, "file_version": new_records[0]["file_version"],
+               "files": [{"path": r["path"], "sha256": r["built_sha256"], "was": r["replaced_from"]} for r in new_records]}
+    print(f"      unified: all VC++ DLLs now from {folder} v{summary['file_version']}", flush=True)
+    return new_records, summary
 
 
 # ── 7. kiểm sạch ────────────────────────────────────────────────────────────

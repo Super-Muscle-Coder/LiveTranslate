@@ -135,6 +135,11 @@ export type LicenseListView = {
   entries: LicenseView[]
 }
 
+// Realises data_schema `import_order` (input of POST /packs/import): the path of a pack archive the engine can read.
+export type ImportOrder = {
+  archive_path: string
+}
+
 // Raw inputs of Routers.
 export type UploadDraft = { fileName: string; content: Blob }
 export type RemoveDraft = { packId: string }

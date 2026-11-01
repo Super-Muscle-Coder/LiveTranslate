@@ -13,6 +13,7 @@ import type {
 } from '../../../../logic/workflows/manage_packs_ui/routers'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
+import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
 import { PacksPage } from '../PacksPage'
 
 afterEach(cleanup)
@@ -70,7 +71,7 @@ function mount(over: Over = {}) {
       return () => undefined
     }),
   }
-  const routers = { managePacks: managePacks as unknown as ManagePacksUiRouters } as unknown as LogicRouters
+  const routers = { managePacks: managePacks as unknown as ManagePacksUiRouters, nativeDialogs: fakeNativeDialogs().routers } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <PacksPage />

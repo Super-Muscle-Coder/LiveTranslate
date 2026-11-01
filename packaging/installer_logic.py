@@ -1,0 +1,318 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: cross_cutting
+# last_updated_by: coding-agent@2026-10-31#P002
+# last_updated_at: 2026-10-31T20:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: []
+#
+# NOTES:
+#   - content: >
+#       Logic thuần của build_installer.py (P-002), tách ra để unittest: (1) quét thư mục gói --packs-dir, đọc manifest.json trong từng
+#       zip, kiểm bộ gói đủ (một vad, asr phủ vi+en, mt phủ hai chiều vi<->en) và tính SHA-256/cỡ giải nén, KHÔNG đoán tên gói;
+#       (2) sinh generated.inc cho Inno (ISPP) và tính dung lượng cần; (3) sinh THIRD_PARTY_NOTICES từ dữ liệu có cấu trúc (không đoán,
+#       mục không tra được ghi "không tra được"); (4) quy tắc chế độ phát hành. Chỉ thư viện chuẩn, không mạng, không chạy tiến trình.
+#       Plan P-002 nêu ba gói (asr-vi, asr-en, mt); thư mục thật còn gói vad-silero mà engine cần để chạy, nên bộ cần đủ BỐN loại.
+#     written_at: 2026-10-31
+# ===WCA-CHECKPOINT-END===
+"""Logic thuần của script dựng bộ cài."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import zipfile
+from pathlib import Path
+
+NOT_FOUND = "không tra được"
+REQUIRED_LANGUAGES = ("vi", "en")  # bộ cài đi cùng gói phủ hai ngôn ngữ này, hai chiều dịch
+MANIFEST_NAME = "manifest.json"
+PACK_FILE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*\.zip$")
+MB = 1024 * 1024
+APP_HEADROOM_MB = 300  # chỗ cho nhật ký, hồ sơ máy, WebView2 (dữ liệu trình duyệt nhúng) và sai số làm tròn
+
+
+class PackSetError(Exception):
+    """Thư mục gói không dùng được (thiếu, hỏng, SHA-256 lệch)."""
+
+
+class ReleaseError(Exception):
+    """Bộ cài chính thức bị từ chối (cây bẩn, --from-head...)."""
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ── 1. gói ──────────────────────────────────────────────────────────────────
+def read_pack_zip(path: Path) -> dict:
+    """Đọc manifest.json trong zip gói: trả bản ghi mô tả. Lỗi cấu trúc -> PackSetError (không đoán)."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            roots = {n.split("/", 1)[0] for n in z.namelist() if n and not n.startswith("/")}
+            if len(roots) != 1:
+                raise PackSetError(f"{path.name}: expected one top-level folder, found {sorted(roots)[:5]}")
+            root = next(iter(roots))
+            try:
+                raw = z.read(f"{root}/{MANIFEST_NAME}")
+            except KeyError:
+                raise PackSetError(f"{path.name}: {root}/{MANIFEST_NAME} missing") from None
+            manifest = json.loads(raw.decode("utf-8-sig"))
+            license_text = None
+            lic = manifest.get("license", {})
+            lic_file = lic.get("license_text_file") if isinstance(lic, dict) else None
+            if lic_file:
+                try:
+                    license_text = z.read(f"{root}/{lic_file}").decode("utf-8-sig", errors="replace")
+                except KeyError:
+                    license_text = None
+    except (zipfile.BadZipFile, OSError, ValueError) as e:
+        raise PackSetError(f"{path.name}: unreadable pack zip ({e})") from e
+    for key in ("pack_id", "version", "kind", "files"):
+        if key not in manifest:
+            raise PackSetError(f"{path.name}: manifest has no '{key}'")
+    if root != f"{manifest['pack_id']}-{manifest['version']}":
+        raise PackSetError(f"{path.name}: folder '{root}' does not match manifest pack_id-version")
+    if path.name != f"{root}.zip":
+        raise PackSetError(f"{path.name}: file name does not match '{root}.zip'")
+    return {
+        "file": path.name, "pack_id": manifest["pack_id"], "version": manifest["version"], "kind": manifest["kind"],
+        "languages": list(manifest.get("languages", [])),
+        "directions": [(d["source_lang"], d["target_lang"]) for d in manifest.get("directions", [])],
+        "license": manifest.get("license", {}), "license_text": license_text,
+        "unpacked_bytes": sum(int(f["size_bytes"]) for f in manifest["files"]),
+        "zip_bytes": path.stat().st_size,
+    }
+
+
+def check_pack_coverage(records: list[dict]) -> list[str]:
+    """Danh sách điều thiếu (rỗng = đủ): một vad, asr phủ mọi REQUIRED_LANGUAGES, mt phủ hai chiều mọi cặp."""
+    problems: list[str] = []
+    if not any(r["kind"] == "vad" for r in records):
+        problems.append("no 'vad' pack")
+    asr_langs = {lang for r in records if r["kind"] == "asr" for lang in r["languages"]}
+    for lang in REQUIRED_LANGUAGES:
+        if lang not in asr_langs:
+            problems.append(f"no 'asr' pack for language '{lang}'")
+    directions = {d for r in records if r["kind"] == "mt" for d in r["directions"]}
+    for a in REQUIRED_LANGUAGES:
+        for b in REQUIRED_LANGUAGES:
+            if a != b and (a, b) not in directions:
+                problems.append(f"no 'mt' pack for direction {a}->{b}")
+    seen: dict[str, str] = {}
+    for r in records:
+        if r["pack_id"] in seen:
+            problems.append(f"pack_id '{r['pack_id']}' appears in {seen[r['pack_id']]} and {r['file']}")
+        seen[r["pack_id"]] = r["file"]
+    return problems
+
+
+def scan_packs_dir(packs_dir: Path) -> list[dict]:
+    """Quét *.zip trong packs_dir, đọc manifest từng zip, kiểm bộ đủ, thêm SHA-256. Thiếu hoặc hỏng -> PackSetError."""
+    if not packs_dir.is_dir():
+        raise PackSetError(f"packs dir not found: {packs_dir}")
+    files = sorted(p for p in packs_dir.iterdir() if p.is_file() and p.suffix.lower() == ".zip")
+    if not files:
+        raise PackSetError(f"no *.zip packs in {packs_dir}")
+    records = []
+    for p in files:
+        if not PACK_FILE_RE.match(p.name):
+            raise PackSetError(f"unexpected pack file name: {p.name}")
+        records.append(read_pack_zip(p))
+    problems = check_pack_coverage(records)
+    if problems:
+        raise PackSetError("pack set incomplete: " + "; ".join(problems))
+    for r in records:
+        r["sha256"] = sha256_file(packs_dir / r["file"])
+    return records
+
+
+def compare_pack_hashes(records: list[dict], previous: list[dict]) -> list[str]:
+    """Cùng tên gói (file) nhưng SHA-256 khác giữa hai lần dựng -> danh sách lệch (dừng, không đoán)."""
+    before = {r["file"]: r["sha256"] for r in previous}
+    return [f"{r['file']}: {before[r['file']][:12]} -> {r['sha256'][:12]}" for r in records if r["file"] in before and before[r["file"]] != r["sha256"]]
+
+
+def previous_pack_hashes(index_records: list[dict]) -> list[dict]:
+    """Bản ghi gói của lần dựng bộ cài liền trước trong index.jsonl (rỗng nếu chưa có)."""
+    for rec in reversed(index_records):
+        if rec.get("kind") == "installer" and isinstance(rec.get("packs"), list):
+            return rec["packs"]
+    return []
+
+
+# ── 2. generated.inc ────────────────────────────────────────────────────────
+def space_needed_mb(app_bytes: int, packs: list[dict]) -> dict[str, int]:
+    """MB cần trên từng vị trí: app (ổ cài), temp (zip gói giải ra {tmp}), data (gói đã nạp + dự phòng)."""
+    to_mb = lambda b: -(-int(b) // MB)  # noqa: E731 - làm tròn lên
+    return {
+        "app": to_mb(app_bytes) + 50,
+        "temp": to_mb(sum(p["zip_bytes"] for p in packs)) + 50,
+        "data": to_mb(sum(p["unpacked_bytes"] for p in packs)) + APP_HEADROOM_MB,
+    }
+
+
+def _q(value: str) -> str:
+    """Chuỗi ISPP/Inno trong ngoặc kép: gấp đôi dấu nháy kép."""
+    return '"' + value.replace('"', '""') + '"'
+
+
+def render_generated_inc(*, app_version: str, source_dir: str, packs_dir: str, out_dir: str, out_name: str, packs: list[dict],
+                         need: dict[str, int], build_stamp: str, webview2_bootstrapper: str | None) -> str:
+    """Nội dung generated.inc: toàn bộ giá trị biến đổi đưa vào .iss. Đường dẫn đưa vào [Files] không chứa dấu nháy kép."""
+    for value in (source_dir, packs_dir, out_dir):
+        if '"' in value:
+            raise ValueError(f"path with a double quote cannot go to the .iss: {value}")
+    lines = [
+        "; generated by packaging/build_installer.py - do not edit",
+        f"#define AppVersion {_q(app_version)}",
+        f"#define SourceDir {_q(source_dir)}",
+        f"#define OutDir {_q(out_dir)}",
+        f"#define OutName {_q(out_name)}",
+        f"#define BuildStamp {_q(build_stamp)}",
+        f"#define NeedAppMB {need['app']}",
+        f"#define NeedTempMB {need['temp']}",
+        f"#define NeedDataMB {need['data']}",
+        f"#define PackList {_q('|'.join(p['file'] + ';' + p['pack_id'] + ';' + p['version'] for p in packs))}",
+        f"#define WebView2Bootstrapper {_q(webview2_bootstrapper or '')}",
+        "",
+        "[Files]",
+    ]
+    for p in packs:
+        lines.append(f'Source: "{packs_dir}\\{p["file"]}"; DestDir: "{{tmp}}\\packs"; Flags: deleteafterinstall nocompression')
+    if webview2_bootstrapper:
+        lines.append(f'Source: "{webview2_bootstrapper}"; DestDir: "{{tmp}}"; DestName: "MicrosoftEdgeWebview2Setup.exe"; Flags: deleteafterinstall')
+    return "\n".join(lines) + "\n"
+
+
+# ── 3. THIRD_PARTY_NOTICES ──────────────────────────────────────────────────
+def _license_label(entry: dict) -> str:
+    return entry.get("license_expression") or entry.get("license") or NOT_FOUND
+
+
+def render_notices(*, app_name: str, app_version: str, pip_packages: list[dict], node_packages: list[dict], packs: list[dict],
+                   components: list[dict], unresolved: list[str]) -> str:
+    """Tạo THIRD_PARTY_NOTICES. Mọi dòng đến từ dữ liệu truyền vào; thiếu giấy phép -> 'không tra được' và vào `unresolved`."""
+    out: list[str] = []
+    w = out.append
+    w(f"{app_name} {app_version} - THIRD_PARTY_NOTICES")
+    w("=" * 78)
+    w("Live Translate chạy hoàn toàn trên máy: không gửi âm thanh hay chữ ra ngoài. Tệp này liệt kê các thành phần của bên thứ ba đi cùng bản cài,")
+    w("lấy từ siêu dữ liệu đã cài và từ manifest của các gói; mục nào không tra được thì ghi rõ 'không tra được'.")
+    w("")
+    w("1. GÓI NGÔN NGỮ VÀ MÔ HÌNH (đi cùng bộ cài; giấy phép ghi nguyên văn theo manifest của gói)")
+    w("-" * 78)
+    for p in packs:
+        lic = p.get("license") or {}
+        w(f"* {p['pack_id']} {p['version']} (loại: {p['kind']})")
+        for label, key in (("Giấy phép", "name"), ("Ghi công", "attribution_text"), ("Nguồn", "upstream_url"), ("Bản nguồn", "upstream_revision")):
+            value = lic.get(key)
+            if not value:
+                value = NOT_FOUND
+                unresolved.append(f"pack {p['pack_id']}: license.{key}")
+            w(f"    {label}: {value}")
+        if p.get("license_text"):
+            w("    Văn bản giấy phép (nguyên văn từ gói):")
+            for line in p["license_text"].splitlines():
+                w(f"      | {line}")
+        else:
+            w(f"    Văn bản giấy phép: {NOT_FOUND}")
+            unresolved.append(f"pack {p['pack_id']}: license text file")
+        w("")
+    w("2. THÀNH PHẦN CHẠY (runtime)")
+    w("-" * 78)
+    for c in components:
+        w(f"* {c['name']} {c.get('version') or ''}".rstrip())
+        w(f"    Giấy phép: {c.get('license') or NOT_FOUND}")
+        if c.get("note"):
+            w(f"    Ghi chú: {c['note']}")
+        if not c.get("license"):
+            unresolved.append(f"component {c['name']}: license")
+    w("")
+    w("3. THƯ VIỆN PYTHON (siêu dữ liệu đã cài trong môi trường dựng; chỉ các gói engine/requirements.txt và phụ thuộc kéo theo)")
+    w("-" * 78)
+    for pkg in pip_packages:
+        label = _license_label(pkg)
+        if label == NOT_FOUND:
+            unresolved.append(f"pip {pkg['name']}: license")
+        w(f"* {pkg['name']} {pkg['version']}")
+        w(f"    Giấy phép: {label}")
+        w(f"    Trang chủ: {pkg.get('home_page') or NOT_FOUND}")
+        for text_name, text in pkg.get("license_files", []):
+            w(f"    Tệp giấy phép {text_name}:")
+            for line in text.splitlines():
+                w(f"      | {line}")
+        if not pkg.get("license_files"):
+            w("    Tệp giấy phép: không có trong siêu dữ liệu đã cài")
+    w("")
+    w("4. THƯ VIỆN GIAO DIỆN (JavaScript, đã biên dịch vào ui/dist; chỉ phụ thuộc chạy, không gồm công cụ dựng)")
+    w("-" * 78)
+    for pkg in node_packages:
+        label = pkg.get("license") or NOT_FOUND
+        if label == NOT_FOUND:
+            unresolved.append(f"npm {pkg['name']}: license")
+        w(f"* {pkg['name']} {pkg.get('version') or NOT_FOUND}")
+        w(f"    Giấy phép: {label}")
+        if pkg.get("homepage"):
+            w(f"    Trang chủ: {pkg['homepage']}")
+    w("")
+    return "\n".join(out) + "\n"
+
+
+def runtime_components(*, python_version: str, pyinstaller_version: str, vc_dlls: list[dict], inno_version: str | None) -> list[dict]:
+    """Thành phần không có trong pip: nêu giấy phép chỉ khi nguồn là thông tin công khai đã biết chắc, ngược lại để trống (-> không tra được)."""
+    vc = ", ".join(sorted({f"{r['name']} {r.get('file_version') or ''}".strip() for r in vc_dlls})) or NOT_FOUND
+    return [
+        {"name": "Python (CPython)", "version": python_version, "license": "Python Software Foundation License (PSF-2.0)",
+         "note": "Bản Python dựng; thư viện chuẩn đi cùng bản cài."},
+        {"name": "PyInstaller (bộ nạp)", "version": pyinstaller_version, "license": "GPL-2.0-or-later với ngoại lệ bộ nạp (cho phép đóng gói phần mềm bất kỳ)",
+         "note": "Theo trang chính thức của PyInstaller; bộ nạp đi cùng LiveTranslate.exe và engine.exe."},
+        {"name": "Microsoft Visual C++ Runtime", "version": vc, "license": "Microsoft Software License Terms (tệp phân phối lại được)",
+         "note": "DLL từ System32 và thư mục Python dựng, có chữ ký Microsoft (xem BUILD_INFO)."},
+        {"name": "Microsoft Edge WebView2 Runtime", "version": None, "license": "Microsoft Software License Terms",
+         "note": "Không nằm trong bản cài: dùng thành phần của Windows; nếu thiếu, bộ cài chạy Evergreen Bootstrapper do Microsoft cung cấp."},
+    ]
+
+
+# ── 4. chế độ phát hành ─────────────────────────────────────────────────────
+def check_release(*, release: bool, dirty_tree: bool, source_mode: str) -> None:
+    """--release: chỉ dựng từ cây git sạch, từ cây làm việc (không --from-head). Vi phạm -> ReleaseError."""
+    if not release:
+        return
+    if dirty_tree:
+        raise ReleaseError("--release needs a clean git tree (dirty_tree is true); commit or stash first")
+    if source_mode != "worktree":
+        raise ReleaseError(f"--release needs source_mode 'worktree', got '{source_mode}' (no --from-head)")
+
+
+def parse_iscc_version(help_text: str) -> tuple[str | None, str | None]:
+    """Dòng đầu của `ISCC.exe /?` ('Inno Setup 7 Command-Line Compiler') -> (phiên bản, dòng đầu nguyên văn). Không nhận ra -> (None, dòng đầu)."""
+    first = next((ln.strip() for ln in help_text.splitlines() if ln.strip()), None)
+    m = re.match(r"^Inno Setup\s+(\d+(?:\.\d+)*)\b", first or "")
+    return (m.group(1) if m else None), first
+
+
+def pick_iscc_version(file_version: str | None, help_version: str | None) -> str | None:
+    """File version của ISCC.exe hay là '0.0.0.0' (không có tài nguyên phiên bản) -> bỏ; khi đó dùng phiên bản ở dòng đầu /?."""
+    if file_version and file_version.strip() and not re.fullmatch(r"0(\.0)*", file_version.strip().split()[0]):
+        return file_version.strip()
+    return help_version
+
+
+def installer_name(git_head: str, dirty: bool, date: str, existing: set[str]) -> str:
+    """LiveTranslate-Setup-<sha7>[-dirty]-<ngày>.exe; không bao giờ ghi đè tên đã có."""
+    base = f"LiveTranslate-Setup-{git_head[:7]}{'-dirty' if dirty else ''}-{date}"
+    name, n = f"{base}.exe", 1
+    while name in existing:
+        n += 1
+        name = f"{base}-{n}.exe"
+    return name

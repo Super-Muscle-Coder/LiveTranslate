@@ -17,6 +17,11 @@ export const SCAFFOLD_UI_CONFIGS = {
   storageKeys: { api: 'lt.api', token: 'lt.token', view: 'lt.view' },
   // [CONTRACT] data_schema.yaml v1.2.0 subscribe_request: client_id is 1..64 chars of a-z0-9-
   clientIdByteLength: 16,
+  // [CONTRACT] api_contract.yaml v1.2.0 native_dialogs (form js_bridge): the bridge is there when this entry's function is
+  // callable on window.pywebview.api; its answers are read like labels 200 (result) and 500 (a returned error object)
+  nativeBridgeProbe: 'pick_pack_archive',
+  nativeBridgeOkLabel: 200,
+  nativeBridgeErrorLabel: 500,
 } as const
 
 export type ScaffoldUiConfigs = typeof SCAFFOLD_UI_CONFIGS

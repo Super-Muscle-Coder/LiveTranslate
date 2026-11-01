@@ -36,6 +36,9 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   units: { kilobyte: 'KB', megabyte: 'MB' },
   filesText: (count: number): string => `${count} tệp`,
   downloadedText: (fileName: string): string => `Đã tải ${fileName} về máy.`,
+  savedText: (fileName: string): string => `Đã lưu ${fileName}.`,
+  // Local code of a result the engine did not produce (not a contract code).
+  nativeFailedCode: 'NATIVE_DIALOG_FAILED',
   // [UI-ONLY] plan U-004 G1: what the bundle holds, and what it never holds
   explanation: {
     contents: 'Gói gồm nhật ký hoạt động của engine và các cài đặt của bạn.',

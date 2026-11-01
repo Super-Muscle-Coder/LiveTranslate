@@ -25,6 +25,11 @@ export function createManagePacksUiRouters(services: ManagePacksUiServices) {
       return services.upload(draft)
     },
 
+    // Desktop mode only (the screen asks native_dialogs_ui whether the bridge is there). null view = the dialog was closed.
+    importFromDialog(): Promise<ViewResult<UploadDoneView | null>> {
+      return services.importFromDialog()
+    },
+
     remove(draft: RemoveDraft): Promise<ViewResult<RemoveDoneView>> {
       const errors: Record<string, InputFormatCode> = {}
       if (draft.packId === '') errors.packId = 'required'

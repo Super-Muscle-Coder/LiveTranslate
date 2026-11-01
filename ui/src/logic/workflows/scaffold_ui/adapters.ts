@@ -2,8 +2,8 @@
 // workflow: scaffold_ui
 // clause: external
 // component: adapters
-// last_updated_by: coding-agent@2026-10-25#U002
-// last_updated_at: 2026-10-25T12:00:00+07:00
+// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: scaffold_ui-EXP-001
@@ -19,6 +19,13 @@
 //       sent", only the kind of failure reported), createVisibilitySource (visibilitychange bubbles from the document to the
 //       window, so the global listener hears it; document itself stays forbidden here) and createSignal (an in-memory
 //       one-way signal between two workflows that must not import each other).
+//
+//   - id: scaffold_ui-EXP-003
+//     content: >
+//       U-005 adds createNativeChannel. It reaches the application window's bridge through the bare global `pywebview` (eslint
+//       forbids `window` and `globalThis` here) and the event `pywebviewready`; nothing is read once and kept, because the
+//       bridge appears after the page loads. It reports like a network call (200 = what the bridge returned, 500 = an error
+//       object the bridge RETURNED, unreachable = no bridge or it threw; the exception text is dropped).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -43,6 +50,7 @@ import type {
   HostLocation,
   HttpClient,
   IdSource,
+  NativeChannel,
   SessionStore,
   SignalPublisher,
   SignalSource,
@@ -179,6 +187,50 @@ export function createFileDownloader(base: string, token: string, cfg: ScaffoldU
       } finally {
         clearTimeout(timer)
       }
+    },
+  }
+}
+
+// The application window (pywebview) puts its bridge on the page as the global `pywebview`, with the Python functions under
+// `.api`, and fires `pywebviewready` on the window once they are callable. Both can come AFTER this script runs, so nothing
+// is read once and kept: every use looks again. `window` is forbidden here (eslint), and the bare global name is the same
+// object.
+declare const pywebview: { api?: Record<string, unknown> } | undefined
+
+const NATIVE_READY_EVENT = 'pywebviewready'
+
+function nativeFunction(address: string): ((...args: string[]) => unknown) | null {
+  if (typeof pywebview === 'undefined' || pywebview === null) return null
+  const api = pywebview.api
+  if (api === undefined || api === null) return null
+  const fn = api[address]
+  return typeof fn === 'function' ? (fn as (...args: string[]) => unknown).bind(api) : null
+}
+
+// Calls the bridge and reports like a network call: a label 200 with whatever it returned, a label 500 when it RETURNED an
+// error object (the bridge returns `{code, message, details}` instead of throwing), "unreachable" when there is no bridge or
+// it threw. Only the kind of failure is kept: the text of an exception can hold a path.
+export function createNativeChannel(cfg: ScaffoldUiConfigs): NativeChannel {
+  const probe = cfg.nativeBridgeProbe
+  return {
+    isAvailable(): boolean {
+      return nativeFunction(probe) !== null
+    },
+    subscribe(listener: () => void): () => void {
+      addEventListener(NATIVE_READY_EVENT, listener)
+      return () => removeEventListener(NATIVE_READY_EVENT, listener)
+    },
+    async call(address, argument): Promise<Transport> {
+      const fn = nativeFunction(address)
+      if (fn === null) return { kind: 'unreachable', reason: 'NoBridge' }
+      let reply: unknown
+      try {
+        reply = await (argument === null ? fn() : fn(argument))
+      } catch {
+        return { kind: 'unreachable', reason: 'BridgeError' }
+      }
+      const isError = typeof reply === 'object' && reply !== null && !Array.isArray(reply) && typeof (reply as { code?: unknown }).code === 'string'
+      return { kind: 'response', label: isError ? cfg.nativeBridgeErrorLabel : cfg.nativeBridgeOkLabel, body: reply }
     },
   }
 }

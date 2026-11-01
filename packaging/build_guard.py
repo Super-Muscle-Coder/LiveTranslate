@@ -2,7 +2,7 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P001b
+# last_updated_by: coding-agent@2026-10-31#P002
 # last_updated_at: 2026-10-31T14:00:00+07:00
 #
 # EXPERIENCES: []
@@ -31,12 +31,12 @@ import re
 import shutil
 from pathlib import Path
 
-SCRIPT_VERSION = "P-001b"
+SCRIPT_VERSION = "P-002"
 MARKER_NAME = ".lt_build_root"
 MARKER_TOOL = "packaging/build_portable.py"
 INDEX_NAME = "index.jsonl"
 # Thư mục con mà script dựng tự tạo và được phép xóa; mọi thứ khác trong --out (zip, index.jsonl, *.BUILD_INFO.json, ...) là bất khả xâm phạm.
-CLEAN_DIRS = ("venv", "work", "dist", "src", "run", "portaudio_backup")
+CLEAN_DIRS = ("venv", "work", "dist", "src", "run", "portaudio_backup", "stage")
 VC_DLL_RE = re.compile(r"^(msvcp\d+(_\d+)?|vcruntime\d+(_\d+)?|concrt\d+|vcomp\d+|vccorlib\d+)\.dll$", re.I)
 
 
@@ -230,6 +230,46 @@ def check_vc_provenance(vc_files: list[str], entries: list[tuple[str, str, str]]
         if not ok:
             problems.append(f"{rel}: copied from {e[1]} - not System32 or the build Python's own folder")
     return records, problems
+
+
+def version_key(file_version: str | None) -> tuple[int, ...]:
+    """'14.52.35719.0 built by: ...' -> (14, 52, 35719, 0); không đọc được -> ()."""
+    m = re.match(r"\s*(\d+(?:\.\d+)*)", file_version or "")
+    return tuple(int(x) for x in m.group(1).split(".")) if m else ()
+
+
+def check_vc_consistency(records: list[dict]) -> list[str]:
+    """Mọi DLL VC++ trong bản dựng phải đến từ MỘT thư mục và có MỘT file_version (records có 'source' và 'file_version'). Rỗng = nhất quán."""
+    problems: list[str] = []
+    if not records:
+        return ["no VC++ DLLs in the build"]
+    unknown = [r["path"] for r in records if not r.get("source") or not version_key(r.get("file_version"))]
+    if unknown:
+        problems.append(f"VC++ DLL source or file_version unknown (will not guess): {unknown}")
+    dirs = sorted({_norm(os.path.dirname(os.path.abspath(r["source"]))) for r in records if r.get("source")})
+    if len(dirs) > 1:
+        problems.append(f"VC++ DLLs come from {len(dirs)} different folders: {dirs}")
+    versions = sorted({version_key(r.get("file_version")) for r in records if version_key(r.get("file_version"))})
+    if len(versions) > 1:
+        problems.append("VC++ DLLs have different file versions: " + ", ".join(".".join(map(str, v)) for v in versions))
+    return problems
+
+
+def choose_vc_folder(needed: list[str], candidates: dict[str, dict[str, str | None]]) -> str | None:
+    """candidates: {thư mục được phép: {tên DLL thường: file_version}} (chỉ những DLL tồn tại).
+    Trả về thư mục có ĐỦ mọi tên trong `needed`, mọi DLL cùng một file_version, version MỚI NHẤT; không có thì None."""
+    best: tuple[tuple[int, ...], str] | None = None
+    for folder in sorted(candidates):
+        have = candidates[folder]
+        if any(n.lower() not in have for n in needed):
+            continue
+        versions = {version_key(have[n.lower()]) for n in needed}
+        if len(versions) != 1 or () in versions:
+            continue
+        v = next(iter(versions))
+        if best is None or v > best[0]:
+            best = (v, folder)
+    return best[1] if best else None
 
 
 # ── 5. node_modules ─────────────────────────────────────────────────────────

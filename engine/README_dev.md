@@ -473,3 +473,16 @@ Chạy: `engine\.venv\Scripts\python engine\main.py --mode desktop [--data-root 
 - Thêm `pywebview` (và `webview.platforms.edgechromium`, `webview.platforms.winforms`, `clr_loader`, `pythonnet`) vào `engine.spec` ẩn import; kèm DLL của `webview\lib` (`Microsoft.Web.WebView2.*.dll`) và của pythonnet (`Python.Runtime.dll`); PyInstaller có hook `webview/__pyinstaller`. Kiểm bằng bản đóng băng thật.
 - Tệp thực thi cửa sổ: `console=False` (stdout/stderr là `None`; đã an toàn). Cần `--mode desktop` làm mặc định của tệp này (hiện mặc định là `web`).
 - Giấy phép gói mới: `results/engine/e010_licenses.md`.
+
+## Bộ nhớ (E-009g)
+
+**Kết luận (đo trên máy 32 GB, CPU i5-12450HX, 12 luồng logic):** working set của engine ≈ 1,3 GB (đỉnh ≈ 1,92 GB), nhưng private/commit ≈ 3,55 GB (đỉnh 4,13 GB). Phần chênh ≈ 2,2 GB là commit **chưa vào working set**. ≈ 2,1 GB trong đó do **CTranslate2 nạp mô hình dịch** (≈ 132 khối ~12 MB, chỉ ~10 % vào working set; không đổi theo số luồng hay compute type) và ≈ 350 MB là đệm 32 MB mỗi luồng của OpenBLAS (numpy). Thay đổi duy nhất đã áp dụng: `main.py` đặt `OPENBLAS_NUM_THREADS=1` trước khi import numpy (`setdefault`, ghi đè được): −350 MB private/commit, working set không đổi, độ trễ dịch và bản dịch không đổi. Chi tiết, số đo và các phương án đã loại: `results/engine/e009g_attribution.md`.
+
+**Chạy bộ đo** (công cụ phát triển, không vào bộ cài; thư mục dữ liệu tạo riêng trong `--work-dir`, không chạm `data_root` thật):
+
+```
+engine\.venv\Scripts\python engine\tests\memprobe\memprobe_run.py --work-dir <D> --packs-dir <thư mục .zip gói> --models-dir <thư mục test_wavs> --label <tên> --out results\engine\e009g_<tên>.jsonl --runs 3 [--no-assess] [--cache-max 1] [--env KEY=VAL] [--asr-threads N --mt-threads N --partials 0|1 --tier T]
+engine\.venv\Scripts\python engine\tests\memprobe\memprobe_report.py results\engine\e009g_<tên>.jsonl     # cần PYTHONUTF8=1 trên console cp1258
+```
+
+Mốc m0-m7 (listening, nạp nhận dạng vi + dịch, giữa phiên vi→en, nạp nhận dạng en, giữa phiên en→vi, nghỉ 30 s, sau đo máy). JSONL: `sample` mỗi giây (tổng cây tiến trình), `milestone` (kèm quét vùng nhớ bằng `VirtualQueryEx`/`QueryWorkingSetEx`), `peaks`. Hồ sơ máy được ghim lại trước mỗi lượt (m7 hiệu chuẩn lại và ghi đè). "Ngoài working set" = chưa chạm HOẶC đã bị cắt; API không phân biệt.

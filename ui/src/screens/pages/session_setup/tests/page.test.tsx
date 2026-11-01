@@ -12,6 +12,7 @@ import type {
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { NavigationContext } from '../../../navigation_context'
+import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
 import { SessionSetupPage } from '../SessionSetupPage'
 
 afterEach(cleanup)
@@ -79,7 +80,7 @@ function mount(
   }
   const goTo = vi.fn()
   const navigation = { goTo, setLeaveGuard: vi.fn() }
-  const routers = { chooseSession: chooseSession as unknown as ChooseSessionRouters, checkMachine } as unknown as LogicRouters
+  const routers = { chooseSession: chooseSession as unknown as ChooseSessionRouters, checkMachine, nativeDialogs: fakeNativeDialogs().routers } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <NavigationContext.Provider value={navigation}>

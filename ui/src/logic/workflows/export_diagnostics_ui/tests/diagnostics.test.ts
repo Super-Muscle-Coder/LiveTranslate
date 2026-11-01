@@ -4,7 +4,7 @@ import { createExportDiagnosticsUiAdapters } from '../adapters'
 import { EXPORT_DIAGNOSTICS_UI_CONFIGS as CFG } from '../configs'
 import { createExportDiagnosticsUiRouters } from '../routers'
 import { createExportDiagnosticsUiServices } from '../services'
-import { FakeDownloader, FakeHttp, MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
+import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
 import type { DownloadTransport, Transport } from '../../../shared/resources'
 
 beforeEach(() => {
@@ -19,12 +19,12 @@ const bundle = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
-function build(http: (path: string) => Transport = () => ok(bundle()), download?: () => DownloadTransport) {
+function build(http: (path: string) => Transport = () => ok(bundle()), download?: () => DownloadTransport, native: FakeNativePort = new FakeNativePort()) {
   const fakeHttp = new FakeHttp((c) => http(c.path))
   const downloader = new FakeDownloader(download)
-  const adapters = createExportDiagnosticsUiAdapters({ http: fakeHttp, downloader }, CFG)
+  const adapters = createExportDiagnosticsUiAdapters({ http: fakeHttp, downloader, native }, CFG)
   const routers = createExportDiagnosticsUiRouters(createExportDiagnosticsUiServices(adapters, CFG, MESSAGES))
-  return { http: fakeHttp, downloader, routers }
+  return { http: fakeHttp, downloader, native, routers }
 }
 
 describe('G2: making the bundle', () => {

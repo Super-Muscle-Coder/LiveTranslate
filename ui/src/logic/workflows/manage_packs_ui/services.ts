@@ -2,8 +2,8 @@
 // workflow: manage_packs_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-26#U003
-// last_updated_at: 2026-10-26T10:00:00+07:00
+// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: manage_packs_ui-EXP-001
@@ -26,10 +26,21 @@
 //     content: >
 //       Only one upload at a time: a second call while one runs answers a local 'BUSY' rejection, so two uploads cannot
 //       interleave their progress.
+//   - id: manage_packs_ui-EXP-005
+//     content: >
+//       U-005: in the application window (bridge present) the same button "Thêm gói" asks a Windows dialog for the archive and
+//       sends POST /packs/import {archive_path} (import_order) instead of uploading the file. The dialog comes in through a
+//       port (NativeDialogsPort) that Main wires (R2). Closing the dialog is an ok result with view null: the screen goes
+//       back quietly (no alert, no list re-read). The busy guard covers the dialog too. Result text and errors are the
+//       upload's (the `import` table in Configs repeats the upload sentences and adds 404 for a path that is gone).
 //
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
+//   - id: manage_packs_ui-EV-004
+//     content: >
+//       2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. importFromDialog: 11 tests; packs page with and without the bridge, and with the bridge appearing late: 6 tests;
+//       through Main with a fake `pywebview`: 8 tests (src/tests/main_u005.test.tsx).
 //   - id: manage_packs_ui-EV-001
 //     content: >
 //       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. This workflow: adapters 26, services/routers 24, contract conformance 15 (entities and five endpoints against
@@ -72,7 +83,7 @@ import type {
   VerifyView,
 } from './entities'
 
-export type PackOperation = 'common' | 'upload' | 'remove' | 'list' | 'verify' | 'licenses'
+export type PackOperation = 'common' | 'upload' | 'import' | 'remove' | 'list' | 'verify' | 'licenses'
 
 export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg: ManagePacksUiConfigs, messages: ResultMessages) {
   const numbers = new Intl.NumberFormat(cfg.displayLocale, {
@@ -222,6 +233,38 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
           },
         )
         if (r.kind !== 'ok') return failureOf('upload', r)
+        adapters.announcePacksChanged()
+        const replaced = r.data.replaced_version === null ? '' : cfg.uploadTexts.replaced(r.data.replaced_version)
+        return {
+          kind: 'ok',
+          view: {
+            packId: r.data.pack_id,
+            version: r.data.version,
+            text: `${cfg.uploadTexts.installed(r.data.pack_id, r.data.version)}${replaced}`,
+          },
+        }
+      } finally {
+        uploading = false
+        setProgress(idle)
+      }
+    },
+
+    // Desktop mode: a Windows dialog picks the archive, the engine imports it by path. Closing the dialog is not an error:
+    // the view is null and nothing changed. Same guard and same result text as the upload.
+    async importFromDialog(): Promise<ViewResult<UploadDoneView | null>> {
+      if (uploading) {
+        return { kind: 'rejected', origin: 'system', code: cfg.busyCode, message: cfg.uploadTexts.busy, fieldErrors: {} }
+      }
+      uploading = true
+      try {
+        const picked = await adapters.pickPackArchive()
+        if (picked.kind === 'cancelled') return { kind: 'ok', view: null }
+        if (picked.kind === 'failed') {
+          return { kind: 'rejected', origin: 'system', code: cfg.nativeFailedCode, message: picked.message, fieldErrors: {} }
+        }
+        setProgress({ phase: 'installing', percent: null, text: cfg.uploadTexts.installing })
+        const r = await adapters.importPack({ archive_path: picked.path })
+        if (r.kind !== 'ok') return failureOf('import', r)
         adapters.announcePacksChanged()
         const replaced = r.data.replaced_version === null ? '' : cfg.uploadTexts.replaced(r.data.replaced_version)
         return {

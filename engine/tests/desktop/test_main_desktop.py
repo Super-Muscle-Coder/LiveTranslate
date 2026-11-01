@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,12 @@ def test_default_path_builds_routers_with_accept_target_path_true_and_hands_a_th
 
         def run(self, spec):
             seen["js_api"] = spec.js_api
+            window = types.SimpleNamespace(url=Server.ui_url, get_current_url=lambda: window.url)
+            self.current_window = lambda: window
+            # "bogus" không bao giờ chạm hệ điều hành: qua kiểm nguồn thì lỗi là của target, không qua thì lỗi là của nguồn
+            seen["own"] = spec.js_api.open_system_settings("bogus")["message"]
+            window.url = "https://example.com/"
+            seen["foreign"] = spec.js_api.open_system_settings("bogus")["message"]
             seen["title"] = spec.title
             seen["storage"] = spec.storage_path
 
@@ -71,6 +78,7 @@ def test_default_path_builds_routers_with_accept_target_path_true_and_hands_a_th
     assert isinstance(seen["js_api"], NativeDialogsBridge) and seen["title"] == "Live Translate"
     assert seen["accept"] is True and seen["stopped"] is True
     assert seen["storage"] == str(tmp_path / "webview2")
+    assert seen["own"] == "target must be 'microphone_privacy'" and seen["foreign"] == "window origin not allowed"
 
 
 def test_desktop_command_uses_injected_ports_and_returns_their_code(monkeypatch, tmp_path):

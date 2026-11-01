@@ -6,6 +6,7 @@ import type { OpenWindowView, SubtitleBoardView, SubtitleLineView, ViewResult } 
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SubtitlesOnlyPage } from '../../subtitles_only/SubtitlesOnlyPage'
+import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
 import { SubtitleViewPage } from '../SubtitleViewPage'
 
 const SESSION = 's20261025T090000-a1b2'
@@ -131,6 +132,7 @@ function mount(opts: Opts = {}) {
       }),
     },
     connectEngine: { subscribeState: vi.fn((l: (c: ConnectionView) => void) => (l(opts.connection ?? connection()), () => undefined)) },
+    nativeDialogs: fakeNativeDialogs().routers,
   } as unknown as LogicRouters
   const Page = opts.page === 'only' ? SubtitlesOnlyPage : SubtitleViewPage
   const utils = render(

@@ -1,0 +1,475 @@
+{
+ "checks": [
+  {
+   "name": "[install 1] installer exit code 0 (39 s)",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "installed: LiveTranslate.exe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: engine.exe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: THIRD_PARTY_NOTICES.txt",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: BUILD_INFO.json",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: unins000.exe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: data_root.txt",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: ui/dist/index.html",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: _internal/calibration/cal_vi.wav",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "installed: _internal/calibration/cal_en.wav",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "not installed: run_web.cmd",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "not installed: import_packs.cmd",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "not installed: README_TESTMACHINE.md",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "not installed: data",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "all packs imported into data_root",
+   "ok": true,
+   "detail": [
+    ".staging",
+    "asr-en-parakeet",
+    "asr-vi-zipformer",
+    "mt-envit5",
+    "vad-silero"
+   ]
+  },
+  {
+   "name": "data_root marker written",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "marker says created_by_installer=1 (installer made the folder)",
+   "ok": true,
+   "detail": "created by the Live Translate installer\ncreated_by_installer=1\n"
+  },
+  {
+   "name": "no 'data' folder inside the install folder",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Windows uninstall entry registered",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "shortcut created: start_menu",
+   "ok": true,
+   "detail": "C:\\Users\\A\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Live Translate.lnk"
+  },
+  {
+   "name": "shortcut created: licenses",
+   "ok": true,
+   "detail": "C:\\Users\\A\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Live Translate - Giấy phép.lnk"
+  },
+  {
+   "name": "shortcut created: desktop",
+   "ok": true,
+   "detail": "C:\\Users\\A\\OneDrive - Ho Chi Minh City University of Foreign Languages and Information Technology - HUFLIT\\Desktop\\Live Translate.lnk"
+  },
+  {
+   "name": "Start Menu shortcut targets LiveTranslate.exe in the install folder",
+   "ok": true,
+   "detail": {
+    "wd": "E:\\LiveTranslate_build\\p002\\run_smoke\\Thư mục cài thử\\Live Translate",
+    "args": "--data-root \"E:\\LiveTranslate_build\\p002\\run_smoke\\dữ liệu thử\\Live Translate dữ liệu\"",
+    "unicode": true,
+    "target": "E:\\LiveTranslate_build\\p002\\run_smoke\\Thư mục cài thử\\Live Translate\\LiveTranslate.exe"
+   }
+  },
+  {
+   "name": "shortcut passes --data-root (test only)",
+   "ok": true,
+   "detail": {
+    "wd": "E:\\LiveTranslate_build\\p002\\run_smoke\\Thư mục cài thử\\Live Translate",
+    "args": "--data-root \"E:\\LiveTranslate_build\\p002\\run_smoke\\dữ liệu thử\\Live Translate dữ liệu\"",
+    "unicode": true,
+    "target": "E:\\LiveTranslate_build\\p002\\run_smoke\\Thư mục cài thử\\Live Translate\\LiveTranslate.exe"
+   }
+  },
+  {
+   "name": "setup log written",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[from shortcut] window 'Live Translate' appears (own process 16132)",
+   "ok": true,
+   "detail": "exit=None"
+  },
+  {
+   "name": "[from shortcut] process has a listening port",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[from shortcut] GET / without token: 200",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[from shortcut] GET /settings without token: 401",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[from shortcut] WebView2 user data under data_root",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[from shortcut] WM_CLOSE: exit code 0",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "[from shortcut] no process still mentions data_root",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "shortcut arguments equal --data-root <data_root>",
+   "ok": true,
+   "detail": "--data-root \"E:\\LiveTranslate_build\\p002\\run_smoke\\dữ liệu thử\\Live Translate dữ liệu\""
+  },
+  {
+   "name": "[installed] replay vi->en on installed packs (accented data_root): 2 segments translated",
+   "ok": true,
+   "detail": {
+    "rc": 0,
+    "summary": {
+     "ended_reason": "source_ended",
+     "final_segment_count": 2,
+     "translated_segment_count": 2,
+     "chunks_dropped": 0
+    },
+    "err": ""
+   }
+  },
+  {
+   "name": "[install 2 (upgrade over)] installer exit code 0 (34 s)",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "upgrade keeps data_root byte-identical (sentinel, packs, settings, marker value)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "marker still created_by_installer=1 after upgrade",
+   "ok": true,
+   "detail": "created by the Live Translate installer\ncreated_by_installer=1\n"
+  },
+  {
+   "name": "sentinel intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "program files still complete after upgrade",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "upgrade skipped the four packs already installed",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[uninstall /KEEPDATA] uninstaller exit code 0",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "[uninstall /KEEPDATA] install folder removed entirely",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "uninstall /KEEPDATA: data_root kept intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall /KEEPDATA: Windows entry removed",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall /KEEPDATA: shortcut removed: start_menu",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall /KEEPDATA: shortcut removed: licenses",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall /KEEPDATA: shortcut removed: desktop",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[install 3 (after keep)] installer exit code 0 (35 s)",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "reinstall finds the kept packs and skips them",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[uninstall (delete data)] uninstaller exit code 0",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "[uninstall (delete data)] install folder removed entirely",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "uninstall (delete data): data_root removed",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "uninstall (delete data): Windows entry removed",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall (delete data): shortcut removed: start_menu",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall (delete data): shortcut removed: licenses",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "uninstall (delete data): shortcut removed: desktop",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the real %LOCALAPPDATA%\\LiveTranslate was not touched",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the parent folders of the test dirs were left alone (only the two folders removed)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "C2(a) /DataRoot with packs\\ and no marker: installer refuses (exit code != 0)",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "C2(a) nothing written: data folder byte-identical, no marker created",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "C2(a) nothing written: no install folder, no uninstall entry",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "C2(a) setup log says the data root was refused",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[C2(b) install into pre-existing data] installer exit code 0 (38 s)",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "C2(b) marker keeps created_by_installer=0 after install",
+   "ok": true,
+   "detail": "created by the Live Translate installer\ncreated_by_installer=0\n"
+  },
+  {
+   "name": "C2(b) packs were still imported",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[C2(b) silent uninstall] uninstaller exit code 0",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "[C2(b) silent uninstall] install folder removed entirely",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "C2(b) silent uninstall keeps the data folder byte-identical",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "C2(b) user's own file intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[C2(c) install into a new data folder] installer exit code 0 (38 s)",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "C2(c) marker says created_by_installer=1",
+   "ok": true,
+   "detail": "created by the Live Translate installer\ncreated_by_installer=1\n"
+  },
+  {
+   "name": "[C2(c) silent uninstall] uninstaller exit code 0",
+   "ok": true,
+   "detail": [
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "[C2(c) silent uninstall] install folder removed entirely",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "C2(c) silent uninstall removed the data folder",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "C2: shortcuts and uninstall entry back to the state before",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "C2: the test base folder and the pre-existing user data were left alone",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the real %LOCALAPPDATA%\\LiveTranslate was not touched (after C2 cases)",
+   "ok": true,
+   "detail": null
+  }
+ ],
+ "info": {
+  "lnk_before": {
+   "start_menu": false,
+   "licenses": false,
+   "desktop": false
+  },
+  "real_data_before": 1,
+  "install1_seconds": 39.2,
+  "shortcut": {
+   "wd": "E:\\LiveTranslate_build\\p002\\run_smoke\\Thư mục cài thử\\Live Translate",
+   "args": "--data-root \"E:\\LiveTranslate_build\\p002\\run_smoke\\dữ liệu thử\\Live Translate dữ liệu\"",
+   "unicode": true,
+   "target": "E:\\LiveTranslate_build\\p002\\run_smoke\\Thư mục cài thử\\Live Translate\\LiveTranslate.exe"
+  },
+  "install_listing_top": [
+   "BUILD_INFO.json",
+   "LiveTranslate.exe",
+   "THIRD_PARTY_NOTICES.txt",
+   "_internal",
+   "data_root.txt",
+   "engine.exe",
+   "ui",
+   "unins000.dat",
+   "unins000.exe"
+  ],
+  "data_listing_top": [
+   ".lt_data_root",
+   "logs",
+   "packs"
+  ],
+  "install2_seconds": 33.9,
+  "skipped_packs_in_upgrade_log": 4
+ },
+ "ok": true
+}

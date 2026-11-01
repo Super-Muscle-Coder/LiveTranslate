@@ -18,6 +18,7 @@ import type { Tone } from '../../../kit'
 import type { LicenseListView, PackListView, VerifyView, ViewResult } from '../../../logic/workflows/manage_packs_ui/routers'
 import { assertNever } from '../../assert_never'
 import { OperationNotice } from '../../shared/OperationNotice'
+import { useNativeAvailable } from '../../shared/use_native_available'
 import { usePacks } from './use_packs'
 
 type PacksPageState = ReturnType<typeof usePacks>
@@ -150,6 +151,7 @@ function LicensesBlock({ page }: { page: PacksPageState }) {
 
 export function PacksPage() {
   const page = usePacks()
+  const native = useNativeAvailable()
   const working = page.busy !== null || page.progress.phase !== 'idle'
   const uploadOk = page.uploadResult?.kind === 'ok' ? page.uploadResult.view.text : null
   const removeOk = page.removeResult?.kind === 'ok' ? page.removeResult.view.text : null
@@ -158,7 +160,14 @@ export function PacksPage() {
       <Heading text="Gói ngôn ngữ" />
       <Text text="Mỗi gói là một mô hình chạy trên máy này (nhận dạng giọng nói, dịch). Thêm gói bằng tệp .zip; các chiều dịch ở trang Chuẩn bị phiên suy ra từ những gói đã cài." muted />
       <Stack gap="sm" direction="row">
-        <FilePicker label="Thêm gói" accept=".zip" onPick={(file) => void page.pickFile(file)} disabled={working} busy={page.busy === 'upload'} />
+        <FilePicker
+          label="Thêm gói"
+          accept=".zip"
+          onPick={(file) => void page.pickFile(file)}
+          onOpen={native ? () => void page.pickWithDialog() : undefined}
+          disabled={working}
+          busy={page.busy === 'upload'}
+        />
         <Button label="Kiểm tra gói" onPress={() => void page.verify()} busy={page.busy === 'verify'} disabled={working} secondary />
       </Stack>
       {page.progress.phase === 'idle' ? null : (

@@ -44,9 +44,13 @@ class FakeBackend:
             raise self.boom
 
 
-def bridge(backend=None) -> tuple[NativeDialogsBridge, FakeBackend]:
+ORIGIN = "http://127.0.0.1:50123"
+OWN_URL = ORIGIN + "/#api=x&token=t"
+
+
+def bridge(backend=None, url=OWN_URL, origin=ORIGIN) -> tuple[NativeDialogsBridge, FakeBackend]:
     backend = backend or FakeBackend()
-    return NativeDialogsBridge(NativeDialogsService(config(), backend)), backend
+    return NativeDialogsBridge(NativeDialogsService(config(), backend), lambda: url, lambda: origin), backend
 
 
 def public_methods(obj) -> list[str]:
@@ -142,5 +146,43 @@ def test_first_path_handles_pywebview_result_shapes():
 
 
 def test_webview_backend_without_a_window_raises_so_the_router_reports_err_internal():
-    b = NativeDialogsBridge(NativeDialogsService(config(), WebviewDialogBackend(lambda: None)))
+    b = NativeDialogsBridge(NativeDialogsService(config(), WebviewDialogBackend(lambda: None)), lambda: OWN_URL, lambda: ORIGIN)
     assert b.pick_pack_archive()["code"] == "ERR_INTERNAL"
+
+
+FOREIGN_URLS = [
+    "https://example.com/", "http://127.0.0.1:50124/", "http://localhost:50123/", "http://127.0.0.1:50123.evil.test/",
+    "https://127.0.0.1:50123/", "http://user@evil.test:50123/", "", None, "about:blank", "file:///C:/x.html", "http://127.0.0.1/", "not a url",
+]
+
+
+def call_all(b):
+    return [b.pick_pack_archive(), b.pick_save_path("a.zip"), b.open_system_settings("microphone_privacy")]
+
+
+@pytest.mark.parametrize("url", FOREIGN_URLS)
+def test_all_three_entries_refuse_a_window_outside_our_origin_and_touch_nothing(url):
+    b, backend = bridge(FakeBackend(open_result="x", save_result="y"), url=url)
+    for result in call_all(b):
+        assert result["code"] == "ERR_VALIDATION" and result["details"] is None
+    assert backend.calls == []
+
+
+def test_same_origin_passes_whatever_the_path_or_fragment():
+    for url in (ORIGIN + "/", ORIGIN + "/settings?x=1#token=t", ORIGIN):
+        b, backend = bridge(FakeBackend(open_result="x", save_result="y"), url=url)
+        assert call_all(b) == [{"path": "x"}, {"path": "y"}, None]
+        assert len(backend.calls) == 3
+
+
+def test_refuses_when_the_server_origin_is_not_known_yet():
+    b, backend = bridge(origin=None)
+    assert all(r["code"] == "ERR_VALIDATION" for r in call_all(b)) and backend.calls == []
+
+
+def test_refuses_when_reading_the_window_url_fails():
+    def boom():
+        raise RuntimeError("no window")
+
+    b = NativeDialogsBridge(NativeDialogsService(config(), FakeBackend()), boom, lambda: ORIGIN)
+    assert all(r["code"] == "ERR_VALIDATION" for r in call_all(b))

@@ -1,4 +1,4 @@
-import { FakeHttp, FakeUpload, MESSAGES, fakeSignal, labelled, ok } from '../../../shared/tests/fakes'
+import { FakeHttp, FakeNativePort, FakeUpload, MESSAGES, fakeSignal, labelled, ok } from '../../../shared/tests/fakes'
 import type { HttpCall } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 import { createManagePacksUiAdapters } from '../adapters'
@@ -61,7 +61,7 @@ export const licenseEntry = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
-export function build(handler: (call: HttpCall) => Transport = () => ok([])) {
+export function build(handler: (call: HttpCall) => Transport = () => ok([]), native: FakeNativePort = new FakeNativePort()) {
   const http = new FakeHttp(handler)
   const upload = new FakeUpload()
   const packsChanged = fakeSignal()
@@ -69,10 +69,10 @@ export function build(handler: (call: HttpCall) => Transport = () => ok([])) {
   packsChanged.source.subscribe(() => {
     changedCount += 1
   })
-  const adapters = createManagePacksUiAdapters({ http, upload, packsChanged: packsChanged.publisher }, MANAGE_PACKS_UI_CONFIGS)
+  const adapters = createManagePacksUiAdapters({ http, upload, packsChanged: packsChanged.publisher, native }, MANAGE_PACKS_UI_CONFIGS)
   const services = createManagePacksUiServices(adapters, MANAGE_PACKS_UI_CONFIGS, MESSAGES)
   const routers = createManagePacksUiRouters(services)
-  return { http, upload, adapters, services, routers, changed: () => changedCount }
+  return { http, upload, native, adapters, services, routers, changed: () => changedCount }
 }
 
 export const file = (name = 'pack.zip', text = 'zip bytes') => ({ fileName: name, content: new Blob([text]) })

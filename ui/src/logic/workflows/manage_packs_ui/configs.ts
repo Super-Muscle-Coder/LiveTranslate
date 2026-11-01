@@ -19,6 +19,22 @@ export const MANAGE_PACKS_UI_CONFIGS = {
       timeoutMs: 600000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '409': 'ERR_CONFLICT', '422': 'ERR_PACK_INVALID', ...IMPLICIT } as Record<string, string>,
     },
+    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_packs.endpoints.import_pack_http: the application window
+    // (desktop mode) hands the engine the path the Windows dialog returned, instead of uploading the file
+    importPack: {
+      method: 'POST',
+      path: '/packs/import',
+      // [UI-ONLY] same work as the upload after the file has arrived: SHA-256 check and unpacking
+      timeoutMs: 600000,
+      labels: {
+        '200': 'ok',
+        '400': 'ERR_VALIDATION',
+        '404': 'ERR_NOT_FOUND',
+        '409': 'ERR_CONFLICT',
+        '422': 'ERR_PACK_INVALID',
+        ...IMPLICIT,
+      } as Record<string, string>,
+    },
     // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_packs.endpoints.remove_pack
     removePack: {
       method: 'POST',
@@ -92,6 +108,8 @@ export const MANAGE_PACKS_UI_CONFIGS = {
   },
   // Local code of a result the engine did not produce (not a contract code).
   busyCode: 'BUSY',
+  // the Windows dialog could not be opened (its sentence comes from native_dialogs_ui)
+  nativeFailedCode: 'NATIVE_DIALOG_FAILED',
 
   // [UI-ONLY] one sentence for each error code each operation can answer
   errorMessages: {
@@ -103,6 +121,12 @@ export const MANAGE_PACKS_UI_CONFIGS = {
       ERR_VALIDATION: 'Engine không nhận tệp này (sai khuôn tải lên hoặc tệp quá lớn).',
       ERR_PACK_INVALID: 'Tệp này không phải gói ngôn ngữ hợp lệ hoặc gói bị hỏng. Hãy lấy lại tệp gói.',
       // plan U-004 H7 (contract 1.2.0): a pack of the running session cannot be replaced
+      ERR_CONFLICT: 'Gói này đang được dùng trong phiên dịch. Dừng phiên rồi thử lại.',
+    },
+    import: {
+      ERR_VALIDATION: 'Engine không nhận đường dẫn tệp này.',
+      ERR_NOT_FOUND: 'Không tìm thấy tệp đã chọn. Hãy chọn lại tệp gói.',
+      ERR_PACK_INVALID: 'Tệp này không phải gói ngôn ngữ hợp lệ hoặc gói bị hỏng. Hãy lấy lại tệp gói.',
       ERR_CONFLICT: 'Gói này đang được dùng trong phiên dịch. Dừng phiên rồi thử lại.',
     },
     remove: {

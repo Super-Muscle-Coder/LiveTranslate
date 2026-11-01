@@ -140,3 +140,28 @@ export interface MachinePort {
   // true = the machine profile is in place and the engine applied it
   ensureProfile(): Promise<boolean>
 }
+
+// --- Native dialogs (api_contract cross_cutting.native_dialogs, form `js_bridge`). Present only when the page runs inside
+// the application window (desktop mode); in a browser there is no bridge and nothing here is used. ---
+
+// The channel to the bridge the application window opens (window.pywebview.api). `call` answers like a network call, so
+// the same four-step classification applies: a label 200 with the result, a label 500 with the bridge's error body, or
+// "unreachable" when there is no bridge or it threw. The bridge may appear after the page loaded; `subscribe` tells when.
+export interface NativeChannel {
+  // true while the bridge's functions are callable now
+  isAvailable(): boolean
+  // listener is called once each time the bridge becomes available; returns the unsubscribe function
+  subscribe(listener: () => void): () => void
+  call(address: string, argument: string | null): Promise<Transport>
+}
+
+// What a dialog gave back, as the other interface workflows see it (R2: they never import native_dialogs_ui).
+// `message` is the sentence to show when the dialog could not be opened; cancelling is not a failure.
+export type NativePick = { kind: 'path'; path: string } | { kind: 'cancelled' } | { kind: 'failed'; message: string }
+
+export interface NativeDialogsPort {
+  // true when the application window's bridge is there (read at the moment of the call, never remembered)
+  isAvailable(): boolean
+  pickPackArchive(): Promise<NativePick>
+  pickSavePath(suggestedName: string): Promise<NativePick>
+}

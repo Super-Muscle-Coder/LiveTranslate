@@ -7,13 +7,16 @@ export type FilePickerProps = {
   // file types the chooser offers first, e.g. ".zip" (a hint to the user; the receiver does the real check)
   accept: string
   onPick: (file: File) => void
+  // When given, the button calls this instead of opening the browser's chooser (the application window opens its own dialog
+  // and hands the result on elsewhere); the look and the name of the button stay the same.
+  onOpen?: (() => void) | undefined
   disabled?: boolean
   busy?: boolean
 }
 
 // A button that opens the browser's file chooser. The chooser input itself is hidden; the button is the control, so
 // the keyboard and the screen reader meet one ordinary button.
-export function FilePicker({ label, accept, onPick, disabled = false, busy = false }: FilePickerProps) {
+export function FilePicker({ label, accept, onPick, onOpen, disabled = false, busy = false }: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null)
   return (
     <>
@@ -22,23 +25,25 @@ export function FilePicker({ label, accept, onPick, disabled = false, busy = fal
         className={styles.button}
         disabled={disabled || busy}
         aria-busy={busy}
-        onClick={() => input.current?.click()}
+        onClick={() => (onOpen === undefined ? input.current?.click() : onOpen())}
       >
         {label}
       </button>
-      <input
-        ref={input}
-        type="file"
-        hidden
-        accept={accept}
-        tabIndex={-1}
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          // Reset first, so choosing the same file again (after a failure) still fires a change.
-          e.target.value = ''
-          if (file !== undefined) onPick(file)
-        }}
-      />
+      {onOpen === undefined ? (
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={accept}
+          tabIndex={-1}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            // Reset first, so choosing the same file again (after a failure) still fires a change.
+            e.target.value = ''
+            if (file !== undefined) onPick(file)
+          }}
+        />
+      ) : null}
     </>
   )
 }

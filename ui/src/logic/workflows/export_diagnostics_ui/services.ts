@@ -2,8 +2,8 @@
 // workflow: export_diagnostics_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-27#U004
-// last_updated_at: 2026-10-27T09:00:00+07:00
+// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: export_diagnostics_ui-EXP-001
@@ -17,6 +17,12 @@
 //       The download is a fetch to a Blob saved through a temporary link. A plain link to the engine would save the JSON
 //       error body as a file when the bundle is gone (404); with fetch the status is read first and nothing is saved on an
 //       error.
+//   - id: export_diagnostics_ui-EXP-003
+//     content: >
+//       U-005: in the application window (bridge present) "Tải về máy" asks a Windows dialog where to save (suggesting the
+//       engine's file name) and sends POST /diagnostics/export {target_path} again, so the engine writes a second copy at the
+//       chosen place; the bundle made by the first button stays in the engine's folder. Closing the dialog is an ok result with
+//       view null. The text says only the file name that was written, never the folder.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -28,7 +34,8 @@
 //       logs and settings.json, no audio), GET /diagnostics/download answered 200 with the token only in the query, the page
 //       said "Đã tải ... về máy.". Bite: token in the call, a direct <a href> - caught.
 //
-// NOTES: []
+// NOTES:
+//   - U-005 evidence: 2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. save dialog: 7 logic tests, 4 screen tests, 2 through Main with a fake bridge.
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection, unreachableMessage } from '../../shared/results'
 import type { CallResult, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
@@ -97,10 +104,22 @@ export function createExportDiagnosticsUiServices(
       return { kind: 'ok', view: bundleView(made.data, name) }
     },
 
-    // Saves the bundle made last. The name is the engine's own; there is nothing to type.
-    async download(): Promise<ViewResult<DownloadView>> {
+    // Saves the bundle made last. The name is the engine's own; there is nothing to type. In the application window the
+    // person picks the place in the dialog of Windows and the engine writes the bundle there (target_path); in a browser the
+    // file is fetched and saved by the browser. Closing the dialog is not an error: the view is null and nothing changed.
+    async download(): Promise<ViewResult<DownloadView | null>> {
       if (fileName === null) return rejectInput({ bundle: 'required' })
       const name = fileName
+      if (adapters.nativeAvailable()) {
+        const picked = await adapters.pickSavePath(name)
+        if (picked.kind === 'cancelled') return { kind: 'ok', view: null }
+        if (picked.kind === 'failed') {
+          return { kind: 'rejected', origin: 'system', code: cfg.nativeFailedCode, message: picked.message, fieldErrors: {} }
+        }
+        const made = await adapters.exportBundle({ target_path: picked.path })
+        if (made.kind !== 'ok') return failureOf(made)
+        return { kind: 'ok', view: { text: cfg.savedText(lastPart(made.data.zip_path) || name) } }
+      }
       const done = await adapters.downloadBundle({ file_name: name })
       if (done.kind !== 'ok') return failureOf(done)
       return { kind: 'ok', view: { text: cfg.downloadedText(name) } }

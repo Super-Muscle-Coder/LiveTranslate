@@ -1,0 +1,86 @@
+{
+ "caught": 20,
+ "total": 20,
+ "results": [
+  {
+   "mutation": "M01 vad not required",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M02 asr language not required",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M03 mt direction not required",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M04 folder/manifest match dropped",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M05 zip file name check dropped",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M06 hash drift never reported",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M07 release ignores dirty tree",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M08 release ignores --from-head",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M09 installer name overwrites",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M10 unresolved never recorded for pip",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M11 pack license text not verbatim",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M12 pack zips would be recompressed",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M13 quote in path accepted",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M14 space need not rounded up",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M15 launcher forces desktop even with --mode",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M16 launcher misses --mode=value",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M17 duplicate pack_id accepted",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M18 previous hashes taken from the first record",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M19 pack without license text not reported",
+   "status": "CAUGHT"
+  },
+  {
+   "mutation": "M20 bootstrapper line always emitted",
+   "status": "CAUGHT"
+  }
+ ]
+}

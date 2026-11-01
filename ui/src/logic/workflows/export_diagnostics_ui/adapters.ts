@@ -1,4 +1,4 @@
-import type { FileDownloader, HttpClient, Transport } from '../../shared/resources'
+import type { FileDownloader, HttpClient, NativeDialogsPort, NativePick, Transport } from '../../shared/resources'
 import { classifyResponse, readInteger, readNothing, readObject, readString } from '../../shared/readers'
 import type { Read } from '../../shared/readers'
 import type { CallResult } from '../../shared/results'
@@ -19,7 +19,7 @@ function readDiagnosticBundle(x: unknown): Read<DiagnosticBundle> {
 }
 
 export function createExportDiagnosticsUiAdapters(
-  resources: { http: HttpClient; downloader: FileDownloader },
+  resources: { http: HttpClient; downloader: FileDownloader; native: NativeDialogsPort },
   cfg: ExportDiagnosticsUiConfigs,
 ) {
   return {
@@ -29,6 +29,15 @@ export function createExportDiagnosticsUiAdapters(
       const body = { target_path: input.target_path }
       const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
       return classifyResponse('export_diagnostics_ui', 'export_bundle', ep.labels, t, readDiagnosticBundle)
+    },
+
+    nativeAvailable(): boolean {
+      return resources.native.isAvailable()
+    },
+
+    // Desktop mode: the dialog of Windows asks where to save; the name is only a suggestion.
+    pickSavePath(suggestedName: string): Promise<NativePick> {
+      return resources.native.pickSavePath(suggestedName)
     },
 
     // The file is saved only on label 200. Any other answer is an error body and nothing is written.

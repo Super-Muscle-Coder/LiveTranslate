@@ -366,6 +366,85 @@ class VcProvenance(unittest.TestCase):
                 bg.parse_collect_toc(text)
 
 
+def _rec(name: str, folder: str, version: str | None) -> dict:
+    return {"name": name, "path": f"_internal/{name}", "source": folder + "\\" + name, "file_version": version}
+
+
+class VcConsistency(unittest.TestCase):
+    SYS = r"C:\Windows\System32"
+    V52 = "14.52.35719.0 built by: cloudtest"
+    V38 = "14.38.33135.0 built by: vcwrkspc"
+
+    def test_uniform_set_passes(self) -> None:
+        recs = [_rec(n, self.SYS, self.V52) for n in ("MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll")]
+        self.assertEqual(bg.check_vc_consistency(recs), [])
+
+    def test_mixed_folders_same_version_is_refused(self) -> None:
+        recs = [_rec("MSVCP140.dll", self.SYS, self.V52), _rec("VCRUNTIME140.dll", str(PYBASE), self.V52)]
+        problems = bg.check_vc_consistency(recs)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("different folders", problems[0])
+
+    def test_mixed_versions_same_folder_is_refused(self) -> None:
+        recs = [_rec("MSVCP140.dll", self.SYS, self.V52), _rec("VCRUNTIME140.dll", self.SYS, self.V38)]
+        problems = bg.check_vc_consistency(recs)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("different file versions", problems[0])
+
+    def test_audit_case_both_rules_fire(self) -> None:
+        recs = [_rec("MSVCP140.dll", self.SYS, self.V52), _rec("VCRUNTIME140.dll", str(PYBASE), self.V38),
+                _rec("VCRUNTIME140_1.dll", str(PYBASE), self.V38)]
+        self.assertEqual(len(bg.check_vc_consistency(recs)), 2)
+
+    def test_same_numbers_different_build_tail_is_one_version(self) -> None:
+        recs = [_rec("MSVCP140.dll", self.SYS, "14.52.35719.0 built by: a"), _rec("VCRUNTIME140.dll", self.SYS, "14.52.35719.0 built by: b")]
+        self.assertEqual(bg.check_vc_consistency(recs), [])
+
+    def test_unknown_version_or_source_is_refused_not_guessed(self) -> None:
+        self.assertTrue(bg.check_vc_consistency([_rec("MSVCP140.dll", self.SYS, None)]))
+        self.assertTrue(bg.check_vc_consistency([_rec("MSVCP140.dll", self.SYS, "garbage")]))
+        self.assertTrue(bg.check_vc_consistency([{"name": "a", "path": "a", "source": None, "file_version": self.V52}]))
+
+    def test_empty_is_refused(self) -> None:
+        self.assertTrue(bg.check_vc_consistency([]))
+
+    def test_version_ordering_is_numeric_not_text(self) -> None:
+        self.assertGreater(bg.version_key("14.100.1.0"), bg.version_key("14.52.35719.0"))
+        self.assertEqual(bg.version_key(None), ())
+
+
+class ChooseVcFolder(unittest.TestCase):
+    NEEDED = ["MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"]
+
+    def full(self, v: str) -> dict:
+        return {n.lower(): v for n in self.NEEDED}
+
+    def test_picks_newest_complete_uniform_folder(self) -> None:
+        c = {"A": self.full("14.38.1.0"), "B": self.full("14.52.1.0")}
+        self.assertEqual(bg.choose_vc_folder(self.NEEDED, c), "B")
+
+    def test_folder_missing_a_dll_is_skipped_even_if_newer(self) -> None:
+        partial = self.full("14.60.1.0")
+        del partial["vcruntime140_1.dll"]
+        self.assertEqual(bg.choose_vc_folder(self.NEEDED, {"A": self.full("14.38.1.0"), "B": partial}), "A")
+
+    def test_folder_with_mixed_versions_is_skipped(self) -> None:
+        mixed = self.full("14.60.1.0")
+        mixed["vcruntime140.dll"] = "14.38.1.0"
+        self.assertIsNone(bg.choose_vc_folder(self.NEEDED, {"A": mixed}))
+
+    def test_unknown_version_folder_is_skipped(self) -> None:
+        self.assertIsNone(bg.choose_vc_folder(self.NEEDED, {"A": self.full("")}))
+
+    def test_none_when_no_candidates(self) -> None:
+        self.assertIsNone(bg.choose_vc_folder(self.NEEDED, {}))
+
+    def test_extra_dlls_in_folder_do_not_matter(self) -> None:
+        have = self.full("14.52.1.0")
+        have["concrt140.dll"] = "9.9.9.9"
+        self.assertEqual(bg.choose_vc_folder(self.NEEDED, {"A": have}), "A")
+
+
 class NodeModules(TempCase):
     def write(self, lock: dict, hidden: dict | None) -> Path:
         ui = self.base / "ui"

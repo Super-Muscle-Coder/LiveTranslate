@@ -278,6 +278,7 @@ describe('Configs', () => {
     const forOperation: Record<string, string> = {
       listPacks: 'list',
       uploadPack: 'upload',
+      importPack: 'import',
       removePack: 'remove',
       verifyPacks: 'verify',
       listLicenses: 'licenses',

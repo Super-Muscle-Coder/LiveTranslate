@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-10-27#U004
+// last_updated_by: coding-agent@2026-10-31#U005
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -119,6 +119,12 @@
 //       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
 //
 // NOTES:
+//   - U-005 (31/10/2026): `npm run check` x3 exit 0 (57 files, 1027 tests; `npm ci` NOT re-run). New interface workflow
+//     native_dialogs_ui (the three js_bridge entries of cross_cutting.native_dialogs) and the platform resource createNativeChannel.
+//     Main builds its Routers for the screens (LogicContext.nativeDialogs) and a NativeDialogsPort for manage_packs_ui and
+//     export_diagnostics_ui (R2). One source, two paths: the bridge present -> Windows dialogs (add pack by path, save diagnostics
+//     to a chosen path, open the Windows microphone page); absent -> the old upload / download / ms-settings link. Not run
+//     (chưa kiểm): the real dialogs inside the pywebview window - tests use a fake `pywebview`; owner checks common_cases 14, 16, 17.
 //   - U-004 (27/10/2026): `npm run check` x3 exit 0 (48 files, 944 tests; `npm ci` NOT re-run this session). New: export_diagnostics_ui
 //     is wired with createFileDownloader; check_machine_ui gets the tier list; ResultMessages gained timedOut, errors (11 codes) and
 //     guides. Real run (web engine, 4 real packs, temp data root, Chromium pane): machine page (hardware table, no profile ->
@@ -156,6 +162,7 @@ import {
   createFileDownloader,
   createHttpClient,
   createIdSource,
+  createNativeChannel,
   createSessionStore,
   createSignal,
   createSocketOpener,
@@ -194,12 +201,16 @@ import { createManageSettingsUiAdapters } from './logic/workflows/manage_setting
 import { MANAGE_SETTINGS_UI_CONFIGS } from './logic/workflows/manage_settings_ui/configs'
 import { createManageSettingsUiRouters } from './logic/workflows/manage_settings_ui/routers'
 import { createManageSettingsUiServices } from './logic/workflows/manage_settings_ui/services'
+import { createNativeDialogsUiAdapters } from './logic/workflows/native_dialogs_ui/adapters'
+import { NATIVE_DIALOGS_UI_CONFIGS } from './logic/workflows/native_dialogs_ui/configs'
+import { createNativeDialogsUiRouters, nativePickOf } from './logic/workflows/native_dialogs_ui/routers'
+import { createNativeDialogsUiServices } from './logic/workflows/native_dialogs_ui/services'
 import { createShowSubtitlesAdapters } from './logic/workflows/show_subtitles/adapters'
 import { SHOW_SUBTITLES_CONFIGS } from './logic/workflows/show_subtitles/configs'
 import { createShowSubtitlesRouters } from './logic/workflows/show_subtitles/routers'
 import { createShowSubtitlesServices } from './logic/workflows/show_subtitles/services'
 import type { FrameSource } from './logic/shared/frames'
-import type { MachinePort, RenderAcknowledger, SettingsPort } from './logic/shared/resources'
+import type { MachinePort, NativeDialogsPort, RenderAcknowledger, SettingsPort } from './logic/shared/resources'
 import { AppRoot } from './screens/app_root'
 import { LogicContext } from './screens/logic_context'
 
@@ -299,10 +310,25 @@ export function start(container: HTMLElement, rawHash: string): Root {
     new RegExp(CHOOSE_SESSION_CONFIGS.directionIdPattern),
   )
 
+  // The dialogs of Windows (only in the application window; in a browser the bridge never appears). The two workflows that
+  // use them get a port (R2), the screens get the Routers.
+  const nativeDialogs = createNativeDialogsUiRouters(
+    createNativeDialogsUiServices(
+      createNativeDialogsUiAdapters({ native: createNativeChannel(SCAFFOLD_UI_CONFIGS) }, NATIVE_DIALOGS_UI_CONFIGS),
+      NATIVE_DIALOGS_UI_CONFIGS,
+      LAYER_CONFIGS.resultMessages,
+    ),
+  )
+  const nativePort: NativeDialogsPort = {
+    isAvailable: () => nativeDialogs.isAvailable(),
+    pickPackArchive: async () => nativePickOf(await nativeDialogs.pickPackArchive()),
+    pickSavePath: async (suggestedName) => nativePickOf(await nativeDialogs.pickSavePath(suggestedName)),
+  }
+
   const managePacks = createManagePacksUiRouters(
     createManagePacksUiServices(
       createManagePacksUiAdapters(
-        { http, upload: createUploadClient(api, token, SCAFFOLD_UI_CONFIGS), packsChanged },
+        { http, upload: createUploadClient(api, token, SCAFFOLD_UI_CONFIGS), packsChanged, native: nativePort },
         MANAGE_PACKS_UI_CONFIGS,
       ),
       MANAGE_PACKS_UI_CONFIGS,
@@ -321,7 +347,7 @@ export function start(container: HTMLElement, rawHash: string): Root {
   const exportDiagnostics = createExportDiagnosticsUiRouters(
     createExportDiagnosticsUiServices(
       createExportDiagnosticsUiAdapters(
-        { http, downloader: createFileDownloader(api, token, SCAFFOLD_UI_CONFIGS) },
+        { http, downloader: createFileDownloader(api, token, SCAFFOLD_UI_CONFIGS), native: nativePort },
         EXPORT_DIAGNOSTICS_UI_CONFIGS,
       ),
       EXPORT_DIAGNOSTICS_UI_CONFIGS,
@@ -331,7 +357,7 @@ export function start(container: HTMLElement, rawHash: string): Root {
 
   // 5. Hand the Routers to the screens zone and render.
   root.render(
-    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics }}>
+    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics, nativeDialogs }}>
       <AppRoot launchView={launch.view} />
     </LogicContext.Provider>,
   )

@@ -61,6 +61,25 @@ export function usePacks() {
     [managePacks, loadList, loadLicenses],
   )
 
+  // Application window: the dialog of Windows picks the archive and the engine imports it by path. Closing the dialog changes
+  // nothing and says nothing.
+  const pickWithDialog = useCallback(async () => {
+    setBusy('upload')
+    setUploadResult(null)
+    setRemoveResult(null)
+    setVerifyResult(null)
+    const result = await managePacks.importFromDialog()
+    if (!alive.current) return
+    if (result.kind === 'ok' && result.view === null) {
+      setBusy(null)
+      return
+    }
+    const shown: ViewResult<UploadDoneView> = result.kind === 'ok' && result.view !== null ? { kind: 'ok', view: result.view } : (result as Exclude<typeof result, { kind: 'ok' }>)
+    setUploadResult(shown)
+    if (shown.kind === 'ok') await Promise.all([loadList(), loadLicenses()])
+    if (alive.current) setBusy(null)
+  }, [managePacks, loadList, loadLicenses])
+
   const askRemove = useCallback((row: PackRowView) => setPendingRemove(row), [])
   const cancelRemove = useCallback(() => setPendingRemove(null), [])
 
@@ -114,6 +133,7 @@ export function usePacks() {
     reload,
     loadLicenses,
     pickFile,
+    pickWithDialog,
     askRemove,
     cancelRemove,
     confirmRemove,

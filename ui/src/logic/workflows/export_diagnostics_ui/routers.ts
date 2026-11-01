@@ -12,7 +12,8 @@ export function createExportDiagnosticsUiRouters(services: ExportDiagnosticsUiSe
       return services.createBundle()
     },
 
-    download(): Promise<ViewResult<DownloadView>> {
+    // A null view means the person closed the dialog of Windows: nothing was saved and nothing went wrong.
+    download(): Promise<ViewResult<DownloadView | null>> {
       return services.download()
     },
   }

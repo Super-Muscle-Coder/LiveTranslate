@@ -1,5 +1,5 @@
 // Test doubles and contract-shaped sample data shared by the tests of the interface workflows.
-import type { DownloadTransport, FileDownloader, HttpClient, Transport } from '../resources'
+import type { DownloadTransport, FileDownloader, HttpClient, NativeChannel, NativeDialogsPort, NativePick, Transport } from '../resources'
 
 export type HttpCall = { method: string; path: string; query: Record<string, string> | null; body: unknown; timeoutMs: number }
 
@@ -30,6 +30,54 @@ export class FakeDownloader implements FileDownloader {
     const result = await this.handler(call)
     if (result.kind === 'saved') this.saved.push(options.fileName)
     return result
+  }
+}
+
+// The dialogs of Windows as another workflow sees them. Default: no bridge (a browser).
+export class FakeNativePort implements NativeDialogsPort {
+  readonly picks: string[] = []
+  constructor(
+    public available = false,
+    public archive: NativePick = { kind: 'cancelled' },
+    public savePath: NativePick = { kind: 'cancelled' },
+  ) {}
+  isAvailable(): boolean {
+    return this.available
+  }
+  async pickPackArchive(): Promise<NativePick> {
+    this.picks.push('archive')
+    return this.archive
+  }
+  async pickSavePath(suggestedName: string): Promise<NativePick> {
+    this.picks.push(`save:${suggestedName}`)
+    return this.savePath
+  }
+}
+
+// The channel to the bridge: records every call; the handler answers like the bridge would.
+export class FakeNativeChannel implements NativeChannel {
+  readonly calls: { address: string; argument: string | null }[] = []
+  private readonly listeners = new Set<() => void>()
+  constructor(
+    public available = true,
+    public handler: (address: string, argument: string | null) => Transport | Promise<Transport> = () => ({ kind: 'response', label: 200, body: { path: null } }),
+  ) {}
+  isAvailable(): boolean {
+    return this.available
+  }
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+  appear(): void {
+    this.available = true
+    for (const listener of [...this.listeners]) listener()
+  }
+  async call(address: string, argument: string | null): Promise<Transport> {
+    this.calls.push({ address, argument })
+    return this.handler(address, argument)
   }
 }
 
