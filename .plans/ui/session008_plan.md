@@ -121,3 +121,13 @@ Như U-006a/b, thêm: cần một trường hoặc điểm giao tiếp mới đ�
 ## Báo cáo (`results/ui/u006c_report.md`)
 
 Kết luận một dòng; tệp tạo/sửa/xóa; bảng test cũ → mới; kết quả lệnh thật; bảng trạng thái nút; danh sách chuỗi đã bỏ/đổi; tương phản; kích thước `dist`; "Cần Orchestrator biết" (kể cả mã chết cho đợt rà soát mã); điều chưa kiểm.
+
+## Phụ lục vá (01/11 tối, sau audit; cùng phiên coding, cùng làn wave20)
+
+Chủ dự án quyết **không mở phiên mới**: vá tiếp trong phiên U-006c (điều kiện C-1, C-2 của `audit_ui_session008.md`). Phạm vi ghi không đổi; cập nhật `results/ui/u006c_report.md` (tệp của chính phiên này) thay vì tạo báo cáo mới.
+
+- **V1 (C-1).** Khung "Xem trước" ở cỡ chữ 100% phải cho thấy **cả hai dòng** (gốc và dịch) không cần cuộn; chiều cao khung theo nội dung hai dòng ở cỡ đang chọn, có trần hợp lý (cấu hình có tên) và chỉ cuộn khi vượt trần (cỡ rất lớn). Không bẻ chữ giữa từ (giữ như hiện nay). Test: dựng với cỡ mặc định → cả hai dòng nằm trong vùng nhìn thấy của khung; cỡ lớn → khung cuộn được; phép cắn: khung cao cố định thấp → test đỏ.
+- **V2 (C-2).** Hiện lại thông báo **`low_quality_microphone`** theo kiểu gọn của bộ thành phần (`Components.dc.html`, "Thông báo nhẹ, không khung"): một dòng dưới dải điều khiển, biểu tượng hổ phách + một câu ngắn có hành động (ví dụ "Micro có thể kém chất lượng. Thử đổi micro."; chỉ khẳng định điều hợp đồng khẳng định, đọc `detail` nếu có), `aria-live` lịch sự, không khung, không nhấp nháy. Một dòng tại một thời điểm, ưu tiên: lỗi > không có tiếng > micro kém. Tự tắt khi phiên dừng. Ba mã còn lại (`audio_dropped`, `mt_fallback_active`, `partials_paused_overload`) **giữ ẩn**. Kiểm xem `low_quality_bluetooth_suspected` của kết quả "Thử micro" đã được hiện chưa; nếu chưa, dùng chung dòng này, đừng thêm câu thứ hai. Test và một phép cắn (j): bỏ dòng này khi thông báo đến → test đỏ.
+- **V3 (bằng chứng).** Trích **tên test đỏ** của từng phép cắn (a)-(j) vào báo cáo; nếu công cụ chạy phép cắn nằm ngoài kho thì chép một bản vào `results/ui/u006c_mutants/` (tệp mới, trong làn).
+- **V4 (kiểm lại).** Lớp phủ mất kết nối: xác nhận bằng test rằng tiêu điểm chuyển vào nút "Thử lại ngay" ngay khi hiện (lúc kiểm tay, `activeElement` còn là `BODY` cho đến khi bấm Tab); nếu test không bắt được, sửa cho đúng.
+- Tiêu chí: như phần chính (check ×3, build, quét URL, check_scope) chạy lại sau vá; cập nhật báo cáo, thêm mục "Vá sau audit".
