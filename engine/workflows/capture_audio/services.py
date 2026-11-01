@@ -2,8 +2,8 @@
 # workflow: capture_audio
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T10:15:00+07:00
+# last_updated_by: coding-agent@2026-11-01#E011
+# last_updated_at: 2026-11-01T10:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: capture_audio-EXP-001
@@ -24,6 +24,13 @@
 #       Số khối bên nhận thấy khi dừng sau N giây KHÔNG bằng N*1000/chunk_ms: mở luồng thật mất 0,2-0,4 s
 #       (MME/WASAPI trên máy phát triển) trước khi khối đầu tới. Tốc độ ổn định đo được 33,3 khối/s. Test
 #       phần cứng chờ đủ số khối thay vì ngủ cố định.
+#   - id: capture_audio-EXP-004
+#     content: >
+#       E-011 (căn cứ F-1 audit bản giao 70147a1): sau máy ngủ/thức Windows trả vài giây toàn 0 nên mic_silent
+#       đúng lúc, nhưng khi tiếng trở lại không có thông báo nên giao diện giữ cảnh báo quyền sai mãi. Nay
+#       _track_digital_silence phát mic_recovered đúng một lần khi khối có mẫu khác 0 đến sau một mic_silent
+#       (không phát nếu chưa có mic_silent). _on_device_lost đặt lại _zero_run_ms/_silent_notified để sau khi
+#       mở lại chỉ có một mic_recovered (của _try_reopen). Không đổi ngưỡng, mã notice hay tên sự kiện nhật ký.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -313,8 +320,11 @@ class _Run:
 
     def _track_digital_silence(self, data: bytes) -> None:
         if np.frombuffer(data, dtype="<i2").any():
+            was_silent = self._silent_notified
             self._zero_run_ms = 0.0
             self._silent_notified = False
+            if was_silent:
+                self._notice("mic_recovered", None)
             return
         frames = len(data) // (2 * self._channels)
         self._zero_run_ms += frames * 1000 / self._native_rate
@@ -323,6 +333,9 @@ class _Run:
             self._notice("mic_silent", None)
 
     def _on_device_lost(self) -> None:
+        # Đường mở lại đã phát mic_recovered; không để đường im lặng phát thêm lần hai (E-011).
+        self._zero_run_ms = 0.0
+        self._silent_notified = False
         self._notice("mic_lost", None)
         self._log("device_lost")
         self._stream.close()
