@@ -108,7 +108,7 @@ export function FollowScroll({ label, jumpLabel, itemCount, changeKey, resumeAft
       {paused && unseen > 0 ? (
         <button type="button" className={styles.jump} aria-label={`${jumpLabel} (${unseen})`} onClick={() => release(true)}>
           <Icon name="arrow-down" size="sm" />
-          {jumpLabel}
+          {unseen}
         </button>
       ) : null}
     </div>

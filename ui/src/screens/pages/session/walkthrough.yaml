@@ -13,9 +13,11 @@ steps:
     expect: >
       Thanh điều hướng bên trái có chữ "Live Translate" ở giữa trên cùng và hai mục "Mở phiên" (đang chọn, biểu tượng sáng)
       và "Cài đặt"; không có huy hiệu "Đã kết nối". Có dòng chờ "Đang đo máy (khoảng 20-60 giây)…"; hết chờ thì KHÔNG hiện
-      khối đo máy nếu máy tốt, chỉ hiện một thẻ cảnh báo khi máy ở mức cần lưu ý. Hai thẻ cạnh nhau: "Micro" (danh sách micro,
-      nút "Thử micro", nút làm mới) và "Chiều dịch" (danh sách chiều và nút "Bắt đầu" bấm được). Bên dưới là bảng "Phụ đề"
-      trống với câu "Bấm Bắt đầu rồi nói — phụ đề hiện ở đây.", chiếm phần chiều cao còn lại của cửa sổ.
+      khối đo máy nếu máy tốt, chỉ hiện một thẻ cảnh báo khi máy ở mức cần lưu ý. MỘT dải điều khiển (xuống dòng khi cửa sổ
+      hẹp), không thẻ bao ngoài và không tiêu đề "Micro"/"Chiều dịch": ô chọn micro có biểu tượng micro, nút làm mới (biểu
+      tượng), nút "Thử micro", thanh mười sáu vạch đang nghỉ, ô chọn chiều dịch và nút xanh "Bắt đầu" có biểu tượng micro.
+      Bên dưới là bảng "Phụ đề" trống chỉ có MỘT biểu tượng mờ, KHÔNG có câu hướng dẫn, chiếm phần chiều cao còn lại; hai nút
+      biểu tượng ở góc (thùng rác, mở cửa sổ lớn) có chú thích khi rê chuột.
     covers: [ok]
   - id: S2
     setup: null
@@ -23,7 +25,8 @@ steps:
       Bấm danh sách micro bằng chuột, rồi dùng phím mũi tên, Enter và Esc; chọn một micro thật, bấm "Thử micro" và nói vài từ.
     expect: >
       Danh sách mở ngay dưới ô, mục đang chọn có dấu tích, Esc đóng và trả tiêu điểm về ô; sau khi thử, thanh mức âm chạy theo
-      giọng, có con số dBFS và câu "Micro thu được tiếng bình thường." ngay dưới các điều khiển trong thẻ "Micro".
+      giọng nói vừa thử: các vạch đổ lên tới mức đo được rồi GIỮ, có dấu tích bên trái. Không có số dBFS và không có câu
+      "Micro thu được tiếng bình thường." (câu đó chỉ được đọc cho người dùng trình đọc màn hình).
     covers: [ok]
   - id: S3
     setup: >
@@ -31,9 +34,10 @@ steps:
     action: >
       Bấm "Thử micro".
     expect: >
-      Trong thẻ "Micro" hiện thẻ cảnh báo màu cam "Không mở được micro" với câu giải thích, nút "Mở cài đặt quyền micro" và mục
-      thu gọn "Làm thủ công" (mở ra có các bước và câu nói quyền micro của trình duyệt không liên quan); viền ô danh sách micro
-      cũng chuyển cam nếu có lỗi ở ô đó. Bấm nút thì trang Micro của Cài đặt Windows mở ra. Không có thanh mức âm đầy.
+      Dưới dải điều khiển hiện thẻ cảnh báo màu cam "Không mở được micro" với câu giải thích, nút "Mở cài đặt quyền micro" và mục
+      thu gọn "Làm thủ công" (mở ra có các bước và câu nói quyền micro của trình duyệt không liên quan). Thanh vạch hổ phách
+      thấp kèm biểu tượng micro gạch chéo (hết tiếng) hoặc micro nhỏ (tiếng quá nhỏ) hoặc tam giác (không mở được micro).
+      Bấm nút thì trang Micro của Cài đặt Windows mở ra.
     covers: [rejected_system]
   - id: S4
     setup: >
@@ -48,9 +52,12 @@ steps:
     action: >
       Chọn chiều "Tiếng Việt → Tiếng Anh", bấm "Bắt đầu" và nói vài câu tiếng Việt.
     expect: >
-      Nút "Bắt đầu" đổi ngay thành "Đang khởi động…" có vòng xoay và khóa; xong thì nút đổi thành "Dừng" cùng chỗ, bên cạnh
-      có nhãn trạng thái "Đang chạy: Tiếng Việt → Tiếng Anh"; hai danh sách bị khóa. Trang KHÔNG tự chuyển đi đâu; phụ đề hiện dần
-      ngay trong bảng "Phụ đề" bên dưới: chữ nguồn tạm nhạt rồi chữ chốt và bản dịch, dòng mới đẩy các dòng cũ lên.
+      Nút "Bắt đầu" đổi ngay sang trạng thái khởi động: biểu tượng vòng cung QUAY, màu xám, khóa (nhãn vẫn là "Bắt đầu"); xong
+      thì thành "Dừng" cùng chỗ: ô vuông đỏ nhạt có vòng sóng lan ra liên tục; không còn nhãn "Đang chạy: …"; hai danh sách bị
+      khóa. Khi có người nói, các vạch nhảy; ngừng nói khoảng một giây thì nghỉ (vạch chỉ báo có tiếng nói, không phải mức to
+      nhỏ). Trang KHÔNG tự chuyển đi đâu; phụ đề hiện dần trong bảng "Phụ đề": phần đầu của câu đứng yên, phần đuôi còn đoán
+      mờ hơn, từ mới trượt vào một lần; khi câu được sửa lại thì chữ đổi tại chỗ, KHÔNG chạy lại hoạt ảnh; khung câu đang nói
+      cao đủ hai dòng nên bố cục không giật.
     covers: [ok]
   - id: S6
     setup: >
@@ -59,15 +66,16 @@ steps:
       Bấm "Bắt đầu".
     expect: >
       Hiện khung đỏ có câu của mã lỗi tương ứng ("Máy chưa được kiểm tra xong ..." hoặc "Chưa có gói ngôn ngữ hoặc đoạn hiệu
-      chuẩn nên chưa đo được máy."); lựa chọn micro và chiều dịch còn nguyên; nút trở lại "Bắt đầu"; không có chữ "Phiên đã bắt đầu".
+      chuẩn nên chưa đo được máy."); lựa chọn micro và chiều dịch còn nguyên; nút "Bắt đầu" ở trạng thái lỗi (tam giác cảnh báo
+      đỏ, rung một lần) nhưng vẫn bấm lại được; không có chữ "Phiên đã bắt đầu".
     covers: [rejected_system]
   - id: S7
     setup: null
     action: >
       Khi phiên đang chạy, bấm "Dừng".
     expect: >
-      Hiện câu tóm tắt "Đã dừng phiên. N câu đã chốt." như thông tin thường (không biểu tượng cảnh báo); nút trở lại "Bắt đầu"
-      bấm được; các dòng phụ đề vẫn còn trong bảng.
+      KHÔNG có câu nào hiện ra (không "Phiên dịch đã dừng", không "Đã dừng phiên. N câu đã chốt."); nút trở lại "Bắt đầu" xanh
+      với biểu tượng micro, bấm được; vòng sóng tắt; các dòng phụ đề vẫn còn trong bảng. Người dùng trình đọc màn hình nghe "Đã dừng".
     covers: [ok]
   - id: S8
     setup: >
@@ -93,7 +101,9 @@ steps:
     action: >
       Nhìn thẻ "Micro", rồi cắm lại micro.
     expect: >
-      Thẻ hiện "Mất micro, đang chờ kết nối lại." (không dừng phiên); sau khi cắm lại hiện "Micro đã hoạt động trở lại." và phụ đề chạy tiếp.
+      Nút "Dừng" chuyển sang trạng thái không có tiếng (micro gạch chéo, màu hổ phách, thở chậm) và dưới dải hiện đúng một câu
+      "Mất micro, đang chờ kết nối lại." (không dừng phiên); sau khi cắm lại nút quay về trạng thái nghe (ô vuông đỏ, vòng sóng), câu
+      biến mất mà không có câu "Micro đã hoạt động trở lại." nào hiện ra; phụ đề chạy tiếp.
     covers: [ok]
   - id: S11
     setup: >
@@ -111,5 +121,5 @@ steps:
       Bấm nút "Mở cửa sổ phụ đề lớn" (biểu tượng ở góc phải của bảng "Phụ đề"), rồi bấm "Xóa phụ đề".
     expect: >
       Một cửa sổ mới chỉ có phụ đề (không menu, không nút) và nói thêm thì cả hai cùng hiện; "Xóa phụ đề" làm bảng trống lại với câu
-      "Bấm Bắt đầu rồi nói ..." và nút bị khóa cho tới khi có dòng mới. Nếu trình duyệt chặn cửa sổ thì có khung cảnh báo nói cách cho phép.
+      chỉ còn biểu tượng mờ (không câu hướng dẫn) và nút thùng rác bị khóa cho tới khi có dòng mới. Nếu trình duyệt chặn cửa sổ thì có khung cảnh báo nói cách cho phép.
     covers: [ok]

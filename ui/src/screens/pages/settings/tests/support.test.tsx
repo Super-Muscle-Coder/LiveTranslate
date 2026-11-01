@@ -33,7 +33,7 @@ describe('the card', () => {
   it('says what it is and offers one button', () => {
     mount(async () => ({ kind: 'ok', view: null }))
     expect(screen.getByRole('region', { name: 'Hỗ trợ' })).toBeTruthy()
-    expect(screen.getByText('Gửi báo lỗi')).toBeTruthy()
+    expect(screen.queryByText('Gửi báo lỗi')).toBeNull() // U-006c: the card title "Hỗ trợ" says it; one sentence, one button
     expect(screen.getByText('NORMAL')).toBeTruthy()
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })

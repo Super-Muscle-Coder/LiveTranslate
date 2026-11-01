@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRoot } from '../app_root'
 import { GRACE_MS, SCREEN_SETTINGS, connection, mountPage } from '../pages/session/tests/support'
+import { unlisted, visibleStrings } from '../../tests/visible_text_support'
 
 vi.mock('../navigation', async () => {
   return {
@@ -24,6 +25,7 @@ const CONNECTING = connection({ phase: 'connecting', severity: 'working', phaseL
 const RECONNECTING = connection({ phase: 'reconnecting', severity: 'working', phaseLabel: 'Đang nối lại' })
 const FAILED = connection({ phase: 'failed', severity: 'problem', phaseLabel: 'Kết nối thất bại', statusMessage: 'ERR_TECH seq 12 rtf' })
 
+const d2 = () => screen.getByRole('alertdialog')
 const dialog = () => screen.queryByRole('alertdialog', { name: 'Ứng dụng đang gặp sự cố' })
 const shellInert = () => document.querySelector('[inert]') !== null
 async function start(first: ReturnType<typeof connection>, launchView: 'subtitles_only' | null = null) {
@@ -73,7 +75,7 @@ describe('a connection lost after it had been open', () => {
     expect(d).not.toBeNull()
     expect(d?.getAttribute('aria-modal')).toBe('true')
     expect(d?.textContent).toContain(SCREEN_SETTINGS.connectionLost.message)
-    expect(screen.getByText(SCREEN_SETTINGS.connectionLost.progressText)).toBeTruthy()
+    expect(dialog()?.querySelector('[role="status"]')).toBeNull() // S9: one sentence, no second "reconnecting" line
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Thử lại ngay' }))
     expect(shellInert()).toBe(true)
     expect(document.querySelector('[inert]')?.contains(screen.getByRole('button', { name: 'trong trang' }))).toBe(true)
@@ -124,7 +126,8 @@ describe('a connection that gave up', () => {
   it('shows the dialog at once even at a fresh start, with no turning "reconnecting" line, and never the technical status text', async () => {
     await start(FAILED)
     expect(dialog()).not.toBeNull()
-    expect(screen.queryByText(SCREEN_SETTINGS.connectionLost.progressText)).toBeNull()
+    expect(d2().textContent).toContain(SCREEN_SETTINGS.connectionLost.giveUpMessage) // 'trying' would be false once it gave up
+    expect(d2().textContent).not.toContain(SCREEN_SETTINGS.connectionLost.message)
     expect(document.body.textContent).not.toMatch(/ERR_|seq|rtf/)
   })
 })
@@ -136,5 +139,22 @@ describe('the subtitles-only window', () => {
     await advance(GRACE_MS * 2)
     expect(dialog()).toBeNull()
     expect(shellInert()).toBe(false)
+  })
+})
+
+// U-006c S9/S2: the dialog says three things only, and the third changes when the connection has given up.
+describe('what the dialog shows', () => {
+  it('trying: the title, one sentence, one button (no second "reconnecting" line, no long description)', async () => {
+    const t = await start(OPEN)
+    t.pushConnection(RECONNECTING)
+    const c = SCREEN_SETTINGS.connectionLost
+    expect(unlisted(visibleStrings(d2()), { [c.title]: '(warning title)', [c.message]: '(the one sentence)', [c.retryLabel]: '(name) the one button' })).toEqual([])
+    expect(visibleStrings(d2())).toContain(c.message)
+  })
+
+  it('given up: the sentence is true (no "trying"), and the button is still there', async () => {
+    await start(FAILED)
+    const c = SCREEN_SETTINGS.connectionLost
+    expect(unlisted(visibleStrings(d2()), { [c.title]: '(warning title)', [c.giveUpMessage]: '(the one sentence)', [c.retryLabel]: '(name) the one button' })).toEqual([])
   })
 })

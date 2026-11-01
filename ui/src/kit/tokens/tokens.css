@@ -86,6 +86,7 @@
   --base-height-viewport: 100vh;
   --base-height-meter: 0.5rem;
   --base-height-stage: 20rem;
+  --base-height-preview-max: 16rem;
   --base-height-panel: 24rem;
   --base-touch: 2.75rem;
   --base-touch-small: 2.25rem;
@@ -101,6 +102,27 @@
   --base-layer-overlay: 10;
   --base-layer-list: 6;
   --base-motion-1: 120ms;
+  --base-motion-2: 220ms;
+  --base-motion-3: 360ms;
+  --base-motion-wave: 1600ms;
+  --base-motion-breath: 2600ms;
+  --base-motion-bars: 900ms;
+  --base-motion-shake: 420ms;
+  --base-motion-stagger: 55ms;
+  --base-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --base-ease-soft: ease-in-out;
+  --base-distance-word: 0.3rem;
+  --base-distance-shake: 0.25rem;
+  --base-scale-wave: 1.7;
+  --base-scale-breath: 1.06;
+  --base-meter-bar: 0.25rem;
+  --base-meter-height-max: 1.75rem;
+  --base-scale-bar-rest: 0.18;
+  --base-record-height: 2.75rem;
+  --base-switch-off-edge: #8a92a0;
+  --base-record-ring: 0.125rem;
+  --base-empty-icon: 3rem;
+  --base-height-subtitle-line: 2;
   --base-motion-spin: 800ms;
   --base-motion-pulse: 1400ms;
   --base-opacity-muted: 0.6;
@@ -209,6 +231,7 @@
   --font-family-mono: var(--base-font-mono);
   --font-family-system: var(--base-font-system);
   --size-subtitle-stage-min: var(--base-height-stage);
+  --size-preview-max: var(--base-height-preview-max);
   --duration-short: var(--base-motion-1);
   --duration-spin: var(--base-motion-spin);
   --duration-pulse: var(--base-motion-pulse);
@@ -216,6 +239,30 @@
   --shadow-list: var(--base-shadow-list);
   --shadow-pill: var(--base-shadow-pill);
   --glow-nav: var(--base-glow-nav);
+  --duration-base: var(--base-motion-2);
+  --duration-slow: var(--base-motion-3);
+  --duration-wave: var(--base-motion-wave);
+  --duration-breath: var(--base-motion-breath);
+  --duration-bars: var(--base-motion-bars);
+  --duration-shake: var(--base-motion-shake);
+  --duration-word: var(--base-motion-2);
+  --stagger-step: var(--base-motion-stagger);
+  --ease-out: var(--base-ease-out);
+  --ease-soft: var(--base-ease-soft);
+  --distance-word: var(--base-distance-word);
+  --distance-shake: var(--base-distance-shake);
+  --scale-wave: var(--base-scale-wave);
+  --scale-breath: var(--base-scale-breath);
+  --size-meter-bar: var(--base-meter-bar);
+  --size-meter-bar-max: var(--base-meter-height-max);
+  --scale-bar-rest: var(--base-scale-bar-rest);
+  --size-record-min: var(--base-record-height);
+  --size-record-ring: var(--base-record-ring);
+  --size-empty-icon: var(--base-empty-icon);
+  --subtitle-min-lines: var(--base-height-subtitle-line);
+  --color-switch-edge: var(--base-switch-off-edge);
+  --color-record: var(--color-text-danger);
+  --color-surface-record: var(--color-surface-danger);
 }
 
 /* A scope that follows the system: the light palette when the system is light, the dark one (from :root) otherwise. */

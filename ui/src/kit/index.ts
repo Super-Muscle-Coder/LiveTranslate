@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-01#U006b
+// last_updated_by: coding-agent@2026-11-01#U006c
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -59,6 +59,22 @@
 //       arrows move, roving tabindex), Switch (button role switch, label + sentence at the left), AlertDialog (role alertdialog,
 //       cannot be dismissed, focus to its one button and back, the busy button keeps the focus via aria-disabled). AppShell takes
 //       `inert` so the owner of a dialog can freeze the page behind it.
+//   - id: kit-EXP-010
+//     content: >
+//       U-006c motion vocabulary. Tokens: durations (--duration-base/slow/wave/breath/bars/shake/word), --ease-out/soft, --stagger-step,
+//       distances and scales as unitless or rem tokens. Everything that moves is CSS on transform and opacity only (src/tests/motion_budget
+//       reads the CSS and fails on any other animated property, on a rule that animates without a twin in the prefers-reduced-motion block,
+//       on will-change and on any drawing surface). New: LevelMeter (activity: bars dance while `active`, fill: lit up to a fraction; both
+//       aria-hidden, React changes a class, never per frame), RecordButton (idle / starting / listening / nosound / error: a glyph, a colour
+//       and a motion each), IconButton, EmptyState, ReadingLog (role log, text for assistive technology only), SegmentedControl with icon
+//       segments and a lit cell that slides (--index/--count, translateX), Select `icon`, StatusLive `hidden`. SubtitleLine splits the
+//       text into a base chunk and one fresh chunk: only the fresh span animates and it is the same DOM node when the stable boundary
+//       moves; a corrected sentence is replaced without any animation; a burst longer than MAX_ANIMATED_CHARS appears at once.
+//   - id: kit-EV-004
+//     content: >
+//       2026-11-01 (U-006c), `npm run check` x3 exit 0 (72 files, 1274 tests; baseline 67 files, 1177). Build green, no external URL in dist.
+//       Bite: 9 of 9 temporary edits caught (bars lit without speech, stop count on screen, box-shadow in a keyframe, animated class missing
+//       from reduced motion, replayed words, no stable split, no dBFS clamp, nosound that never ends, log with tentative text).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -166,3 +182,13 @@ export { Switch } from './components/Switch/Switch'
 export type { SwitchProps } from './components/Switch/Switch'
 export { AlertDialog } from './components/AlertDialog/AlertDialog'
 export type { AlertDialogProps } from './components/AlertDialog/AlertDialog'
+export { IconButton } from './components/IconButton/IconButton'
+export type { IconButtonProps } from './components/IconButton/IconButton'
+export { RecordButton } from './components/RecordButton/RecordButton'
+export type { RecordButtonProps, RecordState } from './components/RecordButton/RecordButton'
+export { EmptyState } from './components/EmptyState/EmptyState'
+export type { EmptyStateProps } from './components/EmptyState/EmptyState'
+export { HintLine } from './components/HintLine/HintLine'
+export type { HintLineProps } from './components/HintLine/HintLine'
+export { ReadingLog } from './components/ReadingLog/ReadingLog'
+export type { ReadingLogProps } from './components/ReadingLog/ReadingLog'

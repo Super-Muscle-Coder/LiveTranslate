@@ -14,6 +14,11 @@
   background: var(--color-surface-raised);
 }
 
+/* The frame keeps its theme background and border; only the minimum height goes (a preview is as high as its lines). */
+.fit {
+  min-height: 0;
+}
+
 /* Large type is the default of the tokens' *-large pair; the panel keeps the normal pair from :root. */
 .large {
   --font-size-subtitle-source: var(--font-size-subtitle-source-large);

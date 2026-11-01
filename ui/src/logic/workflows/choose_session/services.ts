@@ -2,7 +2,7 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006b
+// last_updated_by: coding-agent@2026-11-01#U006c
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -40,6 +40,13 @@
 //   - id: choose_session-EXP-U006b
 //     content: >
 //       U-006b A3: the subtitles-only direction label keeps the capital of the language name ("Chỉ phụ đề: Tiếng Anh"), as every other sentence does. The ERR_PACK_MISSING sentence no longer sends the person to import a pack (that page is hidden).
+//
+//   - id: choose_session-EXP-U006c
+//     content: >
+//       U-006c S8 (condition C-1 of the U-006b audit): stop() no longer builds "<sentence> N câu đã chốt."; its view text is the
+//       plain sentence of the end reason (segmentCountText is gone from configs). The page draws nothing for a stop that worked; the
+//       text is only for assistive technology. ProbeView carries `status` (the probe's own verdict) so the page can pick the icon;
+//       levelFraction is still clamped to 0..1 here (meterFloorDbfs..0), the bars never get a number outside the range.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -339,6 +346,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       return {
         kind: 'ok',
         view: {
+          status: r.data.status,
           severity: text.severity,
           statusText: text.text,
           levelFraction: fraction,
@@ -392,8 +400,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') setStopped() // it is gone already
       if (r.kind !== 'ok') return failureOf(r)
       setStopped()
-      const counted = `${cfg.stopTexts[r.data.ended_reason]} ${r.data.final_segment_count} ${cfg.segmentCountText}.`
-      return { kind: 'ok', view: { text: counted } }
+      return { kind: 'ok', view: { text: cfg.stopTexts[r.data.ended_reason] } }
     },
 
     subscribeDirections(listener: (view: DirectionListView) => void): () => void {

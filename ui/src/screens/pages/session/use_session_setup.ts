@@ -70,6 +70,7 @@ export function useSessionSetup() {
   const start = useCallback(async () => {
     setBusy('start')
     setStopResult(null)
+    setProbeResult(null)
     const result = await chooseSession.start({ deviceId, directionId })
     if (!alive.current) return
     setStartResult(result)

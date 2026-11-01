@@ -3,6 +3,9 @@ import type { KeyboardEvent } from 'react'
 import { Icon } from '../Icon/Icon'
 import styles from './AlertDialog.module.css'
 
+// After the first focus request the dialog asks once more at this time (ms), whatever happened in between.
+const FOCUS_LATE_CLAIM_MS = 300
+
 export type AlertDialogProps = {
   title: string
   message: string
@@ -22,12 +25,46 @@ export function AlertDialog({ title, message, progressText, actionLabel, onActio
   const messageId = useId()
   const action = useRef<HTMLButtonElement>(null)
 
+  // The dialog owns the focus while it is open: on mount, and again whenever the focus leaves it (it fell to the body because
+  // the element that had it became inert, or went to the page behind). A hand check once saw activeElement stay on BODY until Tab,
+  // and no single focus() call at mount can be trusted to be the last word, so the dialog watches the focus instead of asking once.
   useEffect(() => {
     const button = action.current
-    const opener = button?.ownerDocument.activeElement ?? null
-    button?.focus()
+    if (button === null) return
+    const doc = button.ownerDocument
+    const opener = doc.activeElement
+    const dialogHasFocus = () => button.closest('[role="alertdialog"]')?.contains(doc.activeElement) === true
+    const claim = () => {
+      if (!dialogHasFocus()) button.focus()
+    }
+    button.focus()
+    const frame = requestAnimationFrame(claim)
+    const late = setTimeout(claim, FOCUS_LATE_CLAIM_MS)
+    // focus left an element: look where it went once the browser has settled it (activeElement is body during the event itself)
+    let pending: ReturnType<typeof setTimeout> | null = null
+    const onFocusOut = () => {
+      if (pending !== null) clearTimeout(pending)
+      pending = setTimeout(() => {
+        pending = null
+        claim()
+      }, 0)
+    }
+    // Tab pressed while the focus is on the body (or the page behind): it goes to the dialog's one button
+    const onDocumentKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Tab' && !dialogHasFocus()) {
+        event.preventDefault()
+        button.focus()
+      }
+    }
+    doc.addEventListener('focusout', onFocusOut, true)
+    doc.addEventListener('keydown', onDocumentKey, true)
     return () => {
-      if (opener instanceof HTMLElement) opener.focus()
+      cancelAnimationFrame(frame)
+      clearTimeout(late)
+      if (pending !== null) clearTimeout(pending)
+      doc.removeEventListener('focusout', onFocusOut, true)
+      doc.removeEventListener('keydown', onDocumentKey, true)
+      if (opener instanceof HTMLElement && opener !== doc.body) opener.focus()
     }
   }, [])
 

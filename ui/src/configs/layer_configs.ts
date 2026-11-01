@@ -53,14 +53,17 @@ export const LAYER_CONFIGS = {
   enabledPages: ['session', 'settings', 'subtitles_only'] as readonly string[],
   // [UI-ONLY] the subtitle panel: scrolled up and still for this long (ms), it goes back to the newest line by itself
   subtitleFollowResumeMs: 10_000,
+  // [UI-ONLY] U-006c S4: the bar of the session page dances for this long (ms) after the newest source text arrived, then rests.
+  // The contract has no live sound level, so this is an indicator that speech is being recognised, not a loudness.
+  speechActivityHoldMs: 1200,
   // [UI-ONLY] U-006b R5: the dialog over the page when the connection to the engine is lost. graceMs: before the connection has
   // opened once, the dialog waits this long (a normal start takes a few hundred ms); after it had opened, or when the connection
   // gave up for good, it shows at once.
   connectionLost: {
     title: 'Ứng dụng đang gặp sự cố',
-    message:
-      'Phần dịch của Live Translate đã ngừng phản hồi. Ứng dụng đang tự kết nối lại. Nếu không được, hãy đóng rồi mở lại Live Translate.',
-    progressText: 'Đang kết nối lại…',
+    message: 'Đang thử kết nối lại.',
+    // when the connection gave up for good (the session code was refused...): saying "trying" would be false
+    giveUpMessage: 'Không kết nối lại được. Hãy đóng rồi mở lại ứng dụng.',
     retryLabel: 'Thử lại ngay',
     graceMs: 3000,
   },

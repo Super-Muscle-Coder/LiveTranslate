@@ -9,8 +9,10 @@ steps:
     action: >
       Mở "Cài đặt" lần đầu với thư mục dữ liệu rỗng.
     expect: >
-      Ba thẻ: "Phụ đề" (thanh trượt "Cỡ chữ" ghi 100%, nhóm chọn "Màu cửa sổ phụ đề" với "Theo hệ thống" đang chọn, công tắc
-      "Hiện câu gốc" bật), "Xem trước" (khung mẫu có câu gốc và bản dịch) và "Hỗ trợ" (nút "Lưu tệp báo lỗi…"). Không có nút
+      Ba thẻ: "Phụ đề" (thanh trượt "Cỡ chữ" ghi 100%, nhóm chọn màu chỉ có ba biểu tượng màn hình / trăng / mặt trời, ô sáng
+      ở biểu tượng màn hình ("Theo hệ thống"), công tắc "Hiện câu gốc" bật và KHÔNG có dòng mô tả bên dưới), "Xem trước" (khung
+      mẫu có câu gốc và bản dịch, cuộn được khi cỡ chữ lớn, không bẻ chữ giữa từ) và "Hỗ trợ" (MỘT dòng ngắn, nút "Lưu tệp báo
+      lỗi…" có biểu tượng tải xuống). Không có tiêu đề trang. Rê chuột lên biểu tượng màu thấy tên ("Theo hệ thống", "Tối", "Sáng"). Không có nút
       "Nhỏ hơn"/"Lớn hơn"/"Mặc định", không có công tắc thuật ngữ hay chế độ đo, không có hàng cảnh báo.
     covers: [ok]
   - id: S2
@@ -18,8 +20,8 @@ steps:
     action: >
       Kéo thanh trượt "Cỡ chữ" sang phải rồi thả; đổi "Màu cửa sổ phụ đề" sang "Tối"; tắt "Hiện câu gốc".
     expect: >
-      Khi kéo, con số ở góc phải và khung "Xem trước" to dần ngay, nhưng chưa có "Đã lưu cài đặt."; chỉ khi thả mới hiện
-      "Đã lưu cài đặt." (một lần), rồi tự mờ sau vài giây. Đổi màu và tắt câu gốc cũng lưu ngay; khung xem trước đổi nền tối
+      Khi kéo, con số ở góc phải và khung "Xem trước" to dần ngay. "Đã lưu cài đặt." KHÔNG vẽ ra màn hình (chỉ được đọc cho
+      người dùng trình đọc màn hình, một lần, khi thả). Đổi màu: ô sáng TRƯỢT sang biểu tượng mới; tắt câu gốc cũng lưu ngay; khung xem trước đổi nền tối
       và chỉ còn bản dịch. Dùng bàn phím: phím mũi tên đổi giá trị, lưu sau khi dừng phím một lát.
     covers: [ok]
   - id: S3

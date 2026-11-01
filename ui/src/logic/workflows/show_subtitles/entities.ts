@@ -39,6 +39,13 @@ export type SubtitleBoardView = {
   noticeSeverity: NoticeSeverity | null
   // how to fix what the notice says (plan U-004 L1: mic_silent -> the Windows microphone permission); null when there is none
   noticeGuide: GuideContent | null
+  // set from mic_silent / mic_lost until mic_recovered (or a new session or its end): the microphone gives no sound.
+  // `text` is the sentence of that notice and stays even when a later notice replaces noticeText.
+  micTrouble: { text: string; guide: GuideContent | null } | null
+  // counts the source texts (partial or final) received so far: a change means somebody is speaking now
+  speechCount: number
+  // the sentence of low_quality_microphone while the session runs (cleared when a session starts or ends); null otherwise
+  lowQuality: string | null
   // what to acknowledge once this view has been painted; null before any frame
   paintTarget: PaintTarget | null
 }

@@ -36,7 +36,7 @@ describe('the sentences held in the configurations', () => {
       LAYER_CONFIGS.resultMessages.contractViolation,
       LAYER_CONFIGS.connectionLost.title,
       LAYER_CONFIGS.connectionLost.message,
-      LAYER_CONFIGS.connectionLost.progressText,
+      LAYER_CONFIGS.connectionLost.giveUpMessage,
       LAYER_CONFIGS.connectionLost.retryLabel,
     ]
     for (const s of sentences) expect(s, s).not.toMatch(TECHNICAL)
@@ -77,7 +77,7 @@ describe('the pages after failures whose details are technical', () => {
   it('the Mở phiên page: a refused start, a failed prepare, a failed probe: the code and details are behind the closed "Chi tiết kỹ thuật"', async () => {
     const nasty = { ...sys('ERR_ENGINE_FAILED', 'Tiến trình bị lỗi.'), details: NASTY }
     mountPage(<SessionPage />, { fakes: { start: vi.fn(async () => nasty), probe: vi.fn(async () => nasty) } })
-    await screen.findByLabelText('Micro')
+    await screen.findByLabelText('Chọn micro')
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     })

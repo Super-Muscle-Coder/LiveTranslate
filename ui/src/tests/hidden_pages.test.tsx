@@ -49,7 +49,7 @@ describe('no sentence points to a hidden page', () => {
       },
       machine: { ...machineReady, severity: 'caution', tierText: 'Mức tối thiểu', adviceTexts: ['Đóng bớt chương trình khác.'] },
     })
-    await screen.findByLabelText('Micro')
+    await screen.findByLabelText('Chọn micro')
     noPack.push(board({ noticeText: 'Micro đang im lặng.', noticeSeverity: 'warning', noticeGuide: guide }))
     await frame()
     expect(document.body.textContent ?? '').not.toMatch(HIDDEN)
@@ -63,7 +63,7 @@ describe('no sentence points to a hidden page', () => {
         start: vi.fn(async () => ({ kind: 'rejected', origin: 'system', code: 'ERR_PACK_MISSING', message: LAYER_CONFIGS.resultMessages.errors.ERR_PACK_MISSING, fieldErrors: {} })),
       },
     })
-    await screen.findByLabelText('Micro')
+    await screen.findByLabelText('Chọn micro')
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     })

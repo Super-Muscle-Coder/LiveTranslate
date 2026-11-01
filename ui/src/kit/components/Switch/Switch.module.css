@@ -30,7 +30,7 @@
   inline-size: var(--size-switch-width);
   block-size: var(--size-switch-height);
   padding: var(--space-xs);
-  border: 0;
+  border: var(--border-width-md) solid transparent;
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
@@ -42,6 +42,7 @@
 
 .off {
   justify-content: flex-start;
+  border-color: var(--color-switch-edge);
   background: var(--color-switch-off);
 }
 
@@ -62,4 +63,11 @@
   block-size: var(--size-switch-knob);
   border-radius: 50%;
   background: var(--color-text-strong);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
 }

@@ -1,4 +1,4 @@
-import { act, cleanup, screen } from '@testing-library/react'
+import { act, cleanup, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SESSION, board, connection, frame, guide, mountPage, paint, settings, stubFrames } from '../../session/tests/support'
 import type { MountOptions } from '../../session/tests/support'
@@ -18,16 +18,17 @@ describe('the subtitles-only window', () => {
     const t = mount()
     t.push(board({ noticeText: 'Mất micro, đang chờ kết nối lại.', noticeSeverity: 'warning' }))
     await frame()
-    expect(screen.getByText('Xin chào.')).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'Dòng phụ đề' })).getByText('Xin chào.')).toBeTruthy()
     expect(screen.getByText('Mất micro, đang chờ kết nối lại.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('heading')).toBeNull()
     expect(screen.queryByRole('navigation')).toBeNull()
   })
 
-  it('before the first line it says where to start (no page of the main window is named)', async () => {
+  it('before the first line it shows the dim glyph and no instruction (U-006c S2; no page of the main window is named)', async () => {
     mount()
-    expect(screen.getByText('Chưa có phụ đề. Hãy bắt đầu phiên ở cửa sổ chính.')).toBeTruthy()
+    expect(screen.queryByText(/Chưa có phụ đề/)).toBeNull()
+    expect(screen.getByRole('group', { name: 'Các dòng phụ đề' }).querySelector('svg')).not.toBeNull()
     expect(screen.queryByText(/Chuẩn bị phiên/)).toBeNull()
   })
 

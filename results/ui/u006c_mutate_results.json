@@ -1,0 +1,148 @@
+{
+ "a": {
+  "name": "bars lit without speech",
+  "tests": "5 failed | 1282 passed (1287)",
+  "red": [
+   "the bars of the control strip (S4): speech indicator in a session, level after \"Thử micro\" > a board that changes without new source text (a translation, a notice, the same count) does not light it",
+   "the bars of the control strip (S4): speech indicator in a session, level after \"Thử micro\" > lit when source text arrives, and rests again after the hold time (fake clock)",
+   "the bars of the control strip (S4): speech indicator in a session, level after \"Thử micro\" > new text inside the hold time keeps it lit for the hold time after the LAST text",
+   "the bars of the control strip (S4): speech indicator in a session, level after \"Thử micro\" > rest while a session runs and nobody speaks",
+   "the bars of the control strip (S4): speech indicator in a session, level after \"Thử micro\" > the count that was already there when the page opened is not speech; a change after it is"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "b": {
+  "name": "stop sentence with the count comes back on screen",
+  "tests": "3 failed | 1284 passed (1287)",
+  "red": [
+   "stop > ok: nothing is written about the stop (U-006c S8: no count, no sentence); the state goes back to idle",
+   "the words that are left out (S2, S8, C-1 of the U-006b audit) > stopping a session leaves no sentence at all; the assistive text says \"Đã dừng\"",
+   "visible text of the session page, by state > stopped: no sentence, no count; the page is the idle page and the subtitles stay"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "c": {
+  "name": "box-shadow in a keyframe",
+  "tests": "1 failed | 1286 passed (1287)",
+  "red": [
+   "the budget of motion > every @keyframes changes only transform and opacity"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "d": {
+  "name": "an animated class missing from the reduced-motion block",
+  "tests": "1 failed | 1286 passed (1287)",
+  "red": [
+   "the budget of motion > every rule that starts an animation is turned off in the prefers-reduced-motion block of its own file"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "e": {
+  "name": "old words replay when a sentence is corrected",
+  "tests": "2 failed | 1285 passed (1287)",
+  "red": [
+   "SubtitleLine: stable and tentative text, new words animate once > a corrected sentence (not an extension) appears at once: no word is animated again",
+   "the subtitle board: new words, a stable start, room for two rows (Việc 3) > a corrected sentence replays nothing"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "f": {
+  "name": "stable_prefix_chars not split",
+  "tests": "2 failed | 1285 passed (1287)",
+  "red": [
+   "line assembly (plan Q2) > a stable prefix longer than the text is cut to the text; counts characters, not UTF-16 units",
+   "line assembly (plan Q2) > partials replace each other; the stable prefix is split from the tentative rest"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "g": {
+  "name": "rms_dbfs not clamped",
+  "tests": "3 failed | 1284 passed (1287)",
+  "red": [
+   "probe (the guidance for each status) > digital_silence gives advice of severity -120",
+   "probe (the guidance for each status) > the meter fraction is clamped at the quiet end too (U-006c: a level below the floor is empty, never negative)",
+   "probe (the guidance for each status) > the meter fraction is clamped to 0..1"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "h": {
+  "name": "nosound does not end on mic_recovered",
+  "tests": "2 failed | 1285 passed (1287)",
+  "red": [
+   "micTrouble: from mic_silent / mic_lost until mic_recovered > mic_lost sets it with its own sentence, and mic_recovered clears it (listening again)",
+   "micTrouble: from mic_silent / mic_lost until mic_recovered > mic_silent sets it with its own sentence, and mic_recovered clears it (listening again)"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "i": {
+  "name": "the log takes tentative text too",
+  "tests": "2 failed | 1285 passed (1287)",
+  "red": [
+   "the Phụ đề panel: what is painted > screen readers: the lines are drawn only (aria-hidden); the log exists from the start and holds the SETTLED sentences only (S5)",
+   "the subtitle board: new words, a stable start, room for two rows (Việc 3) > the log for screen readers takes settled sentences only, once each, and not the tentative text"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "j": {
+  "name": "a poor-microphone line that is not cleared when the session ends",
+  "tests": "1 failed | 1286 passed (1287)",
+  "red": [
+   "lowQuality: the sentence of low_quality_microphone while the session runs > is set by the notice and cleared when a session starts or ends"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "k": {
+  "name": "preview frame with a fixed low height",
+  "tests": "1 failed | 1286 passed (1287)",
+  "red": [
+   "the preview frame > the frame has a cap from a named token and scrolls only past it; it has no fixed height, and words are not broken in the middle"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "l": {
+  "name": "no second focus request in the lost-connection dialog",
+  "tests": "1 failed | 1286 passed (1287)",
+  "red": [
+   "V4: the focus goes into the lost-connection dialog at once > when the browser drops the first focus() (the page behind turned inert in the same commit), the next frame puts it there"
+  ],
+  "note": "a-l: taken from the report table of the previous run"
+ },
+ "m": {
+  "name": "the preview frame without its theme background (V5)",
+  "tests": "4 failed | 1296 passed (1300)",
+  "red": [
+   "the preview of the subtitles reads in every theme > \"fit\" removes the minimum height only: it keeps the theme background and the border of the frame",
+   "the preview of the subtitles reads in every theme > 'Sáng': source and translation are at least 4,5 : 1 against the frame the user sees",
+   "the preview of the subtitles reads in every theme > 'Theo hệ thống (hệ thống sáng)': source and translation are at least 4,5 : 1 against the frame the user sees",
+   "the preview of the subtitles reads in every theme > the light theme paints a LIGHT frame and the dark theme a DARK one (the frame follows the theme, not the application)"
+  ],
+  "red_count": 4
+ },
+ "n": {
+  "name": "the dialog does not watch focusout (V6)",
+  "tests": "1 failed | 1299 passed (1300)",
+  "red": [
+   "V6: the dialog keeps the focus while it is open (the focus must not stay on BODY) > something moves the focus away later (to BODY): the dialog takes it back at once"
+  ],
+  "red_count": 1
+ },
+ "o": {
+  "name": "the dialog never claims the focus again after mount (V6)",
+  "tests": "4 failed | 1296 passed (1300)",
+  "red": [
+   "V4: the focus goes into the lost-connection dialog at once > when the browser drops the first focus() (the page behind turned inert in the same commit), the next frame puts it there",
+   "V6: the dialog keeps the focus while it is open (the focus must not stay on BODY) > focus on the body and no focusout at all (nothing to react to): the late claim still brings it in",
+   "V6: the dialog keeps the focus while it is open (the focus must not stay on BODY) > something moves the focus away later (to BODY): the dialog takes it back at once",
+   "V6: the dialog keeps the focus while it is open (the focus must not stay on BODY) > the page behind had the focus and loses it (focus falls to BODY, focusout fires): the focus goes to the button"
+  ],
+  "red_count": 4
+ },
+ "p": {
+  "name": "the poor-microphone sentence long again (V7)",
+  "tests": "1 failed | 1299 passed (1300)",
+  "red": [
+   "lowQuality: the sentence of low_quality_microphone while the session runs > V7: one short sentence and one short advice, exactly these words"
+  ],
+  "red_count": 1
+ }
+}

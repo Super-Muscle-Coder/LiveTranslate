@@ -15,6 +15,7 @@ import {
   Switch,
   ThemeScope,
 } from '../../../kit'
+import type { SegmentOption } from '../../../kit'
 import type { SettingsView, ViewResult } from '../../../logic/workflows/manage_settings_ui/routers'
 import { assertNever } from '../../assert_never'
 import { OperationNotice } from '../../shared/OperationNotice'
@@ -22,10 +23,10 @@ import { SupportCard } from './SupportCard'
 import { useSettings } from './use_settings'
 
 const THEME_OPTIONS = [
-  { value: 'system', label: 'Theo hệ thống' },
-  { value: 'dark', label: 'Tối' },
-  { value: 'light', label: 'Sáng' },
-] as const
+  { value: 'system', label: 'Theo hệ thống', icon: 'monitor' },
+  { value: 'dark', label: 'Tối', icon: 'moon' },
+  { value: 'light', label: 'Sáng', icon: 'sun' },
+] as const satisfies readonly SegmentOption[]
 
 const RECORDING_WARNING =
   'Chữ nhận dạng và bản dịch của phiên đang được ghi vào nhật ký trên máy này (dùng để đo chất lượng). Tắt khi dùng bình thường.'
@@ -66,7 +67,6 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
           action={
             <Switch
               label="Ghi chữ để đo"
-              description="Tắt thì từ phiên sau không ghi chữ nữa."
               checked
               onChange={() => void page.stopRecordingText()}
               disabled={working}
@@ -92,13 +92,13 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
             <SegmentedControl
               label="Màu cửa sổ phụ đề"
               options={THEME_OPTIONS}
+              hideLabel
               value={view.theme}
               onChange={(value) => void page.setTheme(value)}
               disabled={working}
             />
             <Switch
               label="Hiện câu gốc"
-              description="Hiện lời nói gốc phía trên bản dịch"
               checked={view.showSourceLine}
               onChange={(checked) => void page.setShowSourceLine(checked)}
               disabled={working}
@@ -108,7 +108,7 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
         <Card id="preview" title="Xem trước">
           <PreviewFrame>
             <ThemeScope theme={view.theme}>
-              <SubtitleStage label="Xem thử phụ đề" scale={percent / control.percentScale}>
+              <SubtitleStage label="Xem thử phụ đề" scale={percent / control.percentScale} fit>
                 <SubtitleLine
                   sourceStable="Xin chào các bạn."
                   sourceTentative=""
@@ -124,7 +124,7 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
         </Card>
         <SupportCard recordingText={view.measurementMode} />
       </CardRow>
-      <StatusLive text={page.savedShown ? 'Đã lưu cài đặt.' : ''} />
+      <StatusLive text={page.savedShown ? 'Đã lưu cài đặt.' : ''} hidden />
       <ChangeProblem result={page.changeResult} retry={() => void page.load()} />
     </Stack>
   )

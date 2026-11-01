@@ -1,25 +1,70 @@
 .meter {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--size-meter-bar);
+  block-size: var(--size-meter-bar-max);
 }
 
-.track {
-  flex: 1;
-  height: var(--size-meter-height);
-  border-radius: var(--radius-sm);
-  background: var(--color-border);
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  background: var(--color-meter-fill);
-  transition: inline-size var(--duration-short);
-}
-
-.value {
+.glyph {
+  display: flex;
+  margin-inline-end: var(--space-xs);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
+}
+
+.warn .glyph {
+  color: var(--color-text-warning);
+}
+
+.bar,
+.barLit {
+  inline-size: var(--size-meter-bar);
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  transform: scaleY(var(--scale-bar-rest));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    background-color var(--duration-base);
+}
+
+/* activity: the bars dance while somebody speaks */
+.active .bar {
+  background: var(--color-meter-fill);
+  animation: dance var(--duration-bars) var(--ease-soft) infinite;
+  animation-delay: calc(var(--i) * var(--stagger-step) * -1);
+}
+
+/* fill: the lit bars stand at their height */
+.barLit {
+  background: var(--color-meter-fill);
+  transform: scaleY(var(--h));
+}
+
+.warn .barLit {
+  background: var(--color-text-warning);
+}
+
+@keyframes dance {
+  0%,
+  100% {
+    transform: scaleY(var(--scale-bar-rest));
+  }
+
+  50% {
+    transform: scaleY(var(--h));
+  }
+}
+
+/* Reduced motion: the bars do not move; while somebody speaks they are simply lit at their height. */
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .barLit {
+    transition: none;
+  }
+
+  .active .bar {
+    transform: scaleY(var(--h));
+    animation: none;
+  }
 }

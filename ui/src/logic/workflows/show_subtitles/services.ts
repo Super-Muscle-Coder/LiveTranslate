@@ -2,7 +2,7 @@
 // workflow: show_subtitles
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006b
+// last_updated_by: coding-agent@2026-11-01#U006c
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -27,6 +27,12 @@
 //     content: >
 //       The board carries paintTarget (highest seq + its session). The screen acknowledges it only after the browser has
 //       painted the view (two animation frames after the commit); this workflow only validates and forwards the report.
+//   - id: show_subtitles-EXP-U006c
+//     content: >
+//       U-006c S3/S4: the board carries micTrouble ({text, guide} from mic_silent / mic_lost until mic_recovered, a new session or the
+//       end of a session; clear() keeps it because the microphone is still silent) and speechCount (source_partial / source_final received:
+//       a change means somebody is speaking now). Both are the interface tier's own view data built from frames it already received;
+//       the contract has no live sound level, so the bars of the session page are a speech indicator, not a loudness.
 //   - id: show_subtitles-EXP-U006b
 //     content: >
 //       U-006b R6: mic_recovered says "Micro đã hoạt động trở lại." - true for both causes (the sound is back after silence, or the device opened again after a loss). The text is in configs.ts.
@@ -79,6 +85,9 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
   let noticeSeverity: SubtitleBoardView['noticeSeverity'] = null
   let noticeGuide: SubtitleBoardView['noticeGuide'] = null
   let paintTarget: PaintTarget | null = null
+  let micTrouble: SubtitleBoardView['micTrouble'] = null
+  let speechCount = 0
+  let lowQuality: string | null = null
   const listeners = new Set<(view: SubtitleBoardView) => void>()
 
   function lineViewOf(line: LineState): SubtitleLineView {
@@ -103,6 +112,9 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       noticeText,
       noticeSeverity,
       noticeGuide,
+      micTrouble,
+      speechCount,
+      lowQuality,
       paintTarget,
     }
   }
@@ -137,11 +149,13 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     switch (item.kind) {
       case 'source_partial':
         if (line.sourceFinal) return // locked by source_final; a late partial changes nothing
+        speechCount += 1
         line.sourceText = item.text
         line.stableChars = item.stable_prefix_chars ?? 0
         line.sourceLang = item.language
         break
       case 'source_final':
+        speechCount += 1
         line.sourceText = item.text
         line.stableChars = Array.from(item.text).length
         line.sourceFinal = true
@@ -160,11 +174,18 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     noticeText = entry.text
     noticeSeverity = entry.severity
     noticeGuide = entry.guide === 'mic_permission' ? messages.guides.micPermission : null
+    if (notice.code === 'mic_silent' || notice.code === 'mic_lost') micTrouble = { text: entry.text, guide: noticeGuide }
+    else if (notice.code === 'mic_recovered') micTrouble = null
+    if (notice.code === 'low_quality_microphone') lowQuality = entry.text
     if (entry.effect === 'running') {
+      lowQuality = null
+      micTrouble = null
       phase = 'running'
       endedSessionId = null
     } else if (entry.effect === 'ended') {
       phase = 'ended'
+      lowQuality = null
+      micTrouble = null
       endedSessionId = notice.session_id
     }
   }

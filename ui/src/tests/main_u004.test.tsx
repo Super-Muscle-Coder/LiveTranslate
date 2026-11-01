@@ -431,13 +431,15 @@ describe('H1 and W: the stream, through Main', () => {
     expect(engine.calls.filter((c) => c.path === '/session/current')).toHaveLength(reads)
   })
 
-  it('the Mở phiên page shows "Phiên dịch đã dừng." for session_stopped', async () => {
+  it('the Mở phiên page writes nothing about session_stopped (U-006c S2/S8): the button is Start again, no sentence, no alert', async () => {
     await boot()
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0))
     await act(async () => FakeWebSocket.all[0]?.open())
     await act(async () => FakeWebSocket.all[0]?.receive(noticeFrame(1, 'session_stopped')))
     await tab('Mở phiên')
-    expect(await screen.findByText('Phiên dịch đã dừng.')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeTruthy()
+    expect(screen.queryByText('Phiên dịch đã dừng.')).toBeNull()
+    expect(screen.queryAllByRole('alert').filter((a) => /dừng/i.test(a.textContent ?? ''))).toEqual([]) // nothing says it stopped
   })
 
   it('the label "Đang ghi chữ để đo" follows log_text of the running session, not the setting', async () => {

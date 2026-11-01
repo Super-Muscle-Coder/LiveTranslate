@@ -159,6 +159,16 @@ describe('probe (the guidance for each status)', () => {
     expect(loud.kind === 'ok' && loud.view.levelFraction).toBe(1)
   })
 
+  it('the meter fraction is clamped at the quiet end too (U-006c: a level below the floor is empty, never negative)', async () => {
+    const quiet = await (await prepared(() => body('digital_silence', -140))).routers.probe({ deviceId: '' })
+    expect(quiet.kind === 'ok' && quiet.view.levelFraction).toBe(0)
+  })
+
+  it.each(['ok', 'digital_silence', 'too_quiet', 'open_failed'] as const)('the view carries the probe status (%s) for the icon beside the bars', async (status) => {
+    const r = await (await prepared(() => body(status, status === 'open_failed' ? null : -30))).routers.probe({ deviceId: '' })
+    expect(r.kind === 'ok' && r.view.status).toBe(status)
+  })
+
   it('a suspected low-quality (Bluetooth) micro adds the note', async () => {
     const t = await prepared(() => body('ok', -25, true))
     const r = await t.routers.probe({ deviceId: '' })
@@ -301,12 +311,12 @@ describe('start and stop', () => {
     expect(t.savedSelections).toEqual([])
   })
 
-  it('stop sends the running session id, reports the counts, and the session is no longer running', async () => {
+  it('stop sends the running session id, reports no count (U-006c S8), and the session is no longer running', async () => {
     const t = await startedOnce()
     await t.routers.start({ deviceId: '', directionId: 'vi>en' })
     const r = await t.routers.stop()
     expect(t.calls('/session/stop')[0]?.body).toEqual({ session_id: SESSION_ID })
-    expect(r).toEqual({ kind: 'ok', view: { text: `${CFG.stopTexts.user_stop} 4 ${CFG.segmentCountText}.` } })
+    expect(r).toEqual({ kind: 'ok', view: { text: CFG.stopTexts.user_stop } })
     const seen: SessionView[] = []
     t.routers.subscribeSession((v) => seen.push(v))
     expect(seen[0]).toMatchObject({ running: false, canStart: true, canStop: false })

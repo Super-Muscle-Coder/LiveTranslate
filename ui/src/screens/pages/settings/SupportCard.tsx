@@ -34,10 +34,9 @@ export function SupportCard({ recordingText }: { recordingText: boolean }) {
   return (
     <Card id="support" title="Hỗ trợ">
       <Stack gap="sm">
-        <Text text="Gửi báo lỗi" />
         <Text text={support.describe(recordingText)} muted />
         <Stack gap="sm" direction="row">
-          <Button label="Lưu tệp báo lỗi…" busyLabel="Đang lưu…" onPress={() => void support.save()} busy={support.busy} variant="ghost" />
+          <Button label="Lưu tệp báo lỗi…" busyLabel="Đang lưu…" icon="download" onPress={() => void support.save()} busy={support.busy} variant="ghost" />
         </Stack>
         <SaveResult result={support.result} retry={() => void support.save()} />
       </Stack>

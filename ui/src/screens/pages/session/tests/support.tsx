@@ -16,12 +16,14 @@ import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
 export const SESSION = 's20261025T090000-a1b2'
 export const FOLLOW_MS = 10_000
 export const GRACE_MS = 3000
+export const SPEECH_HOLD_MS = 1200
 export const SCREEN_SETTINGS = {
   followResumeMs: FOLLOW_MS,
+  speechActivityHoldMs: SPEECH_HOLD_MS,
   connectionLost: {
     title: 'Ứng dụng đang gặp sự cố',
-    message: 'Phần dịch của Live Translate đã ngừng phản hồi. Ứng dụng đang tự kết nối lại. Nếu không được, hãy đóng rồi mở lại Live Translate.',
-    progressText: 'Đang kết nối lại…',
+    message: 'Đang thử kết nối lại.',
+    giveUpMessage: 'Không kết nối lại được. Hãy đóng rồi mở lại ứng dụng.',
     retryLabel: 'Thử lại ngay',
     graceMs: GRACE_MS,
   },
@@ -84,6 +86,7 @@ export const machineReady: MachineView = {
 }
 
 export const probeView = (over: Partial<ProbeView> = {}): ProbeView => ({
+  status: 'ok',
   severity: 'ok',
   statusText: 'Micro thu được tiếng bình thường.',
   levelFraction: 0.66,
@@ -121,6 +124,9 @@ export const board = (over: Partial<SubtitleBoardView> = {}): SubtitleBoardView 
   noticeText: null,
   noticeSeverity: null,
   noticeGuide: null,
+  micTrouble: null,
+  lowQuality: null,
+  speechCount: 0,
   paintTarget: { seq: 5, sessionId: SESSION },
   ...over,
 })

@@ -91,7 +91,6 @@ export const CHOOSE_SESSION_CONFIGS = {
     source_ended: 'Phiên đã dừng vì nguồn âm thanh kết thúc.',
     error: 'Phiên đã dừng vì có lỗi.',
   },
-  segmentCountText: 'câu đã chốt',
   // What a notice says about the session (data_schema session_notice). One entry for each notice_code.
   noticeEffects: {
     session_ready: 'running',
@@ -131,7 +130,7 @@ export const CHOOSE_SESSION_CONFIGS = {
   // plan U-004 L3: said next to the "Thử micro" button, always (a probe made in silence can still read "ok")
   probeReminder: 'Hãy nói bình thường trong lúc thử.',
   bluetoothNote:
-    'Micro có vẻ chất lượng thấp (thường gặp ở tai nghe Bluetooth): nhận dạng có thể kém chính xác. Hãy dùng micro có dây hoặc micro của máy.',
+    'Micro có vẻ chất lượng thấp. Thử micro có dây.',
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {

@@ -45,7 +45,7 @@ describe('L3: the reminder and the Bluetooth advice', () => {
 
   it('a suspected Bluetooth micro is told to use a wired or the built-in micro', async () => {
     const view = await probeWith('ok', -25, true)
-    expect(view.qualityNote).toContain('micro có dây')
-    expect(view.qualityNote).toContain('micro của máy')
+    expect(view.qualityNote).toBe('Micro có vẻ chất lượng thấp. Thử micro có dây.') // V7: the same words as the session notice
+    expect(view.qualityNote!.length).toBeLessThan(60) // V7: one short sentence + one short advice
   })
 })

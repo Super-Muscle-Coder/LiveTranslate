@@ -1,0 +1,16 @@
+.state {
+  margin: auto;
+  color: var(--color-text-dim);
+  opacity: var(--opacity-tentative);
+}
+
+.glyph {
+  display: inline-flex;
+  inline-size: var(--size-empty-icon);
+  block-size: var(--size-empty-icon);
+}
+
+.glyph > svg {
+  inline-size: 100%;
+  block-size: 100%;
+}

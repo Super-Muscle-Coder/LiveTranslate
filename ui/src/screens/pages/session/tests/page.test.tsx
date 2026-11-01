@@ -38,7 +38,11 @@ const click = async (name: string) => {
     fireEvent.click(button(name))
   })
 }
-const ready = () => screen.findByLabelText('Micro')
+const ready = () => screen.findByLabelText('Chọn micro')
+// the lines as drawn; the same settled sentences are also in the log for screen readers (a second copy, hidden)
+const stage = () => screen.getByRole('region', { name: 'Dòng phụ đề' })
+const drawn = (text: string) => within(stage()).getByText(text)
+const notDrawn = (text: string) => expect(within(stage()).queryByText(text)).toBeNull()
 
 describe('opening the page (prepare)', () => {
   it('ok: two cards, the saved choices selected, Start enabled and no Stop button', async () => {
@@ -51,17 +55,19 @@ describe('opening the page (prepare)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Mở phiên' })).toBeTruthy()
   })
 
-  it('the cards are named and the page has no big visible title', async () => {
+  it('the controls are named (no card titles) and the page has no big visible title', async () => {
     mount()
     await ready()
-    expect(screen.getByLabelText('Chiều dịch')).toBeTruthy()
+    expect(screen.getByLabelText('Chọn chiều dịch')).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Micro' })).toBeNull() // U-006c: no card around the controls, no card title
+    expect(screen.queryByRole('heading', { name: 'Chiều dịch' })).toBeNull()
     expect(screen.getByRole('heading', { level: 1 }).className).toBe('lt-visually-hidden')
   })
 
   it('rejected (system): the message is shown, no cards', async () => {
     mount({ fakes: { prepare: vi.fn(async () => sys('ERR_INTERNAL', 'Engine báo lỗi nội bộ.')) } })
     expect((await screen.findByRole('alert')).textContent).toBe('Engine báo lỗi nội bộ.')
-    expect(screen.queryByLabelText('Micro')).toBeNull()
+    expect(screen.queryByLabelText('Chọn micro')).toBeNull()
   })
 
   it('unreachable: the message and a retry that calls prepare again, without typing anything', async () => {
@@ -79,7 +85,7 @@ describe('opening the page (prepare)', () => {
   it('contract_violation: the message, no cards, and nothing that looks like success', async () => {
     mount({ fakes: { prepare: vi.fn(async () => ({ kind: 'contract_violation', message: 'Engine trả về dữ liệu không đúng hợp đồng.' })) } })
     expect((await screen.findByRole('alert')).textContent).toBe('Engine trả về dữ liệu không đúng hợp đồng.')
-    expect(screen.queryByLabelText('Micro')).toBeNull()
+    expect(screen.queryByLabelText('Chọn micro')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Bắt đầu' })).toBeNull()
   })
 
@@ -129,36 +135,41 @@ describe('opening the page (prepare)', () => {
 })
 
 describe('probe the micro', () => {
-  it('ok: a level meter, the status sentence in the Micro card, and no alert', async () => {
+  const fillMeter = () => document.querySelector('[data-mode="fill"]')
+  const litBars = () => fillMeter()?.querySelectorAll('[class*="barLit"]').length ?? 0
+
+  it('ok: the bars fill to the measured level and stay, the check mark is shown, the sentence is only for assistive technology, no alert', async () => {
     const t = mount()
     await ready()
     await click('Thử micro')
     expect(t.chooseSession.probe).toHaveBeenCalledWith({ deviceId: '' })
-    const meter = await screen.findByRole('meter')
-    expect(meter.getAttribute('aria-valuenow')).toBe('66')
-    expect(screen.getByText('-20,0 dBFS')).toBeTruthy()
+    await waitFor(() => expect(fillMeter()).not.toBeNull())
+    expect(litBars()).toBe(Math.round(0.66 * 16))
     const sentence = screen.getByText('Micro thu được tiếng bình thường.')
-    expect(sentence.closest('section')?.getAttribute('aria-labelledby')).toBe('mic-heading')
+    expect(sentence.className).toBe('lt-visually-hidden') // said, not drawn (S2)
+    expect(sentence.getAttribute('role')).toBe('status')
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.querySelector('[data-mode="fill"] svg')).not.toBeNull() // the check mark
   })
 
   it.each([
     ['too_quiet', 'warning', 'Tiếng thu được quá nhỏ.'],
     ['digital_silence', 'problem', 'Micro không thu được chút tiếng nào.'],
     ['open_failed', 'problem', 'Không mở được micro này.'],
-  ] as const)('%s: its advice is shown as an alert (not only by colour)', async (_n, severity, text) => {
-    mount({ fakes: { probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ severity, statusText: text, levelFraction: null, levelText: null }) })) } })
+  ] as const)('%s: its advice is shown as an alert (not only by colour)', async (status, severity, text) => {
+    mount({ fakes: { probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ status, severity, statusText: text, levelFraction: null, levelText: null }) })) } })
     await ready()
     await click('Thử micro')
     expect((await screen.findByRole('alert')).textContent).toBe(text)
-    expect(screen.queryByRole('meter')).toBeNull() // nothing was measured: no empty bar
+    expect(litBars()).toBe(0) // nothing was measured: no lit bar
   })
 
-  it('a suspected low-quality micro adds a second note', async () => {
+  it('a suspected low-quality micro from the probe is the ONE light line under the strip (a polite status, not an alert)', async () => {
     mount({ fakes: { probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ qualityNote: 'Micro có vẻ chất lượng thấp.' }) })) } })
     await ready()
     await click('Thử micro')
-    expect((await screen.findByRole('alert')).textContent).toBe('Micro có vẻ chất lượng thấp.')
+    expect((await screen.findByText('Micro có vẻ chất lượng thấp.')).closest('[role="status"]')).not.toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('rejected (system): the sentence of the code', async () => {
@@ -180,7 +191,7 @@ describe('probe the micro', () => {
     await screen.findByText('Không kết nối được tới engine.')
     await click('Thử micro lại')
     expect(probe).toHaveBeenNthCalledWith(2, { deviceId: 'WASAPI||USB Mic' })
-    expect(await screen.findByRole('meter')).toBeTruthy()
+    await waitFor(() => expect(fillMeter()).not.toBeNull())
   })
 
   it('contract_violation: the message, no meter', async () => {
@@ -188,7 +199,7 @@ describe('probe the micro', () => {
     await ready()
     await click('Thử micro')
     expect((await screen.findByRole('alert')).textContent).toContain('không đúng hợp đồng')
-    expect(screen.queryByRole('meter')).toBeNull()
+    expect(fillMeter()).toBeNull()
   })
 
   it('the old reminder under the button is gone', async () => {
@@ -242,7 +253,8 @@ describe('the one main button: Start, Starting, Stop', () => {
     const t = mount({ fakes: { start } })
     await ready()
     await click('Bắt đầu')
-    const starting = button('Đang khởi động…')
+    const starting = button('Bắt đầu (đang khởi động)')
+    expect(starting.dataset.state).toBe('starting')
     expect(starting.disabled).toBe(true)
     expect(starting.getAttribute('aria-busy')).toBe('true')
     fireEvent.click(starting)
@@ -251,7 +263,7 @@ describe('the one main button: Start, Starting, Stop', () => {
     await act(async () => release({ kind: 'ok', view: running }))
     t.pushSession(running)
     expect(button('Dừng').disabled).toBe(false)
-    expect(screen.queryByRole('button', { name: /Đang khởi động/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /đang khởi động/ })).toBeNull()
   })
 
   it('the label is tied to the call, not to a timer: a call that takes long keeps it, a call that ends removes it at once', async () => {
@@ -267,7 +279,7 @@ describe('the one main button: Start, Starting, Stop', () => {
       await act(async () => {
         vi.advanceTimersByTime(60_000)
       })
-      expect(button('Đang khởi động…')).toBeTruthy()
+      expect(button('Bắt đầu (đang khởi động)')).toBeTruthy()
       await act(async () => release(sysRejected()))
       expect(button('Bắt đầu').disabled).toBe(false)
     } finally {
@@ -307,6 +319,7 @@ describe('the one main button: Start, Starting, Stop', () => {
     expect(screen.queryByText(/Phiên đã bắt đầu/)).toBeNull()
     expect(selectedValue('Chọn chiều dịch')).toBe('vi>en')
     expect(button('Bắt đầu').disabled).toBe(false)
+    expect(button('Bắt đầu').dataset.state).toBe('error') // the warning triangle, not only the sentence
   })
 
   it('unreachable: a retry sends the same draft again without typing it again', async () => {
@@ -335,16 +348,16 @@ describe('the one main button: Start, Starting, Stop', () => {
 const sysRejected = () => sys('ERR_INTERNAL', 'Lỗi.')
 
 describe('stop', () => {
-  const stopped = (text = 'Đã dừng phiên. 4 câu đã chốt.') => vi.fn(async () => ({ kind: 'ok', view: { text } }))
+  const stopped = (text = 'Đã dừng phiên.') => vi.fn(async () => ({ kind: 'ok', view: { text } }))
 
-  it('ok: the summary sentence is plain information (a status, not a warning)', async () => {
+  it('ok: nothing is written about the stop (U-006c S8: no count, no sentence); the state goes back to idle', async () => {
     const t = mount({ fakes: { stop: stopped() }, session: running })
     await ready()
     await click('Dừng')
     expect(t.chooseSession.stop).toHaveBeenCalled()
-    const sentence = await screen.findByText('Đã dừng phiên. 4 câu đã chốt.')
-    expect(sentence.getAttribute('role')).toBe('status')
-    expect(screen.queryByText('▲')).toBeNull()
+    expect(screen.queryByText(/đã chốt/)).toBeNull()
+    expect(screen.queryByText(/Đã dừng phiên/)).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('while stopping the button shows it is busy and cannot be pressed again', async () => {
@@ -369,14 +382,14 @@ describe('stop', () => {
     const stop = vi
       .fn()
       .mockResolvedValueOnce({ kind: 'unreachable', message: 'Không kết nối được tới engine.' })
-      .mockResolvedValue({ kind: 'ok', view: { text: 'Đã dừng phiên. 0 câu đã chốt.' } })
+      .mockResolvedValue({ kind: 'ok', view: { text: 'Đã dừng phiên.' } })
     mount({ fakes: { stop }, session: running })
     await ready()
     await click('Dừng')
     await screen.findByText('Không kết nối được tới engine.')
     await click('Thử dừng lại')
     expect(stop).toHaveBeenCalledTimes(2)
-    expect(await screen.findByText('Đã dừng phiên. 0 câu đã chốt.')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Không kết nối được tới engine.')).toBeNull())
   })
 
   it('contract_violation: the message and no "stopped" sentence', async () => {
@@ -457,17 +470,16 @@ describe('the Windows microphone permission (plan U-004 L1-L3, redesigned in U-0
   const blockedProbe = () =>
     vi.fn(async () => ({
       kind: 'ok',
-      view: probeView({ severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, levelText: null, guide }),
+      view: probeView({ status: 'digital_silence', severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, levelText: null, guide }),
     }))
 
-  it.each([['digital_silence'], ['open_failed']] as const)('%s: one warning inside the Micro card - title, sentence, the button, and the steps closed under "Làm thủ công"', async () => {
+  it.each([['digital_silence'], ['open_failed']] as const)('%s: one warning - title, sentence, the button, and the steps closed under "Làm thủ công"', async () => {
     mount({ fakes: { probe: blockedProbe() } })
     await ready()
     await click('Thử micro')
     const alert = await screen.findByRole('alert')
     expect(within(alert).getByText('Không mở được micro')).toBeTruthy()
     expect(within(alert).getByText('Micro không thu được chút tiếng nào.')).toBeTruthy()
-    expect(alert.closest('section')?.getAttribute('aria-labelledby')).toBe('mic-heading')
     const details = alert.querySelector('details') as HTMLDetailsElement
     expect(details.open).toBe(false)
     expect(within(details).getByText('Làm thủ công')).toBeTruthy()
@@ -510,29 +522,27 @@ describe('the Windows microphone permission (plan U-004 L1-L3, redesigned in U-0
     mount()
     await ready()
     await click('Thử micro')
-    await screen.findByRole('meter')
+    await waitFor(() => expect(document.querySelector('[data-mode="fill"]')).not.toBeNull())
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('mic_silent during a session comes with the same warning, in the Micro card', async () => {
+  it('mic_silent during a session comes with the same warning', async () => {
     const t = mount()
     await ready()
-    t.push(board({ noticeText: 'Micro đang im lặng.', noticeSeverity: 'warning', noticeGuide: guide }))
+    t.push(board({ noticeText: 'Micro đang im lặng.', noticeSeverity: 'warning', noticeGuide: guide, micTrouble: { text: 'Micro đang im lặng.', guide } }))
     await frame()
     const alert = screen.getAllByRole('alert').find((a) => a.textContent?.includes('Micro đang im lặng.'))
     expect(alert).toBeTruthy()
-    expect(alert?.closest('section')?.getAttribute('aria-labelledby')).toBe('mic-heading')
     expect(screen.getByRole('link', { name: 'Mở cài đặt quyền micro' })).toBeTruthy()
   })
 
-  it('a notice of the session without a guide is a plain notice in the Micro card', async () => {
+  it('a notice of the session without a guide is a plain notice', async () => {
     const t = mount()
     await ready()
-    t.push(board({ noticeText: 'Mất micro, đang chờ kết nối lại.', noticeSeverity: 'warning' }))
+    t.push(board({ noticeText: 'Mất micro, đang chờ kết nối lại.', noticeSeverity: 'warning', micTrouble: { text: 'Mất micro, đang chờ kết nối lại.', guide: null } }))
     await frame()
-    const notice = screen.getByText('Mất micro, đang chờ kết nối lại.')
-    expect(notice.closest('section')?.getAttribute('aria-labelledby')).toBe('mic-heading')
+    expect(screen.getByText('Mất micro, đang chờ kết nối lại.')).toBeTruthy()
     expect(screen.queryByRole('link')).toBeNull()
   })
 
@@ -547,17 +557,20 @@ describe('the Windows microphone permission (plan U-004 L1-L3, redesigned in U-0
 })
 
 describe('the Phụ đề panel: what is painted', () => {
-  const stage = () => screen.getByRole('region', { name: 'Dòng phụ đề' })
-
-  it('says what to do until the first board, then shows the final source line and its translation', async () => {
+  it('empty: one dim glyph and NO instruction sentence (S2); the region keeps its name; then the final source line and its translation', async () => {
     const t = mount()
-    expect(screen.queryByText('Xin chào.')).toBeNull()
-    expect(screen.getByText('Bấm Bắt đầu rồi nói — phụ đề hiện ở đây.')).toBeTruthy()
+    notDrawn('Xin chào.')
+    expect(screen.queryByText(/Bấm Bắt đầu/)).toBeNull()
+    expect(screen.queryByText(/phụ đề hiện ở đây/)).toBeNull()
+    const group = screen.getByRole('group', { name: 'Các dòng phụ đề' })
+    const glyph = group.querySelector('svg')
+    expect(glyph).not.toBeNull()
+    expect(glyph?.closest('[aria-hidden="true"]')).not.toBeNull()
     t.push(board())
     await frame()
-    expect(screen.getByText('Xin chào.')).toBeTruthy()
-    expect(screen.getByText('Hello.')).toBeTruthy()
-    expect(screen.queryByText('Bấm Bắt đầu rồi nói — phụ đề hiện ở đây.')).toBeNull()
+    expect(drawn('Xin chào.')).toBeTruthy()
+    expect(drawn('Hello.')).toBeTruthy()
+    expect(group.querySelector('svg')).toBeNull() // the glyph is gone once there is a line
   })
 
   it('the old sentence that names the set-up page is gone', async () => {
@@ -569,23 +582,27 @@ describe('the Phụ đề panel: what is painted', () => {
     const t = mount()
     t.push(board({ lines: [line({ sourceStable: 'xin chào', sourceTentative: ' các', sourceFinal: false, translation: null })] }))
     await frame()
-    const stable = screen.getByText('xin chào')
-    const tentative = screen.getByText('các')
+    const stable = drawn('xin chào')
+    const tentative = drawn('các')
     expect(stable).not.toBe(tentative)
     expect(stable.parentElement).toBe(tentative.parentElement)
   })
 
-  it('only settled lines are exposed to screen readers: the tentative one is aria-hidden; the live region exists from the start', async () => {
+  it('screen readers: the lines are drawn only (aria-hidden); the log exists from the start and holds the SETTLED sentences only (S5)', async () => {
     const t = mount()
-    expect(stage().getAttribute('aria-live')).toBe('polite')
+    const log = () => screen.getByRole('log', { name: 'Câu đã chốt' })
+    expect(log().textContent).toBe('')
+    expect(stage().getAttribute('aria-live')).toBeNull() // no second announcement of the same lines
     t.push(
       board({
         lines: [line({ key: 'a', sourceStable: 'đã chốt', translation: null }), line({ key: 'b', sourceStable: 'đang nói', sourceFinal: false, translation: null })],
       }),
     )
     await frame()
-    expect(screen.getByText('đã chốt').closest('[aria-hidden]')).toBeNull()
-    expect(screen.getByText('đang nói').closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(within(log()).getByText('đã chốt')).toBeTruthy()
+    expect(within(log()).queryByText('đang nói')).toBeNull() // a tentative text is never read out
+    expect(drawn('đang nói').closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(drawn('đã chốt').closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('show_source_line = false hides the source once there is a translation, but never leaves a line empty', async () => {
@@ -593,9 +610,9 @@ describe('the Phụ đề panel: what is painted', () => {
     await act(async () => undefined)
     t.push(board({ lines: [line({ key: 'a', sourceStable: 'có bản dịch', translation: 'translated' }), line({ key: 'b', sourceStable: 'chưa dịch', translation: null })] }))
     await frame()
-    expect(screen.queryByText('có bản dịch')).toBeNull()
-    expect(screen.getByText('translated')).toBeTruthy()
-    expect(screen.getByText('chưa dịch')).toBeTruthy()
+    notDrawn('có bản dịch')
+    expect(drawn('translated')).toBeTruthy()
+    expect(drawn('chưa dịch')).toBeTruthy()
   })
 
   it('font scale and theme come from the settings: a dark scope and --subtitle-scale on the lines', async () => {
@@ -619,7 +636,7 @@ describe('the Phụ đề panel: what is painted', () => {
     const t = mount()
     t.push(board({ phase: 'ended', phaseText: 'Phiên đã dừng' }))
     await frame()
-    expect(screen.queryByText('▲')).toBeNull()
+    notDrawn('▲')
   })
 })
 
@@ -629,8 +646,8 @@ describe('painting and acknowledging (plan Q1)', () => {
     t.push(board({ lines: [line({ sourceStable: 'bản cũ', translation: null })], paintTarget: { seq: 1, sessionId: SESSION } }))
     t.push(board({ lines: [line({ sourceStable: 'bản mới', translation: null })], paintTarget: { seq: 2, sessionId: SESSION } }))
     await frame()
-    expect(screen.queryByText('bản cũ')).toBeNull()
-    expect(screen.getByText('bản mới')).toBeTruthy()
+    notDrawn('bản cũ')
+    expect(drawn('bản mới')).toBeTruthy()
   })
 
   it('NOTHING is acknowledged before the browser has painted: not on receipt, not on commit, only two frames later', async () => {
@@ -638,7 +655,7 @@ describe('painting and acknowledging (plan Q1)', () => {
     t.push(board())
     expect(t.showSubtitles.acknowledgeRendered).not.toHaveBeenCalled()
     await frame()
-    expect(screen.getByText('Xin chào.')).toBeTruthy()
+    expect(drawn('Xin chào.')).toBeTruthy()
     expect(t.showSubtitles.acknowledgeRendered).not.toHaveBeenCalled()
     await frame()
     expect(t.showSubtitles.acknowledgeRendered).not.toHaveBeenCalled()
@@ -706,7 +723,7 @@ describe('settings result kinds', () => {
     t.push(board())
     await frame()
     expect((await screen.findByRole('alert')).textContent).toBe('Engine báo lỗi nội bộ khi đọc hoặc lưu cài đặt.')
-    expect(screen.getByText('Xin chào.')).toBeTruthy()
+    expect(drawn('Xin chào.')).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Dòng phụ đề' }).style.getPropertyValue('--subtitle-scale')).toBe('1')
   })
 

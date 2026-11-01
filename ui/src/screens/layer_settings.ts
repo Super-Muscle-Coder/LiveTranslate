@@ -4,11 +4,13 @@ import { createContext, useContext } from 'react'
 export type ScreenSettings = {
   // how long the subtitle panel waits, scrolled up and still, before it goes back to the newest line
   followResumeMs: number
+  // the bar of the session page stays lit this long (ms) after the newest source text arrived
+  speechActivityHoldMs: number
   // the dialog over the page when the connection to the engine is lost (U-006b R5)
   connectionLost: {
     title: string
     message: string
-    progressText: string
+    giveUpMessage: string
     retryLabel: string
     graceMs: number
   }

@@ -89,8 +89,8 @@ export function AppRoot({ launchView, enabledPages, settings }: AppRootProps) {
       {showLost ? (
         <AlertDialog
           title={settings.connectionLost.title}
-          message={settings.connectionLost.message}
-          progressText={lostConnection.trying ? settings.connectionLost.progressText : null}
+          message={lostConnection.trying ? settings.connectionLost.message : settings.connectionLost.giveUpMessage}
+          progressText={null}
           actionLabel={settings.connectionLost.retryLabel}
           onAction={() => void lostConnection.retry()}
           busy={lostConnection.retrying}

@@ -8,7 +8,7 @@
 .sourceAlone,
 .translation {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   line-height: var(--line-height-md);
 }
 
@@ -31,4 +31,35 @@
 
 .tentative {
   opacity: var(--opacity-tentative);
+}
+
+/* The sentence being spoken keeps room for two rows, so the board does not jump as words arrive. */
+.room {
+  min-block-size: calc(var(--subtitle-min-lines) * 1lh);
+}
+
+/* New words slide in once (transform + opacity). Words already on screen never animate again. */
+.fresh {
+  display: inline-block;
+  white-space: pre-wrap;
+  animation: word-in var(--duration-word) var(--ease-out) 1 both;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-word));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced motion: new words appear without moving. */
+@media (prefers-reduced-motion: reduce) {
+  .fresh {
+    animation: none;
+  }
 }

@@ -110,7 +110,7 @@ describe('what the card says about the contents (only what the contract says)', 
   it('says no audio; says text is there only if the session recorded text', () => {
     const normal = t.routers.supportText(false)
     expect(normal).toContain('Không có âm thanh')
-    expect(normal).toMatch(/chỉ có nếu phiên đã bật chế độ ghi chữ/)
+    expect(normal).toMatch(/chỉ có nếu đã bật ghi chữ/)
     expect(normal).not.toMatch(/không có (lời nói|chữ)/i) // no flat denial that the contract does not make
   })
 

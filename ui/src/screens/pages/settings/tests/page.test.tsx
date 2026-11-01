@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ExportDiagnosticsUiRouters } from '../../../../logic/workflows/export_diagnostics_ui/routers'
 import type { ManageSettingsUiRouters, SettingsView, ViewResult } from '../../../../logic/workflows/manage_settings_ui/routers'
 import { dragSlider, releaseSlider, slider } from '../../../../tests/slider_support'
+import { readFileSync } from 'node:fs'
+import { unlisted, visibleStrings } from '../../../../tests/visible_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SettingsPage } from '../SettingsPage'
@@ -96,7 +98,7 @@ describe('opening the page', () => {
     expect(size.getAttribute('aria-valuetext')).toBe('100%')
     expect(screen.getByText('100%')).toBeTruthy()
     const group = screen.getByRole('radiogroup', { name: 'Màu cửa sổ phụ đề' })
-    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Theo hệ thống', 'Tối', 'Sáng'])
+    expect(within(group).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Theo hệ thống', 'Tối', 'Sáng']) // icons only (S7): the name is the aria-label and the tooltip
     expect(radio('Theo hệ thống').getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('switch', { name: 'Hiện câu gốc' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('Xin chào các bạn.')).toBeTruthy()
@@ -368,5 +370,83 @@ describe('recording of text (R2): a way out whenever it is on', () => {
     mount()
     await ready()
     expect(screen.getByText('SUPPORT-NORMAL')).toBeTruthy()
+  })
+})
+
+// U-006c S2: the text a person sees on the settings page, against an allowlist (names of controls, values, a warning that needs an action).
+describe('visible text of the settings page', () => {
+  const NORMAL: Record<string, string> = {
+    'Phụ đề': '(name) title of the card',
+    'Cỡ chữ': '(name) of the slider',
+    '100%': '(value) of the slider',
+    'Hiện câu gốc': '(name) of the switch; its description is gone (S2)',
+    'Xem trước': '(name) title of the card',
+    'Xin chào các bạn.': '(content) the sample sentence of the preview',
+    'Hello, everyone.': '(content) its translation',
+    'Hỗ trợ': '(name) title of the card',
+    'SUPPORT-NORMAL': '(sentence) one line, true to the contract (U-006b R4)',
+    'Lưu tệp báo lỗi…': '(name) of the one button',
+  }
+
+  it('normal: no page title, no description under the switch, the colour group is icons only', async () => {
+    mount()
+    await ready()
+    expect(unlisted(visibleStrings(), NORMAL)).toEqual([])
+    expect(screen.getByRole('heading', { level: 1 }).className).toBe('lt-visually-hidden')
+  })
+
+  it('measurement mode: the warning row with its switch, and the support sentence for recording', async () => {
+    mount({}, view({ measurementMode: true }))
+    await ready()
+    const allow: Record<string, string> = { ...NORMAL }
+    delete allow['SUPPORT-NORMAL']
+    Object.assign(allow, {
+      'Đang ghi chữ để đo': '(warning title) text is being recorded',
+      'Chữ nhận dạng và bản dịch của phiên đang được ghi vào nhật ký trên máy này (dùng để đo chất lượng). Tắt khi dùng bình thường.': '(warning that needs action)',
+      'Ghi chữ để đo': '(name) of the switch that turns it off',
+      'SUPPORT-RECORDING': '(sentence) the file may hold the words',
+    })
+    expect(unlisted(visibleStrings(), allow)).toEqual([])
+  })
+
+  it('a saved change is said to assistive technology only', async () => {
+    mount()
+    await ready()
+    dragSlider('Cỡ chữ', 160)
+    await releaseSlider('Cỡ chữ')
+    const saved = await screen.findByText('Đã lưu cài đặt.')
+    expect(saved.className).toBe('lt-visually-hidden')
+    expect(visibleStrings().join(' ')).not.toContain('Đã lưu cài đặt.')
+  })
+})
+
+// V1: the preview shows both lines at 100% without scrolling: its height follows the content, with a named cap.
+describe('the preview frame', () => {
+  it('the stage keeps its theme frame (class framed, which paints the theme background) and drops only the minimum height (fit)', async () => {
+    mount({}, view({ theme: 'light' }))
+    await ready()
+    const stage = document.querySelector('[aria-label="Xem thử phụ đề"]') as HTMLElement
+    expect(stage.className).toContain('framed')
+    expect(stage.className).toContain('fit')
+    expect(stage.className).not.toContain('bare')
+    // the stage sits INSIDE the theme scope, the frame around the scope does not: the background comes from the scope
+    expect(stage.closest('[data-theme]')?.getAttribute('data-theme')).toBe('light')
+    const frame = stage.closest('[aria-hidden="true"]') as HTMLElement
+    expect(frame.contains(stage.closest('[data-theme]'))).toBe(true)
+    expect(within(frame).getByText('Xin chào các bạn.')).toBeTruthy()
+    expect(within(frame).getByText('Hello, everyone.')).toBeTruthy()
+  })
+
+  it('the frame has a cap from a named token and scrolls only past it; it has no fixed height, and words are not broken in the middle', () => {
+    const frame = readFileSync('src/kit/components/PreviewFrame/PreviewFrame.module.css', 'utf8')
+    expect(frame).toMatch(/max-block-size:\s*var\(--size-preview-max\)/)
+    expect(frame).toMatch(/overflow:\s*auto/)
+    expect(frame).not.toMatch(/(^|[^-])(block-size|height|min-block-size|min-height):/)
+    const line = readFileSync('src/kit/components/SubtitleLine/SubtitleLine.module.css', 'utf8')
+    expect(line).toMatch(/overflow-wrap:\s*break-word/)
+    expect(line).not.toMatch(/overflow-wrap:\s*anywhere|word-break:\s*break-all/)
+    const tokens = readFileSync('src/kit/tokens/tokens.css', 'utf8')
+    // the cap holds both lines of the large sample: source 2rem + translation 2.75rem at line-height 1.5, a gap, and the padding
+    expect(tokens).toMatch(/--base-height-preview-max:\s*16rem/)
   })
 })

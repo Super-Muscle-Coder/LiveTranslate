@@ -1,0 +1,46 @@
+import { Icon } from '../Icon/Icon'
+import type { IconName } from '../Icon/Icon'
+import styles from './RecordButton.module.css'
+
+export type RecordState = 'idle' | 'starting' | 'listening' | 'nosound' | 'error'
+
+export type RecordButtonProps = {
+  state: RecordState
+  // the one word drawn: "Bắt đầu" or "Dừng" (what pressing does)
+  label: string
+  // the accessible name; when it is not given the label is the name
+  ariaLabel?: string | undefined
+  onPress: () => void
+  disabled?: boolean
+  // the press is being worked on (stopping): locked, and said to assistive technology
+  busy?: boolean
+}
+
+// One glyph, one colour and one kind of motion for each state, so the state never rests on colour alone.
+const GLYPH: Record<RecordState, IconName> = {
+  idle: 'mic',
+  starting: 'spinner',
+  listening: 'stop',
+  nosound: 'mic-off',
+  error: 'warning',
+}
+
+export function RecordButton({ state, label, ariaLabel, onPress, disabled = false, busy = false }: RecordButtonProps) {
+  const locked = disabled || busy || state === 'starting'
+  return (
+    <button
+      type="button"
+      className={`${styles.button} ${styles[state]}`}
+      data-state={state}
+      aria-label={ariaLabel}
+      aria-busy={state === 'starting' || busy}
+      disabled={locked}
+      onClick={onPress}
+    >
+      <span className={styles.glyph}>
+        <Icon name={GLYPH[state]} size="md" />
+      </span>
+      <span>{label}</span>
+    </button>
+  )
+}

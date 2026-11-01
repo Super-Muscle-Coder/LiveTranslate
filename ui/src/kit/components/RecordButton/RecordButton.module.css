@@ -1,0 +1,138 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-block-size: var(--size-record-min);
+  min-inline-size: var(--size-button-min);
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-width-md) solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base),
+    color var(--duration-base),
+    border-color var(--duration-base);
+}
+
+.button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-focus);
+  outline-offset: var(--border-width-focus);
+}
+
+.glyph {
+  position: relative;
+  display: inline-flex;
+}
+
+/* idle: a microphone, blue, still */
+.idle {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.idle:hover {
+  background: var(--color-accent-hover);
+}
+
+/* starting: a turning arc, grey, the button is locked */
+.starting {
+  background: var(--color-accent-busy);
+  color: var(--color-text-muted);
+  cursor: progress;
+}
+
+/* listening: a stop square, red, a ring that spreads from the glyph */
+.listening {
+  border-color: var(--color-record);
+  background: var(--color-surface-record);
+  color: var(--color-record);
+}
+
+.listening .glyph::after {
+  position: absolute;
+  inset: 0;
+  border: var(--size-record-ring) solid var(--color-record);
+  border-radius: 50%;
+  content: '';
+  animation: wave var(--duration-wave) var(--ease-out) infinite;
+}
+
+/* nosound: a crossed microphone, amber, breathing slowly (the session runs but no sound arrives) */
+.nosound {
+  border-color: var(--color-border-warning);
+  background: var(--color-surface-warning);
+  color: var(--color-text-warning);
+  animation: breath var(--duration-breath) var(--ease-soft) infinite;
+}
+
+/* error: a warning triangle, red, shakes once */
+.error {
+  border-color: var(--color-record);
+  background: transparent;
+  color: var(--color-record);
+  animation: shake var(--duration-shake) var(--ease-out) 1;
+}
+
+@keyframes wave {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(var(--scale-wave));
+  }
+}
+
+@keyframes breath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(var(--scale-breath));
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(calc(var(--distance-shake) * -1));
+  }
+
+  75% {
+    transform: translateX(var(--distance-shake));
+  }
+}
+
+/* Reduced motion: no ring, no breathing, no shake; the glyph and the colour still tell the state. */
+@media (prefers-reduced-motion: reduce) {
+  .listening .glyph::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .nosound {
+    animation: none;
+  }
+
+  .error {
+    animation: none;
+  }
+
+  .button {
+    transition: none;
+  }
+}

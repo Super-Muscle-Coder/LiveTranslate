@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Icon } from '../Icon/Icon'
+import type { IconName } from '../Icon/Icon'
 import styles from './Select.module.css'
 
 export type SelectOption = { value: string; label: string }
@@ -20,6 +21,8 @@ export type SelectProps = {
   hideLabel?: boolean
   // true: the field takes the free width of a row of controls (it wraps to its own line when the row is narrow)
   grow?: boolean
+  // a glyph before the value (what the field is: a microphone, a direction...)
+  icon?: IconName
 }
 
 // How long the letters typed to jump to an option are remembered.
@@ -40,6 +43,7 @@ export function Select({
   emptyLabel = '',
   hideLabel = false,
   grow = false,
+  icon,
 }: SelectProps) {
   const reactId = useId()
   const labelId = `${id}-label`
@@ -174,6 +178,11 @@ export function Select({
           onBlur={closeList}
           onKeyDown={onKeyDown}
         >
+          {icon === undefined ? null : (
+            <span className={styles.lead}>
+              <Icon name={icon} size="sm" />
+            </span>
+          )}
           <span className={styles.shown}>{shown}</span>
           <span className={open ? styles.chevronOpen : styles.chevron}>
             <Icon name="chevron-down" size="sm" />

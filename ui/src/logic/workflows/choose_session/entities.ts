@@ -156,6 +156,8 @@ export type DeviceListView = {
 export type ProbeSeverity = 'ok' | 'warning' | 'problem'
 
 export type ProbeView = {
+  // the probe's own verdict, for the icon beside the meter
+  status: MicProbeResult['status']
   severity: ProbeSeverity
   // what happened and what to do, one or two sentences
   statusText: string

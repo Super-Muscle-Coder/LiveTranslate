@@ -177,7 +177,7 @@ describe('Main with valid launch values', () => {
 
     expect(screen.getByText('Số khung đã nhận').nextSibling?.textContent).toBe('1')
     fireEvent.click(screen.getByRole('button', { name: 'Mở phiên' }))
-    expect(await screen.findByText('CÂU PHỤ ĐỀ RIÊNG TƯ')).toBeTruthy()
+    expect((await screen.findAllByText('CÂU PHỤ ĐỀ RIÊNG TƯ')).length).toBeGreaterThan(0) // drawn, and (settled) in the log for screen readers
     // painted (two animation frames after the commit) -> exactly one render_ack for seq 7
     await waitFor(() => expect(ws.sent).toHaveLength(1))
     expect(JSON.parse(ws.sent[0] ?? '{}')).toMatchObject({ session_id: SESSION_ID, seq: 7 })

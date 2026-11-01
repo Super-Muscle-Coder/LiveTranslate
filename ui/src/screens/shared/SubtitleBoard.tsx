@@ -1,4 +1,4 @@
-import { EmptyNote, FollowScroll, Notice, Stack, StatusBadge, SubtitleLine, SubtitleStage, ThemeScope } from '../../kit'
+import { EmptyState, FollowScroll, Notice, ReadingLog, Stack, StatusBadge, SubtitleLine, SubtitleStage, ThemeScope } from '../../kit'
 import type { Tone } from '../../kit'
 import type { ConnectionView } from '../../logic/workflows/connect_engine/routers'
 import type { SettingsView } from '../../logic/workflows/manage_settings_ui/routers'
@@ -98,14 +98,13 @@ export function SubtitleBoard({ board, display, variant }: { board: SubtitleBoar
   const { followResumeMs } = useScreenSettings()
   const lines = board === null ? [] : board.lines
   const panel = variant === 'panel'
+  const settledLines = lines.filter((line) => line.sourceFinal)
   const follow = (
     <FollowScroll label="Các dòng phụ đề" jumpLabel="Câu mới nhất" itemCount={lines.length} changeKey={newestKey(board)} resumeAfterMs={followResumeMs}>
-      {lines.length === 0 ? (
-        <EmptyNote text={panel ? 'Bấm Bắt đầu rồi nói — phụ đề hiện ở đây.' : 'Chưa có phụ đề. Hãy bắt đầu phiên ở cửa sổ chính.'} />
-      ) : null}
-      {/* the live region exists from the start, so the first line is announced */}
-      <SubtitleStage label="Dòng phụ đề" scale={display.fontScale} size={panel ? 'normal' : 'large'} framed={false}>
-        {lines.map((line) => (
+      {lines.length === 0 ? <EmptyState icon="subtitles" /> : null}
+      {/* the lines are decoration for screen readers: the log below speaks the settled sentences, once each */}
+      <SubtitleStage label="Dòng phụ đề" scale={display.fontScale} size={panel ? 'normal' : 'large'} framed={false} live={false}>
+        {lines.map((line, i) => (
           <SubtitleLine
             key={line.key}
             sourceStable={line.sourceStable}
@@ -115,9 +114,19 @@ export function SubtitleBoard({ board, display, variant }: { board: SubtitleBoar
             settled={line.sourceFinal}
             sourceLang={line.sourceLang}
             translationLang={line.translationLang}
+            current={i === lines.length - 1}
+            readable={false}
           />
         ))}
       </SubtitleStage>
+      <ReadingLog label="Câu đã chốt">
+        {settledLines.map((line) => (
+          <p key={line.key}>
+            {display.showSourceLine || line.translation === null ? <span lang={line.sourceLang}>{line.sourceStable + line.sourceTentative}</span> : null}{' '}
+            {line.translation === null ? null : <span lang={line.translationLang ?? undefined}>{line.translation}</span>}
+          </p>
+        ))}
+      </ReadingLog>
     </FollowScroll>
   )
   return panel ? (
