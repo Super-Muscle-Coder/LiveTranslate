@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bộ thành phần</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lt.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}.tile{display:flex;flex-direction:column;gap:18px}.cap{font-size:13px;color:#98A3B5}</style>
+</helmet>
+<div style="min-height:960px;background:#0D1117;padding:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-content:start">
+
+  <section class="card tile">
+    <span class="cap">Nút</span>
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <button type="button" class="btn primary">Bắt đầu</button>
+      <button type="button" class="btn stop"><span class="dot"></span>Dừng</button>
+      <button type="button" class="btn sec">Lưu tệp báo lỗi</button>
+      <button type="button" class="btn ghost">Thử micro</button>
+      <button type="button" class="btn primary" disabled>Bắt đầu</button>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Ô chọn: thường, đang chọn</span>
+    <button type="button" class="field">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span class="t">Micro mặc định của hệ thống</span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button type="button" class="field focus">
+      <span class="t">Tiếng Việt → Tiếng Anh</span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Chọn một trong ba</span>
+    <div class="seg" role="group" aria-label="Ví dụ">
+      <button type="button" aria-pressed="true">Theo hệ thống</button>
+      <button type="button" aria-pressed="false">Tối</button>
+      <button type="button" aria-pressed="false">Sáng</button>
+    </div>
+    <span class="cap">Công tắc: bật, tắt</span>
+    <div style="display:flex;gap:20px;align-items:center">
+      <button type="button" class="sw" role="switch" aria-checked="true" aria-label="Bật"></button>
+      <button type="button" class="sw" role="switch" aria-checked="false" aria-label="Tắt"></button>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Thanh trượt</span>
+    <div class="row"><span class="lb">Cỡ chữ</span><span class="val">150%</span></div>
+    <input class="range" type="range" min="50" max="300" step="10" value="150" style="--p:40%" aria-label="Cỡ chữ">
+    <span class="cap">Mức tiếng: yên, đang thu, im lặng quá lâu</span>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="meter" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="14"><b style="--h:{{b.h}};--i:{{b.i}}"></b></sc-for></div>
+      <div class="meter on" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="14"><b style="--h:{{b.h}};--i:{{b.i}}"></b></sc-for></div>
+      <div class="meter warn" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="14"><b style="--h:0.18;--i:{{b.i}}"></b></sc-for></div>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Nút biểu tượng</span>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="ib" aria-label="Làm mới"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
+      <button type="button" class="ib" aria-label="Xóa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg></button>
+      <button type="button" class="ib" aria-label="Mở cửa sổ lớn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></button>
+    </div>
+    <span class="cap">Thông báo nhẹ, không khung</span>
+    <div class="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3l-7.5-13.3a2 2 0 0 0-3.4 0Z"/></svg>Chưa nghe thấy tiếng. Kiểm tra micro.</div>
+  </section>
+
+  <section class="card tile" style="background:#0A0E13">
+    <span class="cap">Hộp thoại mất kết nối</span>
+    <div class="dlg" role="alertdialog" aria-label="Ứng dụng đang gặp sự cố">
+      <h3>Ứng dụng đang gặp sự cố</h3>
+      <p class="hint" style="margin:0">Đang thử kết nối lại.</p>
+      <div style="display:flex;justify-content:flex-end"><button type="button" class="btn primary sm">Thử lại ngay</button></div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hs = [0.35,0.6,0.9,0.5,1,0.75,0.4,0.85,0.55,0.95,0.45,0.7,0.3,0.6];
+    return { bars: hs.map((h, i) => ({ h, i })) };
+  }
+}
+</script>
+</body>
+</html>

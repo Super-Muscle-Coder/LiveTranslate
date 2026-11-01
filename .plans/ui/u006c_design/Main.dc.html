@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mở phiên</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lt.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i></i>Live Translate</div>
+    <nav class="nav" aria-label="Điều hướng">
+      <button type="button" aria-current="page">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Mở phiên
+      </button>
+      <button type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>Cài đặt
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <div style="display:flex;align-items:center;gap:4px;flex:3 1 380px;min-width:0">
+        <button type="button" class="field" style="flex:1" aria-label="Chọn micro">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span class="t">Micro mặc định của hệ thống</span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="ib" aria-label="Làm mới danh sách micro" title="Làm mới danh sách micro">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+        </button>
+        <button type="button" class="btn ghost sm" onClick="{{toggleTest}}" aria-pressed="{{testing}}">Thử micro</button>
+        <div class="meter {{meterCls}}" aria-hidden="true" style="margin-left:4px">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="14"><b style="--h:{{b.h}};--i:{{b.i}}"></b></sc-for>
+        </div>
+      </div>
+      <button type="button" class="field" style="flex:1 1 220px" aria-label="Chọn chiều dịch">
+        <span class="t">Tiếng Việt → Tiếng Anh</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button type="button" class="btn wide {{btnCls}}" onClick="{{toggle}}">
+        <sc-if value="{{running}}" hint-placeholder-val="{{ false }}"><span class="dot"></span></sc-if>{{btnLabel}}
+      </button>
+    </div>
+
+    <section class="board" aria-label="Các dòng phụ đề">
+      <div class="tools">
+        <button type="button" class="ib" aria-label="Xóa phụ đề" title="Xóa phụ đề">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>
+        </button>
+        <button type="button" class="ib" aria-label="Mở cửa sổ phụ đề lớn" title="Mở cửa sổ phụ đề lớn">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        </button>
+      </div>
+      <sc-if value="{{hasLines}}" hint-placeholder-val="{{ true }}">
+        <div class="lines">
+          <sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+            <div class="ln {{l.cls}}">
+              <div class="src">{{l.src}}</div>
+              <sc-if value="{{l.tr}}" hint-placeholder-val="{{ true }}"><div class="tr">{{l.tr}}</div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{noLines}}" hint-placeholder-val="{{ false }}">
+        <div class="empty" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 'idle', testing: false };
+  }
+  renderVals() {
+    const { phase, testing } = this.state;
+    const running = phase === 'running';
+    const hs = [0.35,0.6,0.9,0.5,1,0.75,0.4,0.85,0.55,0.95,0.45,0.7,0.3,0.6];
+    const active = running || testing;
+    const lines = [
+      { cls: '', src: 'Chào mọi người, hôm nay mình sẽ nói về phụ đề trực tiếp.', tr: 'Hello everyone, today I will talk about live captions.' },
+      { cls: '', src: 'Mọi thứ chạy ngay trên máy của bạn.', tr: 'Everything runs right on your device.' },
+      { cls: 'p', src: 'Không có âm thanh nào được gửi ra ngoài', tr: '' }
+    ];
+    return {
+      running,
+      hasLines: phase !== 'idle',
+      noLines: phase === 'idle',
+      lines: phase === 'stopped' ? lines.slice(0, 2) : lines,
+      testing: testing ? 'true' : 'false',
+      meterCls: active ? 'on' : '',
+      bars: hs.map((h, i) => ({ h, i })),
+      btnCls: running ? 'stop' : 'primary',
+      btnLabel: running ? 'Dừng' : 'Bắt đầu',
+      toggle: () => this.setState({ phase: running ? 'stopped' : 'running', testing: false }),
+      toggleTest: () => this.setState({ testing: !testing })
+    };
+  }
+}
+</script>
+</body>
+</html>

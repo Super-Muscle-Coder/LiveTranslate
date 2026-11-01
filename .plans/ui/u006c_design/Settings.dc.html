@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cài đặt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lt.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i></i>Live Translate</div>
+    <nav class="nav" aria-label="Điều hướng">
+      <button type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Mở phiên
+      </button>
+      <button type="button" aria-current="page">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>Cài đặt
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
+      <section class="card" style="flex:1 1 380px;gap:28px">
+        <h2>Phụ đề</h2>
+        <div class="stack">
+          <div class="row"><span class="lb">Cỡ chữ</span><span class="val">60%</span></div>
+          <input class="range" type="range" min="50" max="300" step="10" value="60" style="--p:5%" aria-label="Cỡ chữ">
+        </div>
+        <div class="stack">
+          <span class="lb">Màu cửa sổ phụ đề</span>
+          <div class="seg" role="group" aria-label="Màu cửa sổ phụ đề">
+            <button type="button" aria-pressed="false">Theo hệ thống</button>
+            <button type="button" aria-pressed="false">Tối</button>
+            <button type="button" aria-pressed="true">Sáng</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="lb" id="orig">Hiện câu gốc</span>
+          <button type="button" class="sw" role="switch" aria-checked="true" aria-labelledby="orig"></button>
+        </div>
+      </section>
+
+      <section class="card" style="flex:1 1 380px">
+        <h2>Xem trước</h2>
+        <div class="prev" aria-hidden="true">
+          <div class="s" style="font-size:16px">Xin chào các bạn.</div>
+          <div class="t" style="font-size:22px">Hello, everyone.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Hỗ trợ</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <p class="hint" style="margin:0;max-width:560px">Lưu tệp kỹ thuật để đính kèm khi báo lỗi. Không có âm thanh hay lời nói.</p>
+        <button type="button" class="btn sec">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Lưu tệp báo lỗi
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

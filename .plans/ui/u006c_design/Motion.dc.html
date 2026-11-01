@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trạng thái động</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./lt.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.tile{display:flex;flex-direction:column;gap:20px}
+.cap{font-size:13px;color:#98A3B5}
+.rb{all:unset;box-sizing:border-box;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background .25s,color .25s,transform .12s}
+.rb:active{transform:scale(.96)}
+.rb:focus-visible{outline:2px solid #8FBCFF;outline-offset:4px}
+.rb .ico{width:28px;height:28px;stroke-width:1.9}
+.rb.idle{background:#6EA8FF;color:#0B1220}
+.rb.listening{background:#35201F;color:#FFA79D;box-shadow:inset 0 0 0 1.5px #5A302D}
+.rb.listening::before,.rb.listening::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #FF6B5E;opacity:0;animation:ring 2.2s ease-out infinite}
+.rb.listening::after{animation-delay:1.1s}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+.rb.nosound{background:#2D2616;color:#F2B35E;box-shadow:inset 0 0 0 1.5px #5C4A22;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(.94)}}
+.rb.busy{background:#1A222D;color:#98A3B5;box-shadow:inset 0 0 0 1.5px #273141}
+.rb.busy .spin{animation:rot 1s linear infinite;transform-origin:center}
+@keyframes rot{to{transform:rotate(360deg)}}
+.rb.error{background:#35201F;color:#FF8A7E;box-shadow:inset 0 0 0 1.5px #7A3A36;animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.chip{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#98A3B5;cursor:pointer;border:1px solid transparent;transition:background .15s,color .15s}
+.chip:hover{background:#1A222D;color:#E8ECF2}
+.chip[aria-pressed=true]{background:#222C3A;color:#E8ECF2;border-color:#3A4659}
+.chip:focus-visible{outline:2px solid #8FBCFF;outline-offset:2px}
+.w{display:inline-block;margin-right:.28em;animation:wi .22s ease-out both}
+@keyframes wi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.w.tent{opacity:.55}
+.cap2{min-height:calc(2 * 1.3 * 26px)}
+.slide{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;background:#0D1117;border:1px solid #273141;border-radius:12px}
+.slide .ind{position:absolute;top:4px;left:4px;bottom:4px;width:calc((100% - 8px)/3);background:#222C3A;border-radius:9px;box-shadow:0 0 0 1px #3A4659;transition:transform .28s cubic-bezier(.3,.9,.3,1)}
+.slide button{all:unset;box-sizing:border-box;position:relative;z-index:1;height:38px;display:flex;align-items:center;justify-content:center;color:#98A3B5;cursor:pointer;border-radius:9px;transition:color .2s}
+.slide button[aria-pressed=true]{color:#E8ECF2}
+.slide button:focus-visible{outline:2px solid #8FBCFF;outline-offset:-2px}
+.mb{display:flex;align-items:flex-end;gap:3px;height:56px}
+.mb b{display:block;width:5px;height:100%;border-radius:3px;background:#6EA8FF;transform-origin:bottom;transition:transform .12s linear}
+.st{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:20px;background:#1A222D;border:1px solid #273141;width:max-content;color:#98A3B5}
+.st.ok{color:#5FD3A0}
+.st.re{color:#F2B35E}
+.st .ico{width:18px;height:18px}
+.st .spin{animation:rot 1s linear infinite;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.rb.listening::before,.rb.listening::after,.rb.nosound,.rb.busy .spin,.st .spin,.rb.error{animation:none}.w{animation:none}.slide .ind,.mb b{transition:none}}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0D1117;padding:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px;align-content:start">
+
+  <section class="card tile" style="align-items:center;gap:26px">
+    <span class="cap" style="align-self:flex-start">Nút ghi: mỗi trạng thái một hình, một màu, một kiểu chuyển động</span>
+    <button type="button" class="rb {{recCls}}" onClick="{{recNext}}" aria-label="Nút ghi">
+      <sc-if value="{{isIdle}}" hint-placeholder-val="{{ true }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></sc-if>
+      <sc-if value="{{isListening}}" hint-placeholder-val="{{ false }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></svg></sc-if>
+      <sc-if value="{{isNoSound}}" hint-placeholder-val="{{ false }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M9 5.5V6a3 3 0 0 1 5.6 1.5M15 11a3 3 0 0 1-4.6 2.5M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></svg></sc-if>
+      <sc-if value="{{isBusy}}" hint-placeholder-val="{{ false }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="spin" d="M12 3a9 9 0 1 0 9 9"/></svg></sc-if>
+      <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3l-7.5-13.3a2 2 0 0 0-3.4 0Z"/></svg></sc-if>
+    </button>
+    <div style="display:flex;gap:6px" role="group" aria-label="Chọn trạng thái xem thử">
+      <sc-for list="{{recStates}}" as="s" hint-placeholder-count="5">
+        <button type="button" class="chip" aria-pressed="{{s.on}}" aria-label="{{s.label}}" title="{{s.label}}" onClick="{{s.pick}}">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{s.d}}"/></svg>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="card tile" style="grid-column:span 2">
+    <span class="cap">Phụ đề đang hiện: chữ đã chốt đứng yên, chỉ đuôi đang đoán mờ hơn, từ mới trượt vào 220 ms</span>
+    <div style="display:flex;flex-direction:column;gap:6px;padding:8px 4px">
+      <div style="font-size:16px;color:#98A3B5;min-height:24px">
+        <sc-for list="{{srcWords}}" as="w" hint-placeholder-count="6"><span class="w {{w.cls}}" style="margin-right:.28em">{{w.t}}</span></sc-for>
+      </div>
+      <div class="cap2" style="font-size:26px;font-weight:620;line-height:1.3;letter-spacing:-.005em;color:#E8ECF2">
+        <sc-for list="{{trWords}}" as="w" hint-placeholder-count="6"><span class="w {{w.cls}}">{{w.t}}</span></sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Mức tiếng: thanh dài ra theo giọng, chỉ đổi transform</span>
+    <div class="mb" aria-hidden="true">
+      <sc-for list="{{meter}}" as="m" hint-placeholder-count="24"><b style="transform:scaleY({{m.s}});opacity:{{m.o}}"></b></sc-for>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Chọn một trong ba: ô sáng trượt sang</span>
+    <div class="slide" role="group" aria-label="Màu cửa sổ phụ đề">
+      <div class="ind" style="transform:translateX({{segX}})"></div>
+      <sc-for list="{{seg}}" as="o" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{o.on}}" aria-label="{{o.label}}" title="{{o.label}}" onClick="{{o.pick}}">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{o.d}}"/></svg>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <span class="cap">Kết nối: một viên thuốc, không câu chữ</span>
+    <div class="st ok" role="status" aria-label="Đã kết nối">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>
+    </div>
+    <div class="st re" role="status" aria-label="Đang kết nối lại">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="spin" d="M12 3a9 9 0 1 0 9 9"/></svg>
+    </div>
+    <div class="st" role="status" aria-label="Mất kết nối" style="color:#FF8A7E">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rec: 'idle', seg: 2, n: 0, tick: 0, lv: 0.4 };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const t = this.state.tick + 1;
+      const lv = Math.max(0.1, Math.min(1, this.state.lv + (Math.random() - 0.5) * 0.5));
+      const n = t % 6 === 0 ? (this.state.n >= 22 ? 0 : this.state.n + 1) : this.state.n;
+      this.setState({ tick: t, lv, n });
+    }, 130);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const { rec, seg, n, lv, tick } = this.state;
+    const order = ['idle', 'listening', 'nosound', 'busy', 'error'];
+    const defs = {
+      idle: ['Sẵn sàng', 'M9 3h6v11H9zM5 11a7 7 0 0 0 14 0M12 18v3'],
+      listening: ['Đang nghe', 'M7 7h10v10H7z'],
+      nosound: ['Không thu được tiếng', 'M3 3l18 18M5 11a7 7 0 0 0 11 5.7M12 18v3'],
+      busy: ['Đang kết nối', 'M12 3a9 9 0 1 0 9 9'],
+      error: ['Lỗi', 'M12 8v5M12 17h.01M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3l-7.5-13.3a2 2 0 0 0-3.4 0Z']
+    };
+    const src = 'Mọi thứ chạy ngay trên máy của bạn, không gửi gì ra ngoài.'.split(' ');
+    const tr = 'Everything runs right on your device, nothing is sent out.'.split(' ');
+    const sn = Math.min(src.length, n);
+    const tn = Math.max(0, Math.min(tr.length, n - 3));
+    const cut = (arr, k) => arr.slice(0, k).map((t, i) => ({ t, cls: i >= k - 2 && k < arr.length ? 'tent' : '' }));
+    const bars = 24;
+    const meter = Array.from({ length: bars }, (_, i) => {
+      const w = 0.5 + 0.5 * Math.sin(i * 0.55 + tick * 0.35);
+      const s = Math.max(0.1, Math.min(1, 0.12 + lv * w));
+      return { s, o: 0.45 + s * 0.55 };
+    });
+    const segDefs = [
+      ['Theo hệ thống', 'M4 5h16v11H4zM9 20h6'],
+      ['Tối', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'],
+      ['Sáng', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19']
+    ];
+    return {
+      recCls: rec,
+      isIdle: rec === 'idle', isListening: rec === 'listening', isNoSound: rec === 'nosound', isBusy: rec === 'busy', isError: rec === 'error',
+      recNext: () => this.setState({ rec: order[(order.indexOf(rec) + 1) % order.length] }),
+      recStates: order.map((k) => ({ label: defs[k][0], d: defs[k][1], on: rec === k ? 'true' : 'false', pick: () => this.setState({ rec: k }) })),
+      srcWords: cut(src, sn),
+      trWords: cut(tr, tn),
+      meter,
+      segX: (seg * 100) + '%',
+      seg: segDefs.map((s, i) => ({ label: s[0], d: s[1], on: seg === i ? 'true' : 'false', pick: () => this.setState({ seg: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
