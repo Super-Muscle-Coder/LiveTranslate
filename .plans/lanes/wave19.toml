@@ -1,0 +1,22 @@
+# Đợt 19: U-006b (ui), một làn. Soạn 01/11/2026. Cải tạo giao diện, phần 2 (chạy sau khi U-006a đã audit và commit).
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave19.toml <lệnh>. Chụp snapshot MỘT lần, sau commit đợt 18 và plan đợt 19
+# (git status --short trống) và trước khi mở phiên.
+# [repo] chép từ wave18.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-006b]
+title = "U-006b Cài đặt gọn, xuất báo lỗi một bước, lớp phủ mất kết nối, câu chữ"
+allow = [
+  "ui/**",
+  "results/ui/u006b_*",
+]

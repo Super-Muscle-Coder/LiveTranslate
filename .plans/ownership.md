@@ -197,6 +197,16 @@ Ba làn không có tệp dùng chung. P-002 **đọc** `engine/**` và `ui/**` l
 | `results/engine/e011_*` (tệp mới) | E-011 | |
 | `ui/**`, `packaging/**`, `bench/**`, `scripts/**`, `results/**` khác | **Không làn nào** | |
 
+## 2q. Bảng chủ — đợt 18: U-006a (cấu hình: `.plans/lanes/wave18.toml`) và đợt 19: U-006b (`.plans/lanes/wave19.toml`)
+
+Hai đợt tuần tự, mỗi đợt một làn, cùng phạm vi ghi.
+
+| Đường dẫn | Chủ | Ghi chú |
+|---|---|---|
+| `ui/**` (trừ `ui/node_modules`, `ui/dist`) | U-006a (đợt 18); U-006b (đợt 19) | Không chạy song song hai làn ui |
+| `results/ui/u006a_*` / `results/ui/u006b_*` (tệp mới) | U-006a / U-006b | |
+| `engine/**`, `packaging/**`, `bench/**`, `scripts/**`, `results/**` khác | **Không làn nào** | |
+
 ## 3. Giao diện giữa hai làn (bàn giao, không sửa chéo)
 
 | Từ → Đến | Nội dung | Cách xử lý |

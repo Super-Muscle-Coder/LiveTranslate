@@ -1,0 +1,20 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {"expand": "fill", "h": 900, "is_interactive": true, "title": "Mở phiên — đang dịch", "w": 1440, "x": 0, "y": 0},
+    "MicBlocked.dc.html": {"expand": "fill", "h": 900, "title": "Mở phiên — micro bị chặn", "w": 1440, "x": 1520, "y": 0},
+    "Settings.dc.html": {"expand": "fill", "h": 640, "is_interactive": true, "title": "Cài đặt", "w": 1440, "x": 3040, "y": 0},
+    "Disconnected.dc.html": {"expand": "fill", "h": 900, "title": "Mất kết nối", "w": 1440, "x": 4560, "y": 0}
+  },
+  "createdOnFiles": {"at": "2026-11-01T12:10:00+07:00", "v": 1},
+  "designSystems": [],
+  "launch": {"view": "canvas"},
+  "noteOrder": ["title"],
+  "notes": {
+    "title": {"kind": "title1", "maxW": 6000, "text": "Live Translate — thiết kế lại giao diện người dùng cuối", "w": 240, "x": 0, "y": -300}
+  },
+  "order": ["Main.dc.html", "MicBlocked.dc.html", "Settings.dc.html", "Disconnected.dc.html"],
+  "pages": [],
+  "title": "Live Translate — UI redesign"
+}

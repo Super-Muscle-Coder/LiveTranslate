@@ -6,11 +6,13 @@ Soạn: Orchestrator, 01/11/2026. Nguồn: các audit đợt 15-16, `audit_relea
 
 | # | Việc | Nguồn | Phiên |
 |---|---|---|---|
-| A1 | Sau khi máy ngủ/thức, cảnh báo "micro im lặng + quyền micro" hiện sai và không tự gỡ. Nguyên nhân đã xác minh bằng nhật ký (`notice:mic_silent` 1,8 s sau khi thức, không có notice nào sau đó). Sửa: engine phát `mic_recovered` khi tiếng trở lại | F-1 audit bản giao | **E-011** (`session018_plan.md`) |
+| A1 (**ĐÃ SỬA, audit Đạt có điều kiện → đóng 01/11**) | Sau khi máy ngủ/thức, cảnh báo "micro im lặng + quyền micro" hiện sai và không tự gỡ. Nguyên nhân đã xác minh bằng nhật ký (`notice:mic_silent` 1,8 s sau khi thức, không có notice nào sau đó). Sửa: engine phát `mic_recovered` khi tiếng trở lại | F-1 audit bản giao | **E-011** (`session018_plan.md`) |
 
 Chỉ một lỗi thật được xác định trong kiểm tay; các điểm còn lại là giao diện (B) hoặc chưa kiểm (E). Gom chúng vào U-006 để mỗi màn hình chỉ bị sửa một lần.
 
-## B. Chuyển vào U-006 (cải tạo giao diện, chờ bản thiết kế của chủ dự án)
+## B. Chuyển vào U-006 (bản thiết kế đã chốt 01/11; plan U-006a `session006_plan.md`, U-006b `session007_plan.md`)
+
+Phân việc: B1 → U-006b (R6, câu "Micro đã hoạt động trở lại."); B2 → **bỏ** (trang Gói ngôn ngữ bị ẩn); B3 → **chưa quyết, không làm** (nút "cửa sổ phụ đề lớn" giữ hành vi cũ; chủ dự án quyết sau); B4 → U-006b (R4); B5 → U-006a/b (bố cục co giãn, hai tầng thông tin); B6 → A1, A3, A5 ở U-006b, A2 ở U-006a, A4 chờ hợp đồng (trang đo máy bị ẩn); B7 → P2 giữ `rem` (Q5), độ phân giải: Orchestrator chụp 900/1280/1920/2560.
 
 | # | Việc | Nguồn |
 |---|---|---|
