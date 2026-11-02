@@ -36,9 +36,12 @@
 #            import_pack_upload (nhập đè gói đang dùng) (audit U-003, backlog 20).
 #   v1.2.0 — [Clause C, THÊM] run_replay.run_ui_cli (bench run-ui) (backlog 18).
 #   v1.2.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 26/10/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
+#   v1.3.0 — [Clause B, THÊM] publish_subtitles.get_transcript — giao diện đọc lại toàn bộ câu chốt và bản dịch của
+#            phiên từ lúc bắt đầu, kể cả sau khi tải lại trang hay mất kết nối lâu (đi kèm data_schema 1.3.0).
+#   v1.3.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 02/11/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
 # =============================================================================
 
-api_version: 1.2.0
+api_version: 1.3.0
 contract_state: approved
 
 # =============================================================================
@@ -565,6 +568,13 @@ clause_b_engine:
         output:
           200: { ref: clock_probe_reply }
           400: { code: ERR_VALIDATION }
+      get_transcript:
+        form: http
+        address: "GET /subtitles/transcript"
+        called_by: [external]
+        input: none
+        output:
+          200: { ref: session_transcript }
       publish_item:
         form: in_process
         address: "publish_display_item"

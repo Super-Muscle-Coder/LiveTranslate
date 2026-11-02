@@ -1,0 +1,29 @@
+# Đợt 22: E-012 (engine) ∥ U-006e (ui), hai làn song song. Soạn 02/11/2026 (bản 2, thay bản một làn cùng ngày, chưa dùng).
+# Hợp đồng 1.3.0. Dùng: check_scope.py --lanes-file .plans\lanes\wave22.toml <lệnh>. Chụp snapshot MỘT lần, khi
+# git status --short trống (đã commit OAC hợp đồng 1.3.0 và plan đợt 22) và trước khi mở hai phiên.
+# [repo] chép từ wave21.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-012]
+title = "E-012 Giữ toàn bộ nội dung phiên (GET /subtitles/transcript), đo máy lại một lần khi below_minimum"
+allow = [
+  "engine/**",
+  "results/engine/e012_*",
+]
+
+[lanes.U-006e]
+title = "U-006e Gỡ cửa sổ phụ đề lớn, đo máy ngầm hoàn toàn, đọc lại và sao chép toàn bộ phiên"
+allow = [
+  "ui/**",
+  "results/ui/u006e_*",
+]

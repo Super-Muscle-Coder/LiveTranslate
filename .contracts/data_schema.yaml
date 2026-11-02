@@ -86,9 +86,19 @@
 #   v1.2.0 — [Clause C, THÊM] run_replay phát web_replay_order (lệnh bench run-ui); score_run tính độ trễ
 #            theo mốc ui_rendered của đúng một giao diện (backlog 4, 18).
 #   v1.2.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 26/10/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
+#   v1.3.0 — [Clause A, THÊM] kiểu session_transcript; [Clause B, THÊM] publish_subtitles output session_transcript —
+#            người dùng cần đọc lại toàn bộ câu chốt và bản dịch của phiên từ lúc bắt đầu (hội thoại dài hàng trăm câu);
+#            lịch sử nối lại (history_max) gồm cả chữ tạm nên chỉ phủ vài phút. Chỉ giữ trong RAM (chủ dự án 02/11).
+#   v1.3.0 — [Clause A, SỬA] mandatory_rules: bỏ khóa view=subtitles_only của fragment — giao diện chỉ phụ đề đã gỡ
+#            (chủ dự án 02/11: không cần thiết). Engine vẫn cho nhiều giao diện cùng mở.
+#   v1.3.0 — [Clause B, SỬA] mô tả assess_machine: hồ sơ hiệu chuẩn 'below_minimum' được đo lại một lần ở lần kiểm tra máy
+#            kế tiếp, giữ mức cao hơn — một lần đo vào lúc máy bận (vd. diệt virus quét ngay sau khi cài) làm máy mạnh bị xếp
+#            dưới mức và lặng lẽ tắt chữ tạm. Đo lại trong cùng lời gọi kiểm tra máy nên không đụng start_session
+#            (chủ dự án 02/11, phương án A).
+#   v1.3.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 02/11/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
 # =============================================================================
 
-schema_version: 1.2.0
+schema_version: 1.3.0
 contract_state: approved
 
 # =============================================================================
@@ -105,7 +115,7 @@ clause_a_common:
     - "Cấu hình giao diện (cỡ chữ, chủ đề, thiết bị đã chọn, chiều dịch ưa thích) được engine lưu qua workflow manage_settings, không lưu bằng localStorage của trình duyệt: cổng cục bộ đổi ngẫu nhiên mỗi lần khởi động nên origin của trang đổi theo và dữ liệu localStorage sẽ mất."
     # --- Kết nối cục bộ ---
     - "Engine có ba chế độ chạy, do Main chọn từ tham số dòng lệnh: 'web' (mặc định; chạy máy chủ cục bộ, phục vụ trang ui đã biên dịch và mở trình duyệt mặc định), 'desktop' (như 'web' nhưng mở trang trong cửa sổ pywebview và bật native_dialogs; chỉ có từ chặng đóng gói), 'cli' (không máy chủ, không giao diện; chỉ cho các điểm giao tiếp form cli). Ngoại lệ duy nhất của 'cli' là lệnh engine replay-web (bench đo độ trễ tới lúc giao diện vẽ): lệnh này chạy máy chủ cục bộ như chế độ 'web' nhưng không mở trình duyệt, phát một phiên tệp, rồi tắt máy chủ khi phiên xong. Mọi workflow giống hệt nhau ở cả ba chế độ; chế độ chỉ ảnh hưởng Main và cross_cutting."
-    - "Engine chỉ bind địa chỉ 127.0.0.1. Cổng là cổng trống chọn ngẫu nhiên, trừ khi cấu hình chỉ định cổng cố định; mã phiên (token) sinh ngẫu nhiên mỗi lần khởi động. Đối với các workflow, cả hai là giá trị environment_config. Main truyền địa chỉ API và token cho trang trong fragment của URL khi mở trang: <gốc>/#api=<địa chỉ API>&token=<token> (fragment không đi vào nhật ký truy cập hay tiêu đề Referer). Ui đọc fragment rồi xóa nó khỏi thanh địa chỉ, giữ token trong bộ nhớ của thẻ (sessionStorage), không trong localStorage. Fragment có thể có thêm khóa view=subtitles_only: ui mở thẳng giao diện chỉ phụ đề, giao diện này chỉ nghe (không gọi kiểm tra máy, không bắt đầu hay dừng phiên)."
+    - "Engine chỉ bind địa chỉ 127.0.0.1. Cổng là cổng trống chọn ngẫu nhiên, trừ khi cấu hình chỉ định cổng cố định; mã phiên (token) sinh ngẫu nhiên mỗi lần khởi động. Đối với các workflow, cả hai là giá trị environment_config. Main truyền địa chỉ API và token cho trang trong fragment của URL khi mở trang: <gốc>/#api=<địa chỉ API>&token=<token> (fragment không đi vào nhật ký truy cập hay tiêu đề Referer). Ui đọc fragment rồi xóa nó khỏi thanh địa chỉ, giữ token trong bộ nhớ của thẻ (sessionStorage), không trong localStorage. Fragment không có khóa nào khác; khóa lạ (kể cả view=subtitles_only của bản 1.2.0) bị ui bỏ qua."
     - "Mọi điểm giao tiếp form http, http_upload, http_download, websocket và ws_message kiểm tra ở lớp Routers, như kiểm tra định dạng của lời gọi (không phải quyết định nghiệp vụ): token đúng; tiêu đề Host là 127.0.0.1:<cổng> hoặc localhost:<cổng>; tiêu đề Origin (nếu có) là origin của chính engine, hoặc origin của máy chủ phát triển ui chỉ khi cấu hình phát triển bật. Sai một trong ba điều trả nhãn 401 với ERR_UNAUTHORIZED."
     - "Nhiều giao diện có thể cùng mở (nhiều thẻ trình duyệt, màn hình chiếu, lớp phủ phát trực tiếp). Mỗi giao diện tự sinh một client_id ngẫu nhiên khi mở trang và gửi kèm trong subscribe_request, render_ack, clock_probe. publish_subtitles gửi mọi stream_message tới mọi giao diện đang kết nối. Engine chỉ có tối đa một phiên dịch tại một thời điểm; giao diện nào cũng có thể dừng phiên đó."
     - "Chế độ chỉ phụ đề: một direction có source_lang trùng target_lang nghĩa là không dịch. Khi đó pack_route.mt_hops là danh sách rỗng, translate_text không được gọi, và không có display_item kind 'translation'."
@@ -283,6 +293,14 @@ clause_a_common:
     # client_id: chuỗi ngẫu nhiên giao diện tự sinh khi mở trang (1..64 ký tự a-z0-9-).
     # last_seq: số thứ tự cuối giao diện đã nhận; 0 nghĩa là chỉ nhận bản tin mới từ bây giờ.
     subscribe_request: "object { client_id: string, last_seq: integer }"
+    # Toàn bộ nội dung của phiên gần nhất (đang chạy, hoặc đã dừng mà chưa có phiên mới) từ lúc bắt đầu.
+    # session_id: null khi từ lúc engine khởi động chưa có phiên nào.
+    # messages: chỉ các stream_message channel 'subtitle' có kind 'source_final' hoặc 'translation' của session_id đó,
+    #   theo seq tăng dần (không có chữ tạm, không có notice). seq giữ đúng số đã phát trên luồng phụ đề.
+    # last_seq: seq lớn nhất engine đã phát trên luồng phụ đề tại thời điểm chụp (mọi channel, mọi phiên); giao diện mở
+    #   luồng với subscribe_request.last_seq = giá trị này để nhận tiếp không hụt, không trùng.
+    # truncated: true nếu phiên dài quá giới hạn nội bộ của engine và các bản tin cũ nhất đã bị bỏ.
+    session_transcript: "object { session_id: session_id|null, last_seq: integer, truncated: boolean, messages: list[stream_message] }"
     # render_ack là xác nhận dồn: seq là số thứ tự lớn nhất mà giao diện đã vẽ xong (sau khi khung hình chứa nó đã hiện);
     # mọi bản tin có seq nhỏ hơn hoặc bằng của cùng kết nối coi như đã vẽ hoặc đã bị bản mới hơn thay. rendered_wall_ms theo đồng hồ giao diện.
     render_ack: "object { client_id: string, session_id: session_id, seq: integer, rendered_wall_ms: wall_ms }"
@@ -494,7 +512,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Quyết định mức máy và số luồng cho từng khâu: đọc thông số tĩnh, dùng lại hồ sơ đã lưu nếu máy và bộ gói không đổi, nếu không thì yêu cầu hiệu chuẩn (chạy chuỗi đầy đủ trên đoạn mẫu) rồi chọn mức cao nhất đạt ngưỡng. Lưu hồ sơ và đẩy cho translate_live. Cũng nhận lựa chọn mức bằng tay của người dùng. Hồ sơ mới (do kiểm tra máy hay chọn mức bằng tay) áp dụng từ phiên bắt đầu sau đó; phiên đang chạy giữ tuning đã có lúc bắt đầu. Đoạn hiệu chuẩn đi kèm bộ cài thiếu thì kiểm tra máy trả ERR_PACK_MISSING, hỏng hoặc không đủ câu để đo thì trả ERR_PACK_INVALID; details nêu đoạn nào."
+    description: "Quyết định mức máy và số luồng cho từng khâu: đọc thông số tĩnh, dùng lại hồ sơ đã lưu nếu máy và bộ gói không đổi, nếu không thì yêu cầu hiệu chuẩn (chạy chuỗi đầy đủ trên đoạn mẫu) rồi chọn mức cao nhất đạt ngưỡng. Lưu hồ sơ và đẩy cho translate_live. Cũng nhận lựa chọn mức bằng tay của người dùng. Hồ sơ mới (do kiểm tra máy hay chọn mức bằng tay) áp dụng từ phiên bắt đầu sau đó; phiên đang chạy giữ tuning đã có lúc bắt đầu. Hồ sơ do hiệu chuẩn cho mức 'below_minimum' được đo lại đúng một lần, ở lần kiểm tra máy kế tiếp (thường là lần mở ứng dụng sau), dù máy và bộ gói không đổi; giữ mức cao hơn trong hai lần đo. Mỗi pack_fingerprint chỉ đo lại tối đa một lần; hồ sơ chọn mức bằng tay không đo lại. Dấu 'đã đo lại' là dữ liệu nội bộ của assess_machine, không thuộc machine_profile. Đoạn hiệu chuẩn đi kèm bộ cài thiếu thì kiểm tra máy trả ERR_PACK_MISSING, hỏng hoặc không đủ câu để đo thì trả ERR_PACK_INVALID; details nêu đoạn nào."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       profile_file: { type: string, from: environment_config }
@@ -731,7 +749,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Đưa phụ đề và thông báo tới mọi giao diện đang kết nối qua WebSocket: đánh số thứ tự toàn cục, hàng đợi có giới hạn (chữ tạm cũ bị thay bằng bản mới nhất, câu chốt không bao giờ bị bỏ), cho phép nối lại từ số thứ tự cuối đã nhận, nhận xác nhận đã vẽ (dồn) để ghi mốc ui_rendered, trả lời lượt hỏi đáp đồng hồ. Đóng kết nối bằng các mã ở shared_values.subtitle_stream_close_codes. Trả lời translate_live khi đã có một giao diện mở luồng và hỏi giờ (lệnh engine replay-web)."
+    description: "Đưa phụ đề và thông báo tới mọi giao diện đang kết nối qua WebSocket: đánh số thứ tự toàn cục, hàng đợi có giới hạn (chữ tạm cũ bị thay bằng bản mới nhất, câu chốt không bao giờ bị bỏ), cho phép nối lại từ số thứ tự cuối đã nhận, giữ toàn bộ câu chốt và bản dịch của phiên gần nhất để giao diện đọc lại (chỉ trong bộ nhớ: không ghi đĩa, không vào nhật ký hay tệp chẩn đoán; xóa khi phiên mới phát bản tin đầu tiên), nhận xác nhận đã vẽ (dồn) để ghi mốc ui_rendered, trả lời lượt hỏi đáp đồng hồ. Đóng kết nối bằng các mã ở shared_values.subtitle_stream_close_codes. Trả lời translate_live khi đã có một giao diện mở luồng và hỏi giờ (lệnh engine replay-web)."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       display_item: { type: display_item, from: translate_live }
@@ -746,6 +764,9 @@ clause_b_engine:
         consumed_by: none
       clock_probe_reply:
         type: clock_probe_reply
+        consumed_by: none
+      session_transcript:
+        type: session_transcript
         consumed_by: none
       subscriber_info:
         type: subscriber_info
