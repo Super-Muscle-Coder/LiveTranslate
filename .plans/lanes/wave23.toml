@@ -1,0 +1,22 @@
+# Đợt 23: E-013 (engine, phiên thăm dò), một làn. Soạn 02/11/2026. KHÔNG sửa mã sản phẩm: chỉ công cụ đo và kết quả.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave23.toml <lệnh>. Chụp snapshot MỘT lần, khi git status --short trống
+# và trước khi mở phiên.
+# [repo] chép từ wave22.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-013]
+title = "E-013 Thăm dò hai làn trong một phiên (công cụ đo, không đổi mã sản phẩm)"
+allow = [
+  "engine/tests/spikes/**",
+  "results/engine/e013_*",
+]
