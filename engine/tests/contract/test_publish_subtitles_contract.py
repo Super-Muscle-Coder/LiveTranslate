@@ -1,4 +1,4 @@
-"""Đối chiếu publish_subtitles (mức trong tiến trình) với hợp đồng 1.1.0. Không cần mô hình."""
+"""Đối chiếu publish_subtitles (mức trong tiến trình) với hợp đồng 1.3.0. Không cần mô hình."""
 from __future__ import annotations
 
 import inspect
@@ -43,7 +43,7 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
     public = {n for n, _ in inspect.getmembers(PublishSubtitlesRouter, lambda m: inspect.isfunction(m) or isinstance(m, property)) if not n.startswith("_")}
     assert set(endpoints) - NOT_A_ROUTER_METHOD == public - INTERNAL_API
     assert public - INTERNAL_API == {
-        "publish_item", "publish_notice", "acknowledge_render", "probe_clock", "wait_for_subscriber",
+        "publish_item", "publish_notice", "acknowledge_render", "probe_clock", "wait_for_subscriber", "get_transcript",
     }
     for name, address, input_name in (
         ("publish_item", "publish_display_item", "display_item"), ("publish_notice", "publish_session_notice", "session_notice"),
@@ -132,3 +132,14 @@ def test_workflow_does_not_import_other_workflows():
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.lstrip().startswith(("import ", "from ")):
                 assert not other.search(line), (path.name, line)
+
+
+def test_get_transcript_matches_the_contract():
+    endpoint = _endpoints()["get_transcript"]
+    assert (endpoint["form"], endpoint["address"], endpoint["called_by"], endpoint["input"]) == (
+        "http", "GET /subtitles/transcript", ["external"], "none")
+    assert endpoint["output"] == {200: {"ref": "session_transcript"}}
+    assert list(entities.SESSION_TRANSCRIPT_KEYS) == object_keys("session_transcript")
+    router, _ = make_router()
+    label, body = router.get_transcript()
+    assert label == 200 and list(body) == list(entities.SESSION_TRANSCRIPT_KEYS)

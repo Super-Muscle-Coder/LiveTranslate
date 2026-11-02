@@ -2,7 +2,7 @@
 // workflow: scaffold_ui
 // clause: external
 // component: adapters
-// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_by: coding-agent@2026-11-02#U006e
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -37,13 +37,13 @@
 //   - id: scaffold_ui-EV-001
 //     content: >
 //       2026-10-25 (U-002): localStorage and indexedDB are forbidden in this file by eslint (finding F1 of U-001): a
-//       temporary localStorage.setItem here failed `eslint` with no-restricted-globals; restored. createWindowOpener has
-//       tests (URL with the launch values and view only in the fragment, opener cut, blocked pop-up -> false). Per-call
-//       timeouts replace the single 5 s (plan Q5).
+//       temporary localStorage.setItem here failed `eslint` with no-restricted-globals; restored. Per-call
+//       timeouts replace the single 5 s (plan Q5). (createWindowOpener was removed in U-006e: no second subtitle window.)
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
 import type {
+  Clipboard,
   Clock,
   DownloadTransport,
   FileDownloader,
@@ -61,7 +61,6 @@ import type {
   Transport,
   UploadClient,
   VisibilitySource,
-  WindowOpener,
 } from '../../shared/resources'
 import type { ScaffoldUiConfigs } from './configs'
 
@@ -348,22 +347,36 @@ export function createIdSource(cfg: ScaffoldUiConfigs): IdSource {
   }
 }
 
-// Opens the subtitles-only window: a new tab on this same page whose fragment carries the launch values plus
-// `view=subtitles_only`. The fragment is read and removed by that tab's Main, like the first one's. The opener link is
-// cut afterwards (window.open with 'noopener' would return null even on success, so a blocked pop-up could not be told
-// from an opened one).
-export function createWindowOpener(api: string, token: string, cfg: ScaffoldUiConfigs): WindowOpener {
+// The system clipboard: navigator.clipboard first (a page on 127.0.0.1 is a secure context, also in WebView2), then the old
+// copy command on a temporary text box. Nothing is kept; the text goes nowhere else.
+export function createClipboard(): Clipboard {
+  function copyByCommand(text: string): boolean {
+    const box = document.createElement('textarea')
+    box.value = text
+    box.setAttribute('readonly', '')
+    box.style.position = 'fixed'
+    box.style.opacity = '0'
+    document.body.appendChild(box)
+    try {
+      box.select()
+      return document.execCommand('copy')
+    } catch {
+      return false
+    } finally {
+      box.remove()
+    }
+  }
   return {
-    openSubtitlesOnly(): boolean {
-      const fragment = new URLSearchParams({
-        [cfg.fragmentKeys.api]: api,
-        [cfg.fragmentKeys.token]: token,
-        [cfg.fragmentKeys.view]: cfg.subtitlesOnlyView,
-      })
-      const opened = open(`${location.origin}${location.pathname}#${fragment.toString()}`, '_blank')
-      if (opened === null) return false
-      opened.opener = null
-      return true
+    async writeText(text: string): Promise<boolean> {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard !== undefined) {
+          await navigator.clipboard.writeText(text)
+          return true
+        }
+      } catch {
+        // refused (no permission, no focus): try the old way
+      }
+      return copyByCommand(text)
     },
   }
 }

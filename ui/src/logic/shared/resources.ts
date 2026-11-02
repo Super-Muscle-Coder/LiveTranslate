@@ -39,6 +39,11 @@ export interface SessionStore {
   set(key: string, value: string): void
 }
 
+// Puts text on the system clipboard. true = it was copied.
+export interface Clipboard {
+  writeText(text: string): Promise<boolean>
+}
+
 export interface HostLocation {
   // Removes the URL fragment from the address bar without reloading.
   clearFragment(): void
@@ -106,11 +111,6 @@ export interface Clock {
 
 export interface IdSource {
   newClientId(): string
-}
-
-// Opens the subtitles-only window (a new tab that shows nothing but subtitles). `false` = the browser blocked it.
-export interface WindowOpener {
-  openSubtitlesOnly(): boolean
 }
 
 // --- Ports: how one interface workflow reaches another one without importing it (R2). Main fills them in. ---

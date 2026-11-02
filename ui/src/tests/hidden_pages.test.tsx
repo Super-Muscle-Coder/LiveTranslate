@@ -7,7 +7,7 @@ import { CHOOSE_SESSION_CONFIGS } from '../logic/workflows/choose_session/config
 import { SHOW_SUBTITLES_CONFIGS } from '../logic/workflows/show_subtitles/configs'
 import { SessionPage } from '../screens/pages/session/SessionPage'
 import { SettingsPage } from '../screens/pages/settings/SettingsPage'
-import { board, guide, machineReady, mountPage, probeView, setupView, settings, stubFrames, frame } from '../screens/pages/session/tests/support'
+import { board, guide, machineFailed, mountPage, probeView, setupView, settings, stubFrames, frame } from '../screens/pages/session/tests/support'
 
 beforeEach(stubFrames)
 afterEach(() => {
@@ -47,7 +47,7 @@ describe('no sentence points to a hidden page', () => {
         probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ severity: 'problem', statusText: 'Không mở được micro này.', guide }) })),
         start: vi.fn(async () => ({ kind: 'rejected', origin: 'system', code: 'ERR_PACK_MISSING', message: LAYER_CONFIGS.resultMessages.errors.ERR_PACK_MISSING, fieldErrors: {} })),
       },
-      machine: { ...machineReady, severity: 'caution', tierText: 'Mức tối thiểu', adviceTexts: ['Đóng bớt chương trình khác.'] },
+      machine: machineFailed,
     })
     await screen.findByLabelText('Chọn micro')
     noPack.push(board({ noticeText: 'Micro đang im lặng.', noticeSeverity: 'warning', noticeGuide: guide }))

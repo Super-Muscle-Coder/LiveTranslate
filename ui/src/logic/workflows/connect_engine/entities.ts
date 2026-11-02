@@ -74,6 +74,14 @@ export type StreamMessage = {
   notice: SessionNotice | null
 }
 
+// Realises data_schema `session_transcript` (GET /subtitles/transcript).
+export type SessionTranscript = {
+  session_id: string | null
+  last_seq: number
+  truncated: boolean
+  messages: StreamMessage[]
+}
+
 // Realises data_schema `clock_probe_reply`.
 export type ClockProbeReply = {
   client_wall_ms: number

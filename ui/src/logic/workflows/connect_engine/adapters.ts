@@ -9,6 +9,7 @@ import type {
   SessionNotice,
   SessionStarted,
   SessionState,
+  SessionTranscript,
   StreamMessage,
   SubscribeRequest,
   Subscription,
@@ -253,6 +254,30 @@ export function createConnectEngineAdapters(
     return { ok: true, value: { seq: seq.value, channel: channel.value, engine_wall_ms: wall.value, subtitle, notice } }
   }
 
+  function readSessionTranscript(x: unknown): Read<SessionTranscript> {
+    const p = 'session_transcript'
+    const o = readObject(x, p)
+    if (!o.ok) return o
+    let sessionId: string | null = null
+    if (o.value.session_id !== null) {
+      const id = readPattern(o.value, 'session_id', p, sessionIdPattern)
+      if (!id.ok) return id
+      sessionId = id.value
+    }
+    const lastSeq = readInteger(o.value, 'last_seq', p, 0)
+    if (!lastSeq.ok) return lastSeq
+    const truncated = readBoolean(o.value, 'truncated', p)
+    if (!truncated.ok) return truncated
+    if (!Array.isArray(o.value.messages)) return fail(`${p}.messages: expected list`)
+    const messages: StreamMessage[] = []
+    for (const raw of o.value.messages) {
+      const m = readStreamMessage(raw)
+      if (!m.ok) return m
+      messages.push(m.value)
+    }
+    return { ok: true, value: { session_id: sessionId, last_seq: lastSeq.value, truncated: truncated.value, messages } }
+  }
+
   function violation<T>(reason: string): CallResult<T> {
     console.error(`[connect_engine] contract violation: ${reason}`)
     return { kind: 'contract_violation', reason }
@@ -308,6 +333,12 @@ export function createConnectEngineAdapters(
       const ep = cfg.endpoints.getSessionState
       const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
       return classify('get_session_state', ep.labels, t, readSessionState)
+    },
+
+    async getTranscript(): Promise<CallResult<SessionTranscript>> {
+      const ep = cfg.endpoints.getTranscript
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
+      return classify('get_transcript', ep.labels, t, readSessionTranscript)
     },
 
     async probeClock(input: ClockProbe): Promise<CallResult<ClockProbeReply>> {

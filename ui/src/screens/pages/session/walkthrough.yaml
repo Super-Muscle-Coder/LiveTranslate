@@ -12,12 +12,11 @@ steps:
       Mở địa chỉ do engine in ra và nhìn trang "Mở phiên" trong lúc máy chưa có hồ sơ (lần chạy đầu với thư mục dữ liệu mới).
     expect: >
       Thanh điều hướng bên trái có chữ "Live Translate" ở giữa trên cùng và hai mục "Mở phiên" (đang chọn, biểu tượng sáng)
-      và "Cài đặt"; không có huy hiệu "Đã kết nối". Có dòng chờ "Đang đo máy (khoảng 20-60 giây)…"; hết chờ thì KHÔNG hiện
-      khối đo máy nếu máy tốt, chỉ hiện một thẻ cảnh báo khi máy ở mức cần lưu ý. MỘT dải điều khiển (xuống dòng khi cửa sổ
+      và "Cài đặt"; không có huy hiệu "Đã kết nối". KHÔNG có dòng chờ, thẻ hay chữ nào về việc đo máy (đo máy chạy ngầm, kể cả khi lỗi hoặc máy yếu). MỘT dải điều khiển (xuống dòng khi cửa sổ
       hẹp), không thẻ bao ngoài và không tiêu đề "Micro"/"Chiều dịch": ô chọn micro có biểu tượng micro, nút làm mới (biểu
       tượng), nút "Thử micro", thanh mười sáu vạch đang nghỉ, ô chọn chiều dịch và nút xanh "Bắt đầu" có biểu tượng micro.
       Bên dưới là bảng "Phụ đề" trống chỉ có MỘT biểu tượng mờ, KHÔNG có câu hướng dẫn, chiếm phần chiều cao còn lại; hai nút
-      biểu tượng ở góc (thùng rác, mở cửa sổ lớn) có chú thích khi rê chuột.
+      biểu tượng ở góc (sao chép, thùng rác) có chú thích khi rê chuột.
     covers: [ok]
   - id: S2
     setup: null
@@ -118,10 +117,32 @@ steps:
       giây; hết 10 giây yên lặng bảng tự cuộn xuống câu mới nhất; bấm nút hoặc tự kéo về đáy cũng quay lại theo dõi ngay.
     covers: [ok]
   - id: S12
+    setup: >
+      Phiên đang chạy hoặc vừa dừng và bảng "Phụ đề" đã có vài câu chốt (có bản dịch nếu chiều dịch là dịch).
+    action: >
+      Bấm nút "Sao chép toàn bộ" (biểu tượng ở góc phải của bảng "Phụ đề", cạnh thùng rác), dán vào một trình soạn thảo; rồi bấm
+      "Xóa phụ đề".
+    expect: >
+      Biểu tượng sao chép đổi thành dấu tích khoảng 2 giây rồi trở lại; trình đọc màn hình nói "Đã sao chép". Chữ dán ra có mọi
+      câu chốt từ đầu phiên theo thứ tự, mỗi câu hai dòng (gốc, dịch) cách nhau một dòng trống (chế độ chỉ phụ đề: mỗi câu một
+      dòng), không chữ tạm, không giờ. Nếu máy từ chối thì chỉ hiện "Không sao chép được." vài giây. "Xóa phụ đề" làm bảng trống lại
+      với chỉ biểu tượng mờ; cả hai nút bị khóa cho tới khi có dòng mới; tải lại trang thì câu đã xóa không hiện lại.
+    covers: [ok]
+  - id: S13
+    setup: >
+      Phiên đang chạy và đã có hơn một trăm câu.
+    action: >
+      Tải lại trang (F5), rồi ngắt mạng tới engine ít giây và nối lại.
+    expect: >
+      Bảng "Phụ đề" có đủ mọi câu chốt từ đầu phiên (cuộn lên tới câu đầu tiên được), không thiếu và không trùng câu nào; sau khi nối
+      lại cũng vậy. Dừng phiên thì chữ vẫn còn, sao chép được; bắt đầu phiên mới thì bảng trống rồi nhận câu của phiên mới.
+    covers: [ok]
+  - id: S14
     setup: null
     action: >
-      Bấm nút "Mở cửa sổ phụ đề lớn" (biểu tượng ở góc phải của bảng "Phụ đề"), rồi bấm "Xóa phụ đề".
+      Bấm "Bắt đầu" ngay khi vừa mở ứng dụng, lúc máy còn đang đo ngầm (lần chạy đầu của thư mục dữ liệu mới).
     expect: >
-      Một cửa sổ mới chỉ có phụ đề (không menu, không nút) và nói thêm thì cả hai cùng hiện; "Xóa phụ đề" làm bảng trống lại với câu
-      chỉ còn biểu tượng mờ (không câu hướng dẫn) và nút thùng rác bị khóa cho tới khi có dòng mới. Nếu trình duyệt chặn cửa sổ thì có khung cảnh báo nói cách cho phép; mở lại thành công thì khung đó mất, và nó cũng mất khi quay lại thẻ trình duyệt này.
+      Nút chuyển sang vòng xoay (tên truy cập "Bắt đầu (đang chuẩn bị)"), không có chữ mới nào; khi đo xong phiên tự bắt đầu với micro
+      và chiều dịch đã chọn lúc bấm. Đổi micro/chiều dịch hoặc bấm lại nút trong lúc chờ thì thôi chờ. Nếu thiếu tệp của ứng dụng thì
+      chỉ hiện một thẻ "Thiếu tệp của ứng dụng. Hãy cài lại Live Translate." (kèm "Chi tiết kỹ thuật" đang đóng).
     covers: [ok]

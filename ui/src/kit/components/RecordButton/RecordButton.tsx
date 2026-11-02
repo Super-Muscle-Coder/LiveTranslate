@@ -14,6 +14,8 @@ export type RecordButtonProps = {
   disabled?: boolean
   // the press is being worked on (stopping): locked, and said to assistive technology
   busy?: boolean
+  // true: the `starting` state can still be pressed (it cancels the wait); otherwise `starting` is locked
+  interruptible?: boolean
 }
 
 // One glyph, one colour and one kind of motion for each state, so the state never rests on colour alone.
@@ -25,8 +27,8 @@ const GLYPH: Record<RecordState, IconName> = {
   error: 'warning',
 }
 
-export function RecordButton({ state, label, ariaLabel, onPress, disabled = false, busy = false }: RecordButtonProps) {
-  const locked = disabled || busy || state === 'starting'
+export function RecordButton({ state, label, ariaLabel, onPress, disabled = false, busy = false, interruptible = false }: RecordButtonProps) {
+  const locked = disabled || busy || (state === 'starting' && !interruptible)
   return (
     <button
       type="button"

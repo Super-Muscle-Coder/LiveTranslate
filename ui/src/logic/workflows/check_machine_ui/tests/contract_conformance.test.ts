@@ -9,8 +9,6 @@ describeEntityConformance(resolve(import.meta.dirname, '../entities.ts'), {
   session_tuning: 'SessionTuning',
   machine_profile: 'MachineProfile',
   assessment_request: 'AssessmentRequest',
-  hardware_report: 'HardwareReport',
-  tier_choice: 'TierChoice',
 })
 
 describeEndpointConformance(
@@ -18,10 +16,8 @@ describeEndpointConformance(
   [
     { key: 'getProfile', workflow: 'assess_machine', endpoint: 'get_profile' },
     { key: 'runAssessment', workflow: 'assess_machine', endpoint: 'run_assessment' },
-    { key: 'setTier', workflow: 'assess_machine', endpoint: 'set_tier' },
-    { key: 'getHardware', workflow: 'inspect_hardware', endpoint: 'get_report_http' },
   ],
-  { getProfile: 'none', runAssessment: ['assessment_request'], setTier: ['tier_choice'], getHardware: 'none' },
+  { getProfile: 'none', runAssessment: ['assessment_request'] },
 )
 
 describe('start-up request', () => {

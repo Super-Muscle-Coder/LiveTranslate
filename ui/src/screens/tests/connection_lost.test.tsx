@@ -9,7 +9,6 @@ vi.mock('../navigation', async () => {
   return {
     NAVIGATION: [
       { key: 'session', title: 'Mở phiên', layout: 'main', inMenu: true, page: () => <button type="button">trong trang</button> },
-      { key: 'subtitles_only', title: 'Chỉ phụ đề', layout: 'bare', inMenu: false, page: () => <p>cửa sổ phụ đề</p> },
     ],
   }
 })
@@ -19,7 +18,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const PAGES = ['session', 'subtitles_only']
+const PAGES = ['session']
 const OPEN = connection()
 const CONNECTING = connection({ phase: 'connecting', severity: 'working', phaseLabel: 'Đang kết nối' })
 const RECONNECTING = connection({ phase: 'reconnecting', severity: 'working', phaseLabel: 'Đang nối lại' })
@@ -28,9 +27,9 @@ const FAILED = connection({ phase: 'failed', severity: 'problem', phaseLabel: 'K
 const d2 = () => screen.getByRole('alertdialog')
 const dialog = () => screen.queryByRole('alertdialog', { name: 'Ứng dụng đang gặp sự cố' })
 const shellInert = () => document.querySelector('[inert]') !== null
-async function start(first: ReturnType<typeof connection>, launchView: 'subtitles_only' | null = null) {
+async function start(first: ReturnType<typeof connection>) {
   vi.useFakeTimers()
-  const t = mountPage(<AppRoot launchView={launchView} enabledPages={PAGES} settings={SCREEN_SETTINGS} />, { connection: first })
+  const t = mountPage(<AppRoot enabledPages={PAGES} settings={SCREEN_SETTINGS} />, { connection: first })
   await act(async () => undefined)
   return t
 }
@@ -129,16 +128,6 @@ describe('a connection that gave up', () => {
     expect(d2().textContent).toContain(SCREEN_SETTINGS.connectionLost.giveUpMessage) // 'trying' would be false once it gave up
     expect(d2().textContent).not.toContain(SCREEN_SETTINGS.connectionLost.message)
     expect(document.body.textContent).not.toMatch(/ERR_|seq|rtf/)
-  })
-})
-
-describe('the subtitles-only window', () => {
-  it('has no dialog (it has nothing to freeze); its own line says it', async () => {
-    const t = await start(OPEN, 'subtitles_only')
-    t.pushConnection(RECONNECTING)
-    await advance(GRACE_MS * 2)
-    expect(dialog()).toBeNull()
-    expect(shellInert()).toBe(false)
   })
 })
 

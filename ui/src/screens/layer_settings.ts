@@ -6,6 +6,9 @@ export type ScreenSettings = {
   followResumeMs: number
   // the bar of the session page stays lit this long (ms) after the newest source text arrived
   speechActivityHoldMs: number
+  // the copy button of the subtitle panel: how long the check mark (copied) and the short refusal sentence stay (U-006e Việc 3.5)
+  copyDoneMs: number
+  copyFailedMs: number
   // the dialog over the page when the connection to the engine is lost (U-006b R5)
   connectionLost: {
     title: string

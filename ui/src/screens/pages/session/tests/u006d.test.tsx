@@ -3,12 +3,11 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProbeView, SessionView, ViewResult } from '../../../../logic/workflows/choose_session/routers'
-import type { OpenWindowView, ViewResult as WindowViewResult } from '../../../../logic/workflows/show_subtitles/routers'
 import { chooseOption } from '../../../../tests/select_support'
 import { NO_MIC_FACTS, micFactsReducer, micIssueOf, type MicEvent, type MicFacts } from '../mic_access'
 import { recordStateOf } from '../record_state'
 import { SessionPage } from '../SessionPage'
-import { MIC_BLOCKED_TEXT, guide, mountPage, probeView, running, settings, stubFrames, sys } from './support'
+import { MIC_BLOCKED_TEXT, guide, mountPage, probeView, running, stubFrames, sys } from './support'
 import type { MountOptions } from './support'
 
 beforeEach(stubFrames)
@@ -242,44 +241,6 @@ describe('the microphone card on the page (H1-H4)', () => {
     expect(cards()).toHaveLength(0)
   })
 })
-
-describe('the sentence "window blocked" (H5)', () => {
-  const blocked = { kind: 'ok', view: { opened: false, message: 'Trình duyệt đã chặn cửa sổ mới.' } } as WindowViewResult<OpenWindowView>
-  const opened = { kind: 'ok', view: { opened: true, message: null } } as WindowViewResult<OpenWindowView>
-  const notice = () => screen.queryByText('Trình duyệt đã chặn cửa sổ mới.')
-
-  it('blocked: the sentence; opened again: gone', async () => {
-    const answers = [blocked, opened]
-    const t = mount({ open: () => answers.shift() ?? opened })
-    await ready()
-    await click('Mở cửa sổ phụ đề lớn')
-    expect(notice()).not.toBeNull()
-    await click('Mở cửa sổ phụ đề lớn')
-    expect(notice()).toBeNull()
-    expect(t.showSubtitles.openSubtitlesOnlyWindow).toHaveBeenCalledTimes(2)
-  })
-
-  it('a window that opens says nothing, and a blocked sentence goes when the tab is shown again', async () => {
-    const t = mount({ open: () => blocked })
-    await ready()
-    await click('Mở cửa sổ phụ đề lớn')
-    expect(notice()).not.toBeNull()
-    t.pushSettings(settings()) // the logic tier says so when the tab is shown again
-    expect(notice()).toBeNull()
-  })
-
-  it('leaving the page and coming back: nothing is left of it', async () => {
-    const t = mount({ open: () => blocked })
-    await ready()
-    await click('Mở cửa sổ phụ đề lớn')
-    expect(notice()).not.toBeNull()
-    t.unmount()
-    mount({ open: () => opened })
-    await ready()
-    expect(notice()).toBeNull()
-  })
-})
-
 
 describe('what is read aloud while two things are true', () => {
   it('a good probe and then a start refused by the microphone: the card sentence is read, not the old "all is well"', async () => {

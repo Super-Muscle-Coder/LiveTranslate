@@ -3,7 +3,7 @@
    U-006a (Q4, Q5, Q6): the application is always dark (the role tokens on :root are the dark ones); lengths are rem so the
    browser text size scales the whole layout; fonts are the system ones (no download, the app runs offline).
    A ThemeScope sets data-theme itself: light / dark force the role tokens inside that element, system follows
-   prefers-color-scheme (subtitle_theme "Theo hệ thống" applies to the subtitle panel and the subtitles-only window only). */
+   prefers-color-scheme (subtitle_theme "Theo hệ thống" applies to the subtitle panel only). */
 :root {
   /* base tier: colours */
   --base-ink-950: #0f1115;

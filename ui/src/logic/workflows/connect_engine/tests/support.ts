@@ -121,6 +121,11 @@ export class FakeTimers implements Timers, Clock {
   pendingDelays(): number[] {
     return [...this.timers.values()].map((t) => t.due - this.now).sort((a, b) => a - b)
   }
+  // U-006e: a timer that reconnects now reads the transcript first, so the socket appears a few promise turns after the timer ran.
+  async advanceAsync(ms: number): Promise<void> {
+    this.advance(ms)
+    for (let i = 0; i < 20; i += 1) await Promise.resolve()
+  }
   advance(ms: number): void {
     const end = this.now + ms
     for (;;) {
@@ -193,6 +198,15 @@ export const streamMessage = (seq: number, over: Record<string, unknown> = {}) =
   engine_wall_ms: 1_700_000_000_000 + seq,
   subtitle: displayItem(),
   notice: null,
+  ...over,
+})
+
+// GET /subtitles/transcript: a session with nothing settled yet (or, with messages, its settled sentences)
+export const sessionTranscript = (lastSeq = 0, messages: unknown[] = [], over: Record<string, unknown> = {}) => ({
+  session_id: messages.length === 0 ? null : SESSION_ID,
+  last_seq: lastSeq,
+  truncated: false,
+  messages,
   ...over,
 })
 

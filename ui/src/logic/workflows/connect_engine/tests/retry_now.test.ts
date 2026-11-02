@@ -6,7 +6,7 @@ import type { ConnectionView } from '../entities'
 import { createConnectEngineRouters } from '../routers'
 import { createConnectEngineServices } from '../services'
 import type { ResultMessages } from '../../../shared/results'
-import { FakeHttp, FakeIds, FakeSockets, FakeStore, FakeTimers, errorBody, labelled, ok, sessionState, unreachable } from './support'
+import { FakeHttp, FakeIds, FakeSockets, FakeStore, FakeTimers, errorBody, labelled, ok, sessionState, sessionTranscript, unreachable } from './support'
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -23,7 +23,12 @@ const MESSAGES = {
   input: {},
 } as unknown as ResultMessages
 
-const answerOk = (path: string) => (path === '/clock/probe' ? ok({ client_wall_ms: 1_000_000, engine_wall_ms: 999_950 }) : ok(sessionState(false)))
+const answerOk = (path: string) =>
+  path === '/clock/probe'
+    ? ok({ client_wall_ms: 1_000_000, engine_wall_ms: 999_950 })
+    : path === '/subtitles/transcript'
+      ? ok(sessionTranscript())
+      : ok(sessionState(false))
 
 function setup() {
   const http = new FakeHttp((call) => answerOk(call.path))
@@ -51,6 +56,7 @@ describe('retryNow', () => {
     expect(t.sockets.opened).toHaveLength(1)
     const r = await t.routers.retryNow()
     expect(r.kind).toBe('ok')
+    await flush()
     expect(t.sockets.opened).toHaveLength(2)
     expect(t.timers.pendingDelays()).not.toContain(CFG.reconnect.initialDelayMs)
     t.sockets.last().serverOpens()
@@ -63,7 +69,7 @@ describe('retryNow', () => {
     t.sockets.last().serverOpens()
     t.sockets.last().serverCloses(1006)
     await t.routers.retryNow()
-    t.timers.advance(CFG.reconnect.maxDelayMs * 2)
+    await t.timers.advanceAsync(CFG.reconnect.maxDelayMs * 2)
     expect(t.sockets.opened).toHaveLength(2)
   })
 

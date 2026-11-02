@@ -79,6 +79,10 @@ class PublishSubtitlesRouter:
             return 400, {"code": ERR_VALIDATION, "message": "invalid clock_probe", "details": str(exc)}
         return 200, self._service.probe_clock(payload)
 
+    # address: "GET /subtitles/transcript" (hợp đồng 1.3.0, input none: query lạ bị lớp HTTP từ chối 400 như mọi GET input none)
+    def get_transcript(self) -> tuple[int, dict]:
+        return 200, self._service.get_transcript()
+
     # address: "wait_for_subscriber" (engine replay-web). Đầu vào sai hình dạng là lỗi lập trình (ValueError); hết hạn là 503.
     def wait_for_subscriber(self, payload: dict) -> tuple[int, dict]:
         _exact_keys(payload, SUBSCRIBER_WAIT_KEYS, "subscriber_wait")

@@ -1,5 +1,5 @@
 import type { InputFormatCode, ViewResult } from '../../shared/results'
-import type { AckView, ConnectionView, RenderAckDraft, StreamMessage } from './entities'
+import type { AckView, ConnectionView, RenderAckDraft, SessionTranscript, StreamMessage } from './entities'
 import type { ConnectEngineServices } from './services'
 
 export function createConnectEngineRouters(services: ConnectEngineServices, sessionIdPattern: RegExp) {
@@ -26,6 +26,11 @@ export function createConnectEngineRouters(services: ConnectEngineServices, sess
       return services.onFrame(listener)
     },
 
+    // The text of the session from its start, read before every (re)opening of the stream. Returns the unsubscribe function.
+    onTranscript(listener: (transcript: SessionTranscript) => void): () => void {
+      return services.onTranscript(listener)
+    },
+
     // A screen reports that it has painted frame `seq` of session `sessionId`.
     acknowledgeRender(draft: RenderAckDraft): ViewResult<AckView> {
       const errors: Record<string, InputFormatCode> = {}
@@ -47,5 +52,6 @@ export type {
   ConnectionSeverity,
   ConnectionView,
   RenderAckDraft,
+  SessionTranscript,
   StreamMessage,
 } from './entities'

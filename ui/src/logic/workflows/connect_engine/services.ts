@@ -2,7 +2,7 @@
 // workflow: connect_engine
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006b
+// last_updated_by: coding-agent@2026-11-02#U006e
 // last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -29,6 +29,12 @@
 //     content: >
 //       Every event from a socket or timer is checked against the current socket id / generation, so a late callback of
 //       a superseded connection cannot change the state of the new one.
+//   - id: connect_engine-EXP-U006e
+//     content: >
+//       U-006e Q3 (contract 1.3.0): GET /subtitles/transcript is read before EVERY opening of the stream (connect, reconnect, new client_id
+//       after `replaced`); the listeners (show_subtitles through Main) get the transcript, and the stream is opened with last_seq = the
+//       transcript's last_seq. A failed read opens the stream as before (last seq seen). Choice: reconnects always reload (not only long
+//       outages): one path, and the text on the board can never differ from the engine's after a reconnect.
 //   - id: connect_engine-EXP-U006b
 //     content: >
 //       U-006b R5: retryNow() is the action of the lost-connection dialog's "Thử lại ngay": a pending back-off wait is cancelled and the socket opens at once; idle / failed connect again from the start (same as connect()); an attempt already running or an open connection is left alone.
@@ -74,6 +80,7 @@ import type {
   ConnectionView,
   FailureReason,
   SessionState,
+  SessionTranscript,
   StreamMessage,
   Subscription,
 } from './entities'
@@ -105,6 +112,7 @@ export function createConnectEngineServices(
   let probeTimer: TimerHandle | null = null
   const stateListeners = new Set<(view: ConnectionView) => void>()
   const frameListeners = new Set<(frame: StreamMessage) => void>()
+  const transcriptListeners = new Set<(transcript: SessionTranscript) => void>()
 
   function messageFor(code: string): string {
     return sentenceForError(code, cfg.errorMessages, messages)
@@ -175,7 +183,7 @@ export function createConnectEngineServices(
     retryTimer = adapters.after(delay, () => {
       retryTimer = null
       if (myGeneration !== generation) return
-      openSocket()
+      void openSocket()
     })
     emit()
   }
@@ -242,16 +250,35 @@ export function createConnectEngineServices(
     lastReplacedAt = now
     clientId = adapters.renewClientId()
     attempt = 0
-    openSocket()
+    void openSocket()
     emit()
   }
 
-  function openSocket(): void {
+  // U-006e (contract 1.3.0): the text of the session from its start is read BEFORE the stream opens, every time it opens (first
+  // connect, reconnect, a new client_id after `replaced`), and the stream is asked to continue from the transcript's own last_seq: no
+  // sentence is missed and none comes twice. When the transcript cannot be read the stream opens as before, from the last seq seen.
+  async function openSocket(): Promise<void> {
     if (clientId === null) return
     socketCounter += 1
     const mine = socketCounter
     socketId = mine
     phase = attempt === 0 ? 'connecting' : 'reconnecting'
+    const transcript = await adapters.getTranscript()
+    if (mine !== socketId || clientId === null) return // the connection was dropped or superseded while we waited
+    switch (transcript.kind) {
+      case 'ok':
+        lastSeq = transcript.data.last_seq
+        for (const listener of transcriptListeners) listener(transcript.data)
+        break
+      case 'contract_violation':
+        violations += 1
+        break
+      case 'declared_error':
+      case 'unreachable':
+        break // the stream below reports what is wrong with the connection
+      default:
+        assertNever(transcript)
+    }
     subscription = adapters.openSubscription(
       { client_id: clientId, last_seq: lastSeq },
       {
@@ -365,7 +392,8 @@ export function createConnectEngineServices(
       case 'ok': {
         const state: SessionState = probe.data
         sessionActive = state.active
-        openSocket()
+        await openSocket()
+        if (myGeneration !== generation) return { kind: 'ok', view: buildView() } // superseded by disconnect
         emit()
         startClockProbing()
         return { kind: 'ok', view: buildView() }
@@ -391,7 +419,7 @@ export function createConnectEngineServices(
     if (phase === 'reconnecting' && retryTimer !== null) {
       adapters.cancel(retryTimer)
       retryTimer = null
-      openSocket()
+      void openSocket()
       emit()
       return { kind: 'ok', view: buildView() }
     }
@@ -428,6 +456,13 @@ export function createConnectEngineServices(
       frameListeners.add(listener)
       return () => {
         frameListeners.delete(listener)
+      }
+    },
+
+    onTranscript(listener: (transcript: SessionTranscript) => void): () => void {
+      transcriptListeners.add(listener)
+      return () => {
+        transcriptListeners.delete(listener)
       }
     },
 

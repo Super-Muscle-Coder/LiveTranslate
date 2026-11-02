@@ -1,15 +1,15 @@
-import type { InputFormatCode, ViewResult } from '../../shared/results'
-import type { MachineDetailView, MachineView, TierChoiceId } from './entities'
+import type { ViewResult } from '../../shared/results'
+import type { MachineView } from './entities'
 import type { CheckMachineUiServices } from './services'
 
-export type TierChoiceDraft = { choiceId: string }
-
-export function createCheckMachineUiRouters(services: CheckMachineUiServices, tierChoiceIds: readonly TierChoiceId[]) {
+export function createCheckMachineUiRouters(services: CheckMachineUiServices) {
   return {
+    // Resolves when the check has finished (it shares the check that is already running); 'ok' means the engine applied the profile.
     ensureProfile(): Promise<ViewResult<MachineView>> {
       return services.ensureProfile()
     },
 
+    // Ask the engine again (a session start answered 503, or the first check failed).
     reassess(): Promise<ViewResult<MachineView>> {
       return services.reassess()
     },
@@ -18,36 +18,10 @@ export function createCheckMachineUiRouters(services: CheckMachineUiServices, ti
     subscribeState(listener: (view: MachineView) => void): () => void {
       return services.subscribeState(listener)
     },
-
-    loadDetails(): Promise<ViewResult<MachineDetailView>> {
-      return services.loadDetails()
-    },
-
-    remeasure(): Promise<ViewResult<MachineDetailView>> {
-      return services.remeasure()
-    },
-
-    chooseTier(draft: TierChoiceDraft): Promise<ViewResult<MachineDetailView>> {
-      const errors: Record<string, InputFormatCode> = {}
-      const choice = tierChoiceIds.find((id) => id === draft.choiceId)
-      if (draft.choiceId === '') errors.choiceId = 'required'
-      else if (choice === undefined) errors.choiceId = 'not_in_list'
-      if (choice === undefined || Object.keys(errors).length > 0) return Promise.resolve(services.rejectInput(errors))
-      return services.chooseTier(choice)
-    },
   }
 }
 
 // Everything the screens zone needs, importable from this file only (R8).
 export type CheckMachineUiRouters = ReturnType<typeof createCheckMachineUiRouters>
 export type { ViewResult } from '../../shared/results'
-export type {
-  HardwareRowView,
-  MachineDetailView,
-  MachineSeverity,
-  MachineStatus,
-  MachineView,
-  MeasurementRowView,
-  ProfileDetailView,
-  TierChoiceId,
-} from './entities'
+export type { MachineStatus, MachineView } from './entities'

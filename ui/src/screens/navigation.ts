@@ -2,7 +2,7 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-11-01#U006a
+// last_updated_by: coding-agent@2026-11-02#U006e
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -23,12 +23,14 @@
 //       seq of the committed board, never frames that were merged into a later board.
 //   - id: screens-EXP-004
 //     content: >
-//       The subtitles-only window is the page subtitles_only (layout 'bare', not in the menu). Main picks it when the
-//       launch fragment carried view=subtitles_only; it shows no controls, so it never starts or stops a session.
+//       U-006e Q1: the subtitles-only window (page subtitles_only, layout 'bare', launch fragment view=subtitles_only) is gone, with
+//       its button, its notice, the window opener and the `view` launch value. A fragment key that is not api/token is ignored
+//       (data_schema 1.3.0), so an old link opens the ordinary app. The only layout left is 'main'.
 //   - id: screens-EXP-005
 //     content: >
-//       Start-up (use_app_startup): connect once; after the connection is ok and only in the main window, ask for the
-//       machine profile (POST /machine/assess, force false). The subtitles-only window never assesses.
+//       Start-up (use_app_startup): connect once; after the connection is ok, ask for the machine profile (POST /machine/assess,
+//       force false). U-006e Q2: this is silent - no page shows anything about it; the session page only waits for it when Start
+//       is pressed early (use_session_setup.start) and starts by itself when it is done.
 //
 //   - id: screens-EXP-006
 //     content: >
@@ -43,6 +45,13 @@
 //       window never shows it (it does not know how the session was started). Settings confirmed on the settings page reach the
 //       subtitle hook through manage_settings_ui.subscribe.
 //
+//   - id: screens-EXP-U006e
+//     content: >
+//       U-006e: the page 'machine_check' is removed (page, hook, walkthrough, menu entry, key). The session page keeps the whole session in
+//       the panel (memoised lines: only the changed line is drawn), scrolls back to its first sentence (FollowScroll as before) and has
+//       "Sao chép toàn bộ" next to "Xóa phụ đề". Start pressed before the machine check ends waits (button: the starting glyph, name
+//       "Bắt đầu (đang chuẩn bị)", still pressable to cancel) and starts by itself with the choices of the press; changing the microphone
+//       or the direction cancels the wait.
 //   - id: screens-EXP-008
 //     content: >
 //       U-006a (Q1-Q3, Q8, Q10): the menu has two pages, session ("Mở phiên": the set-up and the subtitle panel in one page)
@@ -102,13 +111,11 @@ import type { PageKey } from './page_keys'
 import { ConnectionStatusPage } from './pages/connection_status/ConnectionStatusPage'
 import { DiagnosticsPage } from './pages/diagnostics/DiagnosticsPage'
 import { GlossaryPage } from './pages/glossary/GlossaryPage'
-import { MachineCheckPage } from './pages/machine_check/MachineCheckPage'
 import { PacksPage } from './pages/packs/PacksPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { SessionPage } from './pages/session/SessionPage'
-import { SubtitlesOnlyPage } from './pages/subtitles_only/SubtitlesOnlyPage'
 
-export type LayoutKey = 'main' | 'bare'
+export type LayoutKey = 'main'
 
 export type NavigationEntry = {
   key: PageKey
@@ -124,8 +131,6 @@ export const NAVIGATION: readonly NavigationEntry[] = [
   { key: PAGE_KEYS.packs, title: 'Gói ngôn ngữ', layout: 'main', inMenu: true, page: PacksPage },
   { key: PAGE_KEYS.glossary, title: 'Thuật ngữ', layout: 'main', inMenu: true, page: GlossaryPage },
   { key: PAGE_KEYS.settings, title: 'Cài đặt', layout: 'main', inMenu: true, page: SettingsPage },
-  { key: PAGE_KEYS.machineCheck, title: 'Kiểm tra máy', layout: 'main', inMenu: true, page: MachineCheckPage },
   { key: PAGE_KEYS.diagnostics, title: 'Chẩn đoán', layout: 'main', inMenu: true, page: DiagnosticsPage },
   { key: PAGE_KEYS.connectionStatus, title: 'Kết nối', layout: 'main', inMenu: true, page: ConnectionStatusPage },
-  { key: PAGE_KEYS.subtitlesOnly, title: 'Chỉ phụ đề', layout: 'bare', inMenu: false, page: SubtitlesOnlyPage },
 ]

@@ -60,7 +60,7 @@ def test_every_network_endpoint_is_done_or_deferred_exactly_once():
         f"missing from both: {sorted(contract - done - deferred)}; invented: {sorted((done | deferred) - contract)}"
     )
     assert not DEFERRED
-    assert len(ROUTES) == 22 and len(done) == 24
+    assert len(ROUTES) == 23 and len(done) == 25
 
 
 def test_each_route_row_matches_the_contract_endpoint():

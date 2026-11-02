@@ -2,8 +2,8 @@
 # workflow: assess_machine
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-11-02#E012
+# last_updated_at: 2026-11-02T15:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: assess_machine-EXP-001
@@ -19,6 +19,13 @@
 #     content: >
 #       Hồ sơ hỏng (JSON sai, thiếu khóa, sai kiểu) = chưa có hồ sơ; không tự ghi đè cho tới khi có hồ sơ mới. Ghi nguyên tử: tệp tạm
 #       cùng thư mục + fsync + os.replace. Thứ tự assess có hiệu chuẩn: hiệu chuẩn -> ghi -> áp dụng -> trả.
+#   - id: assess_machine-EXP-004
+#     content: >
+#       E-012 (hợp đồng 1.3.0): hồ sơ hợp lệ tier=below_minimum, tier_source=calibration, chưa đánh dấu với pack_fingerprint này thì assess()
+#       hiệu chuẩn lại ĐÚNG MỘT LẦN trong cùng lời gọi (không nền, không đụng start_session), giữ mức cao hơn (bằng nhau: hồ sơ mới), rồi
+#       đánh dấu. Dấu = tệp RemeasureMarker cạnh profile_file (profile_file + remeasure_marker_suffix), không vào machine_profile. Đo lại
+#       lỗi (PortFailure 404/409/422): giữ và áp dụng hồ sơ cũ, không đánh dấu, assess vẫn 200. Thứ hạng mức theo TIER_NAMES.
+#       manual không đo lại. tier_chosen ghi mức cuối (không thêm tên sự kiện).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -59,6 +66,7 @@ from .entities import (
     SOURCE_CALIBRATION,
     SOURCE_MANUAL,
     TIER_BELOW,
+    TIER_NAMES,
     AssessConflict,
     AssessMachineConfig,
     PortFailure,
@@ -83,12 +91,13 @@ def _warn(message: str) -> None:
 
 
 class AssessMachineService:
-    def __init__(self, config: AssessMachineConfig, ports, store, clock, event_log) -> None:
+    def __init__(self, config: AssessMachineConfig, ports, store, clock, event_log, marker) -> None:
         self._config = config
         self._ports = ports
         self._store = store
         self._clock = clock
         self._events = event_log
+        self._marker = marker
         self._busy = threading.Lock()
         self._warned = False
 
@@ -100,6 +109,8 @@ class AssessMachineService:
             fingerprint = pack_fingerprint(self._ports.list_installed_packs())
             stored = self._load_valid(fingerprint)
             if stored is not None and not force_recalibration:
+                if self._needs_remeasure(stored, fingerprint):
+                    stored = self._remeasure(stored, hardware, fingerprint)
                 self._ports.apply_machine_profile(stored)
                 return stored
             profile = self._build_by_calibration(hardware, fingerprint)
@@ -107,6 +118,36 @@ class AssessMachineService:
             self._ports.apply_machine_profile(profile)
             self._log_tier(profile)
             return profile
+
+    # ---- đo lại một lần (E-012, hợp đồng 1.3.0) ----
+
+    def _needs_remeasure(self, stored: dict, fingerprint: str) -> bool:
+        return (
+            stored["tier"] == TIER_BELOW and stored["tier_source"] == SOURCE_CALIBRATION
+            and not self._marker.is_marked(fingerprint)
+        )
+
+    def _remeasure(self, stored: dict, hardware: dict, fingerprint: str) -> dict:
+        """Hiệu chuẩn lại đúng một lần cho pack_fingerprint này; giữ hồ sơ có mức cao hơn (bằng nhau: hồ sơ mới).
+        Đo lại lỗi (cổng ra trả nhãn khác 200) thì giữ hồ sơ cũ và KHÔNG đánh dấu để lần sau thử lại."""
+        try:
+            fresh = self._build_by_calibration(hardware, fingerprint)
+        except PortFailure:
+            return stored
+        if TIER_NAMES.index(fresh["tier"]) >= TIER_NAMES.index(stored["tier"]):
+            self._store.write_atomic(fresh)
+            stored = fresh
+        self._mark_remeasured(fingerprint)
+        self._log_tier(stored)
+        return stored
+
+    def _mark_remeasured(self, fingerprint: str) -> None:
+        try:
+            self._marker.mark(fingerprint)
+        except OSError as exc:
+            if not self._warned:
+                self._warned = True
+                _warn(f"cannot write the remeasure marker ({type(exc).__name__}); further failures are silent")
 
     def get_profile(self) -> dict:
         fingerprint = pack_fingerprint(self._ports.list_installed_packs())

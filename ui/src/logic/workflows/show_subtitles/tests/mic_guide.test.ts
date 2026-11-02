@@ -7,15 +7,17 @@ import { SHOW_SUBTITLES_CONFIGS as CFG } from '../configs'
 import type { StreamFrame } from '../../../shared/frames'
 import type { SubtitleBoardView } from '../entities'
 import { createShowSubtitlesServices } from '../services'
+import { inertResources } from './support'
 
 const SESSION = 's20261027T090000-a1b2'
 
 function board() {
   const listeners = new Set<(f: StreamFrame) => void>()
+  const inert = inertResources()
   const adapters = createShowSubtitlesAdapters({
     frames: { subscribe: (l) => (listeners.add(l), () => listeners.delete(l)) },
     acknowledger: { acknowledge: () => true },
-    windows: { openSubtitlesOnly: () => true },
+    ...inert,
   })
   const services = createShowSubtitlesServices(adapters, CFG, MESSAGES)
   const views: SubtitleBoardView[] = []

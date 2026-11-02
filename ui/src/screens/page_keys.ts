@@ -6,9 +6,7 @@ export const PAGE_KEYS = {
   packs: 'packs',
   glossary: 'glossary',
   settings: 'settings',
-  machineCheck: 'machine_check',
   diagnostics: 'diagnostics',
-  subtitlesOnly: 'subtitles_only',
 } as const
 
 export type PageKey = (typeof PAGE_KEYS)[keyof typeof PAGE_KEYS]

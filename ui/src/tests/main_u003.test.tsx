@@ -285,7 +285,7 @@ describe('the menu', () => {
 
   it('with every page on, the hidden pages are all still there and all still work as menu pages', async () => {
     await boot([VI_ASR])
-    expect(menu()).toEqual(['Mở phiên', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Kiểm tra máy', 'Chẩn đoán', 'Kết nối'])
+    expect(menu()).toEqual(['Mở phiên', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Chẩn đoán', 'Kết nối'])
   })
 })
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 import traceback
 
-from .adapters import ProfileStore, RouterPorts, SystemClock
+from .adapters import ProfileStore, RemeasureMarker, RouterPorts, SystemClock
 from .entities import (
     AssessConflict,
     AssessMachineConfig,
@@ -31,10 +31,11 @@ class AssessMachineRouter:
     hardware, packs, live là Router của inspect_hardware, manage_packs, translate_live do Main trao (không phải Services).
     """
 
-    def __init__(self, config: AssessMachineConfig, event_log, hardware, packs, live, *, store=None, clock=None, ports=None) -> None:
+    def __init__(self, config: AssessMachineConfig, event_log, hardware, packs, live, *, store=None, clock=None, ports=None, marker=None) -> None:
         self._service = AssessMachineService(
             config, ports or RouterPorts(hardware, packs, live), store or ProfileStore(config.profile_file),
             clock or SystemClock(), event_log,
+            marker or RemeasureMarker(config.profile_file + config.remeasure_marker_suffix),
         )
 
     # address: "POST /machine/assess"

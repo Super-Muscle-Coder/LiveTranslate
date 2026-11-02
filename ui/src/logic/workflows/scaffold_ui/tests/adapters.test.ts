@@ -7,7 +7,6 @@ import {
   createSessionStore,
   createSocketOpener,
   createTimers,
-  createWindowOpener,
 } from '../adapters'
 import { SCAFFOLD_UI_CONFIGS as CFG } from '../configs'
 
@@ -232,32 +231,5 @@ describe('ids, clock, timers', () => {
     timers.cancel(h2)
     vi.advanceTimersByTime(100)
     expect(once).toBe(1)
-  })
-})
-
-describe('createWindowOpener', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  it('opens this page in a new tab with the launch values and view=subtitles_only in the fragment', () => {
-    const child: { opener: unknown } = { opener: 'the opener' }
-    const open = vi.fn(() => child)
-    vi.stubGlobal('open', open)
-    expect(createWindowOpener(BASE, TOKEN, CFG).openSubtitlesOnly()).toBe(true)
-    expect(open).toHaveBeenCalledOnce()
-    const [url, target] = open.mock.calls[0] as unknown as [string, string]
-    expect(target).toBe('_blank')
-    const parsed = new URL(url)
-    expect(parsed.origin + parsed.pathname).toBe(location.origin + location.pathname)
-    const fragment = new URLSearchParams(parsed.hash.slice(1))
-    expect(fragment.get('api')).toBe(BASE)
-    expect(fragment.get('token')).toBe(TOKEN)
-    expect(fragment.get('view')).toBe('subtitles_only')
-    expect(parsed.search).toBe('') // the token is only in the fragment, never in the query
-    expect(child.opener).toBeNull() // the new tab cannot reach this one
-  })
-
-  it('a blocked pop-up (open returns null) is reported as false', () => {
-    vi.stubGlobal('open', vi.fn(() => null))
-    expect(createWindowOpener(BASE, TOKEN, CFG).openSubtitlesOnly()).toBe(false)
   })
 })

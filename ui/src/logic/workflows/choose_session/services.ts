@@ -271,7 +271,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
   })
 
   return {
-    // Only the running session, from GET /session/current: what the subtitles-only window needs to know (it never lists
+    // Only the running session, from GET /session/current: what a page that does not list micros needs to know (it never lists
     // micros or packs). The label "Đang ghi chữ để đo" comes from the log_text of that session (plan U-004 H6).
     async readSession(): Promise<ViewResult<SessionView>> {
       const state = await adapters.getSessionState()

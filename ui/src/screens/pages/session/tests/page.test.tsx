@@ -1,7 +1,5 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { MachineView } from '../../../../logic/workflows/check_machine_ui/routers'
-import type { OpenWindowView, ViewResult } from '../../../../logic/workflows/show_subtitles/routers'
 import { optionTexts, chooseOption, selectedValue } from '../../../../tests/select_support'
 import { SessionPage } from '../SessionPage'
 import {
@@ -14,7 +12,6 @@ import {
   guide,
   idle,
   line,
-  machineReady,
   mountPage,
   paint,
   probeView,
@@ -413,59 +410,13 @@ describe('stop', () => {
   })
 })
 
-describe('machine profile (Q9): shown only when it matters', () => {
-  const view = (over: Partial<MachineView>): MachineView => ({ ...machineReady, ...over })
-
-  it('checking: a waiting note with the text the workflow chose', async () => {
-    mount({ machine: view({ status: 'checking', severity: 'idle', tierText: null, sourceText: null, adviceTexts: [], progressText: 'Đang đo máy (khoảng 20-60 giây)…' }) })
-    expect(await screen.findByText('Đang đo máy (khoảng 20-60 giây)…')).toBeTruthy()
-  })
-
-  it('ready and fine: nothing about the machine is shown, not the tier, not the source, not the advice', async () => {
-    mount()
-    await ready()
-    expect(screen.queryByText('Mức khuyến nghị')).toBeNull()
-    expect(screen.queryByText('Đã đo trên máy này')).toBeNull()
-    expect(screen.queryByText('Cắm sạc để máy chạy nhanh hơn.')).toBeNull()
-    expect(screen.queryByRole('alert')).toBeNull()
-  })
-
-  it.each([['caution'], ['problem']] as const)('%s: ONE warning with the tier and the advice that was prepared', async (severity) => {
-    mount({ machine: view({ severity, tierText: 'Dưới mức tối thiểu', adviceTexts: ['Đóng bớt chương trình khác.', 'Cắm sạc.'] }) })
-    await ready()
-    const alerts = screen.getAllByRole('alert')
-    expect(alerts).toHaveLength(1)
-    expect(alerts[0]?.textContent).toContain('Dưới mức tối thiểu')
-    expect(alerts[0]?.textContent).toContain('Đóng bớt chương trình khác. Cắm sạc.')
-  })
-
-  it('failed: the failure sentence in a warning and a retry that asks for the profile again', async () => {
-    const ensureProfile = vi.fn(async () => ({ kind: 'ok', view: machineReady }))
-    mount({
-      machine: view({ status: 'failed', severity: 'problem', tierText: null, sourceText: null, adviceTexts: [], failureText: 'Chưa có gói ngôn ngữ hoặc đoạn hiệu chuẩn nên chưa đo được máy.' }),
-      ensureProfile,
-    })
-    await ready()
-    expect(screen.getAllByRole('alert').map((a) => a.textContent)[0]).toContain('Chưa có gói ngôn ngữ hoặc đoạn hiệu chuẩn nên chưa đo được máy.')
-    await click('Kiểm tra máy lại')
-    expect(ensureProfile).toHaveBeenCalledOnce()
-  })
-
-  it('idle: nothing is shown', async () => {
-    mount({ machine: view({ status: 'idle', severity: 'idle', tierText: null, sourceText: null, adviceTexts: [] }) })
-    await ready()
-    expect(screen.queryByText('Mức khuyến nghị')).toBeNull()
-    expect(screen.queryByRole('alert')).toBeNull()
-  })
-})
-
 describe('keyboard and labels', () => {
   it('the lists are comboboxes with a name, the actions are real buttons', async () => {
     mount()
     await ready()
     expect(screen.getByRole('combobox', { name: 'Chọn micro' })).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Chọn chiều dịch' })).toBeTruthy()
-    for (const name of ['Thử micro', 'Làm mới danh sách micro', 'Bắt đầu', 'Xóa phụ đề', 'Mở cửa sổ phụ đề lớn']) expect(button(name).tagName).toBe('BUTTON')
+    for (const name of ['Thử micro', 'Làm mới danh sách micro', 'Bắt đầu', 'Xóa phụ đề', 'Sao chép toàn bộ']) expect(button(name).tagName).toBe('BUTTON')
   })
 
   it('unmounting unsubscribes from the session, the machine state and the subtitles', async () => {
@@ -782,33 +733,6 @@ describe('settings result kinds', () => {
 })
 
 describe('the buttons of the Phụ đề panel', () => {
-  it('"Mở cửa sổ phụ đề lớn" (an icon with a name) asks Routers; an opened window says nothing', async () => {
-    const t = mount()
-    fireEvent.click(button('Mở cửa sổ phụ đề lớn'))
-    expect(t.showSubtitles.openSubtitlesOnlyWindow).toHaveBeenCalledOnce()
-    expect(screen.queryByRole('alert')).toBeNull()
-    expect(button('Mở cửa sổ phụ đề lớn').getAttribute('title')).toBe('Mở cửa sổ phụ đề lớn')
-  })
-
-  it('a window the browser blocked: the sentence that tells what to do, and a try again', async () => {
-    const open = vi.fn(() => ({ kind: 'ok' as const, view: { opened: false, message: 'Trình duyệt đã chặn cửa sổ mới.' } }))
-    mount({ open })
-    fireEvent.click(button('Mở cửa sổ phụ đề lớn'))
-    expect((await screen.findByRole('alert')).textContent).toBe('Trình duyệt đã chặn cửa sổ mới.')
-    fireEvent.click(button('Mở cửa sổ phụ đề lớn'))
-    expect(open).toHaveBeenCalledTimes(2)
-  })
-
-  it.each([
-    ['rejected', { kind: 'rejected', origin: 'system', code: 'X', message: 'Không mở được.', fieldErrors: {} }, 'Không mở được.'],
-    ['unreachable', { kind: 'unreachable', message: 'Không kết nối được tới engine.' }, 'Không kết nối được tới engine.'],
-    ['contract_violation', { kind: 'contract_violation', message: 'Engine trả về dữ liệu không đúng hợp đồng.' }, 'Engine trả về dữ liệu không đúng hợp đồng.'],
-  ] as const)('a %s result is shown as an alert', async (_n, result, text) => {
-    mount({ open: () => result as unknown as ViewResult<OpenWindowView> })
-    fireEvent.click(button('Mở cửa sổ phụ đề lớn'))
-    expect((await screen.findByRole('alert')).textContent).toContain(text)
-  })
-
   it('"Xóa phụ đề" is disabled while there are no lines and calls clear otherwise', async () => {
     const t = mount()
     expect(button('Xóa phụ đề').disabled).toBe(true)

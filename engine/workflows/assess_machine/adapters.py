@@ -61,6 +61,26 @@ class ProfileStore:
             raise
 
 
+class RemeasureMarker:
+    """Dấu "đã đo lại" (E-012): một tệp JSON nhỏ cạnh hồ sơ, nhớ pack_fingerprint đã được đo lại. Tệp thiếu hoặc hỏng = chưa đo lại."""
+
+    FINGERPRINT_KEY = "pack_fingerprint"
+
+    def __init__(self, path: str) -> None:
+        self._path = path
+
+    def is_marked(self, fingerprint: str) -> bool:
+        try:
+            with open(self._path, "r", encoding=JSON_ENCODING) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return False
+        return isinstance(data, dict) and data.get(self.FINGERPRINT_KEY) == fingerprint
+
+    def mark(self, fingerprint: str) -> None:
+        ProfileStore(self._path).write_atomic({self.FINGERPRINT_KEY: fingerprint})
+
+
 class RouterPorts:
     """Ba cổng ra tới workflow khác, qua Router do Main trao (không import nội bộ). Nhãn khác 200 thành PortFailure."""
 

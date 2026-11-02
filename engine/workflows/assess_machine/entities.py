@@ -84,6 +84,7 @@ class AssessMachineConfig:
     asr_threads_with_mt_cap: int
     mt_threads_with_asr_max: int
     calibration_tier: str
+    remeasure_marker_suffix: str
     tiers: dict
 
     @classmethod
@@ -95,6 +96,8 @@ class AssessMachineConfig:
         config = cls(profile_file=profile_file, tiers={name: TierSettings(**{k: tiers[name][k] for k in TIER_CONFIG_KEYS}) for name in tiers}, **values)
         if config.calibration_tier not in TIER_NAMES:
             raise ValueError("calibration_tier is not a tier name")
+        if not config.remeasure_marker_suffix:
+            raise ValueError("remeasure_marker_suffix must not be empty")
         if config.asr_threads_with_mt_cap < 1 or config.mt_threads_with_asr_max < 1:
             raise ValueError("thread caps must be at least 1")
         return config

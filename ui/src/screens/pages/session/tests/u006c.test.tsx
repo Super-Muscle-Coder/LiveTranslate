@@ -302,7 +302,7 @@ describe('the words that are left out (S2, S8, C-1 of the U-006b audit)', () => 
   it('the tool buttons of the panel are icons with a name and a tooltip', async () => {
     mount()
     await ready()
-    for (const name of ['Xóa phụ đề', 'Mở cửa sổ phụ đề lớn', 'Làm mới danh sách micro']) {
+    for (const name of ['Xóa phụ đề', 'Sao chép toàn bộ', 'Làm mới danh sách micro']) {
       const button = screen.getByRole('button', { name })
       expect(button.textContent).toBe('')
       expect(button.getAttribute('title')).toBe(name)

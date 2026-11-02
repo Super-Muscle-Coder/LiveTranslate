@@ -2,7 +2,6 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startTracked as start, unmountApps } from './app_roots'
-import { chooseOption } from './select_support'
 import { dragSlider, releaseSlider } from './slider_support'
 import { ALL_PAGES } from './all_pages'
 
@@ -241,121 +240,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   history.replaceState(null, '', '/')
-})
-
-const numbersTable = () => screen.findByRole('table', { name: 'Số đo của lần đo máy' })
-const assessBodies = () => engine.calls.filter((c) => c.path === '/machine/assess').map((c) => c.body)
-
-describe('M6 and the start-up path: which request each one sends', () => {
-  it('the start-up path sends force_recalibration false, once; the "Đo lại máy" button sends true after the question', async () => {
-    await boot()
-    await waitFor(() => expect(assessBodies()).toHaveLength(1))
-    expect(assessBodies()).toEqual([{ force_recalibration: false }])
-    await tab('Kiểm tra máy')
-    await screen.findByRole('heading', { name: 'Kiểm tra máy' })
-    await numbersTable()
-    expect(assessBodies()).toHaveLength(1) // opening the page never measures
-    await click('Đo lại máy')
-    expect(screen.getByRole('alertdialog')).toBeTruthy()
-    expect(screen.getByText('Mất khoảng 20-60 giây, máy sẽ bận trong lúc đo.')).toBeTruthy()
-    expect(assessBodies()).toHaveLength(1) // not before the answer
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Đo lại máy' }))
-    })
-    await waitFor(() => expect(assessBodies()).toHaveLength(2))
-    expect(assessBodies()[1]).toEqual({ force_recalibration: true })
-    expect(await screen.findByText('Đã đo xong máy.')).toBeTruthy()
-  })
-
-  it('"Không đo" sends nothing', async () => {
-    await boot()
-    await tab('Kiểm tra máy')
-    await numbersTable()
-    const before = assessBodies().length
-    await click('Đo lại máy')
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Không đo' }))
-    })
-    expect(assessBodies()).toHaveLength(before)
-  })
-})
-
-describe('the machine page', () => {
-  it('shows the hardware table and the three numbers with their sentences, no verdict colour or threshold', async () => {
-    await boot()
-    await tab('Kiểm tra máy')
-    const hardwareTable = await screen.findByRole('table', { name: 'Phần cứng của máy' })
-    expect(within(hardwareTable).getByRole('rowheader', { name: 'Số thanh RAM' })).toBeTruthy()
-    const numbers = screen.getByRole('table', { name: 'Số đo của lần đo máy' })
-    expect(within(numbers).getAllByRole('row')).toHaveLength(4) // header + three numbers
-    expect(screen.getByText(/Theo lần đo lúc/)).toBeTruthy()
-    expect(screen.getByText(/Lắp thêm một thanh cùng loại/)).toBeTruthy()
-    expect(container.textContent?.toLowerCase()).not.toContain('ngưỡng')
-  })
-
-  it('"Chưa đo máy" with a button when there is no profile; the page does not measure by itself', async () => {
-    engine.profile = null
-    engine.assessStatus = 422 // the start-up measurement fails, so there is still no profile
-    await boot()
-    await tab('Kiểm tra máy')
-    expect(await screen.findByText('Chưa đo máy')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Đo máy' })).toBeTruthy()
-  })
-
-  it('choosing a tier by hand sends it, and the Mở phiên page has no machine block while the machine is fine', async () => {
-    await boot()
-    await tab('Kiểm tra máy')
-    await numbersTable()
-    chooseOption('Mức máy dùng cho phiên dịch', 'recommended')
-    await act(async () => undefined)
-    await waitFor(() => expect(engine.calls.some((c) => c.path === '/machine/tier')).toBe(true))
-    expect(engine.calls.find((c) => c.path === '/machine/tier')?.body).toEqual({ tier: 'recommended' })
-    expect(await screen.findByText('Chọn bằng tay')).toBeTruthy()
-    await tab('Mở phiên')
-    // U-006a Q9: a fine machine is not described on the Mở phiên page any more (only a borderline one gets a warning)
-    expect(screen.queryByText('Mức khuyến nghị')).toBeNull()
-    await tab('Kiểm tra máy')
-    await screen.findByLabelText('Mức máy dùng cho phiên dịch')
-    chooseOption('Mức máy dùng cho phiên dịch', 'auto')
-    await act(async () => undefined)
-    await waitFor(() => expect(engine.calls.filter((c) => c.path === '/machine/tier')).toHaveLength(2))
-    expect(engine.calls.filter((c) => c.path === '/machine/tier')[1]?.body).toEqual({ tier: null })
-  })
-
-  it('the measure and tier controls are off while a session runs', async () => {
-    engine.session = started()
-    await boot()
-    await tab('Kiểm tra máy')
-    await numbersTable()
-    expect((screen.getByRole('button', { name: 'Đo lại máy' }) as HTMLButtonElement).disabled).toBe(true)
-    expect((screen.getByLabelText('Mức máy dùng cho phiên dịch') as HTMLSelectElement).disabled).toBe(true)
-  })
-
-  it('409 and 422 from the forced assessment give their own sentences with the technical details closed', async () => {
-    await boot()
-    await tab('Kiểm tra máy')
-    await numbersTable()
-    engine.assessStatus = 422
-    await click('Đo lại máy')
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Đo lại máy' }))
-    })
-    expect(await screen.findByText('Đoạn mẫu dùng để đo máy không dùng được.')).toBeTruthy()
-    const details = screen.getByText('Chi tiết kỹ thuật').closest('details') as HTMLDetailsElement
-    expect(details.open).toBe(false)
-    expect(within(details).getByText('Mã lỗi: ERR_PACK_INVALID')).toBeTruthy()
-    expect(within(details).getByText('cal_vi.wav: only 3 s')).toBeTruthy()
-    expect(screen.getByText(/Theo lần đo lúc/)).toBeTruthy() // the old profile stays
-  })
-
-  it('the token is nowhere in the page or the console', async () => {
-    await boot()
-    await tab('Kiểm tra máy')
-    await numbersTable()
-    await tab('Chẩn đoán')
-    expect(document.body.innerHTML).not.toContain(TOKEN)
-    expect(consoleText()).not.toContain(TOKEN)
-  })
 })
 
 describe('the diagnostics page', () => {

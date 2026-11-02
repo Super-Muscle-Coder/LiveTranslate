@@ -5,12 +5,21 @@ import type { NoticeEffect, NoticeSeverity, PhaseName } from './entities'
 type NoticeGuideKey = 'mic_permission' | null
 
 export const SHOW_SUBTITLES_CONFIGS = {
-  // [CONTRACT] data_schema.yaml v1.2.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
+  // [CONTRACT] data_schema.yaml v1.3.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
 
-  // [UI-ONLY] plan U-002 Q2: lines kept in memory and lines shown (older lines scroll away)
-  maxLinesInMemory: 50,
-  visibleLines: 6,
+  // [UI-ONLY] plan U-006e Việc 3.1: every line of the session is kept in memory (and drawn; the panel scrolls). This limit only stops
+  // an endless session from growing without bound; it matches the limit of the engine's transcript (not less than 20000 messages).
+  maxLinesInMemory: 20000,
+  // [UI-ONLY] plan U-006e Việc 3.3: the highest frame seq that "Xóa phụ đề" removed, for one session (sessionStorage of this tab),
+  // as '<session_id>:<seq>'. A reloaded page does not bring back what was cleared.
+  clearedStoreKey: 'lt.cleared_upto',
+  // [UI-ONLY] plan U-006e Việc 3.5: the text copied. Sentences are separated by a blank line when they have a translation (source line,
+  // then translation line), and by a line break in subtitles-only direction.
+  copyLineBreak: '\n',
+  copyBlockSeparatorTranslated: '\n\n',
+  copyBlockSeparatorPlain: '\n',
+  copyTexts: { done: 'Đã sao chép', failed: 'Không sao chép được.' },
 
   // [UI-ONLY] one entry for each notice_code (plan U-002 Q7). `effect` is what the notice says about the session.
   notices: {
@@ -48,8 +57,6 @@ export const SHOW_SUBTITLES_CONFIGS = {
     running: 'Đang nghe',
     ended: 'Phiên đã dừng',
   } as Record<PhaseName, string>,
-
-  windowBlockedText: 'Trình duyệt đã chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên cho trang này rồi thử lại.',
 } as const
 
 export type ShowSubtitlesConfigs = typeof SHOW_SUBTITLES_CONFIGS

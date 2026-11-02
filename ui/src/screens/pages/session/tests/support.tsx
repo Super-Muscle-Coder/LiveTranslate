@@ -1,4 +1,4 @@
-// Shared test double for the "Mở phiên" page and the subtitles-only window: every Router the two hooks call, as fakes.
+// Shared test double for the "Mở phiên" page: every Router the two hooks call, as fakes.
 import { act, render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { vi } from 'vitest'
@@ -6,7 +6,7 @@ import type { MachineView } from '../../../../logic/workflows/check_machine_ui/r
 import type { ConnectionView } from '../../../../logic/workflows/connect_engine/routers'
 import type { ProbeView, SessionView, SetupView, StopView, ViewResult as ChooseResult } from '../../../../logic/workflows/choose_session/routers'
 import type { SettingsView } from '../../../../logic/workflows/manage_settings_ui/routers'
-import type { OpenWindowView, SubtitleBoardView, SubtitleLineView, ViewResult } from '../../../../logic/workflows/show_subtitles/routers'
+import type { CopyView, SubtitleBoardView, SubtitleLineView, ViewResult } from '../../../../logic/workflows/show_subtitles/routers'
 import { ScreenSettingsContext } from '../../../layer_settings'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
@@ -17,9 +17,13 @@ export const SESSION = 's20261025T090000-a1b2'
 export const FOLLOW_MS = 10_000
 export const GRACE_MS = 3000
 export const SPEECH_HOLD_MS = 1200
+export const COPY_DONE_MS = 2000
+export const COPY_FAILED_MS = 4000
 export const SCREEN_SETTINGS = {
   followResumeMs: FOLLOW_MS,
   speechActivityHoldMs: SPEECH_HOLD_MS,
+  copyDoneMs: COPY_DONE_MS,
+  copyFailedMs: COPY_FAILED_MS,
   connectionLost: {
     title: 'Ứng dụng đang gặp sự cố',
     message: 'Đang thử kết nối lại.',
@@ -76,15 +80,9 @@ export const setupView = (over: Partial<SetupView> = {}): SetupView => ({
   ...over,
 })
 
-export const machineReady: MachineView = {
-  status: 'ready',
-  severity: 'ok',
-  tierText: 'Mức khuyến nghị',
-  sourceText: 'Đã đo trên máy này',
-  adviceTexts: ['Cắm sạc để máy chạy nhanh hơn.'],
-  progressText: null,
-  failureText: null,
-}
+export const machineReady: MachineView = { status: 'ready' }
+export const machineChecking: MachineView = { status: 'checking' }
+export const machineFailed: MachineView = { status: 'failed' }
 
 export const probeView = (over: Partial<ProbeView> = {}): ProbeView => ({
   status: 'ok',
@@ -174,7 +172,8 @@ export type MountOptions = {
   session?: SessionView
   ensureProfile?: ReturnType<typeof vi.fn>
   settings?: () => Promise<ViewResult<SettingsView>>
-  open?: () => ViewResult<OpenWindowView>
+  copy?: () => Promise<ViewResult<CopyView>>
+  reassess?: ReturnType<typeof vi.fn>
   connection?: ConnectionView
   native?: Parameters<typeof fakeNativeDialogs>[0]
   packsEnabled?: boolean
@@ -202,10 +201,12 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     readSession: vi.fn(async () => ({ kind: 'ok' as const, view: { running: false, recordsText: false } })),
   }
   const ensureProfile = opts.ensureProfile ?? vi.fn(async () => ({ kind: 'ok', view: machineReady }))
+  const machineListeners: ((v: MachineView) => void)[] = []
   const checkMachine = {
     ensureProfile,
-    reassess: vi.fn(),
+    reassess: opts.reassess ?? vi.fn(async () => ({ kind: 'ok', view: machineReady })),
     subscribeState: vi.fn((l: (v: MachineView) => void) => {
+      machineListeners.push(l)
       l(opts.machine ?? machineReady)
       return () => undefined
     }),
@@ -216,7 +217,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
       return unsubscribeBoard
     }),
     acknowledgeRendered: vi.fn(() => ({ kind: 'ok', view: { sent: true } })),
-    openSubtitlesOnlyWindow: vi.fn(opts.open ?? (() => ({ kind: 'ok' as const, view: { opened: true, message: null } }))),
+    copyAll: vi.fn(opts.copy ?? (async () => ({ kind: 'ok' as const, view: { copied: true, message: 'Đã sao chép' } }))),
     clear: vi.fn(() => ({ kind: 'ok' as const, view: board({ lines: [] }) })),
   }
   const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
@@ -267,6 +268,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     pushSession: (v: SessionView) => act(() => sessionListeners.forEach((l) => l(v))),
     pushSettings: (v: SettingsView) => act(() => pushSettings(v)),
     pushConnection: (c: ConnectionView) => act(() => connectionListeners.forEach((l) => l(c))),
+    pushMachine: (v: MachineView) => act(() => machineListeners.forEach((l) => l(v))),
     retryNow,
     ...utils,
   }

@@ -18,6 +18,8 @@ light_mode_margin_percent = 20
 # A5, R1-R6 (S-001b): nhận dạng 1 luồng khi chạy cùng dịch; dịch cùng nhận dạng <= min(mt_threads_with_asr_max, luồng logic - 1).
 asr_threads_with_mt_cap = 1
 mt_threads_with_asr_max = 3
+# E-012: tệp đánh dấu "đã đo lại" nằm cạnh profile_file (profile_file + hậu tố này). Dữ liệu nội bộ, không thuộc machine_profile.
+remeasure_marker_suffix = ".remeasured"
 # Mức mà bộ số luồng ban đầu của hiệu chuẩn lấy theo (A5).
 calibration_tier = "minimum"
 

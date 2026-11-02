@@ -48,14 +48,12 @@ describe('the sentences held in the configurations', () => {
         CHOOSE_SESSION_CONFIGS.errorMessages,
         SHOW_SUBTITLES_CONFIGS.notices,
         CHECK_MACHINE_UI_CONFIGS.errorMessages,
-        CHECK_MACHINE_UI_CONFIGS.adviceTexts,
         MANAGE_SETTINGS_UI_CONFIGS.errorMessages,
         MANAGE_SETTINGS_UI_CONFIGS.operationValidationMessages,
         EXPORT_DIAGNOSTICS_UI_CONFIGS.errorMessages,
         EXPORT_DIAGNOSTICS_UI_CONFIGS.supportTexts,
         CONNECT_ENGINE_CONFIGS.failureMessages,
       ),
-      CHECK_MACHINE_UI_CONFIGS.missingClip.text('cal_vi.wav').replace('cal_vi.wav', ''), // the name of a clip is said only by this sentence
     ]
     for (const s of sentences) expect(s, s).not.toMatch(TECHNICAL)
   })

@@ -31,7 +31,7 @@ describe('resolveLaunchValues', () => {
   it('reads api and token from the fragment, clears the fragment, keeps both for this tab', () => {
     const t = setup()
     const r = resolveLaunchValues(fragment(API, TOKEN), t.store, t.host, CFG)
-    expect(r).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, view: null, freshClientId: true })
+    expect(r).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, freshClientId: true })
     expect(t.data.get(CFG.storageKeys.token)).toBe(TOKEN)
     expect(t.data.get(CFG.storageKeys.api)).toBe(API)
   })
@@ -56,7 +56,7 @@ describe('resolveLaunchValues', () => {
 
   it('after a reload (no fragment) it uses the values kept for the tab and clears nothing', () => {
     const t = setup({ [CFG.storageKeys.api]: API, [CFG.storageKeys.token]: TOKEN })
-    expect(resolveLaunchValues('', t.store, t.host, CFG)).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, view: null, freshClientId: false })
+    expect(resolveLaunchValues('', t.store, t.host, CFG)).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, freshClientId: false })
     expect(t.log).not.toContain('clearFragment')
   })
 
@@ -88,32 +88,21 @@ describe('resolveLaunchValues', () => {
   })
 })
 
-describe('resolveLaunchValues: the view key and the fresh client_id (U-002 Q6)', () => {
-  const withView = (view: string) => `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=${view}`
+describe('resolveLaunchValues: the fresh client_id and unknown fragment keys (U-002 Q6, contract 1.3.0)', () => {
+  const withKey = (extra: string) => `#api=${encodeURIComponent(API)}&token=${TOKEN}&${extra}`
 
-  it('a fragment with view=subtitles_only opens the subtitles-only view and asks for a fresh client_id', () => {
-    const t = setup({ 'lt.client_id': 'copied-from-the-opener' })
-    const r = resolveLaunchValues(withView('subtitles_only'), t.store, t.host, CFG)
-    expect(r).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, view: 'subtitles_only', freshClientId: true })
+  it('a fragment opens the app and asks for a fresh client_id; the fragment leaves the address bar first', () => {
+    const t = setup({ 'lt.client_id': 'copied-from-another-tab' })
+    const r = resolveLaunchValues(fragment(API, TOKEN), t.store, t.host, CFG)
+    expect(r).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, freshClientId: true })
     expect(t.log[0]).toBe('clearFragment')
   })
 
-  it('the view survives a reload of that tab (no fragment) and the client_id may then be reused', () => {
+  it('U-006e Việc 1.2: view=subtitles_only (and any other unknown key) is ignored: the main app opens, nothing about it is kept', () => {
     const t = setup()
-    resolveLaunchValues(withView('subtitles_only'), t.store, t.host, CFG)
-    expect(resolveLaunchValues('', t.store, t.host, CFG)).toEqual({
-      kind: 'ok',
-      values: { api: API, token: TOKEN },
-      view: 'subtitles_only',
-      freshClientId: false,
-    })
-  })
-
-  it('an unknown view value is ignored, and a fragment without view clears an earlier one', () => {
-    const t = setup()
-    expect(resolveLaunchValues(withView('anything-else'), t.store, t.host, CFG)).toMatchObject({ view: null })
-    resolveLaunchValues(withView('subtitles_only'), t.store, t.host, CFG)
-    expect(resolveLaunchValues(fragment(API, TOKEN), t.store, t.host, CFG)).toMatchObject({ view: null })
-    expect(resolveLaunchValues('', t.store, t.host, CFG)).toMatchObject({ view: null })
+    const r = resolveLaunchValues(withKey('view=subtitles_only&other=1'), t.store, t.host, CFG)
+    expect(r).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, freshClientId: true })
+    expect([...t.data.keys()].sort()).toEqual([CFG.storageKeys.api, CFG.storageKeys.token].sort())
+    expect(resolveLaunchValues('', t.store, t.host, CFG)).toEqual({ kind: 'ok', values: { api: API, token: TOKEN }, freshClientId: false })
   })
 })

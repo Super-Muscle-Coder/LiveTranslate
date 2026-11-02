@@ -7,8 +7,6 @@ export const NAVIGATION_ICONS: Record<PageKey, IconName> = {
   settings: 'settings',
   packs: 'settings',
   glossary: 'settings',
-  machine_check: 'settings',
   diagnostics: 'settings',
   connection_status: 'settings',
-  subtitles_only: 'window',
 }

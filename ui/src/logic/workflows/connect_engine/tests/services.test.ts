@@ -17,6 +17,7 @@ import {
   ok,
   sessionNotice,
   sessionState,
+  sessionTranscript,
   streamMessage,
   unreachable,
 } from './support'
@@ -55,8 +56,11 @@ type Cfg = typeof CONNECT_ENGINE_CONFIGS
 const withCfg = (over: Partial<Record<keyof Cfg, unknown>>): Cfg => ({ ...CONNECT_ENGINE_CONFIGS, ...over }) as Cfg
 
 function setup(opts: { http?: (path: string) => Transport; cfg?: Cfg } = {}) {
+  const state = { transcriptLastSeq: 0 }
   const probeReply = (): Transport => ok({ client_wall_ms: 1_000_000, engine_wall_ms: 999_950 })
-  const handler = opts.http ?? ((path: string) => (path === '/clock/probe' ? probeReply() : ok(sessionState(false))))
+  const handler =
+    opts.http ??
+    ((path: string) => (path === '/clock/probe' ? probeReply() : path === '/subtitles/transcript' ? ok(sessionTranscript(state.transcriptLastSeq)) : ok(sessionState(false))))
   const http = new FakeHttp((call) => handler(call.path))
   const sockets = new FakeSockets()
   const timers = new FakeTimers()
@@ -71,7 +75,21 @@ function setup(opts: { http?: (path: string) => Transport; cfg?: Cfg } = {}) {
     if (v === undefined) throw new Error('no view')
     return v
   }
-  return { services, http, sockets, timers, store, views, view }
+  return {
+    services,
+    http,
+    sockets,
+    timers,
+    store,
+    views,
+    view,
+    get transcriptLastSeq() {
+      return state.transcriptLastSeq
+    },
+    set transcriptLastSeq(value: number) {
+      state.transcriptLastSeq = value
+    },
+  }
 }
 
 // Let pending promise continuations run (fakes resolve immediately).
@@ -302,7 +320,7 @@ describe('session state (F3 of U-001)', () => {
     await flush()
     expect(t.view().sessionText).toBe('Có phiên đang chạy')
     active = false
-    t.timers.advance(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
+    await t.timers.advanceAsync(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
     await flush()
     expect(t.view().sessionText).toBe('Chưa có phiên')
   })
@@ -316,13 +334,14 @@ describe('closing and reconnecting', () => {
     return t
   }
 
-  it('1001 (server stopping) reconnects with back-off and resumes from the last seq', async () => {
+  it('1001 (server stopping) reconnects with back-off and resumes from the last seq (the transcript read again, U-006e)', async () => {
     const t = await open()
     t.sockets.last().serverSends(streamMessage(41))
+    t.transcriptLastSeq = 41 // the engine's answer when the transcript is read again
     t.sockets.last().serverCloses(1001)
     expect(t.view()).toMatchObject({ phase: 'reconnecting', severity: 'working' })
     expect(t.timers.pendingDelays()).toContain(500)
-    t.timers.advance(500)
+    await t.timers.advanceAsync(500)
     expect(t.sockets.opened).toHaveLength(2)
     expect(t.sockets.last().query).toEqual({ client_id: 'client-0001', last_seq: '41' })
     t.sockets.last().serverOpens()
@@ -346,6 +365,7 @@ describe('closing and reconnecting', () => {
     const first = t.sockets.last()
     const idBefore = first.query.client_id
     first.serverCloses(1000)
+    await flush()
     expect(t.sockets.opened).toHaveLength(2)
     expect(t.sockets.last().query.client_id).not.toBe(idBefore)
     expect(t.store.get(CONNECT_ENGINE_CONFIGS.clientIdStorageKey)).toBe(t.sockets.last().query.client_id)
@@ -361,23 +381,26 @@ describe('closing and reconnecting', () => {
   it('replaced a second time within 10 s stops: failed, one sentence, can connect again, no timers', async () => {
     const t = await open()
     t.sockets.last().serverCloses(1000)
+    await flush()
     t.sockets.last().serverOpens()
-    t.timers.advance(9_000)
+    await t.timers.advanceAsync(9_000)
     t.sockets.last().serverCloses(1000)
     expect(t.sockets.opened).toHaveLength(2)
     expect(t.view()).toMatchObject({ phase: 'failed', canConnect: true })
     expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.replaced)
-    t.timers.advance(60_000)
+    await t.timers.advanceAsync(60_000)
     expect(t.sockets.opened).toHaveLength(2)
   })
 
   it('replaced a second time after more than 10 s reconnects again with another new client_id', async () => {
     const t = await open()
     t.sockets.last().serverCloses(1000)
+    await flush()
     const second = t.sockets.last().query.client_id
     t.sockets.last().serverOpens()
-    t.timers.advance(CONNECT_ENGINE_CONFIGS.replacedRetryWindowMs + 1_000)
+    await t.timers.advanceAsync(CONNECT_ENGINE_CONFIGS.replacedRetryWindowMs + 1_000)
     t.sockets.last().serverCloses(1000)
+    await flush()
     expect(t.sockets.opened).toHaveLength(3)
     expect(t.sockets.last().query.client_id).not.toBe(second)
   })
@@ -387,7 +410,7 @@ describe('closing and reconnecting', () => {
     t.sockets.last().serverCloses(1009)
     expect(t.view().phase).toBe('reconnecting')
     expect(t.view().violationsText).toBe('1')
-    t.timers.advance(10_000)
+    await t.timers.advanceAsync(10_000)
     expect(t.sockets.opened).toHaveLength(2)
   })
 
@@ -396,7 +419,7 @@ describe('closing and reconnecting', () => {
     t.sockets.last().serverCloses(1001)
     expect(t.view()).toMatchObject({ phase: 'reconnecting', statusMessage: CONNECT_ENGINE_CONFIGS.engineStoppingText })
     for (let i = 0; i < 20 && t.view().phase !== 'failed'; i++) {
-      t.timers.advance(10_000)
+      await t.timers.advanceAsync(10_000)
       await flush()
       const last = t.sockets.last()
       if (!last.isOpen) last.serverCloses(1006, false) // the engine is gone: the handshake never opens
@@ -414,10 +437,10 @@ describe('closing and reconnecting', () => {
       t.sockets.last().serverCloses(1006)
       const d = t.timers.pendingDelays().filter((x) => x <= CONNECT_ENGINE_CONFIGS.reconnect.maxDelayMs)
       delays.push(Math.min(...d))
-      t.timers.advance(Math.min(...d))
+      await t.timers.advanceAsync(Math.min(...d))
       t.sockets.last().serverOpens()
       t.sockets.last().serverCloses(1006) // closes straight away again: attempt was reset by the open
-      t.timers.advance(CONNECT_ENGINE_CONFIGS.reconnect.maxDelayMs)
+      await t.timers.advanceAsync(CONNECT_ENGINE_CONFIGS.reconnect.maxDelayMs)
       t.sockets.last().serverOpens()
     }
     expect(delays.every((d) => d === 500)).toBe(true)
@@ -430,7 +453,7 @@ describe('closing and reconnecting', () => {
     for (let i = 0; i < 6; i++) {
       const delay = Math.min(...t.timers.pendingDelays())
       seen.push(delay)
-      t.timers.advance(delay)
+      await t.timers.advanceAsync(delay)
       t.sockets.last().serverCloses(1006, false) // handshake never opens
       await flush() // diagnose probe answers 200
     }
@@ -441,7 +464,7 @@ describe('closing and reconnecting', () => {
     const t = await open()
     t.sockets.last().serverCloses(1006)
     for (let i = 0; i < CONNECT_ENGINE_CONFIGS.reconnect.maxAttempts + 1; i++) {
-      t.timers.advance(CONNECT_ENGINE_CONFIGS.reconnect.maxDelayMs)
+      await t.timers.advanceAsync(CONNECT_ENGINE_CONFIGS.reconnect.maxDelayMs)
       if (t.view().phase === 'failed') break
       t.sockets.last().serverCloses(1006, false)
       await flush()
@@ -459,7 +482,7 @@ describe('closing and reconnecting', () => {
     await flush()
     expect(t.view().phase).toBe('failed')
     expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.unauthorized)
-    t.timers.advance(60_000)
+    await t.timers.advanceAsync(60_000)
     expect(t.sockets.opened).toHaveLength(1)
   })
 
@@ -485,7 +508,7 @@ describe('closing and reconnecting', () => {
     const t = await open()
     const first = t.sockets.last()
     first.serverCloses(1006)
-    t.timers.advance(500)
+    await t.timers.advanceAsync(500)
     const second = t.sockets.last()
     second.serverOpens()
     first.serverCloses(1000, true) // late event of the old connection
@@ -503,7 +526,7 @@ describe('disconnect', () => {
     expect(result).toMatchObject({ kind: 'ok', view: { phase: 'idle', canConnect: true, canDisconnect: false } })
     expect(socket.closedWith?.code).toBe(1000)
     socket.serverCloses(1000, true) // its close event arrives later
-    t.timers.advance(120_000)
+    await t.timers.advanceAsync(120_000)
     expect(t.view().phase).toBe('idle')
     expect(t.sockets.opened).toHaveLength(1)
     expect(t.timers.pending()).toBe(0)
@@ -540,7 +563,7 @@ describe('clock probes', () => {
     })
     expect(t.view().clockOffsetText).toBe('50 ms')
     expect(t.view().roundTripText).toBe('0 ms')
-    t.timers.advance(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
+    await t.timers.advanceAsync(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
     await flush()
     expect(t.http.calls.filter((c) => c.path === '/clock/probe')).toHaveLength(2)
   })
@@ -557,7 +580,7 @@ describe('clock probes', () => {
     await t.services.connect()
     await flush()
     t.http.handler = () => labelled(401, errorBody('ERR_UNAUTHORIZED'))
-    t.timers.advance(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
+    await t.timers.advanceAsync(CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
     await flush()
     expect(t.view()).toMatchObject({ phase: 'failed' })
     expect(t.timers.pending()).toBe(0)
@@ -569,7 +592,7 @@ describe('clock probes', () => {
     await flush()
     t.services.disconnect()
     const before = t.http.calls.length
-    t.timers.advance(10 * CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
+    await t.timers.advanceAsync(10 * CONNECT_ENGINE_CONFIGS.clockProbeIntervalMs)
     await flush()
     expect(t.http.calls.length).toBe(before)
   })

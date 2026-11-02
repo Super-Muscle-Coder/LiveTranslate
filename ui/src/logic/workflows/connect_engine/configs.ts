@@ -23,6 +23,14 @@ export const CONNECT_ENGINE_CONFIGS = {
         string
       >,
     },
+    // [CONTRACT] api_contract.yaml v1.3.0 clause_b_engine.publish_subtitles.endpoints.get_transcript
+    // The settled sentences of the latest session, read before the stream is opened (on every connect and reconnect).
+    getTranscript: {
+      method: 'GET',
+      path: '/subtitles/transcript',
+      timeoutMs: 10000,
+      labels: { '200': 'ok', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
+    },
     // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.subtitle_stream
     // Message label 200 = a stream_message frame. Label 400 is a handshake answer that browsers do not expose.
     subtitleStream: {

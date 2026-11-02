@@ -7,10 +7,11 @@ describeEntityConformance(resolve(import.meta.dirname, '../frames.ts'), {
   display_item: 'FrameItem',
   session_notice: 'FrameNotice',
   notice_code: 'NoticeCodeName',
+  session_transcript: 'FrameTranscript',
 })
 
 describe('frames.ts', () => {
-  it('is written against the approved 1.2.0', () => {
-    expect(schema.schema_version).toBe('1.2.0')
+  it('is written against the approved 1.3.0', () => {
+    expect(schema.schema_version).toBe('1.3.0')
   })
 })

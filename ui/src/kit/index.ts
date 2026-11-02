@@ -44,7 +44,7 @@
 //   - id: kit-EXP-008
 //     content: >
 //       U-006a (Q4-Q6, Q10): the kit is dark on :root (ThemeScope light / dark / system overrides it inside the subtitle
-//       panel and the subtitles-only window only); lengths are rem (the 1px border is the named exception); fonts are the
+//       panel only); lengths are rem (the 1px border is the named exception); fonts are the
 //       system ones (no download). New: Icon (inline SVG, aria-hidden), Card / CardRow / Panel / AppShell (layout without
 //       lengths in screens), SideNav (replaces NavTabs), Alert, FollowScroll, Select rebuilt as a select-only combobox with
 //       the same props plus hideLabel / grow, Button variants (primary, ghost, warning, stop, icon-only, busy label),

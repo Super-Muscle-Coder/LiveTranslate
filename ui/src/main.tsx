@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-01#U006c
+// last_updated_by: coding-agent@2026-11-02#U006e
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -29,7 +29,7 @@
 //     content: >
 //       U-002 wiring: Main builds five interface workflows. Cross-workflow needs go through resources (R2) that are one
 //       line each: frames (connectEngine.onFrame), acknowledger (connectEngine.acknowledgeRender), settings port
-//       (manageSettings.load / saveSelection), machine port (checkMachine.reassess), windows (createWindowOpener).
+//       (manageSettings.load / saveSelection), machine port (checkMachine.reassess); since U-006e also transcripts (connectEngine.onTranscript) and the clipboard (createClipboard).
 //       Main also tells connect_engine to make a NEW client_id when the tab was opened with a fragment
 //       (launch.freshClientId) and tells the app root which view to show (launch.view).
 //
@@ -119,6 +119,9 @@
 //       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
 //
 // NOTES:
+//   - U-006e (02/11/2026): contract 1.3.0. The subtitles-only window is gone (no window opener, no `view` launch value; an unknown fragment key is ignored).
+//     Main wires two new one-line resources: transcripts (connectEngine.onTranscript -> show_subtitles) and the clipboard (createClipboard), and gives show_subtitles
+//     the tab's session store (the seq that "Xóa phụ đề" cleared). check_machine_ui lost its page: its Routers take no tier list any more.
 //   - U-006c (01/11/2026): Main also hands LAYER_CONFIGS.speechActivityHoldMs (how long the bars of the session page stay lit after the newest
 //     source text) to the app root; connectionLost lost its progressText and gained giveUpMessage. No new Router, no new contract point.
 //   - U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). Bite: 7 of 7 temporary edits caught (slider saves while dragging, export POSTed twice, dialog before the first open, dialog that stays, warning hidden when recording is on, cancelled dialog as error, a second font clamp).
@@ -165,6 +168,7 @@ import './kit/styles/global.css'
 import './kit/tokens/tokens.css'
 import { FatalMessage } from './kit'
 import {
+  createClipboard,
   createClock,
   createHostLocation,
   createFileDownloader,
@@ -177,7 +181,6 @@ import {
   createTimers,
   createUploadClient,
   createVisibilitySource,
-  createWindowOpener,
 } from './logic/workflows/scaffold_ui/adapters'
 import { SCAFFOLD_UI_CONFIGS } from './logic/workflows/scaffold_ui/configs'
 import { resolveLaunchValues } from './logic/workflows/scaffold_ui/services'
@@ -217,7 +220,7 @@ import { createShowSubtitlesAdapters } from './logic/workflows/show_subtitles/ad
 import { SHOW_SUBTITLES_CONFIGS } from './logic/workflows/show_subtitles/configs'
 import { createShowSubtitlesRouters } from './logic/workflows/show_subtitles/routers'
 import { createShowSubtitlesServices } from './logic/workflows/show_subtitles/services'
-import type { FrameSource } from './logic/shared/frames'
+import type { FrameSource, TranscriptSource } from './logic/shared/frames'
 import type { MachinePort, NativeDialogsPort, RenderAcknowledger, SettingsPort } from './logic/shared/resources'
 import { AppRoot } from './screens/app_root'
 import { LogicContext } from './screens/logic_context'
@@ -267,6 +270,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
 
   // The other interface workflows reach each other only through these resources (R2); each is a one-line hand-over.
   const frames: FrameSource = { subscribe: (listener) => connectEngine.onFrame(listener) }
+  const transcripts: TranscriptSource = { subscribe: (listener) => connectEngine.onTranscript(listener) }
   const acknowledger: RenderAcknowledger = {
     acknowledge: (seq, sessionId) => {
       const result = connectEngine.acknowledgeRender({ seq, sessionId })
@@ -289,7 +293,6 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
       CHECK_MACHINE_UI_CONFIGS,
       LAYER_CONFIGS.resultMessages,
     ),
-    CHECK_MACHINE_UI_CONFIGS.tierChoiceIds,
   )
   const settingsPort: SettingsPort = {
     load: async () => {
@@ -303,7 +306,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
   }
   const showSubtitles = createShowSubtitlesRouters(
     createShowSubtitlesServices(
-      createShowSubtitlesAdapters({ frames, acknowledger, windows: createWindowOpener(api, token, SCAFFOLD_UI_CONFIGS) }),
+      createShowSubtitlesAdapters({ frames, transcripts, acknowledger, clipboard: createClipboard(), store }),
       SHOW_SUBTITLES_CONFIGS,
       LAYER_CONFIGS.resultMessages,
     ),
@@ -366,7 +369,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
   // 5. Hand the Routers to the screens zone and render.
   root.render(
     <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics, nativeDialogs }}>
-      <AppRoot launchView={launch.view} enabledPages={enabledPages} settings={{ followResumeMs: LAYER_CONFIGS.subtitleFollowResumeMs, speechActivityHoldMs: LAYER_CONFIGS.speechActivityHoldMs, connectionLost: LAYER_CONFIGS.connectionLost }} />
+      <AppRoot enabledPages={enabledPages} settings={{ followResumeMs: LAYER_CONFIGS.subtitleFollowResumeMs, speechActivityHoldMs: LAYER_CONFIGS.speechActivityHoldMs, copyDoneMs: LAYER_CONFIGS.copyDoneMs, copyFailedMs: LAYER_CONFIGS.copyFailedMs, connectionLost: LAYER_CONFIGS.connectionLost }} />
     </LogicContext.Provider>,
   )
   return root

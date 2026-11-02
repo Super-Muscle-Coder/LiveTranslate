@@ -2,7 +2,7 @@
 // workflow: show_subtitles
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006c
+// last_updated_by: coding-agent@2026-11-02#U006e
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -27,6 +27,16 @@
 //     content: >
 //       The board carries paintTarget (highest seq + its session). The screen acknowledges it only after the browser has
 //       painted the view (two animation frames after the commit); this workflow only validates and forwards the report.
+//   - id: show_subtitles-EXP-U006e
+//     content: >
+//       U-006e Q1/Q3 (contract 1.3.0). The board holds EVERY line of the session (maxLinesInMemory 20000 is only a ceiling; no visible-lines
+//       cut: the panel scrolls). The window opener is gone. A transcript (session_transcript) from the workflow that holds the socket REPLACES
+//       the lines (it carries only source_final and translation, seq-ordered) and sets the seq guard to its last_seq; it never counts as
+//       speech and never moves the phase. A frame of ANOTHER session than the board shows empties the board first (a new session starts
+//       clean; stopping a session keeps its text). clear() remembers, in the tab's sessionStorage, the highest seq cleared for that session
+//       ('<session_id>:<seq>'); a transcript drops what is at or below it. copyAll() builds the text from the SETTLED lines only (source_final;
+//       never tentative text) and hands it to the clipboard resource. Each line caches its view object, so a board update rebuilds only the
+//       line that changed.
 //   - id: show_subtitles-EXP-U006c
 //     content: >
 //       U-006c S3/S4: the board carries micTrouble ({text, guide} from mic_silent / mic_lost until mic_recovered, a new session or the
@@ -54,15 +64,14 @@
 //       clips). The paint-then-acknowledge order is proved only in jsdom (manual animation-frame clock) and in Main.
 //
 // NOTES:
-//   - A new session does not clear earlier lines (they scroll away by max_lines); the screen offers clear().
-//   - The pop-up is opened without "noopener" (see scaffold_ui createWindowOpener) so that a blocked pop-up is detected.
+//   - U-006e: a new session empties the board (by session_id); the screen offers clear() and copyAll(). The subtitles-only window and its opener are gone.
 // ===WCA-CHECKPOINT-END===
 import { INPUT_FORMAT_CODE } from '../../shared/results'
 import type { InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
-import type { FrameItem, FrameNotice, StreamFrame } from '../../shared/frames'
+import type { FrameItem, FrameNotice, FrameTranscript, StreamFrame } from '../../shared/frames'
 import type { ShowSubtitlesAdapters } from './adapters'
 import type { ShowSubtitlesConfigs } from './configs'
-import type { AckView, OpenWindowView, PaintTarget, PhaseName, SubtitleBoardView, SubtitleLineView } from './entities'
+import type { AckView, CopyView, PaintTarget, PhaseName, SubtitleBoardView, SubtitleLineView } from './entities'
 
 type LineState = {
   key: string
@@ -74,10 +83,16 @@ type LineState = {
   sourceLang: string
   translation: string | null
   translationLang: string | null
+  // the view of this line, built on demand and dropped whenever the line changes
+  view: SubtitleLineView | null
 }
 
 export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg: ShowSubtitlesConfigs, messages: ResultMessages) {
+  const clearedPattern = new RegExp(`^(${cfg.sessionIdPattern.replace(/^\^|\$$/g, '')}):([0-9]+)$`)
   let lines: LineState[] = []
+  let byKey = new Map<string, LineState>()
+  // the session whose text the board shows (null until a frame or a transcript says)
+  let boardSessionId: string | null = null
   let lastSeq = 0
   let phase: PhaseName = 'waiting'
   let endedSessionId: string | null = null
@@ -91,9 +106,10 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
   const listeners = new Set<(view: SubtitleBoardView) => void>()
 
   function lineViewOf(line: LineState): SubtitleLineView {
+    if (line.view !== null) return line.view
     const chars = Array.from(line.sourceText)
     const stable = Math.min(line.stableChars, chars.length)
-    return {
+    line.view = {
       key: line.key,
       sourceStable: chars.slice(0, stable).join(''),
       sourceTentative: chars.slice(stable).join(''),
@@ -102,11 +118,12 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       sourceLang: line.sourceLang,
       translationLang: line.translationLang,
     }
+    return line.view
   }
 
   function buildView(): SubtitleBoardView {
     return {
-      lines: lines.slice(-cfg.visibleLines).map(lineViewOf),
+      lines: lines.map(lineViewOf),
       phase,
       phaseText: cfg.phaseTexts[phase],
       noticeText,
@@ -124,9 +141,14 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     for (const listener of listeners) listener(view)
   }
 
+  function forgetLines(): void {
+    lines = []
+    byKey = new Map()
+  }
+
   function lineFor(item: FrameItem): LineState {
     const key = `${item.session_id}:${item.segment_id}`
-    const existing = lines.find((l) => l.key === key)
+    const existing = byKey.get(key)
     if (existing !== undefined) return existing
     const created: LineState = {
       key,
@@ -138,24 +160,30 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       sourceLang: item.language,
       translation: null,
       translationLang: null,
+      view: null,
     }
     lines.push(created)
-    if (lines.length > cfg.maxLinesInMemory) lines = lines.slice(lines.length - cfg.maxLinesInMemory)
+    byKey.set(key, created)
+    if (lines.length > cfg.maxLinesInMemory) {
+      lines = lines.slice(lines.length - cfg.maxLinesInMemory)
+      byKey = new Map(lines.map((l) => [l.key, l]))
+    }
     return created
   }
 
-  function applyItem(item: FrameItem): void {
+  // `live`: the item came on the stream (it counts as speech and may move the phase); a transcript's item does neither.
+  function applyItem(item: FrameItem, live: boolean): void {
     const line = lineFor(item)
     switch (item.kind) {
       case 'source_partial':
         if (line.sourceFinal) return // locked by source_final; a late partial changes nothing
-        speechCount += 1
+        if (live) speechCount += 1
         line.sourceText = item.text
         line.stableChars = item.stable_prefix_chars ?? 0
         line.sourceLang = item.language
         break
       case 'source_final':
-        speechCount += 1
+        if (live) speechCount += 1
         line.sourceText = item.text
         line.stableChars = Array.from(item.text).length
         line.sourceFinal = true
@@ -166,7 +194,8 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
         line.translationLang = item.language
         break
     }
-    if (phase !== 'running' && item.session_id !== endedSessionId) phase = 'running'
+    line.view = null
+    if (live && phase !== 'running' && item.session_id !== endedSessionId) phase = 'running'
   }
 
   function applyNotice(notice: FrameNotice): void {
@@ -190,23 +219,62 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     }
   }
 
+  // The highest seq that "Xóa phụ đề" removed for `sessionId` (0 when none).
+  function clearedUpTo(sessionId: string): number {
+    const stored = adapters.readStored(cfg.clearedStoreKey)
+    if (stored === null) return 0
+    const match = clearedPattern.exec(stored)
+    if (match === null || match[1] !== sessionId) return 0
+    const seq = Number(match[2])
+    return Number.isSafeInteger(seq) ? seq : 0
+  }
+
   function handleFrame(frame: StreamFrame): void {
     if (frame.seq <= lastSeq) return // a replay after reconnecting
+    const item = frame.channel === 'subtitle' ? frame.subtitle : null
+    const notice = frame.channel === 'notice' ? frame.notice : null
+    const sessionId = item !== null ? item.session_id : notice !== null ? notice.session_id : null
+    if (sessionId === null) return // a frame without the part its channel promises: nothing to show
     lastSeq = frame.seq
-    if (frame.channel === 'subtitle' && frame.subtitle !== null) {
-      applyItem(frame.subtitle)
-      paintTarget = { seq: frame.seq, sessionId: frame.subtitle.session_id }
-    } else if (frame.channel === 'notice' && frame.notice !== null) {
-      applyNotice(frame.notice)
-      paintTarget = { seq: frame.seq, sessionId: frame.notice.session_id }
-    } else {
-      return // a frame without the part its channel promises: nothing to show
+    if (boardSessionId !== sessionId) {
+      // another session than the one on the board: its text starts on a clean board
+      forgetLines()
+      boardSessionId = sessionId
     }
+    if (item !== null) applyItem(item, true)
+    else if (notice !== null) applyNotice(notice)
+    paintTarget = { seq: frame.seq, sessionId }
     emit()
+  }
+
+  // The whole text of the session from its start, read when the page opened or the stream came back (see EXP-U006e).
+  function handleTranscript(transcript: FrameTranscript): void {
+    forgetLines()
+    boardSessionId = transcript.session_id
+    if (transcript.session_id !== null) {
+      const cleared = clearedUpTo(transcript.session_id)
+      for (const message of transcript.messages) {
+        const item = message.channel === 'subtitle' ? message.subtitle : null
+        if (message.seq <= cleared || item === null) continue
+        if (item.kind === 'source_partial' || item.session_id !== transcript.session_id) continue
+        applyItem(item, false)
+      }
+    }
+    lastSeq = transcript.last_seq
+    emit()
+  }
+
+  // The settled sentences as text: source line, then its translation; a sentence without one is its source line alone.
+  function settledText(): string {
+    const settled = lines.filter((l) => l.sourceFinal && l.sourceText !== '')
+    const translated = settled.some((l) => l.translation !== null)
+    const blocks = settled.map((l) => (l.translation === null ? l.sourceText : `${l.sourceText}${cfg.copyLineBreak}${l.translation}`))
+    return blocks.join(translated ? cfg.copyBlockSeparatorTranslated : cfg.copyBlockSeparatorPlain)
   }
 
   // Listening starts here and lasts for the life of the page (see EXP-001).
   adapters.subscribeFrames(handleFrame)
+  adapters.subscribeTranscripts(handleTranscript)
 
   return {
     subscribe(listener: (view: SubtitleBoardView) => void): () => void {
@@ -217,9 +285,11 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       }
     },
 
-    // Forgets the lines and the notice; keeps the phase and the paint target (frames already seen stay "seen").
+    // Forgets the lines and the notice; keeps the phase and the paint target (frames already seen stay "seen"). What was cleared
+    // is remembered for this tab, so loading the transcript again (reload, reconnect) does not bring it back.
     clear(): ViewResult<SubtitleBoardView> {
-      lines = []
+      if (boardSessionId !== null) adapters.writeStored(cfg.clearedStoreKey, `${boardSessionId}:${lastSeq}`)
+      forgetLines()
       noticeText = null
       noticeSeverity = null
       noticeGuide = null
@@ -232,9 +302,11 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       return { kind: 'ok', view: { sent: adapters.acknowledgeRender(seq, sessionId) } }
     },
 
-    openSubtitlesOnlyWindow(): ViewResult<OpenWindowView> {
-      const opened = adapters.openSubtitlesOnlyWindow()
-      return { kind: 'ok', view: { opened, message: opened ? null : cfg.windowBlockedText } }
+    async copyAll(): Promise<ViewResult<CopyView>> {
+      const text = settledText()
+      if (text === '') return { kind: 'ok', view: { copied: false, message: null } }
+      const copied = await adapters.copyText(text)
+      return { kind: 'ok', view: { copied, message: copied ? cfg.copyTexts.done : cfg.copyTexts.failed } }
     },
 
     // Fixed function for Routers: Routers detect, Services choose the words.

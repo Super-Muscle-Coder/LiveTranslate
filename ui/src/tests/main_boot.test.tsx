@@ -69,6 +69,8 @@ const engineOk = (path: string) => {
   switch (path) {
     case '/clock/probe':
       return json({ client_wall_ms: Date.now(), engine_wall_ms: Date.now() - 20 })
+    case '/subtitles/transcript':
+      return json({ session_id: null, last_seq: 0, truncated: false, messages: [] })
     case '/machine/profile':
       return json({ code: 'ERR_NOT_FOUND', message: 'x', details: null }, 404)
     case '/machine/assess':
@@ -217,7 +219,7 @@ describe('Main with valid launch values', () => {
   })
 })
 
-describe('Main: start-up calls and the subtitles-only window', () => {
+describe('Main: start-up calls (U-006e: no second subtitle window)', () => {
   it('the main window asks for the machine profile once the connection is ok, and shows the Mở phiên page first', async () => {
     stubEngine(engineOk)
     await act(async () => {
@@ -229,44 +231,36 @@ describe('Main: start-up calls and the subtitles-only window', () => {
     expect(screen.getByRole('navigation', { name: 'Các trang' })).toBeTruthy()
   })
 
-  it('a tab opened with view=subtitles_only: no menu, no controls, no machine assessment, and its OWN client_id', async () => {
-    sessionStorage.setItem('lt.client_id', 'copied-from-the-opener')
+  it('(f) a fragment that still carries view=subtitles_only (an old link) opens the ordinary app: menu, Bắt đầu, machine check; its own client_id', async () => {
+    sessionStorage.setItem('lt.client_id', 'copied-from-another-tab')
     stubEngine(engineOk)
     await act(async () => {
       start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=subtitles_only`)
     })
+    expect(await screen.findByRole('heading', { name: 'Mở phiên' })).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Các trang' })).toBeTruthy()
     await waitFor(() => expect(sockets).toHaveLength(1))
-    const ws = sockets[0] as FakeWebSocket
-    const id = ws.url.searchParams.get('client_id')
-    expect(id).not.toBe('copied-from-the-opener')
-    expect(id).toMatch(/^[a-z0-9-]{1,64}$/)
+    const id = sockets[0]?.url.searchParams.get('client_id')
+    expect(id).not.toBe('copied-from-another-tab')
     expect(sessionStorage.getItem('lt.client_id')).toBe(id)
-    expect(screen.queryByRole('navigation')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Bắt đầu' })).toBeNull()
-    await act(async () => {
-      ws.open()
-    })
-    await act(async () => undefined)
-    expect(fetchCalls.some((c) => c.url.includes('/machine/'))).toBe(false)
-    expect(fetchCalls.some((c) => c.url.includes('/session/start'))).toBe(false)
-    expect(screen.getByRole('region', { name: 'Dòng phụ đề' })).toBeTruthy()
+    await waitFor(() => expect(fetchCalls.some((c) => c.url.includes('/machine/assess'))).toBe(true))
+    // nothing of the old view is kept for the tab
+    expect(sessionStorage.getItem('lt.view')).toBeNull()
   })
 
-  it('reloading a subtitles-only tab (no fragment) keeps it a subtitles-only tab and keeps its client_id', async () => {
-    stubEngine(engineOk)
+  it('the transcript is read before the stream opens, and the stream asks to continue from its last_seq (no gap, no repeat)', async () => {
+    stubEngine((path) =>
+      path === '/subtitles/transcript'
+        ? json({ session_id: SESSION_ID, last_seq: 17, truncated: false, messages: [] })
+        : engineOk(path),
+    )
     await act(async () => {
-      start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=subtitles_only`)
+      start(container, `#api=${encodeURIComponent(API)}&token=${TOKEN}`)
     })
     await waitFor(() => expect(sockets).toHaveLength(1))
-    const first = sockets[0]?.url.searchParams.get('client_id')
-    cleanup()
-    document.body.innerHTML = '<div id="boot-root-2"></div>'
-    await act(async () => {
-      start(document.getElementById('boot-root-2') as HTMLElement, '')
-    })
-    await waitFor(() => expect(sockets).toHaveLength(2))
-    expect(sockets[1]?.url.searchParams.get('client_id')).toBe(first)
-    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(order.indexOf('fetch:/subtitles/transcript')).toBeGreaterThanOrEqual(0)
+    expect(order.indexOf('fetch:/subtitles/transcript')).toBeLessThan(order.indexOf('websocket'))
+    expect(sockets[0]?.url.searchParams.get('last_seq')).toBe('17')
   })
 
   it('two windows with a copied sessionStorage get two different client_ids, so neither replaces the other', async () => {
@@ -281,7 +275,7 @@ describe('Main: start-up calls and the subtitles-only window', () => {
     cleanup()
     document.body.innerHTML = '<div id="boot-root-3"></div>'
     await act(async () => {
-      start(document.getElementById('boot-root-3') as HTMLElement, `#api=${encodeURIComponent(API)}&token=${TOKEN}&view=subtitles_only`)
+      start(document.getElementById('boot-root-3') as HTMLElement, `#api=${encodeURIComponent(API)}&token=${TOKEN}`)
     })
     await waitFor(() => expect(sockets).toHaveLength(2))
     expect(sockets[0]?.url.searchParams.get('client_id')).toBe('shared-id')

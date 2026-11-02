@@ -1,5 +1,5 @@
 import type { InputFormatCode, ViewResult } from '../../shared/results'
-import type { AckView, OpenWindowView, RenderAckDraft, SubtitleBoardView } from './entities'
+import type { AckView, CopyView, RenderAckDraft, SubtitleBoardView } from './entities'
 import type { ShowSubtitlesServices } from './services'
 
 export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sessionIdPattern: RegExp) {
@@ -23,8 +23,9 @@ export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sess
       return services.acknowledgeRendered(draft.seq, draft.sessionId)
     },
 
-    openSubtitlesOnlyWindow(): ViewResult<OpenWindowView> {
-      return services.openSubtitlesOnlyWindow()
+    // Copies every settled sentence (and its translation) of the board to the clipboard.
+    copyAll(): Promise<ViewResult<CopyView>> {
+      return services.copyAll()
     },
   }
 }
@@ -34,8 +35,8 @@ export type ShowSubtitlesRouters = ReturnType<typeof createShowSubtitlesRouters>
 export type { ViewResult } from '../../shared/results'
 export type {
   AckView,
+  CopyView,
   NoticeSeverity,
-  OpenWindowView,
   PaintTarget,
   PhaseName,
   RenderAckDraft,

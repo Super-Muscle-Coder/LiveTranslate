@@ -11,6 +11,7 @@ CLOCK_PROBE_KEYS = ("client_id", "client_wall_ms")
 SUBSCRIBER_WAIT_KEYS = ("timeout_ms",)
 SUBSCRIBER_INFO_KEYS = ("client_id", "clock_offset_ms")
 CLOCK_PROBE_REPLY_KEYS = ("client_wall_ms", "engine_wall_ms")
+SESSION_TRANSCRIPT_KEYS = ("session_id", "last_seq", "truncated", "messages")
 
 KIND_PARTIAL = "source_partial"
 KIND_FINAL = "source_final"
@@ -30,6 +31,7 @@ CHANNEL_NOTICE = "notice"
 class PublishSubtitlesConfig:
     # Giá trị nội bộ (configs.toml).
     history_max: int
+    transcript_max_messages: int
     subscriber_queue_max: int
     session_id_pattern: str
     language_code_pattern: str
@@ -38,8 +40,8 @@ class PublishSubtitlesConfig:
     @classmethod
     def from_values(cls, internal: dict) -> "PublishSubtitlesConfig":
         config = cls(**internal)
-        if config.history_max < 1 or config.subscriber_queue_max < 1:
-            raise ValueError("history_max and subscriber_queue_max must be positive")
+        if config.history_max < 1 or config.subscriber_queue_max < 1 or config.transcript_max_messages < 1:
+            raise ValueError("history_max, subscriber_queue_max and transcript_max_messages must be positive")
         return config
 
 

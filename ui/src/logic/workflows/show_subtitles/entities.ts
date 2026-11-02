@@ -1,5 +1,5 @@
 // Entities of `show_subtitles`: types only. The frames it receives (stream_message, display_item, session_notice)
-// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v1.2.0 by its own conformance test.
+// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v1.3.0 by its own conformance test.
 
 import type { GuideContent } from '../../shared/results'
 
@@ -58,8 +58,8 @@ export type RenderAckDraft = {
 
 export type AckView = { sent: boolean }
 
-export type OpenWindowView = {
-  opened: boolean
-  // set when the browser did not open the window
+// Result of copying every settled sentence: `message` is the sentence to say (done / not possible), or null when there was nothing to copy.
+export type CopyView = {
+  copied: boolean
   message: string | null
 }

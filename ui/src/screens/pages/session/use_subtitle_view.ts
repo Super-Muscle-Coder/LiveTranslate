@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ConnectionView } from '../../../logic/workflows/connect_engine/routers'
 import type { SettingsView } from '../../../logic/workflows/manage_settings_ui/routers'
-import type { OpenWindowView, SubtitleBoardView, ViewResult } from '../../../logic/workflows/show_subtitles/routers'
+import type { CopyView, SubtitleBoardView, ViewResult } from '../../../logic/workflows/show_subtitles/routers'
+import { useScreenSettings } from '../../layer_settings'
 import { useLogic } from '../../logic_context'
 
 // Screen hook of the subtitle screens: calls Routers, holds what they return, passes it on.
@@ -9,12 +10,15 @@ import { useLogic } from '../../logic_context'
 // the browser has painted it (two animation frames after React committed it): ui_rendered means "painted".
 export function useSubtitleView() {
   const { showSubtitles, connectEngine, manageSettings, chooseSession } = useLogic()
+  const { copyDoneMs, copyFailedMs } = useScreenSettings()
   const [board, setBoard] = useState<SubtitleBoardView | null>(null)
   const [connection, setConnection] = useState<ConnectionView | null>(null)
   const [settings, setSettings] = useState<ViewResult<SettingsView> | null>(null)
   // the running session writes recognised text to the log (measurement mode): the status bar says so
   const [recordsText, setRecordsText] = useState(false)
-  const [windowResult, setWindowResult] = useState<ViewResult<OpenWindowView> | null>(null)
+  // the last "Sao chép toàn bộ": it shows for a moment (a check mark, or one short sentence) and then goes
+  const [copyResult, setCopyResult] = useState<ViewResult<CopyView> | null>(null)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const alive = useRef(true)
   const pending = useRef<SubtitleBoardView | null>(null)
   const scheduled = useRef<number | null>(null)
@@ -62,8 +66,6 @@ export function useSubtitleView() {
     return manageSettings.subscribe((view) => {
       if (!alive.current) return
       setSettings({ kind: 'ok', view })
-      // the logic tier also calls this when the tab is shown again: what was said about the window then may no longer be true
-      setWindowResult(null)
     })
   }, [manageSettings])
 
@@ -75,13 +77,25 @@ export function useSubtitleView() {
     if (connectionOpen) void chooseSession.readSession()
   }, [chooseSession, connectionOpen])
 
-  // "Blocked" is a fact about the last attempt only (plan U-006d Việc 3): the next attempt replaces it (an opened window says
-  // nothing), it ends when this tab is shown again (see the settings subscription above: a window blocked by the browser can
-  // be allowed from the address bar and then opens, so the sentence would be stale), and leaving the page drops it with the hook.
-  const openWindow = useCallback(() => {
-    setWindowResult(null)
-    setWindowResult(showSubtitles.openSubtitlesOnlyWindow())
-  }, [showSubtitles])
+  // The text of every settled sentence goes to the clipboard; the answer shows for a moment and then goes.
+  const copyAll = useCallback(async () => {
+    const result = await showSubtitles.copyAll()
+    if (!alive.current) return
+    if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+    setCopyResult(result)
+    const done = result.kind === 'ok' && result.view.copied
+    copyTimer.current = setTimeout(() => {
+      copyTimer.current = null
+      if (alive.current) setCopyResult(null)
+    }, done ? copyDoneMs : copyFailedMs)
+  }, [showSubtitles, copyDoneMs, copyFailedMs])
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+    },
+    [],
+  )
 
   const clear = useCallback(() => {
     showSubtitles.clear()
@@ -92,5 +106,5 @@ export function useSubtitleView() {
     if (alive.current) setSettings(result)
   }, [manageSettings])
 
-  return { board, connection, settings, recordsText, windowResult, openWindow, clear, reloadSettings }
+  return { board, settings, recordsText, copyResult, copyAll, clear, reloadSettings }
 }

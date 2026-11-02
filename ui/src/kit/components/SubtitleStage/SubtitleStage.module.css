@@ -1,11 +1,14 @@
-.framed,
-.bare {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
+/* The bare stage is the panel body, which holds EVERY line of a session (thousands). It is a block, not a flex column: when one line
+   changes the browser lays out that line, not all of them (3000 lines at 5 tentative updates a second: 34 tasks of about 100 ms in 30 s
+   as a flex column, none as a block). The gap between lines is a margin for the same reason. */
+.bare > * + * {
+  margin-block-start: var(--space-lg);
 }
 
 .framed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
   justify-content: flex-end;
   min-height: var(--size-subtitle-stage-min);
   padding: var(--space-md);

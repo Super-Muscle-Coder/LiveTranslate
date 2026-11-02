@@ -1,5 +1,7 @@
 # Giá trị nội bộ của publish_subtitles (mỗi số có tên).
 history_max = 2000
+# Kho nội dung phiên (câu chốt + bản dịch, chỉ RAM): ~20000 bản tin = ~10000 câu kèm bản dịch; vượt thì bỏ bản cũ nhất, truncated = true.
+transcript_max_messages = 20000
 subscriber_queue_max = 200
 session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'
 language_code_pattern = '^[a-z]{2}$'

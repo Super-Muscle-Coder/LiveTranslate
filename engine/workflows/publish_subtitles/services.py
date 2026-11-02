@@ -2,8 +2,8 @@
 # workflow: publish_subtitles
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-11-02#E012
+# last_updated_at: 2026-11-02T15:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: publish_subtitles-EXP-001
@@ -37,6 +37,12 @@
 #       acknowledge_render và probe_clock không giữ khóa toàn cục và không đụng lịch sử. probe_clock không truyền session_id cho event_log:
 #       event_log tự gắn phiên đang mở hoặc null. render_ack mang session_id của chính bản tin. Sai hình dạng: render_ack là ValueError
 #       (hợp đồng chỉ có nhãn 200, lớp WebSocket bỏ và ghi một dòng), probe_clock là (400, ERR_VALIDATION).
+#   - id: publish_subtitles-EXP-007
+#     content: >
+#       E-012 (hợp đồng 1.3.0): kho nội dung phiên _transcript riêng với _history (_history gồm chữ tạm, 2000 bản tin, chung mọi phiên).
+#       Chỉ câu chốt + bản dịch của _transcript_session; bản tin (kể cả notice) của session_id khác xóa kho; dừng phiên không xóa.
+#       Cập nhật trong _publish (cùng khóa với _seq) nên get_transcript chụp messages và last_seq nhất quán. Giới hạn transcript_max_messages
+#       (deque maxlen): đầy thì bỏ cũ nhất và truncated = true. Chỉ RAM, không vào nhật ký (quy ước 6); message_sent không đổi.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -213,6 +219,10 @@ class PublishSubtitlesService:
         self._lock = threading.Lock()
         self._seq = 0
         self._history: deque = deque(maxlen=config.history_max)
+        # Kho nội dung phiên (1.3.0): chỉ câu chốt + bản dịch của _transcript_session, chỉ RAM (quy ước 6). Cập nhật trong cùng khóa với _seq.
+        self._transcript: deque = deque(maxlen=config.transcript_max_messages)
+        self._transcript_session: str | None = None
+        self._transcript_truncated = False
         self._subscribers: dict[str, Subscriber] = {}
         # engine replay-web (R5): giao diện đang kết nối (client_id -> (thứ tự kết nối, người nhận)) và lượt hỏi giờ gần nhất của từng client_id.
         # Điều kiện chờ riêng với khóa toàn cục: _publish giữ khóa toàn cục khi đẩy bản tin, người chờ không được làm chậm nó.
@@ -278,6 +288,14 @@ class PublishSubtitlesService:
         with self._lock:
             return self._seq
 
+    def get_transcript(self) -> dict:
+        """GET /subtitles/transcript: chụp kho và _seq trong cùng một lần giữ khóa nên last_seq nhất quán với messages."""
+        with self._lock:
+            return {
+                "session_id": self._transcript_session, "last_seq": self._seq,
+                "truncated": self._transcript_truncated, "messages": list(self._transcript),
+            }
+
     # ---- hai điểm giao tiếp của giao diện (WS-MSG render_ack, POST /clock/probe) ----
 
     def acknowledge_render(self, ack: dict) -> None:
@@ -313,6 +331,7 @@ class PublishSubtitlesService:
             self._seq += 1
             message = make_stream_message(self._seq, channel, self._clock.wall_ms(), subtitle, notice)
             self._history.append(message)
+            self._record_transcript(message)
             dropped = 0
             for client_id, subscriber in list(self._subscribers.items()):
                 if subscriber.closed:
@@ -322,6 +341,20 @@ class PublishSubtitlesService:
             self._log_sent(message)
             if dropped:
                 self._emit(message, "queue_replaced", count=dropped)
+
+    def _record_transcript(self, message: dict) -> None:
+        """Gọi trong khóa toàn cục. Bản tin của phiên khác (kể cả notice) xóa kho; chỉ câu chốt và bản dịch được giữ."""
+        item = message["subtitle"] if message["subtitle"] is not None else message["notice"]
+        if item["session_id"] != self._transcript_session:
+            self._transcript.clear()
+            self._transcript_session = item["session_id"]
+            self._transcript_truncated = False
+        subtitle = message["subtitle"]
+        if subtitle is None or subtitle["kind"] not in (KIND_FINAL, KIND_TRANSLATION):
+            return
+        if len(self._transcript) == self._transcript.maxlen:
+            self._transcript_truncated = True
+        self._transcript.append(message)
 
     def _resume_messages(self, last_seq: int) -> list:
         history = list(self._history)

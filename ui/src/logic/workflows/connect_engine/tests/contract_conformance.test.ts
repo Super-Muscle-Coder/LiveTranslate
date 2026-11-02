@@ -51,6 +51,7 @@ type Shape =
   | { kind: 'primitive'; name: 'string' | 'number' | 'boolean' }
   | { kind: 'literals'; values: string[] }
   | { kind: 'object'; schemaType: string }
+  | { kind: 'list'; of: Shape }
 
 function resolveSchemaType(typeText: string): { nullable: boolean; shape: Shape } {
   const nullable = /\|\s*null$/.test(typeText.trim())
@@ -58,6 +59,8 @@ function resolveSchemaType(typeText: string): { nullable: boolean; shape: Shape 
   if (/^'[^']+'(\s*\|\s*'[^']+')*$/.test(base)) {
     return { nullable, shape: { kind: 'literals', values: [...base.matchAll(/'([^']+)'/g)].map((x) => x[1] as string).sort() } }
   }
+  const list = /^list\[(.+)\]$/.exec(base)
+  if (list !== null && list[1] !== undefined) return { nullable, shape: { kind: 'list', of: resolveSchemaType(list[1]).shape } }
   if (base === 'string') return { nullable, shape: { kind: 'primitive', name: 'string' } }
   if (base === 'integer') return { nullable, shape: { kind: 'primitive', name: 'number' } }
   if (base === 'boolean') return { nullable, shape: { kind: 'primitive', name: 'boolean' } }
@@ -87,6 +90,7 @@ const ENTITY_FOR_SCHEMA: Record<string, string> = {
   subscribe_request: 'SubscribeRequest',
   render_ack: 'RenderAck',
   clock_probe: 'ClockProbe',
+  session_transcript: 'SessionTranscript',
 }
 
 function tsShape(node: ts.TypeNode): { nullable: boolean; shape: Shape } {
@@ -101,6 +105,7 @@ function tsShape(node: ts.TypeNode): { nullable: boolean; shape: Shape } {
     if (rest.length === 1 && rest[0] !== undefined) return { nullable, shape: tsShape(rest[0]).shape }
     throw new Error(`unsupported union: ${node.getText(source)}`)
   }
+  if (ts.isArrayTypeNode(node)) return { nullable: false, shape: { kind: 'list', of: tsShape(node.elementType).shape } }
   if (node.kind === ts.SyntaxKind.StringKeyword) return { nullable: false, shape: { kind: 'primitive', name: 'string' } }
   if (node.kind === ts.SyntaxKind.NumberKeyword) return { nullable: false, shape: { kind: 'primitive', name: 'number' } }
   if (node.kind === ts.SyntaxKind.BooleanKeyword) return { nullable: false, shape: { kind: 'primitive', name: 'boolean' } }
@@ -131,10 +136,10 @@ function entityFields(entity: string): Record<string, ts.TypeNode> {
 }
 
 describe('contract version', () => {
-  it('is the approved 1.2.0 this workflow was written against', () => {
-    expect(api.api_version).toBe('1.2.0')
+  it('is the approved 1.3.0 this workflow was written against', () => {
+    expect(api.api_version).toBe('1.3.0')
     expect(api.contract_state).toBe('approved')
-    expect(schema.schema_version).toBe('1.2.0')
+    expect(schema.schema_version).toBe('1.3.0')
   })
 })
 
@@ -159,6 +164,7 @@ describe('Configs match api_contract.yaml', () => {
     ['probeClock', 'publish_subtitles', 'probe_clock'],
     ['subtitleStream', 'publish_subtitles', 'subtitle_stream'],
     ['acknowledgeRender', 'publish_subtitles', 'acknowledge_render'],
+    ['getTranscript', 'publish_subtitles', 'get_transcript'],
   ]
 
   for (const [key, workflow, endpoint] of entries) {
@@ -198,6 +204,8 @@ describe('Configs match api_contract.yaml', () => {
     expect(api.clause_b_engine.publish_subtitles.endpoints.acknowledge_render.input).toEqual(['render_ack'])
     expect(api.clause_b_engine.publish_subtitles.endpoints.probe_clock.input).toEqual(['clock_probe'])
     expect(api.clause_b_engine.translate_live.endpoints.get_session_state.input).toBe('none')
+    expect(api.clause_b_engine.publish_subtitles.endpoints.get_transcript.input).toBe('none')
+    expect(api.clause_b_engine.publish_subtitles.endpoints.get_transcript.output['200'].ref).toBe('session_transcript')
   })
 
   it('patterns in Configs accept the contract examples', () => {

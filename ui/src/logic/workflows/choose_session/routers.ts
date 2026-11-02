@@ -9,7 +9,7 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
       return services.prepare()
     },
 
-    // Reads only the running session (used by the screens that never list micros, like the subtitles-only window).
+    // Reads only the running session (used by a page that never lists micros).
     readSession(): Promise<ViewResult<SessionView>> {
       return services.readSession()
     },

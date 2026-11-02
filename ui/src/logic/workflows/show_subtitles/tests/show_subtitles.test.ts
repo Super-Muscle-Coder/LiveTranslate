@@ -6,14 +6,15 @@ import { SHOW_SUBTITLES_CONFIGS as CFG } from '../configs'
 import type { SubtitleBoardView } from '../entities'
 import { createShowSubtitlesRouters } from '../routers'
 import { createShowSubtitlesServices } from '../services'
+import { inertResources } from './support'
 
 const OTHER_SESSION = 's20261025T100000-ffff'
 
-function build(over: { cfg?: typeof CFG; windowOpens?: boolean; ackSent?: boolean } = {}) {
+function build(over: { cfg?: typeof CFG; ackSent?: boolean } = {}) {
   const listeners = new Set<(f: StreamFrame) => void>()
   const acks: Array<[number, string]> = []
   let subscriptions = 0
-  let opened = 0
+  const inert = inertResources()
   const adapters = createShowSubtitlesAdapters({
     frames: {
       subscribe: (l) => {
@@ -28,12 +29,7 @@ function build(over: { cfg?: typeof CFG; windowOpens?: boolean; ackSent?: boolea
         return over.ackSent ?? true
       },
     },
-    windows: {
-      openSubtitlesOnly: () => {
-        opened += 1
-        return over.windowOpens ?? true
-      },
-    },
+    ...inert,
   })
   const cfg = over.cfg ?? CFG
   const services = createShowSubtitlesServices(adapters, cfg, MESSAGES)
@@ -66,7 +62,7 @@ function build(over: { cfg?: typeof CFG; windowOpens?: boolean; ackSent?: boolea
     const n: FrameNotice = { session_id: session, level: 'info', code, detail: null, stream_ms: null }
     return { seq: atSeq ?? ++seq, channel: 'notice', engine_wall_ms: 1, subtitle: null, notice: n }
   }
-  return { services, routers, views, last, send, subtitle, notice, acks, counts: () => ({ subscriptions, opened }) }
+  return { services, routers, views, last, send, subtitle, notice, acks, counts: () => ({ subscriptions }), inert }
 }
 
 describe('line assembly (plan Q2)', () => {
@@ -120,8 +116,8 @@ describe('line assembly (plan Q2)', () => {
     t.send(t.subtitle({ segment_id: 1, kind: 'source_final', text: 'một', stable_prefix_chars: null }))
     t.send(t.subtitle({ segment_id: 2, kind: 'source_final', text: 'hai', stable_prefix_chars: null }))
     t.send(t.subtitle({ session_id: OTHER_SESSION, segment_id: 1, kind: 'source_final', text: 'ba', stable_prefix_chars: null }))
-    expect(t.last().lines.map((l) => l.sourceStable)).toEqual(['một', 'hai', 'ba'])
-    expect(new Set(t.last().lines.map((l) => l.key)).size).toBe(3)
+    expect(t.last().lines.map((l) => l.sourceStable)).toEqual(['ba']) // U-006e: a frame of another session starts a clean board
+    expect(t.last().lines.map((l) => l.key)).toEqual([`${OTHER_SESSION}:1`])
   })
 
   it('a frame replayed after reconnecting (seq not above the last one) makes no duplicate line and no change', () => {
@@ -134,16 +130,14 @@ describe('line assembly (plan Q2)', () => {
     expect(t.last().lines).toHaveLength(1)
   })
 
-  it('only the last visibleLines lines are in the view; memory holds at most maxLinesInMemory', () => {
+  it('U-006e: the view holds EVERY line (no cut at 50 or at a few visible lines); memory holds at most maxLinesInMemory', () => {
     const t = build()
-    for (let i = 1; i <= CFG.maxLinesInMemory + 5; i += 1) {
-      t.send(t.subtitle({ segment_id: i, kind: 'source_final', text: `câu ${i}`, stable_prefix_chars: null }))
-    }
-    const shown = t.last().lines
-    expect(shown).toHaveLength(CFG.visibleLines)
-    expect(shown[shown.length - 1]?.sourceStable).toBe(`câu ${CFG.maxLinesInMemory + 5}`)
-    // a tiny memory limit drops the oldest line, and a late translation for it no longer finds its line
-    const small = build({ cfg: { ...CFG, maxLinesInMemory: 2, visibleLines: 2 } as unknown as typeof CFG })
+    for (let i = 1; i <= 3000; i += 1) t.send(t.subtitle({ segment_id: i, kind: 'source_final', text: `câu ${i}`, stable_prefix_chars: null }))
+    expect(t.last().lines).toHaveLength(3000)
+    expect(t.last().lines[0]?.sourceStable).toBe('câu 1')
+    expect(t.last().lines[2999]?.sourceStable).toBe('câu 3000')
+    // a tiny memory limit drops the oldest line
+    const small = build({ cfg: { ...CFG, maxLinesInMemory: 2 } as unknown as typeof CFG })
     for (let i = 1; i <= 3; i += 1) small.send(small.subtitle({ segment_id: i, kind: 'source_final', text: `c${i}`, stable_prefix_chars: null }))
     expect(small.last().lines.map((l) => l.sourceStable)).toEqual(['c2', 'c3'])
   })
@@ -172,7 +166,7 @@ describe('listening starts at creation, not at first subscribe', () => {
     const adapters = createShowSubtitlesAdapters({
       frames: { subscribe: (l) => (listeners.add(l), () => listeners.delete(l)) },
       acknowledger: { acknowledge: () => true },
-      windows: { openSubtitlesOnly: () => true },
+      ...inertResources(),
     })
     const services = createShowSubtitlesServices(adapters, CFG, MESSAGES)
     for (const l of listeners) {
@@ -285,18 +279,5 @@ describe('paintTarget and acknowledgement', () => {
     expect(r.kind === 'rejected' && r.origin === 'input').toBe(true)
     if (r.kind === 'rejected') expect(Object.keys(r.fieldErrors)).toEqual(Object.keys(fields))
     expect(t.acks).toEqual([])
-  })
-})
-
-describe('the subtitles-only window', () => {
-  it('opened -> ok, no message', () => {
-    const t = build()
-    expect(t.routers.openSubtitlesOnlyWindow()).toEqual({ kind: 'ok', view: { opened: true, message: null } })
-    expect(t.counts().opened).toBe(1)
-  })
-
-  it('blocked by the browser -> opened:false with the sentence that tells what to do', () => {
-    const t = build({ windowOpens: false })
-    expect(t.routers.openSubtitlesOnlyWindow()).toEqual({ kind: 'ok', view: { opened: false, message: CFG.windowBlockedText } })
   })
 })

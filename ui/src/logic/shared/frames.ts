@@ -46,3 +46,18 @@ export interface FrameSource {
   // Returns the unsubscribe function.
   subscribe(listener: (frame: StreamFrame) => void): () => void
 }
+
+// Realises data_schema.yaml v1.3.0 `session_transcript`: the final sentences and translations of the latest session from its
+// start (no tentative text, no notices), and the highest seq the engine had issued when it was taken. The workflow that holds the
+// socket reads it before it opens the stream and subscribes with last_seq = this last_seq.
+export type FrameTranscript = {
+  session_id: string | null
+  last_seq: number
+  truncated: boolean
+  messages: StreamFrame[]
+}
+
+export interface TranscriptSource {
+  // Returns the unsubscribe function.
+  subscribe(listener: (transcript: FrameTranscript) => void): () => void
+}
