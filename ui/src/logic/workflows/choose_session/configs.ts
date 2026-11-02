@@ -119,7 +119,7 @@ export const CHOOSE_SESSION_CONFIGS = {
     },
     open_failed: {
       severity: 'problem',
-      text: 'Không mở được micro này. Hãy chọn micro khác, hoặc rút ra cắm lại rồi bấm làm mới. Nếu micro nào cũng không mở được, hãy kiểm tra quyền micro của Windows.',
+      text: 'Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra.',
     },
   } as Record<'ok' | 'digital_silence' | 'too_quiet' | 'open_failed', { severity: ProbeSeverity; text: string }>,
   // plan U-004 L1: the probe results that come with the Windows permission guide
@@ -138,7 +138,7 @@ export const CHOOSE_SESSION_CONFIGS = {
     ERR_PACK_MISSING: 'Chưa có gói ngôn ngữ cho chiều dịch này. Hãy chọn chiều khác.',
     ERR_CONFLICT: 'Đang có một phiên chạy rồi. Hãy dừng phiên đó trước.',
     ERR_PACK_INVALID: 'Gói ngôn ngữ bị hỏng hoặc không nạp được. Hãy cài lại ứng dụng.',
-    ERR_DEVICE_UNAVAILABLE: 'Không mở được micro đã chọn. Hãy chọn micro khác hoặc rút ra cắm lại.',
+    ERR_DEVICE_UNAVAILABLE: 'Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra.',
     ERR_NOT_READY: 'Máy chưa được kiểm tra xong nên chưa bắt đầu phiên được. Hãy thử lại sau ít giây.',
     ERR_NOT_FOUND: 'Không còn phiên nào đang chạy với mã này.',
     ERR_UNAUTHORIZED: 'Engine từ chối mã phiên. Hãy mở lại giao diện bằng địa chỉ mới do engine in ra.',

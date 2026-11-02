@@ -1,0 +1,192 @@
+
+> live-translate-ui@0.1.0 check
+> npm run typecheck && npm run lint && npm run lint:deps && npm run lint:style && npm run test
+
+
+> live-translate-ui@0.1.0 typecheck
+> tsc --noEmit
+
+
+> live-translate-ui@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> live-translate-ui@0.1.0 lint:deps
+> node scripts/check_deps.mjs
+
+check_deps: ok
+
+> live-translate-ui@0.1.0 lint:style
+> stylelint "src/**/*.css"
+
+
+> live-translate-ui@0.1.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mE:/LiveTranslate/ui[39m
+
+ [32m✓[39m src/tests/kit_components_u006c.test.tsx [2m([22m[2m41 tests[22m[2m)[22m[33m 3833[2mms[22m[39m
+   [33m[2m✓[22m[39m RecordButton[2m > [22meach state has its own data-state, class and glyph (the state never rests on colour alone) [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m V6: the dialog keeps the focus while it is open (the focus must not stay on BODY)[2m > [22mthe page behind had the focus and loses it (focus falls to BODY, focusout fires): the focus goes to the button [33m 512[2mms[22m[39m
+   [33m[2m✓[22m[39m V6: the dialog keeps the focus while it is open (the focus must not stay on BODY)[2m > [22msomething moves the focus away later (to BODY): the dialog takes it back at once [33m 561[2mms[22m[39m
+   [33m[2m✓[22m[39m V6: the dialog keeps the focus while it is open (the focus must not stay on BODY)[2m > [22mfocus on the body and no focusout at all (nothing to react to): the late claim still brings it in [33m 508[2mms[22m[39m
+   [33m[2m✓[22m[39m V6: the dialog keeps the focus while it is open (the focus must not stay on BODY)[2m > [22mafter the dialog is gone the document is left alone: no listener keeps pulling the focus [33m 470[2mms[22m[39m
+ [32m✓[39m src/screens/pages/session/tests/visible_text.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 3974[2mms[22m[39m
+   [33m[2m✓[22m[39m visible text of the session page, by state[2m > [22midle [33m 747[2mms[22m[39m
+   [33m[2m✓[22m[39m visible text of the session page, by state[2m > [22mstarting [33m 678[2mms[22m[39m
+   [33m[2m✓[22m[39m visible text of the session page, by state[2m > [22mstopped: no sentence, no count; the page is the idle page and the subtitles stay [33m 435[2mms[22m[39m
+   [33m[2m✓[22m[39m visible text of the session page, by state[2m > [22mthe probe: ok says nothing in words (check mark and bars) [33m 308[2mms[22m[39m
+   [33m[2m✓[22m[39m visible text of the session page, by state[2m > [22mthe probe: the microphone is blocked - the warning of the Windows permission [33m 363[2mms[22m[39m
+ [32m✓[39m src/screens/pages/glossary/tests/page.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 5235[2mms[22m[39m
+   [33m[2m✓[22m[39m opening the page[2m > [22mok: the first direction is chosen and its table loaded, one editable row per term [33m 638[2mms[22m[39m
+   [33m[2m✓[22m[39m editing and saving (plan P10)[2m > [22m"Thêm dòng" adds an empty row and puts the focus in its source cell; each row has named cells and a named Remove button [33m 382[2mms[22m[39m
+   [33m[2m✓[22m[39m editing and saving (plan P10)[2m > [22m"Lưu" sends the whole table; the confirmation is shown and the changed mark goes away [33m 330[2mms[22m[39m
+   [33m[2m✓[22m[39m changing direction with unsaved rows (plan P10)[2m > [22mwith unsaved rows it asks; staying keeps the direction, the rows and the focus on the safe answer [33m 334[2mms[22m[39m
+   [33m[2m✓[22m[39m changing direction with unsaved rows (plan P10)[2m > [22mconfirming throws the rows away and loads the other direction [33m 339[2mms[22m[39m
+ [32m✓[39m src/screens/pages/machine_check/tests/page.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 626[2mms[22m[39m
+ [32m✓[39m src/screens/pages/packs/tests/page.test.tsx [2m([22m[2m29 tests[22m[2m)[22m[33m 6527[2mms[22m[39m
+   [33m[2m✓[22m[39m opening the page[2m > [22mok: a row for every pack with its kind, size, integrity and a Remove button named after the pack [33m 748[2mms[22m[39m
+   [33m[2m✓[22m[39m adding a pack (plan P1)[2m > [22mprogress: a bar named after the task, the stage in words, and nothing else can be started meanwhile [33m 468[2mms[22m[39m
+   [33m[2m✓[22m[39m removing a pack (plan P2)[2m > [22m409 (in use by the session): the sentence is shown and the list is NOT read again [33m 319[2mms[22m[39m
+   [33m[2m✓[22m[39m removing a pack (plan P2)[2m > [22m404 (gone already): the sentence AND the list is read again [33m 323[2mms[22m[39m
+   [33m[2m✓[22m[39m removing a pack (plan P2)[2m > [22munreachable: the sentence, never a success [33m 331[2mms[22m[39m
+   [33m[2m✓[22m[39m removing a pack (plan P2)[2m > [22mcontract_violation: the sentence, never a success [33m 313[2mms[22m[39m
+   [33m[2m✓[22m[39m checking the packs (plan P3)[2m > [22mok: one sentence and a row per pack; the list is read again so the integrity column is fresh [33m 308[2mms[22m[39m
+ [32m✓[39m src/screens/pages/diagnostics/tests/page.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 340[2mms[22m[39m
+ [32m✓[39m src/tests/kit_components_u006a.test.tsx [2m([22m[2m35 tests[22m[2m)[22m[33m 436[2mms[22m[39m
+ [32m✓[39m src/screens/tests/app_root.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[32m 226[2mms[22m[39m
+ [32m✓[39m src/screens/pages/connection_status/tests/page.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 310[2mms[22m[39m
+ [32m✓[39m src/screens/pages/settings/tests/page.test.tsx [2m([22m[2m32 tests[22m[2m)[22m[33m 8055[2mms[22m[39m
+   [33m[2m✓[22m[39m opening the page[2m > [22mok: the font-size slider, the colour choice, the source-line switch, a preview and the support card [33m 917[2mms[22m[39m
+   [33m[2m✓[22m[39m opening the page[2m > [22mhas no step buttons, no glossary switch and no measurement switch while recording of text is off [33m 306[2mms[22m[39m
+   [33m[2m✓[22m[39m the font-size slider (R3): the preview moves while dragging, the save happens on release[2m > [22mletting go saves once, with the value under the thumb [33m 317[2mms[22m[39m
+   [33m[2m✓[22m[39m the font-size slider (R3): the preview moves while dragging, the save happens on release[2m > [22mtwenty movements and one release are ONE save [33m 1105[2mms[22m[39m
+   [33m[2m✓[22m[39m the font-size slider (R3): the preview moves while dragging, the save happens on release[2m > [22mthe engine refuses (400): its sentence is shown, the old value comes back, never "Đã lưu cài đặt." [33m 403[2mms[22m[39m
+   [33m[2m✓[22m[39m the font-size slider (R3): the preview moves while dragging, the save happens on release[2m > [22ma movement made while a save is running is saved right after it, with the latest value only [33m 531[2mms[22m[39m
+ [32m✓[39m src/tests/main_boot.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 4134[2mms[22m[39m
+   [33m[2m✓[22m[39m Main with valid launch values[2m > [22mremoves the fragment BEFORE any network use, then connects for real [33m 2547[2mms[22m[39m
+   [33m[2m✓[22m[39m Main: start-up calls and the subtitles-only window[2m > [22mthe main window asks for the machine profile once the connection is ok, and shows the Mở phiên page first [33m 356[2mms[22m[39m
+   [33m[2m✓[22m[39m Main: start-up calls and the subtitles-only window[2m > [22mtwo windows with a copied sessionStorage get two different client_ids, so neither replaces the other [33m 305[2mms[22m[39m
+ [32m✓[39m src/tests/kit_components_u003.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 399[2mms[22m[39m
+ [32m✓[39m src/tests/kit_components_u006b.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 426[2mms[22m[39m
+ [32m✓[39m src/tests/main_u005.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 5759[2mms[22m[39m
+   [33m[2m✓[22m[39m packs page[2m > [22mbrowser (no bridge): the old path - a hidden file input, no dialog, nothing sent to /packs/import [33m 1874[2mms[22m[39m
+   [33m[2m✓[22m[39m packs page[2m > [22mapplication window: the dialog picks, the engine is sent exactly {archive_path}, and nothing is uploaded [33m 813[2mms[22m[39m
+   [33m[2m✓[22m[39m packs page[2m > [22mapplication window: closing the dialog ({path: null}) sends nothing and says nothing [33m 588[2mms[22m[39m
+   [33m[2m✓[22m[39m packs page[2m > [22mapplication window: a pack the engine refuses shows the reason of the engine [33m 497[2mms[22m[39m
+   [33m[2m✓[22m[39m packs page[2m > [22mapplication window: a bridge that returns an error object shows our sentence, never the bridge text [33m 581[2mms[22m[39m
+   [33m[2m✓[22m[39m packs page[2m > [22ma bridge that appears after the page painted (event pywebviewready) switches the very same button [33m 389[2mms[22m[39m
+   [33m[2m✓[22m[39m diagnostics page[2m > [22mapplication window: the dialog gets the engine file name as a suggestion and the engine writes to the chosen path [33m 458[2mms[22m[39m
+   [33m[2m✓[22m[39m diagnostics page[2m > [22mapplication window: closing the save dialog writes nothing and says nothing [33m 549[2mms[22m[39m
+ [32m✓[39m src/screens/pages/settings/tests/support.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 295[2mms[22m[39m
+ [32m✓[39m src/tests/hidden_pages.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 264[2mms[22m[39m
+ [32m✓[39m src/screens/pages/packs/tests/native.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 327[2mms[22m[39m
+ [32m✓[39m src/screens/tests/connection_lost.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 269[2mms[22m[39m
+ [32m✓[39m src/screens/pages/session/tests/u006c.test.tsx [2m([22m[2m35 tests[22m[2m)[22m[33m 9598[2mms[22m[39m
+   [33m[2m✓[22m[39m the state of the main button (idle / starting / listening / nosound / error)[2m > [22midle: no session; Start with the microphone glyph [33m 599[2mms[22m[39m
+   [33m[2m✓[22m[39m the state of the main button (idle / starting / listening / nosound / error)[2m > [22mstarting: from the press until the engine answers; the name says so, the word stays "Bắt đầu" [33m 343[2mms[22m[39m
+   [33m[2m✓[22m[39m the state of the main button (idle / starting / listening / nosound / error)[2m > [22mnosound: mic_silent / mic_lost while running; it is still Stop (the session can be ended), and it goes back to listening on mic_recovered [33m 719[2mms[22m[39m
+   [33m[2m✓[22m[39m the bars of the control strip (S4): speech indicator in a session, level after "Thử micro"[2m > [22mlit when source text arrives, and rests again after the hold time (fake clock) [33m 302[2mms[22m[39m
+   [33m[2m✓[22m[39m the bars of the control strip (S4): speech indicator in a session, level after "Thử micro"[2m > [22mnew text inside the hold time keeps it lit for the hold time after the LAST text [33m 358[2mms[22m[39m
+   [33m[2m✓[22m[39m the bars of the control strip (S4): speech indicator in a session, level after "Thử micro"[2m > [22mthe count that was already there when the page opened is not speech; a change after it is [33m 339[2mms[22m[39m
+   [33m[2m✓[22m[39m the bars of the control strip (S4): speech indicator in a session, level after "Thử micro"[2m > [22m"Thử micro", status too_quiet: the bars fill and stay, an icon beside them, warn=warning [33m 341[2mms[22m[39m
+   [33m[2m✓[22m[39m the bars of the control strip (S4): speech indicator in a session, level after "Thử micro"[2m > [22m"Thử micro" icons differ by status [33m 1030[2mms[22m[39m
+   [33m[2m✓[22m[39m the bars of the control strip (S4): speech indicator in a session, level after "Thử micro"[2m > [22mthe fill is dropped when a session starts: the bars are then the speech indicator [33m 357[2mms[22m[39m
+   [33m[2m✓[22m[39m the words that are left out (S2, S8, C-1 of the U-006b audit)[2m > [22mstopping a session leaves no sentence at all; the assistive text says "Đã dừng" [33m 329[2mms[22m[39m
+ [32m✓[39m src/tests/technical_strings.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 491[2mms[22m[39m
+   [33m[2m✓[22m[39m the pages after failures whose details are technical[2m > [22mthe Mở phiên page: a refused start, a failed prepare, a failed probe: the code and details are behind the closed "Chi tiết kỹ thuật" [33m 364[2mms[22m[39m
+ [32m✓[39m src/screens/pages/diagnostics/tests/native.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 411[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/choose_session/tests/packs_changed.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 290[2mms[22m[39m
+ [32m✓[39m src/tests/kit_follow_scroll.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 332[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/choose_session/tests/services.test.ts [2m([22m[2m56 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+ [32m✓[39m src/screens/pages/subtitles_only/tests/page.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 348[2mms[22m[39m
+ [32m✓[39m src/screens/shared/tests/guide_block.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32m✓[39m src/tests/kit_components_u004.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 115[2mms[22m[39m
+ [32m✓[39m src/tests/main_u003.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 8216[2mms[22m[39m
+   [33m[2m✓[22m[39m D2 (audit U-002): the start-up assessment[2m > [22mPOST /machine/assess is sent with exactly {"force_recalibration": false}, once [33m 1528[2mms[22m[39m
+   [33m[2m✓[22m[39m the menu[2m > [22mthe layer configuration turns on two pages: Mở phiên and Cài đặt (the rest are hidden, not removed) [33m 387[2mms[22m[39m
+   [33m[2m✓[22m[39m the menu[2m > [22mwith every page on, the hidden pages are all still there and all still work as menu pages [33m 424[2mms[22m[39m
+   [33m[2m✓[22m[39m packs: add a pack through the interface (plan P1, P4)[2m > [22muploads with progress, installs, and the direction list of the set-up page grows without reloading the page [33m 1496[2mms[22m[39m
+   [33m[2m✓[22m[39m packs: add a pack through the interface (plan P1, P4)[2m > [22mremoving a pack asks first; "Giữ lại" removes nothing, "Gỡ gói" removes and the list is read again [33m 624[2mms[22m[39m
+   [33m[2m✓[22m[39m settings: a change applies to the subtitle page at once (plan P9)[2m > [22m"Lớn hơn" sends all nine fields; the Mở phiên page then paints with the new scale; a reload keeps it [33m 645[2mms[22m[39m
+   [33m[2m✓[22m[39m settings: a change applies to the subtitle page at once (plan P9)[2m > [22mmeasurement mode off: no switch for it and no warning [33m 376[2mms[22m[39m
+   [33m[2m✓[22m[39m settings: a change applies to the subtitle page at once (plan P9)[2m > [22mmeasurement mode on: a warning with a switch that turns it off (one PUT), then the warning goes [33m 440[2mms[22m[39m
+   [33m[2m✓[22m[39m glossary through Main[2m > [22madd three rows, save, leave and come back: the rows are still there [33m 897[2mms[22m[39m
+   [33m[2m✓[22m[39m leaving the glossary page with unsaved rows (plan P10)[2m > [22masks first; staying keeps the page and the rows; leaving goes to the other page and drops them [33m 636[2mms[22m[39m
+   [33m[2m✓[22m[39m leaving the glossary page with unsaved rows (plan P10)[2m > [22mEscape in the question stays on the page [33m 341[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/check_machine_ui/tests/machine.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/changes.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m src/tests/main_u004.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 8945[2mms[22m[39m
+   [33m[2m✓[22m[39m M6 and the start-up path: which request each one sends[2m > [22mthe start-up path sends force_recalibration false, once; the "Đo lại máy" button sends true after the question [33m 2503[2mms[22m[39m
+   [33m[2m✓[22m[39m M6 and the start-up path: which request each one sends[2m > [22m"Không đo" sends nothing [33m 786[2mms[22m[39m
+   [33m[2m✓[22m[39m the machine page[2m > [22mshows the hardware table and the three numbers with their sentences, no verdict colour or threshold [33m 580[2mms[22m[39m
+   [33m[2m✓[22m[39m the machine page[2m > [22m"Chưa đo máy" with a button when there is no profile; the page does not measure by itself [33m 521[2mms[22m[39m
+   [33m[2m✓[22m[39m the machine page[2m > [22mchoosing a tier by hand sends it, and the Mở phiên page has no machine block while the machine is fine [33m 846[2mms[22m[39m
+   [33m[2m✓[22m[39m the machine page[2m > [22mthe measure and tier controls are off while a session runs [33m 440[2mms[22m[39m
+   [33m[2m✓[22m[39m the machine page[2m > [22m409 and 422 from the forced assessment give their own sentences with the technical details closed [33m 490[2mms[22m[39m
+   [33m[2m✓[22m[39m the machine page[2m > [22mthe token is nowhere in the page or the console [33m 359[2mms[22m[39m
+   [33m[2m✓[22m[39m the diagnostics page[2m > [22mmakes a bundle, shows only the file name, then saves exactly that file; the token goes only in the request [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m the diagnostics page[2m > [22ma bundle that is gone (404) says so and saves no file [33m 405[2mms[22m[39m
+   [33m[2m✓[22m[39m H1 and W: the stream, through Main[2m > [22msession_stopped turns the running session off at once on the Mở phiên page, without waiting for any re-read [33m 427[2mms[22m[39m
+   [33m[2m✓[22m[39m D1: nothing a person typed reaches the console[2m > [22ma glossary term, its translation and a settings change appear in no console method [33m 329[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/services.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 116[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/check_machine_ui/tests/machine_page.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 128[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_packs_ui/tests/services_routers.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_packs_ui/tests/adapters.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_glossary_ui/tests/services_routers.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_packs_ui/tests/import_dialog.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/choose_session/tests/mic_guide.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/download.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/screens/pages/session/tests/page.test.tsx [2m([22m[2m85 tests[22m[2m)[22m[33m 13062[2mms[22m[39m
+   [33m[2m✓[22m[39m opening the page (prepare)[2m > [22mok: two cards, the saved choices selected, Start enabled and no Stop button [33m 1148[2mms[22m[39m
+   [33m[2m✓[22m[39m opening the page (prepare)[2m > [22mfollows the session view when the engine ends the session by itself [33m 319[2mms[22m[39m
+   [33m[2m✓[22m[39m probe the micro[2m > [22mok: the bars fill to the measured level and stay, the check mark is shown, the sentence is only for assistive technology, no alert [33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m probe the micro[2m > [22mtoo_quiet: its advice is shown as an alert (not only by colour) [33m 404[2mms[22m[39m
+   [33m[2m✓[22m[39m probe the micro[2m > [22mopen_failed: its advice is shown as an alert (not only by colour) [33m 427[2mms[22m[39m
+   [33m[2m✓[22m[39m probe the micro[2m > [22munreachable: repeats the probe of the same micro on request [33m 549[2mms[22m[39m
+   [33m[2m✓[22m[39m refresh the micro list[2m > [22mok: the new list and selection [33m 377[2mms[22m[39m
+   [33m[2m✓[22m[39m refresh the micro list[2m > [22munreachable: the message and a retry [33m 353[2mms[22m[39m
+   [33m[2m✓[22m[39m the one main button: Start, Starting, Stop[2m > [22mok: sends the draft, stays on the page (no page switch), says nothing about where the subtitles are [33m 493[2mms[22m[39m
+   [33m[2m✓[22m[39m the one main button: Start, Starting, Stop[2m > [22mwhile the call runs the button says "Đang khởi động…", is locked, and cannot start twice; then it becomes Stop in the same place [33m 349[2mms[22m[39m
+   [33m[2m✓[22m[39m the one main button: Start, Starting, Stop[2m > [22munreachable: a retry sends the same draft again without typing it again [33m 432[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/export_diagnostics_ui/tests/diagnostics.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/adapters.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/retry_now.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/tests/motion_budget.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/export_diagnostics_ui/tests/save_dialog.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/adapters.test.ts [2m([22m[2m49 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/services_routers.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/choose_session/tests/adapters.test.ts [2m([22m[2m57 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/tests/theme_contrast.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/show_subtitles/tests/show_subtitles.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/screens/tests/walkthrough_format.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/export_diagnostics_ui/tests/export_and_save.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/native_dialogs_ui/tests/native_dialogs.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/upload.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/choose_session/tests/contract_conformance.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/source_rules.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/launch.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/routers.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/contract_conformance.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/adapters.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_packs_ui/tests/contract_conformance.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_glossary_ui/tests/contract_conformance.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/check_machine_ui/tests/contract_conformance.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/native_channel.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/frames_conformance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/no_engine_ranges.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/show_subtitles/tests/mic_state.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/show_subtitles/tests/mic_guide.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/export_diagnostics_ui/tests/contract_conformance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/contract_conformance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/native_dialogs_ui/tests/contract_conformance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/error_messages.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/show_subtitles/tests/contract_conformance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m73 passed[39m[22m[90m (73)[39m
+[2m      Tests [22m [1m[32m1300 passed[39m[22m[90m (1300)[39m
+[2m   Start at [22m 09:46:12
+[2m   Duration [22m 27.37s[2m (transform 10.69s, setup 0ms, collect 85.22s, tests 85.03s, environment 86.42s, prepare 9.58s)[22m
+
+done

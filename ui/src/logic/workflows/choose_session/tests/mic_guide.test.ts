@@ -49,3 +49,24 @@ describe('L3: the reminder and the Bluetooth advice', () => {
     expect(view.qualityNote!.length).toBeLessThan(60) // V7: one short sentence + one short advice
   })
 })
+
+// U-006d T2-T4: one card, one short sentence naming both possible causes, no claim that the permission is blocked.
+describe('U-006d: the microphone card sentence and the set-up view', () => {
+  const SENTENCE = 'Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra.'
+
+  it('open_failed says one short sentence; the set-up view carries the same sentence and the guide for the card of "Bắt đầu"', async () => {
+    expect((await probeWith('open_failed', null)).statusText).toBe(SENTENCE)
+    const t = build({})
+    const r = await t.routers.prepare()
+    expect(r.kind === 'ok' && r.view.micBlocked).toEqual({ text: SENTENCE, guide: MESSAGES.guides.micPermission })
+  })
+
+  it('the sentence is a maybe (the engine cannot tell the causes apart), and none of the old long advice is left in the Configs', () => {
+    expect(CFG.probeTexts.open_failed.text).toMatch(/^Có thể /)
+    const all = JSON.stringify(CFG)
+    for (const gone of ['Hãy chọn micro khác, hoặc rút ra cắm lại rồi bấm làm mới', 'kiểm tra quyền micro của Windows', 'Không mở được micro đã chọn']) {
+      expect(all).not.toContain(gone)
+    }
+    expect(CFG.errorMessages.ERR_DEVICE_UNAVAILABLE).toBe(SENTENCE)
+  })
+})

@@ -60,7 +60,10 @@ export function useSubtitleView() {
     })
     // A change made on the settings page (same tab) or found when the tab was shown again applies at once.
     return manageSettings.subscribe((view) => {
-      if (alive.current) setSettings({ kind: 'ok', view })
+      if (!alive.current) return
+      setSettings({ kind: 'ok', view })
+      // the logic tier also calls this when the tab is shown again: what was said about the window then may no longer be true
+      setWindowResult(null)
     })
   }, [manageSettings])
 
@@ -72,7 +75,11 @@ export function useSubtitleView() {
     if (connectionOpen) void chooseSession.readSession()
   }, [chooseSession, connectionOpen])
 
+  // "Blocked" is a fact about the last attempt only (plan U-006d Việc 3): the next attempt replaces it (an opened window says
+  // nothing), it ends when this tab is shown again (see the settings subscription above: a window blocked by the browser can
+  // be allowed from the address bar and then opens, so the sentence would be stale), and leaving the page drops it with the hook.
   const openWindow = useCallback(() => {
+    setWindowResult(null)
     setWindowResult(showSubtitles.openSubtitlesOnlyWindow())
   }, [showSubtitles])
 

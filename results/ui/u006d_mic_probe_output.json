@@ -1,0 +1,31 @@
+[
+ {
+  "probe_answer": "open_failed",
+  "alerts": [
+   "Chưa kiểm tra được máy | Thiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy. | Kiểm tra máy lại",
+   "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng.",
+   "Không mở được micro | Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra. | Mở cài đặt quyền micro | Làm thủ công"
+  ],
+  "technical_details": 0,
+  "code_on_page": false
+ },
+ {
+  "probe_answer": "ERR_DEVICE_UNAVAILABLE",
+  "alerts": [
+   "Chưa kiểm tra được máy | Thiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy. | Kiểm tra máy lại",
+   "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng.",
+   "Không mở được micro | Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra. | Mở cài đặt quyền micro | Làm thủ công"
+  ],
+  "technical_details": 0,
+  "code_on_page": false
+ },
+ {
+  "probe_answer": "ok",
+  "alerts": [
+   "Chưa kiểm tra được máy | Thiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy. | Kiểm tra máy lại",
+   "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng."
+  ],
+  "technical_details": 0,
+  "code_on_page": false
+ }
+]

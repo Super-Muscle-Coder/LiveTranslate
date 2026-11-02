@@ -86,7 +86,6 @@
   --base-height-viewport: 100vh;
   --base-height-meter: 0.5rem;
   --base-height-stage: 20rem;
-  --base-height-preview-max: 16rem;
   --base-height-panel: 24rem;
   --base-touch: 2.75rem;
   --base-touch-small: 2.25rem;
@@ -231,7 +230,6 @@
   --font-family-mono: var(--base-font-mono);
   --font-family-system: var(--base-font-system);
   --size-subtitle-stage-min: var(--base-height-stage);
-  --size-preview-max: var(--base-height-preview-max);
   --duration-short: var(--base-motion-1);
   --duration-spin: var(--base-motion-spin);
   --duration-pulse: var(--base-motion-pulse);

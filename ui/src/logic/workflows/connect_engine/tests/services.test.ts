@@ -24,7 +24,7 @@ import {
 const MESSAGES: ResultMessages = {
   unreachable: 'MSG-unreachable',
   timedOut: 'MSG-timeout',
-  guides: { micPermission: { title: 't', steps: ['s'], linkLabel: 'l', linkHref: 'ms-settings:privacy-microphone', note: 'n' } },
+  guides: { micPermission: { title: 't', steps: ['s'], linkLabel: 'l', linkHref: 'ms-settings:privacy-microphone' } },
   errors: {
     ERR_VALIDATION: 'COMMON-ERR_VALIDATION',
     ERR_UNAUTHORIZED: 'COMMON-ERR_UNAUTHORIZED',

@@ -1,0 +1,442 @@
+[
+ {
+  "subtitles": {
+   "x": 261,
+   "y": 32,
+   "w": 801,
+   "h": 265
+  },
+  "preview": {
+   "x": 261,
+   "y": 313,
+   "w": 1619,
+   "h": 263
+  },
+  "support": {
+   "x": 1079,
+   "y": 32,
+   "w": 801,
+   "h": 265
+  },
+  "frame": {
+   "client": 184,
+   "scroll": 184,
+   "clientW": 1575,
+   "scrollW": 1575
+  },
+  "stage": {
+   "x": 299,
+   "y": 386,
+   "w": 1543,
+   "h": 152
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 48,
+    "fs": "32px",
+    "widestWord": 245,
+    "boxW": 1509,
+    "wordBroken": false
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 66,
+    "fs": "44px",
+    "widestWord": 336,
+    "boxW": 1509,
+    "wordBroken": false
+   }
+  ],
+  "pageScrollW": 1920,
+  "innerW": 1920,
+  "width": 1920,
+  "slider": "start",
+  "value": "100"
+ },
+ {
+  "subtitles": {
+   "x": 261,
+   "y": 32,
+   "w": 801,
+   "h": 265
+  },
+  "preview": {
+   "x": 261,
+   "y": 313,
+   "w": 1619,
+   "h": 491
+  },
+  "support": {
+   "x": 1079,
+   "y": 32,
+   "w": 801,
+   "h": 265
+  },
+  "frame": {
+   "client": 412,
+   "scroll": 412,
+   "clientW": 1575,
+   "scrollW": 1575
+  },
+  "stage": {
+   "x": 299,
+   "y": 386,
+   "w": 1543,
+   "h": 380
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 144,
+    "fs": "96px",
+    "widestWord": 735,
+    "boxW": 1509,
+    "wordBroken": false
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 198,
+    "fs": "132px",
+    "widestWord": 1009,
+    "boxW": 1509,
+    "wordBroken": false
+   }
+  ],
+  "pageScrollW": 1920,
+  "innerW": 1920,
+  "width": 1920,
+  "slider": "max",
+  "value": "300"
+ },
+ {
+  "subtitles": {
+   "x": 261,
+   "y": 32,
+   "w": 482,
+   "h": 265
+  },
+  "preview": {
+   "x": 261,
+   "y": 313,
+   "w": 980,
+   "h": 263
+  },
+  "support": {
+   "x": 758,
+   "y": 32,
+   "w": 482,
+   "h": 265
+  },
+  "frame": {
+   "client": 184,
+   "scroll": 184,
+   "clientW": 936,
+   "scrollW": 936
+  },
+  "stage": {
+   "x": 299,
+   "y": 386,
+   "w": 904,
+   "h": 152
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 48,
+    "fs": "32px",
+    "widestWord": 245,
+    "boxW": 870,
+    "wordBroken": false
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 66,
+    "fs": "44px",
+    "widestWord": 336,
+    "boxW": 870,
+    "wordBroken": false
+   }
+  ],
+  "pageScrollW": 1280,
+  "innerW": 1280,
+  "width": 1280,
+  "slider": "start",
+  "value": "100"
+ },
+ {
+  "subtitles": {
+   "x": 261,
+   "y": 32,
+   "w": 482,
+   "h": 265
+  },
+  "preview": {
+   "x": 261,
+   "y": 313,
+   "w": 980,
+   "h": 689
+  },
+  "support": {
+   "x": 758,
+   "y": 32,
+   "w": 482,
+   "h": 265
+  },
+  "frame": {
+   "client": 610,
+   "scroll": 610,
+   "clientW": 936,
+   "scrollW": 936
+  },
+  "stage": {
+   "x": 299,
+   "y": 386,
+   "w": 904,
+   "h": 578
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 144,
+    "fs": "96px",
+    "widestWord": 735,
+    "boxW": 870,
+    "wordBroken": false
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 396,
+    "fs": "132px",
+    "widestWord": 1009,
+    "boxW": 870,
+    "wordBroken": true
+   }
+  ],
+  "pageScrollW": 1280,
+  "innerW": 1280,
+  "width": 1280,
+  "slider": "max",
+  "value": "300"
+ },
+ {
+  "subtitles": {
+   "x": 260,
+   "y": 32,
+   "w": 600,
+   "h": 265
+  },
+  "preview": {
+   "x": 260,
+   "y": 477,
+   "w": 600,
+   "h": 263
+  },
+  "support": {
+   "x": 260,
+   "y": 313,
+   "w": 600,
+   "h": 148
+  },
+  "frame": {
+   "client": 184,
+   "scroll": 184,
+   "clientW": 556,
+   "scrollW": 556
+  },
+  "stage": {
+   "x": 298,
+   "y": 550,
+   "w": 524,
+   "h": 152
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 48,
+    "fs": "32px",
+    "widestWord": 245,
+    "boxW": 490,
+    "wordBroken": false
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 66,
+    "fs": "44px",
+    "widestWord": 336,
+    "boxW": 490,
+    "wordBroken": false
+   }
+  ],
+  "pageScrollW": 900,
+  "innerW": 900,
+  "width": 900,
+  "slider": "start",
+  "value": "100"
+ },
+ {
+  "subtitles": {
+   "x": 260,
+   "y": 32,
+   "w": 600,
+   "h": 265
+  },
+  "preview": {
+   "x": 260,
+   "y": 477,
+   "w": 600,
+   "h": 1031
+  },
+  "support": {
+   "x": 260,
+   "y": 313,
+   "w": 600,
+   "h": 148
+  },
+  "frame": {
+   "client": 952,
+   "scroll": 952,
+   "clientW": 556,
+   "scrollW": 556
+  },
+  "stage": {
+   "x": 298,
+   "y": 550,
+   "w": 524,
+   "h": 920
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 288,
+    "fs": "96px",
+    "widestWord": 735,
+    "boxW": 490,
+    "wordBroken": true
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 594,
+    "fs": "132px",
+    "widestWord": 1009,
+    "boxW": 490,
+    "wordBroken": true
+   }
+  ],
+  "pageScrollW": 900,
+  "innerW": 900,
+  "width": 900,
+  "slider": "max",
+  "value": "300"
+ },
+ {
+  "subtitles": {
+   "x": 40,
+   "y": 227,
+   "w": 400,
+   "h": 265
+  },
+  "preview": {
+   "x": 40,
+   "y": 692,
+   "w": 400,
+   "h": 329
+  },
+  "support": {
+   "x": 40,
+   "y": 508,
+   "w": 400,
+   "h": 168
+  },
+  "frame": {
+   "client": 250,
+   "scroll": 250,
+   "clientW": 356,
+   "scrollW": 356
+  },
+  "stage": {
+   "x": 78,
+   "y": 764,
+   "w": 324,
+   "h": 218
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 48,
+    "fs": "32px",
+    "widestWord": 245,
+    "boxW": 290,
+    "wordBroken": false
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 132,
+    "fs": "44px",
+    "widestWord": 336,
+    "boxW": 290,
+    "wordBroken": true
+   }
+  ],
+  "pageScrollW": 480,
+  "innerW": 480,
+  "width": 480,
+  "slider": "start",
+  "value": "100"
+ },
+ {
+  "subtitles": {
+   "x": 40,
+   "y": 227,
+   "w": 400,
+   "h": 265
+  },
+  "preview": {
+   "x": 40,
+   "y": 692,
+   "w": 400,
+   "h": 1715
+  },
+  "support": {
+   "x": 40,
+   "y": 508,
+   "w": 400,
+   "h": 168
+  },
+  "frame": {
+   "client": 1636,
+   "scroll": 1636,
+   "clientW": 356,
+   "scrollW": 356
+  },
+  "stage": {
+   "x": 78,
+   "y": 764,
+   "w": 324,
+   "h": 1604
+  },
+  "lines": [
+   {
+    "t": "Xin chào các bạn.",
+    "h": 576,
+    "fs": "96px",
+    "widestWord": 735,
+    "boxW": 290,
+    "wordBroken": true
+   },
+   {
+    "t": "Hello, everyone.",
+    "h": 990,
+    "fs": "132px",
+    "widestWord": 1009,
+    "boxW": 290,
+    "wordBroken": true
+   }
+  ],
+  "pageScrollW": 480,
+  "innerW": 480,
+  "width": 480,
+  "slider": "max",
+  "value": "300"
+ }
+]

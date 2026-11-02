@@ -6,6 +6,7 @@ import { optionTexts, chooseOption, selectedValue } from '../../../../tests/sele
 import { SessionPage } from '../SessionPage'
 import {
   FOLLOW_MS,
+  MIC_BLOCKED_TEXT,
   SESSION,
   board,
   connection,
@@ -155,7 +156,6 @@ describe('probe the micro', () => {
   it.each([
     ['too_quiet', 'warning', 'Tiếng thu được quá nhỏ.'],
     ['digital_silence', 'problem', 'Micro không thu được chút tiếng nào.'],
-    ['open_failed', 'problem', 'Không mở được micro này.'],
   ] as const)('%s: its advice is shown as an alert (not only by colour)', async (status, severity, text) => {
     mount({ fakes: { probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ status, severity, statusText: text, levelFraction: null, levelText: null }) })) } })
     await ready()
@@ -172,11 +172,21 @@ describe('probe the micro', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('rejected (system): the sentence of the code', async () => {
-    mount({ fakes: { probe: vi.fn(async () => sys('ERR_DEVICE_UNAVAILABLE', 'Không mở được micro đã chọn.')) } })
-    await ready()
-    await click('Thử micro')
-    expect((await screen.findByRole('alert')).textContent).toBe('Không mở được micro đã chọn.')
+  it('open_failed and a probe refused with ERR_DEVICE_UNAVAILABLE: the ONE microphone card, no code, no technical details (U-006d)', async () => {
+    for (const answer of [
+      { kind: 'ok', view: probeView({ status: 'open_failed', severity: 'problem', statusText: 'x', levelFraction: null, levelText: null, guide }) },
+      sys('ERR_DEVICE_UNAVAILABLE', 'Không mở được micro đã chọn.'),
+    ]) {
+      const t = mount({ fakes: { probe: vi.fn(async () => answer) } })
+      await ready()
+      await click('Thử micro')
+      const alert = await screen.findByRole('alert')
+      expect(within(alert).getByText('Không mở được micro')).toBeTruthy()
+      expect(within(alert).getByText(MIC_BLOCKED_TEXT)).toBeTruthy()
+      expect(screen.queryByText('Chi tiết kỹ thuật')).toBeNull()
+      expect(litBars()).toBe(0)
+      t.unmount()
+    }
   })
 
   it('unreachable: repeats the probe of the same micro on request', async () => {
@@ -315,7 +325,9 @@ describe('the one main button: Start, Starting, Stop', () => {
     mount({ fakes: { start: vi.fn(async () => sys('ERR_DEVICE_UNAVAILABLE', 'Không mở được micro đã chọn.')) } })
     await ready()
     await click('Bắt đầu')
-    expect((await screen.findByRole('alert')).textContent).toBe('Không mở được micro đã chọn.')
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).getByText(MIC_BLOCKED_TEXT)).toBeTruthy() // the microphone card; no red block, no code (U-006d T4)
+    expect(screen.queryByText('Chi tiết kỹ thuật')).toBeNull()
     expect(screen.queryByText(/Phiên đã bắt đầu/)).toBeNull()
     expect(selectedValue('Chọn chiều dịch')).toBe('vi>en')
     expect(button('Bắt đầu').disabled).toBe(false)
@@ -483,8 +495,8 @@ describe('the Windows microphone permission (plan U-004 L1-L3, redesigned in U-0
     const details = alert.querySelector('details') as HTMLDetailsElement
     expect(details.open).toBe(false)
     expect(within(details).getByText('Làm thủ công')).toBeTruthy()
-    expect(within(within(details).getByRole('list')).getAllByRole('listitem')).toHaveLength(3)
-    expect(within(details).getByText(guide.note)).toBeTruthy()
+    expect(within(within(details).getByRole('list')).getAllByRole('listitem')).toHaveLength(guide.steps.length)
+    expect(within(details).queryByText(/trình duyệt/)).toBeNull() // the note about the browser is gone (U-006d)
   })
 
   it('in a browser the button is the link to the Windows page, without a referrer', async () => {

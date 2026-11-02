@@ -2,7 +2,7 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006c
+// last_updated_by: coding-agent@2026-11-02#U006d
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -70,6 +70,11 @@
 //       call when nobody listens, a failed re-read keeps the old directions, the machine is not measured again, recordsText for
 //       a started / found / stopped session. Real engine: after adding mt-envit5 through the packs page the set-up page offered four
 //       directions, after removing it two.
+//   - id: choose_session-EXP-007
+//     content: >
+//       U-006d: prepare() also gives `micBlocked` (the sentence of open_failed and the permission guide) so the screen can draw ONE
+//       card for "the microphone cannot be opened" whether Thử micro or Bắt đầu found it. The engine tells only ERR_DEVICE_UNAVAILABLE,
+//       so the sentence says "có thể" for both causes (blocked permission, busy or unplugged); no field was added to the contract.
 //
 // NOTES:
 //   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
@@ -319,6 +324,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
           selectedDirectionId,
           noDirectionText: directionOptions.length === 0 ? cfg.noDirectionText : null,
           probeReminder: cfg.probeReminder,
+          micBlocked: { text: cfg.probeTexts.open_failed.text, guide: messages.guides.micPermission },
           session: sessionView(),
         },
       }

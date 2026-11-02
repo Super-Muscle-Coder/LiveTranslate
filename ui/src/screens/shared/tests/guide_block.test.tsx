@@ -15,7 +15,6 @@ const guide: GuideContent = {
   steps: ['Mở Cài đặt của Windows.', 'Chọn Micro.'],
   linkLabel: 'Mở trang Micro trong Cài đặt Windows',
   linkHref: 'ms-settings:privacy-microphone',
-  note: 'Quyền micro của trình duyệt không liên quan.',
 }
 
 function mount(native = fakeNativeDialogs()) {
@@ -49,11 +48,11 @@ describe('in the application window (bridge present)', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('the steps and the note are still there', () => {
+  it('the steps are still there, and no closing note about the browser (U-006d)', () => {
     mount(fakeNativeDialogs({ available: true }))
     expect(screen.getByText(guide.title)).toBeTruthy()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
-    expect(screen.getByText(guide.note)).toBeTruthy()
+    expect(screen.queryByText(/trình duyệt/)).toBeNull()
   })
 
   it('a bridge that could not open the page: the sentence, shown as an alert, and the guide stays usable', async () => {

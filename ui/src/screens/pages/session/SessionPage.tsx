@@ -12,6 +12,7 @@ import { MicBlockedAlert } from '../../shared/MicBlockedAlert'
 import { OperationNotice } from '../../shared/OperationNotice'
 import { SettingsNotice, SubtitleBoard, displayOf, noticeTone } from '../../shared/SubtitleBoard'
 import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/routers'
+import type { MicIssue } from './mic_access'
 import { recordStateOf } from './record_state'
 import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
@@ -62,7 +63,13 @@ function probeIcon(status: ProbeView['status']): IconName {
   }
 }
 
-// What the probe found, in words, only when somebody has to act on it; "all is well" is told by the check mark and the bars.
+// What the probe found, in words, only when somebody has to act on it (the findings of the microphone card are not here); "all is well" is told by the check mark and the bars.
+// The ONE card for a microphone that cannot be used, whichever of "Thử micro" and "Bắt đầu" found it (plan U-006d T2).
+function MicIssueCard({ issue }: { issue: MicIssue | null }) {
+  if (issue === null) return null
+  return <MicNotice message={issue.text} tone="warning" guide={issue.guide} />
+}
+
 function ProbeBlock({ result, retry }: { result: ViewResult<ProbeView> | null; retry: () => void }) {
   if (result === null) return null
   switch (result.kind) {
@@ -145,6 +152,7 @@ function useAnnouncement(setup: Setup, board: SubtitleBoardView | null): string 
   if (setup.busy === 'start') return ANNOUNCE.starting
   if (running) return board?.micTrouble?.text ?? setup.session?.runningText ?? ''
   if (stopped) return ANNOUNCE.stopped
+  if (setup.micIssue !== null) return setup.micIssue.text
   if (setup.probeResult !== null && setup.probeResult.kind === 'ok') return setup.probeResult.view.statusText
   return ''
 }
@@ -153,7 +161,7 @@ function useAnnouncement(setup: Setup, board: SubtitleBoardView | null): string 
 // "Thử micro" they fill to the level that was measured and stay.
 function Meter({ setup, speaking }: { setup: Setup; speaking: boolean }) {
   const running = setup.session?.running === true
-  const probe = setup.probeResult !== null && setup.probeResult.kind === 'ok' ? setup.probeResult.view : null
+  const probe = setup.probeFact !== null && setup.probeFact.kind === 'ok' ? setup.probeFact.view : null
   if (!running && probe !== null && probe.levelFraction !== null) {
     return <LevelMeter mode="fill" label="Mức âm của micro" fraction={probe.levelFraction} tone={probe.status === 'ok' ? 'normal' : 'warn'} icon={probeIcon(probe.status)} />
   }
@@ -223,9 +231,10 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
             </Stack>
           )}
           <OperationNotice result={page.refreshResult} okMessage={null} retryLabel="Làm mới lại" onRetry={() => void page.refreshDevices()} />
+          <MicIssueCard issue={page.micIssue} />
           <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
-          <BoardNotices board={board} probeNote={page.probeResult !== null && page.probeResult.kind === 'ok' ? page.probeResult.view.qualityNote : null} />
-          <OperationNotice result={page.startResult} okMessage={null} retryLabel="Thử bắt đầu lại" onRetry={() => void page.start()} fieldErrorsShownElsewhere />
+          <BoardNotices board={board} probeNote={page.probeFact !== null && page.probeFact.kind === 'ok' ? page.probeFact.view.qualityNote : null} />
+          <OperationNotice result={page.startRefusal} okMessage={null} retryLabel="Thử bắt đầu lại" onRetry={() => void page.start()} fieldErrorsShownElsewhere />
           <OperationNotice result={page.stopResult} okMessage={null} retryLabel="Thử dừng lại" onRetry={() => void page.stop()} />
         </Stack>
       )

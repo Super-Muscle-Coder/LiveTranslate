@@ -64,7 +64,6 @@ export type GuideContent = {
   steps: string[]
   linkLabel: string
   linkHref: string
-  note: string
 }
 
 // Messages every Services needs to build a ViewResult. Layer configs realise this type; Main hands it to each Services.

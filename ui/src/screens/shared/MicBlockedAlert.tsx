@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Alert, Button, ExternalLink, Notice, StepList, Text } from '../../kit'
+import { Alert, Button, ExternalLink, Notice, StepList } from '../../kit'
 import type { GuideContent } from '../../logic/workflows/choose_session/routers'
 import { useLogic } from '../logic_context'
 import { useNativeAvailable } from './use_native_available'
@@ -32,7 +32,6 @@ export function MicBlockedAlert({ guide, message }: { guide: GuideContent; messa
         moreLabel="Làm thủ công"
       >
         <StepList steps={guide.steps} />
-        <Text text={guide.note} muted />
       </Alert>
       {failure === null ? null : <Notice tone="danger" message={failure} />}
     </>

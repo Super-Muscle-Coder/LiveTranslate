@@ -71,6 +71,7 @@ export const setupView = (over: Partial<SetupView> = {}): SetupView => ({
   selectedDirectionId: 'vi>en',
   noDirectionText: null,
   probeReminder: 'Hãy nói bình thường trong lúc thử.',
+  micBlocked: { text: MIC_BLOCKED_TEXT, guide },
   session: idle,
   ...over,
 })
@@ -98,11 +99,12 @@ export const probeView = (over: Partial<ProbeView> = {}): ProbeView => ({
 
 export const guide = {
   title: 'Không mở được micro',
-  steps: ['Cài đặt Windows → Quyền riêng tư và bảo mật → Micro.', 'Bật “Cho phép ứng dụng máy tính truy cập micro”.', 'Quay lại đây, bấm Thử micro.'],
+  steps: ['Cài đặt Windows → Quyền riêng tư và bảo mật → Micro.', 'Bật “Cho phép ứng dụng máy tính truy cập micro”.', 'Quay lại đây, bấm Thử micro.', 'Nếu quyền đã bật: chọn micro khác, hoặc rút ra cắm lại rồi bấm làm mới.'],
   linkLabel: 'Mở cài đặt quyền micro',
   linkHref: 'ms-settings:privacy-microphone',
-  note: 'Quyền micro của trình duyệt không liên quan.',
 }
+
+export const MIC_BLOCKED_TEXT = 'Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra.'
 
 export const sys = (code: string, message: string): ViewResult<never> => ({ kind: 'rejected', origin: 'system', code, message, fieldErrors: {} })
 

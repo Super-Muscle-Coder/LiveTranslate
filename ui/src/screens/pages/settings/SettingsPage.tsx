@@ -105,6 +105,10 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
             />
           </Stack>
         </Card>
+        <SupportCard recordingText={view.measurementMode} />
+      </CardRow>
+      {/* U-006d T5: the preview has a row of its own, so large type has the whole width and does not squeeze the other cards */}
+      <CardRow>
         <Card id="preview" title="Xem trước">
           <PreviewFrame>
             <ThemeScope theme={view.theme}>
@@ -122,7 +126,6 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
             </ThemeScope>
           </PreviewFrame>
         </Card>
-        <SupportCard recordingText={view.measurementMode} />
       </CardRow>
       <StatusLive text={page.savedShown ? 'Đã lưu cài đặt.' : ''} hidden />
       <ChangeProblem result={page.changeResult} retry={() => void page.load()} />

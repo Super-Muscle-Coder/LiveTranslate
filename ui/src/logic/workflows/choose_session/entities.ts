@@ -139,6 +139,9 @@ export type SetupView = {
   noDirectionText: string | null
   // always shown beside the "Thử micro" button (plan U-004 L3)
   probeReminder: string
+  // the one card for "the microphone cannot be opened", whichever of "Thử micro" and "Bắt đầu" found it (plan U-006d T2).
+  // The engine cannot tell a blocked permission from a busy or unplugged device, so the sentence names both (T3).
+  micBlocked: { text: string; guide: GuideContent }
   session: SessionView
 }
 

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Button, ExternalLink, Notice, SectionHeading, Stack, StepList, Text } from '../../kit'
+import { Button, ExternalLink, Notice, SectionHeading, Stack, StepList } from '../../kit'
 import type { GuideContent } from '../../logic/workflows/choose_session/routers'
 import { useLogic } from '../logic_context'
 import { useNativeAvailable } from './use_native_available'
@@ -27,7 +27,6 @@ export function GuideBlock({ guide }: { guide: GuideContent }) {
         <ExternalLink href={guide.linkHref} label={guide.linkLabel} />
       )}
       {failure === null ? null : <Notice tone="danger" message={failure} />}
-      <Text text={guide.note} muted />
     </Stack>
   )
 }

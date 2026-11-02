@@ -1,0 +1,67 @@
+[
+  {
+    "scenario": "popups_allowed",
+    "browser": "msedge",
+    "after_click_1": {
+      "alerts": [
+        "Chưa kiểm tra được máyThiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy.Kiểm tra máy lại",
+        "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng."
+      ],
+      "pages_in_context": 2
+    },
+    "window_open_calls": [
+      {
+        "ret": "object",
+        "closed": false
+      }
+    ],
+    "popups_opened": 1
+  },
+  {
+    "scenario": "popups_blocked",
+    "browser": "msedge",
+    "after_click_1": {
+      "alerts": [
+        "Chưa kiểm tra được máyThiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy.Kiểm tra máy lại",
+        "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng."
+      ],
+      "pages_in_context": 2
+    },
+    "window_open_calls": [
+      {
+        "ret": "object",
+        "closed": false
+      }
+    ],
+    "popups_opened": 1
+  },
+  {
+    "scenario": "two_clicks_allowed",
+    "browser": "msedge",
+    "after_click_1": {
+      "alerts": [
+        "Chưa kiểm tra được máyThiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy.Kiểm tra máy lại",
+        "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng."
+      ],
+      "pages_in_context": 2
+    },
+    "after_click_2": {
+      "alerts": [
+        "Chưa kiểm tra được máyThiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy.Kiểm tra máy lại",
+        "Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng."
+      ],
+      "pages_in_context": 3
+    },
+    "window_open_calls": [
+      {
+        "ret": "object",
+        "closed": false
+      },
+      {
+        "ret": "object",
+        "closed": false
+      }
+    ],
+    "popups_opened": 2
+  }
+]

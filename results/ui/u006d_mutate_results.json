@@ -1,0 +1,107 @@
+[
+ {
+  "id": "a",
+  "what": "start() clears the probe again (probe := null on every start result)",
+  "red": 2,
+  "examples": [
+   "the facts and what clears them (the table of plan Việc 1) > a start that works ends the probe failures; a refused start does not touch the probe",
+   "the facts and what clears them (the table of plan Việc 1) > a probe that is fine survives a refresh and a refused start (its level is still true)"
+  ]
+ },
+ {
+  "id": "b",
+  "what": "a probe that opens does not end a start refused by the microphone",
+  "red": 3,
+  "examples": [
+   "the facts and what clears them (the table of plan Việc 1) > permission turned on again: a probe that opens ends a start refused by the microphone (H2)",
+   "the microphone card on the page (H1-H4) > permission turned on again: the probe works, the card goes and the button is Start again (H2)",
+   "the microphone card on the page (H1-H4) > what is read aloud is the notice now in force, not one that has ended"
+  ]
+ },
+ {
+  "id": "c",
+  "what": "a second microphone card (MicIssueCard drawn twice)",
+  "red": 14,
+  "examples": [
+   "probe the micro > digital_silence: its advice is shown as an alert (not only by colour)",
+   "probe the micro > open_failed and a probe refused with ERR_DEVICE_UNAVAILABLE: the ONE microphone card, no code, no technical details (U-006d)",
+   "the one main button: Start, Starting, Stop > rejected (system): the message, the draft kept, the button is Start again, nothing says the session started"
+  ]
+ },
+ {
+  "id": "d",
+  "what": "the long sentence of open_failed is back",
+  "red": 2,
+  "examples": [
+   "U-006d: the microphone card sentence and the set-up view > open_failed says one short sentence; the set-up view carries the same sentence and the guide for the card of \"Bắt đầu\"",
+   "U-006d: the microphone card sentence and the set-up view > the sentence is a maybe (the engine cannot tell the causes apart), and none of the old long advice is left in the Configs"
+  ]
+ },
+ {
+  "id": "e",
+  "what": "a start refused by the microphone shows the red block with its technical details again",
+  "red": 4,
+  "examples": [
+   "the one main button: Start, Starting, Stop > rejected (system): the message, the draft kept, the button is Start again, nothing says the session started",
+   "the microphone card on the page (H1-H4) > Thử micro then Bắt đầu, and Bắt đầu then Thử micro: ONE card both ways, the button in error, no red block, no technical details",
+   "the microphone card on the page (H1-H4) > the card has one sentence naming both causes, the button, and four manual steps; none of the old long sentences"
+  ]
+ },
+ {
+  "id": "f",
+  "what": "windowResult is not replaced by a successful reopen",
+  "red": 1,
+  "examples": [
+   "the sentence \"window blocked\" (H5) > blocked: the sentence; opened again: gone"
+  ]
+ },
+ {
+  "id": "f2",
+  "what": "windowResult is not cleared when the tab is shown again",
+  "red": 1,
+  "examples": [
+   "the sentence \"window blocked\" (H5) > a window that opens says nothing, and a blocked sentence goes when the tab is shown again"
+  ]
+ },
+ {
+  "id": "g",
+  "what": "the preview is back in the row of Phụ đề and Hỗ trợ",
+  "red": 1,
+  "examples": [
+   "the preview frame > Xem trước has a row of its own: Phụ đề and Hỗ trợ share a row, the preview shares none (DOM order: Phụ đề, Hỗ trợ, Xem trước)"
+  ]
+ },
+ {
+  "id": "h",
+  "what": "a probe clears a refusal of another kind (the start result is dropped on every probe)",
+  "red": 2,
+  "examples": [
+   "the facts and what clears them (the table of plan Việc 1) > a probe that opens does NOT end a refusal of another kind (H8)",
+   "the microphone card on the page (H1-H4) > a refusal of another kind survives a probe (H8), and the microphone card does not hide it"
+  ]
+ },
+ {
+  "id": "i",
+  "what": "the announcement reads the probe sentence before the microphone notice",
+  "red": 1,
+  "examples": [
+   "what is read aloud while two things are true > a good probe and then a start refused by the microphone: the card sentence is read, not the old \"all is well\""
+  ]
+ },
+ {
+  "id": "j",
+  "what": "a changed direction clears a refusal by the microphone",
+  "red": 1,
+  "examples": [
+   "the facts and what clears them (the table of plan Việc 1) > another microphone or a refreshed list ends the findings about the old one; another direction ends only a refusal that is not about the microphone"
+  ]
+ },
+ {
+  "id": "k",
+  "what": "a refreshed list does not end the finding about the microphone",
+  "red": 1,
+  "examples": [
+   "the facts and what clears them (the table of plan Việc 1) > another microphone or a refreshed list ends the findings about the old one; another direction ends only a refusal that is not about the microphone"
+  ]
+ }
+]

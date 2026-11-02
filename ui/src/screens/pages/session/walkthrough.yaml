@@ -32,10 +32,12 @@ steps:
     setup: >
       Tắt quyền micro cho ứng dụng máy tính trong Cài đặt Windows (hoặc rút micro USB đã chọn mà chưa làm mới danh sách).
     action: >
-      Bấm "Thử micro".
+      Bấm "Thử micro", rồi bấm "Bắt đầu" (và thử đảo thứ tự: "Bắt đầu" trước, "Thử micro" sau).
     expect: >
-      Dưới dải điều khiển hiện thẻ cảnh báo màu cam "Không mở được micro" với câu giải thích, nút "Mở cài đặt quyền micro" và mục
-      thu gọn "Làm thủ công" (mở ra có các bước và câu nói quyền micro của trình duyệt không liên quan). Thanh vạch hổ phách
+      Dưới dải điều khiển hiện ĐÚNG MỘT thẻ cảnh báo màu cam "Không mở được micro" với một câu ngắn ("Có thể Windows đang chặn
+      quyền micro, hoặc micro đang bận hay đã rút ra."), nút "Mở cài đặt quyền micro" và mục thu gọn "Làm thủ công" (mở ra có bốn
+      bước, không có câu về trình duyệt). Thứ tự bấm không đổi kết quả; không có khối đỏ riêng, không có "Chi tiết kỹ thuật" hay mã
+      lỗi. Nút "Bắt đầu" ở trạng thái lỗi. Bật lại quyền rồi bấm "Thử micro" thành công: thẻ mất và nút về bình thường. Thanh vạch hổ phách
       thấp kèm biểu tượng micro gạch chéo (hết tiếng) hoặc micro nhỏ (tiếng quá nhỏ) hoặc tam giác (không mở được micro).
       Bấm nút thì trang Micro của Cài đặt Windows mở ra.
     covers: [rejected_system]
@@ -121,5 +123,5 @@ steps:
       Bấm nút "Mở cửa sổ phụ đề lớn" (biểu tượng ở góc phải của bảng "Phụ đề"), rồi bấm "Xóa phụ đề".
     expect: >
       Một cửa sổ mới chỉ có phụ đề (không menu, không nút) và nói thêm thì cả hai cùng hiện; "Xóa phụ đề" làm bảng trống lại với câu
-      chỉ còn biểu tượng mờ (không câu hướng dẫn) và nút thùng rác bị khóa cho tới khi có dòng mới. Nếu trình duyệt chặn cửa sổ thì có khung cảnh báo nói cách cho phép.
+      chỉ còn biểu tượng mờ (không câu hướng dẫn) và nút thùng rác bị khóa cho tới khi có dòng mới. Nếu trình duyệt chặn cửa sổ thì có khung cảnh báo nói cách cho phép; mở lại thành công thì khung đó mất, và nó cũng mất khi quay lại thẻ trình duyệt này.
     covers: [ok]

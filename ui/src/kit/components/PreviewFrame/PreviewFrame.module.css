@@ -4,6 +4,4 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
-  max-block-size: var(--size-preview-max);
-  overflow: auto;
 }

@@ -420,7 +420,7 @@ describe('visible text of the settings page', () => {
   })
 })
 
-// V1: the preview shows both lines at 100% without scrolling: its height follows the content, with a named cap.
+// V1 (U-006d H6): the preview shows both lines at every size without cutting or scrolling: its height follows the content.
 describe('the preview frame', () => {
   it('the stage keeps its theme frame (class framed, which paints the theme background) and drops only the minimum height (fit)', async () => {
     mount({}, view({ theme: 'light' }))
@@ -437,16 +437,32 @@ describe('the preview frame', () => {
     expect(within(frame).getByText('Hello, everyone.')).toBeTruthy()
   })
 
-  it('the frame has a cap from a named token and scrolls only past it; it has no fixed height, and words are not broken in the middle', () => {
+  it('the frame has no cap and no fixed height (a cap cut the sample at large sizes: U-006d H6), and words are not broken in the middle', () => {
     const frame = readFileSync('src/kit/components/PreviewFrame/PreviewFrame.module.css', 'utf8')
-    expect(frame).toMatch(/max-block-size:\s*var\(--size-preview-max\)/)
-    expect(frame).toMatch(/overflow:\s*auto/)
+    expect(frame).not.toMatch(/max-block-size|max-height|overflow\s*:/)
     expect(frame).not.toMatch(/(^|[^-])(block-size|height|min-block-size|min-height):/)
     const line = readFileSync('src/kit/components/SubtitleLine/SubtitleLine.module.css', 'utf8')
     expect(line).toMatch(/overflow-wrap:\s*break-word/)
     expect(line).not.toMatch(/overflow-wrap:\s*anywhere|word-break:\s*break-all/)
     const tokens = readFileSync('src/kit/tokens/tokens.css', 'utf8')
-    // the cap holds both lines of the large sample: source 2rem + translation 2.75rem at line-height 1.5, a gap, and the padding
-    expect(tokens).toMatch(/--base-height-preview-max:\s*16rem/)
+    expect(tokens).not.toMatch(/preview-max/) // the cap token is gone with the cap
+  })
+
+  // U-006d T5: two rows. Row 1: Phụ đề and Hỗ trợ side by side; row 2: Xem trước alone. Narrow: one column, in that order.
+  it('Xem trước has a row of its own: Phụ đề and Hỗ trợ share a row, the preview shares none (DOM order: Phụ đề, Hỗ trợ, Xem trước)', async () => {
+    mount({}, view())
+    await ready()
+    const row = (name: string) => screen.getByRole('region', { name }).parentElement as HTMLElement
+    expect(row('Phụ đề')).toBe(row('Hỗ trợ'))
+    expect(row('Xem trước')).not.toBe(row('Phụ đề'))
+    expect(row('Xem trước').children).toHaveLength(1)
+    expect(row('Phụ đề').children).toHaveLength(2)
+    const order = [...document.querySelectorAll('section[aria-labelledby]')].map((s) => s.querySelector('h2,h3')?.textContent)
+    expect(order).toEqual(['Phụ đề', 'Hỗ trợ', 'Xem trước'])
+  })
+
+  it('the rows wrap by themselves (no breakpoint to forget): CardRow wraps and a card has one named basis', () => {
+    expect(readFileSync('src/kit/components/CardRow/CardRow.module.css', 'utf8')).toMatch(/flex-wrap:\s*wrap/)
+    expect(readFileSync('src/kit/components/Card/Card.module.css', 'utf8')).toMatch(/flex:\s*1 1 var\(--size-card-basis\)/)
   })
 })

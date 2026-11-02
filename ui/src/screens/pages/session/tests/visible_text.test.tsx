@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { unlisted, visibleStrings } from '../../../../tests/visible_text_support'
 import { SessionPage } from '../SessionPage'
-import { board, frame, guide, idle, line, mountPage, probeView, running, setupView, stubFrames, sys } from './support'
+import { MIC_BLOCKED_TEXT, board, frame, guide, idle, line, mountPage, probeView, running, setupView, stubFrames, sys } from './support'
 import type { MountOptions } from './support'
 
 beforeEach(stubFrames)
@@ -67,12 +67,20 @@ describe('visible text of the session page, by state', () => {
     expect(unlisted(visibleStrings(), { ...RUNNING, [text]: '(warning that needs action) the microphone is lost' })).toEqual([])
   })
 
-  it('error: a refused start shows the sentence of the refusal', async () => {
+  it('error: a start refused by the microphone is the one microphone card (U-006d: no red block, no code, no technical details)', async () => {
     mount({ fakes: { start: vi.fn(async () => sys('ERR_DEVICE_UNAVAILABLE', 'Không mở được micro đã chọn.')) } })
     await ready()
     await press('Bắt đầu')
-    const allow = { ...IDLE, 'Không mở được micro đã chọn.': '(error that needs action) the start was refused', 'Chi tiết kỹ thuật': '(name) closed disclosure; the code and the details inside are not drawn while it is closed' }
-    expect(unlisted(visibleStrings(), allow)).toEqual([])
+    const allow = {
+      ...IDLE,
+      [guide.title]: '(warning title)',
+      [MIC_BLOCKED_TEXT]: '(warning that needs action) the two possible causes in one sentence',
+      [guide.linkLabel]: '(name) the one button',
+      'Làm thủ công': '(name) closed disclosure; the steps inside are not drawn while it is closed',
+    }
+    const shown = visibleStrings()
+    expect(unlisted(shown, allow)).toEqual([])
+    expect(shown.join(' ')).not.toMatch(/Chi tiết kỹ thuật|ERR_DEVICE_UNAVAILABLE|Mã lỗi/)
   })
 
   it('stopped: no sentence, no count; the page is the idle page and the subtitles stay', async () => {
