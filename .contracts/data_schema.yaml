@@ -96,9 +96,27 @@
 #            dưới mức và lặng lẽ tắt chữ tạm. Đo lại trong cùng lời gọi kiểm tra máy nên không đụng start_session
 #            (chủ dự án 02/11, phương án A).
 #   v1.3.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 02/11/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
+#   v2.0.0 — [Toàn tệp, SỬA] THAY ĐỔI PHÁ VỠ (chủ dự án ủy quyền Orchestrator quyết định và duyệt, 04/11/2026): một phiên có N làn (lane)
+#            thay cho một chiều dịch duy nhất. Làn = một ngôn ngữ nghe (source_lang) + danh sách ngôn ngữ đích (target_langs); tại một thời điểm
+#            chỉ một làn nhận micro, làn bị tạm dừng vẫn chốt nốt câu đang dở, mô hình dùng chung giữa các làn. Chế độ một chiều là một làn có một
+#            đích; hội thoại nhiều ngôn ngữ là N làn, mỗi làn dịch sang các ngôn ngữ của làn còn lại. Căn cứ: phản hồi người dùng thật (ITM),
+#            số đo E-013 (phương án P2: hai run có cổng, dùng chung mô hình; chuyển làn ≈31 ms, không mất câu).
+#   v2.0.0 — [Clause A, SỬA] session_request.direction → lanes (list[lane_request]); session_started.direction và pivot_used → lanes
+#            (list[lane_info]) + active_lane_id; display_item, partial_segment, final_segment, translated_segment thêm lane_id; recognition_begin,
+#            recognition_end, translation_begin, translation_request, translation_end thêm lane_id; translation_begin.hops → targets;
+#            user_settings thêm session_mode, conversation_languages, read_language. file_session_request và run_manifest GIỮ direction
+#            (bench không đổi; engine dựng một làn từ direction).
+#   v2.0.0 — [Clause A, THÊM] kiểu lane_id, lane_request, lane_info, lane_gate, lane_switch_request, lane_switch_result, translation_target,
+#            language_support; shared_values.max_lanes; notice_code 'lane_ready', 'lane_switched'; log_event_names.session 'lane_switched';
+#            luật nhiều làn (mandatory_rules) và luật tương thích tệp cài đặt cũ.
+#   v2.0.0 — [Clause B, THÊM] recognize_speech nhận lane_gate (translate_live phát); translate_live nhận lane_switch_request và phát
+#            lane_switch_result; manage_packs phát language_support. [Clause B, SỬA] mô tả translate_live, recognize_speech, translate_text,
+#            manage_packs, manage_settings, publish_subtitles, assess_machine.
+#   v2.0.0 — [Clause A, THÊM] quy tắc "stream_ms" thuộc về dòng âm thanh của phiên (chung mọi làn): mỗi lần chạy nhận dạng của một làn tự trừ
+#            gốc riêng khi bắt đầu giữa dòng (sửa lỗi đệm số 0 phát hiện ở E-013, không phải thay đổi hình dạng).
 # =============================================================================
 
-schema_version: 1.3.0
+schema_version: 2.0.0
 contract_state: approved
 
 # =============================================================================
@@ -117,8 +135,11 @@ clause_a_common:
     - "Engine có ba chế độ chạy, do Main chọn từ tham số dòng lệnh: 'web' (mặc định; chạy máy chủ cục bộ, phục vụ trang ui đã biên dịch và mở trình duyệt mặc định), 'desktop' (như 'web' nhưng mở trang trong cửa sổ pywebview và bật native_dialogs; chỉ có từ chặng đóng gói), 'cli' (không máy chủ, không giao diện; chỉ cho các điểm giao tiếp form cli). Ngoại lệ duy nhất của 'cli' là lệnh engine replay-web (bench đo độ trễ tới lúc giao diện vẽ): lệnh này chạy máy chủ cục bộ như chế độ 'web' nhưng không mở trình duyệt, phát một phiên tệp, rồi tắt máy chủ khi phiên xong. Mọi workflow giống hệt nhau ở cả ba chế độ; chế độ chỉ ảnh hưởng Main và cross_cutting."
     - "Engine chỉ bind địa chỉ 127.0.0.1. Cổng là cổng trống chọn ngẫu nhiên, trừ khi cấu hình chỉ định cổng cố định; mã phiên (token) sinh ngẫu nhiên mỗi lần khởi động. Đối với các workflow, cả hai là giá trị environment_config. Main truyền địa chỉ API và token cho trang trong fragment của URL khi mở trang: <gốc>/#api=<địa chỉ API>&token=<token> (fragment không đi vào nhật ký truy cập hay tiêu đề Referer). Ui đọc fragment rồi xóa nó khỏi thanh địa chỉ, giữ token trong bộ nhớ của thẻ (sessionStorage), không trong localStorage. Fragment không có khóa nào khác; khóa lạ (kể cả view=subtitles_only của bản 1.2.0) bị ui bỏ qua."
     - "Mọi điểm giao tiếp form http, http_upload, http_download, websocket và ws_message kiểm tra ở lớp Routers, như kiểm tra định dạng của lời gọi (không phải quyết định nghiệp vụ): token đúng; tiêu đề Host là 127.0.0.1:<cổng> hoặc localhost:<cổng>; tiêu đề Origin (nếu có) là origin của chính engine, hoặc origin của máy chủ phát triển ui chỉ khi cấu hình phát triển bật. Sai một trong ba điều trả nhãn 401 với ERR_UNAUTHORIZED."
-    - "Nhiều giao diện có thể cùng mở (nhiều thẻ trình duyệt, màn hình chiếu, lớp phủ phát trực tiếp). Mỗi giao diện tự sinh một client_id ngẫu nhiên khi mở trang và gửi kèm trong subscribe_request, render_ack, clock_probe. publish_subtitles gửi mọi stream_message tới mọi giao diện đang kết nối. Engine chỉ có tối đa một phiên dịch tại một thời điểm; giao diện nào cũng có thể dừng phiên đó."
-    - "Chế độ chỉ phụ đề: một direction có source_lang trùng target_lang nghĩa là không dịch. Khi đó pack_route.mt_hops là danh sách rỗng, translate_text không được gọi, và không có display_item kind 'translation'."
+    - "Nhiều giao diện có thể cùng mở (nhiều thẻ trình duyệt, màn hình chiếu, lớp phủ phát trực tiếp). Mỗi giao diện tự sinh một client_id ngẫu nhiên khi mở trang và gửi kèm trong subscribe_request, render_ack, clock_probe. publish_subtitles gửi mọi stream_message tới mọi giao diện đang kết nối. Engine chỉ có tối đa một phiên dịch tại một thời điểm (một phiên có thể có nhiều làn); giao diện nào cũng có thể dừng phiên đó và đổi làn."
+    - "Chế độ chỉ phụ đề: trong một làn, đích trùng source_lang của làn nghĩa là không dịch cho đích đó (một direction có source_lang trùng target_lang ở lệnh engine replay cũng vậy). Khi đó pack_route.mt_hops là danh sách rỗng, translate_text không được gọi cho đích đó, và không có display_item kind 'translation' cho đích đó."
+    - "Nhiều làn trong một phiên (v2.0.0): phiên có 1..shared_values.max_lanes làn. lane_id là số nguyên từ 1, engine gán theo thứ tự lanes của session_request. Hợp lệ: source_lang các làn đôi một khác nhau; target_langs không rỗng, không trùng; mỗi cặp (source_lang, đích) phải có pack_route (trực tiếp hoặc qua tiếng Anh) trừ đích trùng nguồn; sai thì 400 (cấu trúc) hoặc 404 ERR_PACK_MISSING (thiếu gói). Tại một thời điểm chỉ một làn nhận micro (active_lane_id; null = không làn nào). Làn bị tạm dừng ngừng nhận âm thanh mới nhưng PHẢI chốt và dịch nốt câu đang dở rồi mới yên. Mô hình nhận dạng và dịch dùng chung giữa các làn, không nạp bản sao theo làn. Đổi làn không dừng phiên, không mở lại micro. Một làn chưa nạp xong (lane_info.ready = false) không được chọn: set_active_lane trả 409 ERR_CONFLICT. Chế độ một chiều là phiên một làn."
+    - "Thứ tự và định danh trong phiên nhiều làn: segment_id là duy nhất trong cả phiên (mọi làn dùng chung một bộ đếm); stream_ms là vị trí trong dòng âm thanh của phiên, chung cho mọi làn. Mọi bản dịch của cùng một câu chốt mang cùng segment_id và lane_id, khác language. Giao diện sắp xếp theo thời điểm câu bắt đầu, không theo thứ tự bản tin đến, vì câu chốt muộn của làn cũ có thể đến sau chữ tạm của làn mới."
+    - "Tương thích cài đặt (v2.0.0): tệp cài đặt do bản cũ ghi, thiếu các trường mới của user_settings, vẫn hợp lệ; trường thiếu nhận giá trị mặc định (session_mode 'one_way', conversation_languages rỗng, read_language null). Không báo lỗi, không ghi đè cho tới khi người dùng lưu."
     - "native_dialogs chỉ tồn tại ở chế độ 'desktop'. Ở chế độ 'web', ui nhập gói bằng điểm giao tiếp tải tệp lên (form http_upload) và lấy tệp chẩn đoán bằng điểm giao tiếp tải tệp về (form http_download)."
     - "Mọi workflow giữ hình dạng ranh giới giống nhau dù dùng cho tình huống nào (học tập, thuyết trình, họp, gọi video, trò chuyện, phát trực tiếp, phụ đề hỗ trợ tiếp cận). Không workflow nào có trường, mã lỗi hay nhánh xử lý dành riêng cho một tình huống ứng dụng cụ thể."
     - "Nhãn 401 (ERR_UNAUTHORIZED) và 500 (ERR_INTERNAL) áp dụng ngầm cho mọi điểm giao tiếp trong API Contract và không khai báo lặp lại ở từng điểm."
@@ -147,6 +168,12 @@ clause_a_common:
     language_code: "string (ISO 639-1 chữ thường, ví dụ 'vi', 'en'; tập hợp lệ do các gói đang cài quyết định)"
     # source_lang là ngôn ngữ người nói, target_lang là ngôn ngữ hiển thị bản dịch.
     direction: "object { source_lang: language_code, target_lang: language_code }"
+    # Làn (v2.0.0). lane_id: số thứ tự làn trong phiên, từ 1.
+    lane_id: "integer (>= 1)"
+    # Yêu cầu một làn: ngôn ngữ nghe + các ngôn ngữ đích (đích trùng nguồn = chỉ phụ đề cho đích đó).
+    lane_request: "object { source_lang: language_code, target_langs: list[language_code] }"
+    # Trạng thái một làn của phiên đang chạy. pivot_used: có đích phải dịch qua tiếng Anh. ready: mô hình của làn đã nạp xong, chọn được làn này.
+    lane_info: "object { lane_id: lane_id, source_lang: language_code, target_langs: list[language_code], pivot_used: boolean, ready: boolean }"
     tier_name: "'below_minimum' | 'minimum' | 'recommended'"
     pack_kind: "'vad' | 'asr' | 'mt'"
     # Loại mô hình = adapter nào chạy gói. Thêm một giá trị mới tương ứng với viết thêm một adapter.
@@ -163,8 +190,9 @@ clause_a_common:
     # Vị trí trong dòng âm thanh của phiên, tính từ mẫu đầu tiên, mili-giây.
     stream_ms: "integer (>= 0)"
     advice_code: "'add_second_ram_stick' | 'use_light_mode' | 'machine_unsupported' | 'plug_in_power'"
+    # 'lane_ready' (level info): làn trong detail ('lane=<lane_id>') đã nạp xong, chọn được. 'lane_switched' (level info): làn nghe đổi, detail = 'lane=<lane_id>' hoặc 'lane=none'.
     # 'partials_paused_overload' và 'mt_fallback_active' được giữ chỗ: bản đầu chưa có workflow nào phát hai mã này (cần đo tải ở chặng độ bền).
-    notice_code: "'session_ready' | 'source_ended' | 'session_stopped' | 'mic_silent' | 'mic_lost' | 'mic_recovered' | 'audio_dropped' | 'low_quality_microphone' | 'partials_paused_overload' | 'mt_fallback_active' | 'recognition_failed' | 'translation_failed'"
+    notice_code: "'lane_ready' | 'lane_switched' | 'session_ready' | 'source_ended' | 'session_stopped' | 'mic_silent' | 'mic_lost' | 'mic_recovered' | 'audio_dropped' | 'low_quality_microphone' | 'partials_paused_overload' | 'mt_fallback_active' | 'recognition_failed' | 'translation_failed'"
 
     # ---------------- Điều chỉnh theo mức máy ----------------
     # asr_threads, mt_threads: số luồng CPU cố định cho nhận dạng và dịch.
@@ -185,18 +213,19 @@ clause_a_common:
     # ---------------- Kết quả nhận dạng ----------------
     # update_index: lần cập nhật thứ mấy của chữ tạm này trong câu (từ 1).
     # stable_prefix_chars: số ký tự đầu của text đã ổn định (giống nhau giữa hai lần chạy liên tiếp); phần còn lại còn có thể đổi.
-    partial_segment: "object { session_id: session_id, segment_id: segment_id, language: language_code, text: string, stable_prefix_chars: integer, start_stream_ms: stream_ms, update_index: integer }"
+    partial_segment: "object { session_id: session_id, lane_id: lane_id, segment_id: segment_id, language: language_code, text: string, stable_prefix_chars: integer, start_stream_ms: stream_ms, update_index: integer }"
     # end_stream_ms là mốc 'dứt câu': đầu khoảng im lặng, không phải cuối.
     # forced_cut: true nếu câu bị cắt cưỡng bức vì quá dài.
     # text đã qua bước dấu câu và chữ hoa (quy tắc đơn giản hoặc do mô hình).
-    final_segment: "object { session_id: session_id, segment_id: segment_id, language: language_code, text: string, start_stream_ms: stream_ms, end_stream_ms: stream_ms, forced_cut: boolean }"
-    translated_segment: "object { session_id: session_id, segment_id: segment_id, target_lang: language_code, text: string }"
+    final_segment: "object { session_id: session_id, lane_id: lane_id, segment_id: segment_id, language: language_code, text: string, start_stream_ms: stream_ms, end_stream_ms: stream_ms, forced_cut: boolean }"
+    translated_segment: "object { session_id: session_id, lane_id: lane_id, segment_id: segment_id, target_lang: language_code, text: string }"
 
     # ---------------- Thông điệp gửi tới giao diện ----------------
+    # lane_id: làn nghe ra câu này (mọi bản dịch của câu mang cùng lane_id). language: ngôn ngữ của text (nguồn với 'source_*', đích với 'translation').
     # kind 'source_partial': chữ tạm của câu gốc; 'source_final': câu gốc đã chốt; 'translation': bản dịch của câu đã chốt.
     # stable_prefix_chars: chỉ có với 'source_partial', các loại khác là null.
     # stream_ms: start_stream_ms với 'source_partial'; end_stream_ms với 'source_final' và 'translation'.
-    display_item: "object { session_id: session_id, kind: 'source_partial' | 'source_final' | 'translation', segment_id: segment_id, language: language_code, text: string, stable_prefix_chars: integer|null, stream_ms: stream_ms }"
+    display_item: "object { session_id: session_id, lane_id: lane_id, kind: 'source_partial' | 'source_final' | 'translation', segment_id: segment_id, language: language_code, text: string, stable_prefix_chars: integer|null, stream_ms: stream_ms }"
     # level 'error' kèm code 'recognition_failed' hoặc 'translation_failed' nghĩa là phiên đã dừng.
     # code 'session_stopped' (level 'info'): phiên đã dừng theo yêu cầu (stop_session), phát một lần trước khi stop_session trả kết quả,
     #   để mọi giao diện đang mở biết mà không phải đọc lại phiên hiện hành. code 'source_ended' (level 'info'): nguồn tệp đã hết, phiên kết thúc.
@@ -263,17 +292,20 @@ clause_a_common:
 
     # ---------------- Cài đặt người dùng ----------------
     # Do ui đọc và ghi; engine chỉ lưu. measurement_mode bật log_text cho các phiên sau.
-    user_settings: "object { ui_language: language_code, direction: direction, input_device_name: string|null, input_host_api: string|null, subtitle_font_scale: number, subtitle_theme: 'light' | 'dark' | 'system', show_source_line: boolean, measurement_mode: boolean, glossary_enabled: boolean }"
+    # ui_language: ngôn ngữ giao diện (hiện hỗ trợ 'en', 'vi'; ui quyết định tập hỗ trợ). direction: chiều ưa thích của chế độ một chiều.
+    # session_mode, conversation_languages: lựa chọn gần nhất ở trang Mở phiên. read_language: ngôn ngữ người xem muốn đọc bản dịch (null = chưa chọn).
+    user_settings: "object { ui_language: language_code, direction: direction, session_mode: 'one_way' | 'conversation', conversation_languages: list[language_code], read_language: language_code|null, input_device_name: string|null, input_host_api: string|null, subtitle_font_scale: number, subtitle_theme: 'light' | 'dark' | 'system', show_source_line: boolean, measurement_mode: boolean, glossary_enabled: boolean }"
 
     # ---------------- Phiên dịch ----------------
-    # Phiên dịch từ micro hoặc từ tệp do ui khởi động. log_text: bật ghi chữ vào nhật ký (chế độ đo).
-    session_request: "object { source: audio_source, direction: direction, log_text: boolean }"
-    # Phiên từ tệp do bench khởi động, mang tuning tường minh vì engine chạy không cửa sổ có thể chưa có machine_profile.
+    # Phiên dịch từ micro hoặc từ tệp do ui khởi động. lanes: 1..max_lanes làn (chế độ một chiều = một làn). log_text: bật ghi chữ vào nhật ký (chế độ đo).
+    # Làn đầu tiên được kích hoạt khi phiên bắt đầu (active_lane_id = 1 ngay khi ready); các làn còn lại nạp ở nền, ready = false cho tới khi xong.
+    session_request: "object { source: audio_source, lanes: list[lane_request], log_text: boolean }"
+    # (v2.0.0: giữ direction; engine dựng một làn từ direction.) Phiên từ tệp do bench khởi động, mang tuning tường minh vì engine chạy không cửa sổ có thể chưa có machine_profile.
     file_session_request: "object { source: audio_source, direction: direction, log_text: boolean, tuning: session_tuning }"
     # Phiên hiện hành, để giao diện vừa mở hoặc vừa tải lại trang biết có phiên đang chạy hay không.
     session_state: "object { active: boolean, current: session_started|null }"
     # log_text: phiên này có ghi chữ nhận dạng và bản dịch vào nhật ký (chế độ đo) hay không.
-    session_started: "object { session_id: session_id, direction: direction, pivot_used: boolean, partials_enabled: boolean, tier: tier_name, log_path: string, log_text: boolean }"
+    session_started: "object { session_id: session_id, lanes: list[lane_info], active_lane_id: lane_id|null, partials_enabled: boolean, tier: tier_name, log_path: string, log_text: boolean }"
     # error_code: mã lỗi hợp đồng nếu ended_reason là 'error', ngược lại null.
     session_summary: "object { session_id: session_id, ended_reason: 'user_stop' | 'source_ended' | 'error', error_code: string|null, audio_duration_ms: integer, final_segment_count: integer, translated_segment_count: integer, chunks_dropped: integer, log_path: string }"
 
@@ -396,11 +428,20 @@ clause_a_common:
     diagnostic_bundle: "object { zip_path: string, size_bytes: integer, files_included: integer }"
     capture_start: "object { session_id: session_id, source: audio_source }"
     capture_stop: "object { session_id: session_id }"
-    recognition_begin: "object { session_id: session_id, language: language_code, vad_pack: pack_runtime_info, asr_pack: pack_runtime_info, tuning: session_tuning, log_text: boolean }"
-    recognition_end: "object { session_id: session_id }"
-    translation_begin: "object { session_id: session_id, hops: list[route_hop], tuning: session_tuning, log_text: boolean }"
-    translation_request: "object { session_id: session_id, segment_id: segment_id, text: string }"
-    translation_end: "object { session_id: session_id }"
+    recognition_begin: "object { session_id: session_id, lane_id: lane_id, language: language_code, vad_pack: pack_runtime_info, asr_pack: pack_runtime_info, tuning: session_tuning, log_text: boolean }"
+    recognition_end: "object { session_id: session_id, lane_id: lane_id }"
+    translation_begin: "object { session_id: session_id, lane_id: lane_id, targets: list[translation_target], tuning: session_tuning, log_text: boolean }"
+    translation_request: "object { session_id: session_id, lane_id: lane_id, segment_id: segment_id, text: string }"
+    translation_end: "object { session_id: session_id, lane_id: lane_id }"
+    # Một đích dịch của làn: target_lang + chuỗi gói dịch (hops, rỗng nếu đích trùng nguồn thì không đưa vào targets). Kết quả trung gian của đường qua tiếng Anh dùng chung giữa các đích của cùng một câu.
+    translation_target: "object { target_lang: language_code, hops: list[route_hop] }"
+    # translate_live báo cho recognize_speech làn nào được nhận âm thanh mới (null = không làn nào). Làn khác ngừng nhận nhưng chốt nốt câu dở.
+    lane_gate: "object { session_id: session_id, active_lane_id: lane_id|null }"
+    # Yêu cầu đổi làn nghe của phiên đang chạy: lane_id null = tạm dừng (không làn nào nghe).
+    lane_switch_request: "object { session_id: session_id, lane_id: lane_id|null }"
+    lane_switch_result: "object { active_lane_id: lane_id|null }"
+    # Ngôn ngữ chọn được ở trang Mở phiên, suy từ gói đang cài. speech_languages: ngôn ngữ có gói nhận dạng. reachable: các chiều (nguồn, đích) khác ngôn ngữ có đường dịch (trực tiếp hoặc qua tiếng Anh); chiều trùng ngôn ngữ luôn dùng được (chỉ phụ đề) và không liệt kê.
+    language_support: "object { speech_languages: list[language_code], reachable: list[direction] }"
     calibration_request: "object { tuning: session_tuning }"
     # Nhận dạng của một phiên dừng vì lỗi không phục hồi được (luồng nền chết, mô hình lỗi khi chạy).
     # stream_ms: vị trí khối âm thanh cuối đã xử lý, null nếu chưa xử lý khối nào. detail: tên lỗi ngắn, không chứa chữ nhận dạng.
@@ -423,6 +464,10 @@ clause_a_common:
         sherpa_streaming: { required_files: [encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt] }
         ct2_seq2seq: { required_files: [model.bin, config.json, source.spm, target.spm, ct2_options.json] }
       used_by: [clause_b_engine, clause_c_bench]
+    # Số làn tối đa của một phiên. Bản 2.0 kiểm thật với 2; nâng giá trị này là thay Config và chạy lại phép đo, không đổi hình dạng hợp đồng.
+    max_lanes:
+      value: 2
+      used_by: [clause_b_engine]
     # Dải hợp lệ của user_settings.subtitle_font_scale (cả hai đầu được nhận). manage_settings trả 400 ngoài dải; ui (bên gọi external) đọc để giới hạn nút chỉnh.
     subtitle_font_scale_range:
       value: { min: 0.5, max: 3.0 }
@@ -440,14 +485,15 @@ clause_a_common:
     #   session.clock_offset_estimated: clock_offset_ms = client_wall_ms của lượt hỏi trừ engine_wall_ms lúc engine nhận lượt hỏi (một chiều,
     #     gồm độ trễ gửi); client_id là giao diện hỏi; session_id là phiên đang mở lúc hỏi, hoặc null.
     #   asr.final_emitted: segment_id, stream_ms = end_stream_ms của câu; value_ms = thời gian từ dứt câu đến khi câu chốt (đo trong engine);
-    #     detail = 'decode_ms=<số mili-giây, một chữ số lẻ>' (thời gian giải mã của lần nhận dạng chốt câu).
+    #     detail = 'decode_ms=<số mili-giây, một chữ số lẻ>;lane=<lane_id>' (thời gian giải mã của lần nhận dạng chốt câu; khóa lane thêm ở v2.0.0, đứng cuối).
+    #   session.lane_switched: value_ms = thời gian từ lệnh đổi làn đến khi làn mới nhận khối âm thanh đầu; detail = 'from=<lane_id|none>;to=<lane_id|none>'.
     #   publish.message_sent: count = seq của stream_message; segment_id của phụ đề (null với thông báo); stream_ms của bản tin;
     #     detail = kind của display_item ('source_partial' | 'source_final' | 'translation'), hoặc 'notice:<notice_code>' với thông báo.
     #   ui.ui_rendered: count = seq trong render_ack (xác nhận dồn); peer_wall_ms = rendered_wall_ms; client_id của giao diện; session_id của render_ack.
     #   machine.diagnostics_exported: count = files_included; detail = 'bytes=<size_bytes>'. Không có tên tệp hay đường dẫn.
     log_event_names:
       value:
-        session: [session_start, session_end, session_error, clock_offset_estimated]
+        session: [session_start, session_end, session_error, clock_offset_estimated, lane_switched]
         machine: [hardware_inspected, calibration_run, tier_chosen, diagnostics_exported]
         pack: [pack_verified, pack_imported, pack_rejected, pack_removed, pack_loaded]
         capture: [device_opened, device_lost, device_recovered, chunk_dropped, source_ended]
@@ -512,7 +558,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Quyết định mức máy và số luồng cho từng khâu: đọc thông số tĩnh, dùng lại hồ sơ đã lưu nếu máy và bộ gói không đổi, nếu không thì yêu cầu hiệu chuẩn (chạy chuỗi đầy đủ trên đoạn mẫu) rồi chọn mức cao nhất đạt ngưỡng. Lưu hồ sơ và đẩy cho translate_live. Cũng nhận lựa chọn mức bằng tay của người dùng. Hồ sơ mới (do kiểm tra máy hay chọn mức bằng tay) áp dụng từ phiên bắt đầu sau đó; phiên đang chạy giữ tuning đã có lúc bắt đầu. Hồ sơ do hiệu chuẩn cho mức 'below_minimum' được đo lại đúng một lần, ở lần kiểm tra máy kế tiếp (thường là lần mở ứng dụng sau), dù máy và bộ gói không đổi; giữ mức cao hơn trong hai lần đo. Mỗi pack_fingerprint chỉ đo lại tối đa một lần; hồ sơ chọn mức bằng tay không đo lại. Dấu 'đã đo lại' là dữ liệu nội bộ của assess_machine, không thuộc machine_profile. Đoạn hiệu chuẩn đi kèm bộ cài thiếu thì kiểm tra máy trả ERR_PACK_MISSING, hỏng hoặc không đủ câu để đo thì trả ERR_PACK_INVALID; details nêu đoạn nào."
+    description: "Quyết định mức máy và số luồng cho từng khâu: đọc thông số tĩnh, dùng lại hồ sơ đã lưu nếu máy và bộ gói không đổi, nếu không thì yêu cầu hiệu chuẩn (chạy chuỗi đầy đủ trên đoạn mẫu) rồi chọn mức cao nhất đạt ngưỡng. Lưu hồ sơ và đẩy cho translate_live. Cũng nhận lựa chọn mức bằng tay của người dùng. Hồ sơ mới (do kiểm tra máy hay chọn mức bằng tay) áp dụng từ phiên bắt đầu sau đó; phiên đang chạy giữ tuning đã có lúc bắt đầu. Hồ sơ do hiệu chuẩn cho mức 'below_minimum' được đo lại đúng một lần, ở lần kiểm tra máy kế tiếp (thường là lần mở ứng dụng sau), dù máy và bộ gói không đổi; giữ mức cao hơn trong hai lần đo. Mỗi pack_fingerprint chỉ đo lại tối đa một lần; hồ sơ chọn mức bằng tay không đo lại. Dấu 'đã đo lại' là dữ liệu nội bộ của assess_machine, không thuộc machine_profile. Đoạn hiệu chuẩn đi kèm bộ cài thiếu thì kiểm tra máy trả ERR_PACK_MISSING, hỏng hoặc không đủ câu để đo thì trả ERR_PACK_INVALID; details nêu đoạn nào. Từ v2.0.0: với phiên nhiều làn hồ sơ máy lấy chiều nặng hơn (hiệu chuẩn đã gộp theo giá trị lớn nhất), hình dạng machine_profile không đổi."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       profile_file: { type: string, from: environment_config }
@@ -534,7 +580,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Sở hữu kho gói ngôn ngữ: liệt kê, kiểm SHA-256, nhập từ tệp zip (giải nén vào thư mục tạm rồi đổi tên nguyên tử), gỡ gói, chọn gói và đường dịch (trực tiếp hoặc qua tiếng Anh tối đa một lần) cho một chiều, và cung cấp văn bản giấy phép của các gói đang cài. Gỡ một gói, hoặc nhập đè một gói, có pack_id nằm trong packs_in_use (hỏi translate_live ngay lúc đó) thì trả ERR_CONFLICT và không đổi gì."
+    description: "Sở hữu kho gói ngôn ngữ: liệt kê, kiểm SHA-256, nhập từ tệp zip (giải nén vào thư mục tạm rồi đổi tên nguyên tử), gỡ gói, chọn gói và đường dịch (trực tiếp hoặc qua tiếng Anh tối đa một lần) cho một chiều, và cung cấp văn bản giấy phép của các gói đang cài. Gỡ một gói, hoặc nhập đè một gói, có pack_id nằm trong packs_in_use (hỏi translate_live ngay lúc đó) thì trả ERR_CONFLICT và không đổi gì. Từ v2.0.0 còn trả language_support (ngôn ngữ nghe được và các chiều dịch tới được, kể cả qua tiếng Anh) để trang Mở phiên chỉ cho chọn tập ngôn ngữ dùng được; resolve_route vẫn theo từng chiều, translate_live gọi một lần cho mỗi đích của mỗi làn."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       packs_dir: { type: string, from: environment_config }
@@ -557,6 +603,9 @@ clause_b_engine:
       pack_route:
         type: pack_route
         consumed_by: [translate_live]
+      language_support:
+        type: language_support
+        consumed_by: none
       license_entry:
         type: license_entry
         consumed_by: none
@@ -565,7 +614,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Lưu và trả lại cài đặt người dùng (thay thế localStorage). Không có tệp thì trả giá trị mặc định; tệp hỏng thì dùng giá trị mặc định và không ghi đè cho tới khi người dùng lưu. subtitle_font_scale ngoài shared_values.subtitle_font_scale_range là ERR_VALIDATION."
+    description: "Lưu và trả lại cài đặt người dùng (thay thế localStorage). Không có tệp thì trả giá trị mặc định; tệp hỏng thì dùng giá trị mặc định và không ghi đè cho tới khi người dùng lưu. subtitle_font_scale ngoài shared_values.subtitle_font_scale_range là ERR_VALIDATION. Từ v2.0.0 tệp cài đặt cũ thiếu trường mới vẫn đọc được (xem luật tương thích cài đặt)."
     input_expected:
       settings_file: { type: string, from: environment_config }
       new_settings: { type: user_settings, from: end_user }
@@ -635,12 +684,13 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live."
+    description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live. Từ v2.0.0 có thể có nhiều lần chạy cùng lúc, mỗi làn một lần (lane_id), dùng chung mô hình đã nạp; chỉ lần chạy của làn đang nghe (lane_gate) nhận âm thanh mới, lần chạy của làn khác chốt nốt câu dở rồi yên. Mỗi lần chạy trừ gốc stream_ms của riêng nó khi bắt đầu giữa dòng âm thanh, không đệm số 0 cả quãng đã trôi qua."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       recognition_begin: { type: recognition_begin, from: translate_live }
       audio_chunk: { type: audio_chunk, from: capture_audio }
       recognition_end: { type: recognition_end, from: translate_live }
+      lane_gate: { type: lane_gate, from: translate_live }
     output_guaranteed:
       partial_segment:
         type: partial_segment
@@ -656,7 +706,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Dịch từng câu đã chốt qua chuỗi gói dịch mà translate_live giao (một hoặc hai chặng): che thuật ngữ bằng ký hiệu giữ chỗ (bộ mặc định của gói, bộ của người dùng ghi đè), dịch greedy, trả thuật ngữ; nếu ký hiệu hỏng thì dịch lại không che và ghi nhật ký. Đọc user_settings một lần lúc bắt đầu dịch của phiên: glossary_enabled false thì không che thuật ngữ nào (cả bộ mặc định của gói lẫn bộ của người dùng) cho tới hết phiên. Gói dự phòng khi dịch quá chậm chưa có ở bản đầu (notice 'mt_fallback_active' và sự kiện 'fallback_model_switched' được giữ chỗ)."
+    description: "Dịch từng câu đã chốt qua chuỗi gói dịch mà translate_live giao (một hoặc hai chặng): che thuật ngữ bằng ký hiệu giữ chỗ (bộ mặc định của gói, bộ của người dùng ghi đè), dịch greedy, trả thuật ngữ; nếu ký hiệu hỏng thì dịch lại không che và ghi nhật ký. Đọc user_settings một lần lúc bắt đầu dịch của phiên: glossary_enabled false thì không che thuật ngữ nào (cả bộ mặc định của gói lẫn bộ của người dùng) cho tới hết phiên. Gói dự phòng khi dịch quá chậm chưa có ở bản đầu (notice 'mt_fallback_active' và sự kiện 'fallback_model_switched' được giữ chỗ). Từ v2.0.0 một câu của một làn được dịch sang mọi đích của làn (translation_target); đường qua tiếng Anh dùng chung kết quả trung gian giữa các đích; nhiều làn dịch cùng lúc không chặn nhau (khóa theo làn, không khóa toàn dịch vụ)."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       translation_begin: { type: translation_begin, from: translate_live }
@@ -676,7 +726,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Điều phối một phiên (dịch, hoặc chỉ phụ đề khi hai ngôn ngữ trùng nhau): nhận yêu cầu bắt đầu/dừng, cho biết phiên hiện hành, hỏi manage_packs gói và đường dịch, áp tuning của hồ sơ máy (hoặc tuning tường minh với phiên tệp), khởi động rồi dừng thu âm, nhận dạng, dịch theo đúng thứ tự, định tuyến chữ tạm, câu chốt, bản dịch và thông báo tới publish_subtitles (bỏ sự kiện của phiên đã kết thúc), tổng hợp tóm tắt phiên. Phiên dừng theo yêu cầu thì phát notice 'session_stopped'. Cũng chạy hiệu chuẩn bằng các đoạn mẫu kèm bộ cài khi assess_machine yêu cầu. Với lệnh engine replay-web (bench): giữ chỗ phiên duy nhất ngay khi lệnh bắt đầu (start_session và kiểm tra máy trả ERR_CONFLICT như khi có phiên), hỏi publish_subtitles chờ một giao diện, rồi phát phiên tệp như engine replay và giữ máy chủ thêm ui_linger_ms sau khi phiên xong."
+    description: "Điều phối một phiên gồm 1..max_lanes làn (mỗi làn một ngôn ngữ nghe và các đích dịch; chỉ phụ đề khi đích trùng nguồn): nhận yêu cầu bắt đầu/dừng, cho biết phiên hiện hành, hỏi manage_packs gói và đường dịch, áp tuning của hồ sơ máy (hoặc tuning tường minh với phiên tệp), khởi động rồi dừng thu âm, nhận dạng, dịch theo đúng thứ tự, định tuyến chữ tạm, câu chốt, bản dịch và thông báo tới publish_subtitles (bỏ sự kiện của phiên đã kết thúc), tổng hợp tóm tắt phiên. Phiên dừng theo yêu cầu thì phát notice 'session_stopped'. Cũng chạy hiệu chuẩn bằng các đoạn mẫu kèm bộ cài khi assess_machine yêu cầu. Với lệnh engine replay-web (bench): giữ chỗ phiên duy nhất ngay khi lệnh bắt đầu (start_session và kiểm tra máy trả ERR_CONFLICT như khi có phiên), hỏi publish_subtitles chờ một giao diện, rồi phát phiên tệp như engine replay và giữ máy chủ thêm ui_linger_ms sau khi phiên xong. Từ v2.0.0: dựng các làn (làn đầu nạp trước và active, các làn khác nạp ở nền rồi phát notice 'lane_ready'), hỏi manage_packs đường dịch cho từng đích, giữ active_lane_id và phát lane_gate khi người dùng đổi làn (set_active_lane, 409 nếu làn chưa ready), phát notice 'lane_switched' và sự kiện nhật ký lane_switched, gán segment_id duy nhất toàn phiên. Dừng phiên dừng mọi làn, xả câu dở theo thứ tự làn."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       app_version: { type: string, from: environment_config }
@@ -686,6 +736,7 @@ clause_b_engine:
       file_session_request: { type: file_session_request, from: run_replay }
       web_replay_order: { type: web_replay_order, from: run_replay }
       subscriber_info: { type: subscriber_info, from: publish_subtitles }
+      lane_switch_request: { type: lane_switch_request, from: end_user }
       calibration_request: { type: calibration_request, from: assess_machine }
       machine_profile: { type: machine_profile, from: assess_machine }
       pack_route: { type: pack_route, from: manage_packs }
@@ -744,12 +795,18 @@ clause_b_engine:
       packs_in_use:
         type: packs_in_use
         consumed_by: [manage_packs]
+      lane_switch_result:
+        type: lane_switch_result
+        consumed_by: none
+      lane_gate:
+        type: lane_gate
+        consumed_by: [recognize_speech]
 
   publish_subtitles:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đang_chờ_triển_khai
-    description: "Đưa phụ đề và thông báo tới mọi giao diện đang kết nối qua WebSocket: đánh số thứ tự toàn cục, hàng đợi có giới hạn (chữ tạm cũ bị thay bằng bản mới nhất, câu chốt không bao giờ bị bỏ), cho phép nối lại từ số thứ tự cuối đã nhận, giữ toàn bộ câu chốt và bản dịch của phiên gần nhất để giao diện đọc lại (chỉ trong bộ nhớ: không ghi đĩa, không vào nhật ký hay tệp chẩn đoán; xóa khi phiên mới phát bản tin đầu tiên), nhận xác nhận đã vẽ (dồn) để ghi mốc ui_rendered, trả lời lượt hỏi đáp đồng hồ. Đóng kết nối bằng các mã ở shared_values.subtitle_stream_close_codes. Trả lời translate_live khi đã có một giao diện mở luồng và hỏi giờ (lệnh engine replay-web)."
+    description: "Đưa phụ đề và thông báo tới mọi giao diện đang kết nối qua WebSocket: đánh số thứ tự toàn cục, hàng đợi có giới hạn (chữ tạm cũ bị thay bằng bản mới nhất, câu chốt không bao giờ bị bỏ), cho phép nối lại từ số thứ tự cuối đã nhận, giữ toàn bộ câu chốt và bản dịch của phiên gần nhất để giao diện đọc lại (chỉ trong bộ nhớ: không ghi đĩa, không vào nhật ký hay tệp chẩn đoán; xóa khi phiên mới phát bản tin đầu tiên), nhận xác nhận đã vẽ (dồn) để ghi mốc ui_rendered, trả lời lượt hỏi đáp đồng hồ. Đóng kết nối bằng các mã ở shared_values.subtitle_stream_close_codes. Trả lời translate_live khi đã có một giao diện mở luồng và hỏi giờ (lệnh engine replay-web). Từ v2.0.0 display_item mang lane_id; transcript giữ mọi làn của phiên."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       display_item: { type: display_item, from: translate_live }

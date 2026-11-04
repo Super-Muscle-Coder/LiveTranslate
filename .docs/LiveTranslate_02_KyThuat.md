@@ -1,6 +1,6 @@
 # Tài liệu Kỹ thuật: Live Translate
 
-Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chạy ở chế độ web trước, đóng gói thành ứng dụng sau cùng)
+Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
 
 Tài liệu này chốt các lựa chọn kỹ thuật cho phạm vi của dự án: một công cụ phụ đề và dịch lời nói trực tiếp, dùng được trong mọi tình huống có người nói (học tập, thuyết trình, hội thảo, họp, gọi video, trò chuyện, phát trực tiếp, hỗ trợ tiếp cận), chạy hoàn toàn bằng CPU trên máy tính Windows phổ thông. Công cụ chạy trước ở chế độ web (lõi xử lý là dịch vụ cục bộ, giao diện mở trong trình duyệt); đóng gói thành ứng dụng có bộ cài là bước sau cùng. Mỗi lựa chọn đi kèm lý do, phương án thay thế và điều kiện để chuyển sang phương án thay thế. Cách đo các điều kiện đó nằm trong tài liệu Quy trình.
 
@@ -263,7 +263,7 @@ Giao diện là một trang web, dùng chung cho hai chế độ chạy. Chế �
 | Phát triển giao diện | Máy chủ phát triển của Vite chạy ở cổng riêng; engine chỉ chấp nhận đúng địa chỉ đó khi được bật bằng cấu hình phát triển |
 | Chế độ ứng dụng (làm sau cùng) | pywebview, thư viện Python mở cùng trang web trong cửa sổ riêng bằng WebView2 (bộ hiển thị web của Microsoft Edge, có sẵn trên hầu hết máy Windows 10 và 11); thêm hộp thoại của hệ điều hành (chọn tệp, chọn nơi lưu) |
 | Kết nối với engine | Máy chủ web FastAPI chạy trong engine, chỉ nhận kết nối từ chính máy (địa chỉ 127.0.0.1), cổng chọn ngẫu nhiên khi khởi động (cố định được bằng cấu hình), kèm mã phiên ngẫu nhiên. Engine kiểm tra thêm tiêu đề Host và Origin của mọi yêu cầu, để một trang web lạ mở trong cùng trình duyệt không điều khiển được engine |
-| Gửi phụ đề | WebSocket; mỗi bản tin có số thứ tự để giao diện bỏ bản tin cũ và nối lại sau khi mất kết nối hay tải lại trang. Nhiều giao diện cùng nhận được một dòng phụ đề (thẻ thứ hai, màn hình chiếu, lớp phủ trong phần mềm phát trực tiếp) |
+| Gửi phụ đề | WebSocket; mỗi bản tin có số thứ tự để giao diện bỏ bản tin cũ và nối lại sau khi mất kết nối hay tải lại trang. Engine vẫn cho nhiều giao diện cùng nhận một dòng phụ đề (thẻ thứ hai); cửa sổ phụ đề riêng và lớp phủ không còn trong sản phẩm từ 1.0.0 |
 | Xác nhận đã hiển thị | Giao diện gửi lại thời điểm đã vẽ phụ đề lên màn hình, kèm mã riêng của giao diện, để đo độ trễ tới mắt người xem trên đúng một giao diện |
 | Tệp từ người dùng | Chế độ web: gói ngôn ngữ được tải lên qua HTTP; tệp chẩn đoán được tải về qua HTTP. Chế độ ứng dụng: thêm cách chọn đường dẫn bằng hộp thoại hệ điều hành |
 | Cấu hình giao diện | Lưu phía engine, không lưu trong bộ nhớ của trình duyệt: cổng đổi mỗi lần khởi động làm trình duyệt coi đó là một trang khác và mất dữ liệu đã lưu |
@@ -340,7 +340,7 @@ Thông số tĩnh (số nhân, dung lượng RAM) không đoán trước đượ
 | Kiểm tra tĩnh | Phiên bản Windows; CPU có AVX2 hay không; số nhân thật; dung lượng RAM và số thanh RAM (đọc qua WMI, công cụ truy vấn phần cứng của Windows) để biết máy có chạy kênh đơn không; dung lượng ổ trống; WebView2; tín hiệu micro; mã SHA-256 của các gói | Mỗi lần khởi động |
 | Hiệu chuẩn | Chạy toàn bộ chuỗi nhận dạng và dịch cùng lúc trên một đoạn âm thanh tiếng Việt và một đoạn tiếng Anh, mỗi đoạn 10 giây, đi kèm bộ cài; đo tốc độ nhận dạng, thời gian chốt câu, thời gian dịch | Lần chạy đầu, khi đổi gói, hoặc khi người dùng yêu cầu. Tự hiệu chuẩn lại khi đổi giữa cắm sạc và chạy pin để phiên bản sau |
 
-Kết quả hiệu chuẩn quyết định mức máy, số luồng cho từng khâu và có hiện chữ tạm hay không. Người dùng có thể chọn mức bằng tay. Máy có một thanh RAM 8 GB được hiện lời khuyên lắp thêm thanh RAM nếu phép đo trên máy thử cho thấy hai thanh nhanh hơn rõ rệt.
+Kết quả hiệu chuẩn quyết định mức máy, số luồng cho từng khâu và có hiện chữ tạm hay không. **Từ 1.0.0 việc này chạy ngầm hoàn toàn, giao diện không hiện kết quả** (người dùng không làm được gì với thông tin đó, và phép đo chỉ tương đối): hồ sơ `below_minimum` do hiệu chuẩn được đo lại một lần ở lần kiểm tra kế tiếp, giữ mức cao hơn. Bản 2.0 lấy chiều nặng hơn khi phiên có nhiều làn. Máy có một thanh RAM 8 GB được hiện lời khuyên lắp thêm thanh RAM nếu phép đo trên máy thử cho thấy hai thanh nhanh hơn rõ rệt.
 
 **Bảng 4.9. Cấu hình theo mức máy**
 
@@ -485,7 +485,7 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Tỷ lệ lỗi từ tiếng Việt, micro gần | Không quá 15% | Không quá 15% |
 | Tỷ lệ lỗi từ tiếng Anh, micro gần | Không quá 12% | Không quá 12% |
 | Tổng CPU ứng dụng dùng, p95 | Không quá 60% | Không quá 40% |
-| Bộ nhớ ứng dụng dùng, đỉnh | Không quá 2 GB | Không quá 3 GB |
+| Bộ nhớ ứng dụng dùng, đỉnh (**đo bằng working set**; báo thêm commit đỉnh) | Không quá 2 GB working set (bản 1.0.0: chưa kiểm trên máy tối thiểu thật; commit đỉnh đo được 3,5-4,1 GB) | Không quá 3 GB working set |
 | Khởi động lần đầu đến khi sẵn sàng | Không quá 25 giây | Không quá 20 giây |
 | Chạy liên tục 3 giờ | Không lỗi dừng; độ trễ cuối phiên không tăng quá 20% so với đầu phiên; bộ nhớ không tăng quá 10% | Như mức tối thiểu |
 
@@ -551,3 +551,19 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Inno Setup cài không cần admin | jrsoftware.org, mục PrivilegesRequired |
 | Thu âm WASAPI | python-sounddevice.readthedocs.io |
 | Quyền micro trên máy do tổ chức quản lý | support.microsoft.com, mục camera, microphone and privacy |
+
+---
+
+## Phần 9. Nhiều làn trong một phiên (bản 2.0)
+
+**Căn cứ:** số đo E-013 (`results/engine/e013_report.md`, audit Đạt), máy phát triển i5-12450HX, đọc tệp thay micro, một giọng, bộ nhân 4 giả lập. Ba phương án đã thử: P1 (đổi tại chỗ, bỏ chunk) mất câu khi im lặng ≤ 800 ms; P1b (P1 cộng đệm chunk phát lại) không mất chữ nhưng đổi làn p95 ≈ 1,6-1,9 s vì dịch chỉ cho một run; **P2 (hai lần chạy có cổng, dùng chung mô hình) đổi làn ≈ 31 ms, 0 câu mất qua 50 lần đổi**, ngoại lệ giả lập 4 nhân im lặng 300 ms (p95 609 ms). Chọn P2.
+
+| Mục | Lựa chọn |
+|---|---|
+| Đơn vị | Làn = ngôn ngữ nghe + danh sách đích; phiên 1..`max_lanes` làn (hợp đồng 2.0.0) |
+| Nhận dạng | Mỗi làn một lần chạy `recognize_speech`; mô hình VAD/ASR dùng chung; chỉ lần chạy của làn đang nghe nhận âm thanh mới, các lần khác chốt nốt câu dở |
+| Gốc thời gian | `stream_ms` là vị trí trong dòng của phiên; mỗi lần chạy trừ gốc riêng khi bắt đầu giữa dòng (lỗi đệm số 0 ở v1 chỉ lộ khi nhận dạng bắt đầu giữa dòng: 0,14 s ở 30 s, 2,3 s ở 10 phút) |
+| Dịch | Một câu dịch sang mọi đích của làn; đường qua tiếng Anh dùng chung kết quả trung gian; khóa theo mô hình, không khóa toàn dịch vụ. An toàn luồng khi hai lần chạy dùng chung một mô hình CTranslate2 phải được chứng minh (Cổng G0 của E-014a) |
+| Bộ nhớ | Hai ASR nạp: ≈ 3,0-3,6 GB private (commit), ≈ 1,2-1,9 GB working set; làn thứ hai nạp ở nền làm làn một chậm thêm (finalize ≈ 530 → 806 ms ở 4 nhân giả lập, n = 2). Máy 8 GB là rủi ro, ghi trung thực |
+| Luồng | R1-R6 đo cho một nhận dạng cộng một dịch; hai nhận dạng chồng nhau lúc chốt câu dở cần đo lại ở nhịp thực (E-015) |
+| Đã kiểm / chưa kiểm | Hai làn trên gói thật: kiểm bằng phiên tệp. Micro thật (WASAPI), máy yếu thật, nhiều giọng, ba làn trở lên: **chưa kiểm** |

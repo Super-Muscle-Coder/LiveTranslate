@@ -1,0 +1,29 @@
+# Đợt 24: E-014a (engine) ∥ U-007a (ui), hai làn song song. Soạn 04/11/2026. Hợp đồng 2.0.0.
+# Dùng: check_scope.py --lanes-file .plans\lanes\wave24.toml <lệnh>. Chụp snapshot MỘT lần, khi git status --short trống
+# (đã commit OAC hợp đồng 2.0.0 + roadmap v2 + plan đợt 24 + E-013) và trước khi mở hai phiên.
+# [repo] chép từ wave23.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-014a]
+title = "E-014a Cổng G0, nền nhiều làn ở nhận dạng và dịch (stream_ms theo run, cổng làn, dịch nhiều đích)"
+allow = [
+  "engine/**",
+  "results/engine/e014a_*",
+]
+
+[lanes.U-007a]
+title = "U-007a Ngôn ngữ giao diện, trang Mở phiên hai chế độ, dọn mã chết"
+allow = [
+  "ui/**",
+  "results/ui/u007a_*",
+]

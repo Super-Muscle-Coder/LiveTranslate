@@ -1,6 +1,6 @@
 # Tài liệu 04: Phân rã workflow và hợp đồng — Live Translate
 
-Phiên bản 1.0 · 20/10/2026 · Orchestrator · Đi kèm hợp đồng `data_schema` 1.0.0 và `api_contract` 1.0.0 (đã duyệt, đã khóa)
+Phiên bản 2.0 · 04/11/2026 · Orchestrator · Đi kèm hợp đồng `data_schema` 2.0.0 và `api_contract` 2.0.0 (đã duyệt, đã khóa). Bản 1.0 giữ trong lịch sử git; Phần 6 (mới) ghi thay đổi 2.0.0.
 
 Tài liệu này ghi đầu ra của Giai đoạn 1 (phân rã), lý do của Giai đoạn 2 (hợp đồng) và kết quả Giai đoạn 3 (phân loại) theo skill WCA. Nó không thay thế hợp đồng: khi hai bên khác nhau, hợp đồng thắng.
 
@@ -14,7 +14,7 @@ Tài liệu này ghi đầu ra của Giai đoạn 1 (phân rã), lý do của Gi
 | bench | `clause_c_bench` | Có, 5 workflow nghiệp vụ | Dòng lệnh (`cli`); gọi engine bằng tiến trình con |
 | ui | Không có | Không, là bên gọi `external`; nội bộ theo iWCA | Chỉ qua máy chủ cục bộ của engine |
 
-Kích thước hợp đồng: 18 workflow, 52 điểm giao tiếp, 95 kiểu có tên, 1 thành phần hạ tầng cắt ngang. Bộ kiểm `.contracts/tools/check_contract.py` báo 0 lỗi; bộ kiểm đã được thử với lỗi cố ý và bắt được.
+Kích thước hợp đồng (2.0.0): 18 workflow, 61 điểm giao tiếp, 111 kiểu có tên, 1 thành phần hạ tầng cắt ngang (bản 1.0.0: 52 điểm, 95 kiểu; 1.1.0-1.3.0 thêm `engine replay-web`, `get_transcript`…). Bộ kiểm `.contracts/tools/check_contract.py` báo 0 lỗi; bộ kiểm đã được thử với lỗi cố ý và bắt được.
 
 ### 1.1. Sản phẩm tổng quát, không gắn tình huống
 
@@ -135,3 +135,22 @@ Các câu hỏi mở của bản nháp 0.1 được chốt theo đề xuất m�
 | 11 | Thứ tự làm | Chế độ web trước, đóng gói thành ứng dụng sau cùng | Roadmap, tài liệu 02 mục 4.8 và 4.12, tài liệu 03 Bảng 2.1 |
 | 12 | Phạm vi ứng dụng | Tổng quát cho mọi tình huống có người nói; không có nhánh riêng cho tình huống nào | Luật chung cuối cùng trong `mandatory_rules` |
 | 13 | Giấy phép Zipformer-vi (kho nguồn `zzasdf/viet_iter3_pseudo_label`) và envit5 (`VietAI/envit5-translation`) | Chủ dự án quyết định (22/10/2026) **không hỏi tác giả**; chấp nhận theo thẻ model card (`apache-2.0`, `openrail`), chưa có văn bản gốc. Rủi ro đã biết: nguồn dữ liệu huấn luyện Zipformer-vi không rõ; danh sách hạn chế sử dụng của envit5 chưa công bố | Xác minh lại trước chặng 4 nếu phát hành cho doanh nghiệp; quy tắc 7.1 bước 1 coi hai thành phần này là hợp lệ ở mức thẻ |
+
+---
+
+## Phần 6. Thay đổi hợp đồng 2.0.0: nhiều làn trong một phiên
+
+**Phá vỡ có chủ đích** (chủ dự án ủy quyền Orchestrator duyệt 04/11/2026). Số workflow không đổi (18); thêm 3 điểm giao tiếp: `translate_live.set_active_lane` (`POST /session/lane`), `recognize_speech.set_lane_gate`, `manage_packs.get_language_support` (`GET /packs/languages`) và các thay đổi hình dạng sau.
+
+| Chỗ | Trước (1.3.0) | Sau (2.0.0) |
+|---|---|---|
+| Yêu cầu phiên | `direction` | `lanes: list[lane_request]` (`source_lang`, `target_langs`) |
+| Phiên đang chạy | `direction`, `pivot_used` | `lanes: list[lane_info]` (kèm `ready`), `active_lane_id` |
+| Mọi bản tin | không có làn | `lane_id` ở `display_item`, `partial/final_segment`, `translated_segment` |
+| Nhận dạng, dịch | một run, một đích | một run mỗi làn; `translate_sentence` trả `list[translated_segment]` |
+| Cài đặt | `direction` | thêm `session_mode`, `conversation_languages`, `read_language`; tệp cũ vẫn đọc được |
+| Bench | `direction` | **giữ nguyên** (`file_session_request`, `run_manifest`); engine dựng một làn từ `direction` |
+
+Luồng phiên (mục 2.3) khác ở bước 3: `translate_live` dựng các làn; làn đầu nạp trước và active; các làn khác nạp ở nền và phát notice `lane_ready`; `set_active_lane` phát `lane_gate` cho `recognize_speech`. `segment_id` duy nhất toàn phiên; mọi bản dịch của một câu mang cùng `segment_id` và `lane_id`.
+
+**Quyết định phát sinh (04/11):** (14) Làn thay cho "cặp chiều ngược nhau", để mở rộng N ngôn ngữ. (15) Bản 2.0 kiểm N = 2; `max_lanes` là hằng số có tên. (16) Giao diện chọn tập ngôn ngữ chỉ gồm các tập mà mọi cặp có đường dịch (`language_support.reachable`). (17) Ngôn ngữ đọc do từng người xem chọn. (18) Thuật ngữ (UI) gỡ; workflow `manage_glossary` giữ nguyên trong hợp đồng.

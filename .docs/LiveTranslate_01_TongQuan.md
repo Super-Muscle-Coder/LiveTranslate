@@ -1,6 +1,6 @@
 # Tài liệu Tổng quan: Live Translate
 
-Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng, ưu tiên chạy trên web trước khi đóng gói)
+Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Bản 2.0 ghi lại sản phẩm sau khi giao 1.0.0 cho người dùng thật: một phiên có nhiều làn ngôn ngữ (hội thoại), giao diện có ngôn ngữ chọn được, và những điều đã gỡ hoặc đổi ở v1 (cửa sổ phụ đề riêng, màn hình kiểm tra máy). Thiết kế dưới đây đi từ kịch bản sử dụng, không đi từ kỹ thuật.
 
 Đọc theo thứ tự: Tổng quan, Kỹ thuật, Quy trình, Phân rã workflow. Tài liệu này nói công cụ là gì và vì sao làm; lựa chọn công nghệ nằm trong tài liệu Kỹ thuật; cách kiểm chứng và lịch làm việc nằm trong tài liệu Quy trình.
 
@@ -95,9 +95,9 @@ Hai chế độ dùng chung cùng một lõi xử lý và cùng một giao diệ
 |---|---|
 | Chạy trên Windows 10 và Windows 11 | Chạy trên điện thoại, macOS, Linux (hướng mở rộng sau; lõi đã chọn công nghệ có sẵn cho các nền tảng này) |
 | Chạy chỉ bằng CPU trên máy tính phổ thông | Tận dụng card đồ họa để chạy nhanh hơn |
-| Nghe từ một micro, mỗi lượt một người nói | Thu âm thanh hệ thống (tiếng phát từ ứng dụng khác), nhiều micro, phân biệt ai đang nói |
-| Dịch hai chiều Anh và Việt, hoặc chỉ hiện phụ đề cùng ngôn ngữ; người dùng chọn chiều | Tự nhận biết ngôn ngữ, người nói đổi ngôn ngữ giữa câu |
-| Hiển thị phụ đề cho một hoặc nhiều màn hình trên cùng máy (nhiều thẻ trình duyệt, lớp phủ) | Phát phụ đề qua mạng cho máy khác |
+| Nghe từ một micro, mỗi lúc một người nói; đổi người nói bằng một thao tác (làn) | Thu âm thanh hệ thống (tiếng phát từ ứng dụng khác), nhiều micro cùng lúc, phân biệt ai đang nói, nhiều người nói cùng lúc |
+| Một chiều (nghe A, dịch sang B) hoặc hội thoại nhiều ngôn ngữ trong một phiên; hoặc chỉ hiện phụ đề cùng ngôn ngữ. Thiết kế cho N ngôn ngữ; bản 2.0 kiểm thật với hai (Anh, Việt) | Tự nhận biết ngôn ngữ, người nói đổi ngôn ngữ giữa câu; kiểm thật với ba ngôn ngữ trở lên (chưa có gói) |
+| Hiển thị phụ đề trên giao diện chính; engine vẫn cho nhiều giao diện cùng nhận (nhiều thẻ trình duyệt) | Cửa sổ phụ đề riêng (đã gỡ ở v1.0.0 vì không đáng một tính năng); phát phụ đề qua mạng cho máy khác |
 | Thêm ngôn ngữ bằng gói ngôn ngữ | Ngôn ngữ thứ ba trong bản phát hành đầu |
 | Phát hành miễn phí, không thương mại; cá nhân và tổ chức đều được dùng | Bán hoặc cung cấp như dịch vụ trực tuyến |
 
@@ -112,9 +112,9 @@ Các ví dụ dưới đây minh họa độ rộng của công cụ; không ví
 | Học tập: bài giảng, lớp học, khóa học bằng ngôn ngữ khác | Phụ đề dịch trên máy của người học, hoặc trên máy chiếu |
 | Thuyết trình, hội thảo | Người nói bật công cụ, phụ đề dịch chiếu lên màn hình thứ hai |
 | Cuộc họp, cuộc gọi | Phụ đề dịch của người nói tại chỗ |
-| Trò chuyện trực tiếp giữa hai người khác ngôn ngữ | Đổi chiều dịch theo lượt nói |
+| Trò chuyện trực tiếp giữa hai hoặc nhiều người khác ngôn ngữ | Chọn tập ngôn ngữ một lần; đổi người nói bằng phím Space (mỗi làn một ngôn ngữ nghe) |
 | Hỗ trợ tiếp cận | Phụ đề cùng ngôn ngữ cho người khiếm thính hoặc nghe kém |
-| Phát trực tiếp, quay video | Lớp phủ phụ đề trong phần mềm phát trực tiếp (trang phụ đề mở như một nguồn trình duyệt) |
+| Phát trực tiếp, quay video | Dùng giao diện chính làm nguồn hiển thị; lớp phủ riêng không còn trong phạm vi |
 
 ### 3.6. Máy mục tiêu
 
@@ -157,3 +157,35 @@ Công nghệ được chọn theo năm nguyên tắc: còn được phát triể
 | Bộ thuật ngữ | Danh sách từ chuyên ngành kèm cách dịch đã định, để công cụ dịch đúng và thống nhất |
 | Chế độ web | Lõi xử lý chạy trên máy, giao diện mở trong trình duyệt |
 | Chế độ ứng dụng | Lõi xử lý và giao diện được đóng gói thành ứng dụng Windows có bộ cài |
+
+---
+
+## Phần 5. Hội thoại nhiều ngôn ngữ (bản 2.0)
+
+### 5.1. Vấn đề bản 1.0.0 để lộ
+
+Người dùng thật (ITM) chỉ ra điều thiết kế ban đầu bỏ sót: hai người đối diện nói hai ngôn ngữ phải **Dừng → đổi chiều → Bắt đầu** mỗi lượt (ba thao tác, cộng thời gian nạp mô hình lần đầu đổi chiều). Gốc của lỗi: tài liệu 01 mục 3.5 đã ghi tình huống "trò chuyện hai người, đổi chiều theo lượt nói" nhưng không ai đếm số thao tác của tình huống đó. Từ bản 2.0, mỗi tình huống chính có **kịch bản sử dụng kèm số thao tác tối đa** (mục 5.4), và là tiêu chí nghiệm thu.
+
+### 5.2. Ý tưởng: một phiên, nhiều làn
+
+- Một **làn** là một ngôn ngữ nghe cùng các ngôn ngữ đích. Một phiên có 1 đến N làn (N là hằng số có tên; bản 2.0 đặt 2).
+- **Chế độ một chiều** là phiên một làn. **Chế độ hội thoại**: người dùng chỉ chọn tập ngôn ngữ tham gia; ứng dụng tự sinh làn (mỗi ngôn ngữ là một làn nghe, đích là các ngôn ngữ còn lại). Ví dụ ba ngôn ngữ Việt, Anh, Nga: làn Việt dịch ra Anh và Nga, làn Anh ra Việt và Nga, làn Nga ra Việt và Anh.
+- Một micro, **một làn nghe tại một thời điểm**. Đổi làn bằng một phím (Space xoay vòng; phím số chọn thẳng) và không dừng phiên. Làn bị tạm dừng **chốt nốt câu đang dở** rồi mới yên.
+- Mô hình **dùng chung**, không nạp bản sao theo làn. Làn thứ hai nạp ở nền; làn chưa sẵn sàng bị khóa kèm hiệu ứng chờ.
+- Dòng thời gian chung, sắp theo thời điểm câu bắt đầu; mỗi người xem chọn **ngôn ngữ đọc**; "Sao chép toàn bộ" ra biên bản hội thoại theo ngôn ngữ đã chọn.
+
+### 5.3. Giới hạn đã biết của bản 2.0
+
+Chỉ có hai gói ngôn ngữ (Anh, Việt) nên chỉ kiểm thật hai làn; ba làn trở lên chỉ kiểm bằng adapter giả. Gói dịch hiện tại chỉ có vi↔en: ngôn ngữ thứ ba phải dịch qua tiếng Anh (chậm và kém chính xác hơn). Chỉ đo một giọng. Gói ngôn ngữ không tự cập nhật; cập nhật bằng nhập tệp gói. Không dùng dịch vụ đám mây (cam kết cốt lõi; đánh đổi: bộ cài lớn, cần RAM).
+
+### 5.4. Kịch bản sử dụng và số thao tác tối đa
+
+| Kịch bản | Thao tác tối đa | Tiêu chí |
+|---|---|---|
+| Bắt đầu nghe một chiều | Mở app → chọn nghe/đích → Bắt đầu | 3 |
+| Bắt đầu hội thoại hai ngôn ngữ | Mở app → chọn hai ngôn ngữ → Bắt đầu | 3 (một lần chọn) |
+| Đổi người nói | Một phím (Space) | 1 |
+| Đọc lại cả phiên | Cuộn | 0 thao tác thêm |
+| Sao chép biên bản | Một nút | 1 |
+| Đổi ngôn ngữ giao diện | Cài đặt → chọn | 2 |
+| Cập nhật gói ngôn ngữ | Cài đặt → Nâng cao → chọn tệp | 3 |
