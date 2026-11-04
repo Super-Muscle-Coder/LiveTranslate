@@ -1,0 +1,35 @@
+# Đợt 24c (CLOUD): E-014a-code ∥ U-007a ∥ R-001, ba làn song song trên cloud. Soạn 04/11/2026. Hợp đồng 2.0.0.
+# Dùng: check_scope.py --lanes-file .plans/lanes/wave24c.toml <lệnh>. Mỗi phiên cloud chụp `snapshot` MỘT lần ở đầu phiên
+# (cây sạch, vừa clone). Cần Python >= 3.11; không có thì dùng `git diff --name-only origin/master...HEAD` đối chiếu `allow`.
+# [repo] chép từ wave24.toml.
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-014a]
+title = "E-014a-code (cloud): stream_ms theo run, cổng làn, dịch nhiều đích. KHÔNG G0, KHÔNG đo"
+allow = [
+  "engine/**",
+  "results/engine/e014a_*",
+]
+
+[lanes.U-007a]
+title = "U-007a (cloud): ngôn ngữ giao diện, trang Mở phiên hai chế độ, dọn mã chết"
+allow = [
+  "ui/**",
+  "results/ui/u007a_*",
+]
+
+[lanes.R-001]
+title = "R-001 (cloud): rà soát độc lập bản 1.0.0, chỉ đọc mã, chỉ ghi báo cáo"
+allow = [
+  "results/review/r001_*",
+]
