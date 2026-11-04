@@ -2,7 +2,7 @@
 // workflow: check_machine_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -22,6 +22,10 @@
 //       GET /machine/hardware, PUT /machine/tier and `advice`; the engine and the bench use them). What is left: the check at start-up and its
 //       states. The view carries the state only; the failure's sentence is in the rejected result. ERR_PACK_MISSING and ERR_PACK_INVALID say the
 //       same thing: "Thiếu tệp của ứng dụng. Hãy cài lại Live Translate." (the engine's own words are in `details`).
+//
+//   - id: logic-workflows-check_machine_ui-services-EXP-U007a
+//     content: >
+//       U-007a: error overrides are dictionary keys (sentenceForErrorKey); the sentence is read in the interface language of the moment.
 //
 // UNSOLVED_PROBLEMS: []
 //

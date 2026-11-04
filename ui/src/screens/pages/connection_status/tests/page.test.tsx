@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ConnectionView, ConnectEngineRouters, ViewResult } from '../../../../logic/workflows/connect_engine/routers'
-import { createTranslator } from '../../../../logic/shared/i18n/translator'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { ConnectionStatusPage } from '../ConnectionStatusPage'
@@ -40,7 +40,7 @@ function mount(connectResult: ViewResult<ConnectionView>, initial: ConnectionVie
     acknowledgeRender: vi.fn(),
   } as unknown as ConnectEngineRouters
   const utils = render(
-    <LogicContext.Provider value={{ connectEngine: routers, interfaceText: createTranslator('vi') } as unknown as LogicRouters}>
+    <LogicContext.Provider value={{ connectEngine: routers, interfaceText: testInterfaceText() } as unknown as LogicRouters}>
       <ConnectionStatusPage />
     </LogicContext.Provider>,
   )

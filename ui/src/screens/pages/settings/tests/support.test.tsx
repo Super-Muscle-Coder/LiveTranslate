@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DownloadView, ExportDiagnosticsUiRouters, ViewResult } from '../../../../logic/workflows/export_diagnostics_ui/routers'
-import { createTranslator } from '../../../../logic/shared/i18n/translator'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SupportCard } from '../SupportCard'
@@ -16,7 +16,7 @@ function mount(exportAndSave: () => Promise<Result>, recordingText = false) {
   const fn = vi.fn(exportAndSave)
   const routers = {
     exportDiagnostics: { exportAndSave: fn, supportText: (r: boolean) => (r ? 'REC' : 'NORMAL') } as unknown as ExportDiagnosticsUiRouters,
-    interfaceText: createTranslator('vi'),
+    interfaceText: testInterfaceText(),
   } as unknown as LogicRouters
   render(
     <LogicContext.Provider value={routers}>

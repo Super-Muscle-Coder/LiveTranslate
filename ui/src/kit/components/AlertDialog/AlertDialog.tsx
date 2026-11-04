@@ -9,8 +9,6 @@ const FOCUS_LATE_CLAIM_MS = 300
 export type AlertDialogProps = {
   title: string
   message: string
-  // a line with a turning mark under the message (what is happening now); null = none
-  progressText: string | null
   actionLabel: string
   onAction: () => void
   // the action is running: the button stays where it is (focus is kept) but does nothing and shows the mark
@@ -20,7 +18,7 @@ export type AlertDialogProps = {
 // A warning that stops the page behind it until its cause is gone (role "alertdialog"). It cannot be dismissed: Escape does
 // nothing, because there is nothing to close it to; the owner takes it away when the cause is gone. Focus goes to the one
 // button when it appears and back to where it was when it goes. The owner makes the page behind it `inert`.
-export function AlertDialog({ title, message, progressText, actionLabel, onAction, busy }: AlertDialogProps) {
+export function AlertDialog({ title, message, actionLabel, onAction, busy }: AlertDialogProps) {
   const titleId = useId()
   const messageId = useId()
   const action = useRef<HTMLButtonElement>(null)
@@ -97,12 +95,6 @@ export function AlertDialog({ title, message, progressText, actionLabel, onActio
         <p id={messageId} className={styles.message}>
           {message}
         </p>
-        {progressText === null ? null : (
-          <div className={styles.progress} role="status">
-            <Icon name="spinner" size="sm" />
-            {progressText}
-          </div>
-        )}
         <div className={styles.actions}>
           <button ref={action} type="button" className={styles.action} aria-disabled={busy} aria-busy={busy} onClick={busy ? undefined : onAction}>
             {busy ? <Icon name="spinner" size="sm" /> : null}

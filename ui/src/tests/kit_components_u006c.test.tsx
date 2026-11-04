@@ -280,7 +280,7 @@ describe('SubtitleLine: stable and tentative text, new words animate once', () =
 
 describe('V4: the focus goes into the lost-connection dialog at once', () => {
   it('on mount the one button has the focus', () => {
-    render(<AlertDialog title="Sự cố" message="m" progressText={null} actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} />)
+    render(<AlertDialog title="Sự cố" message="m" actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} />)
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Thử lại ngay' }))
   })
 
@@ -295,7 +295,7 @@ describe('V4: the focus goes into the lost-connection dialog at once', () => {
       real.apply(this, args)
     }
     try {
-      render(<AlertDialog title="Sự cố" message="m" progressText={null} actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} />)
+      render(<AlertDialog title="Sự cố" message="m" actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} />)
       expect(dropped).toBe(1)
       expect(document.activeElement).toBe(document.body) // the state the hand check saw
       await new Promise((r) => setTimeout(r, 60))
@@ -307,7 +307,7 @@ describe('V4: the focus goes into the lost-connection dialog at once', () => {
 })
 
 describe('V6: the dialog keeps the focus while it is open (the focus must not stay on BODY)', () => {
-  const dialog = () => <AlertDialog title="Sự cố" message="m" progressText={null} actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} />
+  const dialog = () => <AlertDialog title="Sự cố" message="m" actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} />
   const retry = () => screen.getByRole('button', { name: 'Thử lại ngay' })
   const wait = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))))
   const realFocus = HTMLElement.prototype.focus

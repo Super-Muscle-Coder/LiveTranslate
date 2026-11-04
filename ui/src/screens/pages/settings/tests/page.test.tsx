@@ -5,7 +5,7 @@ import type { ManageSettingsUiRouters, SettingsView, ViewResult } from '../../..
 import { dragSlider, releaseSlider, slider } from '../../../../tests/slider_support'
 import { readFileSync } from 'node:fs'
 import { unlisted, visibleStrings } from '../../../../tests/visible_text_support'
-import { createTranslator } from '../../../../logic/shared/i18n/translator'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SettingsPage } from '../SettingsPage'
@@ -72,7 +72,7 @@ function mount(over: Over = {}, first: SettingsView = view()) {
   const routers = {
     manageSettings: manageSettings as unknown as ManageSettingsUiRouters,
     exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters,
-    interfaceText: createTranslator('vi'),
+    interfaceText: testInterfaceText(),
   } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>

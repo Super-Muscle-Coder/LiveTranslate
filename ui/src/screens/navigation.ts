@@ -2,7 +2,7 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -60,6 +60,10 @@
 //       the pages of `enabledPages` (LAYER_CONFIGS, read by Main). NavigationContext.isEnabled(key) lets a page offer a button
 //       to another page only when that page is on. The session page no longer switches page after Start; the panel follows the
 //       newest line by itself (kit FollowScroll, resume delay from LAYER_CONFIGS).
+//
+//   - id: screens-navigation-EXP-U007a
+//     content: >
+//       U-007a: menu names are dictionary keys (titleKey); the glossary page left the table.
 //
 // UNSOLVED_PROBLEMS: []
 //

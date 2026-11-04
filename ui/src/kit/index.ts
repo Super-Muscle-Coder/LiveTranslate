@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-01#U006c
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -75,6 +75,10 @@
 //       2026-11-01 (U-006c), `npm run check` x3 exit 0 (72 files, 1274 tests; baseline 67 files, 1177). Build green, no external URL in dist.
 //       Bite: 9 of 9 temporary edits caught (bars lit without speech, stop count on screen, box-shadow in a keyframe, animated class missing
 //       from reduced motion, replayed words, no stable split, no dBFS clamp, nosound that never ends, log with tentative text).
+//
+//   - id: kit-index-EXP-U007a
+//     content: >
+//       U-007a Việc 4: EmptyNote (kit component, export, style, test), Button.iconOnly and AlertDialog.progressText were removed after a grep showed no use outside kit tests.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -172,8 +176,6 @@ export { StepList } from './components/StepList/StepList'
 export type { StepListProps } from './components/StepList/StepList'
 export { StatusLive } from './components/StatusLive/StatusLive'
 export type { StatusLiveProps } from './components/StatusLive/StatusLive'
-export { EmptyNote } from './components/EmptyNote/EmptyNote'
-export type { EmptyNoteProps } from './components/EmptyNote/EmptyNote'
 export { Slider } from './components/Slider/Slider'
 export type { SliderProps } from './components/Slider/Slider'
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl'

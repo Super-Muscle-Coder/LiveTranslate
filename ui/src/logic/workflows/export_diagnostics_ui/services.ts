@@ -2,7 +2,7 @@
 // workflow: export_diagnostics_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006b
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -30,6 +30,10 @@
 //       per call (the old two-step page sent a second one in the application window). The wording of supportText is limited to what
 //       data_schema export_diagnostics says: no audio, no text unless the session was in measurement mode. The older explanation
 //       line "engine đã xóa chúng khi đóng gói" (hidden Diagnostics page) is NOT in the contract text; left as it was.
+//
+//   - id: logic-workflows-export_diagnostics_ui-services-EXP-U007a
+//     content: >
+//       U-007a: only the sentences the Settings page reaches (support text, saved/downloaded, the two overrides) are dictionary keys; the Diagnostics page (hidden) keeps its Vietnamese Configs.
 //
 // UNSOLVED_PROBLEMS: []
 //

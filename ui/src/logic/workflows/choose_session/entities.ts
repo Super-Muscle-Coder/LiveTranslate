@@ -61,6 +61,16 @@ export type LaneInfo = {
   ready: boolean
 }
 
+// Realises data_schema `lane_switch_request` and `lane_switch_result` (v2.0.0, POST /session/lane). Declared here, used by U-007b.
+export type LaneSwitchRequest = {
+  session_id: string
+  // null = pause (no lane listens)
+  lane_id: LaneId | null
+}
+export type LaneSwitchResult = {
+  active_lane_id: LaneId | null
+}
+
 // Realises data_schema `audio_source` (input part of `session_request`).
 export type AudioSource = {
   kind: 'microphone' | 'file'

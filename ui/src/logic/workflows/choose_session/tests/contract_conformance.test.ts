@@ -14,6 +14,8 @@ describeEntityConformance(resolve(import.meta.dirname, '../entities.ts'), {
   language_support: 'LanguageSupport',
   lane_request: 'LaneRequest',
   lane_info: 'LaneInfo',
+  lane_switch_request: 'LaneSwitchRequest',
+  lane_switch_result: 'LaneSwitchResult',
   audio_source: 'AudioSource',
   session_request: 'SessionRequest',
   session_started: 'SessionStarted',

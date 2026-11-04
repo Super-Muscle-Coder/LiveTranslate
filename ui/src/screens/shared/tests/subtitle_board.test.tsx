@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as Kit from '../../../kit'
 import type { SubtitleBoardView, SubtitleLineView } from '../../../logic/workflows/show_subtitles/routers'
-import { createTranslator } from '../../../logic/shared/i18n/translator'
+import { testInterfaceText } from '../../../tests/interface_text_support'
 import { ScreenSettingsContext } from '../../layer_settings'
 import { LogicContext } from '../../logic_context'
 import type { LogicRouters } from '../../logic_context'
@@ -55,13 +55,13 @@ const boardOf = (lines: SubtitleLineView[]): SubtitleBoardView => ({
 
 const mount = (board: SubtitleBoardView) =>
   render(
-    <LogicContext.Provider value={{ interfaceText: createTranslator('vi') } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
+    <LogicContext.Provider value={{ interfaceText: testInterfaceText() } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
       <SubtitleBoard board={board} display={DISPLAY} />
     </ScreenSettingsContext.Provider></LogicContext.Provider>,
   )
 const update = (utils: ReturnType<typeof mount>, board: SubtitleBoardView) =>
   utils.rerender(
-    <LogicContext.Provider value={{ interfaceText: createTranslator('vi') } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
+    <LogicContext.Provider value={{ interfaceText: testInterfaceText() } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
       <SubtitleBoard board={board} display={DISPLAY} />
     </ScreenSettingsContext.Provider></LogicContext.Provider>,
   )
@@ -104,7 +104,7 @@ describe('only the line that changed is drawn again', () => {
     const utils = mount(boardOf(lines))
     drawn.count = 0
     utils.rerender(
-      <LogicContext.Provider value={{ interfaceText: createTranslator('vi') } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
+      <LogicContext.Provider value={{ interfaceText: testInterfaceText() } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
         <SubtitleBoard board={boardOf(lines)} display={{ ...DISPLAY, showSourceLine: false }} />
       </ScreenSettingsContext.Provider></LogicContext.Provider>,
     )

@@ -32,6 +32,10 @@
 //       (`within`) as the steps; the view carries the slider's range in percent (fontControl) so no screen holds 50 or 300. The
 //       screens save on release; a drag only changes the preview.
 //
+//   - id: logic-workflows-manage_settings_ui-services-EXP-U007a
+//     content: >
+//       U-007a: user_settings has twelve fields (session_mode, conversation_languages, read_language); setUiLanguage saves through the engine then applies; applySavedLanguage at start-up. setGlossaryEnabled and the glossaryEnabled view field are gone (no screen used them; glossary_enabled stays in the contract type and is written back untouched).
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:

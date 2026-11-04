@@ -2,7 +2,7 @@
 // workflow: show_subtitles
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -46,6 +46,10 @@
 //   - id: show_subtitles-EXP-U006b
 //     content: >
 //       U-006b R6: mic_recovered says "Micro đã hoạt động trở lại." - true for both causes (the sound is back after silence, or the device opened again after a loss). The text is in configs.ts.
+//
+//   - id: logic-workflows-show_subtitles-services-EXP-U007a
+//     content: >
+//       U-007a: notices and phases are dictionary keys; lane_ready and lane_switched have no text (text null) and leave the board as it was; U-007b gives them a use.
 //
 // UNSOLVED_PROBLEMS: []
 //

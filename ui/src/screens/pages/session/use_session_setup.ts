@@ -87,13 +87,19 @@ export function useSessionSetup() {
     if (next === 'one_way' || next === 'conversation') choose({ mode: next })
   }, [choose])
 
-  // The language heard changes: its targets are other ones. Subtitles only stays subtitles only; else the target is kept when it still exists.
+  // The language heard changes: its targets are other ones. Subtitles only stays subtitles only. A translation keeps its target when
+  // the new language can be translated to it; otherwise the first translation, and only when there is none, subtitles only. (The target
+  // of a translation is never "the language heard": that would silently turn the translation into subtitles only.)
   const setSourceLang = useCallback(
     (next: string) => {
       const previous = selectionRef.current
       const targets = oneWay.targets[next] ?? []
-      const keep = previous.targetLang === previous.sourceLang ? next : previous.targetLang
-      choose({ sourceLang: next, targetLang: targets.some((o) => o.code === keep) ? keep : (targets[0]?.code ?? '') })
+      const wasSubtitlesOnly = previous.targetLang === previous.sourceLang
+      const translations = targets.filter((o) => !o.subtitlesOnly)
+      const target = wasSubtitlesOnly
+        ? (targets.find((o) => o.subtitlesOnly)?.code ?? '')
+        : (translations.find((o) => o.code === previous.targetLang) ?? translations[0] ?? targets[0])?.code ?? ''
+      choose({ sourceLang: next, targetLang: target })
     },
     [choose, oneWay],
   )

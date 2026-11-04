@@ -7,7 +7,7 @@ import type { ConnectionView } from '../../../../logic/workflows/connect_engine/
 import type { ConversationView, OneWayView, ProbeView, SessionView, SetupView, StopView, ViewResult as ChooseResult } from '../../../../logic/workflows/choose_session/routers'
 import type { SettingsView } from '../../../../logic/workflows/manage_settings_ui/routers'
 import type { CopyView, SubtitleBoardView, SubtitleLineView, ViewResult } from '../../../../logic/workflows/show_subtitles/routers'
-import { createTranslator } from '../../../../logic/shared/i18n/translator'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { ScreenSettingsContext } from '../../../layer_settings'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
@@ -276,7 +276,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     exportAndSave: vi.fn(async () => ({ kind: 'ok' as const, view: null })),
     supportText: (recordingText: boolean) => (recordingText ? 'Hỗ trợ: có thể có chữ.' : 'Hỗ trợ: không có chữ.'),
   }
-  const routers = { chooseSession, checkMachine, showSubtitles, manageSettings, connectEngine, exportDiagnostics, nativeDialogs: native.routers, interfaceText: createTranslator('vi') } as unknown as LogicRouters
+  const routers = { chooseSession, checkMachine, showSubtitles, manageSettings, connectEngine, exportDiagnostics, nativeDialogs: native.routers, interfaceText: testInterfaceText() } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>

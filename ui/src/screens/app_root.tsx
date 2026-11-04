@@ -88,7 +88,6 @@ export function AppRoot({ enabledPages, settings }: AppRootProps) {
         <AlertDialog
           title={t('lost.title')}
           message={lostConnection.trying ? t('lost.trying') : t('lost.gave_up')}
-          progressText={null}
           actionLabel={t('lost.retry')}
           onAction={() => void lostConnection.retry()}
           busy={lostConnection.retrying}

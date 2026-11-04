@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ManagePacksUiRouters, UploadDoneView, UploadProgressView, ViewResult } from '../../../../logic/workflows/manage_packs_ui/routers'
-import { createTranslator } from '../../../../logic/shared/i18n/translator'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
@@ -24,7 +24,7 @@ function mount(opts: { available?: boolean; importFromDialog?: () => Promise<Vie
       return () => undefined
     }),
   }
-  const routers = { managePacks: managePacks as unknown as ManagePacksUiRouters, nativeDialogs: native.routers, interfaceText: createTranslator('vi') } as unknown as LogicRouters
+  const routers = { managePacks: managePacks as unknown as ManagePacksUiRouters, nativeDialogs: native.routers, interfaceText: testInterfaceText() } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <PacksPage />

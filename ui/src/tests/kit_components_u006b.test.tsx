@@ -182,7 +182,7 @@ describe('Switch', () => {
 
 describe('AlertDialog', () => {
   const dialog = (over: Partial<Parameters<typeof AlertDialog>[0]> = {}) => (
-    <AlertDialog title="Sự cố" message="Mô tả sự cố." progressText="Đang thử…" actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} {...over} />
+    <AlertDialog title="Sự cố" message="Mô tả sự cố." actionLabel="Thử lại ngay" onAction={() => undefined} busy={false} {...over} />
   )
 
   it('is a modal alertdialog named by its title and described by its message', () => {
@@ -190,7 +190,6 @@ describe('AlertDialog', () => {
     const d = screen.getByRole('alertdialog', { name: 'Sự cố' })
     expect(d.getAttribute('aria-modal')).toBe('true')
     expect(document.getElementById(d.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Mô tả sự cố.')
-    expect(screen.getByText('Đang thử…')).toBeTruthy()
   })
 
   it('the focus goes to its one button, and Tab and Escape keep it there (nothing to dismiss to)', () => {
@@ -240,10 +239,6 @@ describe('AlertDialog', () => {
     expect(action).toHaveBeenCalledTimes(1)
   })
 
-  it('no progress line when progressText is null', () => {
-    render(dialog({ progressText: null }))
-    expect(screen.queryByRole('status')).toBeNull()
-  })
 })
 
 describe('AppShell inert', () => {

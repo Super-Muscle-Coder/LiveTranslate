@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -32,6 +32,10 @@
 //       (manageSettings.load / saveSelection), machine port (checkMachine.reassess); since U-006e also transcripts (connectEngine.onTranscript) and the clipboard (createClipboard).
 //       Main also tells connect_engine to make a NEW client_id when the tab was opened with a fragment
 //       (launch.freshClientId) and tells the app root which view to show (launch.view).
+//
+//   - id: mainx-EXP-U007a
+//     content: >
+//       U-007a: Main makes the translator from the browser language, the ResultMessages from it (shared/messages.ts), hands the translator to the screens as LogicRouters.interfaceText, and applies the saved language at start-up. The glossary workflow is no longer wired.
 //
 // UNSOLVED_PROBLEMS: []
 //

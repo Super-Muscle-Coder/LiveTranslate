@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Alert, AppShell, Button, Card, CardRow, EmptyNote, Heading, Icon, Panel, Select, SideNav, ThemeScope } from '../kit'
+import { Alert, AppShell, Button, Card, CardRow, Heading, Icon, Panel, Select, SideNav, ThemeScope } from '../kit'
 
 afterEach(cleanup)
 
@@ -228,14 +228,6 @@ describe('SideNav', () => {
 })
 
 describe('Button variants', () => {
-  it('icon-only: the label is the name and the tooltip, no text is drawn', () => {
-    render(<Button label="Làm mới" icon="refresh" iconOnly onPress={() => undefined} />)
-    const b = screen.getByRole('button', { name: 'Làm mới' })
-    expect(b.getAttribute('title')).toBe('Làm mới')
-    expect(b.textContent).toBe('')
-    expect(b.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
-  })
-
   it('busy: locked, aria-busy, a spinner and the busy text', () => {
     render(<Button label="Bắt đầu" busyLabel="Đang khởi động…" busy onPress={() => undefined} />)
     const b = screen.getByRole('button', { name: 'Đang khởi động…' }) as HTMLButtonElement
@@ -258,7 +250,7 @@ describe('Button variants', () => {
   })
 })
 
-describe('Alert, Card, Panel, Heading, Icon, EmptyNote, AppShell, ThemeScope', () => {
+describe('Alert, Card, Panel, Heading, Icon, AppShell, ThemeScope', () => {
   it('Alert: an alert with title, sentence, the way out and a closed manual section', () => {
     render(
       <Alert title="Không mở được micro" message="Windows có thể đang chặn." action={<Button label="Mở cài đặt" variant="warning" onPress={() => undefined} />} moreLabel="Làm thủ công">
@@ -315,11 +307,6 @@ describe('Alert, Card, Panel, Heading, Icon, EmptyNote, AppShell, ThemeScope', (
   it('Icon is decorative', () => {
     const { container } = render(<Icon name="mic" />)
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
-  })
-
-  it('EmptyNote is one sentence', () => {
-    render(<EmptyNote text="Chưa có gì." />)
-    expect(screen.getByText('Chưa có gì.').tagName).toBe('P')
   })
 
   it('AppShell puts the navigation and a main landmark side by side', () => {
