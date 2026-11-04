@@ -20,6 +20,7 @@ from tt_support import (
     Harness,
     SESSION_ID,
     begin_payload,
+    unwrap,
     hop,
     make_config,
     request_payload,
@@ -81,10 +82,10 @@ class Real:
         return self.router.begin_translation(begin_payload(hops, **kwargs))
 
     def say(self, text, segment_id=1):
-        return self.router.translate_sentence(request_payload(text, segment_id))
+        return unwrap(self.router.translate_sentence(request_payload(text, segment_id)))
 
     def end(self):
-        return self.router.end_translation({"session_id": SESSION_ID})
+        return self.router.end_translation({"session_id": SESSION_ID, "lane_id": 1})
 
 
 @pytest.mark.parametrize("direction,sentences", [(VI_EN, VI_SENTENCES), (EN_VI, EN_SENTENCES)])

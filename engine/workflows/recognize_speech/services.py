@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#004
-# last_updated_at: 2026-10-23T15:30:00+07:00
+# last_updated_by: coding-agent@2026-11-04#E014a
+# last_updated_at: 2026-11-04T18:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -26,6 +26,23 @@
 #       Khoảng chữ tạm tính theo thời gian âm thanh (mẫu đã nhận), không theo đồng hồ tường: next_due = mẫu hiện tại +
 #       kẹp(2 x thời gian giải mã, min, max). Test dùng đồng hồ giả chỉ chạy khi mô hình giả "giải mã" nên mọi khoảng
 #       cách đều xác định (300, 420, 810 ms với khối 30 ms).
+#
+#   - id: recognize_speech-EXP-005
+#     content: >
+#       Mọi vị trí bên trong một lần chạy (SampleBuffer, VAD, _Open) là mẫu CỤC BỘ tính từ khối đầu tiên của lần chạy; _origin là vị trí trong dòng của phiên
+#       ứng với mẫu cục bộ 0 và mọi đầu ra đổi về stream_ms của phiên qua _stream_ms. Khối đầu tiên đặt gốc, nên bắt đầu giữa dòng không đệm số 0 quãng đã trôi qua
+#       (E-013: 0,14 s ở 30 s ... 2,3 s ở 10 phút). Khoảng trống GIỮA CHỪNG (khối rơi ở capture_audio) vẫn được lấp số 0 như EXP-002.
+#   - id: recognize_speech-EXP-006
+#     content: >
+#       Cổng làn đi qua CHÍNH hàng đợi khối của từng lần chạy dưới dạng mục điều khiển (_Gate, vượt trần hàng đợi), và accept đưa khối cho MỌI lần chạy của phiên:
+#       làn đóng cổng bỏ khối khi xử lý. Nhờ vậy khối vào hàng trước lệnh đổi cổng được làn cũ xử lý hết, khối sau đó làn cũ bỏ, không cần khóa lúc xử lý
+#       và không rơi chunk (không audio_dropped). Làn bị đóng cổng chốt nốt đoạn dở bằng im lặng nội bộ (pause_settle_silence_ms, rồi xả nếu VAD chưa dứt), sau đó
+#       dựng VAD và bộ đệm mới và đặt lại gốc ở khối đầu sau khi mở cổng lại (quãng tạm dừng không bị đệm số 0).
+#   - id: recognize_speech-EXP-007
+#     content: >
+#       Nạp mô hình chạy dưới _load_lock, KHÔNG dưới _lock của bảng lần chạy: nếu không, nạp làn hai (vài giây) chặn accept của làn một và capture_audio rơi chunk.
+#       Bộ nhớ đệm không bỏ bản mô hình đang có lần chạy giữ (bỏ rồi nạp lại sẽ thành hai bản sao). VAD giữ trạng thái luồng nên mỗi lần chạy có bộ riêng;
+#       phần dùng chung là mô hình nhận dạng. Mỗi mô hình bọc _GuardedModel (khóa giải mã theo mô hình).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -62,6 +79,25 @@
 #       X1 end lấy lúc VAD báo đỏ; X2 không bỏ khối lặp đỏ. Sau khôi phục: 96 passed, 5 skipped.
 #     recorded_at: 2026-10-23T15:28:00+07:00
 #
+#   - claim: >
+#       E-014a-code (cloud, Linux, Python 3.13.18, ctranslate2 4.8.3, sherpa-onnx 1.13.8, numpy 1.26.4, pytest 9.1.1): pytest toàn bộ ba lần liên tiếp cho cùng kết quả;
+#       phần đỏ chỉ gồm test đối chiếu hợp đồng của phần E-014b. KHÔNG phải số đo hiệu năng (không đo gì).
+#     how: >
+#       cd engine && .venv/bin/python -m pytest -q   (x3)
+#     result: >
+#       Mốc đầu (trước khi sửa): 24 failed, 2163 passed, 48 skipped. Sau: 17 failed, 2224 passed, 48 skipped, ba lần như nhau. 17 đỏ = test hợp đồng của
+#       translate_live (6), publish_subtitles (3), manage_packs (3), manage_settings (2), export_diagnostics (1), contract_config (1), web/contract_coverage (1).
+#     recorded_at: 2026-11-04T18:00:00+07:00
+#   - claim: >
+#       Mười hai phép cắn (a)-(k) của plan 021c, tất cả bị test bắt.
+#     how: >
+#       Sửa tạm một dòng, chạy tests/recognize_speech tests/translate_text test_translate_live_lane và hai test hợp đồng, khôi phục tệp.
+#     result: >
+#       (a) đệm số 0 quãng trước: 8 đỏ; (b) stream_ms theo gốc cục bộ: 6 đỏ; (c) làn tạm dừng không chốt nốt: 6 đỏ; (d) làn tạm dừng vẫn mở đoạn: 5 đỏ;
+#       (e) bản sao thừa mô hình: 4 đỏ, (e2) bỏ bản mô hình đang được giữ: 1 đỏ; (f) end làn này kết thúc làn kia: 2 đỏ; (g) khóa toàn dịch vụ: 3 đỏ;
+#       (h) trung gian dịch hai lần: 1 đỏ; (i) bỏ đích: 3 đỏ; (j) bộ đếm segment_id ở recognize_speech: 1 đỏ; (k) translate_model_lock mặc định none: 2 đỏ.
+#     recorded_at: 2026-11-04T18:00:00+07:00
+#
 # NOTES:
 #   - content: >
 #       Quyết định R1-R15 của plan đã hiện thực nguyên văn. Điểm chọn thêm: R7 "common prefix" của partial_revised.count
@@ -96,6 +132,19 @@
 #       accept_audio là "khối rơi" ở phía capture. Chặn: việc ráp end-to-end (E-006). Giới hạn: một lần nhận dạng một lúc;
 #       sherpa_streaming chưa có adapter (422); tệp WAV thật chỉ kiểm bằng test_wavs của nhà phát hành (một giọng).
 #     written_at: 2026-10-23
+#   - content: >
+#       E-014a-code. Điểm chọn thêm: (a) làn đầu tiên của phiên là làn mở cổng mặc định (một làn chạy được không cần set_lane_gate; làn begin sau khi đã có cổng bắt đầu đóng);
+#       (b) một phiên tại một thời điểm: begin của phiên khác khi còn lần chạy là 409 như trước, begin trùng (session, lane) là 409; (c) set_lane_gate: phiên/làn lạ 404,
+#       làn đang lỗi hoặc đang end 409; (d) RecognizeSpeechRouter nhận segment_id_source(session_id, lane_id) làm đối số có tên (Main trao translate_live.allocate_segment_id);
+#       không trao thì dùng một bộ đếm riêng cho mỗi phiên; (e) detail của final_emitted là 'decode_ms=<x.y>;lane=<lane_id>' đúng hợp đồng 2.0.0; (f) hằng mới
+#       pause_settle_silence_ms = 700 (> vad_min_silence_ms); (g) số luồng OS: mỗi lần chạy một luồng nền, hai làn = hai luồng (test_two_lanes_use_two_background_threads);
+#       asr_threads do tuning của phiên quyết định, không đổi ở đây (chưa đo luồng OS với mô hình thật).
+#     written_at: 2026-11-04
+#   - content: >
+#       Chưa kiểm: gói/mô hình thật (VAD Silero thật có chốt đoạn bằng im lặng đệm như FakeVad không), micro thật, Windows thật, an toàn luồng sherpa-onnx khi hai
+#       lần chạy dùng chung CÙNG một mô hình (v2 không xảy ra; đã tuần tự hóa bằng _GuardedModel), số luồng OS với mô hình thật, bench: decode_ms_pattern của bench
+#       (khớp chặt '^decode_ms=(\d+\.\d)$') sẽ từ chối detail có ';lane=' nên bench cần cập nhật cùng hợp đồng 2.0.0 (ngoài làn này).
+#     written_at: 2026-11-04
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -104,6 +153,7 @@ import sys
 import threading
 import traceback
 from collections import OrderedDict
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -115,6 +165,7 @@ from .entities import (
     MODE_FINAL_ONLY,
     MODE_SEGMENT_REDECODE,
     SUPPORTED_ASR_ENGINES,
+    LaneGate,
     PackInvalid,
     PackRuntimeInfo,
     RecognitionBegin,
@@ -145,9 +196,49 @@ def _warn(message: str) -> None:
     print(f"recognize_speech: {message}", file=sys.stderr)
 
 
+@dataclass(frozen=True)
+class _Gate:
+    """Mục điều khiển trong hàng đợi của một lần chạy: đúng thứ tự so với các khối âm thanh đã vào hàng."""
+
+    open: bool
+
+
+class _RunQueue(queue.Queue):
+    """Hàng đợi khối âm thanh có trần; mục điều khiển (cổng) vượt qua trần để không bao giờ bị kẹt sau khối."""
+
+    def put_control(self, item) -> None:
+        with self.mutex:
+            self._put(item)
+            self.unfinished_tasks += 1
+            self.not_empty.notify()
+
+
+class _GuardedModel:
+    """Mô hình nhận dạng dùng chung: giải mã của các lần chạy dùng chung một bản được tuần tự hóa trên bản đó (không giữa các mô hình)."""
+
+    def __init__(self, model):
+        self._model = model
+        self._lock = threading.Lock()
+
+    def decode(self, samples: np.ndarray) -> str:
+        with self._lock:
+            return self._model.decode(samples)
+
+
+@dataclass
+class _SessionRuns:
+    """Các lần chạy của một phiên (mỗi làn một lần) và làn đang mở cổng."""
+
+    session_id: str
+    active_lane_id: int | None
+    runs: dict = field(default_factory=dict)
+    # Giữ khi đưa khối vào hàng của mọi lần chạy và khi đổi cổng: khối và mục cổng vào hàng theo cùng một thứ tự ở mọi làn.
+    order_lock: threading.Lock = field(default_factory=threading.Lock)
+
+
 class RecognizeSpeechService:
     def __init__(self, config: RecognizeSpeechConfig, event_log, partial_sink, final_sink, failure_sink,
-                 model_factory, vad_factory, clock):
+                 model_factory, vad_factory, clock, segment_id_source=None):
         self._config = config
         self._event_log = event_log
         self._partial_sink = partial_sink
@@ -156,58 +247,113 @@ class RecognizeSpeechService:
         self._model_factory = model_factory
         self._vad_factory = vad_factory
         self._clock = clock
+        self._segment_id_source = segment_id_source or self._own_segment_id
+        # _lock chỉ giữ rất ngắn (bảng lần chạy); nạp mô hình chạy dưới _load_lock để không chặn accept của làn khác.
         self._lock = threading.Lock()
-        self._run: _Run | None = None
+        self._load_lock = threading.Lock()
+        self._sessions: dict[str, _SessionRuns] = {}
+        self._pending: set[tuple[str, int]] = set()
         self._models: OrderedDict = OrderedDict()
+        self._own_ids: dict[str, int] = {}
         self._warned: set[str] = set()
 
-    # ---- ba điểm giao tiếp ----
+    # ---- bốn điểm giao tiếp ----
 
     def begin(self, request: RecognitionBegin) -> None:
-        with self._lock:
-            if self._run is not None:
-                raise RecognitionConflict("a recognition is already active")
+        key = (request.session_id, request.lane_id)
+        self._reserve(request, key)
+        try:
             self._check_packs(request)
             asr_files = self._config.pack_file_layouts[request.asr_pack.engine_type]["required_files"]
+            model_key, model = self._load_model(request, asr_files)
             vad_files = self._config.pack_file_layouts[ENGINE_SILERO_VAD]["required_files"]
-            model = self._load_model(request, asr_files)
-            try:
-                vad = self._vad_factory(request.vad_pack, vad_files, self._config)
-            except PackInvalid:
-                raise
-            except Exception as exc:
-                raise PackInvalid(f"cannot create vad: {type(exc).__name__}") from exc
-            run = _Run(self, request, model, vad)
+            vad = self._new_vad(request.vad_pack, vad_files)
+            run = _Run(self, request, model, model_key, vad,
+                       lambda: self._new_vad(request.vad_pack, vad_files))
+            with self._lock:
+                state = self._sessions.get(request.session_id)
+                if state is None:
+                    # Phiên chưa có cổng nào được đặt: làn đầu tiên của phiên là làn mở cổng (một làn chạy được không cần set_lane_gate).
+                    state = _SessionRuns(request.session_id, request.lane_id)
+                    self._sessions[request.session_id] = state
+                run.init_gate(state.active_lane_id == request.lane_id)
+                state.runs[request.lane_id] = run
+                self._pending.discard(key)
             run.start()
-            self._run = run
+        except BaseException:
+            with self._lock:
+                self._pending.discard(key)
+            raise
 
     def accept(self, session_id: str, seq: int, stream_ms: int, pcm: bytes) -> None:
         arrival = self._clock.now()
         with self._lock:
-            run = self._run
-            if run is None or run.session_id != session_id:
-                raise RecognitionConflict("no active recognition for this session")
-            if run.failed:
-                raise RecognitionConflict("recognition has failed")
-            if run.closing:
-                raise RecognitionConflict("recognition is ending")
-        try:
-            run.queue.put((seq, stream_ms, pcm, arrival), timeout=self._config.accept_block_timeout_ms / MS_PER_SECOND)
-        except queue.Full:
-            raise RecognitionConflict("recognition backlog full") from None
+            state = self._sessions.get(session_id)
+            runs = list(state.runs.values()) if state is not None else []
+        if state is None or not runs:
+            raise RecognitionConflict("no active recognition for this session")
+        if any(run.failed for run in runs):
+            raise RecognitionConflict("recognition has failed")
+        live = [run for run in runs if not run.closing]
+        if not live:
+            raise RecognitionConflict("recognition is ending")
+        timeout = self._config.accept_block_timeout_ms / MS_PER_SECOND
+        full = False
+        with state.order_lock:
+            # Mọi lần chạy đều nhận khối; lần chạy của làn đóng cổng bỏ khối khi xử lý (đúng thứ tự so với mục cổng), nên không rơi chunk.
+            for run in live:
+                try:
+                    run.queue.put((seq, stream_ms, pcm, arrival), timeout=timeout)
+                except queue.Full:
+                    full = True
+        if full:
+            raise RecognitionConflict("recognition backlog full")
 
-    def end(self, session_id: str) -> None:
+    def end(self, session_id: str, lane_id: int) -> None:
         with self._lock:
-            run = self._run
-            if run is None or run.session_id != session_id or run.closing:
+            state = self._sessions.get(session_id)
+            run = state.runs.get(lane_id) if state is not None else None
+            if run is None or run.closing:
                 raise RecognitionNotFound("no such recognition")
             run.closing = True
         run.join(self._config.end_join_timeout_ms / MS_PER_SECOND)
         with self._lock:
-            if self._run is run:
-                self._run = None
+            state = self._sessions.get(session_id)
+            if state is not None and state.runs.get(lane_id) is run:
+                del state.runs[lane_id]
+                if not state.runs:
+                    del self._sessions[session_id]
+                    self._own_ids.pop(session_id, None)
+
+    def set_gate(self, gate: LaneGate) -> None:
+        with self._lock:
+            state = self._sessions.get(gate.session_id)
+            if state is None:
+                raise RecognitionNotFound("no such session")
+            if gate.active_lane_id is not None:
+                target = state.runs.get(gate.active_lane_id)
+                if target is None:
+                    raise RecognitionNotFound("no such lane")
+                if target.failed or target.closing:
+                    raise RecognitionConflict("lane is failed or ending")
+            runs = list(state.runs.values())
+        with state.order_lock:
+            state.active_lane_id = gate.active_lane_id
+            for run in runs:
+                run.set_gate_open(run.lane_id == gate.active_lane_id)
 
     # ---- nội bộ ----
+
+    def _reserve(self, request: RecognitionBegin, key: tuple[str, int]) -> None:
+        with self._lock:
+            others = [sid for sid in self._sessions if sid != request.session_id]
+            others += [sid for sid, _ in self._pending if sid != request.session_id]
+            if others:
+                raise RecognitionConflict("a recognition of another session is already active")
+            state = self._sessions.get(request.session_id)
+            if key in self._pending or (state is not None and request.lane_id in state.runs):
+                raise RecognitionConflict("this lane already has a recognition")
+            self._pending.add(key)
 
     def _check_packs(self, request: RecognitionBegin) -> None:
         vad, asr = request.vad_pack, request.asr_pack
@@ -229,26 +375,55 @@ class RecognizeSpeechService:
             if missing:
                 raise PackInvalid(f"missing file: {missing[0]}")
 
+    def _new_vad(self, pack: PackRuntimeInfo, required_files: list[str]):
+        """VAD giữ trạng thái luồng nên mỗi lần chạy có bộ riêng (trọng số Silero nhỏ); mô hình nhận dạng mới là phần dùng chung."""
+        try:
+            return self._vad_factory(pack, required_files, self._config)
+        except PackInvalid:
+            raise
+        except Exception as exc:
+            raise PackInvalid(f"cannot create vad: {type(exc).__name__}") from exc
+
     def _load_model(self, request: RecognitionBegin, required_files: list[str]):
         pack = request.asr_pack
         threads = request.tuning.asr_threads
         key = (pack.pack_id, pack.version, pack.files_dir, threads)
-        if key in self._models:
-            self._models.move_to_end(key)
-            return self._models[key]
-        started = self._clock.now()
-        try:
-            model = self._model_factory(pack, required_files, threads, self._config)
-        except PackInvalid:
-            raise
-        except Exception as exc:
-            raise PackInvalid(f"cannot load model: {type(exc).__name__}") from exc
-        self._models[key] = model
-        while len(self._models) > self._config.model_cache_max:
-            self._models.popitem(last=False)
+        with self._load_lock:
+            if key in self._models:
+                self._models.move_to_end(key)
+                return key, self._models[key]
+            started = self._clock.now()
+            try:
+                model = _GuardedModel(self._model_factory(pack, required_files, threads, self._config))
+            except PackInvalid:
+                raise
+            except Exception as exc:
+                raise PackInvalid(f"cannot load model: {type(exc).__name__}") from exc
+            self._models[key] = model
+            self._evict(key)
         self.log(request.session_id, STAGE_PACK, "pack_loaded", detail=f"{pack.pack_id}@{pack.version}",
                  value_ms=(self._clock.now() - started) * MS_PER_SECOND)
-        return model
+        return key, model
+
+    def _evict(self, keep) -> None:
+        """Vượt trần thì bỏ bản cũ nhất KHÔNG có lần chạy nào đang giữ (bỏ bản đang dùng rồi nạp lại sẽ thành hai bản sao)."""
+        with self._lock:
+            in_use = {run.model_key for state in self._sessions.values() for run in state.runs.values()}
+        for key in list(self._models):
+            if len(self._models) <= self._config.model_cache_max:
+                break
+            if key not in in_use and key != keep:
+                del self._models[key]
+
+    def next_segment_id(self, session_id: str, lane_id: int) -> int:
+        return self._segment_id_source(session_id, lane_id)
+
+    def _own_segment_id(self, session_id: str, lane_id: int) -> int:
+        """Bộ đếm dự phòng khi bên ráp nối không trao nguồn segment_id (dùng riêng workflow này): một bộ đếm cho cả phiên, mọi làn."""
+        with self._lock:
+            value = self._own_ids.get(session_id, 0) + 1
+            self._own_ids[session_id] = value
+            return value
 
     def log(self, session_id: str, stage: str, event: str, **fields) -> None:
         try:
@@ -289,7 +464,7 @@ class RecognizeSpeechService:
 
 
 class _Open:
-    """Đoạn nói đang mở: vị trí đầu (mẫu tuyệt đối) và trạng thái chữ tạm."""
+    """Đoạn nói đang mở: vị trí đầu (mẫu cục bộ của lần chạy) và trạng thái chữ tạm."""
 
     def __init__(self, start: int, next_due: int):
         self.start = start
@@ -300,13 +475,19 @@ class _Open:
 
 
 class _Run:
-    """Một lần nhận dạng: hàng đợi, luồng nền, bộ đệm mẫu, VAD, đoạn đang mở."""
+    """Một lần nhận dạng của một làn: hàng đợi, luồng nền, bộ đệm mẫu, VAD, đoạn đang mở.
 
-    def __init__(self, service: RecognizeSpeechService, request: RecognitionBegin, model, vad):
+    Mọi vị trí bên trong (buffer, VAD, _Open) là mẫu CỤC BỘ tính từ mẫu đầu tiên của lần chạy (hoặc từ lúc mở cổng lại);
+    `self._origin` là vị trí mẫu trong dòng của phiên ứng với mẫu cục bộ 0. Mọi đầu ra đổi về stream_ms của phiên qua `_stream_ms`.
+    """
+
+    def __init__(self, service: RecognizeSpeechService, request: RecognitionBegin, model, model_key, vad, new_vad):
         self._svc = service
         self._cfg = service.config
         self._clock = service.clock
         self.session_id = request.session_id
+        self.lane_id = request.lane_id
+        self.model_key = model_key
         self._language = request.language
         self._needs_punctuation = request.asr_pack.needs_punctuation
         self._log_text = request.log_text
@@ -314,14 +495,20 @@ class _Run:
         self._partials = request.tuning.partials_enabled and request.asr_pack.commit_mode == MODE_SEGMENT_REDECODE
         self._model = model
         self._vad = vad
-        self.queue: queue.Queue = queue.Queue(maxsize=self._cfg.audio_queue_max_chunks)
+        self._new_vad = new_vad
+        self.queue: _RunQueue = _RunQueue(maxsize=self._cfg.audio_queue_max_chunks)
         self.failed = False
         self.closing = False
+        self.gate_open = True  # chỉ luồng nền đổi sau khi chạy; giá trị đầu do init_gate đặt
+        self._gate_requested = True
         self._buffer = SampleBuffer(self._cfg.ms_to_samples(self._cfg.audio_buffer_ms))
+        self._origin: int | None = None
         self._open: _Open | None = None
-        self._next_segment_id = 1
         self._last_end_ms: int | None = None
-        self._thread = threading.Thread(target=self._work, name=f"recognize-speech-{self.session_id}", daemon=True)
+        self._thread = threading.Thread(target=self._work, name=f"recognize-speech-{self.session_id}-{self.lane_id}", daemon=True)
+
+    def init_gate(self, value: bool) -> None:
+        self.gate_open = self._gate_requested = value
 
     def start(self) -> None:
         self._thread.start()
@@ -330,6 +517,13 @@ class _Run:
         self._thread.join(timeout_s)
         if self._thread.is_alive():
             _warn("recognition thread did not stop within end_join_timeout_ms")
+
+    def set_gate_open(self, value: bool) -> None:
+        """Gọi dưới order_lock của phiên: mục cổng vào hàng đúng sau các khối đã vào hàng, trước các khối sau đó."""
+        if value == self._gate_requested:
+            return
+        self._gate_requested = value
+        self.queue.put_control(_Gate(value))
 
     # ---- luồng nền ----
 
@@ -343,7 +537,10 @@ class _Run:
                     if self.closing:
                         break
                     continue
-                self._process(*item)
+                if isinstance(item, _Gate):
+                    self._on_gate(item.open)
+                else:
+                    self._process(*item)
             self._flush()
         except Exception as exc:
             self._fail(exc)
@@ -354,29 +551,69 @@ class _Run:
         self._svc.deliver("failure", self._svc.failure_sink,
                           make_failure(self.session_id, type(exc).__name__, self._last_end_ms))
 
+    def _stream_ms(self, local_samples: int) -> int:
+        """Vị trí trong dòng của phiên (ms) của một mẫu cục bộ."""
+        return self._cfg.samples_to_ms((self._origin or 0) + local_samples)
+
+    def _on_gate(self, value: bool) -> None:
+        if value == self.gate_open:
+            return
+        self.gate_open = value
+        if not value:
+            self._settle()
+
+    def _settle(self) -> None:
+        """Làn bị tạm dừng: chốt nốt đoạn đang dở bằng im lặng nội bộ (không rơi khối, không mở đoạn mới), rồi bắt đầu lại từ đầu.
+
+        Sau đó VAD và bộ đệm là bản mới và gốc dòng được đặt lại ở khối đầu tiên sau khi mở cổng lại, nên quãng đã tạm dừng
+        không bị đệm số 0 (cùng cơ chế với lần chạy bắt đầu giữa dòng).
+        """
+        if self._origin is not None:
+            cfg = self._cfg
+            budget = cfg.ms_to_samples(cfg.pause_settle_silence_ms)
+            step = cfg.samples_per_chunk
+            now = self._clock.now()
+            fed = 0
+            while (self._open is not None or self._vad.is_speech()) and fed < budget:
+                self._feed(np.zeros(step, dtype=np.float32), now)
+                fed += step
+                self._advance(settling=True)
+            if self._open is not None or self._vad.is_speech():
+                self._flush()
+        self._open = None
+        self._vad = self._new_vad()
+        self._buffer = SampleBuffer(self._cfg.ms_to_samples(self._cfg.audio_buffer_ms))
+        self._origin = None
+
     def _process(self, seq: int, stream_ms: int, pcm: bytes, arrival: float) -> None:
+        if not self.gate_open:
+            return
         cfg = self._cfg
         position = stream_ms * cfg.samples_per_ms
+        if self._origin is None:
+            # Lần chạy bắt đầu (hoặc mở cổng lại) giữa dòng: gốc riêng, không đệm số 0 cho quãng đã trôi qua.
+            self._origin = position
+        local = position - self._origin
         fed = self._buffer.total
-        if position < fed:
+        if local < fed:
             self._svc.warn_once("backwards_chunk", "chunk with seq going backwards or repeated was dropped")
             return
-        if position > fed:
-            self._feed(np.zeros(position - fed, dtype=np.float32), arrival)
+        if local > fed:
+            self._feed(np.zeros(local - fed, dtype=np.float32), arrival)
         samples = np.frombuffer(pcm, dtype=PCM_DTYPE).astype(np.float32) / PCM_FULL_SCALE
         self._feed(samples, arrival)
-        self._last_end_ms = cfg.samples_to_ms(self._buffer.total)
+        self._last_end_ms = self._stream_ms(self._buffer.total)
         self._advance()
 
     def _feed(self, samples: np.ndarray, arrival: float) -> None:
         self._buffer.append(samples, arrival)
         self._vad.accept(samples)
 
-    def _advance(self) -> None:
+    def _advance(self, settling: bool = False) -> None:
         for start, end in self._vad.pop_completed():
             self._on_vad_complete(start, end)
         speaking = self._vad.is_speech()
-        if self._open is None and speaking:
+        if self._open is None and speaking and not settling:
             start = self._vad.current_start()
             if start is None:
                 start = max(self._buffer.total - self._cfg.samples_per_chunk, 0)
@@ -385,7 +622,8 @@ class _Run:
             self._close_open(self._buffer.total)
         if self._open is not None:
             self._maybe_force_cut()
-            self._maybe_partial()
+            if not settling:
+                self._maybe_partial()
 
     def _flush(self) -> None:
         self._vad.flush()
@@ -401,7 +639,7 @@ class _Run:
 
     def _open_segment(self, start: int) -> _Open:
         self._open = _Open(start, self._first_due(start))
-        self._svc.log(self.session_id, STAGE_VAD, "speech_start", stream_ms=self._cfg.samples_to_ms(start))
+        self._svc.log(self.session_id, STAGE_VAD, "speech_start", stream_ms=self._stream_ms(start))
         return self._open
 
     def _on_vad_complete(self, start: int, end: int) -> None:
@@ -413,7 +651,7 @@ class _Run:
         segment = self._open
         end = max(end, segment.start)
         cfg = self._cfg
-        self._svc.log(self.session_id, STAGE_VAD, "speech_end", stream_ms=cfg.samples_to_ms(end),
+        self._svc.log(self.session_id, STAGE_VAD, "speech_end", stream_ms=self._stream_ms(end),
                       value_ms=float(cfg.samples_to_ms(end - segment.start)))
         self._commit(segment, end, forced=False)
         self._open = None
@@ -428,7 +666,7 @@ class _Run:
         cut = find_cut_point(self._buffer.get(window_start, total), window_start, cfg.ms_to_samples(cfg.forced_cut_frame_ms))
         if cut <= segment.start:
             return
-        self._svc.log(self.session_id, STAGE_VAD, "forced_cut", stream_ms=cfg.samples_to_ms(cut))
+        self._svc.log(self.session_id, STAGE_VAD, "forced_cut", stream_ms=self._stream_ms(cut))
         self._commit(segment, cut, forced=True)
         self._open = _Open(cut, self._first_due(cut))
 
@@ -456,9 +694,9 @@ class _Run:
         segment.update_index += 1
         previous = segment.last_text
         stable = stable_prefix_length(previous, text)
-        start_ms = cfg.samples_to_ms(segment.start)
+        start_ms = self._stream_ms(segment.start)
         self._svc.deliver("partial", self._svc.partial_sink, make_partial(
-            self.session_id, segment.segment_id, self._language, text, stable, start_ms, segment.update_index))
+            self.session_id, self.lane_id, segment.segment_id, self._language, text, stable, start_ms, segment.update_index))
         self._svc.log(self.session_id, STAGE_ASR, "partial_emitted", segment_id=segment.segment_id, stream_ms=start_ms,
                       count=segment.update_index, value_ms=self._latency_ms(segment.start),
                       text=text if self._log_text else None)
@@ -483,17 +721,16 @@ class _Run:
             if not text:
                 return
             segment.segment_id = self._allocate_segment_id()
-        start_ms, end_ms = cfg.samples_to_ms(segment.start), cfg.samples_to_ms(end)
+        start_ms, end_ms = self._stream_ms(segment.start), self._stream_ms(end)
         self._svc.deliver("final", self._svc.final_sink, make_final(
-            self.session_id, segment.segment_id, self._language, text, start_ms, end_ms, forced))
+            self.session_id, self.lane_id, segment.segment_id, self._language, text, start_ms, end_ms, forced))
         self._svc.log(self.session_id, STAGE_ASR, "final_emitted", segment_id=segment.segment_id, stream_ms=end_ms,
-                      value_ms=self._latency_ms(min(end, self._buffer.total - 1)), detail=f"decode_ms={decode_ms:.1f}",
+                      value_ms=self._latency_ms(min(end, self._buffer.total - 1)),
+                      detail=f"decode_ms={decode_ms:.1f};lane={self.lane_id}",
                       text=text if self._log_text else None)
 
     def _allocate_segment_id(self) -> int:
-        segment_id = self._next_segment_id
-        self._next_segment_id += 1
-        return segment_id
+        return self._svc.next_segment_id(self.session_id, self.lane_id)
 
     def _latency_ms(self, position: int) -> float | None:
         arrival = self._buffer.arrival_of(position)

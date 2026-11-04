@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-10-31#E009g
-# last_updated_at: 2026-10-31T21:00:00+07:00
+# last_updated_by: coding-agent@2026-11-04#E014a
+# last_updated_at: 2026-11-04T18:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -52,6 +52,16 @@
 #       ứng dụng, view=subtitles_only) hiện 3 câu vi và 3 bản dịch en, summary source_ended final 3 translated 3, 11 dòng
 #       ui_rendered, thoát 0.
 #     recorded_at: 2026-10-27T09:34:00+07:00
+#
+#   - claim: >
+#       E-014a-code (cloud, Linux, Python 3.13.18, ctranslate2 4.8.3, sherpa-onnx 1.13.8, numpy 1.26.4, pytest 9.1.1): pytest toàn bộ ba lần liên tiếp cho cùng kết quả;
+#       phần đỏ chỉ gồm test đối chiếu hợp đồng của phần E-014b. KHÔNG phải số đo hiệu năng (không đo gì).
+#     how: >
+#       cd engine && .venv/bin/python -m pytest -q   (x3)
+#     result: >
+#       Mốc đầu (trước khi sửa): 24 failed, 2163 passed, 48 skipped. Sau: 17 failed, 2224 passed, 48 skipped, ba lần như nhau. 17 đỏ = test hợp đồng của
+#       translate_live (6), publish_subtitles (3), manage_packs (3), manage_settings (2), export_diagnostics (1), contract_config (1), web/contract_coverage (1).
+#     recorded_at: 2026-11-04T18:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -174,6 +184,9 @@
 #       test_desktop_mode_not_available -> test_desktop_mode_rejects_a_subcommand_without_opening_a_window; test_decoy_local_appdata_untouched
 #       không chạy --mode desktop nữa (nó sẽ mở cửa sổ thật; phần data_root của desktop do tests/desktop và e2e phủ).
 #     written_at: 2026-10-31
+#   - content: >
+#       E-014a-code: recognize_speech nhận segment_id_source = translate_live.allocate_segment_id (qua live.target, ràng muộn) và PipelinePorts có set_lane_gate = recognize.set_lane_gate.
+#     written_at: 2026-11-04
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -454,6 +467,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     recognize = RecognizeSpeechRouter(
         RecognizeSpeechConfig.from_values(pcm, layouts, recognize_adapters.read_workflow_configs()), log,
         live.sink("on_partial_segment"), live.sink("on_final_segment"), live.sink("on_recognition_failure"),
+        segment_id_source=lambda session_id, lane_id: live.target.allocate_segment_id(session_id, lane_id),
     )
     capture = CaptureAudioRouter(
         CaptureAudioConfig.from_values(pcm, capture_adapters.read_workflow_configs()), log,
@@ -462,6 +476,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     ports = PipelinePorts(
         resolve_route=packs.resolve_route, start_capture=capture.start_capture, stop_capture=capture.stop_capture,
         begin_recognition=recognize.begin_recognition, end_recognition=recognize.end_recognition,
+        set_lane_gate=recognize.set_lane_gate,
         begin_translation=translate.begin_translation, translate_sentence=translate.translate_sentence,
         end_translation=translate.end_translation, publish_item=publish.publish_item, publish_notice=publish.publish_notice,
         wait_for_subscriber=publish.wait_for_subscriber,

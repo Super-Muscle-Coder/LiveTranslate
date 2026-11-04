@@ -159,10 +159,11 @@ def pack_info(files_dir, *, kind, engine_type, commit_mode=None, needs_punctuati
 
 
 def begin_payload(root: Path, *, language="vi", needs_punctuation=False, commit_mode="segment_redecode",
-                  partials=True, pmin=300, pmax=800, log_text=False, asr_threads=2, session_id=SESSION_ID) -> dict:
+                  partials=True, pmin=300, pmax=800, log_text=False, asr_threads=2, session_id=SESSION_ID, lane_id=1) -> dict:
     vad_dir, asr_dir = make_pack_dirs(root)
     return {
         "session_id": session_id,
+        "lane_id": lane_id,
         "language": language,
         "vad_pack": pack_info(vad_dir, kind="vad", engine_type="silero_vad", pack_id="vad"),
         "asr_pack": pack_info(asr_dir, kind="asr", engine_type="sherpa_offline_transducer", commit_mode=commit_mode,
@@ -231,8 +232,8 @@ class Harness:
                 per_chunk(first_seq + i)
         return first_seq + n
 
-    def end(self):
-        return self.router.end_recognition({"session_id": SESSION_ID})
+    def end(self, lane_id=1):
+        return self.router.end_recognition({"session_id": SESSION_ID, "lane_id": lane_id})
 
     def cleanup(self):
         try:

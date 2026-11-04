@@ -98,6 +98,7 @@ class PipelinePorts:
     stop_capture: Callable
     begin_recognition: Callable
     end_recognition: Callable
+    set_lane_gate: Callable
     begin_translation: Callable
     translate_sentence: Callable
     end_translation: Callable
@@ -140,11 +141,20 @@ class Pipeline:
     def begin_translation(self, request: dict) -> None:
         self._call("begin_translation", request)
 
-    def translate_sentence(self, request: dict) -> dict:
+    def set_lane_gate(self, request: dict) -> None:
+        self._call("set_lane_gate", request)
+
+    def translate_sentence(self, request: dict) -> list[dict]:
+        """Một bản dịch cho mỗi đích của làn (list[translated_segment]); phần tử hỏng hình dạng là PortFailure(500)."""
         body = self._call("translate_sentence", request)
-        if not isinstance(body, dict) or not set(TRANSLATED_SEGMENT_KEYS) <= set(body):
+        if not isinstance(body, list):
             raise PortFailure(500, None)
-        return {k: body[k] for k in TRANSLATED_SEGMENT_KEYS}
+        items = []
+        for item in body:
+            if not isinstance(item, dict) or not set(TRANSLATED_SEGMENT_KEYS) <= set(item):
+                raise PortFailure(500, None)
+            items.append({k: item[k] for k in TRANSLATED_SEGMENT_KEYS})
+        return items
 
     def end_translation(self, request: dict) -> None:
         self._call("end_translation", request)

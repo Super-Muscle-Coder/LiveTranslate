@@ -51,21 +51,24 @@ def test_enum_values_match_contract():
 def test_endpoint_keys_are_router_methods_and_addresses_match():
     endpoints = _endpoints()
     public = {n for n, _ in inspect.getmembers(RecognizeSpeechRouter, inspect.isfunction) if not n.startswith("_")}
-    assert set(endpoints) == public == {"begin_recognition", "accept_audio", "end_recognition"}
+    assert set(endpoints) == public == {"begin_recognition", "accept_audio", "end_recognition", "set_lane_gate"}
     assert {k: e["address"] for k, e in endpoints.items()} == {
         "begin_recognition": "begin_recognition", "accept_audio": "accept_audio_chunk", "end_recognition": "end_recognition",
+        "set_lane_gate": "set_lane_gate",
     }
     for endpoint in endpoints.values():
         assert endpoint["form"] == "in_process"
     assert endpoints["begin_recognition"]["called_by"] == ["translate_live"]
     assert endpoints["accept_audio"]["called_by"] == ["capture_audio"]
     assert endpoints["end_recognition"]["called_by"] == ["translate_live"]
+    assert endpoints["set_lane_gate"]["called_by"] == ["translate_live"]
 
 
 def test_declared_labels_and_error_codes():
     endpoints = _endpoints()
     assert {k: set(e["output"]) for k, e in endpoints.items()} == {
         "begin_recognition": {200, 409, 422}, "accept_audio": {200, 409}, "end_recognition": {200, 404},
+        "set_lane_gate": {200, 404, 409},
     }
     codes = {e["code"] for e in load_api_contract()["clause_a_common"]["error_codes"]}
     from workflows.recognize_speech import routers
@@ -74,6 +77,8 @@ def test_declared_labels_and_error_codes():
     assert endpoints["begin_recognition"]["output"][409]["code"] == routers.ERR_CONFLICT
     assert endpoints["begin_recognition"]["output"][422]["code"] == routers.ERR_PACK_INVALID
     assert endpoints["end_recognition"]["output"][404]["code"] == routers.ERR_NOT_FOUND
+    assert endpoints["set_lane_gate"]["output"][404]["code"] == routers.ERR_NOT_FOUND
+    assert endpoints["set_lane_gate"]["output"][409]["code"] == routers.ERR_CONFLICT
 
 
 def test_sink_targets_exist_in_translate_live_contract():
@@ -112,7 +117,7 @@ def test_every_returned_label_is_declared_and_outputs_have_contract_shape(tmp_pa
     declared = {key: {label for label in e["output"]} | IMPLICIT_LABELS for key, e in endpoints.items()}
     try:
         assert h.router.accept_audio(chunk_payload(0))[0] == 409 and 409 in declared["accept_audio"]
-        code, body = h.router.end_recognition({"session_id": SESSION_ID})
+        code, body = h.router.end_recognition({"session_id": SESSION_ID, "lane_id": 1})
         assert code == 404 and code in declared["end_recognition"] and set(body) == ERROR_KEYS
         broken = {**begin_payload(tmp_path), "language": "zz"}
         code, body = h.router.begin_recognition(broken)

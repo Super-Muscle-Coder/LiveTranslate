@@ -2,8 +2,8 @@
 # workflow: translate_text
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-31#015
-# last_updated_at: 2026-10-31T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-04#E014a
+# last_updated_at: 2026-11-04T18:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_text-EXP-001
@@ -32,6 +32,17 @@
 #       sentencepiece 0.2.2 trên Windows không mở được đường dẫn không ASCII: Ct2Translator.load đọc tệp .model bằng Python
 #       (open rb) rồi SentencePieceProcessor(model_proto=bytes); lỗi đọc hoặc nội dung hỏng là PackInvalid không kèm đường dẫn.
 #       CTranslate2 và sherpa-onnx nạp được thư mục có dấu (kiểm e2e E-009f). Không chép mô hình sang thư mục tạm ASCII.
+#
+#   - id: translate_text-EXP-006
+#     content: >
+#       Một câu của một làn dịch sang mọi đích (translation_target). Kết quả từng chặng dùng chung trong MỘT lần translate_sentence theo khóa (mô hình, chiều, chuỗi vào chặng):
+#       đích đi qua tiếng Anh dịch ra tiếng Anh đúng một lần nếu chuỗi vào giống nhau; nếu một đích che thuật ngữ còn đích kia không thì chuỗi vào khác nhau và KHÔNG dùng chung
+#       (đúng hơn là nhanh hơn). Không giữ bộ nhớ giữa các câu.
+#   - id: translate_text-EXP-007
+#     content: >
+#       _lock chỉ bảo vệ bảng lần chạy và không bao giờ được giữ khi nạp mô hình hay khi dịch (nạp làn hai ở nền không được chặn làn một đang dịch). Khóa dịch theo MÔ HÌNH
+#       (translate_model_lock = "per_model", mặc định an toàn vì G0 chưa đo an toàn luồng CTranslate2): hai làn khác mô hình dịch song song, cùng mô hình thì tuần tự.
+#       "none" chỉ bật sau G0 đạt. Bộ nhớ đệm không bỏ bản mô hình đang có lần chạy giữ (kẻo hai bản sao, hai khóa).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -74,6 +85,25 @@
 #       M7 ghi text khi log_text=false: đỏ. Sau khôi phục xanh.
 #     recorded_at: 2026-10-23T15:22:00+07:00
 #
+#   - claim: >
+#       E-014a-code (cloud, Linux, Python 3.13.18, ctranslate2 4.8.3, sherpa-onnx 1.13.8, numpy 1.26.4, pytest 9.1.1): pytest toàn bộ ba lần liên tiếp cho cùng kết quả;
+#       phần đỏ chỉ gồm test đối chiếu hợp đồng của phần E-014b. KHÔNG phải số đo hiệu năng (không đo gì).
+#     how: >
+#       cd engine && .venv/bin/python -m pytest -q   (x3)
+#     result: >
+#       Mốc đầu (trước khi sửa): 24 failed, 2163 passed, 48 skipped. Sau: 17 failed, 2224 passed, 48 skipped, ba lần như nhau. 17 đỏ = test hợp đồng của
+#       translate_live (6), publish_subtitles (3), manage_packs (3), manage_settings (2), export_diagnostics (1), contract_config (1), web/contract_coverage (1).
+#     recorded_at: 2026-11-04T18:00:00+07:00
+#   - claim: >
+#       Mười hai phép cắn (a)-(k) của plan 021c, tất cả bị test bắt.
+#     how: >
+#       Sửa tạm một dòng, chạy tests/recognize_speech tests/translate_text test_translate_live_lane và hai test hợp đồng, khôi phục tệp.
+#     result: >
+#       (a) đệm số 0 quãng trước: 8 đỏ; (b) stream_ms theo gốc cục bộ: 6 đỏ; (c) làn tạm dừng không chốt nốt: 6 đỏ; (d) làn tạm dừng vẫn mở đoạn: 5 đỏ;
+#       (e) bản sao thừa mô hình: 4 đỏ, (e2) bỏ bản mô hình đang được giữ: 1 đỏ; (f) end làn này kết thúc làn kia: 2 đỏ; (g) khóa toàn dịch vụ: 3 đỏ;
+#       (h) trung gian dịch hai lần: 1 đỏ; (i) bỏ đích: 3 đỏ; (j) bộ đếm segment_id ở recognize_speech: 1 đỏ; (k) translate_model_lock mặc định none: 2 đỏ.
+#     recorded_at: 2026-11-04T18:00:00+07:00
+#
 # NOTES:
 #   - content: >
 #       T1-T8 của plan hiện thực nguyên văn. Điểm chọn thêm: (a) hops dài hơn 2 hoặc rỗng hoặc không nối nhau là ValueError ở
@@ -103,9 +133,15 @@
 #       ngoại lệ, giá trị không phải bool -> coi như true, một dòng stderr không chữ. Thay ghi chú cũ (2) 'glossary_enabled không tới
 #       được translate_text'. Hiệu chuẩn cũng theo cờ vì đi qua begin_translation. Harness test có glossary_enabled/settings_lookup.
 #     written_at: 2026-10-27
+#   - content: >
+#       E-014a-code. Cách bật không khóa: sửa engine/workflows/translate_text/configs.toml thành translate_model_lock = "none" SAU KHI Cổng G0 (plan 021g) đạt; giá trị khác hai
+#       giá trị hợp lệ là ValueError lúc dựng cấu hình. begin_translation: targets rỗng, đích trùng target_lang, nguồn khác nhau giữa các đích, chặng cuối không tới target_lang,
+#       lane_id < 1 đều là ValueError ở Routers. glossary_enabled vẫn đọc đúng một lần mỗi begin_translation (mỗi làn một lần). Log translate_done: mỗi đích một sự kiện.
+#     written_at: 2026-11-04
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
+import contextlib
 import sys
 import threading
 from collections import OrderedDict
@@ -115,6 +151,7 @@ from .adapters import ROLE_CT2_OPTIONS, missing_files, read_json_in_pack, role_f
 from .entities import (
     ENGINE_CT2_SEQ2SEQ,
     KIND_MT,
+    MODEL_LOCK_NONE,
     Ct2Options,
     Direction,
     PackInvalid,
@@ -125,6 +162,7 @@ from .entities import (
     TranslationConflict,
     TranslationNotFound,
     TranslationRequest,
+    TranslationTarget,
     count_broken_placeholders,
     expand_template,
     make_translated_segment,
@@ -153,16 +191,24 @@ def _warn(message: str) -> None:
 class _Hop:
     direction: Direction
     model: object
+    model_key: tuple
     source_prefix: str
     strip_prefixes: tuple
+
+
+@dataclass(frozen=True)
+class _Target:
+    target_lang: str
+    hops: tuple
+    terms: tuple
 
 
 @dataclass
 class _Run:
     session_id: str
-    hops: tuple
+    lane_id: int
+    targets: tuple
     log_text: bool
-    terms: tuple
 
 
 class TranslateTextService:
@@ -174,54 +220,86 @@ class TranslateTextService:
         self._model_factory = model_factory
         self._clock = clock
         self._placeholder_re = placeholder_regex(config.placeholder_template)
+        # _lock chỉ bảo vệ bảng lần chạy và được giữ rất ngắn: KHÔNG giữ khi nạp mô hình hay khi dịch, nên làn này dịch/nạp không chặn làn kia.
         self._lock = threading.Lock()
-        self._run: _Run | None = None
+        self._load_lock = threading.Lock()
+        self._runs: dict[tuple[str, int], _Run] = {}
+        self._pending: set[tuple[str, int]] = set()
         self._models: OrderedDict = OrderedDict()
+        self._model_locks: dict[tuple, threading.Lock] = {}
         self._warned: set[str] = set()
 
     # ---- ba điểm giao tiếp ----
 
     def begin(self, request: TranslationBegin) -> None:
-        with self._lock:
-            if self._run is not None:
-                raise TranslationConflict("a translation is already active")
-            hops = tuple(self._prepare_hop(request, hop) for hop in request.hops)
-            terms = self._applicable_terms(request.hops) if self._glossary_enabled() else ()
-            self._run = _Run(request.session_id, hops, request.log_text, terms)
+        key = (request.session_id, request.lane_id)
+        self._reserve(request, key)
+        try:
+            glossary_enabled = self._glossary_enabled()
+            targets = tuple(self._prepare_target(request, target, glossary_enabled) for target in request.targets)
+            with self._lock:
+                self._runs[key] = _Run(request.session_id, request.lane_id, targets, request.log_text)
+                self._pending.discard(key)
+        except BaseException:
+            with self._lock:
+                self._pending.discard(key)
+            raise
 
-    def translate(self, request: TranslationRequest) -> dict:
+    def translate(self, request: TranslationRequest) -> list[dict]:
         with self._lock:
-            run = self._run
-            if run is None or run.session_id != request.session_id:
-                raise TranslationConflict("no such active translation")
-            target_lang = run.hops[-1].direction.target_lang
-            text = request.text.strip()
-            if not text:
-                return make_translated_segment(run.session_id, request.segment_id, target_lang, "")
-            started = self._clock.now()
-            masked = mask_terms(text, run.terms, self._config.placeholder_template)
-            output = self._translate_hops(run, masked.text)
-            if masked.targets:
-                broken = count_broken_placeholders(output, len(masked.targets), self._placeholder_re)
-                if broken:
-                    self._log(run, STAGE_MT, "placeholder_broken", segment_id=request.segment_id, count=broken)
-                    output = self._translate_hops(run, text)
-                else:
-                    output = restore_terms(output, masked.targets, self._placeholder_re)
-            self._log(
-                run, STAGE_MT, "translate_done", segment_id=request.segment_id,
-                value_ms=(self._clock.now() - started) * MS_PER_SECOND, count=len(run.hops),
-                text=output if run.log_text else None,
-            )
-            return make_translated_segment(run.session_id, request.segment_id, target_lang, output)
+            run = self._runs.get((request.session_id, request.lane_id))
+        if run is None:
+            raise TranslationConflict("no such active translation")
+        text = request.text.strip()
+        if not text:
+            return [make_translated_segment(run.session_id, run.lane_id, request.segment_id, t.target_lang, "") for t in run.targets]
+        # Kết quả của từng chặng dùng chung giữa các đích của CÙNG MỘT câu: khóa là (mô hình, chiều, chuỗi vào chặng).
+        # Đường qua tiếng Anh (vi -> en -> xx) nhờ vậy dịch ra tiếng Anh đúng một lần cho mọi đích có cùng chuỗi vào.
+        shared: dict = {}
+        return [self._translate_target(run, target, request, text, shared) for target in run.targets]
 
-    def end(self, session_id: str) -> None:
+    def end(self, session_id: str, lane_id: int) -> None:
         with self._lock:
-            if self._run is None or self._run.session_id != session_id:
+            if (session_id, lane_id) not in self._runs:
                 raise TranslationNotFound("no such active translation")
-            self._run = None
+            del self._runs[(session_id, lane_id)]
 
-    # ---- chuẩn bị chặng (T1, T2) ----
+    # ---- dịch một đích ----
+
+    def _translate_target(self, run: _Run, target: _Target, request: TranslationRequest, text: str, shared: dict) -> dict:
+        started = self._clock.now()
+        masked = mask_terms(text, target.terms, self._config.placeholder_template)
+        output = self._translate_hops(target.hops, masked.text, shared)
+        if masked.targets:
+            broken = count_broken_placeholders(output, len(masked.targets), self._placeholder_re)
+            if broken:
+                self._event(run.session_id, STAGE_MT, "placeholder_broken", segment_id=request.segment_id, count=broken)
+                output = self._translate_hops(target.hops, text, shared)
+            else:
+                output = restore_terms(output, masked.targets, self._placeholder_re)
+        self._event(
+            run.session_id, STAGE_MT, "translate_done", segment_id=request.segment_id,
+            value_ms=(self._clock.now() - started) * MS_PER_SECOND, count=len(target.hops),
+            text=output if run.log_text else None,
+        )
+        return make_translated_segment(run.session_id, run.lane_id, request.segment_id, target.target_lang, output)
+
+    # ---- chuẩn bị đích và chặng (T1, T2) ----
+
+    def _reserve(self, request: TranslationBegin, key: tuple[str, int]) -> None:
+        with self._lock:
+            others = {sid for sid, _ in self._runs if sid != request.session_id}
+            others |= {sid for sid, _ in self._pending if sid != request.session_id}
+            if others:
+                raise TranslationConflict("a translation of another session is already active")
+            if key in self._runs or key in self._pending:
+                raise TranslationConflict("this lane already has a translation")
+            self._pending.add(key)
+
+    def _prepare_target(self, request: TranslationBegin, target: TranslationTarget, glossary_enabled: bool) -> _Target:
+        hops = tuple(self._prepare_hop(request, hop) for hop in target.hops)
+        terms = self._applicable_terms(target.hops) if glossary_enabled else ()
+        return _Target(target.target_lang, hops, terms)
 
     def _prepare_hop(self, request: TranslationBegin, hop: RouteHop) -> _Hop:
         pack = hop.pack
@@ -234,11 +312,12 @@ class TranslateTextService:
         if lacking:
             raise PackInvalid(f"pack is missing files: {', '.join(lacking)}")
         options = self._read_options(pack, required)
-        model = self._load_model(request, pack, required)
+        model_key, model = self._load_model(request, pack, required)
         source, target = hop.hop_direction.source_lang, hop.hop_direction.target_lang
         return _Hop(
             direction=hop.hop_direction,
             model=model,
+            model_key=model_key,
             source_prefix=expand_template(options.source_prefix_template, source, target),
             strip_prefixes=tuple(expand_template(t, source, target) for t in options.strip_output_prefix_templates),
         )
@@ -249,29 +328,41 @@ class TranslateTextService:
     def _load_model(self, request: TranslationBegin, pack: PackRuntimeInfo, required: list[str]):
         threads = max(1, request.tuning.mt_threads)
         key = (pack.pack_id, pack.version, pack.files_dir, threads)
-        if key in self._models:
-            self._models.move_to_end(key)
-            return self._models[key]
-        started = self._clock.now()
-        try:
-            model = self._model_factory(pack, required, threads, self._config)
-        except PackInvalid:
-            raise
-        except Exception as exc:
-            raise PackInvalid(f"cannot load model: {type(exc).__name__}") from exc
-        self._models[key] = model
-        while len(self._models) > self._config.model_cache_max:
-            self._models.popitem(last=False)
+        with self._load_lock:
+            if key in self._models:
+                self._models.move_to_end(key)
+                return key, self._models[key]
+            started = self._clock.now()
+            try:
+                model = self._model_factory(pack, required, threads, self._config)
+            except PackInvalid:
+                raise
+            except Exception as exc:
+                raise PackInvalid(f"cannot load model: {type(exc).__name__}") from exc
+            self._models[key] = model
+            self._model_locks.setdefault(key, threading.Lock())
+            self._evict(key)
         self._event(
             request.session_id, STAGE_PACK, "pack_loaded", detail=f"{pack.pack_id}@{pack.version}",
             value_ms=(self._clock.now() - started) * MS_PER_SECOND,
         )
-        return model
+        return key, model
+
+    def _evict(self, keep: tuple) -> None:
+        """Vượt trần thì bỏ bản cũ nhất KHÔNG có lần chạy nào đang giữ (bỏ bản đang dùng rồi nạp lại sẽ thành hai bản sao, hai khóa)."""
+        with self._lock:
+            in_use = {hop.model_key for run in self._runs.values() for target in run.targets for hop in target.hops}
+        for key in list(self._models):
+            if len(self._models) <= self._config.model_cache_max:
+                break
+            if key not in in_use and key != keep:
+                del self._models[key]
+                self._model_locks.pop(key, None)
 
     # ---- thuật ngữ (T5) ----
 
     def _glossary_enabled(self) -> bool:
-        """user_settings.glossary_enabled, đọc đúng một lần mỗi phiên (begin). Lỗi/nhãn khác 200/giá trị lạ -> true (mặc định)."""
+        """user_settings.glossary_enabled, đọc đúng một lần mỗi begin_translation. Lỗi/nhãn khác 200/giá trị lạ -> true (mặc định)."""
         try:
             label, settings = self._settings_lookup()
         except Exception as exc:
@@ -310,24 +401,31 @@ class TranslateTextService:
 
     # ---- dịch (T3) ----
 
-    def _translate_hops(self, run: _Run, text: str) -> str:
-        for hop in run.hops:
-            text = self._translate_hop(hop, text)
+    def _translate_hops(self, hops: tuple, text: str, shared: dict) -> str:
+        for hop in hops:
+            memo_key = (hop.model_key, hop.direction, text)
+            if memo_key not in shared:
+                shared[memo_key] = self._translate_hop(hop, text)
+            text = shared[memo_key]
         return text
 
     def _translate_hop(self, hop: _Hop, text: str) -> str:
         parts = split_long(text, lambda piece: len(hop.model.encode(piece)), self._config.max_input_tokens)
         return " ".join(self._translate_piece(hop, part) for part in parts)
 
+    def _model_guard(self, hop: _Hop):
+        """Khóa theo mô hình (mặc định) hoặc không khóa. Hai đích/làn khác mô hình không chặn nhau; cùng mô hình thì tuần tự."""
+        if self._config.translate_model_lock == MODEL_LOCK_NONE:
+            return contextlib.nullcontext()
+        return self._model_locks.setdefault(hop.model_key, threading.Lock())
+
     def _translate_piece(self, hop: _Hop, text: str) -> str:
         tokens = hop.model.encode(hop.source_prefix + text) + [self._config.end_of_sequence]
-        output = hop.model.decode(hop.model.translate_tokens(tokens))
+        with self._model_guard(hop):
+            output = hop.model.decode(hop.model.translate_tokens(tokens))
         return strip_output_prefix(output, hop.strip_prefixes, self._config.max_prefix_strips)
 
     # ---- nhật ký ----
-
-    def _log(self, run: _Run, stage: str, event: str, **fields) -> None:
-        self._event(run.session_id, stage, event, **fields)
 
     def _event(self, session_id: str, stage: str, event: str, **fields) -> None:
         try:

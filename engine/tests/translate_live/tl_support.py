@@ -78,14 +78,14 @@ def file_request(direction=VI_EN, source=None, log_text=True, tuning_value=None)
 
 def partial(session_id, segment_id=1, text="xin", prefix=1, start_ms=500, update_index=1, language="vi") -> dict:
     return {
-        "session_id": session_id, "segment_id": segment_id, "language": language, "text": text,
+        "session_id": session_id, "lane_id": 1, "segment_id": segment_id, "language": language, "text": text,
         "stable_prefix_chars": prefix, "start_stream_ms": start_ms, "update_index": update_index,
     }
 
 
 def final(session_id, segment_id=1, text="xin chào.", start_ms=500, end_ms=1500, language="vi", forced=False) -> dict:
     return {
-        "session_id": session_id, "segment_id": segment_id, "language": language, "text": text,
+        "session_id": session_id, "lane_id": 1, "segment_id": segment_id, "language": language, "text": text,
         "start_stream_ms": start_ms, "end_stream_ms": end_ms, "forced_cut": forced,
     }
 
@@ -190,14 +190,21 @@ class FakePorts:
     def end_recognition(self, payload):
         return self._call("end_recognition", payload, (200, None))
 
+    def set_lane_gate(self, payload):
+        return self._call("set_lane_gate", payload, (200, None))
+
     def begin_translation(self, payload):
         return self._call("begin_translation", payload, (200, None))
 
     def translate_sentence(self, payload):
-        return self._call("translate_sentence", payload, lambda: (200, {
-            "session_id": payload["session_id"], "segment_id": payload["segment_id"], "target_lang": "en",
-            "text": "T:" + payload["text"],
-        }))
+        label, body = self._call("translate_sentence", payload, lambda: (200, [{
+            "session_id": payload["session_id"], "lane_id": payload["lane_id"], "segment_id": payload["segment_id"],
+            "target_lang": "en", "text": "T:" + payload["text"],
+        }]))
+        if label == 200 and isinstance(body, dict):
+            # Các override viết cho một đích trả một translated_segment; hợp đồng 2.0.0 trả list[translated_segment] (một phần tử mỗi đích).
+            body = [{**body, "lane_id": payload["lane_id"]}]
+        return label, body
 
     def end_translation(self, payload):
         return self._call("end_translation", payload, (200, None))

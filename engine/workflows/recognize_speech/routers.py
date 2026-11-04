@@ -10,12 +10,14 @@ from .entities import (
     COMMIT_MODES,
     DIRECTION_KEYS,
     ENGINE_TYPES,
+    LANE_GATE_KEYS,
     PACK_KINDS,
     PACK_RUNTIME_INFO_KEYS,
     RECOGNITION_BEGIN_KEYS,
     RECOGNITION_END_KEYS,
     SESSION_TUNING_KEYS,
     Direction,
+    LaneGate,
     PackInvalid,
     PackRuntimeInfo,
     RecognitionBegin,
@@ -53,13 +55,17 @@ class RecognizeSpeechRouter:
     """Khuôn Routers của plan E-004: mỗi điểm giao tiếp là một phương thức, nhận dict, trả (nhãn, thân)."""
 
     def __init__(self, config: RecognizeSpeechConfig, event_log, partial_sink, final_sink, failure_sink, *,
-                 model_factory=None, vad_factory=None, clock=None):
+                 model_factory=None, vad_factory=None, clock=None, segment_id_source=None):
         self._config = config
         self._session_pattern = re.compile(config.session_id_pattern)
         self._service = RecognizeSpeechService(
             config, event_log, partial_sink, final_sink, failure_sink,
             model_factory or SherpaOfflineTransducer.load, vad_factory or SileroVad.create, clock or SystemClock(),
+            segment_id_source,
         )
+
+    # segment_id_source(session_id, lane_id) -> int: bộ cấp segment_id toàn phiên do translate_live trao (hợp đồng 2.0.0: segment_id
+    # duy nhất trong cả phiên, mọi làn chung một bộ đếm). Không trao thì workflow này dùng bộ đếm riêng cho mỗi phiên (chạy riêng).
 
     # address: "begin_recognition"
     def begin_recognition(self, payload: dict) -> tuple[int, dict | None]:
@@ -90,10 +96,27 @@ class RecognizeSpeechRouter:
         _exact_keys(payload, RECOGNITION_END_KEYS, "recognition_end")
         if not isinstance(payload["session_id"], str):
             raise ValueError("session_id must be a string")
+        lane_id = self._lane_id(payload["lane_id"])
         try:
-            self._service.end(payload["session_id"])
+            self._service.end(payload["session_id"], lane_id)
         except RecognitionNotFound as exc:
             return _error(404, ERR_NOT_FOUND, "no such recognition", str(exc))
+        except Exception as exc:
+            return self._internal(exc)
+        return 200, None
+
+    # address: "set_lane_gate"
+    def set_lane_gate(self, payload: dict) -> tuple[int, dict | None]:
+        _exact_keys(payload, LANE_GATE_KEYS, "lane_gate")
+        session_id = self._session_id(payload["session_id"])
+        active = payload["active_lane_id"]
+        gate = LaneGate(session_id, None if active is None else self._lane_id(active))
+        try:
+            self._service.set_gate(gate)
+        except RecognitionNotFound as exc:
+            return _error(404, ERR_NOT_FOUND, "no such session or lane", str(exc))
+        except RecognitionConflict as exc:
+            return _error(409, ERR_CONFLICT, "lane gate not accepted", str(exc))
         except Exception as exc:
             return self._internal(exc)
         return 200, None
@@ -102,6 +125,12 @@ class RecognizeSpeechRouter:
     def _internal(exc: Exception) -> tuple[int, dict]:
         traceback.print_exc(file=sys.stderr)
         return _error(500, ERR_INTERNAL, "internal error", type(exc).__name__)
+
+    @staticmethod
+    def _lane_id(value) -> int:
+        if not _is_int(value) or value < 1:
+            raise ValueError("lane_id must be an integer >= 1")
+        return value
 
     def _session_id(self, value) -> str:
         if not isinstance(value, str) or not self._session_pattern.fullmatch(value):
@@ -123,12 +152,14 @@ class RecognizeSpeechRouter:
     def _parse_begin(self, payload: dict) -> RecognitionBegin:
         _exact_keys(payload, RECOGNITION_BEGIN_KEYS, "recognition_begin")
         session_id = self._session_id(payload["session_id"])
+        lane_id = self._lane_id(payload["lane_id"])
         if not isinstance(payload["language"], str) or not payload["language"]:
             raise ValueError("language must be a non-empty string")
         if not isinstance(payload["log_text"], bool):
             raise ValueError("log_text must be a boolean")
         return RecognitionBegin(
             session_id=session_id,
+            lane_id=lane_id,
             language=payload["language"],
             vad_pack=self._parse_pack(payload["vad_pack"], "vad_pack"),
             asr_pack=self._parse_pack(payload["asr_pack"], "asr_pack"),

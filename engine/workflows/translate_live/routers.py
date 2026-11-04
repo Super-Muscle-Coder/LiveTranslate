@@ -261,6 +261,11 @@ class TranslateLiveRouter(OrderParser):
         self._service.apply_profile(profile)
         return 200, None
 
+    def allocate_segment_id(self, session_id: str, lane_id: int) -> int:
+        """Bộ cấp segment_id toàn phiên (hợp đồng 2.0.0: mọi làn chung một bộ đếm). Không phải điểm giao tiếp của hợp đồng: Main trao hàm này
+        cho recognize_speech làm đối số có tên (segment_id_source), nên không gọi qua Routers dạng (nhãn, thân)."""
+        return self._service.allocate_segment_id(session_id, lane_id)
+
     # address: "on_partial_segment"
     def on_partial_segment(self, payload: dict) -> tuple[int, None]:
         _exact_keys(payload, PARTIAL_SEGMENT_KEYS, "partial_segment")
@@ -327,6 +332,8 @@ class TranslateLiveRouter(OrderParser):
 
     def _segment_common(self, payload: dict) -> None:
         self._session_id(payload["session_id"])
+        if not _is_int(payload["lane_id"]) or payload["lane_id"] < 1:
+            raise ValueError("lane_id must be an integer >= 1")
         if not _is_int(payload["segment_id"]) or payload["segment_id"] < 1:
             raise ValueError("segment_id must be an integer >= 1")
         if not isinstance(payload["language"], str) or not self._language_re.fullmatch(payload["language"]):

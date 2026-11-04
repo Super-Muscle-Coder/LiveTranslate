@@ -15,3 +15,6 @@ max_prefix_strips = 2
 max_input_tokens = 400
 # T6: mẫu ký hiệu giữ chỗ của thuật ngữ; {n} là số thứ tự từ 1 (chọn bằng thực nghiệm ở Việc 4).
 placeholder_template = "TERM{n}"
+# E-014a: khóa dịch. "per_model" (mặc định, an toàn): mỗi mô hình một khóa, hai làn khác mô hình dịch song song, hai làn dùng chung mô hình
+# dịch tuần tự trên mô hình đó. "none": không khóa; CHỈ bật sau khi Cổng G0 (an toàn luồng CTranslate2 khi hai luồng dùng chung một mô hình) đạt.
+translate_model_lock = "per_model"

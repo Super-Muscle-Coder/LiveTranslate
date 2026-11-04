@@ -6,10 +6,11 @@ from collections import Counter
 from dataclasses import dataclass
 
 # Khóa đúng như object_keys của hợp đồng (data_schema).
-TRANSLATION_BEGIN_KEYS = ("session_id", "hops", "tuning", "log_text")
-TRANSLATION_REQUEST_KEYS = ("session_id", "segment_id", "text")
-TRANSLATION_END_KEYS = ("session_id",)
-TRANSLATED_SEGMENT_KEYS = ("session_id", "segment_id", "target_lang", "text")
+TRANSLATION_BEGIN_KEYS = ("session_id", "lane_id", "targets", "tuning", "log_text")
+TRANSLATION_REQUEST_KEYS = ("session_id", "lane_id", "segment_id", "text")
+TRANSLATION_END_KEYS = ("session_id", "lane_id")
+TRANSLATION_TARGET_KEYS = ("target_lang", "hops")
+TRANSLATED_SEGMENT_KEYS = ("session_id", "lane_id", "segment_id", "target_lang", "text")
 ROUTE_HOP_KEYS = ("hop_direction", "pack")
 PACK_RUNTIME_INFO_KEYS = (
     "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode",
@@ -30,6 +31,10 @@ COMMIT_MODES = ("streaming", "segment_redecode", "final_only")
 KIND_MT = "mt"
 ENGINE_CT2_SEQ2SEQ = "ct2_seq2seq"
 MAX_HOPS = 2
+# Giá trị của translate_model_lock (configs.toml): khóa theo mô hình (mặc định, an toàn) hoặc không khóa (chỉ bật sau Cổng G0).
+MODEL_LOCK_PER_MODEL = "per_model"
+MODEL_LOCK_NONE = "none"
+MODEL_LOCK_VALUES = (MODEL_LOCK_PER_MODEL, MODEL_LOCK_NONE)
 # Chỗ giữ chỗ hợp lệ trong mẫu tiền tố của ct2_options.
 SOURCE_LANG_FIELD = "{source_lang}"
 TARGET_LANG_FIELD = "{target_lang}"
@@ -39,11 +44,11 @@ SENTENCE_END_PATTERN = r"(?<=[.!?…])\s+"
 
 
 class TranslationConflict(Exception):
-    """Đã có phiên dịch đang chạy, hoặc phiên không khớp / đã kết thúc."""
+    """Làn này đã có lần dịch đang chạy, phiên khác đang chạy, hoặc làn không khớp / đã kết thúc."""
 
 
 class TranslationNotFound(Exception):
-    """session_id không khớp phiên dịch hiện có."""
+    """(session_id, lane_id) không khớp lần dịch hiện có."""
 
 
 class PackInvalid(Exception):
@@ -68,6 +73,7 @@ class TranslateTextConfig:
     max_prefix_strips: int
     max_input_tokens: int
     placeholder_template: str
+    translate_model_lock: str
 
     @classmethod
     def from_values(cls, layouts: dict, internal: dict) -> "TranslateTextConfig":
@@ -76,6 +82,8 @@ class TranslateTextConfig:
             raise ValueError("placeholder_template must contain {n} exactly once")
         if config.beam_size < 1 or config.max_decoding_length < 1 or config.max_input_tokens < 1:
             raise ValueError("beam_size, max_decoding_length and max_input_tokens must be positive")
+        if config.translate_model_lock not in MODEL_LOCK_VALUES:
+            raise ValueError(f"translate_model_lock must be one of {', '.join(MODEL_LOCK_VALUES)}")
         return config
 
 
@@ -116,9 +124,16 @@ class SessionTuning:
 
 
 @dataclass(frozen=True)
+class TranslationTarget:
+    target_lang: str
+    hops: tuple
+
+
+@dataclass(frozen=True)
 class TranslationBegin:
     session_id: str
-    hops: tuple
+    lane_id: int
+    targets: tuple
     tuning: SessionTuning
     log_text: bool
 
@@ -126,6 +141,7 @@ class TranslationBegin:
 @dataclass(frozen=True)
 class TranslationRequest:
     session_id: str
+    lane_id: int
     segment_id: int
     text: str
 
@@ -136,8 +152,8 @@ class Ct2Options:
     strip_output_prefix_templates: tuple
 
 
-def make_translated_segment(session_id: str, segment_id: int, target_lang: str, text: str) -> dict:
-    return {"session_id": session_id, "segment_id": segment_id, "target_lang": target_lang, "text": text}
+def make_translated_segment(session_id: str, lane_id: int, segment_id: int, target_lang: str, text: str) -> dict:
+    return {"session_id": session_id, "lane_id": lane_id, "segment_id": segment_id, "target_lang": target_lang, "text": text}
 
 
 # ---------------------------------------------------------------- ct2_options

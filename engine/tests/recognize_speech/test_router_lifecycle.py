@@ -89,7 +89,8 @@ def test_accept_rejects_malformed_chunks(make_harness):
 
 def test_end_rejects_malformed_payloads(make_harness):
     h = make_harness()
-    for payload in (None, {}, {"session_id": 5}, {"session_id": SESSION_ID, "extra": 1}):
+    for payload in (None, {}, {"session_id": 5, "lane_id": 1}, {"session_id": SESSION_ID}, {"session_id": SESSION_ID, "lane_id": 1, "extra": 1},
+                    {"session_id": SESSION_ID, "lane_id": 0}, {"session_id": SESSION_ID, "lane_id": True}):
         with pytest.raises(ValueError):
             h.router.end_recognition(payload)
 
@@ -328,7 +329,7 @@ def test_end_unknown_session_is_404_and_second_end_is_404(make_harness):
     code, body = h.end()
     assert code == 404 and set(body) == ERROR_KEYS and body["code"] == "ERR_NOT_FOUND"
     h.begin()
-    assert h.router.end_recognition({"session_id": "s20261020T095300-ffff"})[0] == 404
+    assert h.router.end_recognition({"session_id": "s20261020T095300-ffff", "lane_id": 1})[0] == 404
     assert h.end() == (200, None)
     assert h.end()[0] == 404
 
@@ -429,7 +430,7 @@ def test_default_adapters_always_pass_model_type_empty_string(monkeypatch, tmp_p
         assert fake.silero_kwargs[0]["min_silence_duration"] == pytest.approx(0.45)
         assert fake.vad_config_kwargs[0]["sample_rate"] == 16000
     finally:
-        router.end_recognition({"session_id": SESSION_ID})
+        router.end_recognition({"session_id": SESSION_ID, "lane_id": 1})
 
 
 def test_adapter_load_passes_model_type_even_when_called_directly(monkeypatch, tmp_path):
