@@ -11,6 +11,7 @@ import type {
   VerifyView,
   ViewResult,
 } from '../../../../logic/workflows/manage_packs_ui/routers'
+import { createTranslator } from '../../../../logic/shared/i18n/translator'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
@@ -71,7 +72,7 @@ function mount(over: Over = {}) {
       return () => undefined
     }),
   }
-  const routers = { managePacks: managePacks as unknown as ManagePacksUiRouters, nativeDialogs: fakeNativeDialogs().routers } as unknown as LogicRouters
+  const routers = { managePacks: managePacks as unknown as ManagePacksUiRouters, nativeDialogs: fakeNativeDialogs().routers, interfaceText: createTranslator('vi') } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <PacksPage />

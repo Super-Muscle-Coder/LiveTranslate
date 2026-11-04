@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { LAYER_CONFIGS } from '../../../configs/layer_configs'
-import { sentenceForError, systemRejection, unreachableMessage } from '../results'
+import { createTranslator } from '../i18n/translator'
+import { createResultMessages } from '../messages'
+import { sentenceForError, sentenceForErrorKey, systemRejection, unreachableMessage } from '../results'
 import { api } from './contract_support'
 
-const MESSAGES = LAYER_CONFIGS.resultMessages
+const MESSAGES = createResultMessages(createTranslator('vi'))
 const contractCodes = (api.clause_a_common.error_codes as Array<{ code: string }>).map((e) => e.code)
 
 describe('the common error sentences (plan U-004 E1)', () => {
@@ -11,7 +12,7 @@ describe('the common error sentences (plan U-004 E1)', () => {
     expect(Object.keys(MESSAGES.errors).sort()).toEqual([...contractCodes].sort())
   })
 
-  it('every sentence is non-empty Vietnamese text, different from the other codes', () => {
+  it('every sentence is non-empty text, different from the other codes', () => {
     const texts = Object.values(MESSAGES.errors)
     for (const text of texts) expect(text.trim().length).toBeGreaterThan(10)
     expect(new Set(texts).size).toBe(texts.length)
@@ -25,6 +26,7 @@ describe('the common error sentences (plan U-004 E1)', () => {
 
   it('a per-call override wins; a code the table has comes from the table; an unknown code reads as a contract violation', () => {
     expect(sentenceForError('ERR_CONFLICT', { ERR_CONFLICT: 'riêng' }, MESSAGES)).toBe('riêng')
+    expect(sentenceForErrorKey('ERR_CONFLICT', { ERR_CONFLICT: 'session.error.conflict' }, MESSAGES)).toBe(MESSAGES.text('session.error.conflict'))
     expect(sentenceForError('ERR_CONFLICT', {}, MESSAGES)).toBe(MESSAGES.errors.ERR_CONFLICT)
     expect(sentenceForError('ERR_NOT_A_CODE', {}, MESSAGES)).toBe(MESSAGES.contractViolation)
   })

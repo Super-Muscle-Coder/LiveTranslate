@@ -6,7 +6,6 @@ export const NAVIGATION_ICONS: Record<PageKey, IconName> = {
   session: 'mic',
   settings: 'settings',
   packs: 'settings',
-  glossary: 'settings',
   diagnostics: 'settings',
   connection_status: 'settings',
 }

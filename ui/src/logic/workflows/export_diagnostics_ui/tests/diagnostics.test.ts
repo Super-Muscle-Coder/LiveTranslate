@@ -4,7 +4,7 @@ import { createExportDiagnosticsUiAdapters } from '../adapters'
 import { EXPORT_DIAGNOSTICS_UI_CONFIGS as CFG } from '../configs'
 import { createExportDiagnosticsUiRouters } from '../routers'
 import { createExportDiagnosticsUiServices } from '../services'
-import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
+import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok, unreachable, sentenceOf } from '../../../shared/tests/fakes'
 import type { DownloadTransport, Transport } from '../../../shared/resources'
 
 beforeEach(() => {
@@ -59,7 +59,7 @@ describe('G2: making the bundle', () => {
     expect(await t.routers.createBundle()).toMatchObject({
       kind: 'rejected',
       code: 'ERR_VALIDATION',
-      message: CFG.errorMessages.ERR_VALIDATION,
+      message: sentenceOf(CFG.errorMessages.ERR_VALIDATION),
       details: 'target_path: unexpected',
     })
   })

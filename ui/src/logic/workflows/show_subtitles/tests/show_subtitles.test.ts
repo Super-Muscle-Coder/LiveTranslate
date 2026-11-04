@@ -43,6 +43,7 @@ function build(over: { cfg?: typeof CFG; ackSent?: boolean } = {}) {
   }
   const item = (over: Partial<FrameItem>): FrameItem => ({
     session_id: SESSION_ID,
+    lane_id: 1,
     kind: 'source_partial',
     segment_id: 1,
     language: 'vi',
@@ -170,7 +171,7 @@ describe('listening starts at creation, not at first subscribe', () => {
     })
     const services = createShowSubtitlesServices(adapters, CFG, MESSAGES)
     for (const l of listeners) {
-      l({ seq: 1, channel: 'subtitle', engine_wall_ms: 1, subtitle: { session_id: SESSION_ID, kind: 'source_final', segment_id: 1, language: 'vi', text: 'đã tới', stable_prefix_chars: null, stream_ms: 1 }, notice: null })
+      l({ seq: 1, channel: 'subtitle', engine_wall_ms: 1, subtitle: { session_id: SESSION_ID, lane_id: 1, kind: 'source_final', segment_id: 1, language: 'vi', text: 'đã tới', stable_prefix_chars: null, stream_ms: 1 }, notice: null })
     }
     let got: SubtitleBoardView | null = null
     services.subscribe((v) => (got = v))
@@ -186,17 +187,27 @@ describe('listening starts at creation, not at first subscribe', () => {
 })
 
 describe('notices (plan Q7)', () => {
-  it('every one of the 12 notice codes has a sentence, a severity and an effect in Configs (walked from the contract list)', () => {
+  it('every one of the 14 notice codes has an entry (a sentence, except the two lane notices), a severity and an effect in Configs (walked from the contract list)', () => {
     const codes: NoticeCodeName[] = [
-      'session_ready', 'source_ended', 'session_stopped', 'mic_silent', 'mic_lost', 'mic_recovered', 'audio_dropped',
+      'lane_ready', 'lane_switched', 'session_ready', 'source_ended', 'session_stopped', 'mic_silent', 'mic_lost', 'mic_recovered', 'audio_dropped',
       'low_quality_microphone', 'partials_paused_overload', 'mt_fallback_active', 'recognition_failed', 'translation_failed',
     ]
     expect(Object.keys(CFG.notices).sort()).toEqual([...codes].sort())
     for (const code of codes) {
-      expect(CFG.notices[code].text.length, code).toBeGreaterThan(5)
+      const key = CFG.notices[code].text
+      if (key === null) {
+        // the two lane notices say nothing to the person (U-007a): the board keeps whatever it showed
+        expect(code === 'lane_ready' || code === 'lane_switched', code).toBe(true)
+        const quiet = build()
+        quiet.send(quiet.notice('mic_lost'))
+        quiet.send(quiet.notice(code))
+        expect(quiet.last().noticeText, code).toBe(MESSAGES.text('notice.mic_lost'))
+        continue
+      }
+      expect(MESSAGES.text(key).length, code).toBeGreaterThan(5)
       const t = build()
       t.send(t.notice(code))
-      expect(t.last().noticeText, code).toBe(CFG.notices[code].text)
+      expect(t.last().noticeText, code).toBe(MESSAGES.text(key))
       expect(t.last().noticeSeverity, code).toBe(CFG.notices[code].severity)
     }
   })
@@ -216,7 +227,7 @@ describe('notices (plan Q7)', () => {
     t.send(t.notice('session_ready'))
     expect(t.last().phase).toBe('running')
     t.send(t.notice(code))
-    expect(t.last()).toMatchObject({ phase: 'ended', phaseText: CFG.phaseTexts.ended })
+    expect(t.last()).toMatchObject({ phase: 'ended', phaseText: MESSAGES.text(CFG.phaseTexts.ended) })
   })
 
   it('recognition_failed / translation_failed are problems, others are not', () => {

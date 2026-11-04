@@ -1,10 +1,22 @@
 import type { InputFormatCode, ViewResult } from '../../shared/results'
-import type { DeviceDraft, DeviceListView, DirectionListView, ProbeView, SessionView, SetupView, StartDraft, StopView } from './entities'
+import type {
+  ConversationView,
+  DeviceDraft,
+  DeviceListView,
+  LanguageListView,
+  ProbeView,
+  SessionView,
+  SetupView,
+  StartDraft,
+  StopView,
+} from './entities'
 import type { ChooseSessionServices } from './services'
 
-export function createChooseSessionRouters(services: ChooseSessionServices, directionIdPattern: RegExp) {
+const MODES = ['one_way', 'conversation'] as const
+
+export function createChooseSessionRouters(services: ChooseSessionServices, languagePattern: RegExp, maxLanes: number) {
   return {
-    // Reads micros, installed packs, the running session and the saved choice; gives the whole set-up view.
+    // Reads micros, the languages, the running session and the saved choice; gives the whole set-up view.
     prepare(): Promise<ViewResult<SetupView>> {
       return services.prepare()
     },
@@ -23,10 +35,27 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
       return services.probe(draft)
     },
 
+    // The conversation mode for the set of languages being built: which can still be added, and whether the session can start.
+    // A code that is not a language code is left out (no call, no error: this only answers a question).
+    evaluateConversation(selected: readonly string[]): ConversationView {
+      return services.evaluateConversation(selected.filter((code) => languagePattern.test(code)))
+    },
+
     start(draft: StartDraft): Promise<ViewResult<SessionView>> {
       const errors: Record<string, InputFormatCode> = {}
-      if (draft.directionId === '') errors.directionId = 'required'
-      else if (!directionIdPattern.test(draft.directionId)) errors.directionId = 'violates_type_constraint'
+      if (!MODES.some((m) => m === draft.mode)) errors.mode = 'not_in_list'
+      if (draft.mode === 'one_way') {
+        if (draft.sourceLang === '') errors.sourceLang = 'required'
+        else if (!languagePattern.test(draft.sourceLang)) errors.sourceLang = 'violates_type_constraint'
+        if (draft.targetLang === '') errors.targetLang = 'required'
+        else if (!languagePattern.test(draft.targetLang)) errors.targetLang = 'violates_type_constraint'
+      }
+      if (draft.mode === 'conversation') {
+        if (draft.conversationLanguages.length === 0) errors.conversationLanguages = 'required'
+        else if (draft.conversationLanguages.length > maxLanes || draft.conversationLanguages.some((c) => !languagePattern.test(c))) {
+          errors.conversationLanguages = 'violates_type_constraint'
+        }
+      }
       if (Object.keys(errors).length > 0) return Promise.resolve(services.rejectInput(errors))
       return services.start(draft)
     },
@@ -35,9 +64,9 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
       return services.stop()
     },
 
-    // The listener hears the direction list again whenever the set of installed packs changed. Returns the unsubscribe function.
-    subscribeDirections(listener: (view: DirectionListView) => void): () => void {
-      return services.subscribeDirections(listener)
+    // The listener hears the languages again whenever the set of installed packs changed. Returns the unsubscribe function.
+    subscribeLanguages(listener: (view: LanguageListView) => void): () => void {
+      return services.subscribeLanguages(listener)
     },
 
     // The listener is called at once with the current view, then on every change. Returns the unsubscribe function.
@@ -51,15 +80,20 @@ export function createChooseSessionRouters(services: ChooseSessionServices, dire
 export type ChooseSessionRouters = ReturnType<typeof createChooseSessionRouters>
 export type { GuideContent, ViewResult } from '../../shared/results'
 export type {
+  ConversationOptionView,
+  ConversationView,
   DeviceDraft,
   DeviceListView,
   DeviceOptionView,
-  DirectionListView,
-  DirectionOptionView,
+  LanguageListView,
+  LanguageOptionView,
+  OneWayView,
   ProbeSeverity,
   ProbeView,
+  SessionMode,
   SessionView,
   SetupView,
   StartDraft,
   StopView,
+  TargetOptionView,
 } from './entities'

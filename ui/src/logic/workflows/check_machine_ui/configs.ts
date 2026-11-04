@@ -1,4 +1,5 @@
 // Configs of `check_machine_ui`: static data only. Main imports the values (R14).
+import type { TextKey } from '../../shared/i18n/translator'
 export const CHECK_MACHINE_UI_CONFIGS = {
   endpoints: {
     // [CONTRACT] api_contract.yaml v1.3.0 clause_b_engine.assess_machine.endpoints.get_profile
@@ -33,11 +34,11 @@ export const CHECK_MACHINE_UI_CONFIGS = {
   // U-006e Viec 2.3: a missing or unusable file of the application (the measurement clips, the packs) is one sentence that tells the
   // way out; the engine's own words stay in "Chi tiet ky thuat".
   errorMessages: {
-    ERR_NOT_FOUND: 'Chưa có hồ sơ máy.',
-    ERR_PACK_MISSING: 'Thiếu tệp của ứng dụng. Hãy cài lại Live Translate.',
-    ERR_PACK_INVALID: 'Thiếu tệp của ứng dụng. Hãy cài lại Live Translate.',
-    ERR_CONFLICT: 'Đang có phiên dịch hoặc đang đo. Dừng phiên rồi thử lại.',
-  } as Record<string, string>,
+    ERR_NOT_FOUND: 'machine.error.not_found',
+    ERR_PACK_MISSING: 'machine.error.pack_missing',
+    ERR_PACK_INVALID: 'machine.error.pack_missing',
+    ERR_CONFLICT: 'machine.error.conflict',
+  } as Record<string, TextKey>,
 } as const
 
 export type CheckMachineUiConfigs = typeof CHECK_MACHINE_UI_CONFIGS

@@ -41,7 +41,7 @@
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
-import { assertNever, sentenceForError, systemRejection, unreachableMessage } from '../../shared/results'
+import { assertNever, sentenceForErrorKey, systemRejection, unreachableMessage } from '../../shared/results'
 import type { CallResult, ErrorBody, ResultMessages, ViewResult } from '../../shared/results'
 import type { CheckMachineUiAdapters } from './adapters'
 import type { CheckMachineUiConfigs } from './configs'
@@ -67,7 +67,7 @@ export function createCheckMachineUiServices(
   }
 
   function rejected(error: ErrorBody): ViewResult<never> {
-    return systemRejection(error, sentenceForError(error.code, cfg.errorMessages, messages))
+    return systemRejection(error, sentenceForErrorKey(error.code, cfg.errorMessages, messages))
   }
 
   // Every failed call as the result the screen shows (never 'ok').

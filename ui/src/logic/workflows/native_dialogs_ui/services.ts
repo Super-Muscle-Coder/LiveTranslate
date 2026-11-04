@@ -62,7 +62,7 @@ export function createNativeDialogsUiServices(adapters: NativeDialogsUiAdapters,
   }
 
   function pathView(r: CallResult<PathReply>): ViewResult<PickedPathView> {
-    if (r.kind !== 'ok') return failureOf(cfg.dialogFailedText, r)
+    if (r.kind !== 'ok') return failureOf(messages.text(cfg.dialogFailedText), r)
     return { kind: 'ok', view: { path: r.data.path } }
   }
 
@@ -85,7 +85,7 @@ export function createNativeDialogsUiServices(adapters: NativeDialogsUiAdapters,
 
     async openMicrophoneSettings(): Promise<ViewResult<SettingsOpenedView>> {
       const r = await adapters.openSystemSettings({ target: cfg.microphonePrivacyTarget })
-      if (r.kind !== 'ok') return failureOf(cfg.settingsFailedText, r)
+      if (r.kind !== 'ok') return failureOf(messages.text(cfg.settingsFailedText), r)
       return { kind: 'ok', view: { opened: true } }
     },
 

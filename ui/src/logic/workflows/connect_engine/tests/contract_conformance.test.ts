@@ -81,6 +81,7 @@ for (const stmt of source.statements) {
 
 const ENTITY_FOR_SCHEMA: Record<string, string> = {
   direction: 'Direction',
+  lane_info: 'LaneInfo',
   session_started: 'SessionStarted',
   session_state: 'SessionState',
   display_item: 'DisplayItem',
@@ -136,10 +137,10 @@ function entityFields(entity: string): Record<string, ts.TypeNode> {
 }
 
 describe('contract version', () => {
-  it('is the approved 1.3.0 this workflow was written against', () => {
-    expect(api.api_version).toBe('1.3.0')
+  it('is the approved 2.0.0 this workflow was written against', () => {
+    expect(api.api_version).toBe('2.0.0')
     expect(api.contract_state).toBe('approved')
-    expect(schema.schema_version).toBe('1.3.0')
+    expect(schema.schema_version).toBe('2.0.0')
   })
 })
 

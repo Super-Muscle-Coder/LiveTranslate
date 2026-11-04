@@ -2,16 +2,17 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-02#U006d
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: choose_session-EXP-001
 //     content: >
-//       Directions are derived from the installed packs, never listed in code (CLAUDE.md quy ước 5): every language of
-//       an asr pack gives a "subtitles only" direction (same language both sides), plus every direction of an mt pack
-//       whose source language an asr pack hears. Packs with integrity 'failed' are ignored. No pivot through a third
-//       language is offered (plan Q3). Language names come from Intl.DisplayNames, falling back to the code.
+//       U-007a (replaces the v1 rule): the languages come from GET /packs/languages (language_support), never from code (CLAUDE.md
+//       quy ước 5). One way: the language heard (speech_languages) and a target from `reachable` for it, or the language itself
+//       (subtitles only). Conversation: a set of 2..maxLanes languages whose every ordered pair is in `reachable`; the lanes are made
+//       here (one per language, targets = the other languages in the order chosen), so the person never sees a "lane".
+//       Language names come from Intl.DisplayNames in the interface language, falling back to the code.
 //   - id: choose_session-EXP-002
 //     content: >
 //       POST /session/start answers 503 ERR_NOT_READY until the machine profile is applied. start() asks the machine
@@ -76,111 +77,158 @@
 //       card for "the microphone cannot be opened" whether Thử micro or Bắt đầu found it. The engine tells only ERR_DEVICE_UNAVAILABLE,
 //       so the sentence says "có thể" for both causes (blocked permission, busy or unplugged); no field was added to the contract.
 //
+//   - id: choose_session-EXP-U007a
+//     content: >
+//       Texts are dictionary keys in Configs; the views are built with messages.text(), so they follow the interface language. The
+//       running text is rebuilt from the lanes of the session each time it is asked for (not cached as a sentence).
+//
 // NOTES:
 //   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
+import type { TextKey } from '../../shared/i18n/translator'
 import type { StreamFrame } from '../../shared/frames'
 import type { ChooseSessionAdapters } from './adapters'
 import type { ChooseSessionConfigs } from './configs'
 import type {
   AudioDevice,
+  ConversationView,
   DeviceDraft,
   DeviceListView,
   DeviceOptionView,
   Direction,
-  DirectionListView,
-  DirectionOptionView,
-  InstalledPack,
+  LanguageListView,
+  LanguageOptionView,
+  LanguageSupport,
+  LaneInfo,
+  LaneRequest,
+  OneWayView,
   ProbeView,
+  SessionMode,
   SessionRequest,
   SessionView,
   SetupView,
   StartDraft,
   StopView,
+  TargetOptionView,
 } from './entities'
 
+// The lanes of a conversation: one for each language, in the order chosen; its targets are the other languages, in that order.
+export function buildConversationLanes(languages: readonly string[]): LaneRequest[] {
+  return languages.map((source) => ({ source_lang: source, target_langs: languages.filter((other) => other !== source) }))
+}
+
 export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg: ChooseSessionConfigs, messages: ResultMessages) {
-  const numbers = new Intl.NumberFormat(cfg.displayLocale, {
-    minimumFractionDigits: cfg.numberFractionDigits,
-    maximumFractionDigits: cfg.numberFractionDigits,
-  })
-  let languageNames: Intl.DisplayNames | null = null
-  try {
-    languageNames = new Intl.DisplayNames([cfg.displayLocale], { type: 'language' })
-  } catch {
-    languageNames = null // a runtime without display names: codes are shown
-  }
+  const text = (key: TextKey): string => messages.text(key)
 
   let devices: AudioDevice[] = []
-  let directionOptions: DirectionOptionView[] = []
+  let support: LanguageSupport = { speech_languages: [], reachable: [] }
   let measurementMode = false
   let currentSessionId: string | null = null
-  let currentText: string | null = null
+  // the lanes of the running session, kept as data: the sentence is built when it is asked for (the language may change)
+  let currentLanes: LaneInfo[] | null = null
+  let currentActiveLane: number | null = null
   let currentRecordsText = false
-  const directionListeners = new Set<(view: DirectionListView) => void>()
+  const languageListeners = new Set<(view: LanguageListView) => void>()
   const sessionListeners = new Set<(view: SessionView) => void>()
 
   // ---- presentation helpers ----
 
-  function languageName(code: string): string {
-    let name: string | undefined
-    try {
-      name = languageNames?.of(code)
-    } catch {
-      name = undefined
-    }
-    const shown = name === undefined || name === code ? code : name
-    return shown.charAt(0).toLocaleUpperCase(cfg.displayLocale) + shown.slice(1)
-  }
-
-  function directionText(d: Direction): string {
-    return d.source_lang === d.target_lang
-      ? `${cfg.subtitlesOnlyLabel}: ${languageName(d.source_lang)}`
-      : `${languageName(d.source_lang)} ${cfg.arrow} ${languageName(d.target_lang)}`
-  }
-
-  const directionId = (d: Direction): string => `${d.source_lang}>${d.target_lang}`
   const deviceId = (d: AudioDevice): string => `${d.host_api}${cfg.deviceIdSeparator}${d.name}`
 
   function deviceOptions(): DeviceOptionView[] {
     return [
-      { id: cfg.defaultDeviceId, label: cfg.defaultDeviceLabel },
+      { id: cfg.defaultDeviceId, label: text(cfg.defaultDeviceLabel) },
       ...devices.map((d) => ({ id: deviceId(d), label: `${d.name} (${d.host_api})` })),
     ]
   }
 
-  // The directions the installed packs make possible (plan Q3).
-  function directionsOf(packs: InstalledPack[]): DirectionOptionView[] {
-    const usable = packs.filter((p) => p.integrity !== 'failed')
-    const heard: string[] = []
-    for (const p of usable) {
-      if (p.kind !== 'asr') continue
-      for (const lang of p.languages) if (!heard.includes(lang)) heard.push(lang)
+  // ---- the languages (language_support) ----
+
+  const canTranslate = (from: string, to: string): boolean => support.reachable.some((d) => d.source_lang === from && d.target_lang === to)
+  const languageOption = (code: string): LanguageOptionView => ({ code, label: messages.languageName(code) })
+
+  function oneWayView(): OneWayView {
+    const targets: Record<string, TargetOptionView[]> = {}
+    for (const source of support.speech_languages) {
+      const reachable = support.reachable.filter((d) => d.source_lang === source && d.source_lang !== d.target_lang)
+      targets[source] = [
+        ...reachable.map((d) => ({ ...languageOption(d.target_lang), subtitlesOnly: false })),
+        // the language itself is always possible: subtitles only
+        { code: source, label: text(cfg.subtitlesOnlyLabel), subtitlesOnly: true },
+      ]
     }
-    const found: Direction[] = []
-    const add = (d: Direction) => {
-      if (!found.some((f) => f.source_lang === d.source_lang && f.target_lang === d.target_lang)) found.push(d)
-    }
-    for (const p of usable) {
-      if (p.kind !== 'mt') continue
-      for (const d of p.directions) if (d.source_lang !== d.target_lang && heard.includes(d.source_lang)) add(d)
-    }
-    for (const lang of heard) add({ source_lang: lang, target_lang: lang })
-    return found.map((d) => ({
-      id: directionId(d),
-      label: directionText(d),
-      sourceLang: d.source_lang,
-      targetLang: d.target_lang,
-      subtitlesOnly: d.source_lang === d.target_lang,
-    }))
+    return { sources: support.speech_languages.map(languageOption), targets }
   }
 
-  function resolveDevice(id: string): { name: string | null; hostApi: string | null } | null {
-    if (id === cfg.defaultDeviceId) return { name: null, hostApi: null }
-    const hit = devices.find((d) => deviceId(d) === id)
-    return hit === undefined ? null : { name: hit.name, hostApi: hit.host_api }
+  // Every ordered pair of the set can be translated.
+  function pairsReachable(set: readonly string[]): boolean {
+    return set.every((a) => set.every((b) => a === b || canTranslate(a, b)))
+  }
+
+  function conversationView(selected: readonly string[]): ConversationView {
+    const chosen = selected.filter((code, i) => support.speech_languages.includes(code) && selected.indexOf(code) === i)
+    return {
+      options: support.speech_languages.map((code) => {
+        const isSelected = chosen.includes(code)
+        const full = !isSelected && chosen.length >= cfg.maxLanes
+        const unreachable = !isSelected && !full && !pairsReachable([...chosen, code])
+        return {
+          ...languageOption(code),
+          selected: isSelected,
+          locked: full || unreachable,
+          lockedReason: unreachable ? text(cfg.conversationLockedText) : null,
+        }
+      }),
+      startable: chosen.length === selected.length && chosen.length >= cfg.minConversationLanguages && chosen.length <= cfg.maxLanes && pairsReachable(chosen),
+    }
+  }
+
+  // A set to begin with: the saved one when it can still be used, else the first pair of languages that translate both ways.
+  function initialConversation(saved: readonly string[]): string[] {
+    if (conversationView(saved).startable) return [...saved]
+    for (const a of support.speech_languages) {
+      for (const b of support.speech_languages) {
+        if (a !== b && pairsReachable([a, b])) return [a, b]
+      }
+    }
+    return []
+  }
+
+  function conversationAvailable(): boolean {
+    return initialConversation([]).length >= cfg.minConversationLanguages
+  }
+
+  function languageListView(): LanguageListView {
+    return {
+      oneWay: oneWayView(),
+      conversation: conversationView([]),
+      noLanguageText: support.speech_languages.length === 0 ? text(cfg.noLanguageText) : null,
+      conversationAvailable: conversationAvailable(),
+    }
+  }
+
+  // ---- the running session ----
+
+  function languagesText(lanes: readonly LaneInfo[]): string {
+    const first = lanes[0]
+    if (first === undefined) return ''
+    if (lanes.length === 1) {
+      const target = first.target_langs[0]
+      return target === undefined || target === first.source_lang
+        ? `${text(cfg.subtitlesOnlyLabel)}: ${messages.languageName(first.source_lang)}`
+        : `${messages.languageName(first.source_lang)} ${cfg.arrow} ${first.target_langs.map((t) => messages.languageName(t)).join(cfg.languageSeparator)}`
+    }
+    return lanes.map((l) => messages.languageName(l.source_lang)).join(` ${cfg.conversationArrow} `)
+  }
+
+  function runningSentence(): string {
+    if (currentLanes === null || currentLanes.length === 0) return text(cfg.runningText)
+    const base = messages.text(cfg.runningWithText, { languages: languagesText(currentLanes) })
+    if (currentLanes.length < 2) return base
+    const active = currentLanes.find((l) => l.lane_id === currentActiveLane)
+    return active === undefined ? base : `${base} ${messages.text(cfg.listeningText, { language: messages.languageName(active.source_lang) })}`
   }
 
   function sessionView(): SessionView {
@@ -188,7 +236,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     return {
       running,
       recordsText: running && currentRecordsText,
-      runningText: running ? (currentText ?? cfg.runningText) : null,
+      runningText: running ? runningSentence() : null,
       canStart: !running,
       canStop: running,
     }
@@ -199,24 +247,34 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     for (const listener of sessionListeners) listener(view)
   }
 
-  function setRunning(sessionId: string, text: string | null, recordsText: boolean): void {
+  function setRunning(sessionId: string, lanes: LaneInfo[] | null, activeLane: number | null, recordsText: boolean): void {
     currentSessionId = sessionId
-    currentText = text
+    currentLanes = lanes
+    currentActiveLane = activeLane
     currentRecordsText = recordsText
     emitSession()
   }
 
   function setStopped(): void {
     currentSessionId = null
-    currentText = null
+    currentLanes = null
+    currentActiveLane = null
     currentRecordsText = false
     emitSession()
+  }
+
+  function resolveDevice(id: string): { name: string | null; hostApi: string | null } | null {
+    if (id === cfg.defaultDeviceId) return { name: null, hostApi: null }
+    const hit = devices.find((d) => deviceId(d) === id)
+    return hit === undefined ? null : { name: hit.name, hostApi: hit.host_api }
   }
 
   // ---- results ----
 
   function rejected(error: ErrorBody): ViewResult<never> {
-    return systemRejection(error, sentenceForError(error.code, cfg.errorMessages, messages))
+    const own = cfg.errorMessages[error.code]
+    const common = (messages.errors as Record<string, string>)[error.code]
+    return systemRejection(error, own !== undefined ? text(own) : (common ?? messages.contractViolation))
   }
 
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
@@ -239,18 +297,15 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
   // ---- the frame stream tells when the engine ended (or started) a session by itself ----
 
-  // The set of installed packs changed (a pack was added, removed or checked): read it again and rebuild the directions.
+  // The set of installed packs changed (a pack was added, removed or checked): read the languages again and rebuild the choices.
   // Only worth a call while a screen listens; prepare() rebuilds them anyway when the set-up screen opens.
   adapters.subscribePacksChanged(() => {
-    if (directionListeners.size === 0) return
-    void adapters.listPacks().then((packs) => {
-      if (packs.kind !== 'ok') return // the old directions stay; the next prepare() shows the failure
-      directionOptions = directionsOf(packs.data)
-      const view: DirectionListView = {
-        directions: directionOptions,
-        noDirectionText: directionOptions.length === 0 ? cfg.noDirectionText : null,
-      }
-      for (const listener of [...directionListeners]) listener(view)
+    if (languageListeners.size === 0) return
+    void adapters.getLanguageSupport().then((read) => {
+      if (read.kind !== 'ok') return // the old choices stay; the next prepare() shows the failure
+      support = read.data
+      const view = languageListView()
+      for (const listener of [...languageListeners]) listener(view)
     })
   })
 
@@ -259,16 +314,31 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     const effect = cfg.noticeEffects[frame.notice.code]
     if (effect === 'ended') setStopped()
     else if (effect === 'running' && currentSessionId !== frame.notice.session_id) {
-      // A session another card started: its direction and log_text are only in GET /session/current.
+      // A session another card started: its lanes and log_text are only in GET /session/current.
       const sessionId = frame.notice.session_id
-      setRunning(sessionId, currentText, currentRecordsText)
+      setRunning(sessionId, currentLanes, currentActiveLane, currentRecordsText)
       void adapters.getSessionState().then((state) => {
         if (state.kind !== 'ok' || state.data.current === null || state.data.current.session_id !== sessionId) return
         if (currentSessionId !== sessionId) return
-        setRunning(sessionId, `${cfg.runningText}: ${directionText(state.data.current.direction)}`, state.data.current.log_text)
+        setRunning(sessionId, state.data.current.lanes, state.data.current.active_lane_id, state.data.current.log_text)
+      })
+    } else if (frame.notice.code === 'lane_switched' && currentSessionId === frame.notice.session_id) {
+      // the language being heard changed: read it again
+      void adapters.getSessionState().then((state) => {
+        if (state.kind !== 'ok' || state.data.current === null || state.data.current.session_id !== currentSessionId) return
+        setRunning(state.data.current.session_id, state.data.current.lanes, state.data.current.active_lane_id, state.data.current.log_text)
       })
     }
   })
+
+  // The one-way choice that can still be used: the saved one, else the first language heard with its first target.
+  function initialOneWay(savedSource: string | null, savedTarget: string | null): { source: string; target: string } {
+    const view = oneWayView()
+    const source = view.sources.find((o) => o.code === savedSource)?.code ?? view.sources[0]?.code ?? ''
+    const targets = view.targets[source] ?? []
+    const target = targets.find((o) => o.code === savedTarget)?.code ?? targets[0]?.code ?? ''
+    return { source, target }
+  }
 
   return {
     // Only the running session, from GET /session/current: what a page that does not list micros needs to know (it never lists
@@ -277,11 +347,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       const state = await adapters.getSessionState()
       if (state.kind !== 'ok') return failureOf(state)
       if (state.data.active && state.data.current !== null) {
-        setRunning(
-          state.data.current.session_id,
-          `${cfg.runningText}: ${directionText(state.data.current.direction)}`,
-          state.data.current.log_text,
-        )
+        setRunning(state.data.current.session_id, state.data.current.lanes, state.data.current.active_lane_id, state.data.current.log_text)
       } else setStopped()
       return { kind: 'ok', view: sessionView() }
     },
@@ -289,22 +355,24 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     async prepare(): Promise<ViewResult<SetupView>> {
       const listed = await adapters.listDevices()
       if (listed.kind !== 'ok') return failureOf(listed)
-      const packs = await adapters.listPacks()
-      if (packs.kind !== 'ok') return failureOf(packs)
+      const languages = await adapters.getLanguageSupport()
+      if (languages.kind !== 'ok') return failureOf(languages)
       const state = await adapters.getSessionState()
       if (state.kind !== 'ok') return failureOf(state)
       const saved = await adapters.loadSavedSelection() // null: not readable, the defaults are used
 
       devices = listed.data
-      directionOptions = directionsOf(packs.data)
+      support = languages.data
       measurementMode = saved?.measurementMode ?? false
       if (state.data.active && state.data.current !== null) {
         currentSessionId = state.data.current.session_id
-        currentText = `${cfg.runningText}: ${directionText(state.data.current.direction)}`
+        currentLanes = state.data.current.lanes
+        currentActiveLane = state.data.current.active_lane_id
         currentRecordsText = state.data.current.log_text
       } else {
         currentSessionId = null
-        currentText = null
+        currentLanes = null
+        currentActiveLane = null
         currentRecordsText = false
       }
       emitSession()
@@ -312,22 +380,32 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       const options = deviceOptions()
       const savedDevice = saved === null || saved.deviceName === null ? undefined : devices.find((d) => d.name === saved.deviceName && (saved.hostApi === null || d.host_api === saved.hostApi))
       const selectedDeviceId = savedDevice === undefined ? cfg.defaultDeviceId : deviceId(savedDevice)
-      const savedDirection = saved === null ? null : `${saved.sourceLang}>${saved.targetLang}`
-      const selectedDirectionId =
-        directionOptions.find((o) => o.id === savedDirection)?.id ?? directionOptions[0]?.id ?? null
+      const oneWay = initialOneWay(saved?.sourceLang ?? null, saved?.targetLang ?? null)
+      const conversationSet = initialConversation(saved?.conversationLanguages ?? [])
+      const available = conversationAvailable()
       return {
         kind: 'ok',
         view: {
           devices: options,
           selectedDeviceId,
-          directions: directionOptions,
-          selectedDirectionId,
-          noDirectionText: directionOptions.length === 0 ? cfg.noDirectionText : null,
-          probeReminder: cfg.probeReminder,
-          micBlocked: { text: cfg.probeTexts.open_failed.text, guide: messages.guides.micPermission },
+          oneWay: oneWayView(),
+          conversation: conversationView(conversationSet),
+          selectedMode: saved?.sessionMode === 'conversation' && available ? 'conversation' : 'one_way',
+          selectedSourceLang: oneWay.source,
+          selectedTargetLang: oneWay.target,
+          selectedConversationLanguages: conversationSet,
+          noLanguageText: support.speech_languages.length === 0 ? text(cfg.noLanguageText) : null,
+          conversationAvailable: available,
+          probeReminder: text(cfg.probeReminder),
+          micBlocked: { text: text(cfg.probeTexts.open_failed.text), guide: messages.guides.micPermission },
           session: sessionView(),
         },
       }
+    },
+
+    // The conversation mode as a set of languages being built allows it (a pure question, no call).
+    evaluateConversation(selected: readonly string[]): ConversationView {
+      return conversationView(selected)
     },
 
     async refreshDevices(selectedId: string): Promise<ViewResult<DeviceListView>> {
@@ -346,18 +424,17 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       if (device === null) return rejectInput({ deviceId: 'not_in_list' })
       const r = await adapters.probeDevice({ device_name: device.name, host_api: device.hostApi, duration_ms: cfg.probeDurationMs })
       if (r.kind !== 'ok') return failureOf(r)
-      const text = cfg.probeTexts[r.data.status]
+      const entry = cfg.probeTexts[r.data.status]
       const rms = r.data.rms_dbfs
       const fraction = rms === null ? null : Math.min(1, Math.max(0, (rms - cfg.meterFloorDbfs) / (0 - cfg.meterFloorDbfs)))
       return {
         kind: 'ok',
         view: {
           status: r.data.status,
-          severity: text.severity,
-          statusText: text.text,
+          severity: entry.severity,
+          statusText: text(entry.text),
           levelFraction: fraction,
-          levelText: rms === null ? null : `${numbers.format(rms)} dBFS`,
-          qualityNote: r.data.low_quality_bluetooth_suspected ? cfg.bluetoothNote : null,
+          qualityNote: r.data.low_quality_bluetooth_suspected ? text(cfg.bluetoothNote) : null,
           guide: cfg.probeGuides[r.data.status] ? messages.guides.micPermission : null,
         },
       }
@@ -365,15 +442,23 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
     async start(draft: StartDraft): Promise<ViewResult<SessionView>> {
       const device = resolveDevice(draft.deviceId)
-      const direction = directionOptions.find((o) => o.id === draft.directionId)
       const errors: Record<string, InputFormatCode> = {}
       if (device === null) errors.deviceId = 'not_in_list'
-      if (direction === undefined) errors.directionId = 'not_in_list'
-      if (device === null || direction === undefined) return rejectInput(errors)
+      let lanes: LaneRequest[] = []
+      if (draft.mode === 'one_way') {
+        const target = oneWayView().targets[draft.sourceLang]?.find((o) => o.code === draft.targetLang)
+        if (!support.speech_languages.includes(draft.sourceLang)) errors.sourceLang = 'not_in_list'
+        else if (target === undefined) errors.targetLang = 'not_in_list'
+        else lanes = [{ source_lang: draft.sourceLang, target_langs: [draft.targetLang] }]
+      } else if (!conversationView(draft.conversationLanguages).startable) errors.conversationLanguages = 'not_in_list'
+      else lanes = buildConversationLanes(draft.conversationLanguages)
+      if (device === null || Object.keys(errors).length > 0) return rejectInput(errors)
 
       await adapters.saveSelection({
-        sourceLang: direction.sourceLang,
-        targetLang: direction.targetLang,
+        sourceLang: draft.sourceLang,
+        targetLang: draft.targetLang,
+        sessionMode: draft.mode,
+        conversationLanguages: [...draft.conversationLanguages],
         deviceName: device.name,
         hostApi: device.hostApi,
       })
@@ -385,7 +470,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
           file_path: null,
           realtime_factor: cfg.microphoneRealtimeFactor,
         },
-        direction: { source_lang: direction.sourceLang, target_lang: direction.targetLang },
+        lanes,
         log_text: measurementMode,
       }
       let r = await adapters.startSession(request)
@@ -396,23 +481,23 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
         r = await adapters.startSession(request)
       }
       if (r.kind !== 'ok') return failureOf(r)
-      setRunning(r.data.session_id, `${cfg.runningText}: ${directionText(r.data.direction)}`, r.data.log_text)
+      setRunning(r.data.session_id, r.data.lanes, r.data.active_lane_id, r.data.log_text)
       return { kind: 'ok', view: sessionView() }
     },
 
     async stop(): Promise<ViewResult<StopView>> {
-      if (currentSessionId === null) return { kind: 'ok', view: { text: cfg.stopTexts.user_stop } }
+      if (currentSessionId === null) return { kind: 'ok', view: { text: text(cfg.stopTexts.user_stop) } }
       const r = await adapters.stopSession({ session_id: currentSessionId })
       if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') setStopped() // it is gone already
       if (r.kind !== 'ok') return failureOf(r)
       setStopped()
-      return { kind: 'ok', view: { text: cfg.stopTexts[r.data.ended_reason] } }
+      return { kind: 'ok', view: { text: text(cfg.stopTexts[r.data.ended_reason]) } }
     },
 
-    subscribeDirections(listener: (view: DirectionListView) => void): () => void {
-      directionListeners.add(listener)
+    subscribeLanguages(listener: (view: LanguageListView) => void): () => void {
+      languageListeners.add(listener)
       return () => {
-        directionListeners.delete(listener)
+        languageListeners.delete(listener)
       }
     },
 
@@ -430,3 +515,4 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 }
 
 export type ChooseSessionServices = ReturnType<typeof createChooseSessionServices>
+export type { Direction, SessionMode }

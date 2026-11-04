@@ -47,7 +47,7 @@
 // NOTES:
 //   - U-005 evidence: 2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. save dialog: 7 logic tests, 4 screen tests, 2 through Main with a fake bridge.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection, unreachableMessage } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForErrorKey, systemRejection, unreachableMessage } from '../../shared/results'
 import type { CallResult, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { ExportDiagnosticsUiAdapters } from './adapters'
 import type { ExportDiagnosticsUiConfigs } from './configs'
@@ -67,7 +67,7 @@ export function createExportDiagnosticsUiServices(
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
     switch (r.kind) {
       case 'declared_error':
-        return systemRejection(r.error, sentenceForError(r.error.code, cfg.errorMessages, messages))
+        return systemRejection(r.error, sentenceForErrorKey(r.error.code, cfg.errorMessages, messages))
       case 'unreachable':
         return { kind: 'unreachable', message: unreachableMessage(r.reason, messages) }
       case 'contract_violation':
@@ -128,11 +128,11 @@ export function createExportDiagnosticsUiServices(
         }
         const made = await adapters.exportBundle({ target_path: picked.path })
         if (made.kind !== 'ok') return failureOf(made)
-        return { kind: 'ok', view: { text: cfg.savedText(lastPart(made.data.zip_path) || name) } }
+        return { kind: 'ok', view: { text: messages.text(cfg.savedTextKey, { file: lastPart(made.data.zip_path) || name }) } }
       }
       const done = await adapters.downloadBundle({ file_name: name })
       if (done.kind !== 'ok') return failureOf(done)
-      return { kind: 'ok', view: { text: cfg.downloadedText(name) } }
+      return { kind: 'ok', view: { text: messages.text(cfg.downloadedTextKey, { file: name }) } }
     },
 
     // U-006b R4: ONE action for the "Lưu tệp báo lỗi…" button: exactly ONE POST /diagnostics/export per call, in both paths.
@@ -147,7 +147,7 @@ export function createExportDiagnosticsUiServices(
         }
         const made = await adapters.exportBundle({ target_path: picked.path })
         if (made.kind !== 'ok') return failureOf(made)
-        return { kind: 'ok', view: { text: cfg.savedText(lastPart(made.data.zip_path) || lastPart(picked.path)) } }
+        return { kind: 'ok', view: { text: messages.text(cfg.savedTextKey, { file: lastPart(made.data.zip_path) || lastPart(picked.path) }) } }
       }
       const made = await adapters.exportBundle(cfg.exportRequest)
       if (made.kind !== 'ok') return failureOf(made)
@@ -155,12 +155,12 @@ export function createExportDiagnosticsUiServices(
       if (name === '') return { kind: 'contract_violation', message: messages.contractViolation }
       const done = await adapters.downloadBundle({ file_name: name })
       if (done.kind !== 'ok') return failureOf(done)
-      return { kind: 'ok', view: { text: cfg.downloadedText(name) } }
+      return { kind: 'ok', view: { text: messages.text(cfg.downloadedTextKey, { file: name }) } }
     },
 
     // The sentence under "Gửi báo lỗi": true while measurement mode is on (the bundle may then hold recognised text).
     supportText(recordingText: boolean): string {
-      return recordingText ? cfg.supportTexts.recordingText : cfg.supportTexts.normal
+      return messages.text(recordingText ? cfg.supportTexts.recordingText : cfg.supportTexts.normal)
     },
 
     rejectInput,

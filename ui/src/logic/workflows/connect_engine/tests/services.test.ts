@@ -23,6 +23,9 @@ import {
 } from './support'
 
 const MESSAGES: ResultMessages = {
+  text: (key) => key,
+  languageName: (code) => code,
+  language: () => 'vi',
   unreachable: 'MSG-unreachable',
   timedOut: 'MSG-timeout',
   guides: { micPermission: { title: 't', steps: ['s'], linkLabel: 'l', linkHref: 'ms-settings:privacy-microphone' } },
@@ -295,7 +298,7 @@ describe('session state (F3 of U-001)', () => {
   })
 
   it('every notice code has an effect entry', () => {
-    expect(Object.keys(CONNECT_ENGINE_CONFIGS.noticeSessionEffects)).toHaveLength(12)
+    expect(Object.keys(CONNECT_ENGINE_CONFIGS.noticeSessionEffects)).toHaveLength(14)
   })
 
   it('session_stopped turns the session state to "no session" at once, without waiting for the periodic re-read', async () => {

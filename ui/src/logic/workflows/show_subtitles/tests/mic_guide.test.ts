@@ -45,12 +45,14 @@ describe('L1: the guide beside a notice', () => {
     const t = board()
     t.notice('mic_silent')
     expect(t.last().noticeGuide).toEqual(MESSAGES.guides.micPermission)
-    expect(t.last().noticeText).toBe(CFG.notices.mic_silent.text)
+    expect(t.last().noticeText).toBe(MESSAGES.text('notice.mic_silent'))
   })
 
   it('every other notice carries none, and a later notice takes the guide away', () => {
     for (const code of Object.keys(CFG.notices) as NoticeCodeName[]) {
       if (code === 'mic_silent') continue
+      // the two lane notices say nothing and leave the board as it was (U-007a): they neither show nor clear a guide
+      if (code === 'lane_ready' || code === 'lane_switched') continue
       const t = board()
       t.notice('mic_silent')
       t.notice(code)
@@ -66,6 +68,6 @@ describe('L1: the guide beside a notice', () => {
   })
 
   it('the mic_silent sentence points to the Windows permission of desktop apps', () => {
-    expect(CFG.notices.mic_silent.text).toContain('quyền micro của Windows')
+    expect(MESSAGES.text('notice.mic_silent')).toContain('quyền micro của Windows')
   })
 })

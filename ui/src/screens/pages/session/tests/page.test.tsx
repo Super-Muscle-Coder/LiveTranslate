@@ -47,7 +47,7 @@ describe('opening the page (prepare)', () => {
     mount()
     await ready()
     expect(optionTexts('Chọn micro')).toEqual(['Micro mặc định của hệ thống', 'USB Mic (WASAPI)'])
-    expect(selectedValue('Chọn chiều dịch')).toBe('vi>en')
+    expect(selectedValue('Dịch sang')).toBe('en')
     expect(button('Bắt đầu').disabled).toBe(false)
     expect(screen.queryByRole('button', { name: 'Dừng' })).toBeNull()
     expect(screen.getByRole('heading', { level: 1, name: 'Mở phiên' })).toBeTruthy()
@@ -56,7 +56,8 @@ describe('opening the page (prepare)', () => {
   it('the controls are named (no card titles) and the page has no big visible title', async () => {
     mount()
     await ready()
-    expect(screen.getByLabelText('Chọn chiều dịch')).toBeTruthy()
+    expect(screen.getByLabelText('Ngôn ngữ nghe')).toBeTruthy()
+    expect(screen.getByLabelText('Dịch sang')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Micro' })).toBeNull() // U-006c: no card around the controls, no card title
     expect(screen.queryByRole('heading', { name: 'Chiều dịch' })).toBeNull()
     expect(screen.getByRole('heading', { level: 1 }).className).toBe('lt-visually-hidden')
@@ -94,10 +95,10 @@ describe('opening the page (prepare)', () => {
 
   it('no recognition pack: the sentence of the logic tier instead of the direction list, Start disabled, and NO button to the hidden packs page', async () => {
     mount({
-      fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ directions: [], selectedDirectionId: null, noDirectionText: 'Chưa có gói nhận dạng giọng nói.' }) })) },
+      fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ oneWay: { sources: [], targets: {} }, selectedSourceLang: '', selectedTargetLang: '', noLanguageText: 'Chưa có gói nhận dạng giọng nói.' }) })) },
     })
     expect((await screen.findByRole('alert')).textContent).toBe('Chưa có gói nhận dạng giọng nói.')
-    expect(screen.queryByLabelText('Chọn chiều dịch')).toBeNull()
+    expect(screen.queryByLabelText('Ngôn ngữ nghe')).toBeNull()
     expect(button('Bắt đầu').disabled).toBe(true)
     expect(screen.queryByRole('button', { name: 'Mở trang Gói ngôn ngữ' })).toBeNull()
   })
@@ -105,7 +106,7 @@ describe('opening the page (prepare)', () => {
   it('no recognition pack, packs page ON: the button to it appears and asks the app root to go there', async () => {
     const t = mount({
       packsEnabled: true,
-      fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ directions: [], selectedDirectionId: null, noDirectionText: 'Chưa có gói nhận dạng giọng nói.' }) })) },
+      fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ oneWay: { sources: [], targets: {} }, selectedSourceLang: '', selectedTargetLang: '', noLanguageText: 'Chưa có gói nhận dạng giọng nói.' }) })) },
     })
     await screen.findByRole('alert')
     await click('Mở trang Gói ngôn ngữ')
@@ -119,7 +120,8 @@ describe('opening the page (prepare)', () => {
     expect(button('Dừng').disabled).toBe(false)
     expect(screen.getByText('Đang chạy: Tiếng Việt → Tiếng Anh')).toBeTruthy()
     expect((screen.getByLabelText('Chọn micro') as HTMLButtonElement).disabled).toBe(true)
-    expect((screen.getByLabelText('Chọn chiều dịch') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByLabelText('Ngôn ngữ nghe') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByLabelText('Dịch sang') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('follows the session view when the engine ends the session by itself', async () => {
@@ -154,7 +156,7 @@ describe('probe the micro', () => {
     ['too_quiet', 'warning', 'Tiếng thu được quá nhỏ.'],
     ['digital_silence', 'problem', 'Micro không thu được chút tiếng nào.'],
   ] as const)('%s: its advice is shown as an alert (not only by colour)', async (status, severity, text) => {
-    mount({ fakes: { probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ status, severity, statusText: text, levelFraction: null, levelText: null }) })) } })
+    mount({ fakes: { probe: vi.fn(async () => ({ kind: 'ok', view: probeView({ status, severity, statusText: text, levelFraction: null }) })) } })
     await ready()
     await click('Thử micro')
     expect((await screen.findByRole('alert')).textContent).toBe(text)
@@ -171,7 +173,7 @@ describe('probe the micro', () => {
 
   it('open_failed and a probe refused with ERR_DEVICE_UNAVAILABLE: the ONE microphone card, no code, no technical details (U-006d)', async () => {
     for (const answer of [
-      { kind: 'ok', view: probeView({ status: 'open_failed', severity: 'problem', statusText: 'x', levelFraction: null, levelText: null, guide }) },
+      { kind: 'ok', view: probeView({ status: 'open_failed', severity: 'problem', statusText: 'x', levelFraction: null, guide }) },
       sys('ERR_DEVICE_UNAVAILABLE', 'Không mở được micro đã chọn.'),
     ]) {
       const t = mount({ fakes: { probe: vi.fn(async () => answer) } })
@@ -246,9 +248,9 @@ describe('the one main button: Start, Starting, Stop', () => {
     const t = mount()
     await ready()
     chooseOption('Chọn micro', 'WASAPI||USB Mic')
-    chooseOption('Chọn chiều dịch', 'vi>vi')
+    chooseOption('Dịch sang', 'vi')
     await click('Bắt đầu')
-    expect(t.chooseSession.start).toHaveBeenCalledWith({ deviceId: 'WASAPI||USB Mic', directionId: 'vi>vi' })
+    expect(t.chooseSession.start).toHaveBeenCalledWith({ deviceId: 'WASAPI||USB Mic', mode: 'one_way', sourceLang: 'vi', targetLang: 'vi', conversationLanguages: ['vi', 'en'] })
     expect(t.goTo).not.toHaveBeenCalled()
     expect(screen.queryByText(/Phiên đã bắt đầu/)).toBeNull()
     expect(screen.queryByText(/ở trang/)).toBeNull()
@@ -295,7 +297,7 @@ describe('the one main button: Start, Starting, Stop', () => {
   })
 
   it('Start is disabled when there is no direction to start with', async () => {
-    mount({ fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ directions: [], selectedDirectionId: null, noDirectionText: 'Chưa có gói.' }) })) } })
+    mount({ fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ oneWay: { sources: [], targets: {} }, selectedSourceLang: '', selectedTargetLang: '', noLanguageText: 'Chưa có gói.' }) })) } })
     await screen.findByRole('alert')
     expect(button('Bắt đầu').disabled).toBe(true)
   })
@@ -306,14 +308,14 @@ describe('the one main button: Start, Starting, Stop', () => {
       origin: 'input',
       code: 'INPUT_FORMAT',
       message: 'Dữ liệu nhập chưa hợp lệ.',
-      fieldErrors: { directionId: 'Giá trị không nằm trong danh sách cho phép.' },
+      fieldErrors: { targetLang: 'Giá trị không nằm trong danh sách cho phép.' },
     }))
     const t = mount({ fakes: { start } })
     await ready()
     chooseOption('Chọn micro', 'WASAPI||USB Mic')
     await click('Bắt đầu')
-    expect((await screen.findByText('Giá trị không nằm trong danh sách cho phép.')).id).toBe('directionId-error')
-    expect(screen.getByLabelText('Chọn chiều dịch').getAttribute('aria-invalid')).toBe('true')
+    expect((await screen.findByText('Giá trị không nằm trong danh sách cho phép.')).id).toBe('targetLang-error')
+    expect(screen.getByLabelText('Dịch sang').getAttribute('aria-invalid')).toBe('true')
     expect(selectedValue('Chọn micro')).toBe('WASAPI||USB Mic')
     expect(t.goTo).not.toHaveBeenCalled()
   })
@@ -326,7 +328,7 @@ describe('the one main button: Start, Starting, Stop', () => {
     expect(within(alert).getByText(MIC_BLOCKED_TEXT)).toBeTruthy() // the microphone card; no red block, no code (U-006d T4)
     expect(screen.queryByText('Chi tiết kỹ thuật')).toBeNull()
     expect(screen.queryByText(/Phiên đã bắt đầu/)).toBeNull()
-    expect(selectedValue('Chọn chiều dịch')).toBe('vi>en')
+    expect(selectedValue('Dịch sang')).toBe('en')
     expect(button('Bắt đầu').disabled).toBe(false)
     expect(button('Bắt đầu').dataset.state).toBe('error') // the warning triangle, not only the sentence
   })
@@ -338,11 +340,11 @@ describe('the one main button: Start, Starting, Stop', () => {
       .mockResolvedValue({ kind: 'ok', view: running })
     mount({ fakes: { start } })
     await ready()
-    chooseOption('Chọn chiều dịch', 'vi>vi')
+    chooseOption('Dịch sang', 'vi')
     await click('Bắt đầu')
     await screen.findByText('Không kết nối được tới engine.')
     await click('Thử bắt đầu lại')
-    expect(start).toHaveBeenNthCalledWith(2, { deviceId: '', directionId: 'vi>vi' })
+    expect(start).toHaveBeenNthCalledWith(2, { deviceId: '', mode: 'one_way', sourceLang: 'vi', targetLang: 'vi', conversationLanguages: ['vi', 'en'] })
   })
 
   it('contract_violation: the message, never presented as started', async () => {
@@ -415,7 +417,8 @@ describe('keyboard and labels', () => {
     mount()
     await ready()
     expect(screen.getByRole('combobox', { name: 'Chọn micro' })).toBeTruthy()
-    expect(screen.getByRole('combobox', { name: 'Chọn chiều dịch' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Ngôn ngữ nghe' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Dịch sang' })).toBeTruthy()
     for (const name of ['Thử micro', 'Làm mới danh sách micro', 'Bắt đầu', 'Xóa phụ đề', 'Sao chép toàn bộ']) expect(button(name).tagName).toBe('BUTTON')
   })
 
@@ -433,7 +436,7 @@ describe('the Windows microphone permission (plan U-004 L1-L3, redesigned in U-0
   const blockedProbe = () =>
     vi.fn(async () => ({
       kind: 'ok',
-      view: probeView({ status: 'digital_silence', severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, levelText: null, guide }),
+      view: probeView({ status: 'digital_silence', severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, guide }),
     }))
 
   it.each([['digital_silence'], ['open_failed']] as const)('%s: one warning - title, sentence, the button, and the steps closed under "Làm thủ công"', async () => {

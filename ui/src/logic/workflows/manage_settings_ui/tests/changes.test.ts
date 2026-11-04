@@ -4,7 +4,7 @@ import { createManageSettingsUiAdapters } from '../adapters'
 import { MANAGE_SETTINGS_UI_CONFIGS as CFG } from '../configs'
 import { createManageSettingsUiRouters } from '../routers'
 import { createManageSettingsUiServices } from '../services'
-import { FakeHttp, MESSAGES, errorBody, fakeVisibility, labelled, ok, unreachable, userSettings } from '../../../shared/tests/fakes'
+import { FakeHttp, MESSAGES, errorBody, fakeVisibility, labelled, ok, unreachable, userSettings, sentenceOf } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 import type { HttpCall } from '../../../shared/tests/fakes'
 import type { SettingsView } from '../entities'
@@ -14,9 +14,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-const NINE = [
+const TWELVE = [
   'ui_language',
   'direction',
+  'session_mode',
+  'conversation_languages',
+  'read_language',
   'input_device_name',
   'input_host_api',
   'subtitle_font_scale',
@@ -39,29 +42,32 @@ function engine(start: Record<string, unknown> = {}, refuse: (body: Record<strin
   const http = new FakeHttp(answer)
   const visible = fakeVisibility()
   const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http, visibility: visible.visibility }, CFG), CFG, MESSAGES)
-  const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern))
+  const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern), CFG.uiLanguages)
   return { http, routers, showTab: visible.show, stored: () => stored, puts: () => http.calls.filter((c) => c.method === 'PUT') }
 }
 
-describe('PUT /settings always carries the nine fields (plan P6)', () => {
+describe('PUT /settings always carries the twelve fields (plan P6)', () => {
   const operations: Array<[string, (e: ReturnType<typeof engine>) => Promise<unknown>]> = [
     ['font scale', (e) => e.routers.setFontScale('larger')],
     ['theme', (e) => e.routers.setTheme('dark')],
     ['source line', (e) => e.routers.setShowSourceLine(false)],
     ['measurement mode', (e) => e.routers.setMeasurementMode(true)],
-    ['session choice', (e) => e.routers.saveSelection({ sourceLang: 'en', targetLang: 'vi', deviceName: 'M', hostApi: 'MME' })],
+    ['session choice', (e) => e.routers.saveSelection({ sourceLang: 'en', targetLang: 'vi', sessionMode: 'one_way' as const, conversationLanguages: [], deviceName: 'M', hostApi: 'MME' })],
   ]
 
-  it.each(operations)('%s: exactly the nine contract fields, no more, no fewer', async (_n, run) => {
+  it.each(operations)('%s: exactly the twelve contract fields, no more, no fewer', async (_n, run) => {
     const e = engine()
     await run(e)
-    expect(Object.keys(e.puts()[0]?.body as object).sort()).toEqual([...NINE].sort())
+    expect(Object.keys(e.puts()[0]?.body as object).sort()).toEqual([...TWELVE].sort())
   })
 
   it.each(operations)('%s: every field the user did not touch is written back as it was read', async (_n, run) => {
     const start = {
       ui_language: 'vi',
       direction: { source_lang: 'en', target_lang: 'vi' },
+      session_mode: 'conversation',
+      conversation_languages: ['vi', 'en'],
+      read_language: 'en',
       input_device_name: 'USB',
       input_host_api: 'WASAPI',
       subtitle_font_scale: 1.5,
@@ -78,9 +84,9 @@ describe('PUT /settings always carries the nine fields (plan P6)', () => {
       theme: ['subtitle_theme'],
       'source line': ['show_source_line'],
       'measurement mode': ['measurement_mode'],
-      'session choice': ['direction', 'input_device_name', 'input_host_api'],
+      'session choice': ['direction', 'session_mode', 'conversation_languages', 'input_device_name', 'input_host_api'],
     }
-    for (const key of NINE) if (!(touched[_n] ?? []).includes(key)) expect(sent[key], key).toEqual((start as Record<string, unknown>)[key])
+    for (const key of TWELVE) if (!(touched[_n] ?? []).includes(key)) expect(sent[key], key).toEqual((start as Record<string, unknown>)[key])
   })
 
   it('glossary_enabled is never changed by any operation', async () => {
@@ -102,7 +108,7 @@ describe('PUT /settings always carries the nine fields (plan P6)', () => {
   it('a failed read writes nothing', async () => {
     const http = new FakeHttp(() => unreachable)
     const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http, visibility: fakeVisibility().visibility }, CFG), CFG, MESSAGES)
-    const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern))
+    const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern), CFG.uiLanguages)
     expect(await routers.setTheme('dark')).toEqual({ kind: 'unreachable', message: 'MSG_UNREACHABLE' })
     expect(http.calls.map((c) => c.method)).toEqual(['GET'])
   })
@@ -146,15 +152,6 @@ describe('font size buttons (plan P7)', () => {
     expect(r.kind === 'ok' && [r.view.canLarger, r.view.canSmaller]).toEqual([true, true])
   })
 
-  it('H5: the glossary switch changes only glossary_enabled and still sends all nine keys', async () => {
-    const e = engine({ glossary_enabled: true })
-    const r = await e.routers.setGlossaryEnabled(false)
-    expect(r.kind === 'ok' && r.view.glossaryEnabled).toBe(false)
-    const put = e.stored() as Record<string, unknown>
-    expect(put.glossary_enabled).toBe(false)
-    expect(Object.keys(put)).toHaveLength(9)
-  })
-
   it('a scale that cannot be a scale (0, negative) is stepped from the fallback', async () => {
     const e = engine({ subtitle_font_scale: -3 })
     await e.routers.setFontScale('larger')
@@ -168,7 +165,7 @@ describe('font size buttons (plan P7)', () => {
     await e.routers.load()
     const before = heard.length
     const r = await e.routers.setFontScale('larger')
-    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_VALIDATION', message: CFG.operationValidationMessages.fontScale })
+    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_VALIDATION', message: sentenceOf(CFG.operationValidationMessages.fontScale) })
     expect(heard).toHaveLength(before) // nobody was told of a change
     expect(heard[heard.length - 1]?.fontScale).toBe(1.5)
     expect((e.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(1.5)
@@ -207,14 +204,14 @@ describe('theme, source line, measurement mode', () => {
     const e = engine({}, () => true)
     const heard: SettingsView[] = []
     e.routers.subscribe((v) => heard.push(v))
-    expect(await e.routers.setTheme('dark')).toMatchObject({ kind: 'rejected', message: CFG.errorMessages.ERR_VALIDATION })
+    expect(await e.routers.setTheme('dark')).toMatchObject({ kind: 'rejected', message: sentenceOf(CFG.errorMessages.ERR_VALIDATION) })
     expect(heard).toHaveLength(0)
   })
 
   it('an answer that breaks the contract is never shown as success', async () => {
     const http = new FakeHttp((c) => (c.method === 'GET' ? ok(userSettings()) : ok({ nope: 1 })))
     const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http, visibility: fakeVisibility().visibility }, CFG), CFG, MESSAGES)
-    const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern))
+    const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern), CFG.uiLanguages)
     expect((await routers.setMeasurementMode(true)).kind).toBe('contract_violation')
   })
 })
@@ -274,7 +271,7 @@ describe('listeners hear the settings (plan P9)', () => {
     const http = new FakeHttp(() => (down ? unreachable : ok(userSettings())))
     const visible = fakeVisibility()
     const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http, visibility: visible.visibility }, CFG), CFG, MESSAGES)
-    const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern))
+    const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern), CFG.uiLanguages)
     const heard: SettingsView[] = []
     routers.subscribe((v) => heard.push(v))
     await routers.load()
@@ -288,14 +285,14 @@ describe('listeners hear the settings (plan P9)', () => {
 
 // U-006b R3: the slider asks for a value in percent and goes through the one clamp.
 describe('setFontPercent (the slider)', () => {
-  it('writes the scale of that percent into subtitle_font_scale, the other eight fields as they were', async () => {
+  it('writes the scale of that percent into subtitle_font_scale, the other eleven fields as they were', async () => {
     const e = engine({ subtitle_font_scale: 1, subtitle_theme: 'light' })
     const r = await e.routers.setFontPercent(130)
     expect(r.kind === 'ok' && r.view.fontScale).toBe(1.3)
     expect(r.kind === 'ok' && r.view.fontControl.percent).toBe(130)
     expect(e.puts()).toHaveLength(1)
     const sent = e.puts()[0]?.body as Record<string, unknown>
-    expect(Object.keys(sent).sort()).toEqual([...NINE].sort())
+    expect(Object.keys(sent).sort()).toEqual([...TWELVE].sort())
     expect(sent.subtitle_font_scale).toBe(1.3)
     expect(sent.subtitle_theme).toBe('light')
   })
@@ -332,7 +329,7 @@ describe('setFontPercent (the slider)', () => {
     const e = engine({ subtitle_font_scale: 1.5 }, () => true)
     const heard: SettingsView[] = []
     e.routers.subscribe((v) => heard.push(v))
-    expect(await e.routers.setFontPercent(200)).toMatchObject({ kind: 'rejected', message: CFG.operationValidationMessages.fontScale })
+    expect(await e.routers.setFontPercent(200)).toMatchObject({ kind: 'rejected', message: sentenceOf(CFG.operationValidationMessages.fontScale) })
     expect(heard).toHaveLength(0)
     expect((e.stored() as { subtitle_font_scale: number }).subtitle_font_scale).toBe(1.5)
   })

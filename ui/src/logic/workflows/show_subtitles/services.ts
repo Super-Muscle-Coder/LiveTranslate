@@ -125,7 +125,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     return {
       lines: lines.map(lineViewOf),
       phase,
-      phaseText: cfg.phaseTexts[phase],
+      phaseText: messages.text(cfg.phaseTexts[phase]),
       noticeText,
       noticeSeverity,
       noticeGuide,
@@ -200,12 +200,14 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
 
   function applyNotice(notice: FrameNotice): void {
     const entry = cfg.notices[notice.code]
-    noticeText = entry.text
+    if (entry.text === null) return // a notice that says nothing to the person leaves the board as it is
+    const sentence = messages.text(entry.text)
+    noticeText = sentence
     noticeSeverity = entry.severity
     noticeGuide = entry.guide === 'mic_permission' ? messages.guides.micPermission : null
-    if (notice.code === 'mic_silent' || notice.code === 'mic_lost') micTrouble = { text: entry.text, guide: noticeGuide }
+    if (notice.code === 'mic_silent' || notice.code === 'mic_lost') micTrouble = { text: sentence, guide: noticeGuide }
     else if (notice.code === 'mic_recovered') micTrouble = null
-    if (notice.code === 'low_quality_microphone') lowQuality = entry.text
+    if (notice.code === 'low_quality_microphone') lowQuality = sentence
     if (entry.effect === 'running') {
       lowQuality = null
       micTrouble = null
@@ -306,7 +308,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       const text = settledText()
       if (text === '') return { kind: 'ok', view: { copied: false, message: null } }
       const copied = await adapters.copyText(text)
-      return { kind: 'ok', view: { copied, message: copied ? cfg.copyTexts.done : cfg.copyTexts.failed } }
+      return { kind: 'ok', view: { copied, message: messages.text(copied ? cfg.copyTexts.done : cfg.copyTexts.failed) } }
     },
 
     // Fixed function for Routers: Routers detect, Services choose the words.

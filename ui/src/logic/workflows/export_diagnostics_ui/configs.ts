@@ -1,4 +1,5 @@
 // Configs of `export_diagnostics_ui`: static data only. Main imports the values (R14).
+import type { TextKey } from '../../shared/i18n/translator'
 
 export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   endpoints: {
@@ -35,17 +36,14 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   sizeFractionDigits: 1,
   units: { kilobyte: 'KB', megabyte: 'MB' },
   filesText: (count: number): string => `${count} tệp`,
-  downloadedText: (fileName: string): string => `Đã tải ${fileName} về máy.`,
-  savedText: (fileName: string): string => `Đã lưu ${fileName}.`,
   // [UI-ONLY] U-006b R4: the name offered in the Windows save dialog (one click saves, so no bundle exists yet to take a name from)
   suggestedFileName: 'livetranslate-diagnostics.zip',
   // [UI-ONLY] U-006b R4: what the "Gửi báo lỗi" card says about the contents. Only what data_schema export_diagnostics says: no audio;
   // no recognised text or translation unless the session was in measurement mode.
-  supportTexts: {
-    normal: 'Tệp gửi kèm khi báo lỗi. Không có âm thanh; lời nói và bản dịch chỉ có nếu đã bật ghi chữ.',
-    recordingText:
-      'Tệp gửi kèm khi báo lỗi. Không có âm thanh, nhưng đang bật ghi chữ nên có thể chứa lời nói và bản dịch.',
-  },
+  supportTexts: { normal: 'support.text', recordingText: 'support.text_recording' } as Record<'normal' | 'recordingText', TextKey>,
+  // sentences of a finished save: dictionary keys with a {file} placeholder
+  downloadedTextKey: 'support.downloaded' as TextKey,
+  savedTextKey: 'support.saved' as TextKey,
   // Local code of a result the engine did not produce (not a contract code).
   nativeFailedCode: 'NATIVE_DIALOG_FAILED',
   // [UI-ONLY] plan U-004 G1: what the bundle holds, and what it never holds
@@ -58,10 +56,10 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   },
   // [UI-ONLY] one sentence for each error code the two endpoints declare, where it is more specific than the common table
   errorMessages: {
-    ERR_VALIDATION: 'Engine không tạo được gói chẩn đoán vì yêu cầu sai định dạng.',
+    ERR_VALIDATION: 'support.error.validation',
     // plan U-004 G3: engine keeps only the newest bundles
-    ERR_NOT_FOUND: 'Gói này không còn (engine chỉ giữ 5 gói mới nhất). Tạo gói mới.',
-  } as Record<string, string>,
+    ERR_NOT_FOUND: 'support.error.not_found',
+  } as Record<string, TextKey>,
 } as const
 
 export type ExportDiagnosticsUiConfigs = typeof EXPORT_DIAGNOSTICS_UI_CONFIGS

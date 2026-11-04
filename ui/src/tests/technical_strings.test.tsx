@@ -4,7 +4,8 @@
 // text of the pages after failures whose `details` are full of technical words.
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LAYER_CONFIGS } from '../configs/layer_configs'
+import { TEXTS_VI } from '../logic/shared/i18n/texts_vi'
+import { sentencesIn } from './text_support'
 import { CHECK_MACHINE_UI_CONFIGS } from '../logic/workflows/check_machine_ui/configs'
 import { CHOOSE_SESSION_CONFIGS } from '../logic/workflows/choose_session/configs'
 import { CONNECT_ENGINE_CONFIGS } from '../logic/workflows/connect_engine/configs'
@@ -24,20 +25,15 @@ afterEach(() => {
 // error codes, "seq", "rtf", a drive path or a UNC path, a file name with a technical extension
 const TECHNICAL = /ERR_[A-Z_]+|\bseq\b|\brtf\b|\b[A-Za-z]:\\|\\\\|\.(wav|json|zip|log|onnx)\b/i
 
-const sentencesOf = (...tables: Record<string, unknown>[]): string[] =>
-  tables.flatMap((t) => Object.values(t).flatMap((v) => (typeof v === 'string' ? [v] : typeof v === 'object' && v !== null && 'text' in v ? [String((v as { text: unknown }).text)] : [])))
+// every sentence of the tables: a key is read as its Vietnamese sentence
+const sentencesOf = (...tables: Record<string, unknown>[]): string[] => tables.flatMap((t) => sentencesIn(Object.values(t).map((v) => (typeof v === 'object' && v !== null && 'text' in v ? (v as { text: unknown }).text : v))))
 
 describe('the sentences held in the configurations', () => {
   it('the common error sentences and the layer sentences say no code, no sequence number, no path', () => {
     const sentences = [
-      ...sentencesOf(LAYER_CONFIGS.resultMessages.errors),
-      LAYER_CONFIGS.resultMessages.unreachable,
-      LAYER_CONFIGS.resultMessages.timedOut,
-      LAYER_CONFIGS.resultMessages.contractViolation,
-      LAYER_CONFIGS.connectionLost.title,
-      LAYER_CONFIGS.connectionLost.message,
-      LAYER_CONFIGS.connectionLost.giveUpMessage,
-      LAYER_CONFIGS.connectionLost.retryLabel,
+      ...Object.entries(TEXTS_VI)
+        .filter(([key]) => /^(error|result|lost|startup)\./.test(key))
+        .map(([, sentence]) => sentence),
     ]
     for (const s of sentences) expect(s, s).not.toMatch(TECHNICAL)
   })

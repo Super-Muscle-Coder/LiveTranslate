@@ -212,7 +212,7 @@ describe('the bars of the control strip (S4): speech indicator in a session, lev
       fakes: {
         probe: vi.fn(async () => ({
           kind: 'ok',
-          view: probeView({ status, severity, statusText: 'Câu của ' + status, levelFraction: 0.5, levelText: '-30,0 dBFS', guide: status === 'ok' ? null : guide }),
+          view: probeView({ status, severity, statusText: 'Câu của ' + status, levelFraction: 0.5, guide: status === 'ok' ? null : guide }),
         })),
       },
     })

@@ -17,8 +17,8 @@ afterEach(() => {
 })
 
 // ---- the facts, as the two operations can answer ----
-const openFailed: ViewResult<ProbeView> = { kind: 'ok', view: probeView({ status: 'open_failed', severity: 'problem', statusText: 'x', levelFraction: null, levelText: null, guide }) }
-const silent: ViewResult<ProbeView> = { kind: 'ok', view: probeView({ status: 'digital_silence', severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, levelText: null, guide }) }
+const openFailed: ViewResult<ProbeView> = { kind: 'ok', view: probeView({ status: 'open_failed', severity: 'problem', statusText: 'x', levelFraction: null, guide }) }
+const silent: ViewResult<ProbeView> = { kind: 'ok', view: probeView({ status: 'digital_silence', severity: 'problem', statusText: 'Micro không thu được chút tiếng nào.', levelFraction: null, guide }) }
 const probeOk: ViewResult<ProbeView> = { kind: 'ok', view: probeView() }
 const tooQuiet: ViewResult<ProbeView> = { kind: 'ok', view: probeView({ status: 'too_quiet', severity: 'warning', statusText: 'Tiếng thu được quá nhỏ.' }) }
 const micRefused = sys('ERR_DEVICE_UNAVAILABLE', 'Không mở được micro đã chọn.') as ViewResult<SessionView>

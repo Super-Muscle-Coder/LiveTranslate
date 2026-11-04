@@ -162,8 +162,8 @@ export const SESSION_ID = 's20261024T090000-a1b2'
 
 export const sessionStarted = () => ({
   session_id: SESSION_ID,
-  direction: { source_lang: 'vi', target_lang: 'en' },
-  pivot_used: false,
+  lanes: [{ lane_id: 1, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true }],
+  active_lane_id: 1,
   partials_enabled: true,
   tier: 'recommended',
   log_path: 'logs/x.jsonl',
@@ -174,6 +174,7 @@ export const sessionState = (active: boolean) => ({ active, current: active ? se
 
 export const displayItem = (over: Record<string, unknown> = {}) => ({
   session_id: SESSION_ID,
+  lane_id: 1,
   kind: 'source_final',
   segment_id: 1,
   language: 'vi',

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { describeEndpointConformance, describeEntityConformance, fromSchema } from '../../../shared/tests/contract_support'
+import { describeEndpointConformance, describeEntityConformance, fromSchema, schema } from '../../../shared/tests/contract_support'
 import { CHOOSE_SESSION_CONFIGS as CFG } from '../configs'
 
 describeEntityConformance(resolve(import.meta.dirname, '../entities.ts'), {
@@ -11,7 +11,9 @@ describeEntityConformance(resolve(import.meta.dirname, '../entities.ts'), {
   audio_device: 'AudioDevice',
   probe_request: 'ProbeRequest',
   mic_probe_result: 'MicProbeResult',
-  installed_pack: 'InstalledPack',
+  language_support: 'LanguageSupport',
+  lane_request: 'LaneRequest',
+  lane_info: 'LaneInfo',
   audio_source: 'AudioSource',
   session_request: 'SessionRequest',
   session_started: 'SessionStarted',
@@ -25,7 +27,7 @@ describeEndpointConformance(
   [
     { key: 'listDevices', workflow: 'inspect_audio_input', endpoint: 'list_devices' },
     { key: 'probeDevice', workflow: 'inspect_audio_input', endpoint: 'probe_device' },
-    { key: 'listPacks', workflow: 'manage_packs', endpoint: 'list_installed_http' },
+    { key: 'getLanguageSupport', workflow: 'manage_packs', endpoint: 'get_language_support' },
     { key: 'getSessionState', workflow: 'translate_live', endpoint: 'get_session_state' },
     { key: 'startSession', workflow: 'translate_live', endpoint: 'start_session' },
     { key: 'stopSession', workflow: 'translate_live', endpoint: 'stop_session' },
@@ -33,7 +35,7 @@ describeEndpointConformance(
   {
     listDevices: 'none',
     probeDevice: ['probe_request'],
-    listPacks: 'none',
+    getLanguageSupport: 'none',
     getSessionState: 'none',
     startSession: ['session_request'],
     stopSession: ['session_ref'],
@@ -45,6 +47,10 @@ describe('values Configs copy from the contract', () => {
     const typed = fromSchema('notice_code')
     const codes = typed.shape.kind === 'literals' ? typed.shape.values : []
     expect(Object.keys(CFG.noticeEffects).sort()).toEqual([...codes].sort())
+  })
+
+  it('maxLanes is the contract max_lanes (bite: a different number must turn this red)', () => {
+    expect(CFG.maxLanes).toBe(schema.clause_a_common.shared_values.max_lanes.value)
   })
 
   it('the patterns accept contract examples and reject near misses', () => {

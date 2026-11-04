@@ -2,6 +2,8 @@
 import type { ConnectionPhase, ConnectionSeverity, FailureReason, NoticeCode } from './entities'
 
 export const CONNECT_ENGINE_CONFIGS = {
+  // [CONTRACT] data_schema.yaml v2.0.0 shared_values.max_lanes
+  maxLanes: 2,
   endpoints: {
     // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.get_session_state
     // Used as the authenticated probe: it is a GET, has no input and mutates nothing.
@@ -73,6 +75,8 @@ export const CONNECT_ENGINE_CONFIGS = {
   // [UI-ONLY] what a notice says about whether a session is running (plan U-002 Q7; level 'error' with the last two
   // codes means the session stopped, data_schema session_notice). One entry for each notice_code.
   noticeSessionEffects: {
+    lane_ready: 'none',
+    lane_switched: 'none',
     session_ready: 'active',
     source_ended: 'inactive',
     session_stopped: 'inactive',

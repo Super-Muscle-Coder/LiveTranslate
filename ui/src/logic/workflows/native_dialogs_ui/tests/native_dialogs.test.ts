@@ -99,19 +99,19 @@ describe('Services and Routers', () => {
   it('a bridge error shows the workflow sentence, never the bridge message', async () => {
     const body = { code: 'ERR_INTERNAL', message: 'Traceback C:\\secret\\path', details: null }
     const r = await build(() => labelled(500, body)).routers.pickPackArchive()
-    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_INTERNAL', message: CFG.dialogFailedText })
+    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_INTERNAL', message: MESSAGES.text(CFG.dialogFailedText) })
     expect(JSON.stringify(r)).not.toContain('secret')
   })
 
   it('no bridge: the sentence of the operation (not the one about the engine connection)', async () => {
     const r = await build(() => unreachable).routers.pickPackArchive()
-    expect(r).toEqual({ kind: 'unreachable', message: CFG.dialogFailedText })
+    expect(r).toEqual({ kind: 'unreachable', message: MESSAGES.text(CFG.dialogFailedText) })
     expect(r.kind === 'unreachable' && r.message).not.toBe(MESSAGES.unreachable)
   })
 
   it('open_system_settings failing says to open the page by hand', async () => {
     const r = await build(() => labelled(500, errorBody('ERR_INTERNAL'))).routers.openMicrophoneSettings()
-    expect(r).toMatchObject({ kind: 'rejected', message: CFG.settingsFailedText })
+    expect(r).toMatchObject({ kind: 'rejected', message: MESSAGES.text(CFG.settingsFailedText) })
   })
 
   it('open_system_settings sends the contract target, microphone_privacy', async () => {

@@ -37,6 +37,7 @@ function build(over: { copyOk?: boolean } = {}) {
 
 const item = (over: Partial<FrameItem>): FrameItem => ({
   session_id: SESSION_ID,
+  lane_id: 1,
   kind: 'source_final',
   segment_id: 1,
   language: 'vi',
@@ -164,7 +165,7 @@ describe('copyAll', () => {
     const t = build()
     t.inert.sendTranscript(transcript(SESSION_ID, 4, TWO_SENTENCES))
     const r = await t.services.copyAll()
-    expect(r).toEqual({ kind: 'ok', view: { copied: true, message: CFG.copyTexts.done } })
+    expect(r).toEqual({ kind: 'ok', view: { copied: true, message: MESSAGES.text(CFG.copyTexts.done) } })
     expect(t.inert.copied).toEqual(['xin chào\nhello\n\ntạm biệt\ngoodbye'])
   })
 
@@ -195,7 +196,7 @@ describe('copyAll', () => {
   it('the clipboard refusing gives the short sentence, not a success', async () => {
     const t = build({ copyOk: false })
     t.send(sub(1, { text: 'xong' }))
-    expect(await t.services.copyAll()).toEqual({ kind: 'ok', view: { copied: false, message: CFG.copyTexts.failed } })
+    expect(await t.services.copyAll()).toEqual({ kind: 'ok', view: { copied: false, message: MESSAGES.text(CFG.copyTexts.failed) } })
   })
 
   it('with nothing settled it copies nothing and says nothing', async () => {

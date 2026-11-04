@@ -3,7 +3,10 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as Kit from '../../../kit'
 import type { SubtitleBoardView, SubtitleLineView } from '../../../logic/workflows/show_subtitles/routers'
+import { createTranslator } from '../../../logic/shared/i18n/translator'
 import { ScreenSettingsContext } from '../../layer_settings'
+import { LogicContext } from '../../logic_context'
+import type { LogicRouters } from '../../logic_context'
 import { SCREEN_SETTINGS } from '../../pages/session/tests/support'
 import { HEAVY_TEST_TIMEOUT_MS } from '../../../tests/heavy_test_timeout'
 import { SubtitleBoard } from '../SubtitleBoard'
@@ -52,15 +55,15 @@ const boardOf = (lines: SubtitleLineView[]): SubtitleBoardView => ({
 
 const mount = (board: SubtitleBoardView) =>
   render(
-    <ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
+    <LogicContext.Provider value={{ interfaceText: createTranslator('vi') } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
       <SubtitleBoard board={board} display={DISPLAY} />
-    </ScreenSettingsContext.Provider>,
+    </ScreenSettingsContext.Provider></LogicContext.Provider>,
   )
 const update = (utils: ReturnType<typeof mount>, board: SubtitleBoardView) =>
   utils.rerender(
-    <ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
+    <LogicContext.Provider value={{ interfaceText: createTranslator('vi') } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
       <SubtitleBoard board={board} display={DISPLAY} />
-    </ScreenSettingsContext.Provider>,
+    </ScreenSettingsContext.Provider></LogicContext.Provider>,
   )
 
 describe('only the line that changed is drawn again', () => {
@@ -101,9 +104,9 @@ describe('only the line that changed is drawn again', () => {
     const utils = mount(boardOf(lines))
     drawn.count = 0
     utils.rerender(
-      <ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
+      <LogicContext.Provider value={{ interfaceText: createTranslator('vi') } as unknown as LogicRouters}><ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
         <SubtitleBoard board={boardOf(lines)} display={{ ...DISPLAY, showSourceLine: false }} />
-      </ScreenSettingsContext.Provider>,
+      </ScreenSettingsContext.Provider></LogicContext.Provider>,
     )
     expect(drawn.count).toBe(50)
   })

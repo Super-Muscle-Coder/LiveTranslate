@@ -1,4 +1,5 @@
 // U-004 through Main, in jsdom: real Adapters, Services and pages; a stateful fake engine behind stubbed fetch / WebSocket.
+import { languageSupportOf } from './fake_language_support'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startTracked as start, unmountApps } from './app_roots'
@@ -37,8 +38,8 @@ const hardware = {
 }
 const started = (over: Record<string, unknown> = {}) => ({
   session_id: SESSION_ID,
-  direction: { source_lang: 'vi', target_lang: 'en' },
-  pivot_used: false,
+  lanes: [{ lane_id: 1, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true }],
+  active_lane_id: 1,
   partials_enabled: true,
   tier: 'minimum',
   log_path: 'logs/x.jsonl',
@@ -67,6 +68,9 @@ function newEngine(): Engine {
     settings: {
       ui_language: 'vi',
       direction: { source_lang: 'vi', target_lang: 'en' },
+      session_mode: 'one_way',
+      conversation_languages: [],
+      read_language: null,
       input_device_name: null,
       input_host_api: null,
       subtitle_font_scale: 1,
@@ -142,6 +146,8 @@ function stubFetch(engine: Engine) {
         return Promise.resolve(json([]))
       case 'GET /packs':
         return Promise.resolve(json(engine.packs))
+      case 'GET /packs/languages':
+        return Promise.resolve(json(languageSupportOf(engine.packs as never)))
       case 'GET /packs/licenses':
         return Promise.resolve(json([]))
       case 'GET /glossary': {
@@ -367,24 +373,14 @@ describe('H1 and W: the stream, through Main', () => {
 })
 
 describe('D1: nothing a person typed reaches the console', () => {
-  it('a glossary term, its translation and a settings change appear in no console method', async () => {
+  it('a settings change appears in no console method (the Thuật ngữ page of this test is gone: U-007a Q3)', async () => {
     await boot()
-    await tab('Thuật ngữ')
-    await screen.findByLabelText('Chiều dịch')
-    await act(async () => undefined)
-    await click('Thêm dòng')
-    fireEvent.change(await screen.findByLabelText('Thuật ngữ gốc, dòng 1'), { target: { value: 'bí-mật-gốc-77' } })
-    fireEvent.change(screen.getByLabelText('Cách dịch, dòng 1'), { target: { value: 'bí-mật-dịch-88' } })
-    await click('Lưu')
-    await screen.findByText('Đã lưu bảng thuật ngữ.')
     await tab('Cài đặt')
     await screen.findByRole('slider', { name: 'Cỡ chữ' })
     dragSlider('Cỡ chữ', 110)
     await releaseSlider('Cỡ chữ')
     await screen.findByText('Đã lưu cài đặt.')
     const text = consoleText()
-    expect(text).not.toContain('bí-mật-gốc-77')
-    expect(text).not.toContain('bí-mật-dịch-88')
     expect(text).not.toContain('110')
     expect(text).not.toContain(TOKEN)
   })

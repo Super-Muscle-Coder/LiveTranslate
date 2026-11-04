@@ -1,10 +1,11 @@
 // U-003 through Main, in jsdom: real Adapters, Services, pages; a stateful fake engine behind stubbed fetch / XMLHttpRequest.
+import { languageSupportOf } from './fake_language_support'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reloadWhenFragmentArrives } from '../main'
 import { startTracked as start, unmountApps } from './app_roots'
 import type { FragmentHost } from '../main'
-import { optionTexts, selectedValue } from './select_support'
+import { optionTexts } from './select_support'
 import { dragSlider, releaseSlider } from './slider_support'
 import { ALL_PAGES } from './all_pages'
 
@@ -126,6 +127,9 @@ function newEngine(packs: Pack[]): Engine {
     settings: {
       ui_language: 'vi',
       direction: { source_lang: 'vi', target_lang: 'en' },
+      session_mode: 'one_way',
+      conversation_languages: [],
+      read_language: null,
       input_device_name: null,
       input_host_api: null,
       subtitle_font_scale: 1,
@@ -164,6 +168,8 @@ function stubFetch(engine: Engine) {
         return Promise.resolve(json([]))
       case 'GET /packs':
         return Promise.resolve(json(engine.packs))
+      case 'GET /packs/languages':
+        return Promise.resolve(json(languageSupportOf(engine.packs as never)))
       case 'GET /packs/licenses':
         return Promise.resolve(json([]))
       case 'GET /glossary': {
@@ -285,14 +291,15 @@ describe('the menu', () => {
 
   it('with every page on, the hidden pages are all still there and all still work as menu pages', async () => {
     await boot([VI_ASR])
-    expect(menu()).toEqual(['Mở phiên', 'Gói ngôn ngữ', 'Thuật ngữ', 'Cài đặt', 'Chẩn đoán', 'Kết nối'])
+    expect(menu()).toEqual(['Mở phiên', 'Gói ngôn ngữ', 'Cài đặt', 'Chẩn đoán', 'Kết nối'])
   })
 })
 
 describe('packs: add a pack through the interface (plan P1, P4)', () => {
   it('uploads with progress, installs, and the direction list of the set-up page grows without reloading the page', async () => {
     await boot([VI_ASR])
-    const directions = () => optionTexts('Chọn chiều dịch')
+    // one-way mode: the languages that can be shown for the language heard
+    const directions = () => optionTexts('Dịch sang')
     expect(directions()).toHaveLength(1)
 
     tab('Gói ngôn ngữ')
@@ -338,7 +345,7 @@ describe('packs: add a pack through the interface (plan P1, P4)', () => {
     // the set-up page now offers the translation directions
     tab('Mở phiên')
     await waitFor(() => expect(directions().length).toBeGreaterThan(1))
-    expect(directions().join(' ')).toContain('→')
+    expect(directions().length).toBeGreaterThan(1)
     expect(consoleText()).not.toContain(TOKEN)
   })
 
@@ -357,7 +364,7 @@ describe('packs: add a pack through the interface (plan P1, P4)', () => {
 })
 
 describe('settings: a change applies to the subtitle page at once (plan P9)', () => {
-  it('"Lớn hơn" sends all nine fields; the Mở phiên page then paints with the new scale; a reload keeps it', async () => {
+  it('"Lớn hơn" sends all twelve fields; the Mở phiên page then paints with the new scale; a reload keeps it', async () => {
     await boot([VI_ASR])
     tab('Cài đặt')
     await screen.findByRole('slider', { name: 'Cỡ chữ' })
@@ -368,7 +375,7 @@ describe('settings: a change applies to the subtitle page at once (plan P9)', ()
     const put = engine.calls.filter((c) => c.method === 'PUT' && c.path === '/settings')
     expect(put).toHaveLength(1)
     expect(Object.keys(put[0]?.body as object).sort()).toEqual(
-      ['direction', 'glossary_enabled', 'input_device_name', 'input_host_api', 'measurement_mode', 'show_source_line', 'subtitle_font_scale', 'subtitle_theme', 'ui_language'].sort(),
+      ['conversation_languages', 'direction', 'glossary_enabled', 'input_device_name', 'input_host_api', 'measurement_mode', 'read_language', 'session_mode', 'show_source_line', 'subtitle_font_scale', 'subtitle_theme', 'ui_language'].sort(),
     )
     expect((put[0]?.body as { subtitle_font_scale: number }).subtitle_font_scale).toBe(1.1)
 
@@ -399,79 +406,5 @@ describe('settings: a change applies to the subtitle page at once (plan P9)', ()
     await waitFor(() => expect(engine.settings.measurement_mode).toBe(false))
     await waitFor(() => expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull())
     expect(engine.calls.filter((c) => c.method === 'PUT' && c.path === '/settings')).toHaveLength(1)
-  })
-})
-
-describe('glossary through Main', () => {
-  it('add three rows, save, leave and come back: the rows are still there', async () => {
-    await boot([VI_ASR, { ...MT }])
-    tab('Thuật ngữ')
-    await screen.findByLabelText('Chiều dịch')
-    expect(selectedValue('Chiều dịch')).toBe('vi>en')
-    await screen.findByText(/Bảng chưa có dòng nào/)
-    for (let i = 0; i < 3; i += 1) {
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Thêm dòng' }))
-      })
-      fireEvent.change(screen.getByLabelText(`Thuật ngữ gốc, dòng ${i + 1}`), { target: { value: `gốc ${i + 1}` } })
-      fireEvent.change(screen.getByLabelText(`Cách dịch, dòng ${i + 1}`), { target: { value: `dịch ${i + 1}` } })
-    }
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
-    })
-    await screen.findByText('Đã lưu bảng thuật ngữ.')
-    expect(engine.glossary['vi>en']).toHaveLength(3)
-
-    tab('Cài đặt') // saved: leaving asks nothing
-    await screen.findByRole('heading', { name: 'Cài đặt' })
-    tab('Thuật ngữ')
-    expect(((await screen.findByLabelText('Thuật ngữ gốc, dòng 3')) as HTMLInputElement).value).toBe('gốc 3')
-  })
-})
-
-describe('leaving the glossary page with unsaved rows (plan P10)', () => {
-  async function dirtyGlossary() {
-    await boot([VI_ASR, MT])
-    tab('Thuật ngữ')
-    await screen.findByText(/Bảng chưa có dòng nào/)
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Thêm dòng' }))
-    })
-    fireEvent.change(screen.getByLabelText('Thuật ngữ gốc, dòng 1'), { target: { value: 'gốc' } })
-    fireEvent.change(screen.getByLabelText('Cách dịch, dòng 1'), { target: { value: 'dịch' } })
-  }
-
-  it('asks first; staying keeps the page and the rows; leaving goes to the other page and drops them', async () => {
-    await dirtyGlossary()
-    tab('Cài đặt')
-    const dialog = await screen.findByRole('alertdialog')
-    expect(dialog.textContent).toContain('thay đổi chưa lưu')
-    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Ở lại trang' }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Ở lại trang' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect((screen.getByLabelText('Thuật ngữ gốc, dòng 1') as HTMLInputElement).value).toBe('gốc')
-
-    tab('Cài đặt')
-    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rời trang, bỏ thay đổi' }))
-    expect(await screen.findByRole('heading', { name: 'Cài đặt' })).toBeTruthy()
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(engine.glossary['vi>en']).toBeUndefined() // nothing was saved
-  })
-
-  it('Escape in the question stays on the page', async () => {
-    await dirtyGlossary()
-    tab('Mở phiên')
-    fireEvent.keyDown(await screen.findByRole('alertdialog'), { key: 'Escape' })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Thuật ngữ' })).toBeTruthy()
-  })
-
-  it('a table without changes lets the user go without a question', async () => {
-    await boot([VI_ASR, MT])
-    tab('Thuật ngữ')
-    await screen.findByText(/Bảng chưa có dòng nào/)
-    tab('Cài đặt')
-    expect(await screen.findByRole('heading', { name: 'Cài đặt' })).toBeTruthy()
-    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 })

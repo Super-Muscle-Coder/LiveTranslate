@@ -22,12 +22,15 @@ const press = async (name: string) => {
 }
 
 // The direction label comes from the fake setup; read it instead of guessing.
-const DIRECTION = setupView().directions[0]?.label ?? ''
+const DIRECTION = setupView().oneWay.sources[0]?.label ?? ''
 
 // Always on this page: names of controls and the values of the two fields.
 const BASE: Record<string, string> = {
   'Micro mặc định của hệ thống': '(value) the microphone field',
-  [DIRECTION]: '(value) the direction field',
+  [DIRECTION]: '(value) the language heard',
+  'Tiếng Anh': '(value) the language to show',
+  'Một chiều': '(name) mode, U-007a Q1',
+  'Hội thoại': '(name) mode, U-007a Q1',
   'Thử micro': '(name) button',
   'Phụ đề': '(name) title of the subtitle panel',
 }
@@ -131,7 +134,7 @@ describe('visible text of the session page, by state', () => {
   })
 
   it('no direction: the sentence that says what is missing (needs action)', async () => {
-    mount({ fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ directions: [], selectedDirectionId: null, noDirectionText: 'Chưa có gói nhận dạng giọng nói.' }) })) } })
+    mount({ fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ oneWay: { sources: [], targets: {} }, selectedSourceLang: '', selectedTargetLang: '', noLanguageText: 'Chưa có gói nhận dạng giọng nói.' }) })) } })
     await screen.findByRole('alert')
     const allow: Record<string, string> = { ...IDLE, 'Chưa có gói nhận dạng giọng nói.': '(warning that needs action)' }
     delete allow[DIRECTION]

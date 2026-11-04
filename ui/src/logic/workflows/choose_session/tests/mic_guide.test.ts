@@ -40,7 +40,7 @@ describe('L3: the reminder and the Bluetooth advice', () => {
     const t = build({})
     const r = await t.routers.prepare()
     expect(r.kind === 'ok' && r.view.probeReminder).toBe('Hãy nói bình thường trong lúc thử.')
-    expect(CFG.probeReminder).toBe('Hãy nói bình thường trong lúc thử.')
+    expect(MESSAGES.text(CFG.probeReminder)).toBe('Hãy nói bình thường trong lúc thử.')
   })
 
   it('a suspected Bluetooth micro is told to use a wired or the built-in micro', async () => {
@@ -62,11 +62,11 @@ describe('U-006d: the microphone card sentence and the set-up view', () => {
   })
 
   it('the sentence is a maybe (the engine cannot tell the causes apart), and none of the old long advice is left in the Configs', () => {
-    expect(CFG.probeTexts.open_failed.text).toMatch(/^Có thể /)
+    expect(MESSAGES.text(CFG.probeTexts.open_failed.text)).toMatch(/^Có thể /)
     const all = JSON.stringify(CFG)
     for (const gone of ['Hãy chọn micro khác, hoặc rút ra cắm lại rồi bấm làm mới', 'kiểm tra quyền micro của Windows', 'Không mở được micro đã chọn']) {
       expect(all).not.toContain(gone)
     }
-    expect(CFG.errorMessages.ERR_DEVICE_UNAVAILABLE).toBe(SENTENCE)
+    expect(MESSAGES.text('session.error.device_unavailable')).toBe(SENTENCE)
   })
 })

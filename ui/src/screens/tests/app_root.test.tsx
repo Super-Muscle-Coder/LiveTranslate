@@ -27,9 +27,9 @@ vi.mock('../navigation', async () => {
   }
   return {
     NAVIGATION: [
-      { key: 'session', title: 'Mở phiên', layout: 'main', inMenu: true, page: () => <Probe name="session" /> },
-      { key: 'settings', title: 'Cài đặt', layout: 'main', inMenu: true, page: () => <Probe name="settings" /> },
-      { key: 'packs', title: 'Gói ngôn ngữ', layout: 'main', inMenu: true, page: () => <Probe name="packs" /> },
+      { key: 'session', titleKey: 'nav.session', layout: 'main', inMenu: true, page: () => <Probe name="session" /> },
+      { key: 'settings', titleKey: 'nav.settings', layout: 'main', inMenu: true, page: () => <Probe name="settings" /> },
+      { key: 'packs', titleKey: 'nav.packs', layout: 'main', inMenu: true, page: () => <Probe name="packs" /> },
     ],
   }
 })

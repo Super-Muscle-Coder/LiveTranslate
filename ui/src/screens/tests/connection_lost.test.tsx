@@ -73,7 +73,7 @@ describe('a connection lost after it had been open', () => {
     const d = dialog()
     expect(d).not.toBeNull()
     expect(d?.getAttribute('aria-modal')).toBe('true')
-    expect(d?.textContent).toContain(SCREEN_SETTINGS.connectionLost.message)
+    expect(d?.textContent).toContain(LOST.message)
     expect(dialog()?.querySelector('[role="status"]')).toBeNull() // S9: one sentence, no second "reconnecting" line
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Thử lại ngay' }))
     expect(shellInert()).toBe(true)
@@ -125,25 +125,33 @@ describe('a connection that gave up', () => {
   it('shows the dialog at once even at a fresh start, with no turning "reconnecting" line, and never the technical status text', async () => {
     await start(FAILED)
     expect(dialog()).not.toBeNull()
-    expect(d2().textContent).toContain(SCREEN_SETTINGS.connectionLost.giveUpMessage) // 'trying' would be false once it gave up
-    expect(d2().textContent).not.toContain(SCREEN_SETTINGS.connectionLost.message)
+    expect(d2().textContent).toContain(LOST.giveUp) // 'trying' would be false once it gave up
+    expect(d2().textContent).not.toContain(LOST.message)
     expect(document.body.textContent).not.toMatch(/ERR_|seq|rtf/)
   })
 })
 
 // U-006c S9/S2: the dialog says three things only, and the third changes when the connection has given up.
+// The words of the dialog are dictionary sentences (U-007a); the test reads them in Vietnamese.
+const LOST = {
+  title: 'Ứng dụng đang gặp sự cố',
+  message: 'Đang thử kết nối lại.',
+  giveUp: 'Không kết nối lại được. Hãy đóng rồi mở lại ứng dụng.',
+  retryLabel: 'Thử lại ngay',
+}
+
 describe('what the dialog shows', () => {
   it('trying: the title, one sentence, one button (no second "reconnecting" line, no long description)', async () => {
     const t = await start(OPEN)
     t.pushConnection(RECONNECTING)
-    const c = SCREEN_SETTINGS.connectionLost
+    const c = LOST
     expect(unlisted(visibleStrings(d2()), { [c.title]: '(warning title)', [c.message]: '(the one sentence)', [c.retryLabel]: '(name) the one button' })).toEqual([])
     expect(visibleStrings(d2())).toContain(c.message)
   })
 
   it('given up: the sentence is true (no "trying"), and the button is still there', async () => {
     await start(FAILED)
-    const c = SCREEN_SETTINGS.connectionLost
-    expect(unlisted(visibleStrings(d2()), { [c.title]: '(warning title)', [c.giveUpMessage]: '(the one sentence)', [c.retryLabel]: '(name) the one button' })).toEqual([])
+    const c = LOST
+    expect(unlisted(visibleStrings(d2()), { [c.title]: '(warning title)', [c.giveUp]: '(the one sentence)', [c.retryLabel]: '(name) the one button' })).toEqual([])
   })
 })

@@ -10,13 +10,7 @@ export type ScreenSettings = {
   copyDoneMs: number
   copyFailedMs: number
   // the dialog over the page when the connection to the engine is lost (U-006b R5)
-  connectionLost: {
-    title: string
-    message: string
-    giveUpMessage: string
-    retryLabel: string
-    graceMs: number
-  }
+  connectionLost: { graceMs: number }
 }
 
 export const ScreenSettingsContext = createContext<ScreenSettings | null>(null)

@@ -122,8 +122,12 @@ export interface RenderAcknowledger {
 
 // The part of user_settings that a session start needs to read and to remember.
 export type SelectionSettings = {
+  // the one-way choice (user_settings.direction)
   sourceLang: string
   targetLang: string
+  // the last mode of the open-session page and the languages of the conversation (user_settings, v2.0.0)
+  sessionMode: 'one_way' | 'conversation'
+  conversationLanguages: string[]
   deviceName: string | null
   hostApi: string | null
   measurementMode: boolean
@@ -134,6 +138,11 @@ export interface SettingsPort {
   load(): Promise<SelectionSettings | null>
   // true = saved
   saveSelection(selection: Omit<SelectionSettings, 'measurementMode'>): Promise<boolean>
+}
+
+// The interface language (U-007a Q2): Main holds it in the translator; manage_settings_ui sets it from the saved settings or the choice.
+export interface LanguagePort {
+  set(language: string): void
 }
 
 export interface MachinePort {

@@ -2,7 +2,7 @@
 // workflow: manage_settings_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-01#U006b
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-26T11:00:00+07:00
 //
 // EXPERIENCES:
@@ -63,8 +63,10 @@
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
+import { isUiLanguage } from '../../shared/i18n/translator'
+import type { LanguagePort } from '../../shared/resources'
 import type { ManageSettingsUiAdapters } from './adapters'
 import type { ManageSettingsUiConfigs } from './configs'
 import type { FontScaleAction, SelectionDraft, SettingsView, UserSettings } from './entities'
@@ -73,6 +75,7 @@ export function createManageSettingsUiServices(
   adapters: ManageSettingsUiAdapters,
   cfg: ManageSettingsUiConfigs,
   messages: ResultMessages,
+  language: LanguagePort = { set: () => undefined },
 ) {
   const listeners = new Set<(view: SettingsView) => void>()
   let latest: SettingsView | null = null
@@ -92,7 +95,6 @@ export function createManageSettingsUiServices(
       theme: s.subtitle_theme,
       showSourceLine: s.show_source_line,
       measurementMode: s.measurement_mode,
-      glossaryEnabled: s.glossary_enabled,
       canSmaller: fontScale > cfg.fontScaleRange.min,
       canLarger: fontScale < cfg.fontScaleRange.max,
       fontControl: {
@@ -106,6 +108,8 @@ export function createManageSettingsUiServices(
       selection: {
         sourceLang: s.direction.source_lang,
         targetLang: s.direction.target_lang,
+        sessionMode: s.session_mode,
+        conversationLanguages: s.conversation_languages,
         deviceName: s.input_device_name,
         hostApi: s.input_host_api,
         measurementMode: s.measurement_mode,
@@ -121,8 +125,11 @@ export function createManageSettingsUiServices(
   }
 
   function rejected(error: ErrorBody, operation: string | null): ViewResult<never> {
-    const specific = error.code === 'ERR_VALIDATION' && operation !== null ? cfg.operationValidationMessages[operation] : undefined
-    return systemRejection(error, specific ?? sentenceForError(error.code, cfg.errorMessages, messages))
+    const specificKey = error.code === 'ERR_VALIDATION' && operation !== null ? cfg.operationValidationMessages[operation] : undefined
+    const ownKey = cfg.errorMessages[error.code]
+    const common = (messages.errors as Record<string, string>)[error.code]
+    const sentence = specificKey !== undefined ? messages.text(specificKey) : ownKey !== undefined ? messages.text(ownKey) : (common ?? messages.contractViolation)
+    return systemRejection(error, sentence)
   }
 
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>, operation: string | null): ViewResult<never> {
@@ -187,6 +194,8 @@ export function createManageSettingsUiServices(
       return change(null, (current) => ({
         ...current,
         direction: { source_lang: selection.sourceLang, target_lang: selection.targetLang },
+        session_mode: selection.sessionMode,
+        conversation_languages: [...selection.conversationLanguages],
         input_device_name: selection.deviceName,
         input_host_api: selection.hostApi,
       }))
@@ -211,9 +220,20 @@ export function createManageSettingsUiServices(
       return change('showSourceLine', (current) => ({ ...current, show_source_line: show }))
     },
 
-    // plan U-004 H5: "Dùng bảng thuật ngữ khi dịch"; it applies from the next session
-    setGlossaryEnabled(on: boolean): Promise<ViewResult<SettingsView>> {
-      return change('glossaryEnabled', (current) => ({ ...current, glossary_enabled: on }))
+    // U-007a Q2: the interface language. Saved by the engine, then applied; a refused save leaves the language as it was.
+    async setUiLanguage(code: string): Promise<ViewResult<SettingsView>> {
+      const result = await change('uiLanguage', (current) => ({ ...current, ui_language: code }))
+      if (result.kind === 'ok' && isUiLanguage(result.view.uiLanguage)) language.set(result.view.uiLanguage)
+      return result
+    },
+
+    // At start-up: the saved language, when it is one the application has. Anything else leaves the browser's language in place.
+    async applySavedLanguage(): Promise<ViewResult<SettingsView>> {
+      const read = await adapters.getSettings()
+      if (read.kind !== 'ok') return failureOf(read, null)
+      const result: ViewResult<SettingsView> = { kind: 'ok', view: publish(toView(read.data)) }
+      if (result.kind === 'ok' && isUiLanguage(result.view.uiLanguage)) language.set(result.view.uiLanguage)
+      return result
     },
 
     setMeasurementMode(on: boolean): Promise<ViewResult<SettingsView>> {

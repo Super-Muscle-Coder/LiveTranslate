@@ -5,6 +5,7 @@ import { AlertDialog, ConfirmDialog } from '../kit'
 import { MainLayout } from './layouts/main_layout/MainLayout'
 import { NAVIGATION } from './navigation'
 import type { LayoutKey } from './navigation'
+import { useText } from './i18n'
 import { ScreenSettingsContext } from './layer_settings'
 import type { ScreenSettings } from './layer_settings'
 import { NavigationContext } from './navigation_context'
@@ -40,12 +41,13 @@ export type AppRootProps = {
 
 export function AppRoot({ enabledPages, settings }: AppRootProps) {
   useAppStartup()
+  const { t, language } = useText()
   const lostConnection = useConnectionLost(settings.connectionLost.graceMs)
   const [activeKey, setActiveKey] = useState<string>(PAGE_KEYS.session)
   const isEnabled = useCallback((key: string) => enabledPages.includes(key), [enabledPages])
   const tabs = useMemo(
-    () => NAVIGATION.filter((e) => e.inMenu && enabledPages.includes(e.key)).map((e) => ({ key: e.key, label: e.title })),
-    [enabledPages],
+    () => NAVIGATION.filter((e) => e.inMenu && enabledPages.includes(e.key)).map((e) => ({ key: e.key, label: t(e.titleKey) })),
+    [enabledPages, t],
   )
   // A page with unsaved work registers a guard; switching away asks first (the user may stay).
   const guard = useRef<(() => string | null) | null>(null)
@@ -79,24 +81,25 @@ export function AppRoot({ enabledPages, settings }: AppRootProps) {
     <ScreenSettingsContext.Provider value={settings}>
     <NavigationContext.Provider value={api}>
       <Layout layout={entry.layout} tabs={tabs} activeKey={entry.key} onSelect={goTo} inert={showLost}>
-        <Page />
+        {/* A new language remounts the page, so everything it read from Routers is read again in that language. */}
+        <Page key={language} />
       </Layout>
       {showLost ? (
         <AlertDialog
-          title={settings.connectionLost.title}
-          message={lostConnection.trying ? settings.connectionLost.message : settings.connectionLost.giveUpMessage}
+          title={t('lost.title')}
+          message={lostConnection.trying ? t('lost.trying') : t('lost.gave_up')}
           progressText={null}
-          actionLabel={settings.connectionLost.retryLabel}
+          actionLabel={t('lost.retry')}
           onAction={() => void lostConnection.retry()}
           busy={lostConnection.retrying}
         />
       ) : null}
       {pendingLeave === null ? null : (
         <ConfirmDialog
-          title="Rời trang này?"
+          title={t('leave.title')}
           message={pendingLeave.message}
-          confirmLabel="Rời trang, bỏ thay đổi"
-          cancelLabel="Ở lại trang"
+          confirmLabel={t('leave.confirm')}
+          cancelLabel={t('leave.cancel')}
           onCancel={() => setPendingLeave(null)}
           onConfirm={() => {
             const target = pendingLeave.key

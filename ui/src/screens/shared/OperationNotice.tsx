@@ -1,12 +1,14 @@
 import { Button, Disclosure, Notice, Stack, Text } from '../../kit'
 import type { ViewResult } from '../../logic/workflows/connect_engine/routers'
 import { assertNever } from '../assert_never'
+import { useText } from '../i18n'
 
 // The code and the engine's own text, closed at first: the sentence above is for people, this is for whoever helps them.
 export function TechnicalDetails({ code, details }: { code: string; details: string | null }) {
+  const { t } = useText()
   return (
-    <Disclosure summary="Chi tiết kỹ thuật">
-      <Text text={`Mã lỗi: ${code}`} muted />
+    <Disclosure summary={t('notice.details')}>
+      <Text text={t('notice.error_code', { code })} muted />
       {details === null ? null : <Text text={details} muted />}
     </Disclosure>
   )
