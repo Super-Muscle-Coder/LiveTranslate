@@ -10,8 +10,9 @@ BYTES_PER_SAMPLE = {"int16_le": 2}
 
 # Khóa đúng như object_keys của hợp đồng (data_schema).
 AUDIO_CHUNK_KEYS = ("session_id", "seq", "stream_ms", "pcm")
-RECOGNITION_BEGIN_KEYS = ("session_id", "language", "vad_pack", "asr_pack", "tuning", "log_text")
-RECOGNITION_END_KEYS = ("session_id",)
+RECOGNITION_BEGIN_KEYS = ("session_id", "lane_id", "language", "vad_pack", "asr_pack", "tuning", "log_text")
+RECOGNITION_END_KEYS = ("session_id", "lane_id")
+LANE_GATE_KEYS = ("session_id", "active_lane_id")
 PACK_RUNTIME_INFO_KEYS = (
     "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode",
     "needs_punctuation", "recommended_threads", "files_dir", "glossary_file",
@@ -21,10 +22,10 @@ SESSION_TUNING_KEYS = (
     "asr_threads", "mt_threads", "partials_enabled", "partial_interval_min_ms", "partial_interval_max_ms",
 )
 PARTIAL_SEGMENT_KEYS = (
-    "session_id", "segment_id", "language", "text", "stable_prefix_chars", "start_stream_ms", "update_index",
+    "session_id", "lane_id", "segment_id", "language", "text", "stable_prefix_chars", "start_stream_ms", "update_index",
 )
 FINAL_SEGMENT_KEYS = (
-    "session_id", "segment_id", "language", "text", "start_stream_ms", "end_stream_ms", "forced_cut",
+    "session_id", "lane_id", "segment_id", "language", "text", "start_stream_ms", "end_stream_ms", "forced_cut",
 )
 RECOGNITION_FAILURE_KEYS = ("session_id", "detail", "stream_ms")
 
@@ -43,11 +44,11 @@ MODE_FINAL_ONLY = "final_only"
 
 
 class RecognitionConflict(Exception):
-    """Đã có một lần nhận dạng (đang chạy hoặc đã lỗi, chưa end_recognition), hoặc không nhận được khối."""
+    """Làn này đã có lần nhận dạng (đang chạy hoặc đã lỗi, chưa end_recognition), phiên khác đang chạy, hoặc không nhận được khối."""
 
 
 class RecognitionNotFound(Exception):
-    """session_id không khớp lần nhận dạng hiện có."""
+    """(session_id, lane_id) không khớp lần nhận dạng hiện có."""
 
 
 class PackInvalid(Exception):
@@ -88,6 +89,7 @@ class RecognizeSpeechConfig:
     sentence_final_marks: tuple
     end_join_timeout_ms: int
     decoding_method: str
+    pause_settle_silence_ms: int
 
     @classmethod
     def from_values(cls, boundary: dict, layouts: dict, internal: dict) -> "RecognizeSpeechConfig":
@@ -155,6 +157,7 @@ class SessionTuning:
 @dataclass(frozen=True)
 class RecognitionBegin:
     session_id: str
+    lane_id: int
     language: str
     vad_pack: PackRuntimeInfo
     asr_pack: PackRuntimeInfo
@@ -162,18 +165,24 @@ class RecognitionBegin:
     log_text: bool
 
 
-def make_partial(session_id: str, segment_id: int, language: str, text: str, stable_prefix_chars: int,
+@dataclass(frozen=True)
+class LaneGate:
+    session_id: str
+    active_lane_id: int | None
+
+
+def make_partial(session_id: str, lane_id: int, segment_id: int, language: str, text: str, stable_prefix_chars: int,
                  start_stream_ms: int, update_index: int) -> dict:
     return {
-        "session_id": session_id, "segment_id": segment_id, "language": language, "text": text,
+        "session_id": session_id, "lane_id": lane_id, "segment_id": segment_id, "language": language, "text": text,
         "stable_prefix_chars": stable_prefix_chars, "start_stream_ms": start_stream_ms, "update_index": update_index,
     }
 
 
-def make_final(session_id: str, segment_id: int, language: str, text: str, start_stream_ms: int,
+def make_final(session_id: str, lane_id: int, segment_id: int, language: str, text: str, start_stream_ms: int,
                end_stream_ms: int, forced_cut: bool) -> dict:
     return {
-        "session_id": session_id, "segment_id": segment_id, "language": language, "text": text,
+        "session_id": session_id, "lane_id": lane_id, "segment_id": segment_id, "language": language, "text": text,
         "start_stream_ms": start_stream_ms, "end_stream_ms": end_stream_ms, "forced_cut": forced_cut,
     }
 

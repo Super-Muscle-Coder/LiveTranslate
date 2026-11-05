@@ -44,7 +44,7 @@ def direct(h: Harness, direction=VI_EN, **kwargs):
     lambda p: {**p, "extra": 1},
     lambda p: {**p, "session_id": "s1"},
     lambda p: {**p, "log_text": "yes"},
-    lambda p: {**p, "hops": "none"},
+    lambda p: {**p, "targets": "none"},
     lambda p: {**p, "tuning": {**TUNING, "mt_threads": "2"}},
     lambda p: {**p, "tuning": {**TUNING, "partials_enabled": 1}},
     lambda p: {**p, "tuning": {k: v for k, v in TUNING.items() if k != "mt_threads"}},
@@ -293,7 +293,7 @@ def test_blank_text_returns_empty_text_without_calling_the_model_or_logging(h, t
     h.begin([direct(h)])
     before = len(h.log.events)
     code, body = h.say(text, segment_id=7)
-    assert code == 200 and body == {"session_id": SESSION_ID, "segment_id": 7, "target_lang": "en", "text": ""}
+    assert code == 200 and body == {"session_id": SESSION_ID, "lane_id": 1, "segment_id": 7, "target_lang": "en", "text": ""}
     assert next(iter(h.models.values())).calls == [] and len(h.log.events) == before
 
 
@@ -333,7 +333,7 @@ def test_result_has_exactly_the_contract_shape_and_the_final_target_language(h):
     pack = h.pack()
     h.begin([hop(VI_EN, pack), hop(EN_VI, pack)])
     code, body = h.say("xin chào", segment_id=3)
-    assert code == 200 and list(body) == ["session_id", "segment_id", "target_lang", "text"]
+    assert code == 200 and list(body) == ["session_id", "lane_id", "segment_id", "target_lang", "text"]
     assert body["segment_id"] == 3 and body["target_lang"] == "vi"
 
 
@@ -588,6 +588,10 @@ def test_end_ok_then_translate_is_409_and_a_new_begin_works(h):
 
 def test_end_validates_its_payload(h):
     with pytest.raises(ValueError):
-        h.router.end_translation({"session_id": SESSION_ID, "extra": 1})
+        h.router.end_translation({"session_id": SESSION_ID, "lane_id": 1, "extra": 1})
     with pytest.raises(ValueError):
-        h.router.end_translation({"session_id": "x"})
+        h.router.end_translation({"session_id": "x", "lane_id": 1})
+    with pytest.raises(ValueError):
+        h.router.end_translation({"session_id": SESSION_ID})
+    with pytest.raises(ValueError):
+        h.router.end_translation({"session_id": SESSION_ID, "lane_id": 0})

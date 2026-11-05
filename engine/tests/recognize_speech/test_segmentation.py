@@ -16,7 +16,7 @@ def test_one_utterance_gives_one_final_with_vad_boundaries(make_harness):
     h.feed(audio(4000, [(300, 2000)]))
     assert h.end() == (200, None)
     assert h.finals == [{
-        "session_id": SESSION_ID, "segment_id": 1, "language": "vi", "text": "len1700",
+        "session_id": SESSION_ID, "lane_id": 1, "segment_id": 1, "language": "vi", "text": "len1700",
         "start_stream_ms": 300, "end_stream_ms": 2000, "forced_cut": False,
     }]
     assert h.partials == []
@@ -224,7 +224,7 @@ def test_log_events_for_one_utterance_with_deterministic_clock(make_harness):
     final = h.log.of("final_emitted")[0]
     assert (final["stage"], final["segment_id"], final["stream_ms"], final["session_id"]) == ("asr", 1, 2000, SESSION_ID)
     assert final["value_ms"] == pytest.approx(200.0, abs=0.5)
-    assert final["detail"] == "decode_ms=200.0"
+    assert final["detail"] == "decode_ms=200.0;lane=1"
     start = h.log.of("speech_start")[0]
     assert (start["stage"], start["stream_ms"], start["session_id"]) == ("vad", 300, SESSION_ID)
 

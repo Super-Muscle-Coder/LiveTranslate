@@ -31,3 +31,6 @@ sentence_final_marks = [".", "?", "!", "…"]
 end_join_timeout_ms = 10000
 # R15
 decoding_method = "greedy_search"
+# Việc 3 (E-014a): làn bị tạm dừng chốt nốt câu dở bằng cách đệm im lặng nội bộ (không phải âm thanh thật) đủ để VAD dứt đoạn;
+# phải lớn hơn vad_min_silence_ms. Nếu VAD vẫn chưa dứt thì xả (flush).
+pause_settle_silence_ms = 700

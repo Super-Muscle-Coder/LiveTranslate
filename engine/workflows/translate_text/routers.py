@@ -17,6 +17,7 @@ from .entities import (
     TRANSLATION_BEGIN_KEYS,
     TRANSLATION_END_KEYS,
     TRANSLATION_REQUEST_KEYS,
+    TRANSLATION_TARGET_KEYS,
     Direction,
     PackInvalid,
     PackRuntimeInfo,
@@ -27,6 +28,7 @@ from .entities import (
     TranslationConflict,
     TranslationNotFound,
     TranslationRequest,
+    TranslationTarget,
 )
 from .services import TranslateTextService
 
@@ -88,7 +90,7 @@ class TranslateTextRouter:
         return 200, None
 
     # address: "translate_sentence"
-    def translate_sentence(self, payload: dict) -> tuple[int, dict]:
+    def translate_sentence(self, payload: dict) -> tuple[int, list | dict]:
         request = self._parse_request(payload)
         try:
             return 200, self._service.translate(request)
@@ -101,8 +103,9 @@ class TranslateTextRouter:
     def end_translation(self, payload: dict) -> tuple[int, None | dict]:
         _exact_keys(payload, TRANSLATION_END_KEYS, "translation_end")
         session_id = self._session_id(payload["session_id"])
+        lane_id = self._lane_id(payload["lane_id"])
         try:
-            self._service.end(session_id)
+            self._service.end(session_id, lane_id)
         except TranslationNotFound as exc:
             return _error(404, ERR_NOT_FOUND, "no such translation", str(exc))
         except Exception as exc:
@@ -114,6 +117,12 @@ class TranslateTextRouter:
         traceback.print_exc(file=sys.stderr)
         return _error(500, ERR_INTERNAL, "internal error", type(exc).__name__)
 
+    @staticmethod
+    def _lane_id(value) -> int:
+        if not _is_int(value) or value < 1:
+            raise ValueError("lane_id must be an integer >= 1")
+        return value
+
     def _session_id(self, value) -> str:
         if not isinstance(value, str) or not self._session_re.fullmatch(value):
             raise ValueError("session_id does not match formats.id")
@@ -122,25 +131,44 @@ class TranslateTextRouter:
     def _parse_request(self, payload: dict) -> TranslationRequest:
         _exact_keys(payload, TRANSLATION_REQUEST_KEYS, "translation_request")
         session_id = self._session_id(payload["session_id"])
+        lane_id = self._lane_id(payload["lane_id"])
         segment_id, text = payload["segment_id"], payload["text"]
         if not _is_int(segment_id) or segment_id < 1:
             raise ValueError("segment_id must be an integer >= 1")
         if not isinstance(text, str):
             raise ValueError("text must be a string")
-        return TranslationRequest(session_id, segment_id, text)
+        return TranslationRequest(session_id, lane_id, segment_id, text)
 
     def _parse_begin(self, payload: dict) -> TranslationBegin:
         _exact_keys(payload, TRANSLATION_BEGIN_KEYS, "translation_begin")
         session_id = self._session_id(payload["session_id"])
         if not isinstance(payload["log_text"], bool):
             raise ValueError("log_text must be a boolean")
-        raw_hops = payload["hops"]
+        lane_id = self._lane_id(payload["lane_id"])
+        raw_targets = payload["targets"]
+        if not isinstance(raw_targets, list) or not raw_targets:
+            raise ValueError("targets must be a non-empty list of translation_target items")
+        targets = tuple(self._parse_target(item) for item in raw_targets)
+        if len({t.target_lang for t in targets}) != len(targets):
+            raise ValueError("targets must not repeat a target_lang")
+        if len({t.hops[0].hop_direction.source_lang for t in targets}) != 1:
+            raise ValueError("every target of a lane must start from the same source_lang")
+        return TranslationBegin(session_id, lane_id, targets, self._parse_tuning(payload["tuning"]), payload["log_text"])
+
+    def _parse_target(self, value) -> TranslationTarget:
+        _exact_keys(value, TRANSLATION_TARGET_KEYS, "translation_target")
+        target_lang = value["target_lang"]
+        if not isinstance(target_lang, str) or not self._language_re.fullmatch(target_lang):
+            raise ValueError("target_lang is not a language code")
+        raw_hops = value["hops"]
         if not isinstance(raw_hops, list) or not 1 <= len(raw_hops) <= MAX_HOPS:
             raise ValueError(f"hops must be a list of 1 to {MAX_HOPS} route_hop items")
         hops = tuple(self._parse_hop(item) for item in raw_hops)
         if len(hops) == 2 and hops[0].hop_direction.target_lang != hops[1].hop_direction.source_lang:
             raise ValueError("hops are not chained: the first target_lang must equal the second source_lang")
-        return TranslationBegin(session_id, hops, self._parse_tuning(payload["tuning"]), payload["log_text"])
+        if hops[-1].hop_direction.target_lang != target_lang:
+            raise ValueError("the last hop must end at the target_lang")
+        return TranslationTarget(target_lang, hops)
 
     def _parse_direction(self, value, what: str) -> Direction:
         _exact_keys(value, DIRECTION_KEYS, what)

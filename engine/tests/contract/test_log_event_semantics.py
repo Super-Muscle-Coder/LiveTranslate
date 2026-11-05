@@ -67,9 +67,10 @@ def test_final_emitted_value_ms_is_end_of_sentence_to_final_and_detail_is_decode
         h.feed(audio(4000, [(300, 2000)]))
         h.end()
         (final,) = h.log.of("final_emitted")
-        assert re.fullmatch(r"decode_ms=\d+\.\d", final["detail"]), final["detail"]
+        # Hợp đồng 2.0.0: 'decode_ms=<x.y>;lane=<lane_id>' (khóa lane thêm ở v2.0.0, đứng cuối).
+        assert re.fullmatch(r"decode_ms=\d+\.\d;lane=1", final["detail"]), final["detail"]
         assert final["stream_ms"] == 2000 and final["segment_id"] == 1, "stream_ms = end_stream_ms của câu"
-        assert final["value_ms"] == pytest_approx(200.0) and float(final["detail"].split("=")[1]) == pytest_approx(200.0)
+        assert final["value_ms"] == pytest_approx(200.0) and float(final["detail"].split(";")[0].split("=")[1]) == pytest_approx(200.0)
     finally:
         h.cleanup()
 

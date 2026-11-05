@@ -95,6 +95,7 @@ def begin_payload_real(packs, which: str, *, language, needs_punctuation, partia
                        threads=2) -> dict:
     return {
         "session_id": SESSION_ID,
+        "lane_id": 1,
         "language": language,
         "vad_pack": pack_info(packs["vad"], kind="vad", engine_type="silero_vad", pack_id="vad"),
         "asr_pack": pack_info(packs[which], kind="asr", engine_type="sherpa_offline_transducer",
@@ -121,7 +122,7 @@ class RealRun:
                     chunk_payload(seq, samples[seq * CHUNK_SAMPLES:(seq + 1) * CHUNK_SAMPLES]))
                 assert code == 200, body
         finally:
-            assert self.router.end_recognition({"session_id": SESSION_ID}) == (200, None)
+            assert self.router.end_recognition({"session_id": SESSION_ID, "lane_id": 1}) == (200, None)
         assert self.failures == []
 
     def decode_ms(self) -> list[float]:

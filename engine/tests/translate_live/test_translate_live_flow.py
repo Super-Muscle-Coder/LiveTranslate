@@ -35,7 +35,7 @@ def test_start_order_and_session_started_shape():
     assert started["session_id"] == SESSION_ID and started["tier"] == "minimum" and started["partials_enabled"] is True
     assert started["log_path"].endswith(SESSION_ID + ".jsonl") and started["pivot_used"] is False
     assert h.timeline.names({"port", "log"})[:5] == ["resolve_route", "begin_session", "session_start", "begin_translation", "begin_recognition"]
-    assert port_order(h) == ["resolve_route", "begin_translation", "begin_recognition", "start_capture"]
+    assert port_order(h) == ["resolve_route", "begin_translation", "begin_recognition", "set_lane_gate", "start_capture"]
     assert h.ports.notice_codes() == ["session_ready"]
     assert h.state() == {"active": True, "current": started}
     assert h.stop()[0] == 200
@@ -48,11 +48,12 @@ def test_payloads_given_to_the_other_workflows():
     ports = h.ports
     assert ports.payloads["resolve_route"][0] == {"source_lang": "vi", "target_lang": "en"}
     begin_t = ports.payloads["begin_translation"][0]
-    assert set(begin_t) == {"session_id", "hops", "tuning", "log_text"} and begin_t["log_text"] is True
-    assert begin_t["hops"] == ports.route["mt_hops"] and begin_t["tuning"]["mt_threads"] == 2
+    assert set(begin_t) == {"session_id", "lane_id", "targets", "tuning", "log_text"} and begin_t["log_text"] is True
+    assert begin_t["lane_id"] == 1 and begin_t["tuning"]["mt_threads"] == 2
+    assert begin_t["targets"] == [{"target_lang": "en", "hops": ports.route["mt_hops"]}]
     begin_r = ports.payloads["begin_recognition"][0]
-    assert set(begin_r) == {"session_id", "language", "vad_pack", "asr_pack", "tuning", "log_text"}
-    assert begin_r["language"] == "vi" and begin_r["vad_pack"]["pack_id"] == "vad-test"
+    assert set(begin_r) == {"session_id", "lane_id", "language", "vad_pack", "asr_pack", "tuning", "log_text"}
+    assert begin_r["lane_id"] == 1 and begin_r["language"] == "vi" and begin_r["vad_pack"]["pack_id"] == "vad-test"
     assert ports.payloads["start_capture"][0] == {"session_id": SESSION_ID, "source": {
         "kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0}}
     h.stop()
@@ -104,7 +105,7 @@ def test_start_while_a_session_runs_is_a_conflict():
     ("begin_translation", 422, "ERR_PACK_INVALID", ["resolve_route", "begin_translation"]),
     ("begin_recognition", 422, "ERR_PACK_INVALID", ["resolve_route", "begin_translation", "begin_recognition", "end_translation"]),
     ("start_capture", 424, "ERR_DEVICE_UNAVAILABLE",
-     ["resolve_route", "begin_translation", "begin_recognition", "start_capture", "end_recognition", "end_translation"]),
+     ["resolve_route", "begin_translation", "begin_recognition", "set_lane_gate", "start_capture", "end_recognition", "end_translation"]),
 ])
 def test_a_failing_step_undoes_the_earlier_steps_in_reverse_order(failing, label, code, expected):
     h = Harness()

@@ -87,7 +87,7 @@ def test_declared_labels_and_error_codes():
     assert endpoints["begin_translation"]["output"][422]["code"] == routers.ERR_PACK_INVALID
     assert endpoints["translate_sentence"]["output"][409]["code"] == routers.ERR_CONFLICT
     assert endpoints["end_translation"]["output"][404]["code"] == routers.ERR_NOT_FOUND
-    assert endpoints["translate_sentence"]["output"][200] == {"ref": "translated_segment"}
+    assert endpoints["translate_sentence"]["output"][200] == {"ref": "list[translated_segment]"}
 
 
 def test_translate_live_has_no_endpoint_the_workflow_would_have_to_call():
@@ -127,7 +127,9 @@ def test_every_returned_label_is_declared_and_outputs_have_contract_shape(tmp_pa
     code, body = h.begin([hop(VI_EN, h.pack("ok"))], session_id=OTHER_SESSION_ID)
     assert code == 409 and code in declared["begin_translation"] and set(body) == ERROR_KEYS
     code, body = h.say("xin chào")
-    assert code == 200 and list(body) == object_keys("translated_segment")
+    assert code == 200 and list(body) == object_keys("translated_segment")  # say() bóc phần tử duy nhất của list[translated_segment]
+    code, items = h.say_all("xin chào")
+    assert code == 200 and isinstance(items, list) and len(items) == 1
     assert h.end() == (200, None)
 
 

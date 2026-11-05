@@ -163,5 +163,5 @@ def test_route_extra_keys_are_ignored_and_not_forwarded():
     h.ports.route["mt_hops"][0]["pack"]["surprise"] = 3
     h.start_ok()
     assert "surprise" not in h.ports.payloads["begin_recognition"][0]["asr_pack"]
-    assert "surprise" not in h.ports.payloads["begin_translation"][0]["hops"][0]["pack"]
+    assert "surprise" not in h.ports.payloads["begin_translation"][0]["targets"][0]["hops"][0]["pack"]
     h.stop()

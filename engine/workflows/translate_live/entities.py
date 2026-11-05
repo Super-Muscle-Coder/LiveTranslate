@@ -16,12 +16,14 @@ PACKS_IN_USE_KEYS = ("pack_ids",)
 CALIBRATION_REQUEST_KEYS = ("tuning",)
 MACHINE_PROFILE_KEYS = ("tier", "tier_source", "tuning", "measurements", "advice", "calibrated_wall_ms", "pack_fingerprint")
 MEASUREMENT_KEYS = ("asr_rtf", "finalize_ms", "translate_ms")
-PARTIAL_SEGMENT_KEYS = ("session_id", "segment_id", "language", "text", "stable_prefix_chars", "start_stream_ms", "update_index")
-FINAL_SEGMENT_KEYS = ("session_id", "segment_id", "language", "text", "start_stream_ms", "end_stream_ms", "forced_cut")
+PARTIAL_SEGMENT_KEYS = ("session_id", "lane_id", "segment_id", "language", "text", "stable_prefix_chars", "start_stream_ms", "update_index")
+FINAL_SEGMENT_KEYS = ("session_id", "lane_id", "segment_id", "language", "text", "start_stream_ms", "end_stream_ms", "forced_cut")
 RECOGNITION_FAILURE_KEYS = ("session_id", "detail", "stream_ms")
 CAPTURE_NOTICE_KEYS = ("session_id", "code", "detail", "stream_ms")
 CAPTURE_REPORT_KEYS = ("session_id", "chunks_total", "chunks_dropped", "native_sample_rate")
-TRANSLATED_SEGMENT_KEYS = ("session_id", "segment_id", "target_lang", "text")
+TRANSLATED_SEGMENT_KEYS = ("session_id", "lane_id", "segment_id", "target_lang", "text")
+# E-014a: phiên chỉ có một làn; E-014b sẽ dựng nhiều làn từ session_request.lanes.
+SINGLE_LANE_ID = 1
 PACK_ROUTE_KEYS = ("direction", "pivot_used", "vad_pack", "asr_pack", "mt_hops")
 ROUTE_HOP_KEYS = ("hop_direction", "pack")
 PACK_RUNTIME_INFO_KEYS = (

@@ -126,12 +126,30 @@ def table(direction: dict, *pairs: tuple[str, str]) -> dict:
     return {"direction": dict(direction), "entries": [{"source_term": s, "target_term": t} for s, t in pairs]}
 
 
-def begin_payload(hops: list[dict], *, session_id=SESSION_ID, log_text=False, mt_threads=2) -> dict:
-    return {"session_id": session_id, "hops": hops, "tuning": {**TUNING, "mt_threads": mt_threads}, "log_text": log_text}
+def target(hops: list[dict], target_lang: str | None = None) -> dict:
+    """Một translation_target (2.0.0); target_lang mặc định lấy từ chặng cuối."""
+    if target_lang is None:
+        last = hops[-1].get("hop_direction") if hops and isinstance(hops[-1], dict) else None
+        target_lang = last["target_lang"] if isinstance(last, dict) and "target_lang" in last else "en"
+    return {"target_lang": target_lang, "hops": hops}
 
 
-def request_payload(text: str, segment_id: int = 1, session_id: str = SESSION_ID) -> dict:
-    return {"session_id": session_id, "segment_id": segment_id, "text": text}
+def begin_payload(hops: list[dict], *, session_id=SESSION_ID, log_text=False, mt_threads=2, lane_id=1, targets=None) -> dict:
+    """Mặc định một làn một đích (đường `hops`); `targets` cho nhiều đích."""
+    return {"session_id": session_id, "lane_id": lane_id, "targets": targets if targets is not None else [target(hops)],
+            "tuning": {**TUNING, "mt_threads": mt_threads}, "log_text": log_text}
+
+
+def request_payload(text: str, segment_id: int = 1, session_id: str = SESSION_ID, lane_id: int = 1) -> dict:
+    return {"session_id": session_id, "lane_id": lane_id, "segment_id": segment_id, "text": text}
+
+
+def unwrap(result):
+    """Phiên bản một đích của kết quả translate_sentence: (200, [một phần tử]) -> (200, phần tử). Nhãn khác hoặc nhiều đích giữ nguyên."""
+    code, body = result
+    if code == 200 and isinstance(body, list) and len(body) == 1:
+        return code, body[0]
+    return code, body
 
 
 class Harness:
@@ -183,8 +201,11 @@ class Harness:
     def begin(self, hops, **kwargs):
         return self.router.begin_translation(begin_payload(hops, **kwargs))
 
-    def say(self, text, segment_id=1, session_id=SESSION_ID):
-        return self.router.translate_sentence(request_payload(text, segment_id, session_id))
+    def say(self, text, segment_id=1, session_id=SESSION_ID, lane_id=1):
+        return unwrap(self.say_all(text, segment_id, session_id, lane_id))
 
-    def end(self, session_id=SESSION_ID):
-        return self.router.end_translation({"session_id": session_id})
+    def say_all(self, text, segment_id=1, session_id=SESSION_ID, lane_id=1):
+        return self.router.translate_sentence(request_payload(text, segment_id, session_id, lane_id))
+
+    def end(self, session_id=SESSION_ID, lane_id=1):
+        return self.router.end_translation({"session_id": session_id, "lane_id": lane_id})

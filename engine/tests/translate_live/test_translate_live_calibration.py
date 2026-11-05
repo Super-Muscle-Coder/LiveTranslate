@@ -217,7 +217,7 @@ def test_exactly_the_minimum_number_of_sentences_is_enough(rig):
 def test_each_clip_runs_the_pipeline_in_order_with_the_given_tuning_and_a_real_time_file_source(rig):
     given = tuning(asr_threads=1, mt_threads=3, partials_enabled=False, partial_interval_min_ms=111, partial_interval_max_ms=222)
     rig.calibrate_ok(asr_threads=1, mt_threads=3, partials_enabled=False, partial_interval_min_ms=111, partial_interval_max_ms=222)
-    per_clip = ["begin_translation", "begin_recognition", "start_capture", "stop_capture", "end_recognition", "end_translation"]
+    per_clip = ["begin_translation", "begin_recognition", "set_lane_gate", "start_capture", "stop_capture", "end_recognition", "end_translation"]
     names = [n for n in rig.names() if n not in ("resolve_route", "translate_sentence")]
     assert names == per_clip * 2
     # dịch chạy trên luồng riêng, đồng thời với nhận dạng: chỉ ràng buộc nó nằm giữa start_capture và end_translation của đoạn đó
@@ -243,7 +243,7 @@ def test_directions_follow_the_clip_languages_vi_to_en_and_en_to_vi(rig):
         {"source_lang": "vi", "target_lang": "en"}, {"source_lang": "en", "target_lang": "vi"},
     ]
     assert [p["language"] for p in rig.ports.payloads["begin_recognition"]] == ["vi", "en"]
-    assert [p["hops"][0]["hop_direction"] for p in rig.ports.payloads["begin_translation"]] == [
+    assert [p["targets"][0]["hops"][0]["hop_direction"] for p in rig.ports.payloads["begin_translation"]] == [
         {"source_lang": "vi", "target_lang": "en"}, {"source_lang": "en", "target_lang": "vi"},
     ]
 
