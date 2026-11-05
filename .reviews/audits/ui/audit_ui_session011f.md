@@ -9,3 +9,9 @@ Orchestrator · 05/11/2026 · Nhánh `cloud/u007a-fix` @ `bb9196c`, dựng trên
 - **Chưa kiểm:** chạy ×3 trên Windows (chủ dự án chạy khi gộp), trang Chẩn đoán trên menu (vẫn ẩn).
 
 Gộp được. Không điều kiện mới.
+
+## Đính chính (05/11/2026, sau khi chủ dự án chạy trên Windows)
+
+Kết luận **Đạt** giữ nguyên cho phạm vi phiên vá, nhưng audit Linux **bỏ sót một lỗi nền tảng của test quét** (`i18n_source_scan.test.ts`, phiên U-007a): `codeOf` cắt dòng bằng `split('\n')`; trên tệp CRLF (Windows) dấu `\r` còn lại ở cuối dòng làm biểu thức bỏ chú thích `.*$` không khớp, nên chú thích có chữ Việt bị tính là vi phạm. Windows: 1 đỏ (chú thích trong ~40 tệp); Linux: xanh. Sửa một dòng `split('\n')` → `split(/\r?\n/)` trong `codeOf`, do chủ dự án thực hiện cục bộ (commit `CAC:` riêng). Không phải lỗi mã sản phẩm.
+
+Bài học: số Linux/cloud là bằng chứng hợp lệ cho đúng/sai logic, nhưng **không thay được lần chạy trên Windows** (kết thúc dòng, đường dẫn, quyền). Đã áp dụng đúng quy ước 17 (chủ dự án chạy lại trên Windows trước khi commit).
