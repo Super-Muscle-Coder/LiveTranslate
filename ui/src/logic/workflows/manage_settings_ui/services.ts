@@ -2,7 +2,7 @@
 // workflow: manage_settings_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-26T11:00:00+07:00
 //
 // EXPERIENCES:
@@ -35,6 +35,9 @@
 //   - id: logic-workflows-manage_settings_ui-services-EXP-U007a
 //     content: >
 //       U-007a: user_settings has twelve fields (session_mode, conversation_languages, read_language); setUiLanguage saves through the engine then applies; applySavedLanguage at start-up. setGlossaryEnabled and the glossaryEnabled view field are gone (no screen used them; glossary_enabled stays in the contract type and is written back untouched).
+//   - id: manage_settings_ui-EXP-U007b
+//     content: >
+//       U-007b D5: setReadLanguage(code | null) writes read_language through PUT /settings like every other setting (the other eleven fields as they were).
 //
 // UNSOLVED_PROBLEMS: []
 //

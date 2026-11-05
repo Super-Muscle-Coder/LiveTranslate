@@ -2,7 +2,7 @@
 // workflow: manage_packs_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -33,6 +33,10 @@
 //       port (NativeDialogsPort) that Main wires (R2). Closing the dialog is an ok result with view null: the screen goes
 //       back quietly (no alert, no list re-read). The busy guard covers the dialog too. Result text and errors are the
 //       upload's (the `import` table in Configs repeats the upload sentences and adds 404 for a path that is gone).
+//   - id: manage_packs_ui-EXP-U007b
+//     content: >
+//       U-007b: every sentence is a dictionary key (packs.*) read through messages.text() with {placeholders}; language names come from the translator;
+//       sizes follow the interface language. The page is shown in Settings > Advanced (closed, built only when opened).
 //
 // UNSOLVED_PROBLEMS: []
 //

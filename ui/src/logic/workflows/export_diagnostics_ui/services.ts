@@ -2,7 +2,7 @@
 // workflow: export_diagnostics_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -34,6 +34,9 @@
 //   - id: logic-workflows-export_diagnostics_ui-services-EXP-U007a
 //     content: >
 //       U-007a: only the sentences the Settings page reaches (support text, saved/downloaded, the two overrides) are dictionary keys; the Diagnostics page (hidden) keeps its Vietnamese Configs.
+//   - id: export_diagnostics_ui-EXP-U007b
+//     content: >
+//       U-007b: the explanation lines and the file count are dictionary keys; the size of the file is formatted for the interface language of the moment.
 //
 // UNSOLVED_PROBLEMS: []
 //
