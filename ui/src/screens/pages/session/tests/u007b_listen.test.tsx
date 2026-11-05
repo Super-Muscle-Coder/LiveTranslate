@@ -163,3 +163,22 @@ describe('the keys', () => {
     expect(t.chooseSession.pressPosition).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('stopping and coming back (D8, Việc 4)', () => {
+  it('while the engine is still finishing a stop the page says so (and says it to assistive technology), and the stop button stays usable', async () => {
+    const t = mount({ session: { ...conversation(), stopping: true } })
+    await screen.findByLabelText('Chọn micro')
+    expect(screen.getAllByText('Đang dừng phiên. Việc này có thể mất tới một phút.').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/mất kết nối/i)).toBeNull()
+    t.pushSession({ ...conversation(), stopping: false })
+    expect(screen.queryByText('Đang dừng phiên. Việc này có thể mất tới một phút.')).toBeNull()
+  })
+
+  it('when the connection comes back the page asks the engine for the session again (GET /session/current), which rebuilds the buttons', async () => {
+    const t = mount({ session: conversation(), connection: { ...(await import('./support')).connection(), phase: 'reconnecting' as never } })
+    await screen.findByLabelText('Chọn micro')
+    const before = t.chooseSession.readSession.mock.calls.length
+    t.pushConnection({ ...(await import('./support')).connection(), phase: 'open' })
+    await vi.waitFor(() => expect(t.chooseSession.readSession.mock.calls.length).toBeGreaterThan(before))
+  })
+})

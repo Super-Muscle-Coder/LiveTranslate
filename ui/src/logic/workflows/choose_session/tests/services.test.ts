@@ -139,7 +139,7 @@ describe('prepare', () => {
     expect(new Set(r.view.devices.map((d) => d.id)).size).toBe(3)
     expect(r.view.selectedDeviceId).toBe('')
     expect([r.view.selectedMode, r.view.selectedSourceLang, r.view.selectedTargetLang]).toEqual(['one_way', 'vi', 'en'])
-    expect(r.view.session).toEqual({ running: false, recordsText: false, runningText: null, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: true, canStop: false })
+    expect(r.view.session).toEqual({ running: false, stopping: false, recordsText: false, runningText: null, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: true, canStop: false })
   })
 
   it('the saved micro and languages come back selected; a saved one that no longer exists falls back', async () => {

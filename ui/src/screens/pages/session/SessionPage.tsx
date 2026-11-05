@@ -102,6 +102,7 @@ function useAnnouncement(setup: Setup, board: SubtitleBoardView | null, t: Trans
     if (running) setStopped(false)
     wasRunning.current = running
   }, [running])
+  if (setup.session?.stopping === true) return t('session.stopping')
   if (setup.waiting) return t('session.announce.preparing')
   if (setup.busy === 'start') return t('session.announce.starting')
   if (running) return board?.micTrouble?.text ?? setup.session?.runningText ?? ''
@@ -278,6 +279,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
           <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
           <BoardNotices board={board} probeNote={page.probeFact !== null && page.probeFact.kind === 'ok' ? page.probeFact.view.qualityNote : null} />
           <OperationNotice result={page.startRefusal} okMessage={null} retryLabel={t('session.retry.start')} onRetry={() => void page.start()} fieldErrorsShownElsewhere />
+          {page.session !== null && page.session.stopping ? <ProgressNote text={t('session.stopping')} /> : null}
           <OperationNotice result={page.stopResult} okMessage={null} retryLabel={t('session.retry.stop')} onRetry={() => void page.stop()} />
         </Stack>
       )

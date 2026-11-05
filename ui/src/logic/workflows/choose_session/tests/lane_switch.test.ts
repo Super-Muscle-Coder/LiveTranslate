@@ -344,3 +344,88 @@ describe('readLanguageView (D5): which language a conversation is read in', () =
     expect(t.routers.readLanguageView('Tiếng Việt', 'en')?.selected).toBe('en')
   })
 })
+
+describe('D8 (audit R1-02) - stopping takes as long as the engine takes', () => {
+  const timedOut = { kind: 'unreachable' as const, reason: 'AbortError' }
+
+  it('the wait for POST /session/stop is longer than the engine flush limit, which is at least 60 s (bite: 30 s must fail)', () => {
+    expect(CFG.engineStopFlushMs).toBeGreaterThanOrEqual(60000)
+    expect(CFG.endpoints.stopSession.timeoutMs).toBeGreaterThanOrEqual(70000)
+    expect(CFG.endpoints.stopSession.timeoutMs).toBeGreaterThan(CFG.engineStopFlushMs)
+    expect(CFG.endpoints.stopSession.timeoutMs).toBe(CFG.engineStopFlushMs + CFG.stopWaitMarginMs)
+  })
+
+  it('the adapter uses that wait for the stop call', async () => {
+    const t = await running({ ready2: true })
+    await t.routers.stop()
+    expect(t.http.calls.find((c) => c.path === '/session/stop')?.timeoutMs).toBe(CFG.endpoints.stopSession.timeoutMs)
+  })
+
+  it('no answer in time: the engine is asked; a session that is gone is a stop that worked', async () => {
+    const t = build({
+      start: () => ok(sessionStarted({ lanes: lanes(true), active_lane_id: 1 })),
+      stop: () => timedOut,
+      state: () => ok({ active: false, current: null }),
+    })
+    await t.routers.prepare()
+    await t.routers.start(conversation(['vi', 'en']))
+    const r = await t.routers.stop()
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text(CFG.stopTexts.user_stop) } })
+    expect(t.calls('/session/current').length).toBeGreaterThan(1)
+    const views: SessionView[] = []
+    t.routers.subscribeSession((v) => views.push(v))
+    expect(views[0]).toMatchObject({ running: false, stopping: false })
+  })
+
+  it('no answer in time and the session still runs: "stopping" - not "unreachable", not "lost connection", and the person can stop again', async () => {
+    const t = build({
+      start: () => ok(sessionStarted({ lanes: lanes(true), active_lane_id: 1 })),
+      stop: () => timedOut,
+      state: () => ok({ active: true, current: sessionStarted({ lanes: lanes(true), active_lane_id: 1 }) }),
+    })
+    await t.routers.prepare()
+    const views: SessionView[] = []
+    t.routers.subscribeSession((v) => views.push(v))
+    await t.routers.start(conversation(['vi', 'en']))
+    const r = await t.routers.stop()
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text(CFG.stoppingText) } })
+    const last = views[views.length - 1] as SessionView
+    expect(last).toMatchObject({ running: true, stopping: true, canStop: true })
+  })
+
+  it('the engine says the session ended while it was stopping: "stopping" goes with it', async () => {
+    const t = build({
+      start: () => ok(sessionStarted({ lanes: lanes(true), active_lane_id: 1 })),
+      stop: () => timedOut,
+      state: () => ok({ active: true, current: sessionStarted({ lanes: lanes(true), active_lane_id: 1 }) }),
+    })
+    await t.routers.prepare()
+    const views: SessionView[] = []
+    t.routers.subscribeSession((v) => views.push(v))
+    await t.routers.start(conversation(['vi', 'en']))
+    await t.routers.stop()
+    t.frame(t.noticeFrame('session_stopped'))
+    expect(views[views.length - 1]).toMatchObject({ running: false, stopping: false })
+  })
+
+  it('a stop that fails for another reason (the engine cannot be reached at all) is still "unreachable"', async () => {
+    const t = build({ start: () => ok(sessionStarted()), stop: () => unreachable })
+    await t.routers.prepare()
+    await t.routers.start(conversation(['vi', 'en']))
+    expect((await t.routers.stop()).kind).toBe('unreachable')
+  })
+
+  it('a new session does not inherit "stopping"', async () => {
+    const t = build({
+      start: () => ok(sessionStarted({ lanes: lanes(true), active_lane_id: 1 })),
+      stop: () => timedOut,
+      state: () => ok({ active: true, current: sessionStarted({ lanes: lanes(true), active_lane_id: 1 }) }),
+    })
+    await t.routers.prepare()
+    await t.routers.start(conversation(['vi', 'en']))
+    await t.routers.stop()
+    t.frame(t.noticeFrame('session_stopped'))
+    const r = await t.routers.start(conversation(['vi', 'en']))
+    expect(r.kind === 'ok' && r.view.stopping).toBe(false)
+  })
+})

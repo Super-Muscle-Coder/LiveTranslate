@@ -175,6 +175,7 @@ export const TEXTS_VI = {
   "session.lane.waiting": "Đang chuẩn bị",
   "subtitles.pending": "Đang chờ bản dịch",
   "session.read.label": "Đọc phụ đề bằng",
+  "session.stopping": "Đang dừng phiên. Việc này có thể mất tới một phút.",
 } as const
 
 export type TextKey = keyof typeof TEXTS_VI

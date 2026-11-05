@@ -180,6 +180,8 @@ export type ListenOptionView = {
 
 export type SessionView = {
   running: boolean
+  // the engine is still finishing a stop (it flushes the sentence being spoken): the answer did not come in time but the session may still end
+  stopping: boolean
   // the languages that can be heard in this session, in the order of the session; empty when none runs, or when it has one language (one way)
   listenOptions: ListenOptionView[]
   // "Đang nghe: Tiếng Việt" / "Không nghe"; null when the session has one language or none runs

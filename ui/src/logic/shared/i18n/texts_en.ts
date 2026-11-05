@@ -177,4 +177,5 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "session.lane.waiting": "Preparing",
   "subtitles.pending": "Waiting for the translation",
   "session.read.label": "Read subtitles in",
+  "session.stopping": "Stopping the session. This can take up to a minute.",
 }

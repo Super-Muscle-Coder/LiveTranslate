@@ -92,7 +92,7 @@
 // NOTES:
 //   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE, systemRejection } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, isTimeoutReason, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { TextKey } from '../../shared/i18n/translator'
 import type { StreamFrame } from '../../shared/frames'
@@ -140,6 +140,8 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
   let currentLanes: LaneInfo[] | null = null
   let currentActiveLane: number | null = null
   let currentRecordsText = false
+  // a stop was asked and the engine has not finished it yet
+  let currentStopping = false
   // Lanes the engine said are ready before the answer of the start reached us (the notice can win the race): applied when the session is set.
   const readyEarly = new Map<string, Set<number>>()
   const detailPattern = new RegExp(cfg.laneDetailPattern)
@@ -277,6 +279,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     const running = currentSessionId !== null
     return {
       running,
+      stopping: running && currentStopping,
       recordsText: running && currentRecordsText,
       runningText: running ? runningSentence() : null,
       listenOptions: running ? listenOptions() : [],
@@ -298,6 +301,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
   }
 
   function setRunning(sessionId: string, lanes: LaneInfo[] | null, activeLane: number | null, recordsText: boolean): void {
+    if (sessionId !== currentSessionId) currentStopping = false
     currentSessionId = sessionId
     currentLanes = withEarlyReady(sessionId, lanes)
     currentActiveLane = activeLane
@@ -307,6 +311,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
   function setStopped(): void {
     readyEarly.clear()
+    currentStopping = false
     currentSessionId = null
     currentLanes = null
     currentActiveLane = null
@@ -430,6 +435,20 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     return { kind: 'ok', view: { activeLaneId: r.data.active_lane_id, listeningText: listeningSentence() } }
   }
 
+  async function concludeStopAfterTimeout(sessionId: string): Promise<ViewResult<StopView>> {
+    const state = await adapters.getSessionState()
+    if (state.kind === 'ok' && !(state.data.active && state.data.current !== null && state.data.current.session_id === sessionId)) {
+      setStopped()
+      return { kind: 'ok', view: { text: text(cfg.stopTexts.user_stop) } }
+    }
+    // still running (or not known): "stopping" until a notice says it ended, or the person presses stop again
+    if (currentSessionId === sessionId) {
+      currentStopping = true
+      emitSession()
+    }
+    return { kind: 'ok', view: { text: text(cfg.stoppingText) } }
+  }
+
   // Switches are done one at a time.
   let queue: Promise<unknown> = Promise.resolve()
   function queued<T>(run: () => Promise<T>): Promise<T> {
@@ -485,6 +504,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
         currentLanes = null
         currentActiveLane = null
         currentRecordsText = false
+        currentStopping = false
       }
       emitSession()
 
@@ -598,8 +618,12 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
     async stop(): Promise<ViewResult<StopView>> {
       if (currentSessionId === null) return { kind: 'ok', view: { text: text(cfg.stopTexts.user_stop) } }
-      const r = await adapters.stopSession({ session_id: currentSessionId })
+      const sessionId = currentSessionId
+      const r = await adapters.stopSession({ session_id: sessionId })
       if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') setStopped() // it is gone already
+      // The answer did not come within the wait (plan U-007b D8): the engine may still be finishing, so the connection is not called lost.
+      // Ask what the engine says now; only then is it known whether the session ended.
+      if (r.kind === 'unreachable' && isTimeoutReason(r.reason)) return concludeStopAfterTimeout(sessionId)
       if (r.kind !== 'ok') return failureOf(r)
       setStopped()
       return { kind: 'ok', view: { text: text(cfg.stopTexts[r.data.ended_reason]) } }
