@@ -85,7 +85,8 @@ results/**/*.dmp
 engine/logs/
 engine/run/
 engine/.runtime/
-diagnostics/
+/diagnostics/
+engine/diagnostics/
 *.diag.zip
 
 # ── Bí mật và cấu hình cục bộ ────────────────────────────────────────
