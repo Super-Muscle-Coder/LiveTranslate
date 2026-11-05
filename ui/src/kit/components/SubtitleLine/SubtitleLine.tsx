@@ -21,6 +21,12 @@ export type SubtitleLineProps = {
   current?: boolean
   // false: the line is never exposed to screen readers (the page reads the settled sentences from a log of its own)
   readable?: boolean
+  // the name of the language spoken, drawn small above the sentence when several languages share the board; null/absent: nothing
+  languageLabel?: string | null
+  // true: the sentence is waiting for its translation; the source stands in and a small mark says so
+  pending?: boolean
+  // said (as the title of the mark) while it waits; the kit holds no fixed words
+  pendingLabel?: string
 }
 
 // The text of a line as pieces: `base` is everything that was already on screen, `fresh` the words that came with the last
@@ -101,15 +107,24 @@ export function SubtitleLine({
   translationLang,
   current = false,
   readable = true,
+  languageLabel = null,
+  pending = false,
+  pendingLabel,
 }: SubtitleLineProps) {
   const sourceVisible = showSource || translation === null
   const hasSource = sourceStable !== '' || sourceTentative !== ''
   const room = current ? styles.room : ''
   return (
     <div className={styles.line} aria-hidden={settled && readable ? undefined : true}>
+      {languageLabel === null ? null : <span className={styles.who}>{languageLabel}</span>}
       {sourceVisible && hasSource ? (
         <p className={`${translation === null ? styles.sourceAlone : styles.source} ${room}`} lang={sourceLang}>
           <Chunked text={sourceStable + sourceTentative} stableChars={Array.from(sourceStable).length} />
+          {pending ? (
+            <span className={styles.pending} title={pendingLabel} data-pending="true">
+              {' …'}
+            </span>
+          ) : null}
         </p>
       ) : null}
       {translation === null ? null : (

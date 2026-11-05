@@ -2,7 +2,7 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -81,11 +81,18 @@
 //     content: >
 //       Texts are dictionary keys in Configs; the views are built with messages.text(), so they follow the interface language. The
 //       running text is rebuilt from the lanes of the session each time it is asked for (not cached as a sentence).
+//   - id: choose_session-EXP-U007b
+//     content: >
+//       U-007b: the session view carries listenOptions (language name, ready, listening), listeningText and sessionLanguages; the person
+//       never sees the word "lane". setActiveLane refuses a language that is not ready, or not in the session, before any call (D2); the
+//       engine's 409 only guards against a wrong call. lane_ready may arrive before the answer of the start: it is remembered per session
+//       (readyEarly) and applied when the session is set. lane_switched takes its detail ('lane=2' / 'lane=none') at once; a detail that
+//       cannot be read, or names a language the session lacks, makes it read GET /session/current instead.
 //
 // NOTES:
 //   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE, systemRejection } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, isTimeoutReason, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { TextKey } from '../../shared/i18n/translator'
 import type { StreamFrame } from '../../shared/frames'
@@ -103,8 +110,11 @@ import type {
   LanguageSupport,
   LaneInfo,
   LaneRequest,
+  ListenOptionView,
+  ListenView,
   OneWayView,
   ProbeView,
+  ReadLanguageView,
   SessionMode,
   SessionRequest,
   SessionView,
@@ -130,6 +140,11 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
   let currentLanes: LaneInfo[] | null = null
   let currentActiveLane: number | null = null
   let currentRecordsText = false
+  // a stop was asked and the engine has not finished it yet
+  let currentStopping = false
+  // Lanes the engine said are ready before the answer of the start reached us (the notice can win the race): applied when the session is set.
+  const readyEarly = new Map<string, Set<number>>()
+  const detailPattern = new RegExp(cfg.laneDetailPattern)
   const languageListeners = new Set<(view: LanguageListView) => void>()
   const sessionListeners = new Set<(view: SessionView) => void>()
 
@@ -223,20 +238,53 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     return lanes.map((l) => messages.languageName(l.source_lang)).join(` ${cfg.conversationArrow} `)
   }
 
+  function activeLanguage(): string | null {
+    return currentLanes?.find((l) => l.lane_id === currentActiveLane)?.source_lang ?? null
+  }
+
+  // "Đang nghe: Tiếng Việt" / "Không nghe": only for a session with more than one language.
+  function listeningSentence(): string | null {
+    if (currentLanes === null || currentLanes.length < 2) return null
+    const active = activeLanguage()
+    return active === null ? text(cfg.notListeningText) : messages.text(cfg.listeningText, { language: messages.languageName(active) })
+  }
+
   function runningSentence(): string {
     if (currentLanes === null || currentLanes.length === 0) return text(cfg.runningText)
     const base = messages.text(cfg.runningWithText, { languages: languagesText(currentLanes) })
-    if (currentLanes.length < 2) return base
-    const active = currentLanes.find((l) => l.lane_id === currentActiveLane)
-    return active === undefined ? base : `${base} ${messages.text(cfg.listeningText, { language: messages.languageName(active.source_lang) })}`
+    const listening = listeningSentence()
+    return listening === null ? base : `${base} ${listening}`
+  }
+
+  function listenOptions(): ListenOptionView[] {
+    if (currentLanes === null || currentLanes.length < 2) return []
+    return currentLanes.map((l) => ({
+      laneId: l.lane_id,
+      language: l.source_lang,
+      label: messages.languageName(l.source_lang),
+      ready: l.ready,
+      listening: l.lane_id === currentActiveLane,
+    }))
+  }
+
+  // The languages of the session in the order of its lanes: what is heard first, then what it is translated into (no repeats).
+  function sessionLanguages(): string[] {
+    if (currentLanes === null) return []
+    const all: string[] = []
+    for (const lane of currentLanes) for (const code of [lane.source_lang, ...lane.target_langs]) if (!all.includes(code)) all.push(code)
+    return all
   }
 
   function sessionView(): SessionView {
     const running = currentSessionId !== null
     return {
       running,
+      stopping: running && currentStopping,
       recordsText: running && currentRecordsText,
       runningText: running ? runningSentence() : null,
+      listenOptions: running ? listenOptions() : [],
+      listeningText: running ? listeningSentence() : null,
+      sessionLanguages: running ? sessionLanguages() : [],
       canStart: !running,
       canStop: running,
     }
@@ -247,15 +295,23 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     for (const listener of sessionListeners) listener(view)
   }
 
+  function withEarlyReady(sessionId: string, lanes: LaneInfo[] | null): LaneInfo[] | null {
+    const early = readyEarly.get(sessionId)
+    return lanes === null || early === undefined ? lanes : lanes.map((l) => (early.has(l.lane_id) && !l.ready ? { ...l, ready: true } : l))
+  }
+
   function setRunning(sessionId: string, lanes: LaneInfo[] | null, activeLane: number | null, recordsText: boolean): void {
+    if (sessionId !== currentSessionId) currentStopping = false
     currentSessionId = sessionId
-    currentLanes = lanes
+    currentLanes = withEarlyReady(sessionId, lanes)
     currentActiveLane = activeLane
     currentRecordsText = recordsText
     emitSession()
   }
 
   function setStopped(): void {
+    readyEarly.clear()
+    currentStopping = false
     currentSessionId = null
     currentLanes = null
     currentActiveLane = null
@@ -290,6 +346,12 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     }
   }
 
+  function laneFailureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
+    if (r.kind !== 'declared_error') return failureOf(r)
+    const own = cfg.laneErrorMessages[r.error.code]
+    return own === undefined ? failureOf(r) : systemRejection(r.error, text(own))
+  }
+
   function rejectInput(fields: Record<string, InputFormatCode>): ViewResult<never> {
     const fieldErrors = Object.fromEntries(Object.entries(fields).map(([f, c]) => [f, messages.input[c]]))
     return { kind: 'rejected', origin: 'input', code: INPUT_FORMAT_CODE, message: messages.inputSummary, fieldErrors }
@@ -322,14 +384,82 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
         if (currentSessionId !== sessionId) return
         setRunning(sessionId, state.data.current.lanes, state.data.current.active_lane_id, state.data.current.log_text)
       })
+    } else if (frame.notice.code === 'lane_ready') {
+      const lane = laneOfDetail(frame.notice.detail)
+      if (lane === undefined || lane === 'none') return
+      const sessionId = frame.notice.session_id
+      const early = readyEarly.get(sessionId) ?? new Set<number>()
+      early.add(lane)
+      readyEarly.set(sessionId, early)
+      if (currentSessionId !== sessionId || currentLanes === null) return // set when the answer of the start arrives
+      currentLanes = withEarlyReady(sessionId, currentLanes)
+      emitSession()
     } else if (frame.notice.code === 'lane_switched' && currentSessionId === frame.notice.session_id) {
-      // the language being heard changed: read it again
+      const lane = laneOfDetail(frame.notice.detail)
+      if (lane !== undefined && (lane === 'none' || currentLanes?.some((l) => l.lane_id === lane) === true)) {
+        // the detail says which language is heard now
+        currentActiveLane = lane === 'none' ? null : lane
+        emitSession()
+        return
+      }
+      // a detail that cannot be read: ask the engine
       void adapters.getSessionState().then((state) => {
         if (state.kind !== 'ok' || state.data.current === null || state.data.current.session_id !== currentSessionId) return
         setRunning(state.data.current.session_id, state.data.current.lanes, state.data.current.active_lane_id, state.data.current.log_text)
       })
     }
   })
+
+  // 'lane=2' -> 2, 'lane=none' -> 'none', anything else -> undefined.
+  function laneOfDetail(detail: string | null): number | 'none' | undefined {
+    const match = detail === null ? null : detailPattern.exec(detail)
+    if (match === null || match[1] === undefined) return undefined
+    return match[1] === 'none' ? 'none' : Number(match[1])
+  }
+
+  // One POST /session/lane for the language to hear (null = none). Refuses what the engine would answer 409/404 to, with no call (D2).
+  async function switchTo(laneId: number | null): Promise<ViewResult<ListenView>> {
+    if (currentSessionId === null || currentLanes === null) return laneFailureOf({ kind: 'declared_error', label: 404, error: { code: 'ERR_NOT_FOUND', message: '', details: null } })
+    if (laneId !== null) {
+      const lane = currentLanes.find((l) => l.lane_id === laneId)
+      if (lane === undefined) return rejectInput({ laneId: 'not_in_list' })
+      if (!lane.ready) return rejectInput({ laneId: 'not_in_list' })
+    }
+    const sessionId = currentSessionId
+    const r = await adapters.setActiveLane({ session_id: sessionId, lane_id: laneId })
+    if (r.kind !== 'ok') return laneFailureOf(r)
+    if (currentSessionId === sessionId) {
+      currentActiveLane = r.data.active_lane_id
+      emitSession()
+    }
+    return { kind: 'ok', view: { activeLaneId: r.data.active_lane_id, listeningText: listeningSentence() } }
+  }
+
+  async function concludeStopAfterTimeout(sessionId: string): Promise<ViewResult<StopView>> {
+    const state = await adapters.getSessionState()
+    if (state.kind === 'ok' && !(state.data.active && state.data.current !== null && state.data.current.session_id === sessionId)) {
+      setStopped()
+      return { kind: 'ok', view: { text: text(cfg.stopTexts.user_stop) } }
+    }
+    // still running (or not known): "stopping" until a notice says it ended, or the person presses stop again
+    if (currentSessionId === sessionId) {
+      currentStopping = true
+      emitSession()
+    }
+    return { kind: 'ok', view: { text: text(cfg.stoppingText) } }
+  }
+
+  // Switches are done one at a time.
+  let queue: Promise<unknown> = Promise.resolve()
+  function queued<T>(run: () => Promise<T>): Promise<T> {
+    const next = queue.then(run, run)
+    queue = next.catch(() => undefined)
+    return next
+  }
+
+  function unchanged(): ViewResult<ListenView> {
+    return { kind: 'ok', view: { activeLaneId: currentActiveLane, listeningText: listeningSentence() } }
+  }
 
   // The one-way choice that can still be used: the saved one, else the first language heard with its first target.
   function initialOneWay(savedSource: string | null, savedTarget: string | null): { source: string; target: string } {
@@ -366,7 +496,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
       measurementMode = saved?.measurementMode ?? false
       if (state.data.active && state.data.current !== null) {
         currentSessionId = state.data.current.session_id
-        currentLanes = state.data.current.lanes
+        currentLanes = withEarlyReady(state.data.current.session_id, state.data.current.lanes)
         currentActiveLane = state.data.current.active_lane_id
         currentRecordsText = state.data.current.log_text
       } else {
@@ -374,6 +504,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
         currentLanes = null
         currentActiveLane = null
         currentRecordsText = false
+        currentStopping = false
       }
       emitSession()
 
@@ -487,11 +618,67 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
     async stop(): Promise<ViewResult<StopView>> {
       if (currentSessionId === null) return { kind: 'ok', view: { text: text(cfg.stopTexts.user_stop) } }
-      const r = await adapters.stopSession({ session_id: currentSessionId })
+      const sessionId = currentSessionId
+      const r = await adapters.stopSession({ session_id: sessionId })
       if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') setStopped() // it is gone already
+      // The answer did not come within the wait (plan U-007b D8): the engine may still be finishing, so the connection is not called lost.
+      // Ask what the engine says now; only then is it known whether the session ended.
+      if (r.kind === 'unreachable' && isTimeoutReason(r.reason)) return concludeStopAfterTimeout(sessionId)
       if (r.kind !== 'ok') return failureOf(r)
       setStopped()
       return { kind: 'ok', view: { text: text(cfg.stopTexts[r.data.ended_reason]) } }
+    },
+
+    // The person chooses the language to hear (laneId) or none (null). A language that is not ready, or not in the session, is
+    // refused here with no call: the engine's 409 only guards against a wrong call.
+    setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
+      return queued(() => switchTo(laneId))
+    },
+
+    // The languages a running conversation can be read in, and the one it is read in: the saved one when the session has it, else the
+    // interface language when the session has it, else the language of the first lane (plan U-007b D5). A pure question, no call.
+    readLanguageView(saved: string | null, uiLanguage: string): ReadLanguageView {
+      if (currentSessionId === null || currentLanes === null || currentLanes.length < 2) return null
+      const all = sessionLanguages()
+      const selected = saved !== null && all.includes(saved) ? saved : all.includes(uiLanguage) ? uiLanguage : (all[0] ?? '')
+      return { options: all.map(languageOption), selected }
+    },
+
+    // The person pressed the button of a language (or its number): the language not heard yet becomes the one heard; the one heard
+    // is switched off (nobody listens). Presses are done one after another, each one judged by the state the previous one left.
+    // A language that is not ready, or not in the session, is left alone: no call, no complaint (D2).
+    pressLane(laneId: number): Promise<ViewResult<ListenView>> {
+      return queued(() => {
+        const lane = currentLanes === null || currentLanes.length < 2 ? undefined : currentLanes.find((l) => l.lane_id === laneId)
+        if (lane === undefined || !lane.ready) return Promise.resolve(unchanged())
+        return switchTo(lane.lane_id === currentActiveLane ? null : lane.lane_id)
+      })
+    },
+
+    // The N-th language of the session (1 = the first), by the number key.
+    pressPosition(position: number): Promise<ViewResult<ListenView>> {
+      return queued(() => {
+        const lane = currentLanes === null || currentLanes.length < 2 ? undefined : currentLanes[position - 1]
+        if (lane === undefined || !lane.ready) return Promise.resolve(unchanged())
+        return switchTo(lane.lane_id === currentActiveLane ? null : lane.lane_id)
+      })
+    },
+
+    // The next language that is ready after the one heard, round and back to the first; from "nobody listens" the first one that is ready.
+    // When no other language is ready nothing changes.
+    pressNext(): Promise<ViewResult<ListenView>> {
+      return queued(() => {
+        const all = currentLanes
+        if (all === null || all.length < 2) return Promise.resolve(unchanged())
+        const heard = all.findIndex((l) => l.lane_id === currentActiveLane)
+        for (let step = 1; step <= all.length; step += 1) {
+          const candidate = all[(heard + step + all.length) % all.length]
+          if (candidate === undefined || !candidate.ready) continue
+          if (candidate.lane_id === currentActiveLane) break
+          return switchTo(candidate.lane_id)
+        }
+        return Promise.resolve(unchanged())
+      })
     },
 
     subscribeLanguages(listener: (view: LanguageListView) => void): () => void {

@@ -52,7 +52,7 @@ function newestKey(board: SubtitleBoardView | null): string {
 
 // One line of the session. The logic tier keeps the same line object until the line changes, so memo skips every line that did not:
 // a session of thousands of sentences redraws only the sentence being spoken (plan U-006e Việc 3.6).
-const BoardLine = memo(function BoardLine({ line, showSource, current }: { line: SubtitleLineView; showSource: boolean; current: boolean }) {
+const BoardLine = memo(function BoardLine({ line, showSource, current, pendingLabel }: { line: SubtitleLineView; showSource: boolean; current: boolean; pendingLabel: string }) {
   return (
     <SubtitleLine
       sourceStable={line.sourceStable}
@@ -64,6 +64,9 @@ const BoardLine = memo(function BoardLine({ line, showSource, current }: { line:
       translationLang={line.translationLang}
       current={current}
       readable={false}
+      languageLabel={line.languageLabel}
+      pending={line.pending}
+      pendingLabel={pendingLabel}
     />
   )
 })
@@ -90,7 +93,7 @@ export function SubtitleBoard({ board, display }: { board: SubtitleBoardView | n
         {/* the lines are decoration for screen readers: the log below speaks the settled sentences, once each */}
         <SubtitleStage label={t('subtitles.stage')} scale={display.fontScale} size="normal" framed={false} live={false}>
           {lines.map((line, i) => (
-            <BoardLine key={line.key} line={line} showSource={display.showSourceLine} current={i === lines.length - 1} />
+            <BoardLine key={line.key} line={line} showSource={display.showSourceLine} current={i === lines.length - 1} pendingLabel={t('subtitles.pending')} />
           ))}
         </SubtitleStage>
         <ReadingLog label={t('subtitles.settled')}>

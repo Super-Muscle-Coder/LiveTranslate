@@ -33,6 +33,7 @@ describeEndpointConformance(
     { key: 'getSessionState', workflow: 'translate_live', endpoint: 'get_session_state' },
     { key: 'startSession', workflow: 'translate_live', endpoint: 'start_session' },
     { key: 'stopSession', workflow: 'translate_live', endpoint: 'stop_session' },
+    { key: 'setActiveLane', workflow: 'translate_live', endpoint: 'set_active_lane' },
   ],
   {
     listDevices: 'none',
@@ -41,6 +42,7 @@ describeEndpointConformance(
     getSessionState: 'none',
     startSession: ['session_request'],
     stopSession: ['session_ref'],
+    setActiveLane: ['lane_switch_request'],
   },
 )
 

@@ -2,7 +2,7 @@
 // workflow: export_diagnostics_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -34,6 +34,9 @@
 //   - id: logic-workflows-export_diagnostics_ui-services-EXP-U007a
 //     content: >
 //       U-007a: only the sentences the Settings page reaches (support text, saved/downloaded, the two overrides) are dictionary keys; the Diagnostics page (hidden) keeps its Vietnamese Configs.
+//   - id: export_diagnostics_ui-EXP-U007b
+//     content: >
+//       U-007b: the explanation lines and the file count are dictionary keys; the size of the file is formatted for the interface language of the moment.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -62,10 +65,13 @@ export function createExportDiagnosticsUiServices(
   cfg: ExportDiagnosticsUiConfigs,
   messages: ResultMessages,
 ) {
-  const sizes = new Intl.NumberFormat(cfg.displayLocale, {
-    minimumFractionDigits: cfg.sizeFractionDigits,
-    maximumFractionDigits: cfg.sizeFractionDigits,
-  })
+  const sizes = {
+    format: (value: number): string =>
+      new Intl.NumberFormat(cfg.displayLocales[messages.language()] ?? cfg.displayLocales.vi, {
+        minimumFractionDigits: cfg.sizeFractionDigits,
+        maximumFractionDigits: cfg.sizeFractionDigits,
+      }).format(value),
+  }
   let fileName: string | null = null
 
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
@@ -94,7 +100,7 @@ export function createExportDiagnosticsUiServices(
   }
 
   function bundleView(bundle: DiagnosticBundle, name: string): BundleView {
-    return { fileName: name, sizeText: sizeText(bundle.size_bytes), filesText: cfg.filesText(bundle.files_included) }
+    return { fileName: name, sizeText: sizeText(bundle.size_bytes), filesText: messages.text(cfg.filesText, { count: bundle.files_included }) }
   }
 
   // Fixed function for Routers: Routers detect, Services choose the words.
@@ -106,7 +112,7 @@ export function createExportDiagnosticsUiServices(
   return {
     explanation(): ExplanationView {
       const e = cfg.explanation
-      return { lines: [e.contents, e.noAudio, e.noText, e.local] }
+      return { lines: [e.contents, e.noAudio, e.noText, e.local].map((key) => messages.text(key)) }
     },
 
     async createBundle(): Promise<ViewResult<BundleView>> {

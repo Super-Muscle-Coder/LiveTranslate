@@ -2,7 +2,7 @@ import type { InputFormatCode, ViewResult } from '../../shared/results'
 import type { AckView, CopyView, RenderAckDraft, SubtitleBoardView } from './entities'
 import type { ShowSubtitlesServices } from './services'
 
-export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sessionIdPattern: RegExp) {
+export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sessionIdPattern: RegExp, languagePattern: RegExp) {
   return {
     // The listener is called at once with the current board, then on every frame. Returns the unsubscribe function.
     subscribe(listener: (view: SubtitleBoardView) => void): () => void {
@@ -21,6 +21,13 @@ export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sess
       else if (!sessionIdPattern.test(draft.sessionId)) errors.sessionId = 'violates_type_constraint'
       if (Object.keys(errors).length > 0) return services.rejectInput(errors)
       return services.acknowledgeRendered(draft.seq, draft.sessionId)
+    },
+
+    // The language the person reads the board in (one of the languages of the session), or null = as the sentences came (source line
+    // and its translation). A code that is not a language code is rejected.
+    setReadLanguage(language: string | null): ViewResult<SubtitleBoardView> {
+      if (language !== null && !languagePattern.test(language)) return services.rejectInput({ language: 'violates_type_constraint' })
+      return services.setReadLanguage(language)
     },
 
     // Copies every settled sentence (and its translation) of the board to the clipboard.

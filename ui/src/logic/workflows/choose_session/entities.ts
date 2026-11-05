@@ -165,8 +165,29 @@ export type ConversationView = {
   startable: boolean
 }
 
+// One language of a running session that can listen, as the person meets it. The person never sees the word "lane": the language is its name.
+export type ListenOptionView = {
+  // the id the engine gave (the key of the choice; the person does not see it)
+  laneId: LaneId
+  // ISO 639-1 code of the language heard, and its name in the interface language
+  language: string
+  label: string
+  // false while the engine still loads it: it cannot be chosen yet
+  ready: boolean
+  // it is the one being heard now
+  listening: boolean
+}
+
 export type SessionView = {
   running: boolean
+  // the engine is still finishing a stop (it flushes the sentence being spoken): the answer did not come in time but the session may still end
+  stopping: boolean
+  // the languages that can be heard in this session, in the order of the session; empty when none runs, or when it has one language (one way)
+  listenOptions: ListenOptionView[]
+  // "Đang nghe: Tiếng Việt" / "Không nghe"; null when the session has one language or none runs
+  listeningText: string | null
+  // the languages of the session (heard or translated into), in the order of the session; empty when none runs
+  sessionLanguages: string[]
   // the running session writes recognised and translated text to the log (measurement mode); false when none runs
   recordsText: boolean
   // "Đang chạy: Tiếng Việt → Tiếng Anh" (and the language being heard, in a conversation) or null
@@ -228,6 +249,20 @@ export type ProbeView = {
 
 export type StopView = {
   text: string
+}
+
+// The language a conversation is read in, and the languages to read it in (those of the session). null when the session has one language
+// or none runs (one way is read as it comes).
+export type ReadLanguageView = {
+  options: LanguageOptionView[]
+  selected: string
+} | null
+
+// What a switch of the language heard gives back.
+export type ListenView = {
+  // the choice the engine confirmed: the lane id heard now, null = no language
+  activeLaneId: LaneId | null
+  listeningText: string | null
 }
 
 // Raw inputs of Routers.

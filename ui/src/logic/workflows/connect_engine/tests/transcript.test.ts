@@ -30,6 +30,9 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 const MESSAGES = {
+  text: (key: string) => key,
+  languageName: (code: string) => code,
+  language: () => 'vi',
   unreachable: 'MSG-unreachable',
   timedOut: 'MSG-timeout',
   guides: { micPermission: { title: 't', steps: ['s'], linkLabel: 'l', linkHref: 'ms-settings:privacy-microphone' } },

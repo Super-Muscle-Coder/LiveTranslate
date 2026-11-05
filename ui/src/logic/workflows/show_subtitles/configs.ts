@@ -20,6 +20,16 @@ export const SHOW_SUBTITLES_CONFIGS = {
   copyLineBreak: '\n',
   copyBlockSeparatorTranslated: '\n\n',
   copyBlockSeparatorPlain: '\n',
+  // [UI-ONLY] plan U-007b D6: with a language being read, each settled sentence is copied as '[hh:mm:ss] <language spoken>: <text>', the
+  // time counted from the start of the stream (stream_ms), the blocks separated by a blank line. Hours have at least two digits.
+  copyReadBlockSeparator: '\n\n',
+  copyTimeDigits: 2,
+  copyLanguageSeparator: ': ',
+  msPerSecond: 1000,
+  secondsPerMinute: 60,
+  minutesPerHour: 60,
+  // [CONTRACT] data_schema.yaml v2.0.0 formats.language_code
+  languageCodePattern: '^[a-z]{2}$',
   copyTexts: { done: 'copy.done', failed: 'copy.failed' } as Record<'done' | 'failed', TextKey>,
 
   // [UI-ONLY] one entry for each notice_code (plan U-002 Q7). `effect` is what the notice says about the session.

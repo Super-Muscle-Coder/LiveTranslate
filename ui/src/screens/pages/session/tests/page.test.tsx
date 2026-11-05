@@ -775,14 +775,14 @@ describe('the measurement label and the session the engine reports', () => {
 
   // U-006b A5: a session that another window started (this page did not press Start) is labelled the same way
   it('a session started by another window that writes text is labelled; when it stops the label goes (an always-hidden and an always-shown label both fail)', async () => {
-    const t = mount({ session: { running: true, recordsText: true, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true } })
+    const t = mount({ session: { running: true, recordsText: true, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true } })
     expect(screen.getByText('Đang ghi chữ để đo')).toBeTruthy()
     t.pushSession({ ...idle, running: false, recordsText: false })
     expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
   })
 
   it('a session started by another window that does NOT write text has no label', async () => {
-    mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true } })
+    mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true } })
     expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
   })
 

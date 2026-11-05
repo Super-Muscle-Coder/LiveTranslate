@@ -18,14 +18,14 @@ describe('importing from the dialog', () => {
     expect(t.http.calls).toHaveLength(1)
     expect(t.http.calls[0]).toMatchObject({ method: 'POST', path: '/packs/import', body: { archive_path: 'C:\\Users\\An\\Downloads\\asr-vi.zip' } })
     expect(Object.keys(t.http.calls[0]?.body as object)).toEqual(['archive_path'])
-    expect(r).toEqual({ kind: 'ok', view: { packId: 'asr-vi', version: '1.0.0', text: CFG.uploadTexts.installed('asr-vi', '1.0.0') } })
+    expect(r).toEqual({ kind: 'ok', view: { packId: 'asr-vi', version: '1.0.0', text: MESSAGES.text(CFG.uploadTexts.installed, { pack: 'asr-vi', version: '1.0.0' }) } })
     expect(t.upload.calls ?? []).toHaveLength(0)
   })
 
   it('says which version it replaced, and announces that the packs changed', async () => {
     const t = build(() => ok(importResult({ replaced_version: '0.9.0' })), picking())
     const r = await t.routers.importFromDialog()
-    expect(r.kind === 'ok' && r.view?.text).toContain(CFG.uploadTexts.replaced('0.9.0'))
+    expect(r.kind === 'ok' && r.view?.text).toContain(MESSAGES.text(CFG.uploadTexts.replaced, { version: '0.9.0' }))
     expect(t.changed()).toBe(1)
   })
 
@@ -51,7 +51,7 @@ describe('importing from the dialog', () => {
     const t = build(() => labelled(label, { ...errorBody(code), details: 'why' }), picking())
     const r = await t.routers.importFromDialog()
     expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code })
-    expect(r.kind === 'rejected' && r.message).toContain(CFG.errorMessages.import?.[code] ?? 'MISSING')
+    expect(r.kind === 'rejected' && r.message).toContain(MESSAGES.text((CFG.errorMessages.import?.[code] ?? 'result.unreachable') as never))
     expect(r.kind === 'rejected' && r.message).toContain('why')
     expect(t.changed()).toBe(0)
   })

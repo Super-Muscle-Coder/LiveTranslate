@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Heading, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Switch, Text } from '../../../kit'
+import { Button, ChoiceToggles, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Switch, Text } from '../../../kit'
 import type { IconName } from '../../../kit'
 import type { GuideContent, ProbeView, ViewResult } from '../../../logic/workflows/choose_session/routers'
 import type { CopyView, ViewResult as BoardViewResult } from '../../../logic/workflows/show_subtitles/routers'
@@ -15,6 +15,8 @@ import { SettingsNotice, SubtitleBoard, displayOf, noticeTone } from '../../shar
 import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/routers'
 import type { MicIssue } from './mic_access'
 import { recordStateOf } from './record_state'
+import { useListen } from './use_listen'
+import { useReadLanguage } from './use_read_language'
 import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
 
@@ -100,6 +102,7 @@ function useAnnouncement(setup: Setup, board: SubtitleBoardView | null, t: Trans
     if (running) setStopped(false)
     wasRunning.current = running
   }, [running])
+  if (setup.session?.stopping === true) return t('session.stopping')
   if (setup.waiting) return t('session.announce.preparing')
   if (setup.busy === 'start') return t('session.announce.starting')
   if (running) return board?.micTrouble?.text ?? setup.session?.runningText ?? ''
@@ -184,6 +187,37 @@ function LanguageChoice({ page, disabled }: { page: Setup; disabled: boolean }) 
   )
 }
 
+// The languages that can be heard while a conversation runs: a button for each, by name; the one heard is lit; one still loading is
+// locked with a turning marker. Space = the next, 1-9 = the N-th (use_listen.ts). The state is also said in words.
+function ListenStrip({ session }: { session: NonNullable<Setup['session']> }) {
+  const { t } = useText()
+  const { refusal, pressLane, keysActive, onKeyDown, onKeyUp } = useListen(session)
+  const byValue = new Map(session.listenOptions.map((o) => [String(o.laneId), o.laneId]))
+  return (
+    <Stack gap="sm">
+      <PageKeys active={keysActive} onKeyDown={onKeyDown} onKeyUp={onKeyUp} />
+      <ChoiceToggles
+        label={t('session.lane.group_aria')}
+        options={session.listenOptions.map((o, i) => ({
+          value: String(o.laneId),
+          label: o.label,
+          ariaLabel: t('session.lane.listen_aria', { language: o.label }),
+          keyHint: String(i + 1),
+          pressed: o.listening,
+          waiting: !o.ready,
+          waitingTitle: t('session.lane.waiting'),
+        }))}
+        onToggle={(value) => {
+          const laneId = byValue.get(value)
+          if (laneId !== undefined) pressLane(laneId)
+        }}
+      />
+      {session.listeningText === null ? null : <Text text={session.listeningText} muted />}
+      {refusal === null || refusal.kind === 'ok' ? null : <Notice tone="warning" message={refusal.message} />}
+    </Stack>
+  )
+}
+
 function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleBoardView | null; speaking: boolean }) {
   const { isEnabled } = useNavigation()
   const { t } = useText()
@@ -229,6 +263,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
             />
           </Stack>
           {noLanguage === null ? <LanguageChoice page={page} disabled={running || working} /> : null}
+          {page.session !== null && page.session.running && page.session.listenOptions.length >= 2 ? <ListenStrip session={page.session} /> : null}
           {noLanguage === null ? null : (
             <Stack gap="sm">
               <Notice tone="warning" message={noLanguage} />
@@ -244,6 +279,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
           <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
           <BoardNotices board={board} probeNote={page.probeFact !== null && page.probeFact.kind === 'ok' ? page.probeFact.view.qualityNote : null} />
           <OperationNotice result={page.startRefusal} okMessage={null} retryLabel={t('session.retry.start')} onRetry={() => void page.start()} fieldErrorsShownElsewhere />
+          {page.session !== null && page.session.stopping ? <ProgressNote text={t('session.stopping')} /> : null}
           <OperationNotice result={page.stopResult} okMessage={null} retryLabel={t('session.retry.stop')} onRetry={() => void page.stop()} />
         </Stack>
       )
@@ -273,6 +309,19 @@ function copyFeedbackOf(result: BoardViewResult<CopyView> | null): { done: boole
   }
 }
 
+// The language the subtitles are read in: only the languages of the session, one at a time. Nothing for a one-way session.
+function ReadLanguageChoice({ session, settings }: { session: Setup['session']; settings: ReturnType<typeof useSession>['subtitles']['settings'] }) {
+  const { t } = useText()
+  const { view, choose, refusal } = useReadLanguage(session, settings)
+  if (view === null) return null
+  return (
+    <Stack gap="sm">
+      <SegmentedControl label={t('session.read.label')} options={view.options.map((o) => ({ value: o.code, label: o.label }))} value={view.selected} onChange={choose} />
+      {refusal === null || refusal.kind === 'ok' ? null : <Notice tone="warning" message={refusal.message} />}
+    </Stack>
+  )
+}
+
 export function SessionPage() {
   const { t } = useText()
   const { setup, subtitles } = useSession()
@@ -290,6 +339,7 @@ export function SessionPage() {
       <Heading text={t('session.heading')} visuallyHidden />
       <ControlStrip page={setup} board={board} speaking={speaking} />
       <StatusLive text={announcement} hidden />
+      <ReadLanguageChoice session={setup.session} settings={settings} />
       <SettingsNotice settings={settings} onRetry={() => void reloadSettings()} />
       {copied.failure === null ? null : <Notice tone="warning" message={copied.failure} />}
       <Panel

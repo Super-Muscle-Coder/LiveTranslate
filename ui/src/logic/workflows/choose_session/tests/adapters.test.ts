@@ -61,6 +61,9 @@ describe('every declared label of every endpoint', () => {
       [422, errorBody('ERR_PACK_INVALID')], [424, errorBody('ERR_DEVICE_UNAVAILABLE')], [503, errorBody('ERR_NOT_READY')],
     ]],
     ['stopSession', (a) => a.stopSession({ session_id: SESSION_ID }), [[200, summary()], [400, errorBody('ERR_VALIDATION')], [404, errorBody('ERR_NOT_FOUND')]]],
+    ['setActiveLane', (a) => a.setActiveLane({ session_id: SESSION_ID, lane_id: 2 }), [
+      [200, { active_lane_id: 2 }], [400, errorBody('ERR_VALIDATION')], [404, errorBody('ERR_NOT_FOUND')], [409, errorBody('ERR_CONFLICT')],
+    ]],
   ]
   for (const [name, call, labels] of cases) {
     for (const [label, body] of labels) {
@@ -173,6 +176,24 @@ describe('what is sent has exactly the contract fields', () => {
     const t = make(ok(summary()))
     await t.adapters.stopSession({ session_id: SESSION_ID, extra: 1 } as never)
     expect(t.http.calls[0]?.body).toEqual({ session_id: SESSION_ID })
+  })
+
+  it('lane_switch_request: exactly session_id and lane_id (a number, or null to pause), the declared timeout, POST /session/lane', async () => {
+    const t = make(ok({ active_lane_id: null }))
+    await t.adapters.setActiveLane({ session_id: SESSION_ID, lane_id: null, extra: 1 } as never)
+    expect(t.http.calls[0]).toMatchObject({ method: 'POST', path: '/session/lane', body: { session_id: SESSION_ID, lane_id: null }, timeoutMs: 10000 })
+    expect(Object.keys(t.http.calls[0]?.body as object).sort()).toEqual(['lane_id', 'session_id'])
+  })
+
+  it('lane_switch_result: a lane id (1 or more) or null; anything else, or a missing field, is a contract violation; extra fields are dropped', async () => {
+    const read = (body: unknown) => make(ok(body)).adapters.setActiveLane({ session_id: SESSION_ID, lane_id: 1 })
+    const good = await read({ active_lane_id: 1, extra: 1 })
+    expect(good.kind === 'ok' && good.data).toEqual({ active_lane_id: 1 })
+    const none = await read({ active_lane_id: null })
+    expect(none.kind === 'ok' && none.data).toEqual({ active_lane_id: null })
+    expect((await read({ active_lane_id: 0 })).kind).toBe('contract_violation')
+    expect((await read({ active_lane_id: '1' })).kind).toBe('contract_violation')
+    expect((await read({})).kind).toBe('contract_violation')
   })
 
   it('MESSAGES sanity: the fakes carry distinct sentences', () => {

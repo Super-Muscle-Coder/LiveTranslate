@@ -3,9 +3,11 @@ import {
   Button,
   Card,
   CardRow,
+  Disclosure,
   Heading,
   PreviewFrame,
   ProgressNote,
+  SectionHeading,
   SegmentedControl,
   Slider,
   Stack,
@@ -19,6 +21,7 @@ import type { SettingsView, ViewResult } from '../../../logic/workflows/manage_s
 import { assertNever } from '../../assert_never'
 import { useText } from '../../i18n'
 import { OperationNotice } from '../../shared/OperationNotice'
+import { PacksPage } from '../packs/PacksPage'
 import { SupportCard } from './SupportCard'
 import { useSettings } from './use_settings'
 
@@ -147,6 +150,11 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
           </PreviewFrame>
         </Card>
       </CardRow>
+      {/* U-007b: language packs live here, closed until somebody opens them (plan 5.1); the menu stays at two pages */}
+      <Disclosure summary={t('settings.advanced')} lazy>
+        <SectionHeading text={t('packs.page.title')} />
+        <PacksPage embedded />
+      </Disclosure>
       <StatusLive text={page.savedShown ? t('settings.saved') : ''} hidden />
       <ChangeProblem result={page.changeResult} retry={() => void page.load()} />
     </Stack>

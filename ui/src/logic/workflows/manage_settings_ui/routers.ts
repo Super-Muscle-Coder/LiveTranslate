@@ -52,6 +52,12 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
       return services.setShowSourceLine(show)
     },
 
+    // The language a conversation is read in (U-007b D5), or null for the default. Anything that is not a language code is refused.
+    setReadLanguage(code: string | null): Promise<ViewResult<SettingsView>> {
+      if (code !== null && !languagePattern.test(code)) return Promise.resolve(services.rejectInput({ readLanguage: 'violates_type_constraint' }))
+      return services.setReadLanguage(code)
+    },
+
     // The interface language chosen in Settings; a code the application does not have is refused.
     setUiLanguage(code: string): Promise<ViewResult<SettingsView>> {
       if (!uiLanguages.includes(code)) return Promise.resolve(services.rejectInput({ uiLanguage: 'not_in_list' }))

@@ -144,10 +144,11 @@ describe('G3: saving the bundle', () => {
 describe('G1: what the page says about the bundle', () => {
   it('says what is in it, that there is no audio and no recognised text, and that it stays on this machine', () => {
     const e = CFG.explanation
-    expect(e.contents).toContain('nhật ký')
-    expect(e.contents).toContain('cài đặt')
-    expect(e.noAudio).toContain('không có âm thanh')
-    expect(e.noText).toContain('không có chữ nhận dạng')
-    expect(e.local).toContain('trên máy này')
+    const say = (key: Parameters<typeof MESSAGES.text>[0]) => MESSAGES.text(key)
+    expect(say(e.contents)).toContain('nhật ký')
+    expect(say(e.contents)).toContain('cài đặt')
+    expect(say(e.noAudio)).toContain('không có âm thanh')
+    expect(say(e.noText)).toContain('không có chữ nhận dạng')
+    expect(say(e.local)).toContain('trên máy này')
   })
 })

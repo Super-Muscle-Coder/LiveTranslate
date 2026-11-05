@@ -1,7 +1,7 @@
 // U-007a Việc 3.1: no sentence that a person reads sits outside the dictionary. A scan of the source (comments left out):
-//  1. no Vietnamese letter in code, except in the files of the HIDDEN pages (packs, diagnostics, connection) and the dictionary itself;
+//  1. no Vietnamese letter in code, except in the dictionary itself (U-007b: the packs, diagnostics and connection pages are translated too);
 //  2. every dictionary key the code names exists;
-//  3. in the screens of the pages that are on, no sentence typed into JSX (text between tags, or a string in an attribute that is read).
+//  3. in every screen, no sentence typed into JSX (text between tags, or a string in an attribute that is read).
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -32,17 +32,9 @@ function codeOf(text: string): string {
 
 const FILES = walk(SRC).filter((f) => !isTest(rel(f)))
 
-// HIDDEN pages (plan U-006a Q2-Q3): not on the menu, not translated yet (U-007b brings the packs page back into Settings). Their sentences
-// are Vietnamese on purpose and are listed in the report. Nothing else may be here.
-const HIDDEN_PAGE_FILES = new Set([
-  'screens/pages/packs/PacksPage.tsx',
-  'screens/pages/connection_status/ConnectionStatusPage.tsx',
-  // the diagnostics page: hidden, not translated yet (U-007b translates it when it comes back)
-  'screens/pages/diagnostics/DiagnosticsPage.tsx',
-  'logic/workflows/manage_packs_ui/configs.ts',
-  'logic/workflows/connect_engine/configs.ts',
-  'logic/workflows/export_diagnostics_ui/configs.ts',
-])
+// Files that may keep Vietnamese sentences outside the dictionary. U-007b: none - the packs page (now in Settings > Advanced), the
+// diagnostics page and the connection page are translated, and so are their Configs. A file may only be added here with a reason.
+const HIDDEN_PAGE_FILES = new Set<string>([])
 // glyphs, not sentences
 const GLYPH_FILES = new Set(['kit/components/StatusBadge/StatusBadge.tsx', 'kit/components/ProgressNote/ProgressNote.tsx', 'logic/workflows/choose_session/configs.ts'])
 const DICTIONARY = new Set(['logic/shared/i18n/texts_vi.ts', 'logic/shared/i18n/texts_en.ts'])
@@ -50,7 +42,7 @@ const DICTIONARY = new Set(['logic/shared/i18n/texts_vi.ts', 'logic/shared/i18n/
 const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
 
 describe('no Vietnamese sentence outside the dictionary (the pages that are on)', () => {
-  it('the hidden-page list names files that exist', () => {
+  it('the list of files allowed Vietnamese outside the dictionary is empty (a name in it must exist)', () => {
     const all = new Set(FILES.map(rel))
     for (const f of HIDDEN_PAGE_FILES) expect(all.has(f), f).toBe(true)
   })
@@ -73,7 +65,7 @@ describe('no Vietnamese sentence outside the dictionary (the pages that are on)'
 })
 
 describe('every dictionary key the code names exists', () => {
-  const KEY = /['"`]((?:result|error|input|guide|session|subtitles|notice|settings|support|native|machine|copy|phase|nav|leave|lost|startup)\.[A-Za-z0-9_.]+)['"`]/g
+  const KEY = /['"`]((?:result|error|input|guide|session|subtitles|notice|settings|support|native|machine|copy|phase|nav|leave|lost|startup|packs|conn|diag)\.[A-Za-z0-9_.]+)['"`]/g
 
   it('a string that looks like a key is a key', () => {
     const missing: string[] = []
@@ -108,19 +100,19 @@ describe('every dictionary key the code names exists', () => {
   })
 })
 
-// The screens of the pages that are on (session, settings), the layouts, the shared parts and the app root.
+// Every screen: the pages (session, settings, packs, diagnostics, connection), the layouts, the shared parts and the app root.
 const ON_SCREENS = FILES.map(rel).filter(
-  (r) => r.startsWith('screens/') && /\.tsx$/.test(r) && !r.startsWith('screens/pages/packs/') && !r.startsWith('screens/pages/connection_status/') && !r.startsWith('screens/pages/diagnostics/'),
+  (r) => r.startsWith('screens/') && /\.tsx$/.test(r),
 )
 
-describe('no sentence typed into JSX in the screens of the pages that are on', () => {
+describe('no sentence typed into JSX in any screen', () => {
   const READ_ATTRIBUTES = ['aria-label', 'title', 'label', 'placeholder', 'message', 'text', 'summary', 'caption', 'alt', 'hint', 'note', 'busyLabel', 'moreLabel', 'jumpLabel', 'retryLabel', 'confirmLabel', 'cancelLabel', 'actionLabel', 'ariaLabel', 'ariaLabel']
   const attribute = new RegExp(`\\b(?:${READ_ATTRIBUTES.join('|')})="([^"{][^"]*)"`, 'g')
   // the name of the application is a name, not a sentence
   const NAMES = new Set(['Live Translate'])
 
-  it('the scan covers the pages that are on, the app root, the layout and the shared parts', () => {
-    for (const f of ['screens/pages/session/SessionPage.tsx', 'screens/pages/settings/SettingsPage.tsx', 'screens/pages/settings/SupportCard.tsx', 'screens/app_root.tsx', 'screens/layouts/main_layout/MainLayout.tsx', 'screens/shared/SubtitleBoard.tsx', 'screens/shared/OperationNotice.tsx', 'screens/shared/MicBlockedAlert.tsx']) {
+  it('the scan covers every page, the app root, the layout and the shared parts', () => {
+    for (const f of ['screens/pages/session/SessionPage.tsx', 'screens/pages/settings/SettingsPage.tsx', 'screens/pages/settings/SupportCard.tsx', 'screens/pages/packs/PacksPage.tsx', 'screens/pages/diagnostics/DiagnosticsPage.tsx', 'screens/pages/connection_status/ConnectionStatusPage.tsx', 'screens/app_root.tsx', 'screens/layouts/main_layout/MainLayout.tsx', 'screens/shared/SubtitleBoard.tsx', 'screens/shared/OperationNotice.tsx', 'screens/shared/MicBlockedAlert.tsx']) {
       expect(ON_SCREENS, f).toContain(f)
     }
   })
@@ -142,6 +134,8 @@ describe('no sentence typed into JSX in the screens of the pages that are on', (
       // ">words<" with a letter, not an expression, not a generic type
       for (const m of text.matchAll(/>\s*([A-Za-zÀ-ỹ][^<>{}=;()]*[A-Za-zÀ-ỹ.!?…])\s*</g)) {
         if (/^(string|number|boolean|void|unknown|never|null)\b/.test(m[1] ?? '')) continue
+        // code between an arrow and the next tag (a switch ending in `return <Notice`), not text
+        if (/\b(case|return|default|break)\b/.test(m[1] ?? '')) continue
         offenders.push(`${r}: ${m[1]}`)
       }
     }

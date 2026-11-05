@@ -18,6 +18,7 @@ afterEach(() => {
 const FONT = { percent: 100, min: 50, max: 300, step: 10, percentScale: 100 }
 const view = (over: Partial<SettingsView> = {}): SettingsView => ({
   uiLanguage: 'vi',
+  readLanguage: null,
   fontScale: 1,
   fontScaleText: '100%',
   theme: 'system',
@@ -390,6 +391,7 @@ describe('visible text of the settings page', () => {
     'Hỗ trợ': '(name) title of the card',
     'SUPPORT-NORMAL': '(sentence) one line, true to the contract (U-006b R4)',
     'Lưu tệp báo lỗi…': '(name) of the one button',
+    'Nâng cao': '(name) of the closed section that holds the language packs (U-007b 5.1)',
   }
 
   it('normal: no page title, no description under the switch, the colour group is icons only', async () => {

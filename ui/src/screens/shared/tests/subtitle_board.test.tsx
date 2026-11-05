@@ -37,6 +37,9 @@ const lineOf = (i: number, over: Partial<SubtitleLineView> = {}): SubtitleLineVi
   translation: `sentence ${i}`,
   sourceLang: 'vi',
   translationLang: 'en',
+  startMs: i * 1000,
+  languageLabel: null,
+  pending: false,
   ...over,
 })
 

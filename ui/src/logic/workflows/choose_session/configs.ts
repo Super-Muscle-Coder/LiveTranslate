@@ -3,6 +3,11 @@ import type { NoticeCodeName } from '../../shared/frames'
 import type { TextKey } from '../../shared/i18n/translator'
 import type { ProbeSeverity } from './entities'
 
+// [UI-ONLY] plan U-007b D8 (audit R1-02): stopping flushes the sentence being spoken, in every language, in order; the engine gives that up to
+// this long (its own limit, not in the contract). The interface waits longer than the engine, never less.
+const ENGINE_STOP_FLUSH_MS = 60000
+const STOP_WAIT_MARGIN_MS = 15000
+
 const IMPLICIT = { '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as const
 
 export const CHOOSE_SESSION_CONFIGS = {
@@ -57,10 +62,21 @@ export const CHOOSE_SESSION_CONFIGS = {
     stopSession: {
       method: 'POST',
       path: '/session/stop',
-      timeoutMs: 30000,
+      timeoutMs: ENGINE_STOP_FLUSH_MS + STOP_WAIT_MARGIN_MS,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '404': 'ERR_NOT_FOUND', ...IMPLICIT } as Record<string, string>,
     },
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.set_active_lane
+    setActiveLane: {
+      method: 'POST',
+      path: '/session/lane',
+      // [UI-ONLY] the lane is already loaded when it can be chosen: a switch is quick
+      timeoutMs: 10000,
+      labels: { '200': 'ok', '400': 'ERR_VALIDATION', '404': 'ERR_NOT_FOUND', '409': 'ERR_CONFLICT', ...IMPLICIT } as Record<string, string>,
+    },
   },
+  // [UI-ONLY] plan U-007b D8: the longest the engine takes to flush a stop, and how much longer than that the interface waits
+  engineStopFlushMs: ENGINE_STOP_FLUSH_MS,
+  stopWaitMarginMs: STOP_WAIT_MARGIN_MS,
   // [CONTRACT] data_schema.yaml v2.0.0 formats.id / language_code / session_started
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
   languageCodePattern: '^[a-z]{2}$',
@@ -68,6 +84,8 @@ export const CHOOSE_SESSION_CONFIGS = {
   maxLanes: 2,
   // [UI-ONLY] a conversation needs at least two languages
   minConversationLanguages: 2,
+  // [CONTRACT] data_schema.yaml v2.0.0 notice_code: the detail of 'lane_ready' is 'lane=<lane_id>', of 'lane_switched' 'lane=<lane_id>' or 'lane=none'
+  laneDetailPattern: '^lane=([0-9]+|none)$',
   // [CONTRACT] data_schema.yaml v2.0.0 audio_source: a microphone source always has realtime_factor 1.0
   microphoneRealtimeFactor: 1.0,
   // [CONTRACT] data_schema.yaml v2.0.0 probe_request: duration_ms is 1000 to 2000
@@ -125,10 +143,24 @@ export const CHOOSE_SESSION_CONFIGS = {
   runningText: 'session.running' as TextKey,
   runningWithText: 'session.running_with' as TextKey,
   listeningText: 'session.listening' as TextKey,
+  // said while a stop is still being finished by the engine (the answer did not come in time)
+  stoppingText: 'session.stopping' as TextKey,
+  // said (and shown) when no language is being heard
+  notListeningText: 'session.lane.none' as TextKey,
+  laneNotReadyText: 'session.lane.not_ready' as TextKey,
   conversationLockedText: 'session.conversation.locked' as TextKey,
   // plan U-004 L3: said next to the "Thử micro" button, always (a probe made in silence can still read "ok")
   probeReminder: 'session.probe.reminder' as TextKey,
   bluetoothNote: 'session.probe.bluetooth' as TextKey,
+
+  // [UI-ONLY] one sentence for each error code POST /session/lane declares (the engine answers it, not the start of a session)
+  laneErrorMessages: {
+    ERR_VALIDATION: 'session.lane.error.validation',
+    ERR_NOT_FOUND: 'session.lane.error.not_found',
+    ERR_CONFLICT: 'session.lane.error.conflict',
+    ERR_UNAUTHORIZED: 'error.ERR_UNAUTHORIZED',
+    ERR_INTERNAL: 'session.lane.error.internal',
+  } as Record<string, TextKey>,
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {

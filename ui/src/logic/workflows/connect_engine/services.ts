@@ -2,7 +2,7 @@
 // workflow: connect_engine
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-27T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -38,6 +38,10 @@
 //   - id: connect_engine-EXP-U006b
 //     content: >
 //       U-006b R5: retryNow() is the action of the lost-connection dialog's "Thử lại ngay": a pending back-off wait is cancelled and the socket opens at once; idle / failed connect again from the start (same as connect()); an attempt already running or an open connection is left alone.
+//   - id: connect_engine-EXP-U007b
+//     content: >
+//       U-007b: every sentence of this workflow (phase labels, failure sentences, session text, error sentences) is a dictionary key in Configs and is read through
+//       messages.text() when the view is built, so the connection page follows the interface language; numbers follow it too.
 //
 // UNSOLVED_PROBLEMS:
 //   - id: connect_engine-PROB-001
@@ -69,7 +73,7 @@
 //     and from GET /session/current at connect and on every clock probe (F3 of U-001). The connection itself is kept by
 //     the app root (screens), not by the status page.
 // ===WCA-CHECKPOINT-END===
-import { assertNever, INPUT_FORMAT_CODE, sentenceForError, systemRejection } from '../../shared/results'
+import { assertNever, INPUT_FORMAT_CODE, sentenceForErrorKey, systemRejection } from '../../shared/results'
 import type { ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
 import type { TimerHandle } from '../../shared/resources'
 import type { ConnectEngineAdapters } from './adapters'
@@ -90,7 +94,8 @@ export function createConnectEngineServices(
   cfg: ConnectEngineConfigs,
   messages: ResultMessages,
 ) {
-  const numbers = new Intl.NumberFormat(cfg.displayLocale)
+  // the number format follows the interface language of the moment
+  const numbers = { format: (value: number): string => new Intl.NumberFormat(cfg.displayLocales[messages.language()] ?? cfg.displayLocales.vi).format(value) }
 
   let phase: ConnectionPhase = 'idle'
   let failure: FailureReason | null = null
@@ -115,18 +120,18 @@ export function createConnectEngineServices(
   const transcriptListeners = new Set<(transcript: SessionTranscript) => void>()
 
   function messageFor(code: string): string {
-    return sentenceForError(code, cfg.errorMessages, messages)
+    return sentenceForErrorKey(code, cfg.errorMessages, messages)
   }
 
   function buildView(): ConnectionView {
     const sessionText =
-      sessionActive === null ? cfg.sessionTexts.unknown : sessionActive ? cfg.sessionTexts.active : cfg.sessionTexts.inactive
+      messages.text(sessionActive === null ? cfg.sessionTexts.unknown : sessionActive ? cfg.sessionTexts.active : cfg.sessionTexts.inactive)
     return {
       phase,
       severity: cfg.severities[phase],
-      phaseLabel: cfg.phaseLabels[phase],
+      phaseLabel: messages.text(cfg.phaseLabels[phase]),
       statusMessage:
-        failure !== null ? cfg.failureMessages[failure] : stopping && phase === 'reconnecting' ? cfg.engineStoppingText : null,
+        failure !== null ? messages.text(cfg.failureMessages[failure]) : stopping && phase === 'reconnecting' ? messages.text(cfg.engineStoppingText) : null,
       clientIdText: clientId ?? cfg.notMeasuredText,
       framesReceivedText: numbers.format(framesReceived),
       lastSeqText: framesReceived === 0 ? cfg.notMeasuredText : numbers.format(lastSeq),

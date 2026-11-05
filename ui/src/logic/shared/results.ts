@@ -119,6 +119,9 @@ export function systemRejection(error: ErrorBody, message: string): RejectedResu
 
 // 'unreachable' has one reason string (an error class name, never a URL): waiting too long has its own sentence.
 const TIMEOUT_REASONS: readonly string[] = ['AbortError', 'TimeoutError']
+export function isTimeoutReason(reason: string): boolean {
+  return TIMEOUT_REASONS.includes(reason)
+}
 export function unreachableMessage(reason: string, messages: ResultMessages): string {
   return TIMEOUT_REASONS.includes(reason) ? messages.timedOut : messages.unreachable
 }

@@ -4,7 +4,9 @@ import type {
   DeviceDraft,
   DeviceListView,
   LanguageListView,
+  ListenView,
   ProbeView,
+  ReadLanguageView,
   SessionView,
   SetupView,
   StartDraft,
@@ -60,6 +62,34 @@ export function createChooseSessionRouters(services: ChooseSessionServices, lang
       return services.start(draft)
     },
 
+    // The language to hear (the id the session view gave it), or null for none.
+    setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
+      if (laneId !== null && (!Number.isInteger(laneId) || laneId < 1)) return Promise.resolve(services.rejectInput({ laneId: 'violates_type_constraint' }))
+      return services.setActiveLane(laneId)
+    },
+
+    // What a conversation can be read in, and what it is read in (a pure question).
+    readLanguageView(saved: string | null, uiLanguage: string): ReadLanguageView {
+      return services.readLanguageView(saved !== null && languagePattern.test(saved) ? saved : null, uiLanguage)
+    },
+
+    // The button of a language was pressed: hear it, or stop hearing it when it is the one heard. Not ready = nothing happens.
+    pressLane(laneId: number): Promise<ViewResult<ListenView>> {
+      if (!Number.isInteger(laneId) || laneId < 1) return Promise.resolve(services.rejectInput({ laneId: 'violates_type_constraint' }))
+      return services.pressLane(laneId)
+    },
+
+    // The number key N (1..9) was pressed.
+    pressPosition(position: number): Promise<ViewResult<ListenView>> {
+      if (!Number.isInteger(position) || position < 1) return Promise.resolve(services.rejectInput({ position: 'violates_type_constraint' }))
+      return services.pressPosition(position)
+    },
+
+    // The Space key was pressed: the next language that is ready.
+    pressNext(): Promise<ViewResult<ListenView>> {
+      return services.pressNext()
+    },
+
     stop(): Promise<ViewResult<StopView>> {
       return services.stop()
     },
@@ -87,9 +117,12 @@ export type {
   DeviceOptionView,
   LanguageListView,
   LanguageOptionView,
+  ListenOptionView,
+  ListenView,
   OneWayView,
   ProbeSeverity,
   ProbeView,
+  ReadLanguageView,
   SessionMode,
   SessionView,
   SetupView,

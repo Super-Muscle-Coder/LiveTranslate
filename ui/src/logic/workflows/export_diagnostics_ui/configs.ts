@@ -29,13 +29,14 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   exportRequest: { target_path: null },
 
   // [UI-ONLY] presentation
-  displayLocale: 'vi-VN',
+  // the number format follows the interface language
+  displayLocales: { vi: 'vi-VN', en: 'en-US' } as Record<string, string>,
   pathSeparators: /[\\/]/,
   bytesPerKilobyte: 1024,
   kilobytesPerMegabyte: 1024,
   sizeFractionDigits: 1,
   units: { kilobyte: 'KB', megabyte: 'MB' },
-  filesText: (count: number): string => `${count} tệp`,
+  filesText: 'diag.files' as TextKey,
   // [UI-ONLY] U-006b R4: the name offered in the Windows save dialog (one click saves, so no bundle exists yet to take a name from)
   suggestedFileName: 'livetranslate-diagnostics.zip',
   // [UI-ONLY] U-006b R4: what the "Gửi báo lỗi" card says about the contents. Only what data_schema export_diagnostics says: no audio;
@@ -48,11 +49,10 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   nativeFailedCode: 'NATIVE_DIALOG_FAILED',
   // [UI-ONLY] plan U-004 G1: what the bundle holds, and what it never holds
   explanation: {
-    contents: 'Gói gồm nhật ký hoạt động của engine và các cài đặt của bạn.',
-    noAudio: 'Gói không có âm thanh.',
-    noText:
-      'Nhật ký trong gói không có chữ nhận dạng hay bản dịch: engine đã xóa chúng khi đóng gói.',
-    local: 'Gói nằm trên máy này cho tới khi bạn tự gửi nó đi.',
+    contents: 'diag.explain.contents' as TextKey,
+    noAudio: 'diag.explain.no_audio' as TextKey,
+    noText: 'diag.explain.no_text' as TextKey,
+    local: 'diag.explain.local' as TextKey,
   },
   // [UI-ONLY] one sentence for each error code the two endpoints declare, where it is more specific than the common table
   errorMessages: {

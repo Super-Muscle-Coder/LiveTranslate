@@ -22,6 +22,12 @@ export type SubtitleLineView = {
   translation: string | null
   sourceLang: string
   translationLang: string | null
+  // when the sentence began, in ms from the start of the stream (stream_ms of the first frame of it): the board is ordered by it
+  startMs: number
+  // the name of the language spoken, to tell who spoke when several languages share the board; null when only one is
+  languageLabel: string | null
+  // the sentence is not in the language being read and its translation into it has not come yet: the source stands in, with a wait mark
+  pending: boolean
 }
 
 export type PaintTarget = {

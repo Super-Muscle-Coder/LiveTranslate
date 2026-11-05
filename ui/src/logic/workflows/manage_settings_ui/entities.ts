@@ -37,6 +37,8 @@ export type SelectionView = {
 export type SettingsView = {
   // the saved interface language as the engine gave it (a code; the interface uses it only when it supports it)
   uiLanguage: string
+  // the language the person reads a conversation in (user_settings.read_language); null = not chosen yet
+  readLanguage: string | null
   fontScale: number
   // the scale as a percentage, for people ("110%")
   fontScaleText: string

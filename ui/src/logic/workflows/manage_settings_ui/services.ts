@@ -2,7 +2,7 @@
 // workflow: manage_settings_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-26T11:00:00+07:00
 //
 // EXPERIENCES:
@@ -35,6 +35,9 @@
 //   - id: logic-workflows-manage_settings_ui-services-EXP-U007a
 //     content: >
 //       U-007a: user_settings has twelve fields (session_mode, conversation_languages, read_language); setUiLanguage saves through the engine then applies; applySavedLanguage at start-up. setGlossaryEnabled and the glossaryEnabled view field are gone (no screen used them; glossary_enabled stays in the contract type and is written back untouched).
+//   - id: manage_settings_ui-EXP-U007b
+//     content: >
+//       U-007b D5: setReadLanguage(code | null) writes read_language through PUT /settings like every other setting (the other eleven fields as they were).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -94,6 +97,7 @@ export function createManageSettingsUiServices(
     const fontScale = safeScale(s.subtitle_font_scale)
     return {
       uiLanguage: s.ui_language,
+      readLanguage: s.read_language,
       fontScale,
       fontScaleText: `${Math.round(fontScale * cfg.fontScale.percentScale)}%`,
       theme: s.subtitle_theme,
@@ -229,6 +233,11 @@ export function createManageSettingsUiServices(
       const result = await change('uiLanguage', (current) => ({ ...current, ui_language: code }))
       if (result.kind === 'ok' && isUiLanguage(result.view.uiLanguage)) language.set(result.view.uiLanguage)
       return result
+    },
+
+    // U-007b D5: the language a conversation is read in (null = back to the default). Saved by the engine like every setting.
+    setReadLanguage(code: string | null): Promise<ViewResult<SettingsView>> {
+      return change('readLanguage', (current) => ({ ...current, read_language: code }))
     },
 
     // At start-up: the saved language, when it is one the application has. Anything else leaves the browser's language in place.

@@ -1,0 +1,193 @@
+[
+ {
+  "passed": 1431,
+  "failed": 4,
+  "total": 1435,
+  "red": [
+   "main_u007b.test.tsx > the language buttons of a running conversation the second language is locked until its lane_ready notice; then",
+   "lane_switch.test.ts > setActiveLane a language that is not ready is refused BEFORE any call (D2); so is one the session does not hav",
+   "lane_switch.test.ts > pressLane / pressPosition / pressNext (D2, D3) pressNext: from nobody -> the first ready; then round the ready",
+   "lane_switch.test.ts > pressLane / pressPosition / pressNext (D2, D3) pressNext: nothing is ready (nobody heard) -> no call"
+  ],
+  "mutation": "(a) Space may pick a language that is not ready",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1432,
+  "failed": 3,
+  "total": 1435,
+  "red": [
+   "main_u007b.test.tsx > the language buttons of a running conversation the second language is locked until its lane_ready notice; then",
+   "lane_switch.test.ts > setActiveLane a language that is not ready is refused BEFORE any call (D2); so is one the session does not hav",
+   "lane_switch.test.ts > pressLane / pressPosition / pressNext (D2, D3) pressPosition: the N-th language; the number of the one heard t"
+  ],
+  "mutation": "(b) a number key picks a locked language",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1434,
+  "failed": 1,
+  "total": 1435,
+  "red": [
+   "lane_switch.test.ts > pressLane / pressPosition / pressNext (D2, D3) pressLane: a language not heard becomes the one heard; pressing"
+  ],
+  "mutation": "(c) pressing the language heard does not switch everything off",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1432,
+  "failed": 3,
+  "total": 1435,
+  "red": [
+   "timeline_read.test.ts > D4 - the board is ordered by when a sentence BEGAN, not by when its frames came a translation that arrives bef",
+   "timeline_read.test.ts > D4 - the board is ordered by when a sentence BEGAN, not by when its frames came the same start time: the lower",
+   "timeline_read.test.ts > D4 - the board is ordered by when a sentence BEGAN, not by when its frames came a transcript read after reconn"
+  ],
+  "mutation": "(d) the board is ordered by arrival, not by when a sentence began",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1432,
+  "failed": 3,
+  "total": 1435,
+  "red": [
+   "timeline_read.test.ts > D6 - copy everything only settled sentences: tentative text is never copied",
+   "timeline_read.test.ts > D6 - copy everything nothing settled: nothing is copied and no message is given",
+   "transcript_copy.test.ts > copyAll (j) never includes tentative text, nor a line whose source is not final"
+  ],
+  "mutation": "(e) the copy holds tentative text",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1430,
+  "failed": 5,
+  "total": 1435,
+  "red": [
+   "main_u007b.test.tsx > the shared timeline, the language read and the copy choosing English saves read_language through PUT /settings",
+   "timeline_read.test.ts > D6 - copy everything read in English: [hh:mm:ss] <language spoken>: <text in English>, blocks apart by a blank",
+   "timeline_read.test.ts > D6 - copy everything read in Vietnamese: the same blocks in Vietnamese (bite: a wrong time format or the other",
+   "timeline_read.test.ts > D6 - copy everything a sentence with no translation yet is copied with its own text (nothing is left out)",
+   "timeline_read.test.ts > D6 - copy everything the clock: hours reach three digits, minutes and seconds wrap"
+  ],
+  "mutation": "(f) the copy writes the clock wrongly",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1429,
+  "failed": 6,
+  "total": 1435,
+  "red": [
+   "main_u007b.test.tsx > the shared timeline, the language read and the copy choosing English saves read_language through PUT /settings",
+   "timeline_read.test.ts > D5 - the language the board is read in read in Vietnamese: the Vietnamese sentence as it was, the English one ",
+   "timeline_read.test.ts > D5 - the language the board is read in read in English: the other way round (bite: read_language ignored shows",
+   "timeline_read.test.ts > D5 - the language the board is read in no translation yet: the source stands in, marked as waiting; it is not ",
+   "timeline_read.test.ts > D5 - the language the board is read in a sentence can be translated into more than one language and each is ke",
+   "u007b_read.test.tsx > the choice of the language read the saved read_language of the settings is what the logic tier is asked about "
+  ],
+  "mutation": "(g) read_language is ignored (the board and the page)",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1432,
+  "failed": 3,
+  "total": 1435,
+  "red": [
+   "main_u007b.test.tsx > the language buttons of a running conversation Space goes round, a number key picks, the number of the one hea",
+   "listen_keys.test.ts > which key presses choose a language (D3) nothing happens while somebody types, picks from a list or answers a ",
+   "u007b_listen.test.tsx > the keys no key works while the focus is in a text box or a list (bite: the keys ran there)"
+  ],
+  "mutation": "(h) the keys also work while the focus is in a text box",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1434,
+  "failed": 1,
+  "total": 1435,
+  "red": [
+   "lane_switch.test.ts > D8 (audit R1-02) - stopping takes as long as the engine takes the wait for POST /session/stop is longer than t"
+  ],
+  "mutation": "(i) the wait for the stop is 30 s (shorter than the engine flush)",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1431,
+  "failed": 4,
+  "total": 1435,
+  "red": [
+   "main_u004.test.tsx > H1 and W: the stream, through Main session_stopped turns the running session off at once on the Mở phiên page,",
+   "lane_switch.test.ts > the page opened again, or the connection came back, in the middle of a conversation (D8 / Việc 4) readSession ",
+   "lane_switch.test.ts > the page opened again, or the connection came back, in the middle of a conversation (D8 / Việc 4) prepare() on",
+   "services.test.ts > prepare a running session is reported as running, with its languages"
+  ],
+  "mutation": "(j) a page opened again (or a connection back) loses the state of the languages",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1386,
+  "failed": 49,
+  "total": 1435,
+  "red": [
+   "i18n_source_scan.test.ts > no Vietnamese sentence outside the dictionary (the pages that are on) no Vietnamese letter in the code of any ",
+   "i18n_source_scan.test.ts > every dictionary key the code names exists every key of the dictionary is used somewhere (no dead sentence)",
+   "i18n_source_scan.test.ts > no sentence typed into JSX in any screen no string attribute that is read aloud or drawn is a literal",
+   "main_boot.test.tsx > Main: start-up calls (U-006e: no second subtitle window) the main window asks for the machine profile once the",
+   "main_boot.test.tsx > Main: start-up calls (U-006e: no second subtitle window) (f) a fragment that still carries view=subtitles_only",
+   "main_u003.test.tsx > D2 (audit U-002): the start-up assessment POST /machine/assess is sent with exactly {\"force_recalibration\": fa",
+   "main_u003.test.tsx > the menu the layer configuration turns on two pages: Mở phiên and Cài đặt (the rest are hidden, not removed)",
+   "main_u003.test.tsx > the menu with every page on, the hidden pages are all still there and all still work as menu pages",
+   "main_u003.test.tsx > packs: add a pack through the interface (plan P1, P4) uploads with progress, installs, and the direction list ",
+   "main_u003.test.tsx > packs: add a pack through the interface (plan P1, P4) removing a pack asks first; \"Giữ lại\" removes nothing, \"",
+   "main_u003.test.tsx > settings: a change applies to the subtitle page at once (plan P9) \"Lớn hơn\" sends all twelve fields; the Mở ph",
+   "main_u003.test.tsx > settings: a change applies to the subtitle page at once (plan P9) measurement mode off: no switch for it and n",
+   "main_u003.test.tsx > settings: a change applies to the subtitle page at once (plan P9) measurement mode on: a warning with a switch",
+   "main_u004.test.tsx > the diagnostics page makes a bundle, shows only the file name, then saves exactly that file; the token goes on",
+   "main_u004.test.tsx > the diagnostics page a bundle that is gone (404) says so and saves no file",
+   "main_u004.test.tsx > H1 and W: the stream, through Main session_stopped turns the running session off at once on the Mở phiên page,",
+   "main_u004.test.tsx > H1 and W: the stream, through Main the Mở phiên page writes nothing about session_stopped (U-006c S2/S8): the ",
+   "main_u004.test.tsx > H1 and W: the stream, through Main the label \"Đang ghi chữ để đo\" follows log_text of the running session, not",
+   "main_u004.test.tsx > H1 and W: the stream, through Main replaced (1000): a new client_id, one new connection; the late close of the",
+   "main_u004.test.tsx > H1 and W: the stream, through Main replaced twice within 10 s stops and says another window shares the connect",
+   "main_u004.test.tsx > D1: nothing a person typed reaches the console a settings change appears in no console method (the Thuật ngữ p",
+   "main_u005.test.tsx > packs page browser (no bridge): the old path - a hidden file input, no dialog, nothing sent to /packs/import",
+   "main_u005.test.tsx > packs page application window: the dialog picks, the engine is sent exactly {archive_path}, and nothing is upl",
+   "main_u005.test.tsx > packs page application window: closing the dialog ({path: null}) sends nothing and says nothing",
+   "main_u005.test.tsx > packs page application window: a pack the engine refuses shows the reason of the engine",
+   "main_u005.test.tsx > packs page application window: a bridge that returns an error object shows our sentence, never the bridge text",
+   "main_u005.test.tsx > packs page a bridge that appears after the page painted (event pywebviewready) switches the very same button",
+   "main_u005.test.tsx > diagnostics page application window: the dialog gets the engine file name as a suggestion and the engine write",
+   "main_u005.test.tsx > diagnostics page application window: closing the save dialog writes nothing and says nothing",
+   "main_u007a.test.tsx > the interface language (Q2) the saved language wins over the browser: saved \"en\" under a Vietnamese browser sh",
+   "main_u007a.test.tsx > the interface language (Q2) the engine cannot be read: the language of the browser (vi-VN) decides",
+   "main_u007a.test.tsx > the interface language (Q2) the engine cannot be read: the language of the browser (vi) decides",
+   "main_u007a.test.tsx > the interface language (Q2) the engine cannot be read: the language of the browser (en-US) decides",
+   "main_u007a.test.tsx > the interface language (Q2) the engine cannot be read: the language of the browser (ru) decides",
+   "main_u007a.test.tsx > the interface language (Q2) a saved code the application does not have (\"ru\") leaves the browser language in p",
+   "main_u007a.test.tsx > the interface language (Q2) Settings -> English: one PUT with ui_language \"en\" and the other fields as they we",
+   "main_u007a.test.tsx > the interface language (Q2) English is complete: no Vietnamese letter is left on the two pages the menu offers",
+   "main_u007a.test.tsx > the \"Mở phiên\" page: two modes (Q1) one way: the language heard and the language to show; the request has ONE ",
+   "main_u007a.test.tsx > the \"Mở phiên\" page: two modes (Q1) subtitles only: the target is the language itself",
+   "main_u007a.test.tsx > the \"Mở phiên\" page: two modes (Q1) conversation: the person only chooses languages (no word \"làn\"/\"lane\"); tw",
+   "main_u007a.test.tsx > the \"Mở phiên\" page: two modes (Q1) conversation with a language that does not translate both ways: it is lock",
+   "main_u007a.test.tsx > the \"Mở phiên\" page: two modes (Q1) a running conversation shows without breaking, with the language being hea",
+   "main_u007b.test.tsx > the language buttons of a running conversation the second language is locked until its lane_ready notice; then",
+   "main_u007b.test.tsx > the language buttons of a running conversation Space goes round, a number key picks, the number of the one hea",
+   "main_u007b.test.tsx > the language buttons of a running conversation a refusal (409) is told in a sentence and the state stays",
+   "main_u007b.test.tsx > the shared timeline, the language read and the copy the late final of the language that stopped listening goes",
+   "main_u007b.test.tsx > the shared timeline, the language read and the copy choosing English saves read_language through PUT /settings",
+   "main_u007b.test.tsx > Settings > Advanced the menu has the two pages; the packs are in Settings, closed, and open on request",
+   "page.test.tsx > opening the page (prepare) ok: two cards, the saved choices selected, Start enabled and no Stop button"
+  ],
+  "mutation": "(k) a Vietnamese sentence outside the dictionary (a screen attribute)",
+  "verdict": "RED"
+ },
+ {
+  "passed": 1434,
+  "failed": 1,
+  "total": 1435,
+  "red": [
+   "i18n_source_scan.test.ts > no Vietnamese sentence outside the dictionary (the pages that are on) no Vietnamese letter in the code of any "
+  ],
+  "mutation": "(k2) a Vietnamese sentence outside the dictionary (a logic string)",
+  "verdict": "RED"
+ }
+]

@@ -27,6 +27,7 @@ describe('load', () => {
       kind: 'ok',
       view: {
         uiLanguage: 'vi',
+        readLanguage: null,
         fontScale: 1.5,
         fontScaleText: '150%',
         theme: 'dark',

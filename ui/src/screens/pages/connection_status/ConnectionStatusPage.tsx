@@ -2,6 +2,7 @@ import { Button, FactList, Heading, Notice, Stack, StatusBadge, Text } from '../
 import type { Tone } from '../../../kit'
 import type { ConnectionSeverity, ConnectionView, ViewResult } from '../../../logic/workflows/connect_engine/routers'
 import { assertNever } from '../../assert_never'
+import { useText } from '../../i18n'
 import { useConnectionStatus } from './use_connection_status'
 
 function toneOf(severity: ConnectionSeverity): Tone {
@@ -38,12 +39,13 @@ function ResultNotice({ result }: { result: ViewResult<ConnectionView> | null })
 
 export function ConnectionStatusPage() {
   const { view, lastResult, busy, connect, disconnect } = useConnectionStatus()
+  const { t } = useText()
 
   return (
     <>
-      <Heading text="Kết nối tới engine" visuallyHidden />
+      <Heading text={t('conn.page.title')} visuallyHidden />
       {view === null ? (
-        <Text text="Đang khởi tạo…" muted />
+        <Text text={t('conn.page.starting')} muted />
       ) : (
         <Stack gap="md">
           <Stack gap="sm" direction="row">
@@ -52,18 +54,18 @@ export function ConnectionStatusPage() {
           </Stack>
           <FactList
             facts={[
-              { label: 'Mã giao diện (client_id)', value: view.clientIdText },
-              { label: 'Số khung đã nhận', value: view.framesReceivedText },
-              { label: 'Số thứ tự cuối (seq)', value: view.lastSeqText },
-              { label: 'Độ lệch đồng hồ (giao diện trừ engine)', value: view.clockOffsetText },
-              { label: 'Độ trễ khứ hồi', value: view.roundTripText },
-              { label: 'Phiên dịch', value: view.sessionText },
-              { label: 'Khung sai hợp đồng', value: view.violationsText },
+              { label: t('conn.fact.client_id'), value: view.clientIdText },
+              { label: t('conn.fact.frames'), value: view.framesReceivedText },
+              { label: t('conn.fact.last_seq'), value: view.lastSeqText },
+              { label: t('conn.fact.clock_offset'), value: view.clockOffsetText },
+              { label: t('conn.fact.round_trip'), value: view.roundTripText },
+              { label: t('conn.fact.session'), value: view.sessionText },
+              { label: t('conn.fact.violations'), value: view.violationsText },
             ]}
           />
           <Stack gap="sm" direction="row">
-            <Button label="Kết nối lại" onPress={() => void connect()} busy={busy} disabled={!view.canConnect} />
-            <Button label="Ngắt kết nối" onPress={disconnect} disabled={!view.canDisconnect} secondary />
+            <Button label={t('conn.action.connect')} onPress={() => void connect()} busy={busy} disabled={!view.canConnect} />
+            <Button label={t('conn.action.disconnect')} onPress={disconnect} disabled={!view.canDisconnect} secondary />
           </Stack>
         </Stack>
       )}

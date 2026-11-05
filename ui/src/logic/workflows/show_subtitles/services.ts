@@ -2,7 +2,7 @@
 // workflow: show_subtitles
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -50,6 +50,15 @@
 //   - id: logic-workflows-show_subtitles-services-EXP-U007a
 //     content: >
 //       U-007a: notices and phases are dictionary keys; lane_ready and lane_switched have no text (text null) and leave the board as it was; U-007b gives them a use.
+//   - id: show_subtitles-EXP-U007b
+//     content: >
+//       U-007b D4-D6. Lines are kept in the order the sentences BEGAN: startMs is the smallest stream_ms among the frames of a segment, then
+//       segment_id (the final of the language that stopped listening can arrive after the first words of the next one). A transcript holds only
+//       finals and translations, so a sentence there begins at its final: the one place the order may differ from the live board (no
+//       partial is kept to say better). A line created by a translation has an unknown spoken language until its source comes. readLanguage
+//       (setReadLanguage) turns every line view into: its own text when spoken in that language, else the translation into it, else the source
+//       with pending = true; null keeps the U-007a shape (source, translation). Copy with a language read is '[hh:mm:ss] <language>: <text>'
+//       blocks; without one it is the U-007a text. languageLabel is set on every line once two spoken languages share the board.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -87,6 +96,10 @@ type LineState = {
   sourceLang: string
   translation: string | null
   translationLang: string | null
+  // every translation that came, by the language it is in (a sentence can be translated into several)
+  translations: Map<string, string>
+  // when the sentence began: the smallest stream_ms among its frames (a late final or a translation never moves it later)
+  startMs: number
   // the view of this line, built on demand and dropped whenever the line changes
   view: SubtitleLineView | null
 }
@@ -107,20 +120,42 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
   let micTrouble: SubtitleBoardView['micTrouble'] = null
   let speechCount = 0
   let lowQuality: string | null = null
+  // the language the board is read in; null = as the sentences came
+  let readLanguage: string | null = null
+  // true when sentences in more than one language share the board: then each says which language was spoken
+  let mixed = false
   const listeners = new Set<(view: SubtitleBoardView) => void>()
 
+  // What the line shows in the language being read (plan U-007b D5): its own text when it was spoken in that language, else the
+  // translation into it; none yet = the source stands in and the line is marked as waiting. With no language being read: as it came.
   function lineViewOf(line: LineState): SubtitleLineView {
     if (line.view !== null) return line.view
     const chars = Array.from(line.sourceText)
     const stable = Math.min(line.stableChars, chars.length)
+    let translation = line.translation
+    let translationLang = line.translationLang
+    let pending = false
+    if (readLanguage !== null) {
+      if (line.sourceLang === readLanguage || line.sourceLang === '') {
+        translation = null
+        translationLang = null
+      } else {
+        translation = line.translations.get(readLanguage) ?? null
+        translationLang = translation === null ? null : readLanguage
+        pending = translation === null
+      }
+    }
     line.view = {
       key: line.key,
       sourceStable: chars.slice(0, stable).join(''),
       sourceTentative: chars.slice(stable).join(''),
       sourceFinal: line.sourceFinal,
-      translation: line.translation,
+      translation,
       sourceLang: line.sourceLang,
-      translationLang: line.translationLang,
+      translationLang,
+      startMs: line.startMs,
+      languageLabel: mixed && line.sourceLang !== '' ? messages.languageName(line.sourceLang) : null,
+      pending,
     }
     return line.view
   }
@@ -148,12 +183,39 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
   function forgetLines(): void {
     lines = []
     byKey = new Map()
+    mixed = false
+  }
+
+  // Lines are kept in the order the sentences BEGAN (startMs, then segment_id), not in the order frames came: the final of a
+  // sentence of the language that stopped listening can arrive after the first words of the next one.
+  const before = (a: LineState, b: LineState): boolean => a.startMs < b.startMs || (a.startMs === b.startMs && a.segmentId < b.segmentId)
+
+  function place(line: LineState): void {
+    let i = lines.length
+    while (i > 0 && before(line, lines[i - 1] as LineState)) i -= 1
+    lines.splice(i, 0, line)
+  }
+
+  // A language that was not on the board before makes every line say who spoke, so the views are made again.
+  function noteLanguage(code: string): void {
+    if (mixed) return
+    if (lines.some((l) => l.sourceText !== '' && l.sourceLang !== code)) {
+      mixed = true
+      for (const l of lines) l.view = null
+    }
   }
 
   function lineFor(item: FrameItem): LineState {
     const key = `${item.session_id}:${item.segment_id}`
     const existing = byKey.get(key)
-    if (existing !== undefined) return existing
+    if (existing !== undefined) {
+      if (item.stream_ms < existing.startMs) {
+        existing.startMs = item.stream_ms
+        lines.splice(lines.indexOf(existing), 1)
+        place(existing)
+      }
+      return existing
+    }
     const created: LineState = {
       key,
       sessionId: item.session_id,
@@ -161,12 +223,15 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       sourceText: '',
       stableChars: 0,
       sourceFinal: false,
-      sourceLang: item.language,
+      // a translation can come first: the language spoken is then not known yet
+      sourceLang: item.kind === 'translation' ? '' : item.language,
       translation: null,
       translationLang: null,
+      translations: new Map(),
+      startMs: item.stream_ms,
       view: null,
     }
-    lines.push(created)
+    place(created)
     byKey.set(key, created)
     if (lines.length > cfg.maxLinesInMemory) {
       lines = lines.slice(lines.length - cfg.maxLinesInMemory)
@@ -185,6 +250,7 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
         line.sourceText = item.text
         line.stableChars = item.stable_prefix_chars ?? 0
         line.sourceLang = item.language
+        noteLanguage(item.language)
         break
       case 'source_final':
         if (live) speechCount += 1
@@ -192,10 +258,12 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
         line.stableChars = Array.from(item.text).length
         line.sourceFinal = true
         line.sourceLang = item.language
+        noteLanguage(item.language)
         break
       case 'translation':
         line.translation = item.text
         line.translationLang = item.language
+        line.translations.set(item.language, item.text)
         break
     }
     line.view = null
@@ -270,9 +338,30 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     emit()
   }
 
-  // The settled sentences as text: source line, then its translation; a sentence without one is its source line alone.
+  const twoDigits = (n: number): string => String(n).padStart(cfg.copyTimeDigits, '0')
+
+  // 83000 ms -> '00:01:23'
+  function clockOf(ms: number): string {
+    const total = Math.max(0, Math.floor(ms / cfg.msPerSecond))
+    const seconds = total % cfg.secondsPerMinute
+    const minutes = Math.floor(total / cfg.secondsPerMinute) % cfg.minutesPerHour
+    const hours = Math.floor(total / (cfg.secondsPerMinute * cfg.minutesPerHour))
+    return `${twoDigits(hours)}:${twoDigits(minutes)}:${twoDigits(seconds)}`
+  }
+
+  // The settled sentences as text. With a language being read (plan U-007b D6): in order of beginning, one block each,
+  // '[hh:mm:ss] <language spoken>: <text in the language read>' (the source stands in when the translation has not come), blocks
+  // apart by a blank line. Without one: the source line, then its translation (a sentence without one is its source line alone).
   function settledText(): string {
     const settled = lines.filter((l) => l.sourceFinal && l.sourceText !== '')
+    if (readLanguage !== null) {
+      const read = readLanguage
+      const blocks = settled.map((l) => {
+        const own = l.sourceLang === read ? l.sourceText : (l.translations.get(read) ?? l.sourceText)
+        return `[${clockOf(l.startMs)}]${l.sourceLang === '' ? '' : ` ${messages.languageName(l.sourceLang)}`}${cfg.copyLanguageSeparator}${own}`
+      })
+      return blocks.join(cfg.copyReadBlockSeparator)
+    }
     const translated = settled.some((l) => l.translation !== null)
     const blocks = settled.map((l) => (l.translation === null ? l.sourceText : `${l.sourceText}${cfg.copyLineBreak}${l.translation}`))
     return blocks.join(translated ? cfg.copyBlockSeparatorTranslated : cfg.copyBlockSeparatorPlain)
@@ -300,6 +389,16 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
       noticeSeverity = null
       noticeGuide = null
       emit()
+      return { kind: 'ok', view: buildView() }
+    },
+
+    // The language the board is read in (null = as the sentences came). Every line is shown again in it.
+    setReadLanguage(language: string | null): ViewResult<SubtitleBoardView> {
+      if (language !== readLanguage) {
+        readLanguage = language
+        for (const l of lines) l.view = null
+        emit()
+      }
       return { kind: 'ok', view: buildView() }
     },
 

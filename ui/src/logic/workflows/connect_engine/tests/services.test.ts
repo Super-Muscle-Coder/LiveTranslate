@@ -1,3 +1,4 @@
+import { createTranslator } from '../../../shared/i18n/translator'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createConnectEngineAdapters } from '../adapters'
 import { CONNECT_ENGINE_CONFIGS } from '../configs'
@@ -22,10 +23,11 @@ import {
   unreachable,
 } from './support'
 
+const TRANSLATOR = createTranslator('vi')
 const MESSAGES: ResultMessages = {
-  text: (key) => key,
-  languageName: (code) => code,
-  language: () => 'vi',
+  text: (key, params) => TRANSLATOR.t(key, params),
+  languageName: (code) => TRANSLATOR.languageName(code),
+  language: () => TRANSLATOR.language(),
   unreachable: 'MSG-unreachable',
   timedOut: 'MSG-timeout',
   guides: { micPermission: { title: 't', steps: ['s'], linkLabel: 'l', linkHref: 'ms-settings:privacy-microphone' } },
@@ -145,19 +147,19 @@ describe('connect', () => {
       kind: 'rejected',
       origin: 'system',
       code: 'ERR_UNAUTHORIZED',
-      message: CONNECT_ENGINE_CONFIGS.errorMessages.ERR_UNAUTHORIZED,
+      message: MESSAGES.text(CONNECT_ENGINE_CONFIGS.errorMessages.ERR_UNAUTHORIZED as never),
       fieldErrors: {},
     })
     expect(t.sockets.opened).toHaveLength(0)
     expect(t.view()).toMatchObject({ phase: 'failed', canConnect: true })
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.unauthorized)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.unauthorized))
   })
 
   it('500 -> rejected(system) and failed(server_error)', async () => {
     const t = setup({ http: () => labelled(500, errorBody('ERR_INTERNAL')) })
     const result = await t.services.connect()
     expect(result).toMatchObject({ kind: 'rejected', code: 'ERR_INTERNAL' })
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.server_error)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.server_error))
   })
 
   it('unreachable -> unreachable message from ResultMessages', async () => {
@@ -169,7 +171,7 @@ describe('connect', () => {
   it('contract violation -> message from ResultMessages', async () => {
     const t = setup({ http: () => ok({ active: 'maybe' }) })
     expect(await t.services.connect()).toEqual({ kind: 'contract_violation', message: 'MSG-violation' })
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.contract_violation)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.contract_violation))
   })
 
   it('is idempotent while connecting or open', async () => {
@@ -390,7 +392,7 @@ describe('closing and reconnecting', () => {
     t.sockets.last().serverCloses(1000)
     expect(t.sockets.opened).toHaveLength(2)
     expect(t.view()).toMatchObject({ phase: 'failed', canConnect: true })
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.replaced)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.replaced))
     await t.timers.advanceAsync(60_000)
     expect(t.sockets.opened).toHaveLength(2)
   })
@@ -420,7 +422,7 @@ describe('closing and reconnecting', () => {
   it('1001 (engine stopping) says so and reconnects at most 5 times, then shows how to start again', async () => {
     const t = await open()
     t.sockets.last().serverCloses(1001)
-    expect(t.view()).toMatchObject({ phase: 'reconnecting', statusMessage: CONNECT_ENGINE_CONFIGS.engineStoppingText })
+    expect(t.view()).toMatchObject({ phase: 'reconnecting', statusMessage: MESSAGES.text(CONNECT_ENGINE_CONFIGS.engineStoppingText) })
     for (let i = 0; i < 20 && t.view().phase !== 'failed'; i++) {
       await t.timers.advanceAsync(10_000)
       await flush()
@@ -429,7 +431,7 @@ describe('closing and reconnecting', () => {
       await flush()
     }
     expect(t.view()).toMatchObject({ phase: 'failed', canConnect: true })
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.engine_stopped)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.engine_stopped))
     expect(t.sockets.opened).toHaveLength(1 + CONNECT_ENGINE_CONFIGS.engineStoppingMaxAttempts)
   })
 
@@ -473,7 +475,7 @@ describe('closing and reconnecting', () => {
       await flush()
     }
     expect(t.view().phase).toBe('failed')
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.unreachable)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.unreachable))
     expect(t.timers.pending()).toBe(0)
   })
 
@@ -484,7 +486,7 @@ describe('closing and reconnecting', () => {
     t.sockets.last().serverCloses(1006, false)
     await flush()
     expect(t.view().phase).toBe('failed')
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.unauthorized)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.unauthorized))
     await t.timers.advanceAsync(60_000)
     expect(t.sockets.opened).toHaveLength(1)
   })
@@ -504,7 +506,7 @@ describe('closing and reconnecting', () => {
     t.http.handler = () => ok({ nonsense: 1 })
     t.sockets.last().serverCloses(1006, false)
     await flush()
-    expect(t.view().statusMessage).toBe(CONNECT_ENGINE_CONFIGS.failureMessages.contract_violation)
+    expect(t.view().statusMessage).toBe(MESSAGES.text(CONNECT_ENGINE_CONFIGS.failureMessages.contract_violation))
   })
 
   it('the close event of a superseded socket is ignored', async () => {

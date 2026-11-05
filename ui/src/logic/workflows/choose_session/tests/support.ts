@@ -50,6 +50,7 @@ export type Routes = {
   probe?: (call: HttpCall) => Transport
   start?: (call: HttpCall) => Transport
   stop?: (call: HttpCall) => Transport
+  lane?: (call: HttpCall) => Transport
 }
 
 export function build(
@@ -68,6 +69,8 @@ export function build(
         return routes.probe?.(c) ?? ok({ status: 'ok', rms_dbfs: -20, native_sample_rate: 48000, low_quality_bluetooth_suspected: false })
       case 'POST /session/start':
         return routes.start?.(c) ?? ok(sessionStarted({ log_text: (c.body as { log_text?: boolean } | null)?.log_text ?? false }))
+      case 'POST /session/lane':
+        return routes.lane?.(c) ?? ok({ active_lane_id: (c.body as { lane_id: number | null }).lane_id })
       case 'POST /session/stop':
         return (
           routes.stop?.(c) ??
@@ -113,12 +116,12 @@ export function build(
   const adapters = createChooseSessionAdapters({ http, frames, settings, machine, packsChanged: packsChanged.source }, CHOOSE_SESSION_CONFIGS)
   const services = createChooseSessionServices(adapters, CHOOSE_SESSION_CONFIGS, MESSAGES)
   const routers = createChooseSessionRouters(services, /^[a-z]{2}$/, CHOOSE_SESSION_CONFIGS.maxLanes)
-  const noticeFrame = (code: NoticeCodeName, session = SESSION_ID): StreamFrame => ({
+  const noticeFrame = (code: NoticeCodeName, session = SESSION_ID, detail: string | null = null): StreamFrame => ({
     seq: 1,
     channel: 'notice',
     engine_wall_ms: 1,
     subtitle: null,
-    notice: { session_id: session, level: 'info', code, detail: null, stream_ms: null },
+    notice: { session_id: session, level: 'info', code, detail, stream_ms: null },
   })
   return {
     http,

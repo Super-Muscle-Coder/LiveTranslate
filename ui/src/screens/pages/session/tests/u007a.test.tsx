@@ -140,7 +140,7 @@ describe('conversation', () => {
   })
 
   it('while a session runs the modes and the languages cannot be changed', async () => {
-    mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy', canStart: false, canStop: true }, fakes: prepared({ selectedMode: 'conversation' }) })
+    mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }, fakes: prepared({ selectedMode: 'conversation' }) })
     await ready()
     expect(mode('Một chiều').disabled).toBe(true)
     expect(screen.getAllByRole('switch').every((s) => (s as HTMLButtonElement).disabled)).toBe(true)

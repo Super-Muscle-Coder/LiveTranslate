@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -36,6 +36,11 @@
 //   - id: mainx-EXP-U007a
 //     content: >
 //       U-007a: Main makes the translator from the browser language, the ResultMessages from it (shared/messages.ts), hands the translator to the screens as LogicRouters.interfaceText, and applies the saved language at start-up. The glossary workflow is no longer wired.
+//
+//   - id: main-EXP-U007b
+//     content: >
+//       U-007b: createShowSubtitlesRouters takes the language-code pattern from SHOW_SUBTITLES_CONFIGS (setReadLanguage refuses anything else); the rest of the wiring is unchanged
+//       (the new Routers are methods of the existing ones).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -319,6 +324,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
       resultMessages,
     ),
     new RegExp(SHOW_SUBTITLES_CONFIGS.sessionIdPattern),
+    new RegExp(SHOW_SUBTITLES_CONFIGS.languageCodePattern),
   )
   const chooseSession = createChooseSessionRouters(
     createChooseSessionServices(

@@ -54,8 +54,8 @@ export const paint = async () => {
   await frame()
 }
 
-export const idle: SessionView = { running: false, recordsText: false, runningText: null, canStart: true, canStop: false }
-export const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true }
+export const idle: SessionView = { running: false, recordsText: false, runningText: null, stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: true, canStop: false }
+export const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }
 
 // Vietnamese and English both ways (what the packs of the application give).
 export const ONE_WAY: OneWayView = {
@@ -143,6 +143,9 @@ export const line = (over: Partial<SubtitleLineView> = {}): SubtitleLineView => 
   translation: 'Hello.',
   sourceLang: 'vi',
   translationLang: 'en',
+  startMs: 0,
+  languageLabel: null,
+  pending: false,
   ...over,
 })
 
@@ -162,6 +165,7 @@ export const board = (over: Partial<SubtitleBoardView> = {}): SubtitleBoardView 
 
 export const settings = (over: Partial<SettingsView> = {}): SettingsView => ({
   uiLanguage: 'vi',
+  readLanguage: null,
   fontScale: 1,
   fontScaleText: '100%',
   theme: 'system',
@@ -220,6 +224,10 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     probe: fakes.probe ?? vi.fn(async () => ({ kind: 'ok', view: probeView() })),
     start: fakes.start ?? vi.fn(async () => ({ kind: 'ok', view: running })),
     stop: fakes.stop ?? vi.fn(async () => ({ kind: 'ok', view: { text: 'Đã dừng phiên. 4 câu đã chốt.' } satisfies StopView })),
+    readLanguageView: vi.fn((): { options: { code: string; label: string }[]; selected: string } | null => null),
+    pressLane: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
+    pressPosition: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
+    pressNext: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
     subscribeLanguages: vi.fn(() => () => undefined),
     evaluateConversation: vi.fn((selected: readonly string[]) => conversationOf(selected)),
     subscribeSession: vi.fn((l: (v: SessionView) => void) => {
@@ -248,10 +256,12 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     acknowledgeRendered: vi.fn(() => ({ kind: 'ok', view: { sent: true } })),
     copyAll: vi.fn(opts.copy ?? (async () => ({ kind: 'ok' as const, view: { copied: true, message: 'Đã sao chép' } }))),
     clear: vi.fn(() => ({ kind: 'ok' as const, view: board({ lines: [] }) })),
+    setReadLanguage: vi.fn(() => ({ kind: 'ok' as const, view: board() })),
   }
   const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
   const manageSettings = {
     load,
+    setReadLanguage: vi.fn(async () => ({ kind: 'ok' as const, view: settings() })),
     subscribe: vi.fn((l: (v: SettingsView) => void) => {
       pushSettings = l
       return () => undefined
