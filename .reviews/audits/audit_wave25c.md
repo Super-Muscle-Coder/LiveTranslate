@@ -27,3 +27,15 @@ Phạm vi ghi đúng làn (engine + results/engine; ui + results/ui; 8 tệp ben
 
 ## B-006
 Mẫu đúng, giữ tương thích dạng cũ. Ghi chú Thấp (có từ trước): `$` của Python khớp cả khi có `\n` cuối.
+
+## Bổ sung sau khi chạy lại trên Windows (05/11/2026, chủ dự án)
+
+| Thành phần | Kết quả Windows |
+|---|---|
+| Engine, sau merge 25c | Lần đầu 1 đỏ (`test_two_concurrent_stops…`, 404 do hai lệnh dừng không chồng nhau): lỗi test, không phải lỗi mã. Vá bằng E-014c (cổng đồng bộ). Sau vá ×3: 2377 passed, 38 skipped, 0 đỏ |
+| Bench + log_tools | Lần đầu 1 đỏ (`shared_values.toml` lệch hợp đồng 2.0.0, lỗi tồn đọng từ trước, sót khi audit). Vá bằng B-007. Sau vá: 637 passed, 9 skipped, 0 đỏ |
+| Ui | Lần đầu 1 đỏ (`u007b_listen`, Space trên nút làn). Chạy riêng 14/14 xanh; `npm run check` ×3: 85 tệp, 1435 test xanh. Không tái hiện: ghi nhận là test có thể phụ thuộc thời gian/tiêu điểm khi chạy song song; làm xác định ở phiên ui kế tiếp |
+
+Kết luận cuối: E-014b-code **Đạt**, B-006 **Đạt**, U-007b **Đạt**, E-014c **Đạt**, B-007 **Đạt** (điều kiện Windows đã đóng). Sai sót audit của Orchestrator: bỏ qua dòng "test đối chiếu hợp đồng đỏ sẵn" trong báo cáo B-006 thay vì xác minh.
+
+Còn mở (backlog): hợp đồng 2.0.1 (chuỗi `lane_load_failed=`, `internal_error`); locale Windows → ngôn ngữ giao diện; nút "Mở trang Gói ngôn ngữ" không bao giờ hiện; làm xác định test Space của `u007b_listen`; chủ dự án rà bản English (117 khóa); mọi mục "chưa kiểm" chờ G0/G1 với gói thật.
