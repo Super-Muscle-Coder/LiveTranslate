@@ -238,7 +238,7 @@ class _SessionRuns:
 
 class RecognizeSpeechService:
     def __init__(self, config: RecognizeSpeechConfig, event_log, partial_sink, final_sink, failure_sink,
-                 model_factory, vad_factory, clock, segment_id_source=None):
+                 model_factory, vad_factory, clock):
         self._config = config
         self._event_log = event_log
         self._partial_sink = partial_sink
@@ -247,7 +247,6 @@ class RecognizeSpeechService:
         self._model_factory = model_factory
         self._vad_factory = vad_factory
         self._clock = clock
-        self._segment_id_source = segment_id_source or self._own_segment_id
         # _lock chỉ giữ rất ngắn (bảng lần chạy); nạp mô hình chạy dưới _load_lock để không chặn accept của làn khác.
         self._lock = threading.Lock()
         self._load_lock = threading.Lock()
@@ -255,6 +254,8 @@ class RecognizeSpeechService:
         self._pending: set[tuple[str, int]] = set()
         self._models: OrderedDict = OrderedDict()
         self._own_ids: dict[str, int] = {}
+        # E-014b (C4, R1-03): lần chạy đã end nhưng luồng nền chưa dừng sau end_join_timeout_ms. Mô hình của nó vẫn "đang dùng" tới khi luồng thực sự dừng.
+        self._lingering: list = []
         self._warned: set[str] = set()
 
     # ---- bốn điểm giao tiếp ----
@@ -318,6 +319,8 @@ class RecognizeSpeechService:
             run.closing = True
         run.join(self._config.end_join_timeout_ms / MS_PER_SECOND)
         with self._lock:
+            if run.is_alive():
+                self._lingering.append(run)
             state = self._sessions.get(session_id)
             if state is not None and state.runs.get(lane_id) is run:
                 del state.runs[lane_id]
@@ -406,9 +409,13 @@ class RecognizeSpeechService:
         return key, model
 
     def _evict(self, keep) -> None:
-        """Vượt trần thì bỏ bản cũ nhất KHÔNG có lần chạy nào đang giữ (bỏ bản đang dùng rồi nạp lại sẽ thành hai bản sao)."""
+        """Vượt trần thì bỏ bản cũ nhất KHÔNG có lần chạy nào đang giữ (bỏ bản đang dùng rồi nạp lại sẽ thành hai bản sao).
+        "Đang giữ" gồm cả lần chạy đã end mà luồng nền còn sống (_lingering). Lựa chọn (E-014b): phiên sau CÓ THỂ dùng chung mô hình đó,
+        vì mọi mô hình trong bộ nhớ đệm là _GuardedModel (giải mã tuần tự hóa bằng khóa riêng của mô hình), nên không có hai luồng giải mã đồng thời."""
         with self._lock:
+            self._lingering = [run for run in self._lingering if run.is_alive()]
             in_use = {run.model_key for state in self._sessions.values() for run in state.runs.values()}
+            in_use |= {run.model_key for run in self._lingering}
         for key in list(self._models):
             if len(self._models) <= self._config.model_cache_max:
                 break
@@ -416,10 +423,7 @@ class RecognizeSpeechService:
                 del self._models[key]
 
     def next_segment_id(self, session_id: str, lane_id: int) -> int:
-        return self._segment_id_source(session_id, lane_id)
-
-    def _own_segment_id(self, session_id: str, lane_id: int) -> int:
-        """Bộ đếm dự phòng khi bên ráp nối không trao nguồn segment_id (dùng riêng workflow này): một bộ đếm cho cả phiên, mọi làn."""
+        """Số thứ tự câu kế tiếp của phiên (từ 1): MỘT bộ đếm cho cả phiên, mọi làn (hợp đồng 2.0.0). Không có điểm giao tiếp nào để xin số từ ngoài."""
         with self._lock:
             value = self._own_ids.get(session_id, 0) + 1
             self._own_ids[session_id] = value
@@ -517,6 +521,9 @@ class _Run:
         self._thread.join(timeout_s)
         if self._thread.is_alive():
             _warn("recognition thread did not stop within end_join_timeout_ms")
+
+    def is_alive(self) -> bool:
+        return self._thread.is_alive()
 
     def set_gate_open(self, value: bool) -> None:
         """Gọi dưới order_lock của phiên: mục cổng vào hàng đúng sau các khối đã vào hàng, trước các khối sau đó."""

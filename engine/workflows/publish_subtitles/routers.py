@@ -119,6 +119,8 @@ class PublishSubtitlesRouter:
     def _check_item(self, item) -> None:
         _exact_keys(item, DISPLAY_ITEM_KEYS, "display_item")
         self._session_id(item["session_id"])
+        if not _is_int(item["lane_id"]) or item["lane_id"] < 1:
+            raise ValueError("lane_id must be an integer >= 1")
         if item["kind"] not in DISPLAY_KINDS:
             raise ValueError("kind is not a display_item kind")
         if not _is_int(item["segment_id"]) or item["segment_id"] < 1:

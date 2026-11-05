@@ -28,7 +28,7 @@ class Lanes:
     """Router thật với VAD giả mỗi lần chạy một bộ (theo gói VAD của làn) và mô hình giả mỗi gói nhận dạng một bộ."""
 
     def __init__(self, tmp_path: Path, scripts: dict[int, list[list[tuple[int, int]]]], *, cfg: dict | None = None,
-                 segment_id_source=None, texts=None, silence_ms: int = 450):
+                 texts=None, silence_ms: int = 450):
         self.tmp_path = tmp_path
         self.clock = FakeClock()
         self.log = FakeEventLog()
@@ -45,7 +45,6 @@ class Lanes:
         self.router = RecognizeSpeechRouter(
             self.config, self.log, self.partials.append, self.finals.append, self.failures.append,
             model_factory=self._model_factory, vad_factory=self._vad_factory, clock=self.clock,
-            segment_id_source=segment_id_source,
         )
         self.chunks_sent = 0
 
@@ -349,34 +348,7 @@ def test_a_model_held_by_a_running_lane_is_never_evicted_from_the_cache(make_lan
     assert lanes.model_loads == ["a", "b"]  # a vẫn trong bộ nhớ đệm vì làn 1 giữ nó lúc nạp b
 
 
-def test_segment_ids_come_from_the_injected_source_and_are_unique_across_lanes(make_lanes):
-    """Phép cắn (j): segment_id do translate_live cấp, không do recognize_speech tự đếm."""
-    calls: list[tuple[str, int]] = []
-    counter = iter(range(100, 200))
-
-    def source(session_id, lane_id):
-        calls.append((session_id, lane_id))
-        return next(counter)
-
-    lanes = make_lanes({1: [[(300, 1200)], []], 2: [[(900, 1800)]]}, segment_id_source=source)
-    lanes.begin(1, partials=True)
-    lanes.begin(2, partials=True)
-    seq = lanes.feed(audio(1500, [(300, 1200)]))
-    lanes.gate(2)
-    lanes.feed(audio(3000, [(900, 1800)]), first_seq=seq)
-    assert wait_for(lambda: len(lanes.finals) == 2)
-    lanes.end(1)
-    lanes.end(2)
-    ids = [f["segment_id"] for f in lanes.finals]
-    assert len(set(ids)) == 2 and all(100 <= i < 200 for i in ids)
-    assert {c[1] for c in calls} <= {1, 2} and {c[0] for c in calls} == {SESSION_ID}
-    for lane in (1, 2):
-        partial_ids = {p["segment_id"] for p in lanes.of_lane(lanes.partials, lane)}
-        final_ids = {f["segment_id"] for f in lanes.of_lane(lanes.finals, lane)}
-        assert partial_ids <= final_ids
-
-
-def test_without_a_source_one_counter_serves_the_whole_session(make_lanes):
+def test_one_counter_serves_the_whole_session_across_lanes(make_lanes):
     lanes = make_lanes({1: [[(300, 1200)], []], 2: [[(900, 1800)]]})
     lanes.begin(1)
     lanes.begin(2)
@@ -417,3 +389,41 @@ def test_two_lanes_use_two_background_threads_and_end_releases_them(make_lanes):
     lanes.end(1)
     lanes.end(2)
     assert threading.active_count() == before
+
+
+# ======================= E-014b Việc 1: luồng nền còn sống sau end (audit C4, R1-03) =======================
+
+def _cached_packs(lanes) -> set[str]:
+    return {key[0] for key in lanes.router._service._models}
+
+
+def test_a_model_used_by_a_lingering_thread_is_not_evicted_until_the_thread_really_stops(make_lanes):
+    lanes = make_lanes({1: [[]], 2: [[]], 3: [[]]}, cfg={"model_cache_max": 1, "end_join_timeout_ms": 100, "queue_poll_ms": 5})
+    release = threading.Event()
+    assert lanes.begin(1, asr_pack_id="a") == (200, None)
+    lanes.vads["vad1"][0].gate = release  # luồng nền của làn 1 kẹt trong VAD khi nhận khối đầu
+    lanes.router.accept_audio(chunk_payload(0, audio(30, [(0, 30)])))
+    assert lanes.end(1) == (200, None)  # hết end_join_timeout_ms mà luồng còn sống
+    assert lanes.begin(2, asr_pack_id="b", session_id=SESSION_ID) == (200, None)
+    assert _cached_packs(lanes) == {"a", "b"}  # trần 1 nhưng "a" còn luồng đang dùng nên KHÔNG bị bỏ (phép cắn: bỏ ngay khi end)
+    release.set()
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline and any(t.name == f"recognize-speech-{SESSION_ID}-1" for t in threading.enumerate()):
+        time.sleep(0.01)
+    lanes.end(2)
+    assert lanes.begin(3, asr_pack_id="c") == (200, None)
+    assert _cached_packs(lanes) <= {"c", "b"} and "a" not in _cached_packs(lanes)  # luồng đã dừng thật: "a" bị bỏ được
+    lanes.end(3)
+
+
+def test_a_new_session_may_share_the_model_of_a_lingering_thread_because_decoding_is_serialized(make_lanes):
+    lanes = make_lanes({1: [[]], 2: [[]]}, cfg={"end_join_timeout_ms": 100, "queue_poll_ms": 5})
+    release = threading.Event()
+    lanes.begin(1, asr_pack_id="a")
+    lanes.vads["vad1"][0].gate = release
+    lanes.router.accept_audio(chunk_payload(0, audio(30, [(0, 30)])))
+    lanes.end(1)
+    assert lanes.begin(2, asr_pack_id="a") == (200, None)
+    assert lanes.model_loads == ["a"]  # dùng chung bản đã nạp (_GuardedModel khóa giải mã), không nạp bản sao
+    assert type(lanes.router._service._models[next(iter(lanes.router._service._models))]).__name__ == "_GuardedModel"
+    release.set()

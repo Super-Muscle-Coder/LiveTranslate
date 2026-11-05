@@ -23,9 +23,10 @@ def shared_toml() -> dict:
         return tomllib.load(f)
 
 
-def make_config(**overrides) -> TranslateLiveConfig:
+def make_config(*, max_lanes: int | None = None, **overrides) -> TranslateLiveConfig:
     return TranslateLiveConfig.from_values(
         shared_toml()["audio_pcm_format"], "9.9.9-test", "8.8.8-test", {**read_workflow_configs(), **overrides},
+        max_lanes=max_lanes if max_lanes is not None else shared_toml()["max_lanes"],
     )
 
 
@@ -68,8 +69,14 @@ def mic_source() -> dict:
     return {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0}
 
 
-def session_request(direction=VI_EN, source=None, log_text=False) -> dict:
-    return {"source": source or mic_source(), "direction": dict(direction), "log_text": log_text}
+def lane_of(direction=VI_EN) -> dict:
+    """Một lane_request từ một direction (đích trùng nguồn = chỉ phụ đề)."""
+    return {"source_lang": direction["source_lang"], "target_langs": [direction["target_lang"]]}
+
+
+def session_request(direction=VI_EN, source=None, log_text=False, lanes=None) -> dict:
+    """session_request 2.0.0; mặc định một làn dựng từ direction."""
+    return {"source": source or mic_source(), "lanes": lanes if lanes is not None else [lane_of(direction)], "log_text": log_text}
 
 
 def file_request(direction=VI_EN, source=None, log_text=True, tuning_value=None) -> dict:
@@ -154,6 +161,7 @@ class FakePorts:
     def __init__(self, timeline: Timeline, route: dict):
         self.timeline = timeline
         self.route = route
+        self.routes_by_direction: dict = {}
         self.overrides: dict = {}
         self.payloads: dict[str, list] = {}
         self.threads: dict[str, list] = {}
@@ -173,7 +181,9 @@ class FakePorts:
         return default() if callable(default) else default
 
     def resolve_route(self, payload):
-        return self._call("resolve_route", payload, lambda: (200, self.route))
+        # routes_by_direction[(nguồn, đích)] cho test nhiều làn; mặc định mọi chiều trả self.route.
+        return self._call("resolve_route", payload, lambda: (200, self.routes_by_direction.get(
+            (payload["source_lang"], payload["target_lang"]), self.route)))
 
     def start_capture(self, payload):
         return self._call("start_capture", payload, (200, None))

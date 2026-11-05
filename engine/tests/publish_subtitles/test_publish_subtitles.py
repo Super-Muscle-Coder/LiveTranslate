@@ -256,4 +256,4 @@ def test_published_subtitle_only_carries_contract_keys():
     sub = router.subscribe("web-1", 0)
     publish(router, item())
     (message,) = sub.drain()
-    assert set(message["subtitle"]) == {"session_id", "kind", "segment_id", "language", "text", "stable_prefix_chars", "stream_ms"}
+    assert set(message["subtitle"]) == {"session_id", "lane_id", "kind", "segment_id", "language", "text", "stable_prefix_chars", "stream_ms"}

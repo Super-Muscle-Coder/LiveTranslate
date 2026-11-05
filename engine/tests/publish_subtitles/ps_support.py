@@ -55,11 +55,11 @@ def make_router(log=None, **overrides) -> tuple[PublishSubtitlesRouter, FakeEven
     return PublishSubtitlesRouter(make_config(**overrides), log, clock=FakeClock()), log
 
 
-def item(kind="source_final", segment_id=1, text="xin chào", stream_ms=1000, session_id=SESSION_ID, language="vi", prefix=None):
+def item(kind="source_final", segment_id=1, text="xin chào", stream_ms=1000, session_id=SESSION_ID, language="vi", prefix=None, lane_id=1):
     if kind == "source_partial" and prefix is None:
         prefix = 0
     return {
-        "session_id": session_id, "kind": kind, "segment_id": segment_id, "language": language, "text": text,
+        "session_id": session_id, "lane_id": lane_id, "kind": kind, "segment_id": segment_id, "language": language, "text": text,
         "stable_prefix_chars": prefix, "stream_ms": stream_ms,
     }
 

@@ -467,7 +467,6 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     recognize = RecognizeSpeechRouter(
         RecognizeSpeechConfig.from_values(pcm, layouts, recognize_adapters.read_workflow_configs()), log,
         live.sink("on_partial_segment"), live.sink("on_final_segment"), live.sink("on_recognition_failure"),
-        segment_id_source=lambda session_id, lane_id: live.target.allocate_segment_id(session_id, lane_id),
     )
     capture = CaptureAudioRouter(
         CaptureAudioConfig.from_values(pcm, capture_adapters.read_workflow_configs()), log,
@@ -484,6 +483,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     live.target = TranslateLiveRouter(
         TranslateLiveConfig.from_values(
             pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+            max_lanes=shared["max_lanes"],
         ),
         log, ports,
     )
@@ -708,6 +708,7 @@ def replay_web_command(args: list[str], context: EngineContext, routers_factory=
     env = context.config
     live_config = TranslateLiveConfig.from_values(
         shared["audio_pcm_format"], env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+        max_lanes=shared["max_lanes"],
     )
     try:
         parse_web_replay_order(live_config, order)

@@ -36,6 +36,8 @@ ROUTES: tuple = (
     Route("GET", "/session/current", FORM_HTTP, "translate_live", "get_session_state", INPUT_NONE, (200,)),
     Route("POST", "/session/start", FORM_HTTP, "translate_live", "start_session", INPUT_JSON, (200, 400, 404, 409, 422, 424, 503)),
     Route("POST", "/session/stop", FORM_HTTP, "translate_live", "stop_session", INPUT_JSON, (200, 400, 404)),
+    Route("POST", "/session/lane", FORM_HTTP, "translate_live", "set_active_lane", INPUT_JSON, (200, 400, 404, 409)),
+    Route("GET", "/packs/languages", FORM_HTTP, "manage_packs", "get_language_support", INPUT_NONE, (200,)),
     Route("GET", "/packs", FORM_HTTP, "manage_packs", "list_installed_http", INPUT_NONE, (200,)),
     Route("POST", "/packs/verify", FORM_HTTP, "manage_packs", "verify_installed", INPUT_NONE, (200,)),
     Route("POST", "/packs/import", FORM_HTTP, "manage_packs", "import_pack_http", INPUT_JSON, (200, 400, 404, 409, 422)),
