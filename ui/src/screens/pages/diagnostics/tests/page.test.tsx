@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BundleView, DownloadView, ExportDiagnosticsUiRouters, ViewResult } from '../../../../logic/workflows/export_diagnostics_ui/routers'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { DiagnosticsPage } from '../DiagnosticsPage'
@@ -29,7 +30,7 @@ function mount(over: { createBundle?: ReturnType<typeof vi.fn>; download?: Retur
     createBundle: over.createBundle ?? vi.fn(created),
     download: over.download ?? vi.fn(saved),
   }
-  const routers = { exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters } as unknown as LogicRouters
+  const routers = { exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters, interfaceText: testInterfaceText() } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <DiagnosticsPage />
