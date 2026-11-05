@@ -330,15 +330,42 @@ def test_stop_flushes_the_pending_sentence_of_every_lane_in_lane_order_then_clos
 
 
 def test_two_concurrent_stops_return_the_same_summary_and_close_each_lane_once():
+    """Xác định, không phụ thuộc thời gian (E-014c). Lần dừng thứ nhất bị giữ ở giữa lúc xả (stop_capture giả chờ cổng)
+    cho tới khi lần dừng thứ hai đã vào _stop (đã chụp phiên) và đang chờ khóa dừng; rồi mới mở cổng.
+    Hợp đồng chỉ có 404 ERR_NOT_FOUND cho "không có phiên": lần dừng đến SAU khi lần đầu đã xong và đã tiêu thụ bản tóm tắt
+    nhận 404 là đúng, nên hai lệnh phải chồng nhau thật mới là phép thử của tính "cùng một bản tóm tắt"."""
     h, _ = make()
     start(h)
     wait_until(lambda: lane_ready_flags(h) == [True, True])
+    service = h.router._service
+    real_stop = service._stop
+    entered = []
+    entered_lock = threading.Lock()
+    second_inside = threading.Event()
+
+    def counting_stop(*args, **kwargs):
+        with entered_lock:
+            entered.append(threading.current_thread().name)
+            if len(entered) == 2:
+                second_inside.set()
+        return real_stop(*args, **kwargs)
+
+    gate_opened = []
+
+    def gated_stop_capture(payload):
+        gate_opened.append(second_inside.wait(10))  # giữ lần dừng thứ nhất đang xả
+        return 200, {"session_id": payload["session_id"], "chunks_total": h.ports.chunks_total,
+                     "chunks_dropped": h.ports.chunks_dropped, "native_sample_rate": 16000}
+
+    service._stop = counting_stop
+    h.ports.overrides["stop_capture"] = gated_stop_capture
     results = []
     threads = [threading.Thread(target=lambda: results.append(h.stop())) for _ in range(2)]
     for thread in threads:
         thread.start()
     for thread in threads:
         thread.join(10)
+    assert gate_opened == [True], "the second stop never entered while the first was still draining"
     assert len(results) == 2 and results[0][0] == results[1][0] == 200 and results[0][1] == results[1][1]
     assert h.ports.count("end_recognition") == 2 and h.ports.count("end_translation") == 2
     assert h.ports.notice_codes().count("session_stopped") == 1
