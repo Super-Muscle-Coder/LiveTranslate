@@ -8,6 +8,7 @@ from .entities import (
     ERR_VALIDATION,
     Direction,
     InstalledPack,
+    LanguageSupport,
     LicenseEntry,
     ManagePacksConfig,
     PackCheckReport,
@@ -47,6 +48,10 @@ def installed_pack_dict(p: InstalledPack) -> dict:
         "min_tier": p.min_tier, "size_bytes": p.size_bytes, "integrity": p.integrity,
         "license_name": p.license_name, "bundled": p.bundled,
     }
+
+
+def language_support_dict(s: LanguageSupport) -> dict:
+    return {"speech_languages": list(s.speech_languages), "reachable": [direction_dict(d) for d in s.reachable]}
 
 
 def runtime_info_dict(p: PackRuntimeInfo) -> dict:
@@ -106,6 +111,9 @@ class ManagePacksRouter:
 
     def list_installed_local(self) -> Result:
         return self.list_installed_http()
+
+    def get_language_support(self) -> Result:
+        return self._run(lambda: language_support_dict(self._service.get_language_support()))
 
     def verify_installed(self) -> Result:
         return self._run(lambda: [check_report_dict(r) for r in self._service.verify_installed()])

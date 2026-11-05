@@ -85,6 +85,7 @@ from .entities import (
     KIND_ASR,
     KIND_MT,
     KIND_VAD,
+    LanguageSupport,
     LicenseEntry,
     ManagePacksConfig,
     PackCheckReport,
@@ -686,6 +687,31 @@ class ManagePacksService:
                 if attempt == self._c.rename_retries - 1:
                     raise
                 self._clock.sleep_ms(self._c.rename_retry_ms)
+
+    # ------------------------------------------------------------------ ngôn ngữ dùng được (v2.0.0)
+    def get_language_support(self) -> LanguageSupport:
+        """Ngôn ngữ chọn được ở trang Mở phiên, suy ra từ manifest của gói ĐÃ CÀI và dùng được (cùng luật loại trừ với resolve_route).
+
+        speech_languages: ngôn ngữ của gói nhận dạng dùng được, khi có ít nhất một gói lọc tiếng nói dùng được (nếu không, resolve_route cũng 404).
+        reachable: mọi (nguồn, đích) khác nhau, nguồn thuộc speech_languages, mà resolve_route sẽ trả đường dịch (trực tiếp hoặc qua tiếng Anh).
+        Cặp trùng ngôn ngữ (chỉ phụ đề) luôn dùng được nên không liệt kê. Không ghi cứng ngôn ngữ nào (quy ước 5)."""
+        with self._lock:
+            usable, excluded = self._candidates()
+            if not any(m.kind == KIND_VAD for m in usable):
+                return LanguageSupport((), ())
+            speech = sorted({lang for m in usable if m.kind == KIND_ASR for lang in m.languages})
+            mt_languages = sorted({lang for m in usable if m.kind == KIND_MT for d in m.directions for lang in (d.source_lang, d.target_lang)})
+            reachable = []
+            for source in speech:
+                for target in mt_languages:
+                    if source == target:
+                        continue
+                    try:
+                        self._mt_hops(usable, excluded, source, target)
+                    except (PackMissingError, PackInvalidError):
+                        continue
+                    reachable.append(Direction(source, target))
+            return LanguageSupport(tuple(speech), tuple(reachable))
 
     # ------------------------------------------------------------------ chọn đường dịch
     def resolve_route(self, source_lang: str, target_lang: str) -> PackRoute:

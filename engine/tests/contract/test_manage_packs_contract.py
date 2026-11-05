@@ -62,6 +62,9 @@ def test_returned_object_keys_match_the_contract(world):
     _, reports = router.verify_installed()
     _, licenses = router.list_licenses()
     _, route = router.resolve_route({"source_lang": "aa", "target_lang": "bb"})
+    _, support = router.get_language_support()
+    assert list(support) == object_keys("language_support")
+    assert list(support["reachable"][0]) == object_keys("direction")
     assert list(installed[0]) == object_keys("installed_pack")
     assert list(imported) == object_keys("pack_import_result")
     assert list(reports[0]) == object_keys("pack_check_report")
@@ -89,6 +92,7 @@ def test_labels_and_codes_of_every_scenario_are_declared(world):
     scenarios = {
         "list_installed_http": [router.list_installed_http()],
         "list_installed_local": [router.list_installed_local()],
+        "get_language_support": [router.get_language_support()],
         "verify_installed": [router.verify_installed()],
         "list_licenses": [router.list_licenses()],
         "import_pack_http": [

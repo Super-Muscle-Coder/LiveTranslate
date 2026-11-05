@@ -192,6 +192,14 @@ class PackRoute:
 
 
 @dataclass(frozen=True)
+class LanguageSupport:
+    """language_support: ngôn ngữ nghe được (có gói nhận dạng và gói lọc tiếng nói dùng được) và các chiều dịch tới được."""
+
+    speech_languages: tuple[str, ...]
+    reachable: tuple[Direction, ...]
+
+
+@dataclass(frozen=True)
 class PackCheckReport:
     pack_id: str
     ok: bool
