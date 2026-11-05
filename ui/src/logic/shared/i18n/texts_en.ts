@@ -166,4 +166,10 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "notice.mt_fallback_active": "A backup translation route is in use; the translation may be worse.",
   "notice.recognition_failed": "Speech recognition failed, so the session stopped.",
   "notice.translation_failed": "Translation failed, so the session stopped.",
+  "session.lane.error.validation": "Could not change the language being heard because of a format error. This is a software error.",
+  "session.lane.error.not_found": "The session has ended, so the language being heard cannot be changed.",
+  "session.lane.error.conflict": "This language is not ready yet. Wait a moment and choose it again.",
+  "session.lane.error.internal": "The engine reported an internal error while changing the language being heard.",
+  "session.lane.not_ready": "This language is not ready yet.",
+  "session.lane.none": "Not listening",
 }

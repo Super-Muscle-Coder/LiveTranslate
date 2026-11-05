@@ -21,6 +21,8 @@ import type {
   Direction,
   LanguageSupport,
   LaneInfo,
+  LaneSwitchRequest,
+  LaneSwitchResult,
   MicProbeResult,
   ProbeRequest,
   SessionRef,
@@ -175,6 +177,15 @@ export function createChooseSessionAdapters(
     return { ok: true, value: { active: active.value, current: current.value } }
   }
 
+  function readLaneSwitchResult(x: unknown): Read<LaneSwitchResult> {
+    const p = 'lane_switch_result'
+    const o = readObject(x, p)
+    if (!o.ok) return o
+    const active = readNullableInteger(o.value, 'active_lane_id', p, 1)
+    if (!active.ok) return active
+    return { ok: true, value: { active_lane_id: active.value } }
+  }
+
   function readSessionSummary(x: unknown): Read<SessionSummary> {
     const p = 'session_summary'
     const o = readObject(x, p)
@@ -261,6 +272,14 @@ export function createChooseSessionAdapters(
       const body = { session_id: input.session_id }
       const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
       return classifyResponse(TAG, 'stop_session', ep.labels, t, readSessionSummary)
+    },
+
+    async setActiveLane(input: LaneSwitchRequest): Promise<CallResult<LaneSwitchResult>> {
+      const ep = cfg.endpoints.setActiveLane
+      // Exactly the contract's fields, nothing else.
+      const body = { session_id: input.session_id, lane_id: input.lane_id }
+      const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
+      return classifyResponse(TAG, 'set_active_lane', ep.labels, t, readLaneSwitchResult)
     },
 
     // --- other workflows, reached through resources Main hands in ---

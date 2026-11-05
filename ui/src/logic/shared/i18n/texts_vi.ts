@@ -164,6 +164,12 @@ export const TEXTS_VI = {
   "notice.mt_fallback_active": "Đang dùng đường dịch dự phòng; bản dịch có thể kém hơn.",
   "notice.recognition_failed": "Nhận dạng giọng nói bị lỗi nên phiên đã dừng.",
   "notice.translation_failed": "Dịch bị lỗi nên phiên đã dừng.",
+  "session.lane.error.validation": "Không đổi được ngôn ngữ đang nghe vì sai định dạng. Đây là lỗi phần mềm.",
+  "session.lane.error.not_found": "Phiên đã kết thúc nên không đổi được ngôn ngữ đang nghe.",
+  "session.lane.error.conflict": "Ngôn ngữ này chưa sẵn sàng. Hãy đợi một lát rồi chọn lại.",
+  "session.lane.error.internal": "Engine báo lỗi nội bộ khi đổi ngôn ngữ đang nghe.",
+  "session.lane.not_ready": "Ngôn ngữ này chưa sẵn sàng.",
+  "session.lane.none": "Không nghe",
 } as const
 
 export type TextKey = keyof typeof TEXTS_VI

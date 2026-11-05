@@ -4,6 +4,7 @@ import type {
   DeviceDraft,
   DeviceListView,
   LanguageListView,
+  ListenView,
   ProbeView,
   SessionView,
   SetupView,
@@ -60,6 +61,12 @@ export function createChooseSessionRouters(services: ChooseSessionServices, lang
       return services.start(draft)
     },
 
+    // The language to hear (the id the session view gave it), or null for none.
+    setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
+      if (laneId !== null && (!Number.isInteger(laneId) || laneId < 1)) return Promise.resolve(services.rejectInput({ laneId: 'violates_type_constraint' }))
+      return services.setActiveLane(laneId)
+    },
+
     stop(): Promise<ViewResult<StopView>> {
       return services.stop()
     },
@@ -87,6 +94,8 @@ export type {
   DeviceOptionView,
   LanguageListView,
   LanguageOptionView,
+  ListenOptionView,
+  ListenView,
   OneWayView,
   ProbeSeverity,
   ProbeView,

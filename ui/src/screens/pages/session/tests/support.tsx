@@ -54,8 +54,8 @@ export const paint = async () => {
   await frame()
 }
 
-export const idle: SessionView = { running: false, recordsText: false, runningText: null, canStart: true, canStop: false }
-export const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', canStart: false, canStop: true }
+export const idle: SessionView = { running: false, recordsText: false, runningText: null, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: true, canStop: false }
+export const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }
 
 // Vietnamese and English both ways (what the packs of the application give).
 export const ONE_WAY: OneWayView = {
