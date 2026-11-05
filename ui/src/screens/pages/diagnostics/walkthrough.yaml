@@ -1,0 +1,48 @@
+page: diagnostics
+precondition: >
+  Engine chạy bằng `engine\.venv\Scripts\python engine\main.py --mode web --data-root <thư mục tạm>`; giao diện đã biên dịch
+  (`npm run build`, thư mục ui\dist). Mở bằng đúng địa chỉ có đoạn #api=...&token=... mà engine in ra, trong Edge hoặc
+  Chrome thật, rồi chọn thẻ "Chẩn đoán". Nên đã chạy ít nhất một lần để có nhật ký.
+steps:
+  - id: S1
+    setup: null
+    action: >
+      Mở thẻ "Chẩn đoán".
+    expect: >
+      Có bốn câu giải thích: gói gồm nhật ký và cài đặt; không có âm thanh; nhật ký trong gói không có chữ nhận dạng hay bản
+      dịch; gói nằm trên máy này cho tới khi bạn tự gửi đi. Có nút "Tạo gói chẩn đoán", chưa có gì khác.
+    covers: [ok]
+  - id: S2
+    setup: null
+    action: >
+      Bấm "Tạo gói chẩn đoán".
+    expect: >
+      Hiện "Đã tạo gói chẩn đoán." với tên tệp (chỉ phần cuối của đường dẫn, không có thư mục), kích thước đọc được (KB hoặc MB), số
+      tệp, và nút "Tải về máy".
+    covers: [ok]
+  - id: S3
+    setup: null
+    action: >
+      Bấm "Tải về máy" rồi mở tệp zip vừa tải bằng Explorer.
+    expect: >
+      Trình duyệt lưu một tệp zip cùng tên; trang hiện "Đã tải <tên> về máy."; trong zip có thư mục `logs/` và tệp `settings.json`,
+      không có tệp âm thanh. Mở một tệp nhật ký: trường `text` luôn null.
+    covers: [ok]
+  - id: S4
+    setup: >
+      Xóa tệp zip trong thư mục exports của engine (hoặc tạo hơn 5 gói khác để gói này bị dọn).
+    action: >
+      Bấm "Tải về máy" cho gói đã bị xóa.
+    expect: >
+      Hiện khung đỏ "Gói này không còn (engine chỉ giữ 5 gói mới nhất). Tạo gói mới." kèm "Chi tiết kỹ thuật"; trình duyệt KHÔNG
+      lưu tệp nào (không có tệp JSON lỗi trong thư mục Tải xuống).
+    covers: [rejected_system]
+  - id: S5
+    setup: >
+      Tắt engine (Ctrl+C trong cửa sổ engine) sau khi trang đã mở.
+    action: >
+      Bấm "Tạo gói chẩn đoán".
+    expect: >
+      Hiện khung đỏ "Không kết nối được tới engine..." và nút "Tạo lại gói". Sau khi mở lại engine bằng địa chỉ mới và tải lại
+      trang, tạo gói bình thường.
+    covers: [unreachable]
