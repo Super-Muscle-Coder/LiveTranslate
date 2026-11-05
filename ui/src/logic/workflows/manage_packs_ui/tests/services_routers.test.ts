@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
+import { MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
 import type { UploadProgressView } from '../entities'
 import { MANAGE_PACKS_UI_CONFIGS as CFG } from '../configs'
 import { MT, VAD, build, checkReport, file, importResult, installedPack, licenseEntry } from './support'
@@ -19,9 +19,9 @@ describe('list', () => {
     expect(r.view.emptyText).toBeNull()
     const asr = r.view.rows[1]
     expect(asr?.sizeText).toBe('123,5 MB')
-    expect(asr?.kindText).toBe(CFG.kindTexts.asr)
-    expect(asr?.integrityText).toBe(CFG.integrityTexts.ok?.text)
-    expect(asr?.originText).toBe(CFG.notBundledText)
+    expect(asr?.kindText).toBe(MESSAGES.text(CFG.kindTexts.asr as never))
+    expect(asr?.integrityText).toBe(MESSAGES.text((CFG.integrityTexts.ok?.text ?? 'result.unreachable') as never))
+    expect(asr?.originText).toBe(MESSAGES.text(CFG.notBundledText))
     expect(asr?.removeConfirmText).toContain('asr-vi 1.0.0')
     expect(asr?.removeConfirmText).toContain('chiều dịch')
     expect(r.view.rows[2]?.directionsText).toContain(CFG.arrow)
@@ -30,7 +30,7 @@ describe('list', () => {
 
   it('no packs -> an empty list with the guiding sentence', async () => {
     const r = await build(() => ok([])).routers.list()
-    expect(r).toEqual({ kind: 'ok', view: { rows: [], emptyText: CFG.emptyListText } })
+    expect(r).toEqual({ kind: 'ok', view: { rows: [], emptyText: MESSAGES.text(CFG.emptyListText) } })
   })
 
   it('a damaged pack and a pack not checked yet are worded differently', async () => {
@@ -45,7 +45,7 @@ describe('list', () => {
       kind: 'rejected',
       origin: 'system',
       code: 'ERR_UNAUTHORIZED',
-      message: CFG.errorMessages.common?.ERR_UNAUTHORIZED,
+      message: MESSAGES.text((CFG.errorMessages.common?.ERR_UNAUTHORIZED ?? 'result.unreachable') as never),
     })
   })
 })
@@ -70,17 +70,17 @@ describe('upload (plan P1)', () => {
     expect(seen.map((v) => v.phase)).toEqual(['idle', 'uploading', 'uploading', 'uploading', 'uploading', 'installing', 'idle'])
     expect(seen.map((v) => v.text)).toEqual([
       '',
-      `${CFG.uploadTexts.uploading} 0%`,
-      `${CFG.uploadTexts.uploading} 20%`,
-      `${CFG.uploadTexts.uploading} 20%`,
-      `${CFG.uploadTexts.uploading} 100%`,
-      CFG.uploadTexts.installing,
+      `${MESSAGES.text(CFG.uploadTexts.uploading)} 0%`,
+      `${MESSAGES.text(CFG.uploadTexts.uploading)} 20%`,
+      `${MESSAGES.text(CFG.uploadTexts.uploading)} 20%`,
+      `${MESSAGES.text(CFG.uploadTexts.uploading)} 100%`,
+      MESSAGES.text(CFG.uploadTexts.installing),
       '',
     ])
     expect(seen.map((v) => v.percent)).toEqual([null, 0, 25, 29, 100, null, null])
     expect(r).toEqual({
       kind: 'ok',
-      view: { packId: 'asr-vi', version: '1.0.0', text: `${CFG.uploadTexts.installed('asr-vi', '1.0.0')}${CFG.uploadTexts.replaced('0.9.0')}` },
+      view: { packId: 'asr-vi', version: '1.0.0', text: `${MESSAGES.text(CFG.uploadTexts.installed, { pack: 'asr-vi', version: '1.0.0' })}${MESSAGES.text(CFG.uploadTexts.replaced, { version: '0.9.0' })}` },
     })
     expect(t.changed()).toBe(1)
   })
@@ -106,7 +106,7 @@ describe('upload (plan P1)', () => {
       t.upload.finish(labelled(label, { code, message: 'm', details: 'manifest.json is missing' }))
       const r = await pending
       expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code })
-      expect(r.kind === 'rejected' && r.message).toBe(`${CFG.errorMessages.upload?.[code]} manifest.json is missing`)
+      expect(r.kind === 'rejected' && r.message).toBe(`${MESSAGES.text((CFG.errorMessages.upload?.[code] ?? 'result.unreachable') as never)} manifest.json is missing`)
       expect(t.changed()).toBe(0)
     }
   })
@@ -151,7 +151,7 @@ describe('upload (plan P1)', () => {
     const t = build()
     const first = t.routers.upload(file())
     const second = await t.routers.upload(file('other.zip'))
-    expect(second).toMatchObject({ kind: 'rejected', code: CFG.busyCode, message: CFG.uploadTexts.busy })
+    expect(second).toMatchObject({ kind: 'rejected', code: CFG.busyCode, message: MESSAGES.text(CFG.uploadTexts.busy) })
     expect(t.upload.calls).toHaveLength(1)
     t.upload.finish(ok(importResult()))
     await first
@@ -182,7 +182,7 @@ describe('remove (plan P2)', () => {
   it('ok: sends the pack id, says so, and announces the change', async () => {
     const t = build(() => ok(null))
     const r = await t.routers.remove({ packId: 'mt-envit5' })
-    expect(r).toEqual({ kind: 'ok', view: { text: CFG.removeTexts.done('mt-envit5') } })
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text(CFG.removeTexts.done, { name: 'mt-envit5' }) } })
     expect(t.http.calls[0]?.body).toEqual({ pack_id: 'mt-envit5' })
     expect(t.changed()).toBe(1)
   })
@@ -217,10 +217,10 @@ describe('verify (plan P3)', () => {
     const r = await t.routers.verify()
     expect(r.kind === 'ok' && r.view).toEqual({
       rows: [
-        { packId: 'asr-vi', ok: true, text: CFG.verifyTexts.packOk(5) },
-        { packId: 'mt-envit5', ok: true, text: CFG.verifyTexts.packOk(9) },
+        { packId: 'asr-vi', ok: true, text: MESSAGES.text(CFG.verifyTexts.packOk, { checked: 5 }) },
+        { packId: 'mt-envit5', ok: true, text: MESSAGES.text(CFG.verifyTexts.packOk, { checked: 9 }) },
       ],
-      summaryText: CFG.verifyTexts.allOk,
+      summaryText: MESSAGES.text(CFG.verifyTexts.allOk),
       allOk: true,
     })
     expect(t.changed()).toBe(1)
@@ -230,13 +230,13 @@ describe('verify (plan P3)', () => {
     const t = build(() => ok([checkReport({ ok: false, files_failed: ['a', 'b'], reason: 'sha256 mismatch' })]))
     const r = await t.routers.verify()
     expect(r.kind === 'ok' && r.view.allOk).toBe(false)
-    expect(r.kind === 'ok' && r.view.rows[0]?.text).toBe(`${CFG.verifyTexts.packFailed(2)} sha256 mismatch`)
-    expect(r.kind === 'ok' && r.view.summaryText).toBe(CFG.verifyTexts.someFailed(1))
+    expect(r.kind === 'ok' && r.view.rows[0]?.text).toBe(`${MESSAGES.text(CFG.verifyTexts.packFailed, { failed: 2 })} sha256 mismatch`)
+    expect(r.kind === 'ok' && r.view.summaryText).toBe(MESSAGES.text(CFG.verifyTexts.someFailed, { count: 1 }))
   })
 
   it('no pack at all is not "all ok"', async () => {
     const r = await build(() => ok([])).routers.verify()
-    expect(r.kind === 'ok' && r.view).toEqual({ rows: [], summaryText: CFG.verifyTexts.none, allOk: false })
+    expect(r.kind === 'ok' && r.view).toEqual({ rows: [], summaryText: MESSAGES.text(CFG.verifyTexts.none), allOk: false })
   })
 
   it('unreachable / violation; nothing announced when the check did not run', async () => {

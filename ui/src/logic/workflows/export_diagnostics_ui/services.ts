@@ -62,10 +62,13 @@ export function createExportDiagnosticsUiServices(
   cfg: ExportDiagnosticsUiConfigs,
   messages: ResultMessages,
 ) {
-  const sizes = new Intl.NumberFormat(cfg.displayLocale, {
-    minimumFractionDigits: cfg.sizeFractionDigits,
-    maximumFractionDigits: cfg.sizeFractionDigits,
-  })
+  const sizes = {
+    format: (value: number): string =>
+      new Intl.NumberFormat(cfg.displayLocales[messages.language()] ?? cfg.displayLocales.vi, {
+        minimumFractionDigits: cfg.sizeFractionDigits,
+        maximumFractionDigits: cfg.sizeFractionDigits,
+      }).format(value),
+  }
   let fileName: string | null = null
 
   function failureOf(r: Exclude<CallResult<unknown>, { kind: 'ok' }>): ViewResult<never> {
@@ -94,7 +97,7 @@ export function createExportDiagnosticsUiServices(
   }
 
   function bundleView(bundle: DiagnosticBundle, name: string): BundleView {
-    return { fileName: name, sizeText: sizeText(bundle.size_bytes), filesText: cfg.filesText(bundle.files_included) }
+    return { fileName: name, sizeText: sizeText(bundle.size_bytes), filesText: messages.text(cfg.filesText, { count: bundle.files_included }) }
   }
 
   // Fixed function for Routers: Routers detect, Services choose the words.
@@ -106,7 +109,7 @@ export function createExportDiagnosticsUiServices(
   return {
     explanation(): ExplanationView {
       const e = cfg.explanation
-      return { lines: [e.contents, e.noAudio, e.noText, e.local] }
+      return { lines: [e.contents, e.noAudio, e.noText, e.local].map((key) => messages.text(key)) }
     },
 
     async createBundle(): Promise<ViewResult<BundleView>> {

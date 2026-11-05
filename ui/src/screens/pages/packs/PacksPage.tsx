@@ -17,6 +17,7 @@ import {
 import type { Tone } from '../../../kit'
 import type { LicenseListView, PackListView, VerifyView, ViewResult } from '../../../logic/workflows/manage_packs_ui/routers'
 import { assertNever } from '../../assert_never'
+import { useText } from '../../i18n'
 import { OperationNotice } from '../../shared/OperationNotice'
 import { useNativeAvailable } from '../../shared/use_native_available'
 import { usePacks } from './use_packs'
@@ -37,12 +38,13 @@ function integrityTone(tone: 'ok' | 'neutral' | 'danger'): Tone {
 }
 
 function PackTable({ page, view }: { page: PacksPageState; view: PackListView }) {
+  const { t } = useText()
   if (view.emptyText !== null) return <Notice tone="info" message={view.emptyText} />
   const working = page.busy !== null
   return (
     <DataTable
-      caption="Các gói ngôn ngữ đã cài"
-      columns={['Gói', 'Loại', 'Ngôn ngữ và chiều dịch', 'Dung lượng', 'Tình trạng', 'Giấy phép', 'Nguồn', 'Thao tác']}
+      caption={t('packs.table.caption')}
+      columns={[t('packs.col.pack'), t('packs.col.kind'), t('packs.col.scope'), t('packs.col.size'), t('packs.col.status'), t('packs.col.license'), t('packs.col.origin'), t('packs.col.actions')]}
       rows={view.rows.map((row) => ({
         key: `${row.packId}@${row.version}`,
         cells: [
@@ -55,8 +57,8 @@ function PackTable({ page, view }: { page: PacksPageState; view: PackListView })
           row.originText,
           <Button
             key="r"
-            label="Gỡ"
-            ariaLabel={`Gỡ gói ${row.packId} ${row.version}`}
+            label={t('packs.remove')}
+            ariaLabel={t('packs.remove.aria', { pack: row.packId, version: row.version })}
             onPress={() => page.askRemove(row)}
             disabled={working}
             secondary
@@ -83,21 +85,23 @@ function PlainResult<V>({ result, okMessage }: { result: ViewResult<V> | null; o
 }
 
 function ListBlock({ page }: { page: PacksPageState }) {
+  const { t } = useText()
   const list = page.list
-  if (list === null) return <ProgressNote text="Đang đọc danh sách gói…" />
+  if (list === null) return <ProgressNote text={t('packs.loading')} />
   switch (list.kind) {
     case 'ok':
       return <PackTable page={page} view={list.view} />
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
-      return <OperationNotice result={list} okMessage={null} retryLabel="Đọc danh sách lại" onRetry={() => void page.reload()} />
+      return <OperationNotice result={list} okMessage={null} retryLabel={t('packs.retry.list')} onRetry={() => void page.reload()} />
     default:
       return assertNever(list)
   }
 }
 
 function VerifyBlock({ result, retry }: { result: ViewResult<VerifyView> | null; retry: () => void }) {
+  const { t } = useText()
   if (result === null) return null
   switch (result.kind) {
     case 'ok':
@@ -106,8 +110,8 @@ function VerifyBlock({ result, retry }: { result: ViewResult<VerifyView> | null;
           <Notice tone={result.view.allOk ? 'ok' : 'warning'} message={result.view.summaryText} />
           {result.view.rows.length === 0 ? null : (
             <DataTable
-              caption="Kết quả kiểm tra gói"
-              columns={['Gói', 'Kết quả']}
+              caption={t('packs.verify.caption')}
+              columns={[t('packs.col.pack'), t('packs.col.result')]}
               rows={result.view.rows.map((row) => ({ key: row.packId, cells: [row.packId, row.text] }))}
             />
           )}
@@ -116,26 +120,27 @@ function VerifyBlock({ result, retry }: { result: ViewResult<VerifyView> | null;
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
-      return <OperationNotice result={result} okMessage={null} retryLabel="Kiểm tra lại" onRetry={retry} />
+      return <OperationNotice result={result} okMessage={null} retryLabel={t('packs.retry.verify')} onRetry={retry} />
     default:
       return assertNever(result)
   }
 }
 
 function LicensesBlock({ page }: { page: PacksPageState }) {
+  const { t } = useText()
   const licenses: ViewResult<LicenseListView> | null = page.licenses
-  if (licenses === null) return <ProgressNote text="Đang đọc giấy phép…" />
+  if (licenses === null) return <ProgressNote text={t('packs.licenses.loading')} />
   switch (licenses.kind) {
     case 'ok':
       return licenses.view.entries.length === 0 ? (
-        <Text text="Chưa có giấy phép nào để hiện." muted />
+        <Text text={t('packs.licenses.none')} muted />
       ) : (
         <Stack gap="sm">
           {licenses.view.entries.map((entry) => (
-            <Disclosure key={`${entry.packId}/${entry.componentName}`} summary={`${entry.componentName} (${entry.licenseName}), gói ${entry.packId}`}>
+            <Disclosure key={`${entry.packId}/${entry.componentName}`} summary={t('packs.licenses.summary', { component: entry.componentName, license: entry.licenseName, pack: entry.packId })}>
               <Text text={entry.attributionText} />
-              <Text text={`Nguồn: ${entry.upstreamUrl}`} muted />
-              <ScrollText label={`Toàn văn giấy phép của ${entry.componentName}`} text={entry.licenseText} />
+              <Text text={t('packs.licenses.source', { url: entry.upstreamUrl })} muted />
+              <ScrollText label={t('packs.licenses.full', { component: entry.componentName })} text={entry.licenseText} />
             </Disclosure>
           ))}
         </Stack>
@@ -143,13 +148,14 @@ function LicensesBlock({ page }: { page: PacksPageState }) {
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
-      return <OperationNotice result={licenses} okMessage={null} retryLabel="Đọc giấy phép lại" onRetry={() => void page.loadLicenses()} />
+      return <OperationNotice result={licenses} okMessage={null} retryLabel={t('packs.retry.licenses')} onRetry={() => void page.loadLicenses()} />
     default:
       return assertNever(licenses)
   }
 }
 
 export function PacksPage() {
+  const { t } = useText()
   const page = usePacks()
   const native = useNativeAvailable()
   const working = page.busy !== null || page.progress.phase !== 'idle'
@@ -157,21 +163,21 @@ export function PacksPage() {
   const removeOk = page.removeResult?.kind === 'ok' ? page.removeResult.view.text : null
   return (
     <>
-      <Heading text="Gói ngôn ngữ" visuallyHidden />
-      <Text text="Mỗi gói là một mô hình chạy trên máy này (nhận dạng giọng nói, dịch). Thêm gói bằng tệp .zip; các chiều dịch ở trang Mở phiên suy ra từ những gói đã cài." muted />
+      <Heading text={t('packs.page.title')} visuallyHidden />
+      <Text text={t('packs.page.intro')} muted />
       <Stack gap="sm" direction="row">
         <FilePicker
-          label="Thêm gói"
+          label={t('packs.add')}
           accept=".zip"
           onPick={(file) => void page.pickFile(file)}
           onOpen={native ? () => void page.pickWithDialog() : undefined}
           disabled={working}
           busy={page.busy === 'upload'}
         />
-        <Button label="Kiểm tra gói" onPress={() => void page.verify()} busy={page.busy === 'verify'} disabled={working} secondary />
+        <Button label={t('packs.verify.button')} onPress={() => void page.verify()} busy={page.busy === 'verify'} disabled={working} secondary />
       </Stack>
       {page.progress.phase === 'idle' ? null : (
-        <ProgressBar label="Tiến trình thêm gói" percent={page.progress.percent} valueText={page.progress.text} />
+        <ProgressBar label={t('packs.progress.label')} percent={page.progress.percent} valueText={page.progress.text} />
       )}
       <PlainResult result={page.uploadResult} okMessage={uploadOk} />
       <PlainResult result={page.removeResult} okMessage={removeOk} />
@@ -179,15 +185,15 @@ export function PacksPage() {
       <ListBlock page={page} />
       {page.pendingRemove === null ? null : (
         <ConfirmDialog
-          title="Gỡ gói ngôn ngữ?"
+          title={t('packs.confirm.title')}
           message={page.pendingRemove.removeConfirmText}
-          confirmLabel="Gỡ gói"
-          cancelLabel="Giữ lại"
+          confirmLabel={t('packs.confirm.yes')}
+          cancelLabel={t('packs.confirm.no')}
           onConfirm={() => void page.confirmRemove()}
           onCancel={page.cancelRemove}
         />
       )}
-      <SectionHeading text="Giấy phép" />
+      <SectionHeading text={t('packs.licenses.heading')} />
       <LicensesBlock page={page} />
     </>
   )

@@ -67,6 +67,7 @@
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE, sentenceForError } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
+import type { TextKey } from '../../shared/i18n/translator'
 import type { ManagePacksUiAdapters } from './adapters'
 import type { ManagePacksUiConfigs } from './configs'
 import type {
@@ -86,15 +87,13 @@ import type {
 export type PackOperation = 'common' | 'upload' | 'import' | 'remove' | 'list' | 'verify' | 'licenses'
 
 export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg: ManagePacksUiConfigs, messages: ResultMessages) {
-  const numbers = new Intl.NumberFormat(cfg.displayLocale, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: cfg.sizeFractionDigits,
-  })
-  let languageNames: Intl.DisplayNames | null = null
-  try {
-    languageNames = new Intl.DisplayNames([cfg.displayLocale], { type: 'language' })
-  } catch {
-    languageNames = null // a runtime without display names: codes are shown
+  // the number format follows the interface language of the moment
+  const numbers = {
+    format: (value: number): string =>
+      new Intl.NumberFormat(cfg.displayLocales[messages.language()] ?? cfg.displayLocales.vi, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: cfg.sizeFractionDigits,
+      }).format(value),
   }
 
   const idle: UploadProgressView = { phase: 'idle', percent: null, text: '' }
@@ -104,16 +103,8 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
 
   // ---- presentation helpers ----
 
-  function languageName(code: string): string {
-    let name: string | undefined
-    try {
-      name = languageNames?.of(code)
-    } catch {
-      name = undefined
-    }
-    const shown = name === undefined || name === code ? code : name
-    return shown.charAt(0).toLocaleUpperCase(cfg.displayLocale) + shown.slice(1)
-  }
+  // the name of a language in the interface language (the translator makes it; a code it does not know is shown as it is)
+  const languageName = (code: string): string => messages.languageName(code)
 
   function sizeText(bytes: number): string {
     let value = bytes
@@ -126,17 +117,18 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
   }
 
   function rowOf(p: InstalledPack): PackRowView {
-    const integrity = cfg.integrityTexts[p.integrity] ?? { text: p.integrity, tone: 'neutral' as const }
+    const known = cfg.integrityTexts[p.integrity]
+    const integrity = known === undefined ? { text: p.integrity, tone: 'neutral' as const } : { text: messages.text(known.text), tone: known.tone }
     const name = `${p.pack_id} ${p.version}`
-    const languagesText = p.languages.length === 0 ? cfg.noLanguageText : p.languages.map(languageName).join(cfg.separator)
+    const languagesText = p.languages.length === 0 ? messages.text(cfg.noLanguageText) : p.languages.map(languageName).join(cfg.separator)
     const directionsText =
       p.directions.length === 0
-        ? cfg.noLanguageText
+        ? messages.text(cfg.noLanguageText)
         : p.directions.map((d) => `${languageName(d.source_lang)} ${cfg.arrow} ${languageName(d.target_lang)}`).join(cfg.separator)
     return {
       packId: p.pack_id,
       version: p.version,
-      kindText: cfg.kindTexts[p.kind] ?? p.kind,
+      kindText: cfg.kindTexts[p.kind] === undefined ? p.kind : messages.text(cfg.kindTexts[p.kind] as TextKey),
       languagesText,
       directionsText,
       scopeText: p.directions.length === 0 ? languagesText : directionsText,
@@ -144,8 +136,8 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
       integrityText: integrity.text,
       integrityTone: integrity.tone,
       licenseName: p.license_name,
-      originText: p.bundled ? cfg.bundledText : cfg.notBundledText,
-      removeConfirmText: cfg.removeConfirm(name),
+      originText: messages.text(p.bundled ? cfg.bundledText : cfg.notBundledText),
+      removeConfirmText: messages.text(cfg.removeConfirm, { name }),
     }
   }
 
@@ -163,7 +155,8 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
 
   function rejected(operation: PackOperation, error: ErrorBody): ViewResult<never> {
     const table = cfg.errorMessages[operation]
-    const sentence = table?.[error.code] ?? cfg.errorMessages.common?.[error.code] ?? sentenceForError(error.code, {}, messages)
+    const key = table?.[error.code] ?? cfg.errorMessages.common?.[error.code]
+    const sentence = key !== undefined ? messages.text(key) : sentenceForError(error.code, {}, messages)
     return {
       kind: 'rejected',
       origin: 'system',
@@ -199,14 +192,14 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
   function uploadingView(sent: number, total: number): UploadProgressView {
     const percent = total <= 0 ? 0 : Math.min(cfg.percentScale, Math.floor((sent * cfg.percentScale) / total))
     const spoken = Math.floor(percent / cfg.progressTextStep) * cfg.progressTextStep
-    return { phase: 'uploading', percent, text: `${cfg.uploadTexts.uploading} ${spoken}%` }
+    return { phase: 'uploading', percent, text: `${messages.text(cfg.uploadTexts.uploading)} ${spoken}%` }
   }
 
   function verifyRow(r: PackCheckReport) {
     return {
       packId: r.pack_id,
       ok: r.ok,
-      text: r.ok ? cfg.verifyTexts.packOk(r.files_checked) : `${cfg.verifyTexts.packFailed(r.files_failed.length)}${r.reason === null ? '' : ` ${r.reason}`}`,
+      text: r.ok ? messages.text(cfg.verifyTexts.packOk, { checked: r.files_checked }) : `${messages.text(cfg.verifyTexts.packFailed, { failed: r.files_failed.length })}${r.reason === null ? '' : ` ${r.reason}`}`,
     }
   }
 
@@ -215,12 +208,12 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
       const r = await adapters.listPacks()
       if (r.kind !== 'ok') return failureOf('list', r)
       const rows = sortedRows(r.data)
-      return { kind: 'ok', view: { rows, emptyText: rows.length === 0 ? cfg.emptyListText : null } }
+      return { kind: 'ok', view: { rows, emptyText: rows.length === 0 ? messages.text(cfg.emptyListText) : null } }
     },
 
     async upload(draft: UploadDraft): Promise<ViewResult<UploadDoneView>> {
       if (uploading) {
-        return { kind: 'rejected', origin: 'system', code: cfg.busyCode, message: cfg.uploadTexts.busy, fieldErrors: {} }
+        return { kind: 'rejected', origin: 'system', code: cfg.busyCode, message: messages.text(cfg.uploadTexts.busy), fieldErrors: {} }
       }
       uploading = true
       setProgress(uploadingView(0, 0))
@@ -229,18 +222,18 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
           { file_name: draft.fileName, content: draft.content },
           {
             onProgress: (sent, total) => setProgress(uploadingView(sent, total)),
-            onSent: () => setProgress({ phase: 'installing', percent: null, text: cfg.uploadTexts.installing }),
+            onSent: () => setProgress({ phase: 'installing', percent: null, text: messages.text(cfg.uploadTexts.installing) }),
           },
         )
         if (r.kind !== 'ok') return failureOf('upload', r)
         adapters.announcePacksChanged()
-        const replaced = r.data.replaced_version === null ? '' : cfg.uploadTexts.replaced(r.data.replaced_version)
+        const replaced = r.data.replaced_version === null ? '' : messages.text(cfg.uploadTexts.replaced, { version: r.data.replaced_version })
         return {
           kind: 'ok',
           view: {
             packId: r.data.pack_id,
             version: r.data.version,
-            text: `${cfg.uploadTexts.installed(r.data.pack_id, r.data.version)}${replaced}`,
+            text: `${messages.text(cfg.uploadTexts.installed, { pack: r.data.pack_id, version: r.data.version })}${replaced}`,
           },
         }
       } finally {
@@ -253,7 +246,7 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
     // the view is null and nothing changed. Same guard and same result text as the upload.
     async importFromDialog(): Promise<ViewResult<UploadDoneView | null>> {
       if (uploading) {
-        return { kind: 'rejected', origin: 'system', code: cfg.busyCode, message: cfg.uploadTexts.busy, fieldErrors: {} }
+        return { kind: 'rejected', origin: 'system', code: cfg.busyCode, message: messages.text(cfg.uploadTexts.busy), fieldErrors: {} }
       }
       uploading = true
       try {
@@ -262,17 +255,17 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
         if (picked.kind === 'failed') {
           return { kind: 'rejected', origin: 'system', code: cfg.nativeFailedCode, message: picked.message, fieldErrors: {} }
         }
-        setProgress({ phase: 'installing', percent: null, text: cfg.uploadTexts.installing })
+        setProgress({ phase: 'installing', percent: null, text: messages.text(cfg.uploadTexts.installing) })
         const r = await adapters.importPack({ archive_path: picked.path })
         if (r.kind !== 'ok') return failureOf('import', r)
         adapters.announcePacksChanged()
-        const replaced = r.data.replaced_version === null ? '' : cfg.uploadTexts.replaced(r.data.replaced_version)
+        const replaced = r.data.replaced_version === null ? '' : messages.text(cfg.uploadTexts.replaced, { version: r.data.replaced_version })
         return {
           kind: 'ok',
           view: {
             packId: r.data.pack_id,
             version: r.data.version,
-            text: `${cfg.uploadTexts.installed(r.data.pack_id, r.data.version)}${replaced}`,
+            text: `${messages.text(cfg.uploadTexts.installed, { pack: r.data.pack_id, version: r.data.version })}${replaced}`,
           },
         }
       } finally {
@@ -286,7 +279,7 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
       if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') adapters.announcePacksChanged() // it is gone already
       if (r.kind !== 'ok') return failureOf('remove', r)
       adapters.announcePacksChanged()
-      return { kind: 'ok', view: { text: cfg.removeTexts.done(draft.packId) } }
+      return { kind: 'ok', view: { text: messages.text(cfg.removeTexts.done, { name: draft.packId }) } }
     },
 
     async verify(): Promise<ViewResult<VerifyView>> {
@@ -295,7 +288,7 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
       adapters.announcePacksChanged() // the integrity of a pack may have changed, and so the directions
       const failed = r.data.filter((x) => !x.ok).length
       const summary =
-        r.data.length === 0 ? cfg.verifyTexts.none : failed === 0 ? cfg.verifyTexts.allOk : cfg.verifyTexts.someFailed(failed)
+        messages.text(r.data.length === 0 ? cfg.verifyTexts.none : failed === 0 ? cfg.verifyTexts.allOk : cfg.verifyTexts.someFailed, { count: failed })
       return { kind: 'ok', view: { rows: r.data.map(verifyRow), summaryText: summary, allOk: r.data.length > 0 && failed === 0 } }
     },
 

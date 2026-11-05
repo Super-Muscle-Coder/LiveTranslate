@@ -1,4 +1,5 @@
 // Configs of `connect_engine`: static data only (no functions, no environment reads). Main imports the values (R14).
+import type { TextKey } from '../../shared/i18n/translator'
 import type { ConnectionPhase, ConnectionSeverity, FailureReason, NoticeCode } from './entities'
 
 export const CONNECT_ENGINE_CONFIGS = {
@@ -92,15 +93,15 @@ export const CONNECT_ENGINE_CONFIGS = {
   } as Record<NoticeCode, 'active' | 'inactive' | 'none'>,
 
   // [UI-ONLY] presentation
-  displayLocale: 'vi-VN',
+  displayLocales: { vi: 'vi-VN', en: 'en-US' } as Record<string, string>,
   notMeasuredText: '—',
   phaseLabels: {
-    idle: 'Chưa kết nối',
-    connecting: 'Đang kết nối',
-    open: 'Đã kết nối',
-    reconnecting: 'Đang nối lại',
-    failed: 'Kết nối thất bại',
-  } as Record<ConnectionPhase, string>,
+    idle: 'conn.phase.idle',
+    connecting: 'conn.phase.connecting',
+    open: 'conn.phase.open',
+    reconnecting: 'conn.phase.reconnecting',
+    failed: 'conn.phase.failed',
+  } as Record<ConnectionPhase, TextKey>,
   severities: {
     idle: 'idle',
     connecting: 'working',
@@ -109,26 +110,25 @@ export const CONNECT_ENGINE_CONFIGS = {
     failed: 'problem',
   } as Record<ConnectionPhase, ConnectionSeverity>,
   failureMessages: {
-    unauthorized: 'Engine từ chối mã phiên. Hãy mở lại giao diện bằng địa chỉ mới do engine in ra.',
-    unreachable: 'Không kết nối được tới engine sau nhiều lần thử.',
-    contract_violation: 'Engine trả về dữ liệu không đúng hợp đồng. Đây là lỗi phần mềm.',
-    server_error: 'Engine báo lỗi nội bộ khi kiểm tra kết nối.',
-    replaced: 'Một cửa sổ khác đang dùng cùng kết nối.',
-    engine_stopped:
-      'Engine đã tắt. Hãy mở lại ứng dụng Live Translate; engine mở lại sẽ có địa chỉ mới nên trang này không tự tìm được.',
-  } as Record<FailureReason, string>,
-  engineStoppingText: 'Engine đã tắt.',
+    unauthorized: 'conn.failure.unauthorized',
+    unreachable: 'conn.failure.unreachable',
+    contract_violation: 'conn.failure.contract_violation',
+    server_error: 'conn.failure.server_error',
+    replaced: 'conn.failure.replaced',
+    engine_stopped: 'conn.failure.engine_stopped',
+  } as Record<FailureReason, TextKey>,
+  engineStoppingText: 'conn.engine_stopping' as TextKey,
   sessionTexts: {
-    active: 'Có phiên đang chạy',
-    inactive: 'Chưa có phiên',
-    unknown: 'Chưa rõ',
+    active: 'conn.session.active' as TextKey,
+    inactive: 'conn.session.inactive' as TextKey,
+    unknown: 'conn.session.unknown' as TextKey,
   },
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {
-    ERR_VALIDATION: 'Engine không chấp nhận yêu cầu vì sai định dạng.',
-    ERR_UNAUTHORIZED: 'Engine từ chối mã phiên. Hãy mở lại giao diện bằng địa chỉ mới do engine in ra.',
-    ERR_INTERNAL: 'Engine báo lỗi nội bộ.',
-  } as Record<string, string>,
+    ERR_VALIDATION: 'conn.error.validation',
+    ERR_UNAUTHORIZED: 'error.ERR_UNAUTHORIZED',
+    ERR_INTERNAL: 'conn.error.internal',
+  } as Record<string, TextKey>,
 } as const
 
 export type ConnectEngineConfigs = typeof CONNECT_ENGINE_CONFIGS
