@@ -32,7 +32,7 @@ function build() {
     },
     item(over: Partial<FrameItem>) {
       seq += 1
-      const subtitle: FrameItem = { session_id: SESSION_ID, kind: 'source_partial', segment_id: 1, language: 'vi', text: 'xin', stable_prefix_chars: 0, stream_ms: 0, ...over }
+      const subtitle: FrameItem = { session_id: SESSION_ID, lane_id: 1, kind: 'source_partial', segment_id: 1, language: 'vi', text: 'xin', stable_prefix_chars: 0, stream_ms: 0, ...over }
       send({ seq, channel: 'subtitle', engine_wall_ms: 1, subtitle, notice: null })
     },
   }
@@ -46,7 +46,7 @@ describe('micTrouble: from mic_silent / mic_lost until mic_recovered', () => {
   it.each(['mic_silent', 'mic_lost'] as const)('%s sets it with its own sentence, and mic_recovered clears it (listening again)', (code) => {
     const t = build()
     t.notice(code)
-    expect(t.last().micTrouble).toEqual({ text: CFG.notices[code].text, guide: code === 'mic_silent' ? MESSAGES.guides.micPermission : null })
+    expect(t.last().micTrouble).toEqual({ text: MESSAGES.text(`notice.${code}`), guide: code === 'mic_silent' ? MESSAGES.guides.micPermission : null })
     t.notice('mic_recovered')
     expect(t.last().micTrouble).toBeNull()
   })
@@ -55,8 +55,8 @@ describe('micTrouble: from mic_silent / mic_lost until mic_recovered', () => {
     const t = build()
     t.notice('mic_lost')
     t.notice('audio_dropped')
-    expect(t.last().noticeText).toBe(CFG.notices.audio_dropped.text)
-    expect(t.last().micTrouble?.text).toBe(CFG.notices.mic_lost.text)
+    expect(t.last().noticeText).toBe(MESSAGES.text('notice.audio_dropped'))
+    expect(t.last().micTrouble?.text).toBe(MESSAGES.text('notice.mic_lost'))
   })
 
   it('a new session (session_ready) and the end of a session (session_stopped) clear it', () => {
@@ -82,7 +82,7 @@ describe('lowQuality: the sentence of low_quality_microphone while the session r
     const t = build()
     expect(t.last().lowQuality).toBeNull()
     t.notice('low_quality_microphone')
-    expect(t.last().lowQuality).toBe(CFG.notices.low_quality_microphone.text)
+    expect(t.last().lowQuality).toBe(MESSAGES.text('notice.low_quality_microphone'))
     t.notice('session_stopped')
     expect(t.last().lowQuality).toBeNull()
     t.notice('low_quality_microphone')
@@ -99,12 +99,12 @@ describe('lowQuality: the sentence of low_quality_microphone while the session r
   })
 
   it('V7: one short sentence and one short advice, exactly these words', () => {
-    expect(CFG.notices.low_quality_microphone.text).toBe('Micro có vẻ chất lượng thấp. Thử micro có dây.')
+    expect(MESSAGES.text('notice.low_quality_microphone')).toBe('Micro có vẻ chất lượng thấp. Thử micro có dây.')
   })
 
   it('says only what the contract says (a suspicion, with something to do), and is the same sentence as the probe note', () => {
-    expect(CFG.notices.low_quality_microphone.text).toMatch(/có vẻ/)
-    expect(CFG.notices.low_quality_microphone.text).toMatch(/micro có dây/)
+    expect(MESSAGES.text('notice.low_quality_microphone')).toMatch(/có vẻ/)
+    expect(MESSAGES.text('notice.low_quality_microphone')).toMatch(/micro có dây/)
   })
 })
 

@@ -4,7 +4,7 @@ import type { ManageSettingsUiServices } from './services'
 
 const FONT_SCALE_ACTIONS: readonly FontScaleAction[] = ['smaller', 'larger', 'default']
 
-export function createManageSettingsUiRouters(services: ManageSettingsUiServices, languagePattern: RegExp) {
+export function createManageSettingsUiRouters(services: ManageSettingsUiServices, languagePattern: RegExp, uiLanguages: readonly string[]) {
   return {
     load(): Promise<ViewResult<SettingsView>> {
       return services.load()
@@ -17,10 +17,14 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
       else if (!languagePattern.test(draft.sourceLang)) errors.sourceLang = 'violates_type_constraint'
       if (draft.targetLang === '') errors.targetLang = 'required'
       else if (!languagePattern.test(draft.targetLang)) errors.targetLang = 'violates_type_constraint'
+      if (draft.sessionMode !== 'one_way' && draft.sessionMode !== 'conversation') errors.sessionMode = 'not_in_list'
+      if (draft.conversationLanguages.some((code) => !languagePattern.test(code))) errors.conversationLanguages = 'violates_type_constraint'
       if (Object.keys(errors).length > 0) return Promise.resolve(services.rejectInput(errors))
       return services.saveSelection({
         sourceLang: draft.sourceLang,
         targetLang: draft.targetLang,
+        sessionMode: draft.sessionMode,
+        conversationLanguages: [...draft.conversationLanguages],
         deviceName: draft.deviceName,
         hostApi: draft.hostApi,
       })
@@ -48,8 +52,15 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
       return services.setShowSourceLine(show)
     },
 
-    setGlossaryEnabled(on: boolean): Promise<ViewResult<SettingsView>> {
-      return services.setGlossaryEnabled(on)
+    // The interface language chosen in Settings; a code the application does not have is refused.
+    setUiLanguage(code: string): Promise<ViewResult<SettingsView>> {
+      if (!uiLanguages.includes(code)) return Promise.resolve(services.rejectInput({ uiLanguage: 'not_in_list' }))
+      return services.setUiLanguage(code)
+    },
+
+    // At start-up: take the language saved in the settings.
+    applySavedLanguage(): Promise<ViewResult<SettingsView>> {
+      return services.applySavedLanguage()
     },
 
     setMeasurementMode(on: boolean): Promise<ViewResult<SettingsView>> {
@@ -66,4 +77,5 @@ export function createManageSettingsUiRouters(services: ManageSettingsUiServices
 // Everything the screens zone needs, importable from this file only (R8).
 export type ManageSettingsUiRouters = ReturnType<typeof createManageSettingsUiRouters>
 export type { ViewResult } from '../../shared/results'
+export type { TextKey, Translator as InterfaceText, UiLanguage } from '../../shared/i18n/translator'
 export type { FontControlView, FontScaleAction, SelectionDraft, SelectionView, SettingsTimingView, SettingsView } from './entities'

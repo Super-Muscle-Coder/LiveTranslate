@@ -1,4 +1,4 @@
-// Entities of `manage_settings_ui`: types only. Contract field names verbatim (data_schema.yaml v1.2.0).
+// Entities of `manage_settings_ui`: types only. Contract field names verbatim (data_schema.yaml v2.0.0).
 
 // Realises data_schema `direction`.
 export type Direction = {
@@ -6,10 +6,13 @@ export type Direction = {
   target_lang: string
 }
 
-// Realises data_schema `user_settings`; also the input of PUT /settings (`new_settings`): all nine fields, no more.
+// Realises data_schema `user_settings`; also the input of PUT /settings (`new_settings`): all twelve fields, no more.
 export type UserSettings = {
   ui_language: string
   direction: Direction
+  session_mode: 'one_way' | 'conversation'
+  conversation_languages: string[]
+  read_language: string | null
   input_device_name: string | null
   input_host_api: string | null
   subtitle_font_scale: number
@@ -24,12 +27,15 @@ export type UserSettings = {
 export type SelectionView = {
   sourceLang: string
   targetLang: string
+  sessionMode: 'one_way' | 'conversation'
+  conversationLanguages: string[]
   deviceName: string | null
   hostApi: string | null
   measurementMode: boolean
 }
 
 export type SettingsView = {
+  // the saved interface language as the engine gave it (a code; the interface uses it only when it supports it)
   uiLanguage: string
   fontScale: number
   // the scale as a percentage, for people ("110%")
@@ -37,7 +43,6 @@ export type SettingsView = {
   theme: 'light' | 'dark' | 'system'
   showSourceLine: boolean
   measurementMode: boolean
-  glossaryEnabled: boolean
   // the font-size buttons stop at the contract range (plan U-004 H3)
   canSmaller: boolean
   canLarger: boolean
@@ -71,6 +76,8 @@ export type FontScaleAction = 'smaller' | 'larger' | 'default'
 export type SelectionDraft = {
   sourceLang: string
   targetLang: string
+  sessionMode: 'one_way' | 'conversation'
+  conversationLanguages: string[]
   deviceName: string | null
   hostApi: string | null
 }

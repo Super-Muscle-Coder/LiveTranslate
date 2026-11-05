@@ -1,6 +1,6 @@
 import type { GuideContent } from '../../shared/results'
 
-// Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v1.2.0).
+// Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v2.0.0).
 
 // Realises data_schema `direction`.
 export type Direction = {
@@ -37,19 +37,38 @@ export type MicProbeResult = {
   low_quality_bluetooth_suspected: boolean
 }
 
-// Realises data_schema `installed_pack`.
-export type InstalledPack = {
-  pack_id: string
-  version: string
-  kind: PackKind
-  languages: string[]
-  directions: Direction[]
-  engine_type: EngineType
-  min_tier: TierName
-  size_bytes: number
-  integrity: 'ok' | 'not_verified' | 'failed'
-  license_name: string
-  bundled: boolean
+// Realises data_schema `language_support` (v2.0.0, GET /packs/languages).
+export type LanguageSupport = {
+  speech_languages: string[]
+  reachable: Direction[]
+}
+
+// Realises data_schema `lane_id` (v2.0.0).
+export type LaneId = number
+
+// Realises data_schema `lane_request` (v2.0.0).
+export type LaneRequest = {
+  source_lang: string
+  target_langs: string[]
+}
+
+// Realises data_schema `lane_info` (v2.0.0).
+export type LaneInfo = {
+  lane_id: LaneId
+  source_lang: string
+  target_langs: string[]
+  pivot_used: boolean
+  ready: boolean
+}
+
+// Realises data_schema `lane_switch_request` and `lane_switch_result` (v2.0.0, POST /session/lane). Declared here, used by U-007b.
+export type LaneSwitchRequest = {
+  session_id: string
+  // null = pause (no lane listens)
+  lane_id: LaneId | null
+}
+export type LaneSwitchResult = {
+  active_lane_id: LaneId | null
 }
 
 // Realises data_schema `audio_source` (input part of `session_request`).
@@ -64,15 +83,15 @@ export type AudioSource = {
 // Realises data_schema `session_request` (input of POST /session/start).
 export type SessionRequest = {
   source: AudioSource
-  direction: Direction
+  lanes: LaneRequest[]
   log_text: boolean
 }
 
 // Realises data_schema `session_started`.
 export type SessionStarted = {
   session_id: string
-  direction: Direction
-  pivot_used: boolean
+  lanes: LaneInfo[]
+  active_lane_id: LaneId | null
   partials_enabled: boolean
   tier: TierName
   log_path: string
@@ -110,21 +129,47 @@ export type DeviceOptionView = {
   label: string
 }
 
-export type DirectionOptionView = {
-  // "vi>en"
-  id: string
+export type SessionMode = 'one_way' | 'conversation'
+
+export type LanguageOptionView = {
+  // ISO 639-1 code
+  code: string
+  // its name in the interface language
   label: string
-  sourceLang: string
-  targetLang: string
-  // same language on both sides: no translation, subtitles only
+}
+
+// A language the listener may be asked to show: the translation target, or the language itself (subtitles only).
+export type TargetOptionView = LanguageOptionView & {
+  // same language as the one heard: no translation
   subtitlesOnly: boolean
+}
+
+// What the one-way mode offers: the languages that can be heard, and for each the targets reachable from it.
+export type OneWayView = {
+  sources: LanguageOptionView[]
+  targets: Record<string, TargetOptionView[]>
+}
+
+// One language of the conversation mode, as the set being built allows it.
+export type ConversationOptionView = LanguageOptionView & {
+  selected: boolean
+  // cannot be added to the set as it stands
+  locked: boolean
+  // why, in a few words; null when it is locked only because the set is full (and always null when not locked)
+  lockedReason: string | null
+}
+
+export type ConversationView = {
+  options: ConversationOptionView[]
+  // 2..max_lanes languages, every ordered pair translatable: the session can start
+  startable: boolean
 }
 
 export type SessionView = {
   running: boolean
   // the running session writes recognised and translated text to the log (measurement mode); false when none runs
   recordsText: boolean
-  // "Đang chạy: tiếng Việt → tiếng Anh" or null
+  // "Đang chạy: Tiếng Việt → Tiếng Anh" (and the language being heard, in a conversation) or null
   runningText: string | null
   canStart: boolean
   canStop: boolean
@@ -133,10 +178,17 @@ export type SessionView = {
 export type SetupView = {
   devices: DeviceOptionView[]
   selectedDeviceId: string
-  directions: DirectionOptionView[]
-  selectedDirectionId: string | null
-  // shown when no direction can be offered (no recognition pack installed); null otherwise
-  noDirectionText: string | null
+  oneWay: OneWayView
+  conversation: ConversationView
+  // what the page shows first: the last choice when it can still be used
+  selectedMode: SessionMode
+  selectedSourceLang: string
+  selectedTargetLang: string
+  selectedConversationLanguages: string[]
+  // shown when no language can be offered (no recognition pack installed); null otherwise
+  noLanguageText: string | null
+  // true when the conversation mode has at least one set of languages that can be chosen
+  conversationAvailable: boolean
   // always shown beside the "Thử micro" button (plan U-004 L3)
   probeReminder: string
   // the one card for "the microphone cannot be opened", whichever of "Thử micro" and "Bắt đầu" found it (plan U-006d T2).
@@ -145,10 +197,12 @@ export type SetupView = {
   session: SessionView
 }
 
-// The directions after the set of installed packs changed (a pack was added, removed or found damaged).
-export type DirectionListView = {
-  directions: DirectionOptionView[]
-  noDirectionText: string | null
+// The languages after the set of installed packs changed (a pack was added, removed or found damaged).
+export type LanguageListView = {
+  oneWay: OneWayView
+  conversation: ConversationView
+  noLanguageText: string | null
+  conversationAvailable: boolean
 }
 
 export type DeviceListView = {
@@ -166,7 +220,6 @@ export type ProbeView = {
   statusText: string
   // 0..1 for a level meter, or null when there is no measurement
   levelFraction: number | null
-  levelText: string | null
   // set when the microphone looks like a low-quality (Bluetooth) one
   qualityNote: string | null
   // how to turn the Windows microphone permission on; set when the probe shows silence or a device that did not open (plan U-004 L1)
@@ -179,4 +232,12 @@ export type StopView = {
 
 // Raw inputs of Routers.
 export type DeviceDraft = { deviceId: string }
-export type StartDraft = { deviceId: string; directionId: string }
+// What the person chose. One way: sourceLang and targetLang (the same = subtitles only). Conversation: the set of languages.
+// Both pairs are always given: the choice that is not in use is remembered with the other (user_settings).
+export type StartDraft = {
+  deviceId: string
+  mode: SessionMode
+  sourceLang: string
+  targetLang: string
+  conversationLanguages: string[]
+}

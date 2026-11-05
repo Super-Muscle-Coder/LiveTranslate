@@ -21,6 +21,9 @@ const profile = {
 const settings = {
   ui_language: 'vi',
   direction: { source_lang: 'vi', target_lang: 'en' },
+  session_mode: 'one_way',
+  conversation_languages: [],
+  read_language: null,
   input_device_name: null,
   input_host_api: null,
   subtitle_font_scale: 1,

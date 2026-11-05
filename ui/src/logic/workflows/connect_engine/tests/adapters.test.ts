@@ -52,7 +52,8 @@ describe('getSessionState (GET /session/current)', () => {
     if (r.kind === 'ok') {
       expect(r.label).toBe(200)
       expect(r.data.active).toBe(true)
-      expect(r.data.current?.direction).toEqual({ source_lang: 'vi', target_lang: 'en' })
+      expect(r.data.current?.lanes).toEqual([{ lane_id: 1, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true }])
+      expect(r.data.current?.active_lane_id).toBe(1)
     }
   })
 
@@ -82,7 +83,10 @@ describe('getSessionState (GET /session/current)', () => {
     ['null body', null],
     ['bad session id', { active: true, current: { ...sessionState(true).current, session_id: 'x' } }],
     ['bad tier', { active: true, current: { ...sessionState(true).current, tier: 'huge' } }],
-    ['undefined direction', { active: true, current: { ...sessionState(true).current, direction: null } }],
+    ['undefined lanes', { active: true, current: { ...sessionState(true).current, lanes: null } }],
+    ['no lane', { active: true, current: { ...sessionState(true).current, lanes: [] } }],
+    ['more lanes than max_lanes', { active: true, current: { ...sessionState(true).current, lanes: [1, 2, 3].map((n) => ({ lane_id: n, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true })) } }],
+    ['lane_id 0', { active: true, current: { ...sessionState(true).current, lanes: [{ lane_id: 0, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true }] } }],
   ])('body with %s is a contract violation', async (_name, body) => {
     const { adapters } = build(() => ok(body))
     expect((await adapters.getSessionState()).kind).toBe('contract_violation')
@@ -106,11 +110,11 @@ describe('getSessionState (GET /session/current)', () => {
     if (r.kind === 'ok') {
       expect(Object.keys(r.data).sort()).toEqual(['active', 'current'])
       expect(Object.keys(r.data.current ?? {}).sort()).toEqual([
-        'direction',
+        'active_lane_id',
+        'lanes',
         'log_path',
         'log_text',
         'partials_enabled',
-        'pivot_used',
         'session_id',
         'tier',
       ])

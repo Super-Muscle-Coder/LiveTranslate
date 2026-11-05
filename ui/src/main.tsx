@@ -2,7 +2,7 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -32,6 +32,10 @@
 //       (manageSettings.load / saveSelection), machine port (checkMachine.reassess); since U-006e also transcripts (connectEngine.onTranscript) and the clipboard (createClipboard).
 //       Main also tells connect_engine to make a NEW client_id when the tab was opened with a fragment
 //       (launch.freshClientId) and tells the app root which view to show (launch.view).
+//
+//   - id: mainx-EXP-U007a
+//     content: >
+//       U-007a: Main makes the translator from the browser language, the ResultMessages from it (shared/messages.ts), hands the translator to the screens as LogicRouters.interfaceText, and applies the saved language at start-up. The glossary workflow is no longer wired.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -164,6 +168,8 @@
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { LAYER_CONFIGS } from './configs/layer_configs'
+import { createTranslator, isUiLanguage, languageFromBrowser } from './logic/shared/i18n/translator'
+import { createResultMessages } from './logic/shared/messages'
 import './kit/styles/global.css'
 import './kit/tokens/tokens.css'
 import { FatalMessage } from './kit'
@@ -200,10 +206,6 @@ import { createExportDiagnosticsUiAdapters } from './logic/workflows/export_diag
 import { EXPORT_DIAGNOSTICS_UI_CONFIGS } from './logic/workflows/export_diagnostics_ui/configs'
 import { createExportDiagnosticsUiRouters } from './logic/workflows/export_diagnostics_ui/routers'
 import { createExportDiagnosticsUiServices } from './logic/workflows/export_diagnostics_ui/services'
-import { createManageGlossaryUiAdapters } from './logic/workflows/manage_glossary_ui/adapters'
-import { MANAGE_GLOSSARY_UI_CONFIGS } from './logic/workflows/manage_glossary_ui/configs'
-import { createManageGlossaryUiRouters } from './logic/workflows/manage_glossary_ui/routers'
-import { createManageGlossaryUiServices } from './logic/workflows/manage_glossary_ui/services'
 import { createManagePacksUiAdapters } from './logic/workflows/manage_packs_ui/adapters'
 import { MANAGE_PACKS_UI_CONFIGS } from './logic/workflows/manage_packs_ui/configs'
 import { createManagePacksUiRouters } from './logic/workflows/manage_packs_ui/routers'
@@ -228,15 +230,19 @@ import { LogicContext } from './screens/logic_context'
 export function start(container: HTMLElement, rawHash: string, enabledPages: readonly string[] = LAYER_CONFIGS.enabledPages): Root {
   const root = createRoot(container)
 
+  // The interface language starts as the browser's (the Windows display language); the saved one replaces it once the settings are read.
+  const interfaceText = createTranslator(languageFromBrowser(window.navigator.language))
+  const resultMessages = createResultMessages(interfaceText)
+
   // 1. Launch values - missing or wrong: say which, and stop.
   const store = createSessionStore()
   const launch = resolveLaunchValues(rawHash, store, createHostLocation(), SCAFFOLD_UI_CONFIGS)
   if (launch.kind === 'missing') {
     root.render(
       <FatalMessage
-        title={LAYER_CONFIGS.startupFailure.title}
-        detail={`${LAYER_CONFIGS.startupFailure.missingLaunchValue}: ${launch.names.join(', ')}`}
-        hint={LAYER_CONFIGS.startupFailure.hint}
+        title={interfaceText.t('startup.title')}
+        detail={`${interfaceText.t('startup.missing')}: ${launch.names.join(', ')}`}
+        hint={interfaceText.t('startup.hint')}
       />,
     )
     return root
@@ -263,7 +269,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
         CONNECT_ENGINE_CONFIGS,
       ),
       CONNECT_ENGINE_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
     new RegExp(CONNECT_ENGINE_CONFIGS.sessionIdPattern),
   )
@@ -283,15 +289,17 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
     createManageSettingsUiServices(
       createManageSettingsUiAdapters({ http, visibility: createVisibilitySource() }, MANAGE_SETTINGS_UI_CONFIGS),
       MANAGE_SETTINGS_UI_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
+      { set: (code) => (isUiLanguage(code) ? interfaceText.setLanguage(code) : undefined) },
     ),
     new RegExp(MANAGE_SETTINGS_UI_CONFIGS.languageCodePattern),
+    MANAGE_SETTINGS_UI_CONFIGS.uiLanguages,
   )
   const checkMachine = createCheckMachineUiRouters(
     createCheckMachineUiServices(
       createCheckMachineUiAdapters({ http }, CHECK_MACHINE_UI_CONFIGS),
       CHECK_MACHINE_UI_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
   )
   const settingsPort: SettingsPort = {
@@ -308,7 +316,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
     createShowSubtitlesServices(
       createShowSubtitlesAdapters({ frames, transcripts, acknowledger, clipboard: createClipboard(), store }),
       SHOW_SUBTITLES_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
     new RegExp(SHOW_SUBTITLES_CONFIGS.sessionIdPattern),
   )
@@ -316,9 +324,10 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
     createChooseSessionServices(
       createChooseSessionAdapters({ http, frames, settings: settingsPort, machine: machinePort, packsChanged }, CHOOSE_SESSION_CONFIGS),
       CHOOSE_SESSION_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
-    new RegExp(CHOOSE_SESSION_CONFIGS.directionIdPattern),
+    new RegExp(CHOOSE_SESSION_CONFIGS.languageCodePattern),
+    CHOOSE_SESSION_CONFIGS.maxLanes,
   )
 
   // The dialogs of Windows (only in the application window; in a browser the bridge never appears). The two workflows that
@@ -327,7 +336,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
     createNativeDialogsUiServices(
       createNativeDialogsUiAdapters({ native: createNativeChannel(SCAFFOLD_UI_CONFIGS) }, NATIVE_DIALOGS_UI_CONFIGS),
       NATIVE_DIALOGS_UI_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
   )
   const nativePort: NativeDialogsPort = {
@@ -343,18 +352,9 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
         MANAGE_PACKS_UI_CONFIGS,
       ),
       MANAGE_PACKS_UI_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
   )
-  const manageGlossary = createManageGlossaryUiRouters(
-    createManageGlossaryUiServices(
-      createManageGlossaryUiAdapters({ http }, MANAGE_GLOSSARY_UI_CONFIGS),
-      MANAGE_GLOSSARY_UI_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
-    ),
-    new RegExp(MANAGE_GLOSSARY_UI_CONFIGS.directionIdPattern),
-  )
-
   const exportDiagnostics = createExportDiagnosticsUiRouters(
     createExportDiagnosticsUiServices(
       createExportDiagnosticsUiAdapters(
@@ -362,13 +362,16 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
         EXPORT_DIAGNOSTICS_UI_CONFIGS,
       ),
       EXPORT_DIAGNOSTICS_UI_CONFIGS,
-      LAYER_CONFIGS.resultMessages,
+      resultMessages,
     ),
   )
 
+  // The saved interface language replaces the browser's as soon as the settings are read (U-007a Q2).
+  void manageSettings.applySavedLanguage()
+
   // 5. Hand the Routers to the screens zone and render.
   root.render(
-    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, manageGlossary, exportDiagnostics, nativeDialogs }}>
+    <LogicContext.Provider value={{ connectEngine, showSubtitles, chooseSession, checkMachine, manageSettings, managePacks, exportDiagnostics, nativeDialogs, interfaceText }}>
       <AppRoot enabledPages={enabledPages} settings={{ followResumeMs: LAYER_CONFIGS.subtitleFollowResumeMs, speechActivityHoldMs: LAYER_CONFIGS.speechActivityHoldMs, copyDoneMs: LAYER_CONFIGS.copyDoneMs, copyFailedMs: LAYER_CONFIGS.copyFailedMs, connectionLost: LAYER_CONFIGS.connectionLost }} />
     </LogicContext.Provider>,
   )

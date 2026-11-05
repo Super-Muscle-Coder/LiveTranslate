@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Heading, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, Select, Stack, StatusLive } from '../../../kit'
+import { Button, Heading, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Switch, Text } from '../../../kit'
 import type { IconName } from '../../../kit'
 import type { GuideContent, ProbeView, ViewResult } from '../../../logic/workflows/choose_session/routers'
 import type { CopyView, ViewResult as BoardViewResult } from '../../../logic/workflows/show_subtitles/routers'
 import { assertNever } from '../../assert_never'
+import { useText } from '../../i18n'
+import type { Translate } from '../../i18n'
 import { useScreenSettings } from '../../layer_settings'
 import { useNavigation } from '../../navigation_context'
 import { PAGE_KEYS } from '../../page_keys'
@@ -17,19 +19,6 @@ import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
 
 type Setup = ReturnType<typeof useSession>['setup']
-
-// Said to assistive technology only (nothing is drawn): the state of the session in words.
-const ANNOUNCE = {
-  preparing: 'Đang chuẩn bị',
-  starting: 'Đang khởi động',
-  stopped: 'Đã dừng',
-} as const
-
-const RECORD_NAMES = {
-  preparing: 'Bắt đầu (đang chuẩn bị)',
-  starting: 'Bắt đầu (đang khởi động)',
-  nosound: 'Dừng (không có tiếng)',
-} as const
 
 // A notice about the microphone or the session. With a guide (the Windows permission) it is the warning with the one button.
 function MicNotice({ message, tone, guide }: { message: string; tone: 'info' | 'warning' | 'danger' | 'ok'; guide: GuideContent | null }) {
@@ -72,6 +61,7 @@ function MicIssueCard({ issue }: { issue: MicIssue | null }) {
 }
 
 function ProbeBlock({ result, retry }: { result: ViewResult<ProbeView> | null; retry: () => void }) {
+  const { t } = useText()
   if (result === null) return null
   switch (result.kind) {
     case 'ok':
@@ -83,7 +73,7 @@ function ProbeBlock({ result, retry }: { result: ViewResult<ProbeView> | null; r
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
-      return <OperationNotice result={result} okMessage={null} retryLabel="Thử micro lại" onRetry={retry} />
+      return <OperationNotice result={result} okMessage={null} retryLabel={t('session.retry.probe')} onRetry={retry} />
     default:
       return assertNever(result)
   }
@@ -101,7 +91,7 @@ function BoardNotices({ board, probeNote }: { board: SubtitleBoardView | null; p
 }
 
 // What the session says in words to assistive technology: the progress of Start, the running session, the stop, the probe.
-function useAnnouncement(setup: Setup, board: SubtitleBoardView | null): string {
+function useAnnouncement(setup: Setup, board: SubtitleBoardView | null, t: Translate): string {
   const running = setup.session?.running === true
   const [stopped, setStopped] = useState(false)
   const wasRunning = useRef(false)
@@ -110,10 +100,10 @@ function useAnnouncement(setup: Setup, board: SubtitleBoardView | null): string 
     if (running) setStopped(false)
     wasRunning.current = running
   }, [running])
-  if (setup.waiting) return ANNOUNCE.preparing
-  if (setup.busy === 'start') return ANNOUNCE.starting
+  if (setup.waiting) return t('session.announce.preparing')
+  if (setup.busy === 'start') return t('session.announce.starting')
   if (running) return board?.micTrouble?.text ?? setup.session?.runningText ?? ''
-  if (stopped) return ANNOUNCE.stopped
+  if (stopped) return t('session.announce.stopped')
   if (setup.micIssue !== null) return setup.micIssue.text
   if (setup.probeResult !== null && setup.probeResult.kind === 'ok') return setup.probeResult.view.statusText
   return ''
@@ -122,33 +112,100 @@ function useAnnouncement(setup: Setup, board: SubtitleBoardView | null): string 
 // The bars: while a session runs they show that speech is being recognised (the contract has no live sound level); after
 // "Thử micro" they fill to the level that was measured and stay.
 function Meter({ setup, speaking }: { setup: Setup; speaking: boolean }) {
+  const { t } = useText()
   const running = setup.session?.running === true
   const probe = setup.probeFact !== null && setup.probeFact.kind === 'ok' ? setup.probeFact.view : null
   if (!running && probe !== null && probe.levelFraction !== null) {
-    return <LevelMeter mode="fill" label="Mức âm của micro" fraction={probe.levelFraction} tone={probe.status === 'ok' ? 'normal' : 'warn'} icon={probeIcon(probe.status)} />
+    return <LevelMeter mode="fill" label={t('session.meter.level')} fraction={probe.levelFraction} tone={probe.status === 'ok' ? 'normal' : 'warn'} icon={probeIcon(probe.status)} />
   }
-  return <LevelMeter mode="activity" label="Có tiếng nói" active={speaking} />
+  return <LevelMeter mode="activity" label={t('session.meter.speech')} active={speaking} />
+}
+
+// The languages of the session: the mode (one way or conversation) and what depends on it. The person only chooses languages.
+function LanguageChoice({ page, disabled }: { page: Setup; disabled: boolean }) {
+  const { t } = useText()
+  const fieldErrors = page.startResult !== null && page.startResult.kind === 'rejected' ? page.startResult.fieldErrors : {}
+  const targets = page.oneWay.targets[page.sourceLang] ?? []
+  return (
+    <Stack gap="md">
+      <SegmentedControl
+        label={t('session.mode.aria')}
+        options={[
+          { value: 'one_way', label: t('session.mode.one_way') },
+          { value: 'conversation', label: t('session.mode.conversation') },
+        ]}
+        hideLabel
+        value={page.mode}
+        onChange={page.setMode}
+        disabled={disabled}
+      />
+      {page.mode === 'one_way' ? (
+        <Stack gap="md" direction="row">
+          <Select
+            id="sourceLang"
+            label={t('session.language.from')}
+            hideLabel
+            grow
+            options={page.oneWay.sources.map((o) => ({ value: o.code, label: o.label }))}
+            value={page.sourceLang}
+            onChange={page.setSourceLang}
+            disabled={disabled}
+            error={fieldErrors.sourceLang ?? null}
+          />
+          <Select
+            id="targetLang"
+            label={t('session.language.to')}
+            hideLabel
+            grow
+            options={targets.map((o) => ({ value: o.code, label: o.label }))}
+            value={page.targetLang}
+            onChange={page.setTargetLang}
+            disabled={disabled}
+            error={fieldErrors.targetLang ?? null}
+          />
+        </Stack>
+      ) : (
+        <Stack gap="sm">
+          <Text text={t('session.conversation.label')} muted />
+          {page.conversation.options.map((o) => (
+            <Switch
+              key={o.code}
+              label={o.label}
+              description={o.lockedReason}
+              checked={o.selected}
+              onChange={() => page.toggleConversationLanguage(o.code)}
+              disabled={disabled || o.locked}
+            />
+          ))}
+          {fieldErrors.conversationLanguages === undefined ? null : <Notice tone="warning" message={fieldErrors.conversationLanguages} />}
+        </Stack>
+      )}
+    </Stack>
+  )
 }
 
 function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleBoardView | null; speaking: boolean }) {
   const { isEnabled } = useNavigation()
+  const { t } = useText()
   const setup = page.setup
-  if (setup === null) return <ProgressNote text="Đang đọc danh sách micro và gói ngôn ngữ…" />
+  if (setup === null) return <ProgressNote text={t('session.loading')} />
   switch (setup.kind) {
     case 'ok': {
       const running = page.session?.running === true
       const working = page.busy !== null
       const waiting = page.waiting
       const fieldErrors = page.startResult !== null && page.startResult.kind === 'rejected' ? page.startResult.fieldErrors : {}
-      const noDirection = setup.view.noDirectionText
-      const canStart = noDirection === null && page.directionId !== ''
+      const noLanguage = setup.view.noLanguageText
+      const chosen = page.mode === 'one_way' ? page.sourceLang !== '' && page.targetLang !== '' : page.conversation.startable
+      const canStart = noLanguage === null && chosen
       const state = recordStateOf({ starting: page.busy === 'start' || waiting, session: page.session, startResult: page.startResult, board })
+      const recordAria = waiting ? t('session.record.start_preparing') : state === 'starting' ? t('session.record.start_starting') : state === 'nosound' ? t('session.record.stop_nosound') : undefined
       return (
         <Stack gap="md">
           <Stack gap="md" direction="row">
             <Select
               id="deviceId"
-              label="Chọn micro"
+              label={t('session.device.label')}
               hideLabel
               grow
               icon="mic"
@@ -158,55 +215,43 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
               disabled={running || working}
               error={fieldErrors.deviceId ?? null}
             />
-            <IconButton label="Làm mới danh sách micro" icon="refresh" onPress={() => void page.refreshDevices()} busy={page.busy === 'refresh'} disabled={running || working || waiting} />
-            <Button label="Thử micro" onPress={() => void page.probe()} busy={page.busy === 'probe'} disabled={running || working || waiting} variant="ghost" />
+            <IconButton label={t('session.device.refresh')} icon="refresh" onPress={() => void page.refreshDevices()} busy={page.busy === 'refresh'} disabled={running || working || waiting} />
+            <Button label={t('session.probe.button')} onPress={() => void page.probe()} busy={page.busy === 'probe'} disabled={running || working || waiting} variant="ghost" />
             <Meter setup={page} speaking={speaking} />
-            {noDirection === null ? (
-              <Select
-                id="directionId"
-                label="Chọn chiều dịch"
-                hideLabel
-                grow
-                options={setup.view.directions.map((d) => ({ value: d.id, label: d.label }))}
-                value={page.directionId}
-                onChange={page.setDirectionId}
-                disabled={running || working}
-                error={fieldErrors.directionId ?? null}
-              />
-            ) : null}
             <RecordButton
               state={state}
-              label={running || waiting ? 'Dừng' : 'Bắt đầu'}
-              ariaLabel={waiting ? RECORD_NAMES.preparing : state === 'starting' || state === 'nosound' ? RECORD_NAMES[state] : undefined}
+              label={running || waiting ? t('session.record.stop') : t('session.record.start')}
+              ariaLabel={recordAria}
               onPress={() => (waiting ? page.cancelStart() : void (running ? page.stop() : page.start()))}
               disabled={running || waiting ? false : !canStart || working}
               busy={page.busy === 'stop'}
               interruptible={waiting}
             />
           </Stack>
-          {noDirection === null ? null : (
+          {noLanguage === null ? <LanguageChoice page={page} disabled={running || working} /> : null}
+          {noLanguage === null ? null : (
             <Stack gap="sm">
-              <Notice tone="warning" message={noDirection} />
+              <Notice tone="warning" message={noLanguage} />
               {isEnabled(PAGE_KEYS.packs) ? (
                 <Stack gap="sm" direction="row">
-                  <Button label="Mở trang Gói ngôn ngữ" onPress={page.openPacks} variant="ghost" />
+                  <Button label={t('session.open_packs')} onPress={page.openPacks} variant="ghost" />
                 </Stack>
               ) : null}
             </Stack>
           )}
-          <OperationNotice result={page.refreshResult} okMessage={null} retryLabel="Làm mới lại" onRetry={() => void page.refreshDevices()} />
+          <OperationNotice result={page.refreshResult} okMessage={null} retryLabel={t('session.retry.refresh')} onRetry={() => void page.refreshDevices()} />
           <MicIssueCard issue={page.micIssue} />
           <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
           <BoardNotices board={board} probeNote={page.probeFact !== null && page.probeFact.kind === 'ok' ? page.probeFact.view.qualityNote : null} />
-          <OperationNotice result={page.startRefusal} okMessage={null} retryLabel="Thử bắt đầu lại" onRetry={() => void page.start()} fieldErrorsShownElsewhere />
-          <OperationNotice result={page.stopResult} okMessage={null} retryLabel="Thử dừng lại" onRetry={() => void page.stop()} />
+          <OperationNotice result={page.startRefusal} okMessage={null} retryLabel={t('session.retry.start')} onRetry={() => void page.start()} fieldErrorsShownElsewhere />
+          <OperationNotice result={page.stopResult} okMessage={null} retryLabel={t('session.retry.stop')} onRetry={() => void page.stop()} />
         </Stack>
       )
     }
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
-      return <OperationNotice result={setup} okMessage={null} retryLabel="Thử lại" onRetry={() => void page.prepare()} />
+      return <OperationNotice result={setup} okMessage={null} retryLabel={t('session.retry.prepare')} onRetry={() => void page.prepare()} />
     default:
       return assertNever(setup)
   }
@@ -229,31 +274,32 @@ function copyFeedbackOf(result: BoardViewResult<CopyView> | null): { done: boole
 }
 
 export function SessionPage() {
+  const { t } = useText()
   const { setup, subtitles } = useSession()
   const { board, settings, recordsText, copyResult, copyAll, clear, reloadSettings } = subtitles
   const { speechActivityHoldMs } = useScreenSettings()
   const running = setup.session?.running === true
   const speaking = useSpeechActivity(board === null ? null : board.speechCount, running, speechActivityHoldMs)
-  const announced = useAnnouncement(setup, board)
+  const announced = useAnnouncement(setup, board, t)
   const copied = copyFeedbackOf(copyResult)
   // "Đã sao chép" is said for the moment it is true, then the state of the session again
   const announcement = copied.doneText === '' ? announced : copied.doneText
   const empty = board === null || board.lines.length === 0
   return (
     <>
-      <Heading text="Mở phiên" visuallyHidden />
+      <Heading text={t('session.heading')} visuallyHidden />
       <ControlStrip page={setup} board={board} speaking={speaking} />
       <StatusLive text={announcement} hidden />
       <SettingsNotice settings={settings} onRetry={() => void reloadSettings()} />
       {copied.failure === null ? null : <Notice tone="warning" message={copied.failure} />}
       <Panel
         id="subtitles"
-        title="Phụ đề"
-        note={recordsText ? 'Đang ghi chữ để đo' : null}
+        title={t('subtitles.title')}
+        note={recordsText ? t('subtitles.recording') : null}
         actions={
           <>
-            <IconButton label="Sao chép toàn bộ" icon={copied.done ? 'check' : 'copy'} onPress={() => void copyAll()} disabled={empty} />
-            <IconButton label="Xóa phụ đề" icon="trash" onPress={clear} disabled={empty} />
+            <IconButton label={t('subtitles.copy')} icon={copied.done ? 'check' : 'copy'} onPress={() => void copyAll()} disabled={empty} />
+            <IconButton label={t('subtitles.clear')} icon="trash" onPress={clear} disabled={empty} />
           </>
         }
       >

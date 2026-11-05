@@ -3,9 +3,8 @@ import type { CheckMachineUiRouters } from '../logic/workflows/check_machine_ui/
 import type { ChooseSessionRouters } from '../logic/workflows/choose_session/routers'
 import type { ConnectEngineRouters } from '../logic/workflows/connect_engine/routers'
 import type { ExportDiagnosticsUiRouters } from '../logic/workflows/export_diagnostics_ui/routers'
-import type { ManageGlossaryUiRouters } from '../logic/workflows/manage_glossary_ui/routers'
 import type { ManagePacksUiRouters } from '../logic/workflows/manage_packs_ui/routers'
-import type { ManageSettingsUiRouters } from '../logic/workflows/manage_settings_ui/routers'
+import type { InterfaceText, ManageSettingsUiRouters } from '../logic/workflows/manage_settings_ui/routers'
 import type { NativeDialogsUiRouters } from '../logic/workflows/native_dialogs_ui/routers'
 import type { ShowSubtitlesRouters } from '../logic/workflows/show_subtitles/routers'
 
@@ -17,9 +16,10 @@ export type LogicRouters = {
   checkMachine: CheckMachineUiRouters
   manageSettings: ManageSettingsUiRouters
   managePacks: ManagePacksUiRouters
-  manageGlossary: ManageGlossaryUiRouters
   exportDiagnostics: ExportDiagnosticsUiRouters
   nativeDialogs: NativeDialogsUiRouters
+  // the interface language and the dictionary (U-007a Q2)
+  interfaceText: InterfaceText
 }
 
 export const LogicContext = createContext<LogicRouters | null>(null)

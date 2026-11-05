@@ -56,6 +56,9 @@ const PROFILE = {
 const SETTINGS = {
   ui_language: 'vi',
   direction: { source_lang: 'vi', target_lang: 'en' },
+  session_mode: 'one_way',
+  conversation_languages: [],
+  read_language: null,
   input_device_name: null,
   input_host_api: null,
   subtitle_font_scale: 1,
@@ -81,6 +84,8 @@ const engineOk = (path: string) => {
       return json([])
     case '/packs':
       return json([])
+    case '/packs/languages':
+      return json({ speech_languages: [], reachable: [] })
     default:
       return json({ active: false, current: null })
   }
@@ -162,6 +167,7 @@ describe('Main with valid launch values', () => {
       engine_wall_ms: Date.now(),
       subtitle: {
         session_id: SESSION_ID,
+        lane_id: 1,
         kind: 'source_final',
         segment_id: 1,
         language: 'vi',

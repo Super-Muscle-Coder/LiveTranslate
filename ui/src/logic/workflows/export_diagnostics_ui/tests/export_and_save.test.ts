@@ -4,7 +4,7 @@ import { createExportDiagnosticsUiAdapters } from '../adapters'
 import { EXPORT_DIAGNOSTICS_UI_CONFIGS as CFG } from '../configs'
 import { createExportDiagnosticsUiRouters } from '../routers'
 import { createExportDiagnosticsUiServices } from '../services'
-import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
+import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok, unreachable, sentenceOf } from '../../../shared/tests/fakes'
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -31,7 +31,7 @@ describe('the browser (no bridge)', () => {
     expect(t.posts()[0]?.body).toEqual({ target_path: null })
     expect(t.downloader.calls).toHaveLength(1)
     expect(t.downloader.saved).toEqual(['diagnostics-20261101T100000.zip'])
-    expect(r).toEqual({ kind: 'ok', view: { text: CFG.downloadedText('diagnostics-20261101T100000.zip') } })
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text('support.downloaded', { file: 'diagnostics-20261101T100000.zip' }) } })
     expect(JSON.stringify(r)).not.toContain('ProgramData')
   })
 
@@ -44,7 +44,7 @@ describe('the browser (no bridge)', () => {
 
   it('an engine refusal of the export is a sentence and nothing is downloaded', async () => {
     const t = build(new FakeNativePort(false), () => labelled(400, errorBody('ERR_VALIDATION')))
-    expect(await t.routers.exportAndSave()).toMatchObject({ kind: 'rejected', message: CFG.errorMessages.ERR_VALIDATION })
+    expect(await t.routers.exportAndSave()).toMatchObject({ kind: 'rejected', message: sentenceOf(CFG.errorMessages.ERR_VALIDATION) })
     expect(t.downloader.calls).toEqual([])
   })
 
@@ -58,7 +58,7 @@ describe('the browser (no bridge)', () => {
     const t = build(new FakeNativePort(false))
     t.downloader.handler = () => labelled(404, errorBody('ERR_NOT_FOUND'))
     const r = await t.routers.exportAndSave()
-    expect(r).toMatchObject({ kind: 'rejected', message: CFG.errorMessages.ERR_NOT_FOUND })
+    expect(r).toMatchObject({ kind: 'rejected', message: sentenceOf(CFG.errorMessages.ERR_NOT_FOUND) })
     expect(t.downloader.saved).toEqual([])
   })
 })
@@ -70,7 +70,7 @@ describe('the application window (bridge present)', () => {
     expect(t.native.picks).toEqual([`save:${CFG.suggestedFileName}`])
     expect(t.posts()).toHaveLength(1)
     expect(t.posts()[0]?.body).toEqual({ target_path: 'D:\\Reports\\bao-loi.zip' })
-    expect(r).toEqual({ kind: 'ok', view: { text: CFG.savedText('bao-loi.zip') } })
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text('support.saved', { file: 'bao-loi.zip' }) } })
     expect(JSON.stringify(r)).not.toContain('Reports')
     expect(t.downloader.calls).toEqual([])
   })
@@ -89,7 +89,7 @@ describe('the application window (bridge present)', () => {
 
   it('the engine refusing the place (400) is a sentence; still one export', async () => {
     const t = build(new FakeNativePort(true, { kind: 'cancelled' }, { kind: 'path', path: 'Z:\\no.zip' }), () => labelled(400, errorBody('ERR_VALIDATION')))
-    expect(await t.routers.exportAndSave()).toMatchObject({ kind: 'rejected', message: CFG.errorMessages.ERR_VALIDATION })
+    expect(await t.routers.exportAndSave()).toMatchObject({ kind: 'rejected', message: sentenceOf(CFG.errorMessages.ERR_VALIDATION) })
     expect(t.posts()).toHaveLength(1)
   })
 

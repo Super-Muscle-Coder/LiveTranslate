@@ -15,38 +15,37 @@ export const device = (name: string, hostApi = 'Windows WASAPI', isDefault = fal
   is_default: isDefault,
 })
 
-export const pack = (over: Record<string, unknown>) => ({
-  pack_id: 'p',
-  version: '1.0.0',
-  kind: 'asr',
-  languages: ['vi'],
-  directions: [],
-  engine_type: 'sherpa_offline_transducer',
-  min_tier: 'minimum',
-  size_bytes: 10,
-  integrity: 'ok',
-  license_name: 'MIT',
-  bundled: false,
+// GET /packs/languages (data_schema language_support). Vietnamese and English both ways is what the installed packs give today.
+export const support = (over: Record<string, unknown> = {}) => ({
+  speech_languages: ['vi', 'en'],
+  reachable: [
+    { source_lang: 'vi', target_lang: 'en' },
+    { source_lang: 'en', target_lang: 'vi' },
+  ],
   ...over,
 })
 
-export const VI_ASR = pack({ pack_id: 'asr-vi', kind: 'asr', languages: ['vi'] })
-export const EN_ASR = pack({ pack_id: 'asr-en', kind: 'asr', languages: ['en'], engine_type: 'sherpa_streaming' })
-export const MT = pack({
-  pack_id: 'mt-envit5',
-  kind: 'mt',
-  languages: ['en', 'vi'],
-  directions: [
-    { source_lang: 'en', target_lang: 'vi' },
-    { source_lang: 'vi', target_lang: 'en' },
-  ],
-  engine_type: 'ct2_seq2seq',
+// A choice of the one-way mode, as the screen hands it over.
+export const oneWay = (sourceLang: string, targetLang: string, deviceId = '') => ({
+  deviceId,
+  mode: 'one_way' as const,
+  sourceLang,
+  targetLang,
+  conversationLanguages: [] as string[],
 })
-export const VAD = pack({ pack_id: 'vad', kind: 'vad', languages: [], engine_type: 'silero_vad' })
+
+// A choice of the conversation mode (the one-way pair is kept beside it, as the screen does).
+export const conversation = (languages: string[], deviceId = '') => ({
+  deviceId,
+  mode: 'conversation' as const,
+  sourceLang: 'vi',
+  targetLang: 'en',
+  conversationLanguages: languages,
+})
 
 export type Routes = {
   devices?: () => Transport
-  packs?: () => Transport
+  languages?: () => Transport
   state?: () => Transport
   probe?: (call: HttpCall) => Transport
   start?: (call: HttpCall) => Transport
@@ -61,8 +60,8 @@ export function build(
     switch (`${c.method} ${c.path}`) {
       case 'GET /audio/devices':
         return routes.devices?.() ?? ok([device('Mic A', 'Windows WASAPI', true), device('Mic B', 'MME')])
-      case 'GET /packs':
-        return routes.packs?.() ?? ok([VAD, VI_ASR, EN_ASR, MT])
+      case 'GET /packs/languages':
+        return routes.languages?.() ?? ok(support())
       case 'GET /session/current':
         return routes.state?.() ?? ok({ active: false, current: null })
       case 'POST /audio/probe':
@@ -113,7 +112,7 @@ export function build(
   const packsChanged = fakeSignal()
   const adapters = createChooseSessionAdapters({ http, frames, settings, machine, packsChanged: packsChanged.source }, CHOOSE_SESSION_CONFIGS)
   const services = createChooseSessionServices(adapters, CHOOSE_SESSION_CONFIGS, MESSAGES)
-  const routers = createChooseSessionRouters(services, /^[a-z]{2}>[a-z]{2}$/)
+  const routers = createChooseSessionRouters(services, /^[a-z]{2}$/, CHOOSE_SESSION_CONFIGS.maxLanes)
   const noticeFrame = (code: NoticeCodeName, session = SESSION_ID): StreamFrame => ({
     seq: 1,
     channel: 'notice',

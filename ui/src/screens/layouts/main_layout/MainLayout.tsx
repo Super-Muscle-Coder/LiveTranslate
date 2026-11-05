@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { AppShell, SideNav } from '../../../kit'
 import { NAVIGATION_ICONS } from '../../navigation_icons'
+import { useText } from '../../i18n'
 import type { PageKey } from '../../page_keys'
 
 export type MainLayoutProps = {
@@ -15,9 +16,10 @@ export type MainLayoutProps = {
 // The frame of the main window: the navigation bar on the left (the name of the application at its top), the page beside it.
 // The connection is no longer shown here: a lost connection is a page-level matter (the session page warns about it).
 export function MainLayout({ tabs, activeKey, onSelect, children, inert = false }: MainLayoutProps) {
+  const { t } = useText()
   const items = tabs.map((tab) => ({ ...tab, icon: NAVIGATION_ICONS[tab.key as PageKey] }))
   return (
-    <AppShell inert={inert} nav={<SideNav ariaLabel="Các trang" title="Live Translate" items={items} activeKey={activeKey} onSelect={onSelect} />}>
+    <AppShell inert={inert} nav={<SideNav ariaLabel={t('nav.aria')} title="Live Translate" items={items} activeKey={activeKey} onSelect={onSelect} />}>
       {children}
     </AppShell>
   )

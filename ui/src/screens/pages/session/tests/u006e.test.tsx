@@ -44,10 +44,13 @@ function gate<T>() {
 }
 
 describe('Q2: the machine check says nothing, in any state', () => {
-  const DIRECTION = setupView().directions[0]?.label ?? ''
+  const DIRECTION = setupView().oneWay.sources[0]?.label ?? ''
   const ALLOWED: Record<string, string> = {
     'Micro mặc định của hệ thống': 'microphone field',
-    [DIRECTION]: 'direction field',
+    [DIRECTION]: 'language heard',
+    'Tiếng Anh': 'language to show',
+    'Một chiều': 'mode',
+    'Hội thoại': 'mode',
     'Thử micro': 'button',
     'Phụ đề': 'panel title',
     'Bắt đầu': 'main button',
@@ -109,7 +112,7 @@ describe('Start before the machine check is done (Việc 2.2)', () => {
     expect(screen.getByRole('status').textContent).toBe('Đang chuẩn bị')
     await act(async () => check.resolve({ kind: 'ok', view: machineReady }))
     expect(t.chooseSession.start).toHaveBeenCalledOnce() // (e)
-    expect(t.chooseSession.start).toHaveBeenCalledWith({ deviceId: '', directionId: 'vi>en' })
+    expect(t.chooseSession.start).toHaveBeenCalledWith({ deviceId: '', mode: 'one_way', sourceLang: 'vi', targetLang: 'en', conversationLanguages: ['vi', 'en'] })
   })
 
   it('the waiting button shows no new word: the glyph of starting and the word Dừng that already exists', async () => {
@@ -146,7 +149,7 @@ describe('Start before the machine check is done (Việc 2.2)', () => {
     const t = mount({ machine: machineChecking, ensureProfile: vi.fn(() => check.promise) })
     await ready()
     await click(startButton())
-    chooseOption('Chọn chiều dịch', 'vi>vi')
+    chooseOption('Dịch sang', 'vi')
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeTruthy()
     await act(async () => check.resolve({ kind: 'ok', view: machineReady }))
     expect(t.chooseSession.start).not.toHaveBeenCalled()

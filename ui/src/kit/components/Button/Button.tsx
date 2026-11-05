@@ -15,8 +15,6 @@ export type ButtonProps = {
   variant?: ButtonVariant
   // a glyph before the label
   icon?: IconName
-  // only the glyph is drawn; `label` is then the accessible name and the tooltip (square control)
-  iconOnly?: boolean
   // text shown instead of `label` while `busy` (with the spinner)
   busyLabel?: string
   // accessible name when the visible label alone is not enough (the same label repeats in a table)
@@ -31,7 +29,6 @@ export function Button({
   secondary = false,
   variant,
   icon,
-  iconOnly = false,
   busyLabel,
   ariaLabel,
 }: ButtonProps) {
@@ -40,15 +37,14 @@ export function Button({
   return (
     <button
       type="button"
-      className={`${styles.button} ${styles[look]} ${iconOnly ? styles.iconOnly : ''}`}
+      className={`${styles.button} ${styles[look]}`}
       disabled={disabled || busy}
       aria-busy={busy}
-      aria-label={iconOnly ? label : ariaLabel}
-      title={iconOnly ? label : undefined}
+      aria-label={ariaLabel}
       onClick={onPress}
     >
-      {busy ? <Icon name="spinner" size="sm" /> : icon === undefined ? null : <Icon name={icon} size={iconOnly ? 'md' : 'sm'} />}
-      {iconOnly ? null : shown}
+      {busy ? <Icon name="spinner" size="sm" /> : icon === undefined ? null : <Icon name={icon} size="sm" />}
+      {shown}
     </button>
   )
 }

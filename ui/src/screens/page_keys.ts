@@ -4,7 +4,6 @@ export const PAGE_KEYS = {
   session: 'session',
   connectionStatus: 'connection_status',
   packs: 'packs',
-  glossary: 'glossary',
   settings: 'settings',
   diagnostics: 'diagnostics',
 } as const

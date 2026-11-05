@@ -1,7 +1,9 @@
 // Configs of `manage_settings_ui`: static data only. Main imports the values (R14).
+import type { TextKey } from '../../shared/i18n/translator'
+
 export const MANAGE_SETTINGS_UI_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_settings.endpoints.get_settings
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.manage_settings.endpoints.get_settings
     getSettings: {
       method: 'GET',
       path: '/settings',
@@ -9,7 +11,7 @@ export const MANAGE_SETTINGS_UI_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_settings.endpoints.save_settings
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.manage_settings.endpoints.save_settings
     saveSettings: {
       method: 'PUT',
       path: '/settings',
@@ -20,10 +22,12 @@ export const MANAGE_SETTINGS_UI_CONFIGS = {
       >,
     },
   },
-  // [CONTRACT] data_schema.yaml v1.2.0 language_code: ISO 639-1, lowercase
+  // [UI-ONLY] data_schema user_settings.ui_language: the interface languages the application has ("ui quyết định tập hỗ trợ")
+  uiLanguages: ['en', 'vi'] as readonly string[],
+  // [CONTRACT] data_schema.yaml v2.0.0 language_code: ISO 639-1, lowercase
   languageCodePattern: '^[a-z]{2}$',
 
-  // [CONTRACT] data_schema.yaml v1.2.0 shared_values.subtitle_font_scale_range (compared with the YAML by a test). Since
+  // [CONTRACT] data_schema.yaml v2.0.0 shared_values.subtitle_font_scale_range (compared with the YAML by a test). Since
   // contract 1.2.0 the range is part of the contract, so this is the ONLY place in the interface that holds it (plan U-004
   // H3, D2). The engine remains the final judge: it still answers 400 to a value outside it.
   fontScaleRange: { min: 0.5, max: 3.0 },
@@ -36,14 +40,14 @@ export const MANAGE_SETTINGS_UI_CONFIGS = {
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {
-    ERR_VALIDATION: 'Engine không chấp nhận cài đặt này vì sai định dạng.',
-    ERR_UNAUTHORIZED: 'Engine từ chối mã phiên. Hãy mở lại giao diện bằng địa chỉ mới do engine in ra.',
-    ERR_INTERNAL: 'Engine báo lỗi nội bộ khi đọc hoặc lưu cài đặt.',
-  } as Record<string, string>,
+    ERR_VALIDATION: 'settings.error.validation',
+    ERR_UNAUTHORIZED: 'error.ERR_UNAUTHORIZED',
+    ERR_INTERNAL: 'settings.error.internal',
+  } as Record<string, TextKey>,
   // [UI-ONLY] sentences that replace the general one for ERR_VALIDATION of a particular setting
   operationValidationMessages: {
-    fontScale: 'Engine không nhận cỡ chữ này. Cỡ chữ giữ nguyên như cũ.',
-  } as Record<string, string>,
+    fontScale: 'settings.error.font_scale',
+  } as Record<string, TextKey>,
 } as const
 
 export type ManageSettingsUiConfigs = typeof MANAGE_SETTINGS_UI_CONFIGS

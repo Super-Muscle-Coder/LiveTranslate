@@ -6,6 +6,7 @@ import type {
   ClockProbeReply,
   DisplayItem,
   NoticeCode,
+  LaneInfo,
   SessionNotice,
   SessionStarted,
   SessionState,
@@ -56,6 +57,17 @@ function readNullableInteger(o: Record<string, unknown>, key: string, path: stri
   return readInteger(o, key, path, min)
 }
 
+function readList<T>(x: unknown, path: string, readItem: (item: unknown, itemPath: string) => Read<T>): Read<T[]> {
+  if (!Array.isArray(x)) return fail(`${path}: expected list`)
+  const out: T[] = []
+  for (let i = 0; i < x.length; i += 1) {
+    const r = readItem(x[i], `${path}[${i}]`)
+    if (!r.ok) return r
+    out.push(r.value)
+  }
+  return { ok: true, value: out }
+}
+
 function readEnum<T extends string>(o: Record<string, unknown>, key: string, path: string, allowed: readonly T[]): Read<T> {
   const v = o[key]
   const hit = allowed.find((a) => a === v)
@@ -76,6 +88,8 @@ const DISPLAY_KINDS = ['source_partial', 'source_final', 'translation'] as const
 const NOTICE_LEVELS = ['info', 'warn', 'error'] as const
 const CHANNELS = ['subtitle', 'notice'] as const
 const NOTICE_CODES: readonly NoticeCode[] = [
+  'lane_ready',
+  'lane_switched',
   'session_ready',
   'source_ended',
   'session_stopped',
@@ -120,20 +134,35 @@ export function createConnectEngineAdapters(
     return { ok: true, value: { code: code.value, message: message.value, details: details.value } }
   }
 
+  function readLaneInfo(x: unknown, p: string): Read<LaneInfo> {
+    const o = readObject(x, p)
+    if (!o.ok) return o
+    const laneId = readInteger(o.value, 'lane_id', p, 1)
+    if (!laneId.ok) return laneId
+    const source = readPattern(o.value, 'source_lang', p, languagePattern)
+    if (!source.ok) return source
+    const targets = readList(o.value.target_langs, `${p}.target_langs`, (item, ip) =>
+      typeof item === 'string' && languagePattern.test(item) ? { ok: true, value: item } : fail(`${ip}: wrong format`),
+    )
+    if (!targets.ok) return targets
+    const pivot = readBoolean(o.value, 'pivot_used', p)
+    if (!pivot.ok) return pivot
+    const ready = readBoolean(o.value, 'ready', p)
+    if (!ready.ok) return ready
+    return { ok: true, value: { lane_id: laneId.value, source_lang: source.value, target_langs: targets.value, pivot_used: pivot.value, ready: ready.value } }
+  }
+
   function readSessionStarted(x: unknown): Read<SessionStarted> {
     const p = 'session_started'
     const o = readObject(x, p)
     if (!o.ok) return o
     const sessionId = readPattern(o.value, 'session_id', p, sessionIdPattern)
     if (!sessionId.ok) return sessionId
-    const dir = readObject(o.value.direction, `${p}.direction`)
-    if (!dir.ok) return dir
-    const source = readPattern(dir.value, 'source_lang', `${p}.direction`, languagePattern)
-    if (!source.ok) return source
-    const target = readPattern(dir.value, 'target_lang', `${p}.direction`, languagePattern)
-    if (!target.ok) return target
-    const pivot = readBoolean(o.value, 'pivot_used', p)
-    if (!pivot.ok) return pivot
+    const lanes = readList(o.value.lanes, `${p}.lanes`, readLaneInfo)
+    if (!lanes.ok) return lanes
+    if (lanes.value.length < 1 || lanes.value.length > cfg.maxLanes) return fail(`${p}.lanes: wrong number of lanes`)
+    const active = readNullableInteger(o.value, 'active_lane_id', p, 1)
+    if (!active.ok) return active
     const partials = readBoolean(o.value, 'partials_enabled', p)
     if (!partials.ok) return partials
     const tier = readEnum(o.value, 'tier', p, TIERS)
@@ -146,8 +175,8 @@ export function createConnectEngineAdapters(
       ok: true,
       value: {
         session_id: sessionId.value,
-        direction: { source_lang: source.value, target_lang: target.value },
-        pivot_used: pivot.value,
+        lanes: lanes.value,
+        active_lane_id: active.value,
         partials_enabled: partials.value,
         tier: tier.value,
         log_path: logPath.value,
@@ -183,6 +212,8 @@ export function createConnectEngineAdapters(
     if (!o.ok) return o
     const sessionId = readPattern(o.value, 'session_id', p, sessionIdPattern)
     if (!sessionId.ok) return sessionId
+    const laneId = readInteger(o.value, 'lane_id', p, 1)
+    if (!laneId.ok) return laneId
     const kind = readEnum(o.value, 'kind', p, DISPLAY_KINDS)
     if (!kind.ok) return kind
     const segment = readInteger(o.value, 'segment_id', p, 1)
@@ -199,6 +230,7 @@ export function createConnectEngineAdapters(
       ok: true,
       value: {
         session_id: sessionId.value,
+        lane_id: laneId.value,
         kind: kind.value,
         segment_id: segment.value,
         language: language.value,

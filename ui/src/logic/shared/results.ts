@@ -1,3 +1,5 @@
+import type { TextKey, TextParams, UiLanguage } from './i18n/translator'
+
 // Two result types of the iWCA interface tier (iwca_theory §6). Shape is fixed by the skill.
 // ErrorBody realises api_contract.yaml v1.2.0 clause_a_common.error_body.
 export type ErrorBody = {
@@ -66,18 +68,25 @@ export type GuideContent = {
   linkHref: string
 }
 
-// Messages every Services needs to build a ViewResult. Layer configs realise this type; Main hands it to each Services.
+// Messages every Services needs to build a ViewResult. Main makes them from the translator (shared/messages.ts); every sentence is read
+// when it is asked for, so it is in the interface language of that moment.
 export type ResultMessages = {
   // three sentences of their own (plan U-004 E1): connection lost, waited too long, answer broke the contract
-  unreachable: string
-  timedOut: string
-  contractViolation: string
+  readonly unreachable: string
+  readonly timedOut: string
+  readonly contractViolation: string
   // one sentence for each error code of the contract (api_contract error_codes); a call may override one with a more specific one
-  errors: Record<ErrorCodeName, string>
+  readonly errors: Record<ErrorCodeName, string>
   // how-to guides that more than one workflow points to
-  guides: { micPermission: GuideContent }
-  inputSummary: string
-  input: Record<InputFormatCode, string>
+  readonly guides: { readonly micPermission: GuideContent }
+  readonly inputSummary: string
+  readonly input: Record<InputFormatCode, string>
+  // Any sentence of the dictionary, in the current interface language (U-007a Q2).
+  text(key: TextKey, params?: TextParams): string
+  // The name of a language code in the current interface language.
+  languageName(code: string): string
+  // The current interface language (for formatting numbers and dates).
+  language(): UiLanguage
 }
 
 // Last branch of every switch on `kind`: a missed kind becomes a compile error here.
@@ -90,6 +99,14 @@ export function assertNever(x: never): never {
 export function sentenceForError(code: string, overrides: Record<string, string>, messages: ResultMessages): string {
   const own = overrides[code]
   if (own !== undefined) return own
+  const common = (messages.errors as Record<string, string>)[code]
+  return common ?? messages.contractViolation
+}
+
+// The same for overrides that are dictionary keys (U-007a): the sentence is read in the interface language of the moment.
+export function sentenceForErrorKey(code: string, overrides: Record<string, TextKey>, messages: ResultMessages): string {
+  const own = overrides[code]
+  if (own !== undefined) return messages.text(own)
   const common = (messages.errors as Record<string, string>)[code]
   return common ?? messages.contractViolation
 }

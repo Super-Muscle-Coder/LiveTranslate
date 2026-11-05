@@ -2,7 +2,7 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-11-02#U006e
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -61,6 +61,10 @@
 //       to another page only when that page is on. The session page no longer switches page after Start; the panel follows the
 //       newest line by itself (kit FollowScroll, resume delay from LAYER_CONFIGS).
 //
+//   - id: screens-navigation-EXP-U007a
+//     content: >
+//       U-007a: menu names are dictionary keys (titleKey); the glossary page left the table.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
@@ -108,9 +112,9 @@
 import type { ComponentType } from 'react'
 import { PAGE_KEYS } from './page_keys'
 import type { PageKey } from './page_keys'
+import type { TextKey } from '../logic/workflows/manage_settings_ui/routers'
 import { ConnectionStatusPage } from './pages/connection_status/ConnectionStatusPage'
 import { DiagnosticsPage } from './pages/diagnostics/DiagnosticsPage'
-import { GlossaryPage } from './pages/glossary/GlossaryPage'
 import { PacksPage } from './pages/packs/PacksPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { SessionPage } from './pages/session/SessionPage'
@@ -119,7 +123,8 @@ export type LayoutKey = 'main'
 
 export type NavigationEntry = {
   key: PageKey
-  title: string
+  // dictionary key of the name in the menu
+  titleKey: TextKey
   layout: LayoutKey
   // listed in the navigation bar of the main layout (when the page is also in enabledPages)
   inMenu: boolean
@@ -127,10 +132,9 @@ export type NavigationEntry = {
 }
 
 export const NAVIGATION: readonly NavigationEntry[] = [
-  { key: PAGE_KEYS.session, title: 'Mở phiên', layout: 'main', inMenu: true, page: SessionPage },
-  { key: PAGE_KEYS.packs, title: 'Gói ngôn ngữ', layout: 'main', inMenu: true, page: PacksPage },
-  { key: PAGE_KEYS.glossary, title: 'Thuật ngữ', layout: 'main', inMenu: true, page: GlossaryPage },
-  { key: PAGE_KEYS.settings, title: 'Cài đặt', layout: 'main', inMenu: true, page: SettingsPage },
-  { key: PAGE_KEYS.diagnostics, title: 'Chẩn đoán', layout: 'main', inMenu: true, page: DiagnosticsPage },
-  { key: PAGE_KEYS.connectionStatus, title: 'Kết nối', layout: 'main', inMenu: true, page: ConnectionStatusPage },
+  { key: PAGE_KEYS.session, titleKey: 'nav.session', layout: 'main', inMenu: true, page: SessionPage },
+  { key: PAGE_KEYS.packs, titleKey: 'nav.packs', layout: 'main', inMenu: true, page: PacksPage },
+  { key: PAGE_KEYS.settings, titleKey: 'nav.settings', layout: 'main', inMenu: true, page: SettingsPage },
+  { key: PAGE_KEYS.diagnostics, titleKey: 'nav.diagnostics', layout: 'main', inMenu: true, page: DiagnosticsPage },
+  { key: PAGE_KEYS.connectionStatus, titleKey: 'nav.connection', layout: 'main', inMenu: true, page: ConnectionStatusPage },
 ]

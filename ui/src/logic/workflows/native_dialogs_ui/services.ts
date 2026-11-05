@@ -2,7 +2,7 @@
 // workflow: native_dialogs_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-10-31#U005
+// last_updated_by: coding-agent@2026-11-04#U007a
 // last_updated_at: 2026-10-31T12:00:00+07:00
 //
 // EXPERIENCES:
@@ -19,6 +19,10 @@
 //       bridge's `message` (it may hold a path or English text). A bridge answering a code other than ERR_INTERNAL (for
 //       example ERR_VALIDATION, which the contract does not list for these entries) is a contract violation, shown with the
 //       same friendly sentence.
+//
+//   - id: logic-workflows-native_dialogs_ui-services-EXP-U007a
+//     content: >
+//       U-007a: the two operation sentences are dictionary keys (messages.text).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -62,7 +66,7 @@ export function createNativeDialogsUiServices(adapters: NativeDialogsUiAdapters,
   }
 
   function pathView(r: CallResult<PathReply>): ViewResult<PickedPathView> {
-    if (r.kind !== 'ok') return failureOf(cfg.dialogFailedText, r)
+    if (r.kind !== 'ok') return failureOf(messages.text(cfg.dialogFailedText), r)
     return { kind: 'ok', view: { path: r.data.path } }
   }
 
@@ -85,7 +89,7 @@ export function createNativeDialogsUiServices(adapters: NativeDialogsUiAdapters,
 
     async openMicrophoneSettings(): Promise<ViewResult<SettingsOpenedView>> {
       const r = await adapters.openSystemSettings({ target: cfg.microphonePrivacyTarget })
-      if (r.kind !== 'ok') return failureOf(cfg.settingsFailedText, r)
+      if (r.kind !== 'ok') return failureOf(messages.text(cfg.settingsFailedText), r)
       return { kind: 'ok', view: { opened: true } }
     },
 

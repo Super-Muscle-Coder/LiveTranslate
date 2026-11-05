@@ -59,6 +59,8 @@ export function useSettings() {
   const setTheme = useCallback((theme: string) => run(() => manageSettings.setTheme(theme)), [manageSettings, run])
   const setShowSourceLine = useCallback((show: boolean) => run(() => manageSettings.setShowSourceLine(show)), [manageSettings, run])
   // Measurement mode can only be turned OFF here (R2: when it is on, the page says so and offers the way out).
+  // U-007a Q2: the interface language, saved in the engine's settings and applied at once
+  const setUiLanguage = useCallback((code: string) => run(() => manageSettings.setUiLanguage(code)), [manageSettings, run])
   const stopRecordingText = useCallback(() => run(() => manageSettings.setMeasurementMode(false)), [manageSettings, run])
 
   // "Đã lưu cài đặt." stays on screen for the time the logic names, then goes (the region itself stays, so it is announced).
@@ -92,6 +94,7 @@ export function useSettings() {
     commitFontPercent,
     setTheme,
     setShowSourceLine,
+    setUiLanguage,
     stopRecordingText,
   }
 }

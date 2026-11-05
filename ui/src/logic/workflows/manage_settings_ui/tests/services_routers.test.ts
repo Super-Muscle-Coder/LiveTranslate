@@ -3,7 +3,7 @@ import { createManageSettingsUiAdapters } from '../adapters'
 import { MANAGE_SETTINGS_UI_CONFIGS as CFG } from '../configs'
 import { createManageSettingsUiRouters } from '../routers'
 import { createManageSettingsUiServices } from '../services'
-import { FakeHttp, MESSAGES, fakeVisibility, errorBody, labelled, ok, unreachable, userSettings } from '../../../shared/tests/fakes'
+import { FakeHttp, MESSAGES, fakeVisibility, errorBody, labelled, ok, unreachable, userSettings, sentenceOf } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 import type { HttpCall } from '../../../shared/tests/fakes'
 
@@ -16,7 +16,7 @@ function build(handler: (call: HttpCall) => Transport) {
   const http = new FakeHttp(handler)
   const visible = fakeVisibility()
   const services = createManageSettingsUiServices(createManageSettingsUiAdapters({ http, visibility: visible.visibility }, CFG), CFG, MESSAGES)
-  const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern))
+  const routers = createManageSettingsUiRouters(services, new RegExp(CFG.languageCodePattern), CFG.uiLanguages)
   return { http, services, routers, showTab: visible.show }
 }
 
@@ -32,12 +32,11 @@ describe('load', () => {
         theme: 'dark',
         showSourceLine: false,
         measurementMode: false,
-        glossaryEnabled: true,
         canSmaller: true,
         canLarger: true,
         fontControl: { percent: 150, min: 50, max: 300, step: 10, percentScale: 100 },
         timing: { sliderCommitMs: 600, savedNoticeMs: 3000 },
-        selection: { sourceLang: 'vi', targetLang: 'en', deviceName: 'Mic', hostApi: null, measurementMode: false },
+        selection: { sourceLang: 'vi', targetLang: 'en', sessionMode: 'one_way' as const, conversationLanguages: [], deviceName: 'Mic', hostApi: null, measurementMode: false },
       },
     })
   })
@@ -60,7 +59,7 @@ describe('load', () => {
     expect(await build(() => unreachable).routers.load()).toEqual({ kind: 'unreachable', message: 'MSG_UNREACHABLE' })
     expect(await build(() => ok({ nonsense: 1 })).routers.load()).toEqual({ kind: 'contract_violation', message: 'MSG_VIOLATION' })
     const r = await build(() => labelled(401, errorBody('ERR_UNAUTHORIZED'))).routers.load()
-    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_UNAUTHORIZED', message: CFG.errorMessages.ERR_UNAUTHORIZED })
+    expect(r).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_UNAUTHORIZED', message: sentenceOf(CFG.errorMessages.ERR_UNAUTHORIZED) })
   })
 
   it('every error code of the endpoints has a sentence in Configs (walked from the label tables)', () => {
@@ -72,7 +71,7 @@ describe('load', () => {
 })
 
 describe('saveSelection', () => {
-  const draft = { sourceLang: 'en', targetLang: 'vi', deviceName: 'USB Mic', hostApi: 'WASAPI' }
+  const draft = { sourceLang: 'en', targetLang: 'vi', sessionMode: 'one_way' as const, conversationLanguages: [], deviceName: 'USB Mic', hostApi: 'WASAPI' }
 
   it('reads the settings, then writes all of them back with only the choice changed', async () => {
     const t = build((c) => (c.method === 'GET' ? ok(userSettings({ show_source_line: false, measurement_mode: true })) : ok(userSettings())))
@@ -95,7 +94,7 @@ describe('saveSelection', () => {
 
   it('a rejected write is shown with the sentence for its code', async () => {
     const t = build((c) => (c.method === 'GET' ? ok(userSettings()) : labelled(400, errorBody('ERR_VALIDATION'))))
-    expect(await t.routers.saveSelection(draft)).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_VALIDATION', message: CFG.errorMessages.ERR_VALIDATION })
+    expect(await t.routers.saveSelection(draft)).toMatchObject({ kind: 'rejected', origin: 'system', code: 'ERR_VALIDATION', message: sentenceOf(CFG.errorMessages.ERR_VALIDATION) })
   })
 
   it('a contract-violating answer to the write is a contract_violation, never ok', async () => {

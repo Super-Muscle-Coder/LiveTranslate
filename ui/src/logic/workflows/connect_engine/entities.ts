@@ -13,11 +13,23 @@ export type Direction = {
   target_lang: string
 }
 
-// Realises data_schema `session_started`.
+// Realises data_schema `lane_id` (v2.0.0): the number of a lane in a session, from 1.
+export type LaneId = number
+
+// Realises data_schema `lane_info` (v2.0.0).
+export type LaneInfo = {
+  lane_id: LaneId
+  source_lang: string
+  target_langs: string[]
+  pivot_used: boolean
+  ready: boolean
+}
+
+// Realises data_schema `session_started` (v2.0.0: lanes and active_lane_id replace direction and pivot_used).
 export type SessionStarted = {
   session_id: string
-  direction: Direction
-  pivot_used: boolean
+  lanes: LaneInfo[]
+  active_lane_id: LaneId | null
   partials_enabled: boolean
   tier: TierName
   log_path: string
@@ -33,6 +45,7 @@ export type SessionState = {
 // Realises data_schema `display_item`.
 export type DisplayItem = {
   session_id: string
+  lane_id: LaneId
   kind: 'source_partial' | 'source_final' | 'translation'
   segment_id: number
   language: string
@@ -43,6 +56,8 @@ export type DisplayItem = {
 
 // Realises data_schema `notice_code`.
 export type NoticeCode =
+  | 'lane_ready'
+  | 'lane_switched'
   | 'session_ready'
   | 'source_ended'
   | 'session_stopped'

@@ -42,11 +42,6 @@
   color: var(--color-text-warning);
 }
 
-.iconOnly {
-  inline-size: var(--size-touch-min);
-  padding: 0;
-}
-
 /* Hover, then the busy and disabled looks last: they win over hover by order (same specificity) and need no :not(). */
 .primary:hover {
   background: var(--color-accent-hover);

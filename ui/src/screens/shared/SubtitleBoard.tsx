@@ -3,6 +3,7 @@ import { EmptyState, FollowScroll, ReadingLog, SubtitleLine, SubtitleStage, Them
 import type { SettingsView } from '../../logic/workflows/manage_settings_ui/routers'
 import type { NoticeSeverity, SubtitleBoardView, SubtitleLineView, ViewResult } from '../../logic/workflows/show_subtitles/routers'
 import { assertNever } from '../assert_never'
+import { useText } from '../i18n'
 import { useScreenSettings } from '../layer_settings'
 import { OperationNotice } from './OperationNotice'
 
@@ -38,7 +39,8 @@ export function noticeTone(severity: NoticeSeverity): 'info' | 'warning' | 'dang
 }
 
 export function SettingsNotice({ settings, onRetry }: { settings: ViewResult<SettingsView> | null; onRetry: () => void }) {
-  return <OperationNotice result={settings} okMessage={null} retryLabel="Đọc cài đặt lại" onRetry={onRetry} />
+  const { t } = useText()
+  return <OperationNotice result={settings} okMessage={null} retryLabel={t('subtitles.reload_settings')} onRetry={onRetry} />
 }
 
 // Changes whenever the newest line changes (a new line, or more text in it): what the follow-scroll watches.
@@ -79,18 +81,19 @@ const ReadLine = memo(function ReadLine({ line, showSource }: { line: SubtitleLi
 // session; the user scrolls back to the first sentence.
 export function SubtitleBoard({ board, display }: { board: SubtitleBoardView | null; display: Display }) {
   const { followResumeMs } = useScreenSettings()
+  const { t } = useText()
   const lines = board === null ? [] : board.lines
   return (
     <ThemeScope theme={display.theme} stretch>
-      <FollowScroll label="Các dòng phụ đề" jumpLabel="Câu mới nhất" itemCount={lines.length} changeKey={newestKey(board)} resumeAfterMs={followResumeMs}>
+      <FollowScroll label={t('subtitles.lines')} jumpLabel={t('subtitles.newest')} itemCount={lines.length} changeKey={newestKey(board)} resumeAfterMs={followResumeMs}>
         {lines.length === 0 ? <EmptyState icon="subtitles" /> : null}
         {/* the lines are decoration for screen readers: the log below speaks the settled sentences, once each */}
-        <SubtitleStage label="Dòng phụ đề" scale={display.fontScale} size="normal" framed={false} live={false}>
+        <SubtitleStage label={t('subtitles.stage')} scale={display.fontScale} size="normal" framed={false} live={false}>
           {lines.map((line, i) => (
             <BoardLine key={line.key} line={line} showSource={display.showSourceLine} current={i === lines.length - 1} />
           ))}
         </SubtitleStage>
-        <ReadingLog label="Câu đã chốt">
+        <ReadingLog label={t('subtitles.settled')}>
           {lines.map((line) => (line.sourceFinal ? <ReadLine key={line.key} line={line} showSource={display.showSourceLine} /> : null))}
         </ReadingLog>
       </FollowScroll>

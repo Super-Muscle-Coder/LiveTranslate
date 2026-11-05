@@ -5,6 +5,7 @@ import type { ManageSettingsUiRouters, SettingsView, ViewResult } from '../../..
 import { dragSlider, releaseSlider, slider } from '../../../../tests/slider_support'
 import { readFileSync } from 'node:fs'
 import { unlisted, visibleStrings } from '../../../../tests/visible_text_support'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { SettingsPage } from '../SettingsPage'
@@ -22,12 +23,11 @@ const view = (over: Partial<SettingsView> = {}): SettingsView => ({
   theme: 'system',
   showSourceLine: true,
   measurementMode: false,
-  glossaryEnabled: true,
   canSmaller: true,
   canLarger: true,
   fontControl: FONT,
   timing: { sliderCommitMs: 600, savedNoticeMs: 3000 },
-  selection: { sourceLang: 'vi', targetLang: 'en', deviceName: null, hostApi: null, measurementMode: false },
+  selection: { sourceLang: 'vi', targetLang: 'en', sessionMode: 'one_way', conversationLanguages: [], deviceName: null, hostApi: null, measurementMode: false },
   ...over,
 })
 type Failure<K extends 'rejected' | 'unreachable' | 'contract_violation'> = Extract<ViewResult<never>, { kind: K }>
@@ -72,6 +72,7 @@ function mount(over: Over = {}, first: SettingsView = view()) {
   const routers = {
     manageSettings: manageSettings as unknown as ManageSettingsUiRouters,
     exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters,
+    interfaceText: testInterfaceText(),
   } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
@@ -97,7 +98,7 @@ describe('opening the page', () => {
     expect(size.value).toBe('100')
     expect(size.getAttribute('aria-valuetext')).toBe('100%')
     expect(screen.getByText('100%')).toBeTruthy()
-    const group = screen.getByRole('radiogroup', { name: 'Màu cửa sổ phụ đề' })
+    const group = screen.getByRole('radiogroup', { name: 'Màu khung phụ đề' })
     expect(within(group).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Theo hệ thống', 'Tối', 'Sáng']) // icons only (S7): the name is the aria-label and the tooltip
     expect(radio('Theo hệ thống').getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('switch', { name: 'Hiện câu gốc' }).getAttribute('aria-checked')).toBe('true')
@@ -376,6 +377,9 @@ describe('recording of text (R2): a way out whenever it is on', () => {
 // U-006c S2: the text a person sees on the settings page, against an allowlist (names of controls, values, a warning that needs an action).
 describe('visible text of the settings page', () => {
   const NORMAL: Record<string, string> = {
+    'Ngôn ngữ / Language': '(name) title of the language card (U-007a Q2)',
+    English: '(name) of the segment',
+    'Tiếng Việt': '(name) of the segment',
     'Phụ đề': '(name) title of the card',
     'Cỡ chữ': '(name) of the slider',
     '100%': '(value) of the slider',
@@ -458,7 +462,7 @@ describe('the preview frame', () => {
     expect(row('Xem trước').children).toHaveLength(1)
     expect(row('Phụ đề').children).toHaveLength(2)
     const order = [...document.querySelectorAll('section[aria-labelledby]')].map((s) => s.querySelector('h2,h3')?.textContent)
-    expect(order).toEqual(['Phụ đề', 'Hỗ trợ', 'Xem trước'])
+    expect(order).toEqual(['Ngôn ngữ / Language', 'Phụ đề', 'Hỗ trợ', 'Xem trước'])
   })
 
   it('the rows wrap by themselves (no breakpoint to forget): CardRow wraps and a card has one named basis', () => {

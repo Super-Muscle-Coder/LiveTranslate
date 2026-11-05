@@ -4,7 +4,7 @@ import { FakeHttp } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 import { createChooseSessionAdapters } from '../adapters'
 import { CHOOSE_SESSION_CONFIGS as CFG } from '../configs'
-import { MT, VAD, VI_ASR, device } from './support'
+import { device, support } from './support'
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -46,7 +46,7 @@ const probeBody = (over: Record<string, unknown> = {}) => ({
 })
 const request = {
   source: { kind: 'microphone' as const, device_name: null, host_api: null, file_path: null, realtime_factor: 1 },
-  direction: { source_lang: 'vi', target_lang: 'en' },
+  lanes: [{ source_lang: 'vi', target_langs: ['en'] }],
   log_text: false,
 }
 
@@ -54,7 +54,7 @@ describe('every declared label of every endpoint', () => {
   const cases: Array<[string, (a: ReturnType<typeof make>['adapters']) => Promise<{ kind: string }>, Array<[number, unknown]>]> = [
     ['listDevices', (a) => a.listDevices(), [[200, [device('A')]]]],
     ['probeDevice', (a) => a.probeDevice({ device_name: null, host_api: null, duration_ms: 1500 }), [[200, probeBody()], [400, errorBody('ERR_VALIDATION')], [424, errorBody('ERR_DEVICE_UNAVAILABLE')]]],
-    ['listPacks', (a) => a.listPacks(), [[200, [VAD, VI_ASR, MT]]]],
+    ['getLanguageSupport', (a) => a.getLanguageSupport(), [[200, support()]]],
     ['getSessionState', (a) => a.getSessionState(), [[200, { active: true, current: sessionStarted() }]]],
     ['startSession', (a) => a.startSession(request), [
       [200, sessionStarted()], [400, errorBody('ERR_VALIDATION')], [404, errorBody('ERR_PACK_MISSING')], [409, errorBody('ERR_CONFLICT')],
@@ -95,15 +95,32 @@ describe('bodies', () => {
     expect((await make(ok({ name: 'A' })).adapters.listDevices()).kind).toBe('contract_violation')
   })
 
-  it('pack list: one element with a kind outside the list, or a bad integrity, is a contract violation', async () => {
-    expect((await make(ok([VI_ASR, { ...MT, kind: 'tts' }])).adapters.listPacks()).kind).toBe('contract_violation')
-    expect((await make(ok([{ ...VI_ASR, integrity: 'maybe' }])).adapters.listPacks()).kind).toBe('contract_violation')
-    expect((await make(ok([{ ...MT, directions: [{ source_lang: 'vie', target_lang: 'en' }] }])).adapters.listPacks()).kind).toBe('contract_violation')
+  it('language support: a code that is not two lowercase letters, or a missing list, is a contract violation', async () => {
+    const read = (body: unknown) => make(ok(body)).adapters.getLanguageSupport()
+    expect((await read(support())).kind).toBe('ok')
+    expect((await read(support({ speech_languages: ['vie'] }))).kind).toBe('contract_violation')
+    expect((await read(support({ reachable: [{ source_lang: 'vi', target_lang: 'EN' }] }))).kind).toBe('contract_violation')
+    expect((await read({ speech_languages: ['vi'] })).kind).toBe('contract_violation')
+  })
+
+  it('language support: extra fields are dropped', async () => {
+    const r = await make(ok({ ...support(), extra: 1 })).adapters.getLanguageSupport()
+    expect(r.kind === 'ok' && Object.keys(r.data).sort()).toEqual(['reachable', 'speech_languages'])
+  })
+
+  it('session_started: lanes are read (1..max_lanes); none, too many, lane_id 0 or a missing ready flag are contract violations', async () => {
+    const lane = (n: number) => ({ lane_id: n, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true })
+    const read = (over: Record<string, unknown>) => make(ok({ active: true, current: sessionStarted(over) })).adapters.getSessionState()
+    expect((await read({ lanes: [lane(1), lane(2)], active_lane_id: null })).kind).toBe('ok')
+    expect((await read({ lanes: [] })).kind).toBe('contract_violation')
+    expect((await read({ lanes: [lane(1), lane(2), lane(3)] })).kind).toBe('contract_violation')
+    expect((await read({ lanes: [lane(0)] })).kind).toBe('contract_violation')
+    expect((await read({ lanes: [{ ...lane(1), ready: undefined }] })).kind).toBe('contract_violation')
+    expect((await read({ active_lane_id: 0 })).kind).toBe('contract_violation')
   })
 
   it('numbers must be safe integers', async () => {
-    expect((await make(ok([{ ...VI_ASR, size_bytes: 2 ** 60 }])).adapters.listPacks()).kind).toBe('contract_violation')
-    expect((await make(ok([{ ...device('A'), default_sample_rate: 44100.5 }])).adapters.listDevices()).kind).toBe('contract_violation')
+        expect((await make(ok([{ ...device('A'), default_sample_rate: 44100.5 }])).adapters.listDevices()).kind).toBe('contract_violation')
     expect((await make(ok(summary({ audio_duration_ms: -1 }))).adapters.stopSession({ session_id: SESSION_ID })).kind).toBe('contract_violation')
     expect((await make(ok(probeBody({ native_sample_rate: 2 ** 60 }))).adapters.probeDevice({ device_name: null, host_api: null, duration_ms: 1500 })).kind).toBe('contract_violation')
   })
@@ -126,11 +143,11 @@ describe('bodies', () => {
     expect(r).toEqual({ kind: 'ok', label: 200, data: summary() })
   })
 
-  it('extra fields are dropped from the pack list, device list and session', async () => {
+  it('extra fields are dropped from the device list and session', async () => {
     const r = await make(ok([{ ...device('A'), color: 'red' }])).adapters.listDevices()
     expect(r.kind === 'ok' && Object.keys(r.data[0] ?? {}).sort()).toEqual(['default_sample_rate', 'host_api', 'is_default', 'max_input_channels', 'name'])
     const s = await make(ok({ active: true, current: { ...sessionStarted(), extra: 1 }, more: 2 })).adapters.getSessionState()
-    expect(s.kind === 'ok' && Object.keys(s.data.current ?? {}).sort()).toEqual(['direction', 'log_path', 'log_text', 'partials_enabled', 'pivot_used', 'session_id', 'tier'])
+    expect(s.kind === 'ok' && Object.keys(s.data.current ?? {}).sort()).toEqual(['active_lane_id', 'lanes', 'log_path', 'log_text', 'partials_enabled', 'session_id', 'tier'])
   })
 })
 
@@ -142,13 +159,13 @@ describe('what is sent has exactly the contract fields', () => {
     expect(Object.keys(t.http.calls[0]?.body as object).sort()).toEqual(['device_name', 'duration_ms', 'host_api'])
   })
 
-  it('session_request (nested audio_source and direction) with the long start timeout', async () => {
+  it('session_request (nested audio_source and lanes) with the long start timeout', async () => {
     const t = make(ok(sessionStarted()))
     await t.adapters.startSession({ ...request, extra: 1 } as never)
     const body = t.http.calls[0]?.body as Record<string, unknown>
-    expect(Object.keys(body).sort()).toEqual(['direction', 'log_text', 'source'])
+    expect(Object.keys(body).sort()).toEqual(['lanes', 'log_text', 'source'])
     expect(Object.keys(body.source as object).sort()).toEqual(['device_name', 'file_path', 'host_api', 'kind', 'realtime_factor'])
-    expect(Object.keys(body.direction as object).sort()).toEqual(['source_lang', 'target_lang'])
+    expect(Object.keys((body.lanes as object[])[0] as object).sort()).toEqual(['source_lang', 'target_langs'])
     expect(t.http.calls[0]?.timeoutMs).toBe(60000)
   })
 

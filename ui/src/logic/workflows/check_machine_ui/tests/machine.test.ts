@@ -4,8 +4,8 @@ import { CHECK_MACHINE_UI_CONFIGS as CFG } from '../configs'
 import { createCheckMachineUiRouters } from '../routers'
 import { createCheckMachineUiServices } from '../services'
 import type { MachineView } from '../entities'
-import { sentenceForError } from '../../../shared/results'
-import { FakeHttp, MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
+import { sentenceForErrorKey } from '../../../shared/results'
+import { FakeHttp, MESSAGES, errorBody, labelled, ok, unreachable, sentenceOf } from '../../../shared/tests/fakes'
 import type { HttpCall } from '../../../shared/tests/fakes'
 import type { Transport } from '../../../shared/resources'
 
@@ -150,7 +150,7 @@ describe('Services: the start-up path (plan U-002 Q4, silent since U-006e)', () 
 
   it('409 from assess -> rejected with the "try again after the session stops" sentence', async () => {
     const t = build((c) => (c.path === '/machine/profile' ? ok(profile()) : labelled(409, errorBody('ERR_CONFLICT'))))
-    expect(await t.routers.ensureProfile()).toMatchObject({ kind: 'rejected', code: 'ERR_CONFLICT', message: CFG.errorMessages.ERR_CONFLICT })
+    expect(await t.routers.ensureProfile()).toMatchObject({ kind: 'rejected', code: 'ERR_CONFLICT', message: sentenceOf(CFG.errorMessages.ERR_CONFLICT) })
   })
 
   it('a failed attempt can be retried', async () => {
@@ -192,6 +192,6 @@ describe('Services: the start-up path (plan U-002 Q4, silent since U-006e)', () 
   it('every error code the endpoints declare has a sentence (its own, or the layer table), never the contract-violation text', () => {
     const codes = new Set<string>()
     for (const ep of Object.values(CFG.endpoints)) for (const label of Object.values(ep.labels)) if (label !== 'ok') codes.add(label)
-    for (const code of codes) expect(sentenceForError(code, CFG.errorMessages, MESSAGES), code).not.toBe(MESSAGES.contractViolation)
+    for (const code of codes) expect(sentenceForErrorKey(code, CFG.errorMessages, MESSAGES), code).not.toBe(MESSAGES.contractViolation)
   })
 })

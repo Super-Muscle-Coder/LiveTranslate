@@ -1,12 +1,13 @@
 // Configs of `choose_session`: static data only. Main imports the values (R14).
 import type { NoticeCodeName } from '../../shared/frames'
+import type { TextKey } from '../../shared/i18n/translator'
 import type { ProbeSeverity } from './entities'
 
 const IMPLICIT = { '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as const
 
 export const CHOOSE_SESSION_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.inspect_audio_input.endpoints.list_devices
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.inspect_audio_input.endpoints.list_devices
     listDevices: {
       method: 'GET',
       path: '/audio/devices',
@@ -14,28 +15,28 @@ export const CHOOSE_SESSION_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.inspect_audio_input.endpoints.probe_device
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.inspect_audio_input.endpoints.probe_device
     probeDevice: {
       method: 'POST',
       path: '/audio/probe',
       timeoutMs: 10000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '424': 'ERR_DEVICE_UNAVAILABLE', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.manage_packs.endpoints.list_installed_http
-    listPacks: {
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.manage_packs.endpoints.get_language_support
+    getLanguageSupport: {
       method: 'GET',
-      path: '/packs',
+      path: '/packs/languages',
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.get_session_state
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.get_session_state
     getSessionState: {
       method: 'GET',
       path: '/session/current',
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.start_session
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.start_session
     startSession: {
       method: 'POST',
       path: '/session/start',
@@ -52,7 +53,7 @@ export const CHOOSE_SESSION_CONFIGS = {
         ...IMPLICIT,
       } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.stop_session
+    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.stop_session
     stopSession: {
       method: 'POST',
       path: '/session/stop',
@@ -60,14 +61,16 @@ export const CHOOSE_SESSION_CONFIGS = {
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '404': 'ERR_NOT_FOUND', ...IMPLICIT } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v1.2.0 formats.id / language_code / session_started
+  // [CONTRACT] data_schema.yaml v2.0.0 formats.id / language_code / session_started
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
   languageCodePattern: '^[a-z]{2}$',
-  // [UI-ONLY] id of a direction option: source and target language code ("vi>en")
-  directionIdPattern: '^[a-z]{2}>[a-z]{2}$',
-  // [CONTRACT] data_schema.yaml v1.2.0 audio_source: a microphone source always has realtime_factor 1.0
+  // [CONTRACT] data_schema.yaml v2.0.0 shared_values.max_lanes (compared with the YAML by a test): the most languages of a conversation
+  maxLanes: 2,
+  // [UI-ONLY] a conversation needs at least two languages
+  minConversationLanguages: 2,
+  // [CONTRACT] data_schema.yaml v2.0.0 audio_source: a microphone source always has realtime_factor 1.0
   microphoneRealtimeFactor: 1.0,
-  // [CONTRACT] data_schema.yaml v1.2.0 probe_request: duration_ms is 1000 to 2000
+  // [CONTRACT] data_schema.yaml v2.0.0 probe_request: duration_ms is 1000 to 2000
   probeDurationMs: 1500,
 
   // [UI-ONLY] POST /session/start answers 503 until the machine profile is applied: apply it and try this many more times
@@ -78,21 +81,13 @@ export const CHOOSE_SESSION_CONFIGS = {
   // [UI-ONLY] level meter: -60 dBFS is empty, 0 dBFS is full
   meterFloorDbfs: -60,
   // [UI-ONLY] presentation
-  displayLocale: 'vi',
-  numberFractionDigits: 1,
-  defaultDeviceLabel: 'Micro mặc định của hệ thống',
   arrow: '→',
-  subtitlesOnlyLabel: 'Chỉ phụ đề',
-  noDirectionText:
-    'Chưa có gói nhận dạng giọng nói nên chưa chọn được chiều dịch. Hãy cài lại ứng dụng.',
-  runningText: 'Đang chạy',
-  stopTexts: {
-    user_stop: 'Đã dừng phiên.',
-    source_ended: 'Phiên đã dừng vì nguồn âm thanh kết thúc.',
-    error: 'Phiên đã dừng vì có lỗi.',
-  },
+  conversationArrow: '⇄',
+  languageSeparator: ', ',
   // What a notice says about the session (data_schema session_notice). One entry for each notice_code.
   noticeEffects: {
+    lane_ready: 'none',
+    lane_switched: 'none',
     session_ready: 'running',
     source_ended: 'ended',
     session_stopped: 'ended',
@@ -107,43 +102,46 @@ export const CHOOSE_SESSION_CONFIGS = {
     translation_failed: 'ended',
   } as Record<NoticeCodeName, 'running' | 'ended' | 'none'>,
 
+  // Sentences are keys of the dictionary (logic/shared/i18n); Services read them when they build a view.
+  stopTexts: {
+    user_stop: 'session.stop.user_stop',
+    source_ended: 'session.stop.source_ended',
+    error: 'session.stop.error',
+  } as Record<'user_stop' | 'source_ended' | 'error', TextKey>,
   probeTexts: {
-    ok: { severity: 'ok', text: 'Micro thu được tiếng bình thường.' },
-    digital_silence: {
-      severity: 'problem',
-      text: 'Micro không thu được chút tiếng nào. Thường là do Windows đang chặn quyền micro, hoặc micro bị tắt tiếng.',
-    },
-    too_quiet: {
-      severity: 'warning',
-      text: 'Tiếng thu được quá nhỏ. Hãy nói to hơn, lại gần micro hoặc tăng âm lượng micro trong Windows.',
-    },
-    open_failed: {
-      severity: 'problem',
-      text: 'Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra.',
-    },
-  } as Record<'ok' | 'digital_silence' | 'too_quiet' | 'open_failed', { severity: ProbeSeverity; text: string }>,
+    ok: { severity: 'ok', text: 'session.probe.ok' },
+    digital_silence: { severity: 'problem', text: 'session.probe.digital_silence' },
+    too_quiet: { severity: 'warning', text: 'session.probe.too_quiet' },
+    open_failed: { severity: 'problem', text: 'session.probe.open_failed' },
+  } as Record<'ok' | 'digital_silence' | 'too_quiet' | 'open_failed', { severity: ProbeSeverity; text: TextKey }>,
   // plan U-004 L1: the probe results that come with the Windows permission guide
   probeGuides: { ok: false, digital_silence: true, too_quiet: false, open_failed: true } as Record<
     'ok' | 'digital_silence' | 'too_quiet' | 'open_failed',
     boolean
   >,
+  defaultDeviceLabel: 'session.device.default' as TextKey,
+  subtitlesOnlyLabel: 'session.subtitles_only' as TextKey,
+  noLanguageText: 'session.no_language' as TextKey,
+  runningText: 'session.running' as TextKey,
+  runningWithText: 'session.running_with' as TextKey,
+  listeningText: 'session.listening' as TextKey,
+  conversationLockedText: 'session.conversation.locked' as TextKey,
   // plan U-004 L3: said next to the "Thử micro" button, always (a probe made in silence can still read "ok")
-  probeReminder: 'Hãy nói bình thường trong lúc thử.',
-  bluetoothNote:
-    'Micro có vẻ chất lượng thấp. Thử micro có dây.',
+  probeReminder: 'session.probe.reminder' as TextKey,
+  bluetoothNote: 'session.probe.bluetooth' as TextKey,
 
   // [UI-ONLY] one sentence for each error code declared by the endpoints above
   errorMessages: {
-    ERR_VALIDATION: 'Engine không chấp nhận lựa chọn này vì sai định dạng.',
-    ERR_PACK_MISSING: 'Chưa có gói ngôn ngữ cho chiều dịch này. Hãy chọn chiều khác.',
-    ERR_CONFLICT: 'Đang có một phiên chạy rồi. Hãy dừng phiên đó trước.',
-    ERR_PACK_INVALID: 'Gói ngôn ngữ bị hỏng hoặc không nạp được. Hãy cài lại ứng dụng.',
-    ERR_DEVICE_UNAVAILABLE: 'Có thể Windows đang chặn quyền micro, hoặc micro đang bận hay đã rút ra.',
-    ERR_NOT_READY: 'Máy chưa được kiểm tra xong nên chưa bắt đầu phiên được. Hãy thử lại sau ít giây.',
-    ERR_NOT_FOUND: 'Không còn phiên nào đang chạy với mã này.',
-    ERR_UNAUTHORIZED: 'Engine từ chối mã phiên. Hãy mở lại giao diện bằng địa chỉ mới do engine in ra.',
-    ERR_INTERNAL: 'Engine báo lỗi nội bộ.',
-  } as Record<string, string>,
+    ERR_VALIDATION: 'session.error.validation',
+    ERR_PACK_MISSING: 'session.error.pack_missing',
+    ERR_CONFLICT: 'session.error.conflict',
+    ERR_PACK_INVALID: 'session.error.pack_invalid',
+    ERR_DEVICE_UNAVAILABLE: 'session.error.device_unavailable',
+    ERR_NOT_READY: 'session.error.not_ready',
+    ERR_NOT_FOUND: 'session.error.not_found',
+    ERR_UNAUTHORIZED: 'error.ERR_UNAUTHORIZED',
+    ERR_INTERNAL: 'session.error.internal',
+  } as Record<string, TextKey>,
 } as const
 
 export type ChooseSessionConfigs = typeof CHOOSE_SESSION_CONFIGS

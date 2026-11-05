@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react'
 import { Alert, Button, ExternalLink, Notice, StepList } from '../../kit'
 import type { GuideContent } from '../../logic/workflows/choose_session/routers'
+import { useText } from '../i18n'
 import { useLogic } from '../logic_context'
 import { useNativeAvailable } from './use_native_available'
 
 // The microphone cannot be used and the logic tier knows how to turn the Windows permission on: one warning with one button.
 // In the application window the button opens the Windows page through the bridge (the browser would ask what to do with
-// `ms-settings:`); in a browser it is the link. The steps are closed under "Làm thủ công".
+// `ms-settings:`); in a browser it is the link. The steps are closed under "Do it by hand" (notice.manual).
 export function MicBlockedAlert({ guide, message }: { guide: GuideContent; message: string }) {
   const { nativeDialogs } = useLogic()
+  const { t } = useText()
   const native = useNativeAvailable()
   const [failure, setFailure] = useState<string | null>(null)
 
@@ -29,7 +31,7 @@ export function MicBlockedAlert({ guide, message }: { guide: GuideContent; messa
             <ExternalLink href={guide.linkHref} label={guide.linkLabel} />
           )
         }
-        moreLabel="Làm thủ công"
+        moreLabel={t('notice.manual')}
       >
         <StepList steps={guide.steps} />
       </Alert>

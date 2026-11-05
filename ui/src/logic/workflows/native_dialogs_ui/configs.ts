@@ -1,4 +1,5 @@
 // Configs of `native_dialogs_ui`: static data only. Main imports the values (R14).
+import type { TextKey } from '../../shared/i18n/translator'
 const BRIDGE_LABELS = { '200': 'ok', '500': 'ERR_INTERNAL' } as Record<string, string>
 
 export const NATIVE_DIALOGS_UI_CONFIGS = {
@@ -13,8 +14,8 @@ export const NATIVE_DIALOGS_UI_CONFIGS = {
   microphonePrivacyTarget: 'microphone_privacy',
 
   // [UI-ONLY] one sentence per operation; the bridge's own message is never shown (it may be English text or hold a path)
-  dialogFailedText: 'Không mở được hộp chọn của Windows. Hãy thử lại; nếu vẫn không được, khởi động lại ứng dụng.',
-  settingsFailedText: 'Không mở được Cài đặt của Windows. Hãy mở thủ công theo các bước ở trên.',
+  dialogFailedText: 'native.dialog_failed' as TextKey,
+  settingsFailedText: 'native.settings_failed' as TextKey,
 } as const
 
 export type NativeDialogsUiConfigs = typeof NATIVE_DIALOGS_UI_CONFIGS

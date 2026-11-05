@@ -1,4 +1,6 @@
 // Test doubles and contract-shaped sample data shared by the tests of the interface workflows.
+import { createTranslator } from '../i18n/translator'
+import type { ResultMessages } from '../results'
 import type { DownloadTransport, FileDownloader, HttpClient, NativeChannel, NativeDialogsPort, NativePick, Transport } from '../resources'
 
 export type HttpCall = { method: string; path: string; query: Record<string, string> | null; body: unknown; timeoutMs: number }
@@ -86,11 +88,17 @@ export const labelled = (label: number, body: unknown): Transport => ({ kind: 'r
 export const unreachable: Transport = { kind: 'unreachable', reason: 'refused' }
 export const errorBody = (code: string) => ({ code, message: 'server text', details: null })
 
-export const MESSAGES = {
+// The tests of the workflows read Vietnamese sentences (the interface language of the test environment): text() is the real vi dictionary.
+export const TEST_TRANSLATOR = createTranslator('vi')
+
+export const MESSAGES: ResultMessages = {
+  text: (key, params) => TEST_TRANSLATOR.t(key, params),
+  languageName: (code) => TEST_TRANSLATOR.languageName(code),
+  language: () => TEST_TRANSLATOR.language(),
   unreachable: 'MSG_UNREACHABLE',
   timedOut: 'MSG_TIMEOUT',
   guides: {
-    micPermission: { title: 'GUIDE_TITLE', steps: ['GUIDE_STEP_1', 'GUIDE_STEP_2'], linkLabel: 'GUIDE_LINK', linkHref: 'ms-settings:privacy-microphone', note: 'GUIDE_NOTE' },
+    micPermission: { title: 'GUIDE_TITLE', steps: ['GUIDE_STEP_1', 'GUIDE_STEP_2'], linkLabel: 'GUIDE_LINK', linkHref: 'ms-settings:privacy-microphone' },
   },
   errors: {
     ERR_VALIDATION: 'COMMON_ERR_VALIDATION',
@@ -118,11 +126,16 @@ export const MESSAGES = {
   },
 }
 
+// The sentence of a Configs key that the table may not have (noUncheckedIndexedAccess); a missing key shows as MISSING and fails the test.
+export const sentenceOf = (key: string | undefined): string => (key === undefined ? 'MISSING' : MESSAGES.text(key as Parameters<typeof MESSAGES.text>[0]))
 export const SESSION_ID = 's20261025T090000-a1b2'
 
 export const userSettings = (over: Record<string, unknown> = {}) => ({
   ui_language: 'vi',
   direction: { source_lang: 'vi', target_lang: 'en' },
+  session_mode: 'one_way',
+  conversation_languages: [],
+  read_language: null,
   input_device_name: null,
   input_host_api: null,
   subtitle_font_scale: 1.5,
@@ -135,8 +148,8 @@ export const userSettings = (over: Record<string, unknown> = {}) => ({
 
 export const sessionStarted = (over: Record<string, unknown> = {}) => ({
   session_id: SESSION_ID,
-  direction: { source_lang: 'vi', target_lang: 'en' },
-  pivot_used: false,
+  lanes: [{ lane_id: 1, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true }],
+  active_lane_id: 1,
   partials_enabled: true,
   tier: 'minimum',
   log_path: 'logs/x.jsonl',

@@ -4,7 +4,7 @@ import { createExportDiagnosticsUiAdapters } from '../adapters'
 import { EXPORT_DIAGNOSTICS_UI_CONFIGS as CFG } from '../configs'
 import { createExportDiagnosticsUiRouters } from '../routers'
 import { createExportDiagnosticsUiServices } from '../services'
-import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok } from '../../../shared/tests/fakes'
+import { FakeDownloader, FakeHttp, FakeNativePort, MESSAGES, errorBody, labelled, ok, sentenceOf } from '../../../shared/tests/fakes'
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -35,7 +35,7 @@ describe('with the bridge: the dialog decides where the bundle goes', () => {
     expect(t.http.calls).toHaveLength(2)
     expect(t.http.calls[1]?.body).toEqual({ target_path: 'D:\\Reports\\my-bundle.zip' })
     expect(Object.keys(t.http.calls[1]?.body as object)).toEqual(['target_path'])
-    expect(r).toEqual({ kind: 'ok', view: { text: CFG.savedText('my-bundle.zip') } })
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text('support.saved', { file: 'my-bundle.zip' }) } })
     expect(JSON.stringify(r)).not.toContain('Reports')
     expect(t.downloader.calls).toEqual([])
   })
@@ -61,7 +61,7 @@ describe('with the bridge: the dialog decides where the bundle goes', () => {
     const adapters = createExportDiagnosticsUiAdapters({ http, downloader: new FakeDownloader(), native }, CFG)
     const routers = createExportDiagnosticsUiRouters(createExportDiagnosticsUiServices(adapters, CFG, MESSAGES))
     await routers.createBundle()
-    expect(await routers.download()).toMatchObject({ kind: 'rejected', code: 'ERR_VALIDATION', message: CFG.errorMessages.ERR_VALIDATION })
+    expect(await routers.download()).toMatchObject({ kind: 'rejected', code: 'ERR_VALIDATION', message: sentenceOf(CFG.errorMessages.ERR_VALIDATION) })
   })
 
   it('before any bundle was made there is nothing to save: refused, the dialog is not opened', async () => {
@@ -79,7 +79,7 @@ describe('without the bridge (a browser): the old download path is untouched', (
     expect(t.native.picks).toEqual([])
     expect(t.downloader.saved).toEqual(['diagnostics-20261031T100000.zip'])
     expect(t.http.calls).toHaveLength(1)
-    expect(r).toEqual({ kind: 'ok', view: { text: CFG.downloadedText('diagnostics-20261031T100000.zip') } })
+    expect(r).toEqual({ kind: 'ok', view: { text: MESSAGES.text('support.downloaded', { file: 'diagnostics-20261031T100000.zip' }) } })
   })
 
   it('the bridge appearing later switches the very next save to the dialog (availability is not remembered)', async () => {

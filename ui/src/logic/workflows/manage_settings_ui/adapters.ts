@@ -3,6 +3,7 @@ import {
   classifyResponse,
   readBoolean,
   readEnum,
+  readList,
   readNullableString,
   readNumber,
   readObject,
@@ -14,6 +15,7 @@ import type { ManageSettingsUiConfigs } from './configs'
 import type { UserSettings } from './entities'
 
 const THEMES = ['light', 'dark', 'system'] as const
+const SESSION_MODES = ['one_way', 'conversation'] as const
 
 export function createManageSettingsUiAdapters(resources: { http: HttpClient; visibility: VisibilitySource }, cfg: ManageSettingsUiConfigs) {
   const languagePattern = new RegExp(cfg.languageCodePattern)
@@ -30,6 +32,14 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
     if (!source.ok) return source
     const target = readPattern(dir.value, 'target_lang', `${p}.direction`, languagePattern)
     if (!target.ok) return target
+    const mode = readEnum(o.value, 'session_mode', p, SESSION_MODES)
+    if (!mode.ok) return mode
+    const conversation = readList(o.value.conversation_languages, `${p}.conversation_languages`, (item, ip): Read<string> =>
+      typeof item === 'string' && languagePattern.test(item) ? { ok: true, value: item } : { ok: false, reason: `${ip}: wrong format` },
+    )
+    if (!conversation.ok) return conversation
+    const read = o.value.read_language === null ? ({ ok: true, value: null } as const) : readPattern(o.value, 'read_language', p, languagePattern)
+    if (!read.ok) return read
     const device = readNullableString(o.value, 'input_device_name', p)
     if (!device.ok) return device
     const hostApi = readNullableString(o.value, 'input_host_api', p)
@@ -49,6 +59,9 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
       value: {
         ui_language: uiLanguage.value,
         direction: { source_lang: source.value, target_lang: target.value },
+        session_mode: mode.value,
+        conversation_languages: conversation.value,
+        read_language: read.value,
         input_device_name: device.value,
         input_host_api: hostApi.value,
         subtitle_font_scale: scale.value,
@@ -74,10 +87,13 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
 
     async saveSettings(input: UserSettings): Promise<CallResult<UserSettings>> {
       const ep = cfg.endpoints.saveSettings
-      // Exactly the contract's nine fields, nothing else.
+      // Exactly the contract's twelve fields, nothing else.
       const body = {
         ui_language: input.ui_language,
         direction: { source_lang: input.direction.source_lang, target_lang: input.direction.target_lang },
+        session_mode: input.session_mode,
+        conversation_languages: [...input.conversation_languages],
+        read_language: input.read_language,
         input_device_name: input.input_device_name,
         input_host_api: input.input_host_api,
         subtitle_font_scale: input.subtitle_font_scale,

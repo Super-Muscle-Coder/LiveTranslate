@@ -19,10 +19,9 @@ import type { ChooseSessionConfigs } from './configs'
 import type {
   AudioDevice,
   Direction,
-  EngineType,
-  InstalledPack,
+  LanguageSupport,
+  LaneInfo,
   MicProbeResult,
-  PackKind,
   ProbeRequest,
   SessionRef,
   SessionRequest,
@@ -33,10 +32,7 @@ import type {
 } from './entities'
 
 const TIERS: readonly TierName[] = ['below_minimum', 'minimum', 'recommended']
-const PACK_KINDS: readonly PackKind[] = ['vad', 'asr', 'mt']
-const ENGINE_TYPES: readonly EngineType[] = ['silero_vad', 'sherpa_offline_transducer', 'sherpa_streaming', 'ct2_seq2seq']
 const PROBE_STATUSES = ['ok', 'digital_silence', 'too_quiet', 'open_failed'] as const
-const INTEGRITY = ['ok', 'not_verified', 'failed'] as const
 const END_REASONS = ['user_stop', 'source_ended', 'error'] as const
 
 export function createChooseSessionAdapters(
@@ -104,49 +100,35 @@ export function createChooseSessionAdapters(
     }
   }
 
-  function readInstalledPack(x: unknown, path: string): Read<InstalledPack> {
-    const o = readObject(x, path)
+  function readLanguageCode(item: unknown, p: string): Read<string> {
+    return typeof item === 'string' && languagePattern.test(item) ? { ok: true, value: item } : { ok: false, reason: `${p}: wrong format` }
+  }
+
+  function readLanguageSupport(x: unknown): Read<LanguageSupport> {
+    const p = 'language_support'
+    const o = readObject(x, p)
     if (!o.ok) return o
-    const packId = readString(o.value, 'pack_id', path)
-    if (!packId.ok) return packId
-    const version = readString(o.value, 'version', path)
-    if (!version.ok) return version
-    const kind = readEnum(o.value, 'kind', path, PACK_KINDS)
-    if (!kind.ok) return kind
-    const languages = readList(o.value.languages, `${path}.languages`, (item, p): Read<string> =>
-      typeof item === 'string' && languagePattern.test(item) ? { ok: true, value: item } : { ok: false, reason: `${p}: wrong format` },
-    )
-    if (!languages.ok) return languages
-    const directions = readList(o.value.directions, `${path}.directions`, readDirection)
-    if (!directions.ok) return directions
-    const engineType = readEnum(o.value, 'engine_type', path, ENGINE_TYPES)
-    if (!engineType.ok) return engineType
-    const minTier = readEnum(o.value, 'min_tier', path, TIERS)
-    if (!minTier.ok) return minTier
-    const size = readInteger(o.value, 'size_bytes', path, 0)
-    if (!size.ok) return size
-    const integrity = readEnum(o.value, 'integrity', path, INTEGRITY)
-    if (!integrity.ok) return integrity
-    const license = readString(o.value, 'license_name', path)
-    if (!license.ok) return license
-    const bundled = readBoolean(o.value, 'bundled', path)
-    if (!bundled.ok) return bundled
-    return {
-      ok: true,
-      value: {
-        pack_id: packId.value,
-        version: version.value,
-        kind: kind.value,
-        languages: languages.value,
-        directions: directions.value,
-        engine_type: engineType.value,
-        min_tier: minTier.value,
-        size_bytes: size.value,
-        integrity: integrity.value,
-        license_name: license.value,
-        bundled: bundled.value,
-      },
-    }
+    const speech = readList(o.value.speech_languages, `${p}.speech_languages`, readLanguageCode)
+    if (!speech.ok) return speech
+    const reachable = readList(o.value.reachable, `${p}.reachable`, readDirection)
+    if (!reachable.ok) return reachable
+    return { ok: true, value: { speech_languages: speech.value, reachable: reachable.value } }
+  }
+
+  function readLaneInfo(x: unknown, p: string): Read<LaneInfo> {
+    const o = readObject(x, p)
+    if (!o.ok) return o
+    const laneId = readInteger(o.value, 'lane_id', p, 1)
+    if (!laneId.ok) return laneId
+    const source = readPattern(o.value, 'source_lang', p, languagePattern)
+    if (!source.ok) return source
+    const targets = readList(o.value.target_langs, `${p}.target_langs`, readLanguageCode)
+    if (!targets.ok) return targets
+    const pivot = readBoolean(o.value, 'pivot_used', p)
+    if (!pivot.ok) return pivot
+    const ready = readBoolean(o.value, 'ready', p)
+    if (!ready.ok) return ready
+    return { ok: true, value: { lane_id: laneId.value, source_lang: source.value, target_langs: targets.value, pivot_used: pivot.value, ready: ready.value } }
   }
 
   function readSessionStarted(x: unknown, path: string): Read<SessionStarted> {
@@ -154,10 +136,11 @@ export function createChooseSessionAdapters(
     if (!o.ok) return o
     const sessionId = readPattern(o.value, 'session_id', path, sessionIdPattern)
     if (!sessionId.ok) return sessionId
-    const direction = readDirection(o.value.direction, `${path}.direction`)
-    if (!direction.ok) return direction
-    const pivot = readBoolean(o.value, 'pivot_used', path)
-    if (!pivot.ok) return pivot
+    const lanes = readList(o.value.lanes, `${path}.lanes`, readLaneInfo)
+    if (!lanes.ok) return lanes
+    if (lanes.value.length < 1 || lanes.value.length > cfg.maxLanes) return { ok: false, reason: `${path}.lanes: wrong number of lanes` }
+    const activeLane = readNullableInteger(o.value, 'active_lane_id', path, 1)
+    if (!activeLane.ok) return activeLane
     const partials = readBoolean(o.value, 'partials_enabled', path)
     if (!partials.ok) return partials
     const tier = readEnum(o.value, 'tier', path, TIERS)
@@ -170,8 +153,8 @@ export function createChooseSessionAdapters(
       ok: true,
       value: {
         session_id: sessionId.value,
-        direction: direction.value,
-        pivot_used: pivot.value,
+        lanes: lanes.value,
+        active_lane_id: activeLane.value,
         partials_enabled: partials.value,
         tier: tier.value,
         log_path: logPath.value,
@@ -244,10 +227,10 @@ export function createChooseSessionAdapters(
       return classifyResponse(TAG, 'probe_device', ep.labels, t, readMicProbeResult)
     },
 
-    async listPacks(): Promise<CallResult<InstalledPack[]>> {
-      const ep = cfg.endpoints.listPacks
+    async getLanguageSupport(): Promise<CallResult<LanguageSupport>> {
+      const ep = cfg.endpoints.getLanguageSupport
       const t = await resources.http.send(ep.method, ep.path, { query: null, body: null, timeoutMs: ep.timeoutMs })
-      return classifyResponse(TAG, 'list_installed', ep.labels, t, (b) => readList(b, 'installed_pack_list', readInstalledPack))
+      return classifyResponse(TAG, 'get_language_support', ep.labels, t, readLanguageSupport)
     },
 
     async getSessionState(): Promise<CallResult<SessionState>> {
@@ -266,7 +249,7 @@ export function createChooseSessionAdapters(
           file_path: input.source.file_path,
           realtime_factor: input.source.realtime_factor,
         },
-        direction: { source_lang: input.direction.source_lang, target_lang: input.direction.target_lang },
+        lanes: input.lanes.map((lane) => ({ source_lang: lane.source_lang, target_langs: [...lane.target_langs] })),
         log_text: input.log_text,
       }
       const t = await resources.http.send(ep.method, ep.path, { query: null, body, timeoutMs: ep.timeoutMs })
