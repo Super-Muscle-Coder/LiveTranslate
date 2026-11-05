@@ -1,0 +1,21 @@
+# Đợt 26c (CLOUD, vá sau audit 25c): E-014c ∥ B-007. Soạn 05/11/2026. Hợp đồng 2.0.0.
+# Dùng: check_scope.py --lanes-file .plans/lanes/wave26c.toml <lệnh> (cần Python >= 3.11; không có thì dùng git diff --name-only <nhánh gốc>...HEAD).
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-014c]
+title = "E-014c (cloud): làm test dừng đồng thời xác định (không phụ thuộc thời gian)"
+allow = ["engine/tests/translate_live/**", "results/engine/e014c_*"]
+
+[lanes.B-007]
+title = "B-007 (cloud): đồng bộ bench/configs/shared_values.toml với hợp đồng 2.0.0"
+allow = ["bench/configs/**", "bench/tests/**", "results/bench/b007_*"]
