@@ -16,6 +16,7 @@ import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/
 import type { MicIssue } from './mic_access'
 import { recordStateOf } from './record_state'
 import { useListen } from './use_listen'
+import { useReadLanguage } from './use_read_language'
 import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
 
@@ -306,6 +307,19 @@ function copyFeedbackOf(result: BoardViewResult<CopyView> | null): { done: boole
   }
 }
 
+// The language the subtitles are read in: only the languages of the session, one at a time. Nothing for a one-way session.
+function ReadLanguageChoice({ session, settings }: { session: Setup['session']; settings: ReturnType<typeof useSession>['subtitles']['settings'] }) {
+  const { t } = useText()
+  const { view, choose, refusal } = useReadLanguage(session, settings)
+  if (view === null) return null
+  return (
+    <Stack gap="sm">
+      <SegmentedControl label={t('session.read.label')} options={view.options.map((o) => ({ value: o.code, label: o.label }))} value={view.selected} onChange={choose} />
+      {refusal === null || refusal.kind === 'ok' ? null : <Notice tone="warning" message={refusal.message} />}
+    </Stack>
+  )
+}
+
 export function SessionPage() {
   const { t } = useText()
   const { setup, subtitles } = useSession()
@@ -323,6 +337,7 @@ export function SessionPage() {
       <Heading text={t('session.heading')} visuallyHidden />
       <ControlStrip page={setup} board={board} speaking={speaking} />
       <StatusLive text={announcement} hidden />
+      <ReadLanguageChoice session={setup.session} settings={settings} />
       <SettingsNotice settings={settings} onRetry={() => void reloadSettings()} />
       {copied.failure === null ? null : <Notice tone="warning" message={copied.failure} />}
       <Panel

@@ -6,6 +6,7 @@ import type {
   LanguageListView,
   ListenView,
   ProbeView,
+  ReadLanguageView,
   SessionView,
   SetupView,
   StartDraft,
@@ -67,6 +68,11 @@ export function createChooseSessionRouters(services: ChooseSessionServices, lang
       return services.setActiveLane(laneId)
     },
 
+    // What a conversation can be read in, and what it is read in (a pure question).
+    readLanguageView(saved: string | null, uiLanguage: string): ReadLanguageView {
+      return services.readLanguageView(saved !== null && languagePattern.test(saved) ? saved : null, uiLanguage)
+    },
+
     // The button of a language was pressed: hear it, or stop hearing it when it is the one heard. Not ready = nothing happens.
     pressLane(laneId: number): Promise<ViewResult<ListenView>> {
       if (!Number.isInteger(laneId) || laneId < 1) return Promise.resolve(services.rejectInput({ laneId: 'violates_type_constraint' }))
@@ -116,6 +122,7 @@ export type {
   OneWayView,
   ProbeSeverity,
   ProbeView,
+  ReadLanguageView,
   SessionMode,
   SessionView,
   SetupView,

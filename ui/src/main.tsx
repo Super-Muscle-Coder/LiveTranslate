@@ -319,6 +319,7 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
       resultMessages,
     ),
     new RegExp(SHOW_SUBTITLES_CONFIGS.sessionIdPattern),
+    new RegExp(SHOW_SUBTITLES_CONFIGS.languageCodePattern),
   )
   const chooseSession = createChooseSessionRouters(
     createChooseSessionServices(

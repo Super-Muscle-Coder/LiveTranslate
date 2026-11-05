@@ -173,6 +173,8 @@ export const TEXTS_VI = {
   "session.lane.listen_aria": "Nghe {language}",
   "session.lane.group_aria": "Ngôn ngữ đang nghe",
   "session.lane.waiting": "Đang chuẩn bị",
+  "subtitles.pending": "Đang chờ bản dịch",
+  "session.read.label": "Đọc phụ đề bằng",
 } as const
 
 export type TextKey = keyof typeof TEXTS_VI

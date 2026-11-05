@@ -114,6 +114,7 @@ import type {
   ListenView,
   OneWayView,
   ProbeView,
+  ReadLanguageView,
   SessionMode,
   SessionRequest,
   SessionView,
@@ -608,6 +609,15 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     // refused here with no call: the engine's 409 only guards against a wrong call.
     setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
       return queued(() => switchTo(laneId))
+    },
+
+    // The languages a running conversation can be read in, and the one it is read in: the saved one when the session has it, else the
+    // interface language when the session has it, else the language of the first lane (plan U-007b D5). A pure question, no call.
+    readLanguageView(saved: string | null, uiLanguage: string): ReadLanguageView {
+      if (currentSessionId === null || currentLanes === null || currentLanes.length < 2) return null
+      const all = sessionLanguages()
+      const selected = saved !== null && all.includes(saved) ? saved : all.includes(uiLanguage) ? uiLanguage : (all[0] ?? '')
+      return { options: all.map(languageOption), selected }
     },
 
     // The person pressed the button of a language (or its number): the language not heard yet becomes the one heard; the one heard

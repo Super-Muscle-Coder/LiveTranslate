@@ -175,4 +175,6 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "session.lane.listen_aria": "Listen to {language}",
   "session.lane.group_aria": "Language being heard",
   "session.lane.waiting": "Preparing",
+  "subtitles.pending": "Waiting for the translation",
+  "session.read.label": "Read subtitles in",
 }

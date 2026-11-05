@@ -249,6 +249,13 @@ export type StopView = {
   text: string
 }
 
+// The language a conversation is read in, and the languages to read it in (those of the session). null when the session has one language
+// or none runs (one way is read as it comes).
+export type ReadLanguageView = {
+  options: LanguageOptionView[]
+  selected: string
+} | null
+
 // What a switch of the language heard gives back.
 export type ListenView = {
   // the choice the engine confirmed: the lane id heard now, null = no language

@@ -94,6 +94,7 @@ export function createManageSettingsUiServices(
     const fontScale = safeScale(s.subtitle_font_scale)
     return {
       uiLanguage: s.ui_language,
+      readLanguage: s.read_language,
       fontScale,
       fontScaleText: `${Math.round(fontScale * cfg.fontScale.percentScale)}%`,
       theme: s.subtitle_theme,
@@ -229,6 +230,11 @@ export function createManageSettingsUiServices(
       const result = await change('uiLanguage', (current) => ({ ...current, ui_language: code }))
       if (result.kind === 'ok' && isUiLanguage(result.view.uiLanguage)) language.set(result.view.uiLanguage)
       return result
+    },
+
+    // U-007b D5: the language a conversation is read in (null = back to the default). Saved by the engine like every setting.
+    setReadLanguage(code: string | null): Promise<ViewResult<SettingsView>> {
+      return change('readLanguage', (current) => ({ ...current, read_language: code }))
     },
 
     // At start-up: the saved language, when it is one the application has. Anything else leaves the browser's language in place.

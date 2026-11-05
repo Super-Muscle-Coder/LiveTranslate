@@ -18,6 +18,7 @@ afterEach(() => {
 const FONT = { percent: 100, min: 50, max: 300, step: 10, percentScale: 100 }
 const view = (over: Partial<SettingsView> = {}): SettingsView => ({
   uiLanguage: 'vi',
+  readLanguage: null,
   fontScale: 1,
   fontScaleText: '100%',
   theme: 'system',

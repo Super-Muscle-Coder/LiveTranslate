@@ -33,7 +33,7 @@ function build(over: { cfg?: typeof CFG; ackSent?: boolean } = {}) {
   })
   const cfg = over.cfg ?? CFG
   const services = createShowSubtitlesServices(adapters, cfg, MESSAGES)
-  const routers = createShowSubtitlesRouters(services, new RegExp(cfg.sessionIdPattern))
+  const routers = createShowSubtitlesRouters(services, new RegExp(cfg.sessionIdPattern), new RegExp(cfg.languageCodePattern))
   const views: SubtitleBoardView[] = []
   routers.subscribe((v) => views.push(v))
   const last = () => views[views.length - 1] as SubtitleBoardView
