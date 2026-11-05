@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BundleView, DownloadView, ExportDiagnosticsUiRouters, ViewResult } from '../../../../logic/workflows/export_diagnostics_ui/routers'
+import { testInterfaceText } from '../../../../tests/interface_text_support'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
 import { fakeNativeDialogs } from '../../../tests/fake_native_dialogs'
@@ -17,7 +18,7 @@ function mount(download: () => Promise<ViewResult<DownloadView | null>>) {
     createBundle: vi.fn(async () => ({ kind: 'ok' as const, view: bundle })),
     download: vi.fn(download),
   }
-  const routers = { exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters, nativeDialogs: fakeNativeDialogs({ available: true }).routers } as unknown as LogicRouters
+  const routers = { exportDiagnostics: exportDiagnostics as unknown as ExportDiagnosticsUiRouters, nativeDialogs: fakeNativeDialogs({ available: true }).routers, interfaceText: testInterfaceText() } as unknown as LogicRouters
   render(
     <LogicContext.Provider value={routers}>
       <DiagnosticsPage />

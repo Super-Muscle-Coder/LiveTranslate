@@ -37,6 +37,8 @@ const FILES = walk(SRC).filter((f) => !isTest(rel(f)))
 const HIDDEN_PAGE_FILES = new Set([
   'screens/pages/packs/PacksPage.tsx',
   'screens/pages/connection_status/ConnectionStatusPage.tsx',
+  // the diagnostics page: hidden, not translated yet (U-007b translates it when it comes back)
+  'screens/pages/diagnostics/DiagnosticsPage.tsx',
   'logic/workflows/manage_packs_ui/configs.ts',
   'logic/workflows/connect_engine/configs.ts',
   'logic/workflows/export_diagnostics_ui/configs.ts',
