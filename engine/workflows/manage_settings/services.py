@@ -80,7 +80,7 @@ class ManageSettingsService:
         if raw is None:
             return default_settings(self._config)
         try:
-            return settings_from_dict(raw, self._config)
+            return settings_from_dict(raw, self._config, from_file=True)
         except SettingsInvalid:
             self._warn_once("settings file has the wrong shape; using defaults")
             return default_settings(self._config)

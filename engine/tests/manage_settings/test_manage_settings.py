@@ -15,6 +15,7 @@ def test_defaults_when_no_file(tmp_path):
     assert code == 200
     assert body == {
         "ui_language": "vi", "direction": {"source_lang": "vi", "target_lang": "en"},
+        "session_mode": "one_way", "conversation_languages": [], "read_language": None,
         "input_device_name": None, "input_host_api": None, "subtitle_font_scale": 1.0,
         "subtitle_theme": "system", "show_source_line": True, "measurement_mode": False, "glossary_enabled": True,
     }

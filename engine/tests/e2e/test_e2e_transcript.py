@@ -48,7 +48,7 @@ def test_transcript_after_a_five_minute_session_matches_the_log(ws_env, tmp_path
     repeats = 25
     wav = splice(sources * repeats, tmp_path / "long.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": REALTIME_FACTOR},
-               "direction": VI_EN, "log_text": False}
+               "lanes": [{"source_lang": "vi", "target_langs": ["en"]}], "log_text": False}
     with running_server(routers, make_config(), token=TOKEN) as (server, _):
         status, started = http_json(server, "POST", "/session/start", request, token=TOKEN)
         assert status == 200, started

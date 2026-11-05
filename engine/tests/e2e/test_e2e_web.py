@@ -36,6 +36,7 @@ MAIN_PY = ENGINE_DIR / "main.py"
 LISTENING = re.compile(r"^listening: http://127\.0\.0\.1:(\d+)/#api=http%3A%2F%2F127\.0\.0\.1%3A\1&token=([A-Za-z0-9_-]+)$")
 TUNING = {"asr_threads": 1, "mt_threads": 2, "partials_enabled": True, "partial_interval_min_ms": 500, "partial_interval_max_ms": 1500}
 VI_EN = {"source_lang": "vi", "target_lang": "en"}
+LANE_VI_EN = {"source_lang": "vi", "target_langs": ["en"]}  # session_request.lanes (hợp đồng 2.0.0)
 POLL_S = 0.25
 SESSION_TIMEOUT_S = 180
 IS_WINDOWS = sys.platform == "win32"
@@ -120,7 +121,7 @@ def test_web_engine_process_end_to_end(tmp_path):
         assert status == 200 and content_type.startswith("text/html")  # chưa biên dịch ui: trang chẩn đoán (hoặc index.html nếu đã có)
         # Hợp đồng: chưa gọi POST /machine/assess thì chưa có hồ sơ máy: 503 ERR_NOT_READY. Đây là hành vi đúng, không phải lỗi.
         request = {"source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
-                   "direction": VI_EN, "log_text": False}
+                   "lanes": [LANE_VI_EN], "log_text": False}
         status, _, raw = first.request("POST", "/session/start", body=request)
         assert status == 503 and json.loads(raw)["code"] == "ERR_NOT_READY"
         assert first.request("GET", "/session/current")[2] == b'{"active":false,"current":null}'
@@ -210,7 +211,7 @@ def test_session_start_is_503_until_assess_then_a_real_session_runs(web_env, tmp
     routers, models, _ = web_env
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
-               "direction": VI_EN, "log_text": False}
+               "lanes": [LANE_VI_EN], "log_text": False}
     with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
         status, body = http_json(server, "POST", "/session/start", request)
         assert status == 503 and body["code"] == "ERR_NOT_READY"
@@ -247,10 +248,10 @@ def test_session_over_http_with_real_routers(ready_env, tmp_path):
     routers, models, _ = ready_env
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
-               "direction": VI_EN, "log_text": False}
+               "lanes": [LANE_VI_EN], "log_text": False}
     with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
         status, started = http_json(server, "POST", "/session/start", request)
-        assert status == 200 and started["direction"] == VI_EN and started["tier"] in ("below_minimum", "minimum", "recommended"), started
+        assert status == 200 and started["lanes"][0]["source_lang"] == "vi" and started["lanes"][0]["target_langs"] == ["en"] and started["active_lane_id"] == 1 and started["tier"] in ("below_minimum", "minimum", "recommended"), started
         assert http_json(server, "GET", "/session/current")[1]["active"] is True
         status, conflict = http_json(server, "POST", "/session/start", request)
         assert status == 409 and conflict["code"] == "ERR_CONFLICT"
@@ -272,7 +273,7 @@ def test_second_start_while_the_first_is_still_loading_is_a_conflict(ready_env, 
     routers, models, _ = ready_env
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 8.0},
-               "direction": VI_EN, "log_text": False}
+               "lanes": [LANE_VI_EN], "log_text": False}
     results: dict = {}
     with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
         first = threading.Thread(target=lambda: results.update(first=http_json(server, "POST", "/session/start", request)))
@@ -350,7 +351,7 @@ def test_diagnostics_exported_during_a_real_measurement_session_contain_no_text(
     routers, models, _ = ready_env
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
-               "direction": VI_EN, "log_text": True}
+               "lanes": [LANE_VI_EN], "log_text": True}
     with running_server(routers, make_config(), token="tok-e2e-web") as (server, _):
         status, started = http_json(server, "POST", "/session/start", request)
         assert status == 200, started

@@ -125,7 +125,7 @@ def test_real_session_reaches_two_websocket_clients_in_seq_order_and_render_ack_
     routers, models, log_dir = ws_env
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 2.0},
-               "direction": VI_EN, "log_text": False}
+               "lanes": [{"source_lang": "vi", "target_langs": ["en"]}], "log_text": False}
     with running_server(routers, make_config(), token=TOKEN) as (server, _):
         client = WsClient(server.port, subtitles_target("e2e-ui", "0", token=TOKEN))
         other = WsClient(server.port, subtitles_target("e2e-ui-2", "0", token=TOKEN))
@@ -196,7 +196,7 @@ def test_real_session_blocks_removal_of_its_packs_and_announces_session_stopped_
     packs_dir = Path(__import__("os").environ["LT_PACKS_DIR"])
     wav = splice(vi_wavs(str(models)), tmp_path / "in.wav")
     request = {"source": {"kind": "file", "device_name": None, "host_api": None, "file_path": str(wav), "realtime_factor": 1.0},
-               "direction": VI_EN, "log_text": True}
+               "lanes": [{"source_lang": "vi", "target_langs": ["en"]}], "log_text": True}
     in_use = ("mt-envit5", "asr-vi-zipformer", "vad-silero")
     with running_server(routers, make_config(), token=TOKEN) as (server, _):
         client = WsClient(server.port, subtitles_target("e2e-stop", "0", token=TOKEN))

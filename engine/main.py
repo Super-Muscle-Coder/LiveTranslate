@@ -278,6 +278,31 @@ class _Parser(argparse.ArgumentParser):
         raise UsageError(message)
 
 
+LOCALE_NAME_MAX_LENGTH = 85  # LOCALE_NAME_MAX_LENGTH của Windows (ký tự, gồm ký tự kết thúc)
+
+
+def _read_os_locale_name() -> str | None:
+    if sys.platform == "win32":
+        import ctypes
+
+        buffer = ctypes.create_unicode_buffer(LOCALE_NAME_MAX_LENGTH)
+        written = ctypes.windll.kernel32.GetUserDefaultLocaleName(buffer, LOCALE_NAME_MAX_LENGTH)
+        return buffer.value if written > 0 else None
+    import locale
+
+    return locale.getlocale()[0]
+
+
+def detect_system_locale(reader=None) -> str | None:
+    """Tên ngôn ngữ hiển thị của hệ điều hành (ví dụ 'vi-VN') cho ManageSettingsConfig.system_locale; None nếu không xác định hoặc đọc lỗi.
+    reader tiêm được để test (E-014b Việc 4)."""
+    try:
+        name = (reader or _read_os_locale_name)()
+    except Exception:
+        return None
+    return name if isinstance(name, str) and name.strip() else None
+
+
 def read_toml(path: Path) -> dict:
     with open(path, "rb") as f:
         return tomllib.load(f)
@@ -457,6 +482,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     settings = ManageSettingsRouter(
         ManageSettingsConfig.from_values(
             env.settings_file, shared["subtitle_font_scale_range"], settings_adapters.read_workflow_configs(),
+            system_locale=detect_system_locale(),
         )
     )
     translate = TranslateTextRouter(

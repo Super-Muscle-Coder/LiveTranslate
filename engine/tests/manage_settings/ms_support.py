@@ -17,6 +17,9 @@ with open(Path(__file__).resolve().parents[2] / "configs" / "shared_values.toml"
 VALID = {
     "ui_language": "vi",
     "direction": {"source_lang": "vi", "target_lang": "en"},
+    "session_mode": "conversation",
+    "conversation_languages": ["vi", "en"],
+    "read_language": "en",
     "input_device_name": "Mic A",
     "input_host_api": "MME",
     "subtitle_font_scale": 1.5,
@@ -33,10 +36,10 @@ def valid(**changes) -> dict:
     return value
 
 
-def make_config(path: Path, **overrides) -> ManageSettingsConfig:
-    return ManageSettingsConfig.from_values(str(path), FONT_SCALE_RANGE, {**read_workflow_configs(), **overrides})
+def make_config(path: Path, system_locale: str | None = None, **overrides) -> ManageSettingsConfig:
+    return ManageSettingsConfig.from_values(str(path), FONT_SCALE_RANGE, {**read_workflow_configs(), **overrides}, system_locale)
 
 
-def make_router(tmp_path: Path, **overrides) -> tuple[ManageSettingsRouter, Path]:
+def make_router(tmp_path: Path, system_locale: str | None = None, **overrides) -> tuple[ManageSettingsRouter, Path]:
     path = tmp_path / "settings.json"
-    return ManageSettingsRouter(make_config(path, **overrides)), path
+    return ManageSettingsRouter(make_config(path, system_locale, **overrides)), path
