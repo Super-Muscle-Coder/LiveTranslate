@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-04#E014a
-# last_updated_at: 2026-11-04T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -43,6 +43,9 @@
 #       Nạp mô hình chạy dưới _load_lock, KHÔNG dưới _lock của bảng lần chạy: nếu không, nạp làn hai (vài giây) chặn accept của làn một và capture_audio rơi chunk.
 #       Bộ nhớ đệm không bỏ bản mô hình đang có lần chạy giữ (bỏ rồi nạp lại sẽ thành hai bản sao). VAD giữ trạng thái luồng nên mỗi lần chạy có bộ riêng;
 #       phần dùng chung là mô hình nhận dạng. Mỗi mô hình bọc _GuardedModel (khóa giải mã theo mô hình).
+#   - id: recognize_speech-EXP-E014b
+#     content: >
+#       E-014b: bỏ segment_id_source: bộ đếm segment_id MỘT cho cả phiên, mọi làn, do chính workflow giữ (_own_ids, dọn khi lần chạy cuối của phiên end). C4/R1-03: lần chạy đã end mà luồng nền còn sống sau end_join_timeout_ms được xếp vào _lingering; _evict coi mô hình của nó là đang dùng tới khi luồng thật sự dừng. Phiên sau có thể dùng chung mô hình đó vì mọi mô hình trong bộ nhớ đệm là _GuardedModel (khóa giải mã riêng).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -145,6 +148,9 @@
 #       lần chạy dùng chung CÙNG một mô hình (v2 không xảy ra; đã tuần tự hóa bằng _GuardedModel), số luồng OS với mô hình thật, bench: decode_ms_pattern của bench
 #       (khớp chặt '^decode_ms=(\d+\.\d)$') sẽ từ chối detail có ';lane=' nên bench cần cập nhật cùng hợp đồng 2.0.0 (ngoài làn này).
 #     written_at: 2026-11-04
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

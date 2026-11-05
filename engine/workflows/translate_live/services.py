@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-04#E014a
-# last_updated_at: 2026-11-04T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -55,6 +55,9 @@
 #       E-014a: phiên vẫn một làn: lane_id = SINGLE_LANE_ID = 1 dựng từ direction; sau begin_recognition gọi set_lane_gate(active_lane_id = 1) rồi mới start_capture.
 #       segment_id toàn phiên do translate_live cấp (allocate_segment_id, một bộ đếm mỗi phiên, dọn khi phiên/đoạn hiệu chuẩn kết thúc); Main trao hàm này cho
 #       recognize_speech làm đối số có tên. translate_sentence trả list[translated_segment] (một phần tử mỗi đích); display_item CHƯA có lane_id (thuộc E-014b).
+#   - id: translate_live-EXP-E014b
+#     content: >
+#       E-014b: phiên có N làn (session_request.lanes, 1..max_lanes từ shared_values). _plan_lanes hỏi manage_packs đường dịch cho MỌI đích của MỌI làn trước khi mở nhật ký hay nạp gì (thiếu gói: 404 ngay). Làn 1 nạp đồng bộ rồi set_lane_gate(1) rồi start_capture; các làn còn lại nạp ở luồng nền (translate-live-lane-<mã>-<n>), xong thì ready=true và notice lane_ready (detail 'lane=N'). Làn nền nạp lỗi: KHÔNG có nhãn hợp đồng riêng nên làn ở lại ready=false, chỉ ghi session_error (detail 'lane_load_failed=N:<mã>') và cảnh báo stderr; phiên và làn 1 không bị ảnh hưởng. Mỗi làn có đích dịch có hàng đợi và luồng dịch riêng; segment_id do recognize_speech cấp (một bộ đếm cả phiên), translate_live KHÔNG cấp số (đã bỏ allocate_segment_id, EXP-E014a cũ không còn đúng ở điểm này). set_active_lane giữ lane_lock: 404 phiên/làn không có, 409 phiên không chạy hoặc làn chưa ready hoặc recognize_speech từ chối cổng; cùng làn đang nghe thì 200 im lặng; đổi được thì set_lane_gate, notice lane_switched, log session.lane_switched (value_ms = đồng hồ đơn điệu từ lúc nhận lệnh tới lúc cổng đổi). Dừng: stop_capture -> chờ luồng nạp nền -> end_recognition theo thứ tự làn (mỗi cái chốt nốt câu dở) -> accepting=False -> xả hàng dịch theo thứ tự làn -> end_translation theo thứ tự làn. R1-01: capture_audio báo mic_lost kèm detail 'internal_error' (luồng thu chết) thì _fail(announce=False): phiên kết thúc error/ERR_INTERNAL, không thêm nhãn mới.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -207,6 +210,9 @@
 #       E-014a-code. Không thêm set_active_lane, language_support, session_request.lanes, display_item.lane_id, HTTP: thuộc E-014b. allocate_segment_id là phương thức của Router
 #       nhưng KHÔNG phải điểm giao tiếp của hợp đồng (Main nối trực tiếp), cần Orchestrator xem lại khi mở E-014b. Test hợp đồng của translate_live còn đỏ có chủ đích (6).
 #     written_at: 2026-11-04
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

@@ -2,10 +2,13 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-11-04#E014a
-# last_updated_at: 2026-11-04T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
-# EXPERIENCES: []
+# EXPERIENCES:
+#   - id: main-EXP-E014b
+#     content: >
+#       E-014b: Main đọc max_lanes từ shared_values (TranslateLiveConfig.from_values(..., max_lanes=)), đọc ngôn ngữ hiển thị hệ điều hành bằng detect_system_locale() (GetUserDefaultLocaleName trên Windows, locale.getlocale() nơi khác; lỗi -> None) rồi trao cho ManageSettingsConfig.system_locale. Không còn trao segment_id_source cho recognize_speech.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -187,6 +190,9 @@
 #   - content: >
 #       E-014a-code: recognize_speech nhận segment_id_source = translate_live.allocate_segment_id (qua live.target, ràng muộn) và PipelinePorts có set_lane_gate = recognize.set_lane_gate.
 #     written_at: 2026-11-04
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

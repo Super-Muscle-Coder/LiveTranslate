@@ -2,8 +2,8 @@
 # workflow: publish_subtitles
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-02#E012
-# last_updated_at: 2026-11-02T15:00:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: publish_subtitles-EXP-001
@@ -43,6 +43,9 @@
 #       Chỉ câu chốt + bản dịch của _transcript_session; bản tin (kể cả notice) của session_id khác xóa kho; dừng phiên không xóa.
 #       Cập nhật trong _publish (cùng khóa với _seq) nên get_transcript chụp messages và last_seq nhất quán. Giới hạn transcript_max_messages
 #       (deque maxlen): đầy thì bỏ cũ nhất và truncated = true. Chỉ RAM, không vào nhật ký (quy ước 6); message_sent không đổi.
+#   - id: publish_subtitles-EXP-E014b
+#     content: >
+#       E-014b: display_item mang lane_id (kiểm số nguyên >= 1 ở Routers), notice_code thêm lane_ready, lane_switched. Khóa chống chữ tạm/chốt vẫn là (session_id, segment_id) vì segment_id duy nhất toàn phiên; transcript giữ mọi làn.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -84,6 +87,9 @@
 #       kết nối sớm nhất thỏa điều kiện; hết hạn -> 503. notice_code thêm session_stopped. Lượt hỏi giờ trước phiên ghi
 #       clock_offset_estimated với session_id null.
 #     written_at: 2026-10-27
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

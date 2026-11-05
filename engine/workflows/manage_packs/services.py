@@ -2,10 +2,13 @@
 # workflow: manage_packs
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
-# EXPERIENCES: []
+# EXPERIENCES:
+#   - id: manage_packs-EXP-E014b
+#     content: >
+#       E-014b: get_language_support (GET /packs/languages) suy từ manifest của gói đã cài và dùng được, cùng luật loại trừ với resolve_route: speech_languages = ngôn ngữ của gói nhận dạng dùng được khi có ít nhất một gói VAD dùng được; reachable = mọi (nguồn nghe được, đích) khác nhau mà _mt_hops thành công (trực tiếp hoặc qua tiếng Anh); đích duyệt trong tập ngôn ngữ xuất hiện ở các gói dịch. Không ngôn ngữ nào ghi cứng (quy ước 5).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -63,6 +66,9 @@
 #       và khi nhập: hai lần hỏi (sau khi đọc manifest, và ngay trước khi đổi tên trong _install). Lối vào trả nhãn khác 200 ->
 #       RuntimeError (500), không đoán. Nhập gói mới vẫn được khi có phiên. cli import-pack không truyền hàm: luôn rỗng.
 #     written_at: 2026-10-27
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
