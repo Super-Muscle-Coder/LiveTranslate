@@ -1,0 +1,36 @@
+# Đợt 25c (CLOUD): E-014b-code ∥ U-007b ∥ B-006, ba làn song song trên cloud. Soạn 05/11/2026. Hợp đồng 2.0.0 (làm rõ 05/11, cùng số phiên bản).
+# Dùng: check_scope.py --lanes-file .plans/lanes/wave25c.toml <lệnh> (cần Python >= 3.11; không có thì dùng git diff --name-only origin/master...HEAD).
+# Ngoại lệ B-006: làn ghi thêm scripts/log_tools/** (cùng một biểu thức chính quy; một phiên nhỏ, cả hai chỗ phải đổi cùng nhau).
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-014b]
+title = "E-014b-code (cloud): translate_live N làn, set_active_lane, language_support, nợ audit E-014a. KHÔNG G0, KHÔNG đo, KHÔNG gói thật"
+allow = [
+  "engine/**",
+  "results/engine/e014b_*",
+]
+
+[lanes.U-007b]
+title = "U-007b (cloud): màn hội thoại, ngôn ngữ đọc, sao chép, nhập gói trong Cài đặt, dịch trang ẩn"
+allow = [
+  "ui/**",
+  "results/ui/u007b_*",
+]
+
+[lanes.B-006]
+title = "B-006 (cloud): bench và log_tools chấp nhận detail decode_ms có đuôi ;lane=N"
+allow = [
+  "bench/**",
+  "scripts/log_tools/**",
+  "results/bench/b006_*",
+]
