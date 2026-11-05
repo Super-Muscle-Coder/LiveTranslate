@@ -217,3 +217,93 @@ describe('the page opened again, or the connection came back, in the middle of a
     expect(r.kind === 'ok' && r.view.session.listenOptions.map((o) => [o.ready, o.listening])).toEqual([[true, true], [false, false]])
   })
 })
+
+describe('pressLane / pressPosition / pressNext (D2, D3)', () => {
+  const bodies = (t: Awaited<ReturnType<typeof running>>) => t.calls('/session/lane').map((c) => (c.body as { lane_id: number | null }).lane_id)
+
+  it('pressLane: a language not heard becomes the one heard; pressing the one heard switches everything off', async () => {
+    const t = await running({ ready2: true })
+    await t.routers.pressLane(2)
+    expect(t.last().listenOptions.map((o) => o.listening)).toEqual([false, true])
+    await t.routers.pressLane(2)
+    expect(t.last().listenOptions.map((o) => o.listening)).toEqual([false, false])
+    expect(t.last().listeningText).toBe(MESSAGES.text(CFG.notListeningText))
+    expect(bodies(t)).toEqual([2, null])
+  })
+
+  it('pressLane on a language that is not ready: no call at all', async () => {
+    const t = await running({ ready2: false })
+    const r = await t.routers.pressLane(2)
+    expect(r.kind).toBe('ok')
+    expect(t.calls('/session/lane')).toHaveLength(0)
+  })
+
+  it('pressPosition: the N-th language; the number of the one heard turns it off; a number beyond the languages, or a language not ready, does nothing', async () => {
+    const t = await running({ ready2: true })
+    await t.routers.pressPosition(2)
+    expect(bodies(t)).toEqual([2])
+    await t.routers.pressPosition(2)
+    expect(bodies(t)).toEqual([2, null])
+    await t.routers.pressPosition(1)
+    expect(bodies(t)).toEqual([2, null, 1])
+    await t.routers.pressPosition(3)
+    await t.routers.pressPosition(9)
+    expect(bodies(t)).toEqual([2, null, 1])
+    const slow = await running({ ready2: false })
+    await slow.routers.pressPosition(2)
+    expect(slow.calls('/session/lane')).toHaveLength(0)
+  })
+
+  it('pressPosition with something that is not a position is rejected before any call', async () => {
+    const t = await running({ ready2: true })
+    for (const bad of [0, -2, 1.5, Number.NaN]) expect((await t.routers.pressPosition(bad)).kind).toBe('rejected')
+    expect(t.calls('/session/lane')).toHaveLength(0)
+  })
+
+  it('pressNext: from nobody -> the first ready; then round the ready ones and back; a language not ready is skipped', async () => {
+    const t = await running({ ready2: true, active: null })
+    await t.routers.pressNext()
+    await t.routers.pressNext()
+    await t.routers.pressNext()
+    expect(bodies(t)).toEqual([1, 2, 1])
+    const slow = await running({ ready2: false, active: null })
+    await slow.routers.pressNext()
+    await slow.routers.pressNext() // the only ready one is already heard: nothing to move to
+    expect(bodies(slow)).toEqual([1])
+    expect(slow.last().listenOptions.map((o) => o.listening)).toEqual([true, false])
+  })
+
+  it('pressNext: nothing is ready (nobody heard) -> no call', async () => {
+    const t = build({ start: () => ok(sessionStarted({ lanes: lanes(false).map((l) => ({ ...l, ready: false })), active_lane_id: null })) })
+    await t.routers.prepare()
+    await t.routers.start(conversation(['vi', 'en']))
+    await t.routers.pressNext()
+    expect(t.calls('/session/lane')).toHaveLength(0)
+  })
+
+  it('a one-way session: Space, a number and a button do nothing', async () => {
+    const t = build()
+    await t.routers.prepare()
+    await t.routers.start({ deviceId: '', mode: 'one_way', sourceLang: 'vi', targetLang: 'en', conversationLanguages: [] })
+    await t.routers.pressNext()
+    await t.routers.pressPosition(1)
+    await t.routers.pressLane(1)
+    expect(t.calls('/session/lane')).toHaveLength(0)
+  })
+
+  it('presses made together are done one after another, each judged by the state the one before left', async () => {
+    const t = await running({ ready2: true, active: null })
+    await Promise.all([t.routers.pressNext(), t.routers.pressNext(), t.routers.pressNext()])
+    expect(bodies(t)).toEqual([1, 2, 1])
+  })
+
+  it('a refused switch (409) keeps the old choice and the next press still works', async () => {
+    let n = 0
+    const t = await running({ ready2: true, lane: (c) => (++n === 1 ? labelled(409, errorBody('ERR_CONFLICT')) : ok({ active_lane_id: (c.body as { lane_id: number }).lane_id })) })
+    const first = await t.routers.pressLane(2)
+    expect(first.kind).toBe('rejected')
+    expect(t.last().listenOptions.map((o) => o.listening)).toEqual([true, false])
+    await t.routers.pressLane(2)
+    expect(t.last().listenOptions.map((o) => o.listening)).toEqual([false, true])
+  })
+})

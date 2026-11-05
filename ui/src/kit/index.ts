@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-05#U007b
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -180,6 +180,10 @@ export { Slider } from './components/Slider/Slider'
 export type { SliderProps } from './components/Slider/Slider'
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl'
 export type { SegmentOption, SegmentedControlProps } from './components/SegmentedControl/SegmentedControl'
+export { ChoiceToggles } from './components/ChoiceToggles/ChoiceToggles'
+export type { ChoiceToggle, ChoiceTogglesProps } from './components/ChoiceToggles/ChoiceToggles'
+export { PageKeys } from './components/PageKeys/PageKeys'
+export type { PageKeysProps } from './components/PageKeys/PageKeys'
 export { Switch } from './components/Switch/Switch'
 export type { SwitchProps } from './components/Switch/Switch'
 export { AlertDialog } from './components/AlertDialog/AlertDialog'

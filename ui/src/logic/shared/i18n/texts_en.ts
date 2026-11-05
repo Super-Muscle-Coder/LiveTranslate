@@ -172,4 +172,7 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "session.lane.error.internal": "The engine reported an internal error while changing the language being heard.",
   "session.lane.not_ready": "This language is not ready yet.",
   "session.lane.none": "Not listening",
+  "session.lane.listen_aria": "Listen to {language}",
+  "session.lane.group_aria": "Language being heard",
+  "session.lane.waiting": "Preparing",
 }

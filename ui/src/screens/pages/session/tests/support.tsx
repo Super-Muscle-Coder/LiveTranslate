@@ -220,6 +220,9 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     probe: fakes.probe ?? vi.fn(async () => ({ kind: 'ok', view: probeView() })),
     start: fakes.start ?? vi.fn(async () => ({ kind: 'ok', view: running })),
     stop: fakes.stop ?? vi.fn(async () => ({ kind: 'ok', view: { text: 'Đã dừng phiên. 4 câu đã chốt.' } satisfies StopView })),
+    pressLane: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
+    pressPosition: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
+    pressNext: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
     subscribeLanguages: vi.fn(() => () => undefined),
     evaluateConversation: vi.fn((selected: readonly string[]) => conversationOf(selected)),
     subscribeSession: vi.fn((l: (v: SessionView) => void) => {

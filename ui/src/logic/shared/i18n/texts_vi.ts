@@ -170,6 +170,9 @@ export const TEXTS_VI = {
   "session.lane.error.internal": "Engine báo lỗi nội bộ khi đổi ngôn ngữ đang nghe.",
   "session.lane.not_ready": "Ngôn ngữ này chưa sẵn sàng.",
   "session.lane.none": "Không nghe",
+  "session.lane.listen_aria": "Nghe {language}",
+  "session.lane.group_aria": "Ngôn ngữ đang nghe",
+  "session.lane.waiting": "Đang chuẩn bị",
 } as const
 
 export type TextKey = keyof typeof TEXTS_VI

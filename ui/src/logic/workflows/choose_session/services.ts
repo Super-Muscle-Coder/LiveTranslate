@@ -411,6 +411,36 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     return match[1] === 'none' ? 'none' : Number(match[1])
   }
 
+  // One POST /session/lane for the language to hear (null = none). Refuses what the engine would answer 409/404 to, with no call (D2).
+  async function switchTo(laneId: number | null): Promise<ViewResult<ListenView>> {
+    if (currentSessionId === null || currentLanes === null) return laneFailureOf({ kind: 'declared_error', label: 404, error: { code: 'ERR_NOT_FOUND', message: '', details: null } })
+    if (laneId !== null) {
+      const lane = currentLanes.find((l) => l.lane_id === laneId)
+      if (lane === undefined) return rejectInput({ laneId: 'not_in_list' })
+      if (!lane.ready) return rejectInput({ laneId: 'not_in_list' })
+    }
+    const sessionId = currentSessionId
+    const r = await adapters.setActiveLane({ session_id: sessionId, lane_id: laneId })
+    if (r.kind !== 'ok') return laneFailureOf(r)
+    if (currentSessionId === sessionId) {
+      currentActiveLane = r.data.active_lane_id
+      emitSession()
+    }
+    return { kind: 'ok', view: { activeLaneId: r.data.active_lane_id, listeningText: listeningSentence() } }
+  }
+
+  // Switches are done one at a time.
+  let queue: Promise<unknown> = Promise.resolve()
+  function queued<T>(run: () => Promise<T>): Promise<T> {
+    const next = queue.then(run, run)
+    queue = next.catch(() => undefined)
+    return next
+  }
+
+  function unchanged(): ViewResult<ListenView> {
+    return { kind: 'ok', view: { activeLaneId: currentActiveLane, listeningText: listeningSentence() } }
+  }
+
   // The one-way choice that can still be used: the saved one, else the first language heard with its first target.
   function initialOneWay(savedSource: string | null, savedTarget: string | null): { source: string; target: string } {
     const view = oneWayView()
@@ -576,21 +606,45 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
     // The person chooses the language to hear (laneId) or none (null). A language that is not ready, or not in the session, is
     // refused here with no call: the engine's 409 only guards against a wrong call.
-    async setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
-      if (currentSessionId === null || currentLanes === null) return systemRejection({ code: 'ERR_NOT_FOUND', message: '', details: null }, text(cfg.laneErrorMessages.ERR_NOT_FOUND ?? cfg.errorMessages.ERR_NOT_FOUND ?? cfg.runningText))
-      if (laneId !== null) {
-        const lane = currentLanes.find((l) => l.lane_id === laneId)
-        if (lane === undefined) return rejectInput({ laneId: 'not_in_list' })
-        if (!lane.ready) return rejectInput({ laneId: 'not_in_list' })
-      }
-      const sessionId = currentSessionId
-      const r = await adapters.setActiveLane({ session_id: sessionId, lane_id: laneId })
-      if (r.kind !== 'ok') return laneFailureOf(r)
-      if (currentSessionId === sessionId) {
-        currentActiveLane = r.data.active_lane_id
-        emitSession()
-      }
-      return { kind: 'ok', view: { activeLaneId: r.data.active_lane_id, listeningText: listeningSentence() } }
+    setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
+      return queued(() => switchTo(laneId))
+    },
+
+    // The person pressed the button of a language (or its number): the language not heard yet becomes the one heard; the one heard
+    // is switched off (nobody listens). Presses are done one after another, each one judged by the state the previous one left.
+    // A language that is not ready, or not in the session, is left alone: no call, no complaint (D2).
+    pressLane(laneId: number): Promise<ViewResult<ListenView>> {
+      return queued(() => {
+        const lane = currentLanes === null || currentLanes.length < 2 ? undefined : currentLanes.find((l) => l.lane_id === laneId)
+        if (lane === undefined || !lane.ready) return Promise.resolve(unchanged())
+        return switchTo(lane.lane_id === currentActiveLane ? null : lane.lane_id)
+      })
+    },
+
+    // The N-th language of the session (1 = the first), by the number key.
+    pressPosition(position: number): Promise<ViewResult<ListenView>> {
+      return queued(() => {
+        const lane = currentLanes === null || currentLanes.length < 2 ? undefined : currentLanes[position - 1]
+        if (lane === undefined || !lane.ready) return Promise.resolve(unchanged())
+        return switchTo(lane.lane_id === currentActiveLane ? null : lane.lane_id)
+      })
+    },
+
+    // The next language that is ready after the one heard, round and back to the first; from "nobody listens" the first one that is ready.
+    // When no other language is ready nothing changes.
+    pressNext(): Promise<ViewResult<ListenView>> {
+      return queued(() => {
+        const all = currentLanes
+        if (all === null || all.length < 2) return Promise.resolve(unchanged())
+        const heard = all.findIndex((l) => l.lane_id === currentActiveLane)
+        for (let step = 1; step <= all.length; step += 1) {
+          const candidate = all[(heard + step + all.length) % all.length]
+          if (candidate === undefined || !candidate.ready) continue
+          if (candidate.lane_id === currentActiveLane) break
+          return switchTo(candidate.lane_id)
+        }
+        return Promise.resolve(unchanged())
+      })
     },
 
     subscribeLanguages(listener: (view: LanguageListView) => void): () => void {
