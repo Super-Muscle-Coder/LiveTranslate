@@ -25,7 +25,7 @@ const isTest = (r: string) => /(^|\/)tests\//.test(r) || /\.test\.(ts|tsx)$/.tes
 function codeOf(text: string): string {
   return text
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .split('\n')
+    .split(/\r?\n/)
     .map((line) => line.replace(/(^|\s)\/\/.*$/, '$1'))
     .join('\n')
 }
