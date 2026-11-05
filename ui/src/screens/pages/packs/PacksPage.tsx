@@ -154,7 +154,8 @@ function LicensesBlock({ page }: { page: PacksPageState }) {
   }
 }
 
-export function PacksPage() {
+// `embedded`: the page sits inside another one (Settings > Advanced), which already has the heading of the page.
+export function PacksPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useText()
   const page = usePacks()
   const native = useNativeAvailable()
@@ -163,7 +164,7 @@ export function PacksPage() {
   const removeOk = page.removeResult?.kind === 'ok' ? page.removeResult.view.text : null
   return (
     <>
-      <Heading text={t('packs.page.title')} visuallyHidden />
+      {embedded ? null : <Heading text={t('packs.page.title')} visuallyHidden />}
       <Text text={t('packs.page.intro')} muted />
       <Stack gap="sm" direction="row">
         <FilePicker

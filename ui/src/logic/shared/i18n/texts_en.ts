@@ -282,4 +282,5 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "packs.confirm.yes": "Remove the pack",
   "packs.confirm.no": "Keep it",
   "packs.licenses.heading": "Licenses",
+  "settings.advanced": "Advanced",
 }

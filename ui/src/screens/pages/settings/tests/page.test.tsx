@@ -391,6 +391,7 @@ describe('visible text of the settings page', () => {
     'Hỗ trợ': '(name) title of the card',
     'SUPPORT-NORMAL': '(sentence) one line, true to the contract (U-006b R4)',
     'Lưu tệp báo lỗi…': '(name) of the one button',
+    'Nâng cao': '(name) of the closed section that holds the language packs (U-007b 5.1)',
   }
 
   it('normal: no page title, no description under the switch, the colour group is icons only', async () => {

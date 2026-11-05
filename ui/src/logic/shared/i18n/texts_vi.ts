@@ -280,6 +280,7 @@ export const TEXTS_VI = {
   "packs.confirm.yes": "Gỡ gói",
   "packs.confirm.no": "Giữ lại",
   "packs.licenses.heading": "Giấy phép",
+  "settings.advanced": "Nâng cao",
 } as const
 
 export type TextKey = keyof typeof TEXTS_VI
