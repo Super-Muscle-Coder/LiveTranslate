@@ -159,6 +159,24 @@ def test_a_decode_ms_detail_out_of_shape_is_422(world, detail):
     assert label == 422 and body["details"] == "decode_ms"
 
 
+@pytest.mark.parametrize("suffix", ["", ";lane=1", ";lane=2"])
+def test_a_decode_ms_detail_with_or_without_lane_gives_the_same_value(world, suffix):
+    stack, dataset, tmp = world
+    rows = [ev("final_emitted", "asr", 12_000, segment_id=1, stream_ms=3050, value_ms=150.0, text="a", detail=f"decode_ms=42.5{suffix}")]
+    run = write_run(tmp, "lane-decode", dataset, STANDARD_OFFSETS, [], extra_events=rows)
+    score = score_of(stack, run, dataset)
+    assert score["latency"]["finalize_decode_ms"] == {"median": 42.5, "p95": 42.5, "sample_count": 1}
+
+
+@pytest.mark.parametrize("detail", ["decode_ms=1.5;lane=", "decode_ms=1.5;lane=x", "decode_ms=1.5;lane=1;x=2", "decode_ms=12;lane=1"])
+def test_a_decode_ms_detail_with_a_bad_lane_suffix_is_422(world, detail):
+    stack, dataset, tmp = world
+    rows = [ev("final_emitted", "asr", 12_000, segment_id=1, stream_ms=3050, value_ms=150.0, text="a", detail=detail)]
+    run = write_run(tmp, "bad-lane", dataset, STANDARD_OFFSETS, [], extra_events=rows)
+    label, body = stack.router.score_in_process({"run_dir": str(run), "dataset_dir": str(dataset)})
+    assert label == 422 and body["details"] == "decode_ms"
+
+
 def test_a_final_without_detail_adds_no_decode_sample(world):
     stack, dataset, tmp = world
     segs = [Seg(1, 1100, 3000, final="a", decode_ms=None), Seg(2, 5100, 8000, final="b", decode_ms=40.0)]

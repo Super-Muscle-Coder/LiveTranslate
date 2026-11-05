@@ -191,7 +191,7 @@ bench\.venv\Scripts\python bench\main.py summarize --input <tệp.json>
 | Tới bản dịch (`translation_ms`) | Mốc engine: `mono_ms(message_sent bản dịch) − mono_ms(final_emitted) + final_emitted.value_ms`. Mốc giao diện: `render(seq) − t_ref` với `seq` của `message_sent` `translation` | nhật ký |
 | Dịch một câu (`translate_only_ms`) | `translate_done.value_ms` | engine (luôn) |
 | RTF nhận dạng | trung vị của `decode_ms / độ dài đoạn nói` (`final_emitted.detail`, `speech_end.value_ms`) | engine (luôn) |
-| Giải mã chốt câu (`finalize_decode_ms`) | `decode_ms` trong `detail` của `final_emitted`. `detail` phải đúng `decode_ms=<x.y>` (một chữ số lẻ); có mà sai dạng thì 422, không có `detail` thì không thêm mẫu. Báo cáo: "chờ VAD dứt câu ≈ trung vị chốt câu − trung vị giải mã" (**xấp xỉ**) | engine (luôn) |
+| Giải mã chốt câu (`finalize_decode_ms`) | `decode_ms` trong `detail` của `final_emitted`. `detail` phải đúng `decode_ms=<x.y>` hoặc `decode_ms=<x.y>;lane=<n>` (hợp đồng 2.0.0; một chữ số lẻ; dạng không có `;lane=` là của nhật ký bản 1.0.0, vẫn đọc được); có mà sai dạng thì 422, không có `detail` thì không thêm mẫu. Báo cáo: "chờ VAD dứt câu ≈ trung vị chốt câu − trung vị giải mã" (**xấp xỉ**) | engine (luôn) |
 | Phân vị | Trung vị thường; p95 theo **thứ hạng gần nhất** (phần tử thứ `ceil(0,95·n)`), không nội suy; n = 0 thì 0 và "không có mẫu" | |
 | CPU p95, RAM đỉnh, RAM cuối | Từ `resource_samples.jsonl` (CPU theo máy được đo, xem trên) | bench lấy mẫu |
 | Nhấp nháy | Tổng số từ chữ tạm bị xóa hoặc sửa chia tổng số từ câu chốt; số lần sửa trung bình mỗi câu có chữ tạm | nhật ký |

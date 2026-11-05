@@ -40,7 +40,7 @@ ui_rendered = "ui_rendered"    # có trong nhật ký mà run_manifest.ui_client
 message_kind_translation = "translation"     # message_sent.detail của bản dịch (engine plan E-006 P4)
 message_kind_partial = "source_partial"      # message_sent.detail (hợp đồng 1.2.0, chú thích log_event_names)
 message_kind_final = "source_final"
-decode_ms_pattern = '^decode_ms=(\d+\.\d)$'     # final_emitted.detail, khớp chặt; sai dạng là 422 (Q10)
+decode_ms_pattern = '^decode_ms=(\d+\.\d)(?:;lane=(\d+))?$'     # final_emitted.detail: `decode_ms=<x.y>` hoặc `decode_ms=<x.y>;lane=<n>` (hợp đồng 2.0.0); nhóm 1 là ms; sai dạng là 422 (Q10)
 first_partial_update_index = 1               # partial_emitted.count của lần cập nhật đầu của mỗi câu
 
 # B-004, bảng U: độ trễ tới lúc giao diện vẽ.

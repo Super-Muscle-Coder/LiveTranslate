@@ -120,3 +120,14 @@ def test_the_decode_ms_pattern_accepts_the_contract_shape_only():
     assert pattern.match("decode_ms=574.3") and pattern.match("decode_ms=0.0")
     for bad in ("decode_ms=574", "decode_ms=574.33", "decode_ms=", "x decode_ms=1.0", "decode_ms=1.0;x=2", "decode_ms=-1.0"):
         assert not pattern.match(bad), bad
+
+
+# B-006: hợp đồng 2.0.0 thêm `;lane=<lane_id>`; dạng cũ vẫn hợp lệ; nhóm 1 vẫn là mili-giây.
+def test_the_decode_ms_pattern_accepts_the_lane_suffix_and_keeps_group_one_as_ms():
+    pattern = re.compile(toml("workflows/score_run/configs.toml")["log_fields"]["decode_ms_pattern"])
+    for detail, ms in (("decode_ms=574.3", "574.3"), ("decode_ms=574.3;lane=1", "574.3"), ("decode_ms=574.3;lane=2", "574.3")):
+        match = pattern.match(detail)
+        assert match and match.group(1) == ms, detail
+    for bad in ("decode_ms=12.3;lane=", "decode_ms=12.3;lane=x", "decode_ms=12.3;lane=1;x=2", "decode_ms=12;lane=1",
+                "decode_ms=12.3;lane=-1", "decode_ms=12.3;lane=1 ", "decode_ms=12.3;lane =1"):
+        assert not pattern.match(bad), bad

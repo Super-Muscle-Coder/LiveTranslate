@@ -14,7 +14,7 @@ clock_tolerance_ms = 20
 max_unacked_ratio = 0.02
 
 # nguồn: score_run/configs.toml  [log_fields].decode_ms_pattern
-decode_ms_pattern = '^decode_ms=(\d+\.\d)$'
+decode_ms_pattern = '^decode_ms=(\d+\.\d)(?:;lane=(\d+))?$'
 
 # Số mẫu tối thiểu để so với ngưỡng. Plan S-005 không nêu số; chọn 1 (chỉ coi là "không đủ mẫu" khi không có mẫu nào).
 # Với n <= 20, p95 theo thứ hạng gần nhất chính là giá trị lớn nhất; báo cáo ghi chú điều đó.

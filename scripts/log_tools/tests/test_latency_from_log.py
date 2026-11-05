@@ -200,6 +200,27 @@ class EngineSideTests(unittest.TestCase):
         self.assertEqual(report["decode_malformed"], 1)
         self.assertEqual(report["engine"]["finalize_decode_ms"]["sample_count"], 0)
 
+    def test_decode_detail_with_or_without_lane_gives_the_same_ms(self):
+        """B-006: hợp đồng 2.0.0 `decode_ms=<x.y>;lane=<n>`; dạng cũ vẫn đọc được."""
+        for detail in ("decode_ms=100.0", "decode_ms=100.0;lane=1", "decode_ms=100.0;lane=2"):
+            rows = [r for r in one_sentence() if r["event"] != "ui_rendered"]
+            for r in rows:
+                if r["event"] == "final_emitted":
+                    r["detail"] = detail
+            (report,) = run(rows)
+            self.assertEqual(report["decode_malformed"], 0, detail)
+            self.assertEqual(report["engine"]["finalize_decode_ms"]["median"], 100.0, detail)
+
+    def test_decode_detail_with_a_bad_lane_suffix_is_malformed(self):
+        for detail in ("decode_ms=100.0;lane=", "decode_ms=100.0;lane=x", "decode_ms=100.0;lane=1;x=2", "decode_ms=100;lane=1"):
+            rows = [r for r in one_sentence() if r["event"] != "ui_rendered"]
+            for r in rows:
+                if r["event"] == "final_emitted":
+                    r["detail"] = detail
+            (report,) = run(rows)
+            self.assertEqual(report["decode_malformed"], 1, detail)
+            self.assertEqual(report["engine"]["finalize_decode_ms"]["sample_count"], 0, detail)
+
     def test_sessions_are_split_and_start_marked(self):
         """Tách đúng theo session_id; phiên không có session_start được ghi rõ là không có, không đoán loại."""
         a = [ev("session_start", wall=5_000, session="sA", detail="engine_version=0.1.0;tier=minimum;asr_threads=1;zzz=9")]
