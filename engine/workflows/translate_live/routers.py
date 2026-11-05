@@ -13,6 +13,8 @@ from .entities import (
     DIRECTION_KEYS,
     FILE_SESSION_REQUEST_KEYS,
     FINAL_SEGMENT_KEYS,
+    LANE_REQUEST_KEYS,
+    LANE_SWITCH_REQUEST_KEYS,
     WEB_REPLAY_ORDER_KEYS,
     MACHINE_PROFILE_KEYS,
     MEASUREMENT_KEYS,
@@ -29,6 +31,9 @@ from .entities import (
     TIER_SOURCES,
     AudioSource,
     ClipInvalid,
+    LaneNotFound,
+    LaneNotReady,
+    LaneRequest,
     ClipMissing,
     Direction,
     MachineProfile,
@@ -53,6 +58,7 @@ ERR_INTERNAL = "ERR_INTERNAL"
 START_LABELS = (404, 409, 422, 424)
 FILE_LABELS = (404, 422, 424)
 CALIBRATION_LABELS = (404, 409, 422)
+SWITCH_LABELS = (409,)  # recognize_speech từ chối cổng (làn lỗi hoặc đang đóng)
 
 
 def _error(label: int, code: str, message: str, details: str | None = None) -> tuple[int, dict]:
@@ -84,6 +90,27 @@ class OrderParser:
     def _ranged(value, what: str, low: int, high: int) -> None:
         if not _is_int(value) or not low <= value <= high:
             raise ValueError(f"{what} must be an integer between {low} and {high}")
+
+    def _parse_lanes(self, value) -> tuple:
+        """session_request.lanes: 1..max_lanes làn, source_lang đôi một khác nhau, target_langs không rỗng và không trùng."""
+        if not isinstance(value, list) or not 1 <= len(value) <= self._config.max_lanes:
+            raise ValueError(f"lanes must be a list of 1 to {self._config.max_lanes} lane_request")
+        lanes = []
+        for item in value:
+            _exact_keys(item, LANE_REQUEST_KEYS, "lane_request")
+            if not isinstance(item["source_lang"], str) or not self._language_re.fullmatch(item["source_lang"]):
+                raise ValueError("lane.source_lang is not a language code")
+            targets = item["target_langs"]
+            if not isinstance(targets, list) or not targets:
+                raise ValueError("lane.target_langs must be a non-empty list")
+            if any(not isinstance(t, str) or not self._language_re.fullmatch(t) for t in targets):
+                raise ValueError("lane.target_langs has a value that is not a language code")
+            if len(set(targets)) != len(targets):
+                raise ValueError("lane.target_langs must not repeat a language")
+            lanes.append(LaneRequest(item["source_lang"], tuple(targets)))
+        if len({lane.source_lang for lane in lanes}) != len(lanes):
+            raise ValueError("lanes must have pairwise different source_lang")
+        return tuple(lanes)
 
     def _parse_direction(self, value) -> Direction:
         _exact_keys(value, DIRECTION_KEYS, "direction")
@@ -130,10 +157,12 @@ class OrderParser:
         if not isinstance(payload["log_text"], bool):
             raise ValueError("log_text must be a boolean")
         tuning = self._parse_tuning(payload["tuning"]) if "tuning" in keys else None
-        return SessionStartRequest(
-            source=self._parse_source(payload["source"]), direction=self._parse_direction(payload["direction"]),
-            log_text=payload["log_text"], tuning=tuning,
-        )
+        if "lanes" in keys:
+            lanes = self._parse_lanes(payload["lanes"])
+        else:  # file_session_request giữ direction (hợp đồng 2.0.0): engine dựng một làn từ đó
+            direction = self._parse_direction(payload["direction"])
+            lanes = (LaneRequest(direction.source_lang, (direction.target_lang,)),)
+        return SessionStartRequest(source=self._parse_source(payload["source"]), lanes=lanes, log_text=payload["log_text"], tuning=tuning)
 
     def _parse_web_replay_order(self, payload) -> tuple:
         """-> (SessionStartRequest, ui_wait_ms, ui_linger_ms). ValueError nếu sai hình dạng, kiểu hay miền."""
@@ -200,6 +229,25 @@ class TranslateLiveRouter(OrderParser):
         except Exception as exc:
             return self._failure(exc, ())
 
+    # address: "POST /session/lane"
+    def set_active_lane(self, payload: dict) -> tuple[int, dict]:
+        try:
+            _exact_keys(payload, LANE_SWITCH_REQUEST_KEYS, "lane_switch_request")
+            self._session_id(payload["session_id"])
+            lane_id = payload["lane_id"]
+            if lane_id is not None and (not _is_int(lane_id) or lane_id < 1):
+                raise ValueError("lane_id must be an integer >= 1 or null")
+        except ValueError as exc:
+            return _error(400, ERR_VALIDATION, str(exc))
+        try:
+            return 200, self._service.set_active_lane(payload["session_id"], lane_id)
+        except (SessionNotFound, LaneNotFound) as exc:
+            return _error(404, ERR_NOT_FOUND, "no such session or lane", str(exc))
+        except (SessionConflict, LaneNotReady) as exc:
+            return _error(409, ERR_CONFLICT, "the lane cannot be selected now", str(exc))
+        except Exception as exc:
+            return self._failure(exc, SWITCH_LABELS)
+
     # address: "engine replay"
     def run_file_session(self, payload: dict) -> tuple[int, dict]:
         try:
@@ -260,11 +308,6 @@ class TranslateLiveRouter(OrderParser):
             return _error(400, ERR_VALIDATION, str(exc))
         self._service.apply_profile(profile)
         return 200, None
-
-    def allocate_segment_id(self, session_id: str, lane_id: int) -> int:
-        """Bộ cấp segment_id toàn phiên (hợp đồng 2.0.0: mọi làn chung một bộ đếm). Không phải điểm giao tiếp của hợp đồng: Main trao hàm này
-        cho recognize_speech làm đối số có tên (segment_id_source), nên không gọi qua Routers dạng (nhãn, thân)."""
-        return self._service.allocate_segment_id(session_id, lane_id)
 
     # address: "on_partial_segment"
     def on_partial_segment(self, payload: dict) -> tuple[int, None]:

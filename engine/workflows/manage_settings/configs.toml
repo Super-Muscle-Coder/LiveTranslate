@@ -2,9 +2,16 @@
 # (environment_config) do Main đọc và trao xuống, không nằm ở đây.
 # S1: giá trị mặc định khi chưa có tệp hoặc tệp hỏng. Đây là cấu hình, không phải danh sách ngôn ngữ:
 # ngôn ngữ là dữ liệu của gói, workflow chỉ kiểm định dạng mã.
+# Chỉ dùng khi hệ điều hành không cho biết ngôn ngữ hiển thị (system_locale None); còn lại ui_language mặc định theo hệ điều hành (vi* -> vi, khác -> en).
 default_ui_language = "vi"
+# Ánh xạ ngôn ngữ hiển thị của hệ điều hành -> ngôn ngữ giao diện mặc định (khi chưa có tệp cài đặt): tên bắt đầu bằng tiền tố này -> giá trị thứ nhất, tên khác -> giá trị thứ hai.
+vietnamese_locale_prefix = "vi"
+ui_language_for_vietnamese_locale = "vi"
+ui_language_for_other_locale = "en"
 default_source_lang = "vi"
 default_target_lang = "en"
+# E-014b: trang Mở phiên mở ở chế độ một chiều khi chưa có lựa chọn nào được lưu.
+default_session_mode = "one_way"
 default_subtitle_font_scale = 1.0
 default_subtitle_theme = "system"
 default_show_source_line = true

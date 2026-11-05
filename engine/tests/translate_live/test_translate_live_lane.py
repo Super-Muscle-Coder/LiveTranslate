@@ -1,4 +1,4 @@
-"""E-014a: translate_live dựng MỘT làn (lane_id = 1) từ direction, mở cổng làn 1 và là nơi cấp segment_id toàn phiên."""
+"""E-014a: translate_live dựng MỘT làn (lane_id = 1) từ direction, mở cổng làn 1 và (segment_id toàn phiên do recognize_speech cấp: E-014b)."""
 from __future__ import annotations
 
 import pytest
@@ -29,19 +29,6 @@ def test_one_target_with_the_whole_route_as_its_hops():
     (begin,) = h.ports.payloads["begin_translation"]
     assert begin["targets"] == [{"target_lang": "en", "hops": h.ports.route["mt_hops"]}]
     h.stop()
-
-
-def test_segment_ids_are_issued_by_translate_live_one_counter_per_session():
-    """Phép cắn (j): bộ đếm segment_id nằm ở translate_live."""
-    h = start()
-    assert [h.router.allocate_segment_id(SESSION_ID, 1) for _ in range(3)] == [1, 2, 3]
-    assert h.router.allocate_segment_id(SESSION_ID, 2) == 4  # mọi làn chung một bộ đếm
-    h.stop()
-    h2 = Harness()
-    h2.ready()
-    h2.start_ok()
-    assert h2.router.allocate_segment_id(SESSION_ID, 1) == 1  # phiên mới đếm lại từ 1 (bộ đếm cũ đã được dọn)
-    h2.stop()
 
 
 def test_a_translation_result_that_is_not_a_list_stops_the_session_with_translation_failed():

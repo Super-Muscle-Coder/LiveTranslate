@@ -2,10 +2,13 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-11-04#E014a
-# last_updated_at: 2026-11-04T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
-# EXPERIENCES: []
+# EXPERIENCES:
+#   - id: main-EXP-E014b
+#     content: >
+#       E-014b: Main đọc max_lanes từ shared_values (TranslateLiveConfig.from_values(..., max_lanes=)), đọc ngôn ngữ hiển thị hệ điều hành bằng detect_system_locale() (GetUserDefaultLocaleName trên Windows, locale.getlocale() nơi khác; lỗi -> None) rồi trao cho ManageSettingsConfig.system_locale. Không còn trao segment_id_source cho recognize_speech.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -187,6 +190,9 @@
 #   - content: >
 #       E-014a-code: recognize_speech nhận segment_id_source = translate_live.allocate_segment_id (qua live.target, ràng muộn) và PipelinePorts có set_lane_gate = recognize.set_lane_gate.
 #     written_at: 2026-11-04
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -276,6 +282,31 @@ class UsageError(Exception):
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str):
         raise UsageError(message)
+
+
+LOCALE_NAME_MAX_LENGTH = 85  # LOCALE_NAME_MAX_LENGTH của Windows (ký tự, gồm ký tự kết thúc)
+
+
+def _read_os_locale_name() -> str | None:
+    if sys.platform == "win32":
+        import ctypes
+
+        buffer = ctypes.create_unicode_buffer(LOCALE_NAME_MAX_LENGTH)
+        written = ctypes.windll.kernel32.GetUserDefaultLocaleName(buffer, LOCALE_NAME_MAX_LENGTH)
+        return buffer.value if written > 0 else None
+    import locale
+
+    return locale.getlocale()[0]
+
+
+def detect_system_locale(reader=None) -> str | None:
+    """Tên ngôn ngữ hiển thị của hệ điều hành (ví dụ 'vi-VN') cho ManageSettingsConfig.system_locale; None nếu không xác định hoặc đọc lỗi.
+    reader tiêm được để test (E-014b Việc 4)."""
+    try:
+        name = (reader or _read_os_locale_name)()
+    except Exception:
+        return None
+    return name if isinstance(name, str) and name.strip() else None
 
 
 def read_toml(path: Path) -> dict:
@@ -457,6 +488,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     settings = ManageSettingsRouter(
         ManageSettingsConfig.from_values(
             env.settings_file, shared["subtitle_font_scale_range"], settings_adapters.read_workflow_configs(),
+            system_locale=detect_system_locale(),
         )
     )
     translate = TranslateTextRouter(
@@ -467,7 +499,6 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     recognize = RecognizeSpeechRouter(
         RecognizeSpeechConfig.from_values(pcm, layouts, recognize_adapters.read_workflow_configs()), log,
         live.sink("on_partial_segment"), live.sink("on_final_segment"), live.sink("on_recognition_failure"),
-        segment_id_source=lambda session_id, lane_id: live.target.allocate_segment_id(session_id, lane_id),
     )
     capture = CaptureAudioRouter(
         CaptureAudioConfig.from_values(pcm, capture_adapters.read_workflow_configs()), log,
@@ -484,6 +515,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     live.target = TranslateLiveRouter(
         TranslateLiveConfig.from_values(
             pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+            max_lanes=shared["max_lanes"],
         ),
         log, ports,
     )
@@ -708,6 +740,7 @@ def replay_web_command(args: list[str], context: EngineContext, routers_factory=
     env = context.config
     live_config = TranslateLiveConfig.from_values(
         shared["audio_pcm_format"], env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+        max_lanes=shared["max_lanes"],
     )
     try:
         parse_web_replay_order(live_config, order)

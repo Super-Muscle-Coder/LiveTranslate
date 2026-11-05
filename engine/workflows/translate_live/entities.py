@@ -6,7 +6,12 @@ from dataclasses import dataclass
 DIRECTION_KEYS = ("source_lang", "target_lang")
 AUDIO_SOURCE_KEYS = ("kind", "device_name", "host_api", "file_path", "realtime_factor")
 SESSION_TUNING_KEYS = ("asr_threads", "mt_threads", "partials_enabled", "partial_interval_min_ms", "partial_interval_max_ms")
-SESSION_REQUEST_KEYS = ("source", "direction", "log_text")
+SESSION_REQUEST_KEYS = ("source", "lanes", "log_text")
+LANE_REQUEST_KEYS = ("source_lang", "target_langs")
+LANE_INFO_KEYS = ("lane_id", "source_lang", "target_langs", "pivot_used", "ready")
+LANE_GATE_KEYS = ("session_id", "active_lane_id")
+LANE_SWITCH_REQUEST_KEYS = ("session_id", "lane_id")
+LANE_SWITCH_RESULT_KEYS = ("active_lane_id",)
 FILE_SESSION_REQUEST_KEYS = ("source", "direction", "log_text", "tuning")
 SESSION_REF_KEYS = ("session_id",)
 WEB_REPLAY_ORDER_KEYS = ("session", "ui_wait_ms", "ui_linger_ms")
@@ -22,7 +27,7 @@ RECOGNITION_FAILURE_KEYS = ("session_id", "detail", "stream_ms")
 CAPTURE_NOTICE_KEYS = ("session_id", "code", "detail", "stream_ms")
 CAPTURE_REPORT_KEYS = ("session_id", "chunks_total", "chunks_dropped", "native_sample_rate")
 TRANSLATED_SEGMENT_KEYS = ("session_id", "lane_id", "segment_id", "target_lang", "text")
-# E-014a: phiên chỉ có một làn; E-014b sẽ dựng nhiều làn từ session_request.lanes.
+# Làn của hiệu chuẩn (không phải phiên) và của phiên tệp dựng từ direction; phiên thật đánh lane_id theo thứ tự lanes (1, 2, ...).
 SINGLE_LANE_ID = 1
 PACK_ROUTE_KEYS = ("direction", "pivot_used", "vad_pack", "asr_pack", "mt_hops")
 ROUTE_HOP_KEYS = ("hop_direction", "pack")
@@ -30,7 +35,7 @@ PACK_RUNTIME_INFO_KEYS = (
     "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode", "needs_punctuation",
     "recommended_threads", "files_dir", "glossary_file",
 )
-SESSION_STARTED_KEYS = ("session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path", "log_text")
+SESSION_STARTED_KEYS = ("session_id", "lanes", "active_lane_id", "partials_enabled", "tier", "log_path", "log_text")
 SESSION_SUMMARY_KEYS = (
     "session_id", "ended_reason", "error_code", "audio_duration_ms", "final_segment_count",
     "translated_segment_count", "chunks_dropped", "log_path",
@@ -42,11 +47,15 @@ TIER_NAMES = ("below_minimum", "minimum", "recommended")
 TIER_SOURCES = ("calibration", "manual")
 ADVICE_CODES = ("add_second_ram_stick", "use_light_mode", "machine_unsupported", "plug_in_power")
 NOTICE_CODES = (
-    "session_ready", "source_ended", "mic_silent", "mic_lost", "mic_recovered", "audio_dropped",
+    "lane_ready", "lane_switched", "session_ready", "source_ended", "mic_silent", "mic_lost", "mic_recovered", "audio_dropped",
     "low_quality_microphone", "partials_paused_overload", "mt_fallback_active", "recognition_failed",
     "translation_failed", "session_stopped",
 )
 TIER_NONE = "none"  # chỉ trong session_start.detail của phiên tệp (không có hồ sơ máy)
+
+# R1-01: thông báo capture_audio phát khi luồng thu chết vì ngoại lệ ngoài dự kiến (capture_audio/services.py: mic_lost kèm detail 'internal_error').
+CAPTURE_THREAD_DEAD_CODE = "mic_lost"
+CAPTURE_THREAD_DEAD_DETAIL = "internal_error"
 
 ENDED_USER_STOP = "user_stop"
 ENDED_SOURCE = "source_ended"
@@ -66,6 +75,10 @@ CAPTURE_NOTICE_LEVELS = {
     "low_quality_microphone": LEVEL_WARN,
 }
 
+NOTICE_LANE_READY = "lane_ready"
+NOTICE_LANE_SWITCHED = "lane_switched"
+LANE_DETAIL_NONE = "none"  # detail của lane_switched khi không làn nào nghe
+
 KIND_PARTIAL = "source_partial"
 KIND_FINAL = "source_final"
 KIND_TRANSLATION = "translation"
@@ -81,6 +94,14 @@ class SessionNotFound(Exception):
 
 class NotReady(Exception):
     """Chưa có hồ sơ máy (ERR_NOT_READY)."""
+
+
+class LaneNotFound(Exception):
+    """Làn không có trong phiên (set_active_lane: 404)."""
+
+
+class LaneNotReady(Exception):
+    """Làn chưa nạp xong, hoặc phiên không đang chạy (set_active_lane: 409)."""
 
 
 class RouteInvalid(Exception):
@@ -111,6 +132,7 @@ class TranslateLiveConfig:
     chunk_ms: int
     sample_rate_hz: int
     channels: int
+    max_lanes: int
     engine_version: str
     app_version: str
     calibration_clips_dir: str
@@ -135,16 +157,19 @@ class TranslateLiveConfig:
     @classmethod
     def from_values(
         cls, audio_pcm_format: dict, engine_version: str, app_version: str, internal: dict, calibration_clips_dir: str = "",
+        *, max_lanes: int,
     ) -> "TranslateLiveConfig":
         values = dict(internal)
         clips = tuple(CalibrationClip(file=c["file"], language=c["language"]) for c in values.pop("calibration_clips"))
         config = cls(
             chunk_ms=audio_pcm_format["chunk_ms"], sample_rate_hz=audio_pcm_format["sample_rate_hz"],
-            channels=audio_pcm_format["channels"], engine_version=engine_version, app_version=app_version,
+            channels=audio_pcm_format["channels"], max_lanes=max_lanes, engine_version=engine_version, app_version=app_version,
             calibration_clips_dir=calibration_clips_dir, calibration_clips=clips, **values,
         )
         if config.chunk_ms <= 0 or config.drain_timeout_ms <= 0 or config.wait_poll_ms <= 0:
             raise ValueError("chunk_ms, drain_timeout_ms and wait_poll_ms must be positive")
+        if not isinstance(max_lanes, int) or isinstance(max_lanes, bool) or max_lanes < 1:
+            raise ValueError("max_lanes must be a positive integer")
         if config.calibration_realtime_factor <= 0 or config.calibration_wait_margin_s <= 0:
             raise ValueError("calibration_realtime_factor and calibration_wait_margin_s must be positive")
         if len(clips) < 2 or len({c.language for c in clips}) != len(clips):
@@ -192,11 +217,20 @@ class AudioSource:
 
 
 @dataclass(frozen=True)
+class LaneRequest:
+    source_lang: str
+    target_langs: tuple
+
+    def as_dict(self) -> dict:
+        return {"source_lang": self.source_lang, "target_langs": list(self.target_langs)}
+
+
+@dataclass(frozen=True)
 class SessionStartRequest:
-    """session_request hoặc file_session_request (tuning None = lấy từ hồ sơ máy)."""
+    """session_request (lanes) hoặc file_session_request (một làn dựng từ direction; tuning None = lấy từ hồ sơ máy)."""
 
     source: AudioSource
-    direction: Direction
+    lanes: tuple
     log_text: bool
     tuning: SessionTuning | None
 
@@ -254,11 +288,17 @@ def parse_pack_route(raw) -> PackRoute:
     )
 
 
+def make_lane_info(lane_id: int, source_lang: str, target_langs, pivot_used: bool, ready: bool) -> dict:
+    return {
+        "lane_id": lane_id, "source_lang": source_lang, "target_langs": list(target_langs), "pivot_used": pivot_used, "ready": ready,
+    }
+
+
 def make_session_started(
-    session_id: str, direction: Direction, pivot_used: bool, partials_enabled: bool, tier: str, log_path: str, log_text: bool,
+    session_id: str, lanes: list, active_lane_id: int | None, partials_enabled: bool, tier: str, log_path: str, log_text: bool,
 ) -> dict:
     return {
-        "session_id": session_id, "direction": direction.as_dict(), "pivot_used": pivot_used,
+        "session_id": session_id, "lanes": lanes, "active_lane_id": active_lane_id,
         "partials_enabled": partials_enabled, "tier": tier, "log_path": log_path, "log_text": log_text,
     }
 
@@ -275,10 +315,10 @@ def make_session_summary(
 
 
 def make_display_item(
-    session_id: str, kind: str, segment_id: int, language: str, text: str, stable_prefix_chars: int | None, stream_ms: int,
+    session_id: str, lane_id: int, kind: str, segment_id: int, language: str, text: str, stable_prefix_chars: int | None, stream_ms: int,
 ) -> dict:
     return {
-        "session_id": session_id, "kind": kind, "segment_id": segment_id, "language": language, "text": text,
+        "session_id": session_id, "lane_id": lane_id, "kind": kind, "segment_id": segment_id, "language": language, "text": text,
         "stable_prefix_chars": stable_prefix_chars, "stream_ms": stream_ms,
     }
 

@@ -2,8 +2,8 @@
 # workflow: manage_settings
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_settings-EXP-001
@@ -17,6 +17,9 @@
 #       Kiểm chặt ở Entities (settings_from_dict): đúng 9 khóa + direction đúng 2 khóa; bool bị loại khỏi số; NaN/Infinity/ngoài
 #       khoảng bị loại; tên thiết bị và loại driver cùng null hoặc cùng chuỗi không rỗng. Mã ngôn ngữ chỉ kiểm định dạng, không kiểm
 #       có gói hay không (ngôn ngữ là dữ liệu của gói). Routers chỉ đổi SettingsInvalid thành 400; lỗi ghi đĩa thành 500.
+#   - id: manage_settings-EXP-E014b
+#     content: >
+#       E-014b: user_settings 12 khóa. Tệp cài đặt cũ (thiếu session_mode, conversation_languages, read_language) vẫn hợp lệ: settings_from_dict(from_file=True) điền mặc định, không ghi đè tệp; PUT luôn đòi đủ 12 khóa và từ chối khóa thừa. ui_language mặc định khi CHƯA CÓ tệp (hoặc tệp hỏng) theo ManageSettingsConfig.system_locale do Main đọc (vi* -> vi, khác -> en, không xác định -> default_ui_language); giá trị đã lưu luôn thắng. Ánh xạ nằm ở configs.toml, entities.py không chứa mã ngôn ngữ nào.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -41,6 +44,9 @@
 #       font_scale_range, internal)); font_scale_min/font_scale_max đã bỏ khỏi configs.toml, không còn hai nguồn. Main ráp trong
 #       build_pipeline_routers (không còn trong build_web_routers). get_settings_local còn bên gọi translate_text (glossary_enabled).
 #     written_at: 2026-10-27
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -80,7 +86,7 @@ class ManageSettingsService:
         if raw is None:
             return default_settings(self._config)
         try:
-            return settings_from_dict(raw, self._config)
+            return settings_from_dict(raw, self._config, from_file=True)
         except SettingsInvalid:
             self._warn_once("settings file has the wrong shape; using defaults")
             return default_settings(self._config)

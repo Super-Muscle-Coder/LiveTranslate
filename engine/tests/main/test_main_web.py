@@ -193,7 +193,7 @@ def test_machine_routers_are_wired_to_the_shared_routers_and_main_never_assesses
         assert Path(config.calibration_clips_dir) == ENGINE_DIR / "calibration"
         request = {
             "source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
-            "direction": {"source_lang": "vi", "target_lang": "en"}, "log_text": False,
+            "lanes": [{"source_lang": "vi", "target_langs": ["en"]}], "log_text": False,
         }
         assert routers["translate_live"].start_session(request)[0] == 503  # chưa ai gọi assess
         assert routers["assess_machine"].get_profile()[0] == 404 and not Path(config.profile_file).exists()

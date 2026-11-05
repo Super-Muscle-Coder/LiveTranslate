@@ -24,8 +24,8 @@ def test_returned_state_is_a_copy():
     h.start_ok()
     state = h.state()
     state["current"]["tier"] = "tampered"
-    state["current"]["direction"]["source_lang"] = "zz"
-    assert h.state()["current"]["tier"] == "minimum" and h.state()["current"]["direction"]["source_lang"] == "vi"
+    state["current"]["lanes"][0]["source_lang"] = "zz"
+    assert h.state()["current"]["tier"] == "minimum" and h.state()["current"]["lanes"][0]["source_lang"] == "vi"
     h.stop()
 
 
@@ -78,8 +78,8 @@ def _request_mutations():
         lambda r: r.pop("log_text"),
         lambda r: r.update(extra=1),
         lambda r: r.update(log_text=1),
-        lambda r: r["direction"].update(target_lang="english"),
-        lambda r: r["direction"].pop("source_lang"),
+        lambda r: r["lanes"][0].update(target_langs=["english"]),
+        lambda r: r["lanes"][0].pop("source_lang"),
         lambda r: r["source"].update(kind="stream"),
         lambda r: r["source"].update(realtime_factor=2.0),                 # micro luôn 1.0
         lambda r: r["source"].update(file_path="C:\\x.wav"),                # micro không có tệp

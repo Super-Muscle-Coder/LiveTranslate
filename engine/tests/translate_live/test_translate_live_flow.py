@@ -30,10 +30,12 @@ def test_start_order_and_session_started_shape():
     h = Harness()
     h.ready()
     started = h.start_ok(log_text=True)
-    assert list(started) == ["session_id", "direction", "pivot_used", "partials_enabled", "tier", "log_path", "log_text"]
+    assert list(started) == ["session_id", "lanes", "active_lane_id", "partials_enabled", "tier", "log_path", "log_text"]
+    assert started["lanes"] == [{"lane_id": 1, "source_lang": "vi", "target_langs": ["en"], "pivot_used": False, "ready": True}]
+    assert started["active_lane_id"] == 1
     assert started["log_text"] is True
     assert started["session_id"] == SESSION_ID and started["tier"] == "minimum" and started["partials_enabled"] is True
-    assert started["log_path"].endswith(SESSION_ID + ".jsonl") and started["pivot_used"] is False
+    assert started["log_path"].endswith(SESSION_ID + ".jsonl") 
     assert h.timeline.names({"port", "log"})[:5] == ["resolve_route", "begin_session", "session_start", "begin_translation", "begin_recognition"]
     assert port_order(h) == ["resolve_route", "begin_translation", "begin_recognition", "set_lane_gate", "start_capture"]
     assert h.ports.notice_codes() == ["session_ready"]
@@ -144,7 +146,7 @@ def test_subtitle_only_never_touches_translation():
     h = Harness(mt=False, direction=VI_VI)
     h.ready()
     started = h.start_ok(direction=VI_VI)
-    assert started["pivot_used"] is False
+    assert started["lanes"][0]["pivot_used"] is False and started["lanes"][0]["target_langs"] == ["vi"]
     assert h.router.on_partial_segment(partial(SESSION_ID)) == (200, None)
     assert h.router.on_final_segment(final(SESSION_ID, 1)) == (200, None)
     label, summary = h.stop()
@@ -166,12 +168,12 @@ def test_routing_of_partials_finals_and_translations():
     wait_until(lambda: h.ports.items_of("translation"))
     h.stop()
     (p,) = h.ports.items_of("source_partial")
-    assert p == {"session_id": SESSION_ID, "kind": "source_partial", "segment_id": 1, "language": "vi", "text": "xin",
+    assert p == {"session_id": SESSION_ID, "lane_id": 1, "kind": "source_partial", "segment_id": 1, "language": "vi", "text": "xin",
                  "stable_prefix_chars": 2, "stream_ms": 500}
     (f,) = h.ports.items_of("source_final")
     assert f["text"] == "Xin chào." and f["stable_prefix_chars"] is None and f["stream_ms"] == 1500
     (t,) = h.ports.items_of("translation")
-    assert t == {"session_id": SESSION_ID, "kind": "translation", "segment_id": 1, "language": "en", "text": "T:Xin chào.",
+    assert t == {"session_id": SESSION_ID, "lane_id": 1, "kind": "translation", "segment_id": 1, "language": "en", "text": "T:Xin chào.",
                  "stable_prefix_chars": None, "stream_ms": 1500}
     order = [e for e in h.timeline.entries if e[0] == "publish" and e[1] in ("source_final", "translation")]
     assert [e[1] for e in order] == ["source_final", "translation"]

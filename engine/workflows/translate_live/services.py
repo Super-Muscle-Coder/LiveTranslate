@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-04#E014a
-# last_updated_at: 2026-11-04T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-05#E014b
+# last_updated_at: 2026-11-05T11:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -55,6 +55,9 @@
 #       E-014a: phiên vẫn một làn: lane_id = SINGLE_LANE_ID = 1 dựng từ direction; sau begin_recognition gọi set_lane_gate(active_lane_id = 1) rồi mới start_capture.
 #       segment_id toàn phiên do translate_live cấp (allocate_segment_id, một bộ đếm mỗi phiên, dọn khi phiên/đoạn hiệu chuẩn kết thúc); Main trao hàm này cho
 #       recognize_speech làm đối số có tên. translate_sentence trả list[translated_segment] (một phần tử mỗi đích); display_item CHƯA có lane_id (thuộc E-014b).
+#   - id: translate_live-EXP-E014b
+#     content: >
+#       E-014b: phiên có N làn (session_request.lanes, 1..max_lanes từ shared_values). _plan_lanes hỏi manage_packs đường dịch cho MỌI đích của MỌI làn trước khi mở nhật ký hay nạp gì (thiếu gói: 404 ngay). Làn 1 nạp đồng bộ rồi set_lane_gate(1) rồi start_capture; các làn còn lại nạp ở luồng nền (translate-live-lane-<mã>-<n>), xong thì ready=true và notice lane_ready (detail 'lane=N'). Làn nền nạp lỗi: KHÔNG có nhãn hợp đồng riêng nên làn ở lại ready=false, chỉ ghi session_error (detail 'lane_load_failed=N:<mã>') và cảnh báo stderr; phiên và làn 1 không bị ảnh hưởng. Mỗi làn có đích dịch có hàng đợi và luồng dịch riêng; segment_id do recognize_speech cấp (một bộ đếm cả phiên), translate_live KHÔNG cấp số (đã bỏ allocate_segment_id, EXP-E014a cũ không còn đúng ở điểm này). set_active_lane giữ lane_lock: 404 phiên/làn không có, 409 phiên không chạy hoặc làn chưa ready hoặc recognize_speech từ chối cổng; cùng làn đang nghe thì 200 im lặng; đổi được thì set_lane_gate, notice lane_switched, log session.lane_switched (value_ms = đồng hồ đơn điệu từ lúc nhận lệnh tới lúc cổng đổi). Dừng: stop_capture -> chờ luồng nạp nền -> end_recognition theo thứ tự làn (mỗi cái chốt nốt câu dở) -> accepting=False -> xả hàng dịch theo thứ tự làn -> end_translation theo thứ tự làn. R1-01: capture_audio báo mic_lost kèm detail 'internal_error' (luồng thu chết) thì _fail(announce=False): phiên kết thúc error/ERR_INTERNAL, không thêm nhãn mới.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -207,6 +210,9 @@
 #       E-014a-code. Không thêm set_active_lane, language_support, session_request.lanes, display_item.lane_id, HTTP: thuộc E-014b. allocate_segment_id là phương thức của Router
 #       nhưng KHÔNG phải điểm giao tiếp của hợp đồng (Main nối trực tiếp), cần Orchestrator xem lại khi mở E-014b. Test hợp đồng của translate_live còn đỏ có chủ đích (6).
 #     written_at: 2026-11-04
+#   - content: >
+#       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
+#     written_at: 2026-11-05
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -227,9 +233,17 @@ from .entities import (
     KIND_FINAL,
     KIND_PARTIAL,
     KIND_TRANSLATION,
+    LANE_DETAIL_NONE,
+    LaneNotFound,
+    LaneNotReady,
+    LaneRequest,
+    NOTICE_LANE_READY,
+    NOTICE_LANE_SWITCHED,
     LEVEL_ERROR,
     LEVEL_INFO,
     LEVEL_WARN,
+    CAPTURE_THREAD_DEAD_CODE,
+    CAPTURE_THREAD_DEAD_DETAIL,
     SINGLE_LANE_ID,
     TIER_NONE,
     UiNotConnected,
@@ -244,6 +258,7 @@ from .entities import (
     TranslateLiveConfig,
     CalibrationClip,
     make_display_item,
+    make_lane_info,
     make_session_notice,
     make_session_started,
     make_session_summary,
@@ -283,8 +298,32 @@ def fit_detail(parts: list[str], limit: int) -> str:
     return DETAIL_SEPARATOR.join(kept)
 
 
+class _Lane:
+    """Một làn của phiên: ngôn ngữ nghe, các đích, đường gói từng đích, hàng đợi dịch riêng (không giới hạn, L5) và luồng dịch riêng."""
+
+    def __init__(self, lane_id: int, request: LaneRequest) -> None:
+        self.lane_id = lane_id
+        self.source_lang = request.source_lang
+        self.target_langs = request.target_langs
+        self.routes: list = []
+        self.vad_pack: dict = {}
+        self.asr_pack: dict = {}
+        self.targets: list = []  # translation_target của các đích có chặng dịch (đích trùng nguồn chỉ phụ đề nên không có)
+        self.pivot_used = False
+        self.ready = False
+        self.failed = False
+        self.recognition_open = False
+        self.translation_open = False
+        self.loader: threading.Thread | None = None
+        self.translator: threading.Thread | None = None
+        self.queue: queue.Queue = queue.Queue()
+
+    def info(self) -> dict:
+        return make_lane_info(self.lane_id, self.source_lang, self.target_langs, self.pivot_used, self.ready)
+
+
 class _Session:
-    """Một phiên: trạng thái, hàng đợi dịch không giới hạn (L5), luồng dịch, bộ đếm."""
+    """Một phiên: trạng thái, các làn, làn đang nghe, bộ đếm."""
 
     def __init__(self, session_id: str, request: SessionStartRequest, tuning: SessionTuning, tier: str) -> None:
         self.session_id = session_id
@@ -296,7 +335,10 @@ class _Session:
         self.mt_enabled = False
         self.log_path = ""
         self.pack_ids: tuple = ()
-        self.started: dict | None = None
+        self.lanes: list[_Lane] = []
+        self.lane_by_id: dict[int, _Lane] = {}
+        self.active_lane_id: int | None = None
+        self.lane_lock = threading.Lock()  # giữ khi đổi làn nghe và khi một làn trở thành ready
         self.summary: dict | None = None
         self.failing = False
         self.final_count = 0
@@ -306,8 +348,6 @@ class _Session:
         self.ready = threading.Event()
         self.done = threading.Event()
         self.cancel = threading.Event()
-        self.queue: queue.Queue = queue.Queue()
-        self.translator: threading.Thread | None = None
 
 
 STAGE_MACHINE = "machine"
@@ -349,9 +389,6 @@ class TranslateLiveService:
         self._current: _Session | None = None
         self._last_summary: dict | None = None
         self._warned: set[str] = set()
-        # segment_id toàn phiên (hợp đồng 2.0.0): một bộ đếm cho mọi làn của phiên, do translate_live cấp cho recognize_speech.
-        self._segment_counters: dict[str, int] = {}
-        self._segment_lock = threading.Lock()
 
     # ---- điểm giao tiếp (L9, L10) ----
 
@@ -364,7 +401,17 @@ class TranslateLiveService:
             session, reserved = self._current, self._reserved
         if session is None or session.state not in (STATE_RUNNING, STATE_STOPPING):
             return {"active": reserved, "current": None}
-        return {"active": True, "current": copy.deepcopy(session.started)}
+        return {"active": True, "current": self._started_of(session)}
+
+    def _started_of(self, session: _Session) -> dict | None:
+        """session_started dựng tại chỗ từ trạng thái các làn hiện tại (ready đổi khi làn nền nạp xong). Phiên tệp (tier none) không có."""
+        if session.tier == TIER_NONE:
+            return None
+        with session.lane_lock:
+            lanes, active = [lane.info() for lane in session.lanes], session.active_lane_id
+        return make_session_started(
+            session.session_id, lanes, active, session.tuning.partials_enabled, session.tier, session.log_path, session.request.log_text,
+        )
 
     def get_packs_in_use(self) -> dict:
         """pack_id của mọi gói mà phiên đang chạy (kể cả đang khởi động/dừng) hay lần hiệu chuẩn đang chạy dùng; rỗng khi không có."""
@@ -375,17 +422,6 @@ class TranslateLiveService:
             ids.update(session.pack_ids)
         return {"pack_ids": sorted(ids)}
 
-    def allocate_segment_id(self, session_id: str, lane_id: int) -> int:
-        """Số thứ tự câu kế tiếp của phiên (từ 1), chung cho mọi làn; gọi từ luồng nhận dạng của từng làn."""
-        with self._segment_lock:
-            value = self._segment_counters.get(session_id, 0) + 1
-            self._segment_counters[session_id] = value
-            return value
-
-    def _forget_segments(self, session_id: str) -> None:
-        with self._segment_lock:
-            self._segment_counters.pop(session_id, None)
-
     def start(self, request: SessionStartRequest) -> dict:
         with self._lock:
             if self._current is not None or self._calibrating or self._reserved:
@@ -395,7 +431,7 @@ class TranslateLiveService:
         if profile is None:
             raise NotReady("no machine profile")
         session = self._open(request, profile.tuning, profile.tier)
-        return copy.deepcopy(session.started)
+        return self._started_of(session)
 
     def stop(self, session_id: str) -> dict:
         with self._lock:
@@ -473,8 +509,10 @@ class TranslateLiveService:
         session = self._event_session(segment["session_id"], recognition=True)
         if session is None:
             return False
+        if segment["lane_id"] not in session.lane_by_id:
+            return False
         self._pipe.publish_item(make_display_item(
-            session.session_id, KIND_PARTIAL, segment["segment_id"], segment["language"], segment["text"],
+            session.session_id, segment["lane_id"], KIND_PARTIAL, segment["segment_id"], segment["language"], segment["text"],
             segment["stable_prefix_chars"], segment["start_stream_ms"],
         ))
         return True
@@ -486,15 +524,18 @@ class TranslateLiveService:
         session = self._event_session(segment["session_id"], recognition=True)
         if session is None:
             return False
+        lane = session.lane_by_id.get(segment["lane_id"])
+        if lane is None:
+            return False
         self._pipe.publish_item(make_display_item(
-            session.session_id, KIND_FINAL, segment["segment_id"], segment["language"], segment["text"],
+            session.session_id, lane.lane_id, KIND_FINAL, segment["segment_id"], segment["language"], segment["text"],
             None, segment["end_stream_ms"],
         ))
         if segment["text"].strip():
             with session.lock:
                 session.final_count += 1
-            if session.mt_enabled:
-                session.queue.put((segment["segment_id"], segment["text"], segment["end_stream_ms"]))
+            if lane.targets:
+                lane.queue.put((segment["segment_id"], segment["text"], segment["end_stream_ms"]))
         return True
 
     def on_capture_notice(self, notice: dict) -> bool:
@@ -512,6 +553,10 @@ class TranslateLiveService:
         ))
         if notice["code"] == "source_ended" and session.state in (STATE_STARTING, STATE_RUNNING):
             self._spawn_stop(session, ENDED_SOURCE, None)
+        elif notice["code"] == CAPTURE_THREAD_DEAD_CODE and notice["detail"] == CAPTURE_THREAD_DEAD_DETAIL:
+            # R1-01: luồng thu micro chết vì ngoại lệ ngoài dự kiến thì không còn âm thanh nào tới: phiên kết thúc có báo lỗi, không để chạy im lặng.
+            # Thông báo mic_lost đã phát ở trên; không thêm nhãn mới. (mic_lost không kèm detail là mất thiết bị, tự phục hồi: không dừng.)
+            self._fail(session, notice["code"], notice["detail"], notice["stream_ms"], announce=False)
         return True
 
     def on_recognition_failure(self, failure: dict) -> bool:
@@ -646,9 +691,7 @@ class TranslateLiveService:
             cpu_after = self._clock.process_cpu()
             self._pipe.end_translation({"session_id": sid, "lane_id": SINGLE_LANE_ID})
             undo.pop()
-            self._forget_segments(sid)
         except BaseException:
-            self._forget_segments(sid)
             run.accepting = False
             run.queue.put(None)
             for action in reversed(undo):
@@ -733,7 +776,6 @@ class TranslateLiveService:
         try:
             self._begin(session)
         except BaseException:
-            self._forget_segments(session.session_id)
             session.accepting = False
             session.state = STATE_ENDED
             with self._lock:
@@ -743,33 +785,68 @@ class TranslateLiveService:
             raise
         return session
 
-    def _begin(self, session: _Session) -> None:
-        request, tuning, sid = session.request, session.tuning, session.session_id
-        route = parse_pack_route(self._pipe.resolve_route(request.direction.as_dict()))
+    def _plan_lanes(self, session: _Session) -> None:
+        """Hỏi manage_packs đường dịch cho MỌI đích của MỌI làn trước khi nạp gì (thiếu gói thì 404 ngay, chưa mở nhật ký hay mô hình)."""
+        for index, lane_request in enumerate(session.request.lanes, start=1):
+            lane = _Lane(index, lane_request)
+            for target in lane_request.target_langs:
+                route = parse_pack_route(self._pipe.resolve_route({"source_lang": lane_request.source_lang, "target_lang": target}))
+                lane.routes.append(route)
+            first = lane.routes[0]
+            lane.vad_pack, lane.asr_pack = first.vad_pack, first.asr_pack
+            lane.targets = [self._target(route.mt_hops) for route in lane.routes if route.mt_hops]
+            lane.pivot_used = any(route.pivot_used for route in lane.routes)
+            session.lanes.append(lane)
+            session.lane_by_id[lane.lane_id] = lane
         session.pack_ids = tuple(sorted({
-            pack["pack_id"] for pack in (route.vad_pack, route.asr_pack, *(hop["pack"] for hop in route.mt_hops))
+            pack["pack_id"] for lane in session.lanes for route in lane.routes
+            for pack in (route.vad_pack, route.asr_pack, *(hop["pack"] for hop in route.mt_hops))
         }))
-        session.mt_enabled = bool(route.mt_hops)
+        session.mt_enabled = any(lane.targets for lane in session.lanes)
+
+    def _begin_lane(self, session: _Session, lane: _Lane, undo: list) -> None:
+        """Nạp một làn: begin_translation (nếu có đích dịch), begin_recognition, luồng dịch của làn. Việc hoàn tác của từng bước xếp vào undo."""
+        sid, request, tuning = session.session_id, session.request, session.tuning
+        if lane.targets:
+            self._pipe.begin_translation({
+                "session_id": sid, "lane_id": lane.lane_id, "targets": lane.targets,
+                "tuning": tuning.as_dict(), "log_text": request.log_text,
+            })
+            lane.translation_open = True
+            undo.append(lambda: self._close_translation(session, lane))
+        self._pipe.begin_recognition({
+            "session_id": sid, "lane_id": lane.lane_id, "language": lane.source_lang,
+            "vad_pack": lane.vad_pack, "asr_pack": lane.asr_pack, "tuning": tuning.as_dict(), "log_text": request.log_text,
+        })
+        lane.recognition_open = True
+        undo.append(lambda: self._close_recognition(session, lane))
+        if lane.targets:
+            self._start_translator(session, lane)
+            undo.append(lambda: self._join_translator(session, lane))
+
+    def _close_recognition(self, session: _Session, lane: _Lane) -> None:
+        if lane.recognition_open:
+            lane.recognition_open = False
+            self._pipe.end_recognition({"session_id": session.session_id, "lane_id": lane.lane_id})
+
+    def _close_translation(self, session: _Session, lane: _Lane) -> None:
+        if lane.translation_open:
+            lane.translation_open = False
+            self._pipe.end_translation({"session_id": session.session_id, "lane_id": lane.lane_id})
+
+    def _begin(self, session: _Session) -> None:
+        request, sid = session.request, session.session_id
+        self._plan_lanes(session)
+        first = session.lanes[0]
         undo: list = []
         session.log_path = self._events.begin_session(sid, request.log_text)
         undo.append(self._events.end_session)
         try:
-            self._log(session, "session_start", detail=self._start_detail(session, route))
-            if session.mt_enabled:
-                self._pipe.begin_translation({
-                    "session_id": sid, "lane_id": SINGLE_LANE_ID, "targets": [self._target(route.mt_hops)],
-                    "tuning": tuning.as_dict(), "log_text": request.log_text,
-                })
-                undo.append(lambda: self._pipe.end_translation({"session_id": sid, "lane_id": SINGLE_LANE_ID}))
-            self._pipe.begin_recognition({
-                "session_id": sid, "lane_id": SINGLE_LANE_ID, "language": request.direction.source_lang,
-                "vad_pack": route.vad_pack, "asr_pack": route.asr_pack, "tuning": tuning.as_dict(), "log_text": request.log_text,
-            })
-            undo.append(lambda: self._pipe.end_recognition({"session_id": sid, "lane_id": SINGLE_LANE_ID}))
-            self._pipe.set_lane_gate({"session_id": sid, "active_lane_id": SINGLE_LANE_ID})
-            if session.mt_enabled:
-                self._start_translator(session)
-                undo.append(lambda: self._join_translator(session))
+            self._log(session, "session_start", detail=self._start_detail(session))
+            self._begin_lane(session, first, undo)
+            first.ready = True
+            self._pipe.set_lane_gate({"session_id": sid, "active_lane_id": first.lane_id})
+            session.active_lane_id = first.lane_id
             self._pipe.start_capture({"session_id": sid, "source": request.source.as_dict()})
         except BaseException as exc:
             session.accepting = False
@@ -780,29 +857,100 @@ class TranslateLiveService:
                 except Exception as undo_exc:
                     _warn(f"rollback step failed ({type(undo_exc).__name__})")
             raise
-        if session.tier != TIER_NONE:
-            session.started = make_session_started(
-                sid, request.direction, route.pivot_used, tuning.partials_enabled, session.tier, session.log_path,
-                request.log_text,
-            )
         session.state = STATE_RUNNING
         self._pipe.publish_notice(make_session_notice(sid, LEVEL_INFO, "session_ready", None, None))
+        # Các làn còn lại nạp ở nền; _stop chờ các luồng này trước khi đóng. Thông báo lane_ready đến sau session_ready.
+        for lane in session.lanes[1:]:
+            lane.loader = threading.Thread(
+                target=self._load_lane, args=(session, lane), name=f"translate-live-lane-{sid}-{lane.lane_id}", daemon=True,
+            )
+        for lane in session.lanes[1:]:
+            lane.loader.start()
         session.ready.set()
 
-    def _start_detail(self, session: _Session, route: PackRoute) -> str:
-        mt = ",".join(_pack_label(hop["pack"]) for hop in route.mt_hops) or "none"
+    def _load_lane(self, session: _Session, lane: _Lane) -> None:
+        undo: list = []
+        try:
+            self._begin_lane(session, lane, undo)
+        except BaseException as exc:
+            # Hợp đồng không có nhãn riêng cho "làn nền nạp lỗi" (không thêm nhãn mới): làn ở lại ready=false, không bao giờ chọn được;
+            # phiên và làn đang nghe không bị ảnh hưởng. Ghi nhật ký session_error (chỉ mã lỗi, không chữ) và cảnh báo.
+            lane.failed = True
+            for action in reversed(undo):
+                try:
+                    action()
+                except Exception as undo_exc:
+                    _warn(f"lane {lane.lane_id} rollback step failed ({type(undo_exc).__name__})")
+            self._log(session, "session_error", detail=f"lane_load_failed={lane.lane_id}:{_error_detail(exc)}")
+            _warn(f"lane {lane.lane_id} could not be loaded ({_error_detail(exc)}); the session continues with the other lanes")
+            return
+        with session.lane_lock:
+            lane.ready = True
+        self._pipe.publish_notice(make_session_notice(
+            session.session_id, LEVEL_INFO, NOTICE_LANE_READY, f"lane={lane.lane_id}", None,
+        ))
+
+    def _start_detail(self, session: _Session) -> str:
+        def labels(packs) -> str:
+            seen = []
+            for pack in packs:
+                label = _pack_label(pack)
+                if label not in seen:
+                    seen.append(label)
+            return ",".join(seen)
+
+        routes = [route for lane in session.lanes for route in lane.routes]
+        mt = labels(hop["pack"] for route in routes for hop in route.mt_hops) or "none"
         parts = [
             f"engine_version={self._config.engine_version}",
             f"app_version={self._config.app_version}",
             f"tier={session.tier}",
-            f"vad={_pack_label(route.vad_pack)}",
-            f"asr={_pack_label(route.asr_pack)}",
+            f"vad={labels(lane.vad_pack for lane in session.lanes)}",
+            f"asr={labels(lane.asr_pack for lane in session.lanes)}",
             f"mt={mt}",
             f"asr_threads={session.tuning.asr_threads}",
             f"mt_threads={session.tuning.mt_threads}",
             f"partials={int(session.tuning.partials_enabled)}",
         ]
         return fit_detail(parts, self._config.detail_max_chars)
+
+    # ---- đổi làn nghe (set_active_lane) ----
+
+    def set_active_lane(self, session_id: str, lane_id: int | None) -> dict:
+        received = self._clock.monotonic()
+        with self._lock:
+            session = self._current
+        if session is None or session.session_id != session_id or session.state == STATE_ENDED:
+            raise SessionNotFound("no such session")
+        if session.state != STATE_RUNNING:
+            raise SessionConflict("the session is not running")
+        lane = None
+        if lane_id is not None:
+            lane = session.lane_by_id.get(lane_id)
+            if lane is None:
+                raise LaneNotFound(f"no lane {lane_id}")
+        with session.lane_lock:
+            if session.state != STATE_RUNNING:
+                raise SessionConflict("the session is not running")
+            if lane is not None and not lane.ready:
+                raise LaneNotReady(f"lane {lane_id} is not ready")
+            previous = session.active_lane_id
+            if lane_id == previous:
+                return {"active_lane_id": previous}
+            self._pipe.set_lane_gate({"session_id": session_id, "active_lane_id": lane_id})
+            session.active_lane_id = lane_id
+            elapsed_ms = (self._clock.monotonic() - received) * MS_PER_SECOND
+        self._pipe.publish_notice(make_session_notice(
+            session_id, LEVEL_INFO, NOTICE_LANE_SWITCHED, f"lane={LANE_DETAIL_NONE if lane_id is None else lane_id}", None,
+        ))
+        try:
+            self._events.emit(
+                STAGE_SESSION, "lane_switched", session_id=session_id, value_ms=elapsed_ms,
+                detail=f"from={LANE_DETAIL_NONE if previous is None else previous};to={LANE_DETAIL_NONE if lane_id is None else lane_id}",
+            )
+        except Exception as exc:
+            self._warn_once("event_log", f"event log failed ({type(exc).__name__}); further failures are silent")
+        return {"active_lane_id": lane_id}
 
     # ---- dừng (L4) ----
 
@@ -823,12 +971,17 @@ class TranslateLiveService:
             sid = session.session_id
             report = {"chunks_total": 0, "chunks_dropped": 0}
             report = self._attempt("stop_capture", lambda: self._pipe.stop_capture({"session_id": sid}), report)
-            self._attempt("end_recognition", lambda: self._pipe.end_recognition({"session_id": sid, "lane_id": SINGLE_LANE_ID}), None)
+            # Làn còn đang nạp ở nền xong (hoặc lỗi) rồi mới đóng, để mọi làn ở trạng thái rõ ràng.
+            for lane in session.lanes:
+                if lane.loader is not None:
+                    lane.loader.join()
+            # Xả câu dở theo thứ tự làn: mỗi end_recognition chốt nốt câu của làn đó (câu chốt vẫn vào hàng dịch của làn).
+            for lane in session.lanes:
+                self._attempt("end_recognition", lambda lane=lane: self._close_recognition(session, lane), None)
             session.accepting = False
-            self._forget_segments(sid)  # sau end_recognition không còn lần nhận dạng nào xin segment_id
             self._drain(session)
-            if session.mt_enabled:
-                self._attempt("end_translation", lambda: self._pipe.end_translation({"session_id": sid, "lane_id": SINGLE_LANE_ID}), None)
+            for lane in session.lanes:
+                self._attempt("end_translation", lambda lane=lane: self._close_translation(session, lane), None)
             if session.failing:
                 reason, error_code = ENDED_ERROR, ERROR_CODE_INTERNAL
             if reason == ENDED_USER_STOP:
@@ -858,15 +1011,17 @@ class TranslateLiveService:
         self._attempt("publish_notice", lambda: self._pipe.publish_notice(notice), None)
 
     def _drain(self, session: _Session) -> None:
-        thread = session.translator
-        if thread is None:
-            return
-        session.queue.put(None)
-        thread.join(self._config.drain_timeout_ms / MS_PER_SECOND)
-        if thread.is_alive():
-            session.cancel.set()
-            self._log(session, "session_error", detail="drain_timeout")
-            _warn("translation queue did not drain within drain_timeout_ms")
+        """Xả hàng đợi dịch của từng làn theo thứ tự làn; quá hạn thì huỷ (bản dịch tới muộn bị bỏ)."""
+        for lane in session.lanes:
+            thread = lane.translator
+            if thread is None:
+                continue
+            lane.queue.put(None)
+            thread.join(self._config.drain_timeout_ms / MS_PER_SECOND)
+            if thread.is_alive():
+                session.cancel.set()
+                self._log(session, "session_error", detail="drain_timeout")
+                _warn("translation queue did not drain within drain_timeout_ms")
 
     def _attempt(self, what: str, action, default):
         try:
@@ -875,53 +1030,54 @@ class TranslateLiveService:
             self._warn_once(what, f"{what} failed ({_error_detail(exc)}); continuing to stop")
             return default
 
-    # ---- luồng dịch (L5) ----
+    # ---- luồng dịch (L5): mỗi làn có đích dịch một luồng, hàng đợi không giới hạn ----
 
-    def _start_translator(self, session: _Session) -> None:
-        session.translator = threading.Thread(
-            target=self._translate_loop, args=(session,), name=f"translate-live-mt-{session.session_id}", daemon=True,
+    def _start_translator(self, session: _Session, lane: _Lane) -> None:
+        lane.translator = threading.Thread(
+            target=self._translate_loop, args=(session, lane), name=f"translate-live-mt-{session.session_id}-{lane.lane_id}", daemon=True,
         )
-        session.translator.start()
+        lane.translator.start()
 
-    def _join_translator(self, session: _Session) -> None:
-        thread = session.translator
+    def _join_translator(self, session: _Session, lane: _Lane) -> None:
+        thread = lane.translator
         if thread is not None:
-            session.queue.put(None)
+            lane.queue.put(None)
             thread.join(self._config.drain_timeout_ms / MS_PER_SECOND)
 
-    def _translate_loop(self, session: _Session) -> None:
+    def _translate_loop(self, session: _Session, lane: _Lane) -> None:
         sid = session.session_id
         while True:
-            item = session.queue.get()
+            item = lane.queue.get()
             if item is None or session.cancel.is_set():
                 return
             segment_id, text, stream_ms = item
             try:
                 translated = self._pipe.translate_sentence({
-                    "session_id": sid, "lane_id": SINGLE_LANE_ID, "segment_id": segment_id, "text": text,
+                    "session_id": sid, "lane_id": lane.lane_id, "segment_id": segment_id, "text": text,
                 })
             except Exception as exc:
                 self._fail(session, "translation_failed", _error_detail(exc), stream_ms)
                 return
             if session.cancel.is_set():
                 return
-            for item in translated:  # mỗi đích của làn một bản dịch (một làn một đích ở E-014a)
-                if not item["text"].strip():
+            for result in translated:  # mỗi đích của làn một bản dịch, cùng segment_id và lane_id, khác language
+                if not result["text"].strip():
                     continue
                 self._pipe.publish_item(make_display_item(
-                    sid, KIND_TRANSLATION, segment_id, item["target_lang"], item["text"], None, stream_ms,
+                    sid, lane.lane_id, KIND_TRANSLATION, segment_id, result["target_lang"], result["text"], None, stream_ms,
                 ))
                 with session.lock:
                     session.translated_count += 1
 
     # ---- lỗi (L8) ----
 
-    def _fail(self, session: _Session, code: str, detail: str | None, stream_ms: int | None) -> None:
+    def _fail(self, session: _Session, code: str, detail: str | None, stream_ms: int | None, *, announce: bool = True) -> None:
         with session.lock:
             if session.failing:
                 return
             session.failing = True
-        self._pipe.publish_notice(make_session_notice(session.session_id, LEVEL_ERROR, code, detail, stream_ms))
+        if announce:
+            self._pipe.publish_notice(make_session_notice(session.session_id, LEVEL_ERROR, code, detail, stream_ms))
         self._log(session, "session_error", detail=code)
         self._spawn_stop(session, ENDED_ERROR, ERROR_CODE_INTERNAL)
 
