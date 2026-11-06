@@ -26,6 +26,35 @@ def test_the_real_reader_never_raises():
     assert value is None or isinstance(value, str)
 
 
+def _failing_reader():
+    raise OSError("no locale")
+
+
+@pytest.mark.parametrize("reader, expected", [
+    (lambda: "vi-VN", "vi"), (lambda: "en-US", "en"), (lambda: "vi", "vi"), (lambda: "fr-FR", "en"),
+    (lambda: "", "vi"), (_failing_reader, "vi"),
+])
+def test_injected_os_ui_language_maps_to_the_default_ui_language(tmp_path, monkeypatch, reader, expected):
+    """E-015 Việc 5: the injected reader path (no Windows needed) -> detect_system_locale -> settings default."""
+    monkeypatch.setattr(engine_main, "_read_os_locale_name", reader)
+    locale_name = engine_main.detect_system_locale()
+    from tests.manage_settings.ms_support import make_router  # noqa: PLC0415
+    router, _ = make_router(tmp_path, system_locale=locale_name)
+    label, body = router.get_settings()
+    assert label == 200 and body["ui_language"] == expected
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows API")
+def test_windows_reader_returns_the_name_of_the_ui_language():
+    import ctypes
+    kernel32 = ctypes.windll.kernel32
+    language_id = kernel32.GetUserDefaultUILanguage()
+    buffer = ctypes.create_unicode_buffer(engine_main.LOCALE_NAME_MAX_LENGTH)
+    kernel32.LCIDToLocaleName(language_id, buffer, engine_main.LOCALE_NAME_MAX_LENGTH, 0)
+    assert language_id and buffer.value
+    assert engine_main._read_os_locale_name() == buffer.value
+
+
 @pytest.mark.parametrize("locale_name, expected", [("vi-VN", "vi"), ("en-US", "en"), ("ru-RU", "en"), (None, "vi")])
 def test_main_wires_the_locale_into_the_settings_defaults(tmp_path, monkeypatch, locale_name, expected):
     monkeypatch.setattr(engine_main, "detect_system_locale", lambda reader=None: locale_name)

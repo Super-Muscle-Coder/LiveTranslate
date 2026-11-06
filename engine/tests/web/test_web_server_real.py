@@ -128,6 +128,14 @@ class _RecordingServer(LocalServer):
         type(self).last = self
 
 
+def _wait_until_thread_gone(name: str, timeout: float) -> None:
+    """Bounded wait until no live thread has this name (call only after an event proving it started)."""
+    deadline = time.monotonic() + timeout
+    while any(t.name == name for t in threading.enumerate()):
+        assert time.monotonic() < deadline, f"thread {name!r} still running"
+        time.sleep(0.005)
+
+
 def _run_web_in_thread(monkeypatch, config, **kwargs):
     monkeypatch.setattr(launcher, "LocalServer", _RecordingServer)
     _RecordingServer.last = None
@@ -178,15 +186,18 @@ def test_run_web_with_no_browser_never_calls_the_opener(monkeypatch, capfd):
 
 
 def test_browser_open_failure_is_only_a_warning(monkeypatch, capfd):
+    attempted = threading.Event()
+
     def broken(_url):
+        attempted.set()
         raise OSError("no browser")
 
     thread, result = _run_web_in_thread(monkeypatch, make_config(), open_browser=True, browser_opener=broken)
-    seen = ""
-    deadline = time.monotonic() + 10
-    while "cannot open the browser" not in seen and time.monotonic() < deadline:
-        seen += capfd.readouterr().err
-        time.sleep(0.02)
+    # Deterministic: wait for the announce thread to finish, then read stderr once. Polling capfd.readouterr()
+    # while that thread writes truncates the capture file under the writer (lost/garbled lines, flaky 1/8).
+    assert attempted.wait(10), "browser opener was never called"
+    _wait_until_thread_gone("web-announce", timeout=10)
+    seen = capfd.readouterr().err
     server = _RecordingServer.last
     assert raw_request(server.port, "GET", "/settings", headers=auth())[0] == 200  # engine vẫn chạy
     server.request_exit()

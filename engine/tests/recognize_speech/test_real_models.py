@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import difflib
 import os
+import re
 import shutil
 import statistics
 import wave
@@ -126,7 +127,11 @@ class RealRun:
         assert self.failures == []
 
     def decode_ms(self) -> list[float]:
-        return [float(e["detail"].split("=")[1]) for e in self.log.of("final_emitted")]
+        # contract 2.0.0: detail = 'decode_ms=<x.y>;lane=<n>'
+        pattern = re.compile(r"^decode_ms=(\d+(?:\.\d+)?);lane=(\d+)$")
+        matches = [pattern.match(e["detail"]) for e in self.log.of("final_emitted")]
+        assert all(matches), [e["detail"] for e in self.log.of("final_emitted")]
+        return [float(m.group(1)) for m in matches]
 
 
 def join_with_silence(wavs: list[np.ndarray]) -> tuple[np.ndarray, list[tuple[int, int]]]:

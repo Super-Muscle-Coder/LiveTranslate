@@ -2,8 +2,8 @@
 # workflow: assess_machine
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-02#E012
-# last_updated_at: 2026-11-02T15:00:00+07:00
+# last_updated_by: coding-agent@2026-11-06#E015
+# last_updated_at: 2026-11-06T18:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: assess_machine-EXP-001
@@ -26,6 +26,11 @@
 #       đánh dấu. Dấu = tệp RemeasureMarker cạnh profile_file (profile_file + remeasure_marker_suffix), không vào machine_profile. Đo lại
 #       lỗi (PortFailure 404/409/422): giữ và áp dụng hồ sơ cũ, không đánh dấu, assess vẫn 200. Thứ hạng mức theo TIER_NAMES.
 #       manual không đo lại. tier_chosen ghi mức cuối (không thêm tên sự kiện).
+#   - id: assess_machine-EXP-005
+#     content: >
+#       E-015 (N-2): _remeasure bắt `except Exception` RỘNG là CHỦ Ý. Đo lại chỉ là việc phụ trong assess(); mọi hỏng hóc của nó (PortFailure
+#       nhãn bất kỳ, kết quả hiệu chuẩn sai hình dạng -> ValueError, cổng ném lỗi lạ) đều giữ và áp dụng hồ sơ cũ, không đánh dấu, ghi một cảnh
+#       báo stderr, assess vẫn 200 (trước đó lỗi ngoài PortFailure thành 500). Không dùng cho lần hiệu chuẩn đầu (lỗi ở đó vẫn lên Router).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -40,6 +45,14 @@
 #       cắm điện, AVX2, 32 GB). Lần gọi thứ hai <= 5 s, trả đúng hồ sơ, không hiệu chuẩn. Trước assess: POST /session/start 503; sau: phiên tệp vi->en
 #       qua HTTP: source_ended, 3 câu chốt, 3 bản dịch, 0 khối rơi.
 #     recorded_at: 2026-10-24T20:00:00+07:00
+#   - claim: >
+#       E-015 N-2: đo lại hỏng kiểu bất kỳ giữ hồ sơ cũ, assess 200, không đánh dấu; lần sau thử lại.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\assess_machine\test_remeasure.py -q (5 tham số mới: clips-not-list, no-clips, bad-clip,
+#       label-500, runtime-error); phép cắn: đổi `except Exception` thành `except KeyboardInterrupt`; pytest toàn bộ ×3 (LT_PACKS_DIR, LT_MODELS_DIR đặt)
+#     result: >
+#       test_remeasure xanh; phép cắn: 1 failed; toàn bộ ×3: 2424 passed, 3 skipped mỗi lần (results/engine/e015_report.md). Máy: i5-12450HX, Windows 11, không giới hạn nhân.
+#     recorded_at: 2026-11-06T18:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -133,6 +146,9 @@ class AssessMachineService:
         try:
             fresh = self._build_by_calibration(hardware, fingerprint)
         except PortFailure:
+            return stored
+        except Exception as exc:  # E-015 (N-2): malformed result / unexpected port error -> keep the old profile, never 500
+            _warn(f"remeasure failed ({type(exc).__name__}); keeping the stored profile")
             return stored
         if TIER_NAMES.index(fresh["tier"]) >= TIER_NAMES.index(stored["tier"]):
             self._store.write_atomic(fresh)

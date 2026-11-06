@@ -52,6 +52,30 @@ def test_remeasure_failure_keeps_the_old_profile_and_does_not_mark(rig):
     assert rig.assess_ok()["tier"] == "recommended"  # lần sau thử lại
 
 
+def _raise_runtime():
+    raise RuntimeError("calibration port exploded")
+
+
+@pytest.mark.parametrize("broken", [
+    lambda: (200, {"tuning": {}, "clips": "not-a-list"}),              # malformed result (ValueError)
+    lambda: (200, {"tuning": {}, "clips": []}),                        # no clips (ValueError)
+    lambda: (200, {"tuning": {}, "clips": [{"language": "vi"}]}),      # clip with wrong shape (ValueError)
+    lambda: (500, {"code": "ERR_INTERNAL", "message": "m", "details": "d"}),
+    _raise_runtime,                                                    # unexpected error outside PortFailure/ValueError
+], ids=["clips-not-list", "no-clips", "bad-clip", "label-500", "runtime-error"])
+def test_remeasure_failing_in_any_other_way_keeps_the_old_profile_not_500(rig, broken):
+    """E-015 N-2: only 404/409/422 used to be survivable; any other failure of the re-measure must keep the stored profile."""
+    _first_below(rig)
+    good = rig.ports.calibration_result
+    rig.ports.calibration_result = broken
+    before = rig.store.read()
+    assert rig.assess_ok() == before and rig.ports.applied[-1] == before
+    assert not os.path.exists(rig.path + rig.config.remeasure_marker_suffix)
+    rig.ports.calibration_result = good
+    rig.ports.clips = OK
+    assert rig.assess_ok()["tier"] == "recommended"  # next time it retries
+
+
 @pytest.mark.parametrize("tier_clips,tier", [(MID, "minimum"), (OK, "recommended")])
 def test_minimum_and_recommended_are_not_remeasured(rig, tier_clips, tier):
     rig.ports.clips = tier_clips

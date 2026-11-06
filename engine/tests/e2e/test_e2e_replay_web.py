@@ -145,7 +145,7 @@ def test_a_ui_drives_a_full_session_and_everything_is_cleaned_up(e2e_dirs, data_
         # trong lúc chờ giao diện: giữ chỗ phiên (R4) — start_session 409, kiểm tra máy 409, current active true
         status, body = http(port, "POST", "/session/start", token,
                             {"source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
-                             "direction": {"source_lang": "vi", "target_lang": target}, "log_text": False})
+                             "lanes": [{"source_lang": "vi", "target_langs": [target]}], "log_text": False})
         assert status == 409 and body["code"] == "ERR_CONFLICT", (status, body)
         assert http(port, "POST", "/machine/assess", token, {"force_recalibration": False})[0] == 409
         assert http(port, "GET", "/session/current", token)[1] == {"active": True, "current": None}
@@ -234,7 +234,7 @@ def test_removing_the_packs_of_the_running_web_session_is_409_each(e2e_dirs, dat
             answers[pack_id] = http(port, "POST", "/packs/remove", token, {"pack_id": pack_id})[0]
         answers["stop_other"] = http(port, "POST", "/session/start", token, {
             "source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
-            "direction": {"source_lang": "vi", "target_lang": "en"}, "log_text": False})[0]
+            "lanes": [{"source_lang": "vi", "target_langs": ["en"]}], "log_text": False})[0]
 
     try:
         port, token, _ = engine.wait_ready()

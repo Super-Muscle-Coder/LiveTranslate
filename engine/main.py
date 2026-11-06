@@ -2,17 +2,27 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-11-05#E014b
-# last_updated_at: 2026-11-05T11:00:00+07:00
+# last_updated_by: coding-agent@2026-11-06#E015
+# last_updated_at: 2026-11-06T18:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: main-EXP-E014b
 #     content: >
 #       E-014b: Main đọc max_lanes từ shared_values (TranslateLiveConfig.from_values(..., max_lanes=)), đọc ngôn ngữ hiển thị hệ điều hành bằng detect_system_locale() (GetUserDefaultLocaleName trên Windows, locale.getlocale() nơi khác; lỗi -> None) rồi trao cho ManageSettingsConfig.system_locale. Không còn trao segment_id_source cho recognize_speech.
+#   - id: main-EXP-E015
+#     content: >
+#       E-015: detect_system_locale() trên Windows đọc NGÔN NGỮ GIAO DIỆN (GetUserDefaultUILanguage -> LCIDToLocaleName), không còn locale định dạng vùng (GetUserDefaultLocaleName của E-014b). Đường tiêm reader giữ nguyên; giá trị đã lưu trong cài đặt vẫn thắng.
 #
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE:
+#   - claim: >
+#       E-015: ngôn ngữ giao diện mặc định theo ngôn ngữ giao diện Windows; reader tiêm cho vi-VN, en-US, vi, fr-FR, rỗng, lỗi ra vi/en/vi/en/vi/vi.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\main\test_main_system_locale.py -q; phép cắn: nhân GetUserDefaultUILanguage() với 0; pytest toàn bộ ×3
+#     result: >
+#       20 passed; phép cắn: 1 failed; toàn bộ ×3: 2424 passed, 3 skipped mỗi lần. Chưa thử trên máy có ngôn ngữ giao diện khác ngôn ngữ vùng.
+#     recorded_at: 2026-11-06T18:00:00+07:00
 #   - claim: >
 #       Chế độ cli in đúng một dòng error_body và mã thoát đúng; module cấm bị từ chối; web/desktop thoát 1.
 #     how: >
@@ -291,8 +301,13 @@ def _read_os_locale_name() -> str | None:
     if sys.platform == "win32":
         import ctypes
 
+        # E-015: Windows display (UI) language, not the regional-format locale. The UI LANGID is turned into a locale name.
+        kernel32 = ctypes.windll.kernel32
+        language_id = kernel32.GetUserDefaultUILanguage()
+        if not language_id:
+            return None
         buffer = ctypes.create_unicode_buffer(LOCALE_NAME_MAX_LENGTH)
-        written = ctypes.windll.kernel32.GetUserDefaultLocaleName(buffer, LOCALE_NAME_MAX_LENGTH)
+        written = kernel32.LCIDToLocaleName(language_id, buffer, LOCALE_NAME_MAX_LENGTH, 0)
         return buffer.value if written > 0 else None
     import locale
 
@@ -300,7 +315,7 @@ def _read_os_locale_name() -> str | None:
 
 
 def detect_system_locale(reader=None) -> str | None:
-    """Tên ngôn ngữ hiển thị của hệ điều hành (ví dụ 'vi-VN') cho ManageSettingsConfig.system_locale; None nếu không xác định hoặc đọc lỗi.
+    """(E-015: trên Windows là GetUserDefaultUILanguage, không còn GetUserDefaultLocaleName.) Tên ngôn ngữ hiển thị của hệ điều hành (ví dụ 'vi-VN') cho ManageSettingsConfig.system_locale; None nếu không xác định hoặc đọc lỗi.
     reader tiêm được để test (E-014b Việc 4)."""
     try:
         name = (reader or _read_os_locale_name)()

@@ -100,7 +100,8 @@ def test_translates_five_sentences_deterministically(pack_info, direction, sente
             second = real.say(sentence, index)
             assert first[0] == 200 and first == second          # greedy: hai lần cho cùng kết quả
             text = first[1]["text"]
-            print(f"  {direction['source_lang']}->{direction['target_lang']}: {sentence!r} => {text!r}")
+            # ascii(): console-encoding independent (cp1258 cannot encode every Vietnamese letter)
+            print(f"  {direction['source_lang']}->{direction['target_lang']}: {ascii(sentence)} => {ascii(text)}")
             assert text and not text.startswith(("vi: ", "en: "))
             assert first[1]["target_lang"] == direction["target_lang"]
             outputs.append(text)
