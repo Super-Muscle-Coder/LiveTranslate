@@ -1,0 +1,17 @@
+# Đợt 27 (TRÊN MÁY): E-015, một làn. Soạn 06/11/2026. Hợp đồng 2.0.0 (làm rõ 06/11).
+# Dùng: py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave27.toml check  (cây phải sạch khi bắt đầu: git status --short trống).
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-015]
+title = "E-015 (trên máy): sửa test thật theo 2.0.0, test chập chờn, locale giao diện Windows, N-2"
+allow = ["engine/**", "results/engine/e015_*"]

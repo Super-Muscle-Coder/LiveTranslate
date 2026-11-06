@@ -40,6 +40,10 @@
 #            phiên từ lúc bắt đầu, kể cả sau khi tải lại trang hay mất kết nối lâu (đi kèm data_schema 1.3.0).
 #   v1.3.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 02/11/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
 #   v2.0.0 (làm rõ 05/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] segment_id duy nhất toàn phiên do recognize_speech cấp bằng một bộ đếm chung mọi làn của phiên (bỏ ý "translate_live gán": không có điểm giao tiếp nào để recognize_speech xin số; quy ước 3 cấm workflow gọi nhau ngoài hợp đồng). Sửa sau audit E-014a-code (05/11/2026). Không thêm/bớt kiểu hay điểm giao tiếp.
+#   v2.0.0 (làm rõ 06/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] ghi lại ba hành vi của engine đã có mà hợp đồng chưa nêu:
+#            (1) session.lane_switched: value_ms đo từ lúc engine nhận lệnh đổi làn đến lúc cổng làn đổi xong (đồng hồ đơn điệu), KHÔNG phải đến khối âm thanh đầu của làn mới (bản trước ghi sai);
+#            (2) session.session_error với detail 'lane_load_failed=<lane_id>:<mã>': làn nạp nền lỗi, làn ở lại ready=false, phiên và các làn khác chạy tiếp;
+#            (3) thông báo mic_lost/source_ended kèm detail 'internal_error': luồng thu chết vì lỗi ngoài dự kiến, phiên kết thúc ended_reason='error', error_code='ERR_INTERNAL'.
 #   v2.0.0 — [Toàn tệp, SỬA] THAY ĐỔI PHÁ VỠ, đi kèm data_schema 2.0.0 (nhiều làn trong một phiên). Chủ dự án ủy quyền Orchestrator duyệt 04/11/2026.
 #   v2.0.0 — [Clause B, THÊM] translate_live.set_active_lane (POST /session/lane); recognize_speech.set_lane_gate;
 #            manage_packs.get_language_support (GET /packs/languages).

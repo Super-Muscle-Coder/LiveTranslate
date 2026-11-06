@@ -97,6 +97,10 @@
 #            (chủ dự án 02/11, phương án A).
 #   v1.3.0 — [Toàn tệp, SỬA] Chủ dự án duyệt 02/11/2026 (contract_state: approved); mọi Điều khoản vẫn locked.
 #   v2.0.0 (làm rõ 05/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] segment_id duy nhất toàn phiên do recognize_speech cấp bằng một bộ đếm chung mọi làn của phiên (bỏ ý "translate_live gán": không có điểm giao tiếp nào để recognize_speech xin số; quy ước 3 cấm workflow gọi nhau ngoài hợp đồng). Sửa sau audit E-014a-code (05/11/2026). Không thêm/bớt kiểu hay điểm giao tiếp.
+#   v2.0.0 (làm rõ 06/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] ghi lại ba hành vi của engine đã có mà hợp đồng chưa nêu:
+#            (1) session.lane_switched: value_ms đo từ lúc engine nhận lệnh đổi làn đến lúc cổng làn đổi xong (đồng hồ đơn điệu), KHÔNG phải đến khối âm thanh đầu của làn mới (bản trước ghi sai);
+#            (2) session.session_error với detail 'lane_load_failed=<lane_id>:<mã>': làn nạp nền lỗi, làn ở lại ready=false, phiên và các làn khác chạy tiếp;
+#            (3) thông báo mic_lost/source_ended kèm detail 'internal_error': luồng thu chết vì lỗi ngoài dự kiến, phiên kết thúc ended_reason='error', error_code='ERR_INTERNAL'.
 #   v2.0.0 — [Toàn tệp, SỬA] THAY ĐỔI PHÁ VỠ (chủ dự án ủy quyền Orchestrator quyết định và duyệt, 04/11/2026): một phiên có N làn (lane)
 #            thay cho một chiều dịch duy nhất. Làn = một ngôn ngữ nghe (source_lang) + danh sách ngôn ngữ đích (target_langs); tại một thời điểm
 #            chỉ một làn nhận micro, làn bị tạm dừng vẫn chốt nốt câu đang dở, mô hình dùng chung giữa các làn. Chế độ một chiều là một làn có một
@@ -192,6 +196,7 @@ clause_a_common:
     stream_ms: "integer (>= 0)"
     advice_code: "'add_second_ram_stick' | 'use_light_mode' | 'machine_unsupported' | 'plug_in_power'"
     # 'lane_ready' (level info): làn trong detail ('lane=<lane_id>') đã nạp xong, chọn được. 'lane_switched' (level info): làn nghe đổi, detail = 'lane=<lane_id>' hoặc 'lane=none'.
+    # 'mic_lost' / 'source_ended' kèm detail 'internal_error' (v2.0.0, làm rõ 06/11): luồng thu chết vì lỗi ngoài dự kiến; phiên kết thúc ended_reason='error', error_code='ERR_INTERNAL'.
     # 'partials_paused_overload' và 'mt_fallback_active' được giữ chỗ: bản đầu chưa có workflow nào phát hai mã này (cần đo tải ở chặng độ bền).
     notice_code: "'lane_ready' | 'lane_switched' | 'session_ready' | 'source_ended' | 'session_stopped' | 'mic_silent' | 'mic_lost' | 'mic_recovered' | 'audio_dropped' | 'low_quality_microphone' | 'partials_paused_overload' | 'mt_fallback_active' | 'recognition_failed' | 'translation_failed'"
 
@@ -487,7 +492,8 @@ clause_a_common:
     #     gồm độ trễ gửi); client_id là giao diện hỏi; session_id là phiên đang mở lúc hỏi, hoặc null.
     #   asr.final_emitted: segment_id, stream_ms = end_stream_ms của câu; value_ms = thời gian từ dứt câu đến khi câu chốt (đo trong engine);
     #     detail = 'decode_ms=<số mili-giây, một chữ số lẻ>;lane=<lane_id>' (thời gian giải mã của lần nhận dạng chốt câu; khóa lane thêm ở v2.0.0, đứng cuối).
-    #   session.lane_switched: value_ms = thời gian từ lệnh đổi làn đến khi làn mới nhận khối âm thanh đầu; detail = 'from=<lane_id|none>;to=<lane_id|none>'.
+    #   session.lane_switched: value_ms = thời gian từ lúc engine nhận lệnh đổi làn đến lúc cổng làn đổi xong (đồng hồ đơn điệu; làn cũ vẫn chốt nốt câu dở sau đó); detail = 'from=<lane_id|none>;to=<lane_id|none>'.
+    #   session.session_error: detail = 'lane_load_failed=<lane_id>:<mã>' khi một làn nạp nền lỗi (làn ở lại ready=false; phiên và các làn khác chạy tiếp).
     #   publish.message_sent: count = seq của stream_message; segment_id của phụ đề (null với thông báo); stream_ms của bản tin;
     #     detail = kind của display_item ('source_partial' | 'source_final' | 'translation'), hoặc 'notice:<notice_code>' với thông báo.
     #   ui.ui_rendered: count = seq trong render_ack (xác nhận dồn); peer_wall_ms = rendered_wall_ms; client_id của giao diện; session_id của render_ack.
