@@ -16,4 +16,4 @@ orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "C
 
 [lanes.G1]
 title = "E-014b-G1 (trên máy): đo hai làn qua translate_live/HTTP với gói thật"
-allow = ["engine/tests/g1/**", "results/engine/g1_*"]
+allow = ["engine/tests/g1/**", "results/engine/g1_*", "results/engine/g1.jsonl"]

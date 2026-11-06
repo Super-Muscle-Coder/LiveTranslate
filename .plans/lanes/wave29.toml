@@ -1,0 +1,19 @@
+# Đợt 29 (TRÊN MÁY): E-016, một làn. Soạn 06/11/2026. Hợp đồng 2.0.0.
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave29.toml snapshot
+# Sau phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-016]
+title = "E-016 (trên máy): làn đóng cổng sát cuối tiếng nói không được mất câu; chạy lại G1"
+allow = ["engine/**", "results/engine/e016_*"]
