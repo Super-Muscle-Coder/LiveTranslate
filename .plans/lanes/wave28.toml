@@ -1,0 +1,19 @@
+# Đợt 28 (TRÊN MÁY): G1, một làn. Soạn 06/11/2026. Hợp đồng 2.0.0 (làm rõ 05/11 và 06/11).
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave28.toml snapshot
+# Sau phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.G1]
+title = "E-014b-G1 (trên máy): đo hai làn qua translate_live/HTTP với gói thật"
+allow = ["engine/tests/g1/**", "results/engine/g1_*"]
