@@ -1,0 +1,274 @@
+........................................................................ [  2%]
+...............................................................s........ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+.....................sFF..F............................................. [ 14%]
+........................................................................ [ 17%]
+.......................s................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+...................................................
+[measure] 10000 events in 0.250s (dev machine, not an official benchmark)
+..................... [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+.....F.F................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................
+F
+F...
+  median one-sentence translation: 104 ms over 10 sentences
+........................................... [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.......................................                                  [100%]
+================================== FAILURES ===================================
+______ test_a_ui_drives_a_full_session_and_everything_is_cleaned_up[en] _______
+
+e2e_dirs = ('E:\\LiveTranslate_models\\packs', 'E:\\LiveTranslate_models')
+data_root = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/e2e0/data_root')
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/test_a_ui_drives_a_full_sessio0')
+target = 'en'
+
+    @pytest.mark.parametrize("target", ["en", "vi"])
+    def test_a_ui_drives_a_full_session_and_everything_is_cleaned_up(e2e_dirs, data_root, tmp_path, target):
+        wav = splice(vi_wavs(e2e_dirs[1]), tmp_path / "in.wav")
+        began_ms = int(time.time() * 1000)
+        engine = Engine(data_root, order_for(wav, {"source_lang": "vi", "target_lang": target}), tmp_path)
+        try:
+            port, token, url = engine.wait_ready()
+            assert url.startswith(f"http://127.0.0.1:{port}/#api=") and "&token=" in url
+            # trong l\xfac ch\u1edd giao di\u1ec7n: gi\u1eef ch\u1ed7 phi\xean (R4) \u2014 start_session 409, ki\u1ec3m tra m\xe1y 409, current active true
+            status, body = http(port, "POST", "/session/start", token,
+                                {"source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
+                                 "direction": {"source_lang": "vi", "target_lang": target}, "log_text": False})
+>           assert status == 409 and body["code"] == "ERR_CONFLICT", (status, body)
+E           AssertionError: (400, {'code': 'ERR_VALIDATION', 'message': 'session request must be an object with exactly the keys source, lanes, log_text', 'details': None})
+E           assert (400 == 409)
+
+engine\tests\e2e\test_e2e_replay_web.py:149: AssertionError
+______ test_a_ui_drives_a_full_session_and_everything_is_cleaned_up[vi] _______
+
+e2e_dirs = ('E:\\LiveTranslate_models\\packs', 'E:\\LiveTranslate_models')
+data_root = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/e2e0/data_root')
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/test_a_ui_drives_a_full_sessio1')
+target = 'vi'
+
+    @pytest.mark.parametrize("target", ["en", "vi"])
+    def test_a_ui_drives_a_full_session_and_everything_is_cleaned_up(e2e_dirs, data_root, tmp_path, target):
+        wav = splice(vi_wavs(e2e_dirs[1]), tmp_path / "in.wav")
+        began_ms = int(time.time() * 1000)
+        engine = Engine(data_root, order_for(wav, {"source_lang": "vi", "target_lang": target}), tmp_path)
+        try:
+            port, token, url = engine.wait_ready()
+            assert url.startswith(f"http://127.0.0.1:{port}/#api=") and "&token=" in url
+            # trong l\xfac ch\u1edd giao di\u1ec7n: gi\u1eef ch\u1ed7 phi\xean (R4) \u2014 start_session 409, ki\u1ec3m tra m\xe1y 409, current active true
+            status, body = http(port, "POST", "/session/start", token,
+                                {"source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
+                                 "direction": {"source_lang": "vi", "target_lang": target}, "log_text": False})
+>           assert status == 409 and body["code"] == "ERR_CONFLICT", (status, body)
+E           AssertionError: (400, {'code': 'ERR_VALIDATION', 'message': 'session request must be an object with exactly the keys source, lanes, log_text', 'details': None})
+E           assert (400 == 409)
+
+engine\tests\e2e\test_e2e_replay_web.py:149: AssertionError
+_______ test_removing_the_packs_of_the_running_web_session_is_409_each ________
+
+e2e_dirs = ('E:\\LiveTranslate_models\\packs', 'E:\\LiveTranslate_models')
+data_root = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/e2e0/data_root')
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/test_removing_the_packs_of_the0')
+
+    def test_removing_the_packs_of_the_running_web_session_is_409_each(e2e_dirs, data_root, tmp_path):
+        wav = splice(vi_wavs(e2e_dirs[1]), tmp_path / "in.wav")
+        engine = Engine(data_root, order_for(wav, {"source_lang": "vi", "target_lang": "en"}, factor=1.0, linger=500), tmp_path)
+        answers = {}
+    
+        def during(port, token):
+            for pack_id in ("mt-envit5", "asr-vi-zipformer", "vad-silero"):
+                answers[pack_id] = http(port, "POST", "/packs/remove", token, {"pack_id": pack_id})[0]
+            answers["stop_other"] = http(port, "POST", "/session/start", token, {
+                "source": {"kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0},
+                "direction": {"source_lang": "vi", "target_lang": "en"}, "log_text": False})[0]
+    
+        try:
+            port, token, _ = engine.wait_ready()
+            drive_ui(port, token, on_first_final=during)
+            code = engine.finish()
+        finally:
+            engine.kill()
+            wav.unlink(missing_ok=True)
+        assert code == 0, "".join(engine.stderr_text)[-2000:]
+>       assert answers == {"mt-envit5": 409, "asr-vi-zipformer": 409, "vad-silero": 409, "stop_other": 409}
+E       AssertionError: assert {'mt-envit5':...p_other': 400} == {'mt-envit5':...p_other': 409}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'stop_other': 400} != {'stop_other': 409}
+E         Use -v to get more diff
+
+engine\tests\e2e\test_e2e_replay_web.py:247: AssertionError
+_______________________ test_zipformer_three_sentences ________________________
+
+packs = {'vad': WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/real_packs0/vad'), 'zipformer': WindowsPath(...wsPath('E:/LiveTranslate_models/zipformer_vi_int8_2025_04_20/sherpa-onnx-zipformer-vi-int8-2025-04-20/test_wavs'), ...}
+
+    def test_zipformer_three_sentences(packs):
+        wavs = [read_wav(packs["zipformer_wavs"] / f"{i}.wav") for i in range(3)]
+        samples, spans = join_with_silence(wavs)
+        run = RealRun()
+        run.run(begin_payload_real(packs, "zipformer", language="vi", needs_punctuation=True), samples)
+        texts = [f["text"] for f in run.finals]
+        print("ZIPFORMER FINALS:", [(f["segment_id"], f["start_stream_ms"], f["end_stream_ms"], f["text"]) for f in run.finals])
+        assert texts == EXPECTED_ZIPFORMER
+        assert [f["segment_id"] for f in run.finals] == [1, 2, 3] and not any(f["forced_cut"] for f in run.finals)
+        for final, (start, end) in zip(run.finals, spans):
+            assert abs(final["start_stream_ms"] - start) <= TOLERANCE_MS, (final, start)
+            assert abs(final["end_stream_ms"] - end) <= TOLERANCE_MS, (final, end)
+        assert run.partials == []
+>       decode_times["zipformer"] = run.decode_ms()
+                                    ^^^^^^^^^^^^^^^
+
+engine\tests\recognize_speech\test_real_models.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+engine\tests\recognize_speech\test_real_models.py:129: in decode_ms
+    return [float(e["detail"].split("=")[1]) for e in self.log.of("final_emitted")]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x0000023D234F9630>
+
+>   return [float(e["detail"].split("=")[1]) for e in self.log.of("final_emitted")]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: could not convert string to float: '78.0;lane'
+
+engine\tests\recognize_speech\test_real_models.py:129: ValueError
+---------------------------- Captured stdout call -----------------------------
+ZIPFORMER FINALS: [(1, 70, 3678, 'R\u1ed3i c\u0169ng h\u1ed7 tr\u1ee3 cho l\xe2u l\xe2u c\u0169ng cho g\u1ea1o cho n\xe0y kia.'), (2, 5030, 6942, 'Nh\u1eefng n\u01a1i \u0111\xe3 kh\u1ed1ng ch\u1ebf \u0111\u01b0\u1ee3c c\u0103n b\u1ec7nh.'), (3, 8294, 9822, '\xc2m l\u01b0\u1ee3ng tivi gi\u1ea3m.')]
+_____________ test_parakeet_one_sentence_keeps_model_punctuation ______________
+
+packs = {'vad': WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-246/real_packs0/vad'), 'zipformer': WindowsPath(...wsPath('E:/LiveTranslate_models/zipformer_vi_int8_2025_04_20/sherpa-onnx-zipformer-vi-int8-2025-04-20/test_wavs'), ...}
+
+    def test_parakeet_one_sentence_keeps_model_punctuation(packs):
+        wav = read_wav(packs["parakeet_wavs"] / "0.wav")
+        samples, _ = join_with_silence([wav])
+        run = RealRun()
+        run.run(begin_payload_real(packs, "parakeet", language="en", needs_punctuation=False), samples)
+        print("PARAKEET FINALS:", [(f["start_stream_ms"], f["end_stream_ms"], f["text"]) for f in run.finals])
+        assert run.finals and run.finals[0]["text"].startswith("Well, I don't wish to see it any more")
+        assert any("," in f["text"] for f in run.finals)
+>       decode_times["parakeet"] = run.decode_ms()
+                                   ^^^^^^^^^^^^^^^
+
+engine\tests\recognize_speech\test_real_models.py:185: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+engine\tests\recognize_speech\test_real_models.py:129: in decode_ms
+    return [float(e["detail"].split("=")[1]) for e in self.log.of("final_emitted")]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x0000023D234F9750>
+
+>   return [float(e["detail"].split("=")[1]) for e in self.log.of("final_emitted")]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: could not convert string to float: '312.0;lane'
+
+engine\tests\recognize_speech\test_real_models.py:129: ValueError
+---------------------------- Captured stdout call -----------------------------
+PARAKEET FINALS: [(518, 4478, "Well, I don't wish to see it any more, observed Phoebe, turning away her eyes."), (5062, 7134, 'It is certainly very like the old portrait.')]
+___ test_translates_five_sentences_deterministically[direction0-sentences0] ___
+
+pack_info = {'pack_id': 'mt-envit5', 'version': '1.0.0', 'kind': 'mt', 'engine_type': 'ct2_seq2seq', ...}
+direction = {'source_lang': 'vi', 'target_lang': 'en'}
+sentences = ['H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111i d\u1ea1o \u1edf c\xf4ng vi\xean.', 'Xin h\xe3y cho t\xf4i bi\u1ebft cu\u1ed9c h\u1ecdp b\u1eaft \u0111\u1ea7u l\xfac m\u1ea5y gi\u1edd.', 'C\u1ea3m \u01a1n c\xe1...ng ta c\u1ea7n ki\u1ec3m tra l\u1ea1i s\u1ed1 li\u1ec7u tr\u01b0\u1edbc khi g\u1eedi b\xe1o c\xe1o.', 'Em c\xf3 th\u1ec3 gi\u1ea3i th\xedch l\u1ea1i ph\u1ea7n cu\u1ed1i c\u1ee7a b\xe0i gi\u1ea3ng \u0111\u01b0\u1ee3c kh\xf4ng?']
+capsys = <_pytest.capture.CaptureFixture object at 0x0000023D25D17D90>
+
+    @pytest.mark.parametrize("direction,sentences", [(VI_EN, VI_SENTENCES), (EN_VI, EN_SENTENCES)])
+    def test_translates_five_sentences_deterministically(pack_info, direction, sentences, capsys):
+        real = Real()
+        assert real.begin([hop(direction, pack_info)], log_text=True) == (200, None)
+        outputs = []
+        with capsys.disabled():
+            print()
+            for index, sentence in enumerate(sentences, start=1):
+                first = real.say(sentence, index)
+                second = real.say(sentence, index)
+                assert first[0] == 200 and first == second          # greedy: hai l\u1ea7n cho c\xf9ng k\u1ebft qu\u1ea3
+                text = first[1]["text"]
+>               print(f"  {direction['source_lang']}->{direction['target_lang']}: {sentence!r} => {text!r}")
+
+engine\tests\translate_text\test_translate_text_real_models.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <encodings.cp1258.IncrementalEncoder object at 0x0000023D08C95A90>
+input = "  vi->en: 'H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111i d\u1ea1o \u1edf c\xf4ng vi\xean.' => 'It was a nice day and we were walking in the park.'"
+final = False
+
+    def encode(self, input, final=False):
+>       return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeEncodeError: 'charmap' codec can't encode character '\u1edd' in position 21: character maps to <undefined>
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1258.py:19: UnicodeEncodeError
+___ test_translates_five_sentences_deterministically[direction1-sentences1] ___
+
+pack_info = {'pack_id': 'mt-envit5', 'version': '1.0.0', 'kind': 'mt', 'engine_type': 'ct2_seq2seq', ...}
+direction = {'source_lang': 'en', 'target_lang': 'vi'}
+sentences = ['The weather is nice today and we walked in the park.', 'Please tell me what time the meeting starts.', 'Thank you al...e need to check the numbers again before we send the report.', 'Could you explain the last part of the lecture again?']
+capsys = <_pytest.capture.CaptureFixture object at 0x0000023D25D16850>
+
+    @pytest.mark.parametrize("direction,sentences", [(VI_EN, VI_SENTENCES), (EN_VI, EN_SENTENCES)])
+    def test_translates_five_sentences_deterministically(pack_info, direction, sentences, capsys):
+        real = Real()
+        assert real.begin([hop(direction, pack_info)], log_text=True) == (200, None)
+        outputs = []
+        with capsys.disabled():
+            print()
+            for index, sentence in enumerate(sentences, start=1):
+                first = real.say(sentence, index)
+                second = real.say(sentence, index)
+                assert first[0] == 200 and first == second          # greedy: hai l\u1ea7n cho c\xf9ng k\u1ebft qu\u1ea3
+                text = first[1]["text"]
+>               print(f"  {direction['source_lang']}->{direction['target_lang']}: {sentence!r} => {text!r}")
+
+engine\tests\translate_text\test_translate_text_real_models.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <encodings.cp1258.IncrementalEncoder object at 0x0000023D08C95A90>
+input = "  en->vi: 'The weather is nice today and we walked in the park.' => 'H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111\xe3 \u0111i b\u1ed9 trong c\xf4ng vi\xean.'"
+final = False
+
+    def encode(self, input, final=False):
+>       return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeEncodeError: 'charmap' codec can't encode character '\u1edd' in position 79: character maps to <undefined>
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1258.py:19: UnicodeEncodeError
+============================== warnings summary ===============================
+engine\.venv\Lib\site-packages\fastapi\testclient.py:1
+  E:\LiveTranslate\engine\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED engine\tests\e2e\test_e2e_replay_web.py::test_a_ui_drives_a_full_session_and_everything_is_cleaned_up[en]
+FAILED engine\tests\e2e\test_e2e_replay_web.py::test_a_ui_drives_a_full_session_and_everything_is_cleaned_up[vi]
+FAILED engine\tests\e2e\test_e2e_replay_web.py::test_removing_the_packs_of_the_running_web_session_is_409_each
+FAILED engine\tests\recognize_speech\test_real_models.py::test_zipformer_three_sentences
+FAILED engine\tests\recognize_speech\test_real_models.py::test_parakeet_one_sentence_keeps_model_punctuation
+FAILED engine\tests\translate_text\test_translate_text_real_models.py::test_translates_five_sentences_deterministically[direction0-sentences0]
+FAILED engine\tests\translate_text\test_translate_text_real_models.py::test_translates_five_sentences_deterministically[direction1-sentences1]
+7 failed, 2405 passed, 3 skipped, 1 warning in 933.72s (0:15:33)
