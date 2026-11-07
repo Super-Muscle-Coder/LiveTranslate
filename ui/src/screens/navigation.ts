@@ -2,7 +2,7 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-07#U007c
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -64,6 +64,12 @@
 //   - id: screens-navigation-EXP-U007a
 //     content: >
 //       U-007a: menu names are dictionary keys (titleKey); the glossary page left the table.
+//
+//   - id: screens-navigation-EXP-U007c
+//     content: >
+//       U-007c: goTo(pageKey, section?) can ask the page to open a part of itself (PAGE_SECTIONS in page_keys.ts); the page reads it
+//       from NavigationContext.requestedSection (null from the menu). The "Mở trang Gói ngôn ngữ" button of the Open session page
+//       now goes to Settings with Advanced open (the packs page is hidden); it shows when no recognition pack is installed.
 //
 // UNSOLVED_PROBLEMS: []
 //

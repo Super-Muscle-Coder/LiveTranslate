@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-05#U007b
+// last_updated_by: coding-agent@2026-11-07#U007c
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -79,6 +79,13 @@
 //   - id: kit-index-EXP-U007a
 //     content: >
 //       U-007a Việc 4: EmptyNote (kit component, export, style, test), Button.iconOnly and AlertDialog.progressText were removed after a grep showed no use outside kit tests.
+//
+//   - id: kit-index-EXP-U007c
+//     content: >
+//       U-007c: PageKeys attaches its listeners in a layout effect, not a passive one. A passive effect can run after the page is
+//       already on screen (React flushes it in a later task when the render did not start inside a user event), so a key pressed
+//       at once was missed; the Space tests of u007b_listen failed about 5 in 1000 when the file was repeated, 0 in 1680 after.
+//       Disclosure takes defaultOpen (first state only; the person can still close it).
 //
 // UNSOLVED_PROBLEMS: []
 //

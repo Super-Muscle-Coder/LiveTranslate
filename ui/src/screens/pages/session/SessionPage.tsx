@@ -267,7 +267,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
           {noLanguage === null ? null : (
             <Stack gap="sm">
               <Notice tone="warning" message={noLanguage} />
-              {isEnabled(PAGE_KEYS.packs) ? (
+              {isEnabled(PAGE_KEYS.settings) ? (
                 <Stack gap="sm" direction="row">
                   <Button label={t('session.open_packs')} onPress={page.openPacks} variant="ghost" />
                 </Stack>

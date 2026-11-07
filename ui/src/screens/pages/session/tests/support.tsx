@@ -208,7 +208,7 @@ export type MountOptions = {
   reassess?: ReturnType<typeof vi.fn>
   connection?: ConnectionView
   native?: Parameters<typeof fakeNativeDialogs>[0]
-  packsEnabled?: boolean
+  settingsEnabled?: boolean
 }
 
 // Renders `page` with all Routers of the two screen hooks faked.
@@ -281,7 +281,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
   }
   const native = fakeNativeDialogs(opts.native)
   const goTo = vi.fn()
-  const navigation = { goTo, setLeaveGuard: vi.fn(), isEnabled: (key: string) => (key === 'packs' ? (opts.packsEnabled ?? false) : true) }
+  const navigation = { goTo, setLeaveGuard: vi.fn(), isEnabled: (key: string) => (key === 'settings' ? (opts.settingsEnabled ?? false) : true), requestedSection: null }
   const exportDiagnostics = {
     exportAndSave: vi.fn(async () => ({ kind: 'ok' as const, view: null })),
     supportText: (recordingText: boolean) => (recordingText ? 'Hỗ trợ: có thể có chữ.' : 'Hỗ trợ: không có chữ.'),

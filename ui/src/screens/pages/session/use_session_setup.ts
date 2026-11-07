@@ -14,7 +14,7 @@ import type {
 } from '../../../logic/workflows/choose_session/routers'
 import { useLogic } from '../../logic_context'
 import { useNavigation } from '../../navigation_context'
-import { PAGE_KEYS } from '../../page_keys'
+import { PAGE_KEYS, PAGE_SECTIONS } from '../../page_keys'
 import { NO_MIC_FACTS, micFactsReducer, micIssueOf, probeNoticeOf, startNoticeOf } from './mic_access'
 
 export type SetupOperation = 'prepare' | 'refresh' | 'probe' | 'start' | 'stop'
@@ -216,7 +216,7 @@ export function useSessionSetup() {
   }, [chooseSession])
 
   const openPacks = useCallback(() => {
-    goTo(PAGE_KEYS.packs)
+    goTo(PAGE_KEYS.settings, PAGE_SECTIONS.settingsAdvanced)
   }, [goTo])
 
   useEffect(() => {

@@ -112,3 +112,52 @@ describe('the translator', () => {
     }
   })
 })
+
+// U-007c Việc 4: the two forms of a number in English ("1 file", "2 files"); Vietnamese has one form and does not change.
+describe('the number of things in a sentence (plural)', () => {
+  const en = createTranslator('en')
+  const vi = createTranslator('vi')
+  it.each([
+    [0, '0 files', '0 tệp'],
+    [1, '1 file', '1 tệp'],
+    [2, '2 files', '2 tệp'],
+  ] as const)('diag.files with %i', (count, english, vietnamese) => {
+    expect(en.t('diag.files', { count })).toBe(english)
+    expect(vi.t('diag.files', { count })).toBe(vietnamese)
+  })
+
+  it.each([
+    [0, '0 packs are damaged. Remove them and add them again.'],
+    [1, '1 pack is damaged. Remove it and add it again.'],
+    [2, '2 packs are damaged. Remove them and add them again.'],
+  ] as const)('packs.verify.some_failed with %i', (count, english) => {
+    expect(en.t('packs.verify.some_failed', { count })).toBe(english)
+  })
+
+  it.each([
+    [0, 'Damaged: 0 files do not match.', 'Intact (0 files checked).'],
+    [1, 'Damaged: 1 file does not match.', 'Intact (1 file checked).'],
+    [2, 'Damaged: 2 files do not match.', 'Intact (2 files checked).'],
+  ] as const)('the check of one pack with %i', (n, failed, ok) => {
+    expect(en.t('packs.verify.pack_failed', { failed: n })).toBe(failed)
+    expect(en.t('packs.verify.pack_ok', { checked: n })).toBe(ok)
+  })
+
+  it('a number given as text counts the same; a token without its number is left as it is', () => {
+    expect(fillParams('{n|a|b}', { n: '1' })).toBe('a')
+    expect(fillParams('{n|a|b}', { n: '12' })).toBe('b')
+    expect(fillParams('{n|a|b}', {})).toBe('{n|a|b}')
+  })
+
+  it('no English sentence with a number is written for one form only ("1 files"): every {count}, {checked}, {failed} meets a plural token', () => {
+    for (const [key, text] of Object.entries(TEXTS_EN)) {
+      for (const name of ['count', 'checked', 'failed']) {
+        if (text.includes(`{${name}}`)) expect(text, key).toContain(`{${name}|`)
+      }
+    }
+  })
+
+  it('"recognised" is written "recognized" in every English sentence', () => {
+    for (const [key, text] of Object.entries(TEXTS_EN)) expect(text, key).not.toMatch(/recognis/i)
+  })
+})

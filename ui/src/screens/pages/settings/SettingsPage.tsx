@@ -20,6 +20,8 @@ import {
 import type { SettingsView, ViewResult } from '../../../logic/workflows/manage_settings_ui/routers'
 import { assertNever } from '../../assert_never'
 import { useText } from '../../i18n'
+import { useNavigation } from '../../navigation_context'
+import { PAGE_SECTIONS } from '../../page_keys'
 import { OperationNotice } from '../../shared/OperationNotice'
 import { PacksPage } from '../packs/PacksPage'
 import { SupportCard } from './SupportCard'
@@ -58,6 +60,7 @@ function LoadProblem({ result, retry }: { result: ViewResult<SettingsView>; retr
 
 function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
   const { t, language } = useText()
+  const { requestedSection } = useNavigation()
   const themeOptions = [
     { value: 'system', label: t('settings.theme.system'), icon: 'monitor' },
     { value: 'dark', label: t('settings.theme.dark'), icon: 'moon' },
@@ -151,7 +154,7 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
         </Card>
       </CardRow>
       {/* U-007b: language packs live here, closed until somebody opens them (plan 5.1); the menu stays at two pages */}
-      <Disclosure summary={t('settings.advanced')} lazy>
+      <Disclosure summary={t('settings.advanced')} lazy defaultOpen={requestedSection === PAGE_SECTIONS.settingsAdvanced}>
         <SectionHeading text={t('packs.page.title')} />
         <PacksPage embedded />
       </Disclosure>

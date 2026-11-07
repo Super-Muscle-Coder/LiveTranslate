@@ -2,7 +2,7 @@
 // workflow: shared
 // clause: external
 // component: i18n
-// last_updated_by: coding-agent@2026-11-04#U007a
+// last_updated_by: coding-agent@2026-11-07#U007c
 // last_updated_at: 2026-11-04T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -17,6 +17,12 @@
 //       The language lives in memory (this translator) and in user_settings.ui_language on the engine (quy ước 12: never localStorage).
 //       Default: the saved value when it is a supported code, else the language of the browser (navigator.language starting with
 //       "vi" gives vi, anything else en).
+//
+//   - id: shared-i18n-EXP-003
+//     content: >
+//       U-007c: a sentence can have two forms by number, "{count|file|files}" (first form when the number is 1, second otherwise,
+//       0 included). Only texts_en.ts uses it; texts_vi.ts keeps plain {count}. A test checks that every {count}, {checked} or
+//       {failed} in English meets such a token, and that English writes "recognized".
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -64,9 +70,18 @@ export function initialLanguage(saved: string | null | undefined, browserLanguag
   return isUiLanguage(saved) ? saved : languageFromBrowser(browserLanguage)
 }
 
+// Two forms by number: "{count|file|files}" is the first form when `count` is 1 and the second form for anything else (0, 2, ...).
+// Only the English dictionary uses it; Vietnamese has no plural form and writes plain {count}. The forms hold no "|", "{" or "}".
+const PLURAL_TOKEN = /\{([A-Za-z0-9_]+)\|([^|{}]*)\|([^|{}]*)\}/g
+
 export function fillParams(text: string, params: TextParams | undefined): string {
   if (params === undefined) return text
-  return text.replace(/\{([A-Za-z0-9_]+)\}/g, (whole, name: string) => {
+  const counted = text.replace(PLURAL_TOKEN, (whole, name: string, one: string, other: string) => {
+    const value = params[name]
+    if (value === undefined) return whole
+    return Number(value) === 1 ? one : other
+  })
+  return counted.replace(/\{([A-Za-z0-9_]+)\}/g, (whole, name: string) => {
     const value = params[name]
     return value === undefined ? whole : String(value)
   })

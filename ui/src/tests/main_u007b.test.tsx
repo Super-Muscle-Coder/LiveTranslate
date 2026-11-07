@@ -26,6 +26,7 @@ let laneStatus: number
 let activeLane: number | null
 let lanesNow: Array<{ lane_id: number; source_lang: string; target_langs: string[]; pivot_used: boolean; ready: boolean }>
 let running: boolean
+let speechLanguages: string[]
 
 const baseSettings = () => ({
   ui_language: 'vi',
@@ -62,7 +63,7 @@ function stubFetch() {
       case 'GET /audio/devices':
         return Promise.resolve(json([]))
       case 'GET /packs/languages':
-        return Promise.resolve(json({ speech_languages: ['vi', 'en'], reachable: [{ source_lang: 'vi', target_lang: 'en' }, { source_lang: 'en', target_lang: 'vi' }] }))
+        return Promise.resolve(json({ speech_languages: speechLanguages, reachable: speechLanguages.length === 0 ? [] : [{ source_lang: 'vi', target_lang: 'en' }, { source_lang: 'en', target_lang: 'vi' }] }))
       case 'GET /packs':
         return Promise.resolve(json([]))
       case 'GET /packs/licenses':
@@ -156,6 +157,7 @@ beforeEach(() => {
   laneStatus = 200
   activeLane = 1
   running = false
+  speechLanguages = ['vi', 'en']
   lanesNow = [
     { lane_id: 1, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true },
     { lane_id: 2, source_lang: 'en', target_langs: ['vi'], pivot_used: false, ready: false },
@@ -288,5 +290,42 @@ describe('Settings > Advanced', () => {
     })
     await waitFor(() => expect(callsTo('GET', '/packs')).toHaveLength(1))
     expect(await screen.findByText('Thêm gói')).toBeTruthy()
+  })
+
+  // U-007c Việc 1: the button on the Open session page leads here, with the section already open.
+  it('no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown', async () => {
+    speechLanguages = []
+    stubFetch()
+    await act(async () => {
+      start(container, HASH)
+    })
+    await screen.findByRole('heading', { name: 'Mở phiên' })
+    await click('Mở trang Gói ngôn ngữ')
+    await screen.findByRole('radiogroup', { name: 'Ngôn ngữ / Language' })
+    const details = screen.getByText('Nâng cao').closest('details') as HTMLDetailsElement
+    expect(details.open).toBe(true)
+    await waitFor(() => expect(callsTo('GET', '/packs')).toHaveLength(1))
+    expect(await screen.findByText('Thêm gói')).toBeTruthy()
+    // reached from the menu later, Advanced is closed again
+    const menu = within(screen.getByRole('navigation'))
+    await act(async () => {
+      fireEvent.click(menu.getByRole('button', { name: 'Mở phiên' }))
+    })
+    await screen.findByRole('heading', { name: 'Mở phiên' })
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Cài đặt' }))
+    })
+    await screen.findByRole('radiogroup', { name: 'Ngôn ngữ / Language' })
+    expect((screen.getByText('Nâng cao').closest('details') as HTMLDetailsElement).open).toBe(false)
+  })
+
+  it('the packs for the languages are installed: the button is not on the page', async () => {
+    stubFetch()
+    await act(async () => {
+      start(container, HASH)
+    })
+    await screen.findByRole('heading', { name: 'Mở phiên' })
+    await screen.findByRole('switch', { name: 'Tiếng Việt' })
+    expect(screen.queryByRole('button', { name: 'Mở trang Gói ngôn ngữ' })).toBeNull()
   })
 })

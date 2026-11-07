@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 export type PageKeysProps = {
   // false: no key is listened to
@@ -10,16 +10,17 @@ export type PageKeysProps = {
 }
 
 // Listens to the keyboard of the whole page while it is mounted and active (shortcut keys). Draws nothing. It reaches the page
-// through its own marker element, so no global object is named here.
+// through its own marker element, so no global object is named here. The listener is attached in the layout phase of the same commit
+// that draws the page (not in a later passive effect), so a key pressed as soon as the buttons are on screen is never missed.
 export function PageKeys({ active, onKeyDown, onKeyUp }: PageKeysProps) {
   const marker = useRef<HTMLSpanElement | null>(null)
   const down = useRef(onKeyDown)
   const up = useRef(onKeyUp)
-  useEffect(() => {
+  useLayoutEffect(() => {
     down.current = onKeyDown
     up.current = onKeyUp
   })
-  useEffect(() => {
+  useLayoutEffect(() => {
     const doc = marker.current?.ownerDocument
     if (!active || doc === undefined) return undefined
     const handleDown = (event: KeyboardEvent): void => down.current(event)

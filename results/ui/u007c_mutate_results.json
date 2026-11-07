@@ -1,0 +1,51 @@
+[
+ {
+  "bite": "1a the button asks for the hidden packs page again",
+  "file": "src/screens/pages/session/use_session_setup.ts",
+  "result": "RED",
+  "failed_tests": 2,
+  "first_red": "FAIL  src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: \"Mở trang Gói ngôn ngữ\" goes to Settings with Advanced open and the packs read; with the packs there it is not shown"
+ },
+ {
+  "bite": "1b the button is shown only when the packs page is on (never)",
+  "file": "src/screens/pages/session/SessionPage.tsx",
+  "result": "RED",
+  "failed_tests": 4,
+  "first_red": "FAIL  src/tests/hidden_pages.test.tsx > no sentence points to a hidden page > the Mở phiên page, in the states that carry advice, shows no way to a hidden page"
+ },
+ {
+  "bite": "1c Settings ignores the section it was asked to open",
+  "file": "src/screens/pages/settings/SettingsPage.tsx",
+  "result": "RED",
+  "failed_tests": 1,
+  "first_red": "FAIL  src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: \"Mở trang Gói ngôn ngữ\" goes to Settings with Advanced open and the packs read; with the packs there it is not shown"
+ },
+ {
+  "bite": "1d the app root keeps the section after a menu switch",
+  "file": "src/screens/app_root.tsx",
+  "result": "RED",
+  "failed_tests": 1,
+  "first_red": "FAIL  src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: \"Mở trang Gói ngôn ngữ\" goes to Settings with Advanced open and the packs read; with the packs there it is not shown"
+ },
+ {
+  "bite": "3  English writes 'recognised' again",
+  "file": "src/logic/shared/i18n/texts_en.ts",
+  "result": "RED",
+  "failed_tests": 1,
+  "first_red": "FAIL  src/logic/shared/tests/i18n.test.ts > the number of things in a sentence (plural) > \"recognised\" is written \"recognized\" in every English sentence"
+ },
+ {
+  "bite": "4a the plural token is ignored (always the second form)",
+  "file": "src/logic/shared/i18n/translator.ts",
+  "result": "RED",
+  "failed_tests": 4,
+  "first_red": "FAIL  src/logic/shared/tests/i18n.test.ts > the number of things in a sentence (plural) > diag.files with 1"
+ },
+ {
+  "bite": "4b diag.files is written for many only",
+  "file": "src/logic/shared/i18n/texts_en.ts",
+  "result": "RED",
+  "failed_tests": 2,
+  "first_red": "FAIL  src/logic/shared/tests/i18n.test.ts > the number of things in a sentence (plural) > diag.files with 1"
+ }
+]

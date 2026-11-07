@@ -93,7 +93,7 @@ describe('opening the page (prepare)', () => {
     expect(screen.getByText('Đang đọc danh sách micro và gói ngôn ngữ…').closest('[role="status"]')?.getAttribute('aria-busy')).toBe('true')
   })
 
-  it('no recognition pack: the sentence of the logic tier instead of the direction list, Start disabled, and NO button to the hidden packs page', async () => {
+  it('no recognition pack: the sentence of the logic tier instead of the direction list, Start disabled, and NO button when Settings is not on', async () => {
     mount({
       fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ oneWay: { sources: [], targets: {} }, selectedSourceLang: '', selectedTargetLang: '', noLanguageText: 'Chưa có gói nhận dạng giọng nói.' }) })) },
     })
@@ -103,14 +103,14 @@ describe('opening the page (prepare)', () => {
     expect(screen.queryByRole('button', { name: 'Mở trang Gói ngôn ngữ' })).toBeNull()
   })
 
-  it('no recognition pack, packs page ON: the button to it appears and asks the app root to go there', async () => {
+  it('no recognition pack, Settings ON: the button appears and asks the app root to open Settings > Advanced', async () => {
     const t = mount({
-      packsEnabled: true,
+      settingsEnabled: true,
       fakes: { prepare: vi.fn(async () => ({ kind: 'ok', view: setupView({ oneWay: { sources: [], targets: {} }, selectedSourceLang: '', selectedTargetLang: '', noLanguageText: 'Chưa có gói nhận dạng giọng nói.' }) })) },
     })
     await screen.findByRole('alert')
     await click('Mở trang Gói ngôn ngữ')
-    expect(t.goTo).toHaveBeenCalledWith('packs')
+    expect(t.goTo).toHaveBeenCalledWith('settings', 'advanced')
   })
 
   it('a session that is already running: Stop in the place of Start, the running text, both lists locked', async () => {
