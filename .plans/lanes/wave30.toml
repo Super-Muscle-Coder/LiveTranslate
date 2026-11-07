@@ -1,0 +1,19 @@
+# Đợt 30 (TRÊN MÁY): U-007c, một làn. Soạn 07/11/2026. Hợp đồng 2.0.0.
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave30.toml snapshot
+# Sau phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-007c]
+title = "U-007c (trên máy): sửa nút Mở trang Gói ngôn ngữ, test Space xác định, bản English, số nhiều"
+allow = ["ui/**", "results/ui/u007c_*"]
