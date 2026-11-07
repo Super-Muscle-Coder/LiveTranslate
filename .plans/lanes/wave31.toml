@@ -1,0 +1,23 @@
+# Đợt 31 (TRÊN MÁY): E-017 rồi P-003, TUẦN TỰ (P-003 dựng từ cây sạch sau khi E-017 đã commit). Soạn 07/11/2026. Hợp đồng 2.0.0.
+# Mỗi phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave31.toml snapshot
+# Sau phiên: ... check   (chỉ làn của phiên đó có thay đổi)
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-017]
+title = "E-017 (trên máy): app_version 2.0.0"
+allow = ["engine/configs/engine.toml", "engine/tests/**", "results/engine/e017_*"]
+
+[lanes.P-003]
+title = "P-003 (trên máy): smoke chịu thư mục thử bẩn, dựng --release 2.0.0 từ cây sạch, smoke"
+allow = ["packaging/**", "results/packaging/p003_*"]
