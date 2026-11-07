@@ -1,0 +1,83 @@
+before: app_dir exists=False data_root exists=False shortcuts={'start_menu': False, 'licenses': False, 'desktop': False} real data entries=0
+OK   [install 1] installer exit code 0 (38 s)
+OK   installed: LiveTranslate.exe
+OK   installed: engine.exe
+OK   installed: THIRD_PARTY_NOTICES.txt
+OK   installed: BUILD_INFO.json
+OK   installed: data_root.txt
+OK   installed: ui/dist/index.html
+OK   installed: _internal/calibration/cal_vi.wav
+OK   installed: _internal/calibration/cal_en.wav
+OK   not installed: run_web.cmd
+OK   not installed: import_packs.cmd
+OK   not installed: README_TESTMACHINE.md
+OK   not installed: data
+OK   all packs imported into data_root
+OK   data_root marker written
+OK   marker says created_by_installer=1 (installer made the folder)
+OK   no 'data' folder inside the install folder
+OK   Windows uninstall entry registered
+OK   shortcut created: start_menu
+OK   shortcut created: licenses
+OK   shortcut created: desktop
+OK   Start Menu shortcut targets LiveTranslate.exe in the install folder
+OK   shortcut passes --data-root (test only)
+OK   installed: uninstaller present (unins*.exe, exactly one)
+OK   setup log written
+OK   [from shortcut] window 'Live Translate' appears (own process 16364)
+OK   [from shortcut] process has a listening port
+OK   [from shortcut] GET / without token: 200
+OK   [from shortcut] GET /settings without token: 401
+OK   [from shortcut] WebView2 user data under data_root
+OK   [from shortcut] WM_CLOSE: exit code 0
+OK   [from shortcut] no process still mentions data_root
+OK   shortcut arguments equal --data-root <data_root>
+OK   [installed] replay vi->en on installed packs (accented data_root): 2 segments translated
+OK   [install 2 (upgrade over)] installer exit code 0 (33 s)
+OK   upgrade keeps data_root byte-identical (sentinel, packs, settings, marker value)
+OK   marker still created_by_installer=1 after upgrade
+OK   sentinel intact
+OK   program files still complete after upgrade
+OK   upgrade skipped the four packs already installed
+OK   [uninstall /KEEPDATA] uninstaller found (unins*.exe)
+OK   [uninstall /KEEPDATA] uninstaller exit code 0
+OK   [uninstall /KEEPDATA] install folder removed entirely
+OK   uninstall /KEEPDATA: data_root kept intact
+OK   uninstall /KEEPDATA: Windows entry removed
+OK   uninstall /KEEPDATA: shortcut removed: start_menu
+OK   uninstall /KEEPDATA: shortcut removed: licenses
+OK   uninstall /KEEPDATA: shortcut removed: desktop
+OK   [install 3 (after keep)] installer exit code 0 (32 s)
+OK   reinstall finds the kept packs and skips them
+OK   [uninstall (delete data)] uninstaller found (unins*.exe)
+OK   [uninstall (delete data)] uninstaller exit code 0
+OK   [uninstall (delete data)] install folder removed entirely
+OK   uninstall (delete data): data_root removed
+OK   uninstall (delete data): Windows entry removed
+OK   uninstall (delete data): shortcut removed: start_menu
+OK   uninstall (delete data): shortcut removed: licenses
+OK   uninstall (delete data): shortcut removed: desktop
+OK   the real %LOCALAPPDATA%\LiveTranslate was not touched
+OK   the parent folders of the test dirs were left alone (only the two folders removed)
+OK   C2(a) /DataRoot with packs\ and no marker: installer refuses (exit code != 0)
+OK   C2(a) nothing written: data folder byte-identical, no marker created
+OK   C2(a) nothing written: no install folder, no uninstall entry
+OK   C2(a) setup log says the data root was refused
+OK   [C2(b) install into pre-existing data] installer exit code 0 (28 s)
+OK   C2(b) marker keeps created_by_installer=0 after install
+OK   C2(b) packs were still imported
+OK   [C2(b) silent uninstall] uninstaller found (unins*.exe)
+OK   [C2(b) silent uninstall] uninstaller exit code 0
+OK   [C2(b) silent uninstall] install folder removed entirely
+OK   C2(b) silent uninstall keeps the data folder byte-identical
+OK   C2(b) user's own file intact
+OK   [C2(c) install into a new data folder] installer exit code 0 (27 s)
+OK   C2(c) marker says created_by_installer=1
+OK   [C2(c) silent uninstall] uninstaller found (unins*.exe)
+OK   [C2(c) silent uninstall] uninstaller exit code 0
+OK   [C2(c) silent uninstall] install folder removed entirely
+OK   C2(c) silent uninstall removed the data folder
+OK   C2: shortcuts and uninstall entry back to the state before
+OK   C2: the test base folder and the pre-existing user data were left alone
+OK   the real %LOCALAPPDATA%\LiveTranslate was not touched (after C2 cases)
+smoke installer PASSED; results: E:\LiveTranslate_build\p002\run_smoke\smoke_installer_results.json

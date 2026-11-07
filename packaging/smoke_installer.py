@@ -61,7 +61,8 @@ DEFAULT_WORK = Path(r"E:\LiveTranslate_build\p002\run_smoke")
 APP_DIR_NAME = "Thư mục cài thử"
 DATA_DIR_NAME = "dữ liệu thử"
 EXPECTED_PACKS = ("vad-silero", "asr-vi-zipformer", "asr-en-parakeet", "mt-envit5")
-REQUIRED_FILES = ("LiveTranslate.exe", "engine.exe", "THIRD_PARTY_NOTICES.txt", "BUILD_INFO.json", "unins000.exe", "data_root.txt",
+UNINSTALLER_GLOB = "unins*.exe"
+REQUIRED_FILES = ("LiveTranslate.exe", "engine.exe", "THIRD_PARTY_NOTICES.txt", "BUILD_INFO.json", "data_root.txt",
                   "ui/dist/index.html", "_internal/calibration/cal_vi.wav", "_internal/calibration/cal_en.wav")
 FORBIDDEN_IN_APP = ("run_web.cmd", "import_packs.cmd", "README_TESTMACHINE.md", "data")
 
@@ -106,6 +107,33 @@ def rm_under(path: Path, work: Path) -> None:
         shutil.rmtree(real)
     elif real.exists():
         real.unlink()
+
+
+def refuse_dirty_dirs(dirs: list[Path], work: Path, clean: bool) -> None:
+    """Thư mục thử còn lại từ lần chạy bỏ dở: báo rõ và dừng, không tự xóa. Chỉ với --clean-work mới xóa, và chỉ qua rm_under (dưới work có tệp đánh dấu)."""
+    dirty = [d for d in dirs if d.exists() and (not d.is_dir() or any(d.iterdir()))]
+    if not dirty:
+        return
+    if clean:
+        for d in dirty:
+            rm_under(d, work)
+        return
+    lines = []
+    for d in dirty:
+        names = sorted(p.name for p in d.iterdir())[:10] if d.is_dir() else ["(not a folder)"]
+        lines.append(f"  {d}: {names}")
+    raise SystemExit("STOP: test folders left over from an earlier run are not empty:\n" + "\n".join(lines) +
+                     f"\nInspect them, then delete them yourself or rerun with --clean-work (deletes only under {work}, which has {MARKER}).")
+
+
+def find_uninstaller(app_dir: Path) -> tuple[Path | None, str]:
+    """Trình gỡ Inno là unins000.exe, nhưng tìm bằng mẫu để không cứng tên. Trả (đường dẫn, "") hoặc (None, lý do)."""
+    found = sorted(app_dir.glob(UNINSTALLER_GLOB)) if app_dir.is_dir() else []
+    if not found:
+        return None, f"no {UNINSTALLER_GLOB} in {app_dir}"
+    if len(found) > 1:
+        return None, f"more than one uninstaller in {app_dir}: {[p.name for p in found]}"
+    return found[0], ""
 
 
 # ── Win32 ─────────────────────────────────────────────────────────────────────
@@ -272,19 +300,20 @@ def mode_app(args) -> int:
     work = prepare_work(args.work)
     rep = Report()
     target = work / "Thư mục thử có dấu và dấu cách" / "engine"
-    if target.parent.exists():
-        rm_under(target.parent, work)
-    target.parent.mkdir(parents=True)
+    refuse_dirty_dirs([target.parent, work / "app_data"], work, args.clean_work)
+    target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(args.app_dir, target)
     data_root = work / "app_data"
-    if data_root.exists():
-        rm_under(data_root, work)
     for name in ("LiveTranslate.exe", "engine.exe"):
         rep.check(f"{name} present", (target / name).is_file())
     pack = sp.PACKS / "vad-silero-1.0.0.zip"
     rc, out, err = run_cli(target / "engine.exe", data_root, "import-pack", "--archive_path", str(pack))
     rep.check("engine.exe --mode cli import-pack (vad-silero): exit 0", rc == 0, [rc, out[:200], err[-200:]])
     run_window_smoke(rep, target / "LiveTranslate.exe", data_root, ["--data-root", str(data_root)], "LiveTranslate.exe in accented path")
+    if rep.all_ok:  # xong sạch: dọn bản sao và dữ liệu thử để lần sau không dừng vì còn dư
+        for leftover in (target.parent, data_root):
+            if leftover.exists():
+                rm_under(leftover, work)
     out_file = args.results or (work / "smoke_app_results.json")
     out_file.write_text(json.dumps({"checks": rep.checks, "ok": rep.all_ok}, indent=1, ensure_ascii=False), encoding="utf-8")
     log(f"smoke app {'PASSED' if rep.all_ok else 'FAILED'}; results: {out_file}")
@@ -311,7 +340,9 @@ def wait_gone(path: Path, seconds: int) -> bool:
 
 
 def run_uninstaller(rep: Report, app_dir: Path, label: str, *extra: str) -> None:
-    unins = app_dir / "unins000.exe"
+    unins, why = find_uninstaller(app_dir)
+    if not rep.check(f"[{label}] uninstaller found ({UNINSTALLER_GLOB})", unins is not None, why):
+        return
     r = subprocess.run([str(unins), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", *extra], capture_output=True, text=True, timeout=300)
     rep.check(f"[{label}] uninstaller exit code 0", r.returncode == 0, [r.returncode, r.stderr[-200:]])
     rep.check(f"[{label}] install folder removed entirely", wait_gone(app_dir, UNINSTALL_WAIT_S), sorted(listing(app_dir))[:10])
@@ -332,9 +363,7 @@ def marker_flag(data_root: Path) -> str | None:
 def c2_cases(rep: Report, setup: Path, work: Path, lnk_before: dict, lnk: dict[str, Path]) -> None:
     """P-002b Việc 2.4. Mọi thư mục nằm dưới `work` (có tệp đánh dấu của script), không bao giờ data_root mặc định thật."""
     base = work / "c2"
-    if base.exists():
-        rm_under(base, work)
-    base.mkdir()
+    base.mkdir(exist_ok=True)
 
     # (a) /DataRoot không rỗng, có packs\ nhưng KHÔNG có tệp đánh dấu: bị từ chối, không ghi gì
     app_a, data_a = base / "app a" / "Live Translate", base / "data a có dấu"
@@ -388,11 +417,9 @@ def mode_installer(args) -> int:
     work = prepare_work(args.work)
     rep = Report()
     app_dir, data_root = work / APP_DIR_NAME / "Live Translate", work / DATA_DIR_NAME / "Live Translate dữ liệu"
-    for d in (app_dir.parent, data_root.parent):
-        if d.exists():
-            rm_under(d, work)
-    app_dir.parent.mkdir(parents=True)
-    data_root.parent.mkdir(parents=True)
+    refuse_dirty_dirs([app_dir.parent, data_root.parent, work / "c2", work / "tmp"], work, args.clean_work)
+    app_dir.parent.mkdir(parents=True, exist_ok=True)
+    data_root.parent.mkdir(parents=True, exist_ok=True)
     real_data = Path(os.environ["LOCALAPPDATA"]) / "LiveTranslate"
     real_before = listing(real_data)
     lnk = shortcuts()
@@ -420,7 +447,8 @@ def mode_installer(args) -> int:
     rep.info["shortcut"] = info
     rep.check("Start Menu shortcut targets LiveTranslate.exe in the install folder", Path(info.get("target", "")) == app_dir / "LiveTranslate.exe", info)
     rep.check("shortcut passes --data-root (test only)", "--data-root" in info.get("args", ""), info)
-    unins = app_dir / "unins000.exe"
+    unins, why = find_uninstaller(app_dir)
+    rep.check("installed: uninstaller present (unins*.exe, exactly one)", unins is not None, why)
     rep.check("setup log written", (work / "setup1.log").is_file())
     rep.info["install_listing_top"] = sorted(p.name for p in app_dir.iterdir())
     rep.info["data_listing_top"] = sorted(p.name for p in data_root.iterdir())
@@ -468,6 +496,10 @@ def mode_installer(args) -> int:
     c2_cases(rep, args.installer, work, lnk_before, lnk)
     rep.check("the real %LOCALAPPDATA%\\LiveTranslate was not touched (after C2 cases)", listing(real_data) == real_before)
 
+    if rep.all_ok:  # xong sạch: dọn thư mục thử để lần sau không dừng vì còn dư
+        for leftover in (work / "c2", work / "tmp"):
+            if leftover.exists():
+                rm_under(leftover, work)
     out_file = args.results or (work / "smoke_installer_results.json")
     out_file.write_text(json.dumps({"checks": rep.checks, "info": rep.info, "ok": rep.all_ok}, indent=1, ensure_ascii=False), encoding="utf-8")
     log(f"smoke installer {'PASSED' if rep.all_ok else 'FAILED'}; results: {out_file}")
@@ -484,10 +516,12 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--app-dir", type=Path, required=True)
     a.add_argument("--work", type=Path, default=DEFAULT_WORK)
     a.add_argument("--results", type=Path, default=None)
+    a.add_argument("--clean-work", action="store_true", help="delete leftover test folders under --work (needs the smoke marker)")
     i = sub.add_parser("installer")
     i.add_argument("--installer", type=Path, required=True)
     i.add_argument("--work", type=Path, default=DEFAULT_WORK)
     i.add_argument("--results", type=Path, default=None)
+    i.add_argument("--clean-work", action="store_true", help="delete leftover test folders under --work (needs the smoke marker)")
     args = ap.parse_args(argv)
     return mode_app(args) if args.mode == "app" else mode_installer(args)
 

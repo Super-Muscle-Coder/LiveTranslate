@@ -1,0 +1,59 @@
+{
+ "checks": [
+  {
+   "name": "LiveTranslate.exe present",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "engine.exe present",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "engine.exe --mode cli import-pack (vad-silero): exit 0",
+   "ok": true,
+   "detail": [
+    0,
+    "{\"pack_id\":\"vad-silero\",\"version\":\"1.0.0\",\"replaced_version\":null,\"files_verified\":2}\n",
+    ""
+   ]
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] window 'Live Translate' appears (own process 32596)",
+   "ok": true,
+   "detail": "exit=None"
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] process has a listening port",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] GET / without token: 200",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] GET /settings without token: 401",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] WebView2 user data under data_root",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] WM_CLOSE: exit code 0",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "[LiveTranslate.exe in accented path] no process still mentions data_root",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "ok": true
+}
