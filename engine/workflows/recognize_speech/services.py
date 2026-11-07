@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-05#E014b
-# last_updated_at: 2026-11-05T11:00:00+07:00
+# last_updated_by: coding-agent@2026-11-06#E016
+# last_updated_at: 2026-11-06T20:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -43,6 +43,10 @@
 #       Nạp mô hình chạy dưới _load_lock, KHÔNG dưới _lock của bảng lần chạy: nếu không, nạp làn hai (vài giây) chặn accept của làn một và capture_audio rơi chunk.
 #       Bộ nhớ đệm không bỏ bản mô hình đang có lần chạy giữ (bỏ rồi nạp lại sẽ thành hai bản sao). VAD giữ trạng thái luồng nên mỗi lần chạy có bộ riêng;
 #       phần dùng chung là mô hình nhận dạng. Mỗi mô hình bọc _GuardedModel (khóa giải mã theo mô hình).
+#   - id: recognize_speech-EXP-E016
+#     content: >
+#       E-016: giả thuyết 'đóng cổng sát cuối tiếng nói làm mất câu' SAI. Quét d = 0..300 ms bằng VAD và nhận dạng thật: câu luôn được chốt đúng một lần. Cái 'mất' ở G1 là câu chốt có end_stream_ms
+#       nằm sau âm thanh thật tới ~0,75 s (im lặng nội bộ của _settle nằm trong end), nên harness gán nhầm sang lượt kế. Sửa: trong _settle, _commit giải mã đúng đoạn VAD như cũ nhưng kẹp end BÁO RA vào _real_end (mẫu cuối của âm thanh thật).
 #   - id: recognize_speech-EXP-E014b
 #     content: >
 #       E-014b: bỏ segment_id_source: bộ đếm segment_id MỘT cho cả phiên, mọi làn, do chính workflow giữ (_own_ids, dọn khi lần chạy cuối của phiên end). C4/R1-03: lần chạy đã end mà luồng nền còn sống sau end_join_timeout_ms được xếp vào _lingering; _evict coi mô hình của nó là đang dùng tới khi luồng thật sự dừng. Phiên sau có thể dùng chung mô hình đó vì mọi mô hình trong bộ nhớ đệm là _GuardedModel (khóa giải mã riêng).
@@ -515,6 +519,7 @@ class _Run:
         self._origin: int | None = None
         self._open: _Open | None = None
         self._last_end_ms: int | None = None
+        self._real_end: int | None = None  # chỉ khác None trong _settle: mẫu cục bộ cuối cùng của âm thanh THẬT (trước im lặng nội bộ)
         self._thread = threading.Thread(target=self._work, name=f"recognize-speech-{self.session_id}-{self.lane_id}", daemon=True)
 
     def init_gate(self, value: bool) -> None:
@@ -583,6 +588,7 @@ class _Run:
         """
         if self._origin is not None:
             cfg = self._cfg
+            self._real_end = self._buffer.total  # E-016: câu chốt trong lúc chốt nốt kết thúc ở âm thanh thật, không ở cuối quãng im lặng nội bộ
             budget = cfg.ms_to_samples(cfg.pause_settle_silence_ms)
             step = cfg.samples_per_chunk
             now = self._clock.now()
@@ -593,6 +599,7 @@ class _Run:
                 self._advance(settling=True)
             if self._open is not None or self._vad.is_speech():
                 self._flush()
+            self._real_end = None
         self._open = None
         self._vad = self._new_vad()
         self._buffer = SampleBuffer(self._cfg.ms_to_samples(self._cfg.audio_buffer_ms))
@@ -727,7 +734,9 @@ class _Run:
         raw = ""
         started = self._clock.now()
         if end - segment.start >= cfg.ms_to_samples(cfg.min_decode_ms):
-            raw = self._model.decode(self._buffer.get(segment.start, end))
+            raw = self._model.decode(self._buffer.get(segment.start, end))  # giải mã đúng đoạn VAD (cả im lặng cuối) như đường tự nhiên
+        if self._real_end is not None:
+            end = max(min(end, self._real_end), segment.start)  # chỉ vị trí báo ra bị kẹp
         decode_ms = (self._clock.now() - started) * MS_PER_SECOND
         text = normalize_text(raw, self._needs_punctuation, cfg.sentence_final_marks, close_sentence=True)
         if segment.segment_id is None:

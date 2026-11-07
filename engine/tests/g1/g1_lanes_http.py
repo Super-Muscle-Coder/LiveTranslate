@@ -569,6 +569,32 @@ def measure_switches(engine: Engine, result: dict, plan: list[dict], turns: list
     }
 
 
+def diag_bad_turns(result: dict, turns: list[Turn], plan: list[dict], evaluation: dict) -> list[dict]:
+    """E-016: cho moi cau khong ok, cac su kien VAD/final quanh cuoi luot (chi so, khong chu): stream_ms tuong doi voi cuoi luot, wall tuong doi voi lenh doi lan."""
+    out = []
+    t0 = result["t0_wall_ms"]
+    for s in evaluation["sentences"]:
+        if s["status"] == "ok":
+            continue
+        i = s["turn"]
+        end = turns[i].end_ms
+        cmd = plan[i] if i < len(plan) else None
+        cmd_wall = None
+        rows = [r for r in result["commands"] if cmd and r.get("k") == cmd["k"]]
+        if rows:
+            cmd_wall = rows[0]["sent_wall_ms"]
+        near = []
+        for e in result["events"]:
+            sm = e.get("stream_ms")
+            if e["event"] in ("speech_start", "speech_end", "final_emitted", "forced_cut", "partial_emitted", "lane_switched") and (
+                    (sm is not None and turns[i].start_ms - 500 <= sm <= end + 2500) or (cmd_wall and abs(e["wall_ms"] - cmd_wall) < 2500)):
+                near.append({"event": e["event"], "stream_rel_end_ms": None if sm is None else sm - end,
+                             "wall_rel_cmd_ms": None if cmd_wall is None else round(e["wall_ms"] - cmd_wall, 1), "value_ms": e.get("value_ms"), "detail": (e.get("detail") or "")[:40]})
+        out.append({"turn": i, "lang": s["lang"], "status": s["status"], "cmd_pre_ms": cmd and cmd["pre_ms"], "turn_len_ms": end - turns[i].start_ms,
+                    "cmd_audio_rel_end_ms": cmd and cmd["at_ms"] - end, "events": near})
+    return out
+
+
 def mem_report(engine: Engine, phase: str) -> dict:
     samples = [s for s in engine.mem_samples if s["phase"] == phase]
     if not samples:
@@ -641,6 +667,7 @@ def run_config(config: str, with_main: bool, stop_repeats: int, switches: int) -
                       "bad_sentences": [s for s in evaluation["sentences"] if s["status"] != "ok"][:30], "switch": sw, "e2e": counts, "pack_loads_main": pack_loads(result), "pack_loads_refs": dict(all_loads),
                       "mem_main": mem, "lane_ready_notices": [m["notice"]["detail"] for m in result["messages"] if m["channel"] == "notice" and m["notice"]["code"] == "lane_ready"],
                       "tuning_started": {k: result["started"].get(k) for k in ("tier", "partials_enabled")}, "ws_closed": result["ws_closed"]}
+            record["diag_bad_turns"] = diag_bad_turns(result, turns, plan, evaluation)
             append_jsonl(record)
             log(f"main: switches={sw['switch_requests']} 200={sw['ok_200']} a={sw['client_ms_a']} b={sw['engine_value_ms_b']} lost={evaluation['counts']} e2e={counts['per_lane']} mem={mem.get('commit')}")
         # --- dung phien khi dang noi
@@ -683,11 +710,14 @@ def main_cli() -> None:
     parser.add_argument("--config", choices=("full", "sim4"), default="full")
     parser.add_argument("--switches", type=int, default=SWITCHES)
     parser.add_argument("--stops", type=int, default=STOP_REPEATS)
+    parser.add_argument("--out", type=Path, default=None, help="tep jsonl dau ra (mac dinh results/engine/g1.jsonl; E-016 dung e016_g1_rerun.jsonl)")
     args = parser.parse_args()
+    global OUT_JSONL
+    if args.out is not None:
+        OUT_JSONL = args.out
     WORK.mkdir(parents=True, exist_ok=True)
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     if args.command == "smoke":      # ngan: 6 lan doi, 1 lan dung (chi de kiem harness, KHONG phai so G1)
-        global OUT_JSONL
         OUT_JSONL = WORK / "smoke.jsonl"
         run_config(args.config, True, 1, 6)
     else:
