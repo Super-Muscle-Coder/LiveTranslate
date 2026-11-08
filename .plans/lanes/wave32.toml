@@ -1,0 +1,19 @@
+# Đợt 32 (TRÊN MÁY): U-008, một làn (giao diện hội thoại sau D-2). Soạn 08/11/2026. Hợp đồng 2.0.0 (KHÔNG đổi).
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave32.toml snapshot
+# Sau phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-008]
+title = "U-008 (trên máy): hội thoại — khóa Bắt đầu, dropdown Languages, khung phụ đề chung, gộp chọn lượt nghe"
+allow = ["ui/**", "results/ui/u008_*"]
