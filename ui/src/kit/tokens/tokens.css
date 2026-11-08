@@ -78,6 +78,9 @@
   --base-width-content: 45rem;
   --base-width-wide: 80rem;
   --base-width-nav: 13.75rem;
+  --base-width-nav-min: 8rem;
+  --base-width-nav-share: 22vw;
+  --base-width-nav-drawer: 85vw;
   --base-width-main: 35rem;
   --base-width-card: 21.25rem;
   --base-width-control: 13.75rem;
@@ -100,6 +103,7 @@
   --base-icon-small: 0.875rem;
   --base-layer-overlay: 10;
   --base-layer-list: 6;
+  --base-layer-nav: 8;
   --base-motion-1: 120ms;
   --base-motion-2: 220ms;
   --base-motion-3: 360ms;
@@ -221,6 +225,9 @@
   --size-content-max: var(--base-width-content);
   --size-content-wide: var(--base-width-wide);
   --size-nav-basis: var(--base-width-nav);
+  --size-nav-min: var(--base-width-nav-min);
+  --size-nav-share: var(--base-width-nav-share);
+  --size-nav-drawer-max: var(--base-width-nav-drawer);
   --size-main-basis: var(--base-width-main);
   --size-card-basis: var(--base-width-card);
   --size-control-basis: var(--base-width-control);
@@ -246,6 +253,7 @@
   --size-panel-min: var(--base-height-panel);
   --layer-overlay: var(--base-layer-overlay);
   --layer-list: var(--base-layer-list);
+  --layer-nav: var(--base-layer-nav);
   --opacity-backdrop: var(--base-opacity-backdrop);
   --font-family-mono: var(--base-font-mono);
   --font-family-system: var(--base-font-system);

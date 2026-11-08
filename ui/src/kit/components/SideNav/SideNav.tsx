@@ -15,10 +15,16 @@ export type SideNavProps = {
 }
 
 // Buttons in a <nav>, aria-current on the chosen one: switching pages is a navigation, not a tab panel.
+// The button that hides the bar is not in here: AppShell puts it over the right end of the head (outside the <nav>).
+// Labels and the name are cut with an ellipsis when the bar is narrow (the width follows the window, see AppShell).
 export function SideNav({ ariaLabel, title, items, activeKey, onSelect }: SideNavProps) {
   return (
     <nav aria-label={ariaLabel} className={styles.nav}>
-      <div className={styles.title}>{title}</div>
+      <div className={styles.head}>
+        <div className={styles.title} title={title}>
+          {title}
+        </div>
+      </div>
       {items.map((item) => {
         const active = item.key === activeKey
         return (
@@ -27,12 +33,13 @@ export function SideNav({ ariaLabel, title, items, activeKey, onSelect }: SideNa
             type="button"
             className={active ? styles.active : styles.item}
             aria-current={active ? 'page' : undefined}
+            title={item.label}
             onClick={() => onSelect(item.key)}
           >
             <span className={active ? styles.iconActive : styles.icon}>
               <Icon name={item.icon} glow={active} />
             </span>
-            {item.label}
+            <span className={styles.label}>{item.label}</span>
           </button>
         )
       })}

@@ -8,6 +8,8 @@ export type IconName =
   | 'play'
   | 'stop'
   | 'chevron-down'
+  | 'chevron-left'
+  | 'menu'
   | 'copy'
   | 'spinner'
   | 'clear'
@@ -68,6 +70,10 @@ function Shape({ name }: { name: IconName }) {
       return <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
     case 'chevron-down':
       return <path d="M6 9l6 6 6-6" />
+    case 'chevron-left':
+      return <path d="M15 6l-6 6 6 6" />
+    case 'menu':
+      return <path d="M4 7h16M4 12h16M4 17h16" />
     case 'copy':
       return (
         <>

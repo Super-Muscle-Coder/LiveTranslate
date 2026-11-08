@@ -58,6 +58,7 @@ export const TEXTS_VI = {
   "nav.diagnostics": "Chẩn đoán",
   "nav.connection": "Kết nối",
   "nav.aria": "Các trang",
+  "nav.toggle": "Thanh điều hướng",
   "leave.title": "Rời trang này?",
   "leave.confirm": "Rời trang, bỏ thay đổi",
   "leave.cancel": "Ở lại trang",

@@ -1,18 +1,113 @@
 .shell {
+  --nav-width: clamp(var(--size-nav-min), var(--size-nav-share), var(--size-nav-basis));
+
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  overflow: hidden;
   min-height: var(--size-viewport-full);
   background: var(--color-surface);
   color: var(--color-text);
 }
 
+/* The navigation: it pushes the page; hidden, it moves out to the left and the page takes its place. */
+.navPane {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: var(--nav-width);
+  block-size: var(--size-viewport-full);
+  overflow-y: auto;
+  margin-inline-start: 0;
+  transition: margin-inline-start var(--duration-base) var(--ease-out);
+}
+
+.shell[data-nav='closed'] .navPane {
+  margin-inline-start: calc(-1 * var(--nav-width));
+}
+
+/* Very narrow window: a drawer over the page; the page keeps the whole width. */
+.shell[data-mode='drawer'] .navPane {
+  position: absolute;
+  z-index: var(--layer-nav);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: min(var(--nav-width), var(--size-nav-drawer-max));
+  margin-inline-start: 0;
+  transform: translateX(0);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.shell[data-mode='drawer'][data-nav='closed'] .navPane {
+  margin-inline-start: 0;
+  transform: translateX(-100%);
+}
+
+.innerToggle {
+  position: absolute;
+  inset-block-start: var(--space-lg);
+  inset-inline-end: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--size-touch-small);
+  block-size: var(--size-touch-small);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.innerToggle:hover {
+  background: var(--color-surface-control);
+}
+
+.scrim {
+  position: absolute;
+  z-index: calc(var(--layer-nav) - 1);
+  inset: 0;
+  background: var(--color-scrim);
+}
+
+.outerToggle {
+  position: absolute;
+  z-index: var(--layer-nav);
+  inset-block-start: var(--space-xs);
+  inset-inline-start: var(--space-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--size-touch-small);
+  block-size: var(--size-touch-small);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-control);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
 .main {
   display: flex;
-  flex: 999 1 var(--size-main-basis);
+  flex: 1 1 0;
   flex-direction: column;
   gap: var(--space-md);
   min-width: 0;
   block-size: var(--size-viewport-full);
   padding: var(--space-xl) var(--space-gutter) var(--space-gutter);
   overflow-y: auto;
+}
+
+/* While the toggle floats at the top-left, the page keeps clear of it. */
+.mainClear {
+  padding-block-start: calc(var(--size-touch-small) + var(--space-sm));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navPane,
+  .shell[data-mode='drawer'] .navPane {
+    transition: none;
+  }
 }

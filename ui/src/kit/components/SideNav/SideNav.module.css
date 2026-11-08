@@ -1,20 +1,39 @@
 .nav {
   display: flex;
-  flex: 1 1 var(--size-nav-basis);
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-xs);
-  max-width: 100%;
+  min-width: 0;
   padding: var(--space-lg) var(--space-md);
   border-right: var(--border-width-md) solid var(--color-border);
   background: var(--color-surface-nav);
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0 var(--space-card);
+}
+
 .title {
-  padding: var(--space-xs) var(--space-field) var(--space-card);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--size-touch-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--color-text);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   text-align: center;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .item,
@@ -22,6 +41,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-field);
+  min-width: 0;
   min-height: var(--size-touch-min);
   padding: 0 var(--space-field);
   border: 0;
@@ -45,10 +65,12 @@
 
 .icon {
   display: flex;
+  flex: none;
   color: var(--color-text-dim);
 }
 
 .iconActive {
   display: flex;
+  flex: none;
   color: var(--color-accent-text);
 }

@@ -60,6 +60,7 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "nav.diagnostics": "Diagnostics",
   "nav.connection": "Connection",
   "nav.aria": "Pages",
+  "nav.toggle": "Navigation bar",
   "leave.title": "Leave this page?",
   "leave.confirm": "Leave and discard changes",
   "leave.cancel": "Stay on this page",

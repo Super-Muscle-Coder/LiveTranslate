@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-08#U008
+// last_updated_by: coding-agent@2026-11-08#U009
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -97,6 +97,16 @@
 //       and a colour slot --color-lang-0..5; Chunked moved to its own file and shared with SubtitleLine), Panel `toolbar` (a strip under the
 //       header that does not scroll), HintLine `id`. SubtitleLine lost pending / pendingLabel (the reading language is gone).
 //
+//   - id: kit-EXP-U009
+//     content: >
+//       U-009: AppShell holds shown / hidden of the navigation in React state only (no localStorage, no setting) and takes an optional
+//       navToggleLabel; with it the shell draws two twin buttons (one over the head of the navigation, one floating at the top-left
+//       while hidden), aria-expanded / aria-controls, and moves the focus to the twin after a press. Width follows the window
+//       (--nav-width = clamp of tokens); hidden = inert pane sliding out (transition on margin / transform, off under
+//       prefers-reduced-motion). Below 40rem (DRAWER_QUERY in AppShell.tsx, a media query cannot read a token) the bar is a drawer
+//       over the page, hidden at first; Escape, the scrim and choosing a page close it. The old "navigation wraps on top of the
+//       page" is gone (it fought the slide). The toggle is outside the <nav> so the tests that count the buttons of the bar stay.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
@@ -146,7 +156,7 @@ export type { LevelMeterProps } from './components/LevelMeter/LevelMeter'
 export { SideNav } from './components/SideNav/SideNav'
 export type { SideNavItem, SideNavProps } from './components/SideNav/SideNav'
 export { AppShell } from './components/AppShell/AppShell'
-export type { AppShellProps } from './components/AppShell/AppShell'
+export type { AppShellProps, AppShellNavControl } from './components/AppShell/AppShell'
 export { Icon } from './components/Icon/Icon'
 export type { IconName, IconProps } from './components/Icon/Icon'
 export { Card } from './components/Card/Card'

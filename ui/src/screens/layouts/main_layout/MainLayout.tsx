@@ -19,7 +19,22 @@ export function MainLayout({ tabs, activeKey, onSelect, children, inert = false 
   const { t } = useText()
   const items = tabs.map((tab) => ({ ...tab, icon: NAVIGATION_ICONS[tab.key as PageKey] }))
   return (
-    <AppShell inert={inert} nav={<SideNav ariaLabel={t('nav.aria')} title="Live Translate" items={items} activeKey={activeKey} onSelect={onSelect} />}>
+    <AppShell
+      inert={inert}
+      navToggleLabel={t('nav.toggle')}
+      nav={(control) => (
+        <SideNav
+          ariaLabel={t('nav.aria')}
+          title="Live Translate"
+          items={items}
+          activeKey={activeKey}
+          onSelect={(key) => {
+            onSelect(key)
+            control.afterSelect()
+          }}
+        />
+      )}
+    >
       {children}
     </AppShell>
   )
