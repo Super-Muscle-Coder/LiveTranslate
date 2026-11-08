@@ -2,7 +2,7 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-07#U007c
+// last_updated_by: coding-agent@2026-11-08#U008
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -86,6 +86,16 @@
 //       already on screen (React flushes it in a later task when the render did not start inside a user event), so a key pressed
 //       at once was missed; the Space tests of u007b_listen failed about 5 in 1000 when the file was repeated, 0 in 1680 after.
 //       Disclosure takes defaultOpen (first state only; the person can still close it).
+//   - id: kit-EXP-U008
+//     content: >
+//       U-008. RecordButton had no look for a locked idle state, so a disabled Start was painted like a live one (the screen was right:
+//       the attribute was set); it now has .idle:disabled (grey, dim text, not-allowed) and takes describedBy (the sentence that says
+//       why). New: DropdownChecklist (a button with aria-expanded / aria-controls and a summary; a list of real checkboxes with a greatest
+//       height of --size-scroll-box that scrolls inside itself, overscroll-behavior contain; Esc closes and returns the focus; focus leaving
+//       the control closes it, with the root as tabindex -1 so a press on the scroll bar does not count as leaving; the kit may not use
+//       `document`, so there is no document listener), TurnCard (a conversation turn: the source, then one row per translation with a tag
+//       and a colour slot --color-lang-0..5; Chunked moved to its own file and shared with SubtitleLine), Panel `toolbar` (a strip under the
+//       header that does not scroll), HintLine `id`. SubtitleLine lost pending / pendingLabel (the reading language is gone).
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -191,6 +201,8 @@ export { ChoiceToggles } from './components/ChoiceToggles/ChoiceToggles'
 export type { ChoiceToggle, ChoiceTogglesProps } from './components/ChoiceToggles/ChoiceToggles'
 export { PageKeys } from './components/PageKeys/PageKeys'
 export type { PageKeysProps } from './components/PageKeys/PageKeys'
+export { DropdownChecklist } from './components/DropdownChecklist/DropdownChecklist'
+export type { ChecklistItem, DropdownChecklistProps } from './components/DropdownChecklist/DropdownChecklist'
 export { Switch } from './components/Switch/Switch'
 export type { SwitchProps } from './components/Switch/Switch'
 export { AlertDialog } from './components/AlertDialog/AlertDialog'
@@ -203,5 +215,7 @@ export { EmptyState } from './components/EmptyState/EmptyState'
 export type { EmptyStateProps } from './components/EmptyState/EmptyState'
 export { HintLine } from './components/HintLine/HintLine'
 export type { HintLineProps } from './components/HintLine/HintLine'
+export { TurnCard, LANGUAGE_COLORS } from './components/TurnCard/TurnCard'
+export type { TurnCardProps, TurnTranslation } from './components/TurnCard/TurnCard'
 export { ReadingLog } from './components/ReadingLog/ReadingLog'
 export type { ReadingLogProps } from './components/ReadingLog/ReadingLog'

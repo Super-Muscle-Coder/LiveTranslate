@@ -26,8 +26,20 @@ export type SubtitleLineView = {
   startMs: number
   // the name of the language spoken, to tell who spoke when several languages share the board; null when only one is
   languageLabel: string | null
-  // the sentence is not in the language being read and its translation into it has not come yet: the source stands in, with a wait mark
-  pending: boolean
+  // the name of the language spoken (null while it is not known: a translation came before the source)
+  spokenLabel: string | null
+  // every translation of the sentence that came, in the order of the languages of the session (U-008): what a conversation card draws
+  translationRows: TranslationRowView[]
+}
+
+// One translation of a sentence. `order` is the place of its language among the languages of the session (the screen takes its colour from it).
+export type TranslationRowView = {
+  lang: string
+  // the name of the language, and its short tag ('VI')
+  label: string
+  tag: string
+  text: string
+  order: number
 }
 
 export type PaintTarget = {
@@ -38,6 +50,8 @@ export type PaintTarget = {
 
 export type SubtitleBoardView = {
   lines: SubtitleLineView[]
+  // true while the board shows a conversation (two or more languages in the session): sentences are drawn as cards, copied in the card format
+  conversation: boolean
   phase: PhaseName
   phaseText: string
   // latest notice sentence (null when none yet); cleared by clear()

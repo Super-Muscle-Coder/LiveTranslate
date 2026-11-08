@@ -145,12 +145,14 @@ export const line = (over: Partial<SubtitleLineView> = {}): SubtitleLineView => 
   translationLang: 'en',
   startMs: 0,
   languageLabel: null,
-  pending: false,
+  spokenLabel: 'Tiếng Việt',
+  translationRows: [{ lang: 'en', label: 'Tiếng Anh', tag: 'EN', text: 'Hello.', order: 1 }],
   ...over,
 })
 
 export const board = (over: Partial<SubtitleBoardView> = {}): SubtitleBoardView => ({
   lines: [line()],
+  conversation: false,
   phase: 'running',
   phaseText: 'Đang nghe',
   noticeText: null,
@@ -224,7 +226,6 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     probe: fakes.probe ?? vi.fn(async () => ({ kind: 'ok', view: probeView() })),
     start: fakes.start ?? vi.fn(async () => ({ kind: 'ok', view: running })),
     stop: fakes.stop ?? vi.fn(async () => ({ kind: 'ok', view: { text: 'Đã dừng phiên. 4 câu đã chốt.' } satisfies StopView })),
-    readLanguageView: vi.fn((): { options: { code: string; label: string }[]; selected: string } | null => null),
     pressLane: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
     pressPosition: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
     pressNext: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
@@ -256,7 +257,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     acknowledgeRendered: vi.fn(() => ({ kind: 'ok', view: { sent: true } })),
     copyAll: vi.fn(opts.copy ?? (async () => ({ kind: 'ok' as const, view: { copied: true, message: 'Đã sao chép' } }))),
     clear: vi.fn(() => ({ kind: 'ok' as const, view: board({ lines: [] }) })),
-    setReadLanguage: vi.fn(() => ({ kind: 'ok' as const, view: board() })),
+    setConversation: vi.fn(() => ({ kind: 'ok' as const, view: board() })),
   }
   const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
   const manageSettings = {

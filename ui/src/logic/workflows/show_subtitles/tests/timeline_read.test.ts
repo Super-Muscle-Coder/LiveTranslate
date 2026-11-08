@@ -1,4 +1,4 @@
-// U-007b Việc 3: the shared timeline (D4), the language read (D5), the copy (D6).
+// U-007b Việc 3 (D4 the shared timeline) and U-008 (the translation rows of a turn, the conversation flag, the copy of a conversation).
 import { describe, expect, it } from 'vitest'
 import type { FrameItem, FrameTranscript, StreamFrame } from '../../../shared/frames'
 import { MESSAGES, SESSION_ID } from '../../../shared/tests/fakes'
@@ -115,9 +115,10 @@ describe('D4 - the board is ordered by when a sentence BEGAN, not by when its fr
   })
 })
 
-describe('D5 - the language the board is read in', () => {
-  const conversation = () => {
+describe('U-008 - the translation rows and the conversation flag', () => {
+  const conversationBoard = () => {
     const t = build()
+    t.routers.setConversation(['vi', 'en'])
     t.send({ segment_id: 1, lane_id: 1, language: 'vi', kind: 'source_final', text: 'Xin chào.', stream_ms: 1000 })
     t.send({ segment_id: 1, lane_id: 1, language: 'en', kind: 'translation', text: 'Hello.', stream_ms: 1100 })
     t.send({ segment_id: 2, lane_id: 2, language: 'en', kind: 'source_final', text: 'How are you?', stream_ms: 3000 })
@@ -125,66 +126,65 @@ describe('D5 - the language the board is read in', () => {
     return t
   }
 
-  it('read in Vietnamese: the Vietnamese sentence as it was, the English one as its Vietnamese translation', () => {
-    const t = conversation()
-    t.routers.setReadLanguage('vi')
+  it('each turn holds its source, the language spoken, and one row for the translation, with the place of its language in the session', () => {
+    const t = conversationBoard()
     const [a, b] = t.last().lines
-    expect(a).toMatchObject({ sourceStable: 'Xin chào.', translation: null, pending: false, sourceLang: 'vi' })
-    expect(b).toMatchObject({ sourceStable: 'How are you?', translation: 'Bạn khỏe không?', translationLang: 'vi', pending: false })
+    expect(t.last().conversation).toBe(true)
+    expect(a).toMatchObject({ sourceStable: 'Xin chào.', spokenLabel: VI, translationRows: [{ lang: 'en', label: EN, tag: 'EN', text: 'Hello.', order: 1 }] })
+    expect(b).toMatchObject({ sourceStable: 'How are you?', spokenLabel: EN, translationRows: [{ lang: 'vi', label: VI, tag: 'VI', text: 'Bạn khỏe không?', order: 0 }] })
   })
 
-  it('read in English: the other way round (bite: read_language ignored shows the same as Vietnamese)', () => {
-    const t = conversation()
-    t.routers.setReadLanguage('en')
-    const [a, b] = t.last().lines
-    expect(a).toMatchObject({ translation: 'Hello.', translationLang: 'en' })
-    expect(b).toMatchObject({ sourceStable: 'How are you?', translation: null })
-    t.routers.setReadLanguage('vi')
-    expect(t.last().lines[0]).toMatchObject({ translation: null })
-  })
-
-  it('no translation yet: the source stands in, marked as waiting; it is not left empty; the mark goes when the translation comes', () => {
+  it('a turn with no translation yet has no row (nothing empty is kept), and the row comes when the translation does', () => {
     const t = build()
+    t.routers.setConversation(['vi', 'en'])
     t.send({ segment_id: 1, lane_id: 1, language: 'vi', text: 'xin chào', stable_prefix_chars: 3, stream_ms: 1000 })
-    t.routers.setReadLanguage('en')
-    expect(t.last().lines[0]).toMatchObject({ sourceStable: 'xin', sourceTentative: ' chào', translation: null, pending: true })
+    expect(t.last().lines[0]?.translationRows).toEqual([])
     t.send({ segment_id: 1, language: 'en', kind: 'translation', text: 'hello', stream_ms: 1500 })
-    expect(t.last().lines[0]).toMatchObject({ translation: 'hello', pending: false })
+    expect(t.last().lines[0]?.translationRows).toMatchObject([{ lang: 'en', text: 'hello' }])
   })
 
-  it('the language read can change in the middle: every line is shown again in the new one, and an unchanged line is not rebuilt for a no-op', () => {
-    const t = conversation()
-    t.routers.setReadLanguage('vi')
-    const same = t.last().lines
-    t.routers.setReadLanguage('vi')
-    expect(t.last().lines.every((l, i) => l === same[i])).toBe(true)
-    t.routers.setReadLanguage('en')
-    expect(t.last().lines[0]).not.toBe(same[0])
-  })
-
-  it('null: as the sentences came (source line, translation)', () => {
-    const t = conversation()
-    t.routers.setReadLanguage('en')
-    t.routers.setReadLanguage(null)
-    expect(t.last().lines[0]).toMatchObject({ translation: 'Hello.', pending: false })
-  })
-
-  it('a sentence can be translated into more than one language and each is kept', () => {
+  it('three target languages: the rows follow the order of the languages of the session, whatever order the translations came in', () => {
     const t = build()
+    t.routers.setConversation(['vi', 'en', 'fr'])
     t.send({ segment_id: 1, kind: 'source_final', text: 'a', stream_ms: 10 })
-    t.send({ segment_id: 1, kind: 'translation', language: 'en', text: 'A-en', stream_ms: 20 })
-    t.send({ segment_id: 1, kind: 'translation', language: 'fr', text: 'A-fr', stream_ms: 30 })
-    t.routers.setReadLanguage('en')
-    expect(t.last().lines[0]?.translation).toBe('A-en')
-    t.routers.setReadLanguage('fr')
-    expect(t.last().lines[0]?.translation).toBe('A-fr')
+    t.send({ segment_id: 1, kind: 'translation', language: 'fr', text: 'A-fr', stream_ms: 20 })
+    t.send({ segment_id: 1, kind: 'translation', language: 'en', text: 'A-en', stream_ms: 30 })
+    expect(t.last().lines[0]?.translationRows.map((r) => [r.lang, r.order])).toEqual([
+      ['en', 1],
+      ['fr', 2],
+    ])
+  })
+
+  it('a language keeps its place for the session: clear() does not reorder', () => {
+    const t = conversationBoard()
+    t.routers.clear()
+    t.send({ segment_id: 9, kind: 'translation', language: 'en', text: 'x', stream_ms: 9000 })
+    expect(t.last().lines[0]?.translationRows[0]?.order).toBe(1)
+  })
+
+  it('a list of fewer than two languages is a plain board; an empty list turns a conversation board back into one', () => {
+    const t = build()
+    expect(t.last().conversation).toBe(false)
+    t.routers.setConversation(['vi'])
+    expect(t.last().conversation).toBe(false)
+    t.routers.setConversation(['vi', 'en'])
+    expect(t.last().conversation).toBe(true)
+    t.routers.setConversation([])
+    expect(t.last().conversation).toBe(false)
+  })
+
+  it('the same list again changes nothing: the lines are not rebuilt', () => {
+    const t = conversationBoard()
+    const before = t.last().lines
+    t.routers.setConversation(['vi', 'en'])
+    expect(t.last().lines.every((l, i) => l === before[i])).toBe(true)
   })
 
   it('a code that is not a language code is rejected', () => {
     const t = build()
-    expect(t.routers.setReadLanguage('English').kind).toBe('rejected')
-    expect(t.routers.setReadLanguage('EN').kind).toBe('rejected')
-    expect(t.routers.setReadLanguage('en').kind).toBe('ok')
+    expect(t.routers.setConversation(['English']).kind).toBe('rejected')
+    expect(t.routers.setConversation(['EN', 'vi']).kind).toBe('rejected')
+    expect(t.routers.setConversation(['en', 'vi']).kind).toBe('ok')
   })
 
   it('who spoke: with one language the lines say nothing; when a second one comes EVERY line says its language by name', () => {
@@ -201,16 +201,30 @@ describe('D5 - the language the board is read in', () => {
     t.send({ segment_id: 2, kind: 'translation', language: 'en', text: 'B', stream_ms: 20 })
     t.send({ segment_id: 3, kind: 'source_final', text: 'c', stream_ms: 30 })
     expect(t.last().lines.every((l) => l.languageLabel === null)).toBe(true)
+    expect(t.last().lines[1]?.spokenLabel).toBeNull()
+  })
+
+  it('ten turns of two languages taking turns, each final arriving after the next first words: cards stay in the order the sentences began', () => {
+    const t = build()
+    t.routers.setConversation(['vi', 'en'])
+    const lang = (i: number) => (i % 2 === 1 ? 'vi' : 'en')
+    for (let i = 1; i <= 10; i += 1) {
+      t.send({ segment_id: i, lane_id: i % 2 === 1 ? 1 : 2, language: lang(i), text: `t${i}`, stream_ms: i * 1000 })
+      if (i > 1) t.send({ segment_id: i - 1, lane_id: (i - 1) % 2 === 1 ? 1 : 2, language: lang(i - 1), kind: 'source_final', text: `T${i - 1}.`, stream_ms: i * 1000 + 500 })
+    }
+    expect(keys(t.last())).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(t.last().lines.map((l) => l.spokenLabel)).toEqual([VI, EN, VI, EN, VI, EN, VI, EN, VI, EN])
   })
 })
 
-describe('D6 - copy everything', () => {
+describe('U-008 3.1 - copy everything', () => {
   const copy = async (t: ReturnType<typeof build>) => {
     await t.routers.copyAll()
     return t.inert.copied[t.inert.copied.length - 1]
   }
   const conversation = () => {
     const t = build()
+    t.routers.setConversation(['vi', 'en'])
     t.send({ segment_id: 1, lane_id: 1, language: 'vi', kind: 'source_final', text: 'Xin chào.', stream_ms: 1000 })
     t.send({ segment_id: 1, lane_id: 1, language: 'en', kind: 'translation', text: 'Hello.', stream_ms: 1100 })
     t.send({ segment_id: 2, lane_id: 2, language: 'en', kind: 'source_final', text: 'How are you?', stream_ms: 83000 })
@@ -218,65 +232,52 @@ describe('D6 - copy everything', () => {
     return t
   }
 
-  it('read in English: [hh:mm:ss] <language spoken>: <text in English>, blocks apart by a blank line, in order of beginning', async () => {
+  it('a conversation: [hh:mm:ss] <language spoken>: <source>, then "→ <language>: <translation>", cards apart by a blank line, in order of beginning', async () => {
     const t = conversation()
-    t.routers.setReadLanguage('en')
-    expect(await copy(t)).toBe(`[00:00:01] ${VI}: Hello.\n\n[00:01:23] ${EN}: How are you?`)
+    expect(await copy(t)).toBe(`[00:00:01] ${VI}: Xin chào.\n→ ${EN}: Hello.\n\n[00:01:23] ${EN}: How are you?\n→ ${VI}: Bạn khỏe không?`)
   })
 
-  it('read in Vietnamese: the same blocks in Vietnamese (bite: a wrong time format or the other language turns this red)', async () => {
-    const t = conversation()
-    t.routers.setReadLanguage('vi')
-    expect(await copy(t)).toBe(`[00:00:01] ${VI}: Xin chào.\n\n[00:01:23] ${EN}: Bạn khỏe không?`)
+  it('a card with two translations has two arrow lines in the order of the session; one with none is the first line alone', async () => {
+    const t = build()
+    t.routers.setConversation(['vi', 'en', 'fr'])
+    t.send({ segment_id: 1, kind: 'source_final', text: 'a', stream_ms: 10 })
+    t.send({ segment_id: 1, kind: 'translation', language: 'fr', text: 'A-fr', stream_ms: 20 })
+    t.send({ segment_id: 1, kind: 'translation', language: 'en', text: 'A-en', stream_ms: 30 })
+    t.send({ segment_id: 2, kind: 'source_final', text: 'b', stream_ms: 5000 })
+    expect(await copy(t)).toBe(`[00:00:00] ${VI}: a\n→ ${EN}: A-en\n→ ${MESSAGES.languageName('fr')}: A-fr\n\n[00:00:05] ${VI}: b`)
   })
 
   it('only settled sentences: tentative text is never copied', async () => {
     const t = conversation()
     t.send({ segment_id: 3, lane_id: 1, language: 'vi', text: 'đang nó', stream_ms: 90000 })
-    t.routers.setReadLanguage('en')
     const text = await copy(t)
     expect(text).not.toContain('đang nó')
     expect(text?.split('\n\n')).toHaveLength(2)
   })
 
-  it('a sentence with no translation yet is copied with its own text (nothing is left out)', async () => {
-    const t = build()
-    t.send({ segment_id: 1, kind: 'source_final', text: 'Xin chào.', stream_ms: 5000 })
-    t.routers.setReadLanguage('en')
-    expect(await copy(t)).toBe(`[00:00:05] ${VI}: Xin chào.`)
-  })
-
-  it('the language read can change between two copies', async () => {
-    const t = conversation()
-    t.routers.setReadLanguage('en')
-    const english = await copy(t)
-    t.routers.setReadLanguage('vi')
-    const vietnamese = await copy(t)
-    expect(english).not.toBe(vietnamese)
-    expect(english).toContain('Hello.')
-    expect(vietnamese).toContain('Xin chào.')
-  })
-
   it('the clock: hours reach three digits, minutes and seconds wrap', async () => {
     const t = build()
+    t.routers.setConversation(['vi', 'en'])
     t.send({ segment_id: 1, kind: 'source_final', text: 'a', stream_ms: 3_599_999 })
     t.send({ segment_id: 2, kind: 'source_final', text: 'b', stream_ms: 3_600_000 })
     t.send({ segment_id: 3, kind: 'source_final', text: 'c', stream_ms: 360_000_000 + 61_000 })
-    t.routers.setReadLanguage('vi')
     const text = await copy(t)
     expect(text?.match(/\[[0-9:]+\]/g)).toEqual(['[00:59:59]', '[01:00:00]', '[100:01:01]'])
   })
 
   it('nothing settled: nothing is copied and no message is given', async () => {
     const t = build()
+    t.routers.setConversation(['vi', 'en'])
     t.send({ segment_id: 1, text: 'chưa xong', stream_ms: 10 })
-    t.routers.setReadLanguage('en')
-    const r = await t.routers.copyAll()
-    expect(r).toEqual({ kind: 'ok', view: { copied: false, message: null } })
+    expect(await t.routers.copyAll()).toEqual({ kind: 'ok', view: { copied: false, message: null } })
   })
 
-  it('without a language read the old shape stays (D7: one way keeps the U-007a text)', async () => {
-    const t = conversation()
-    expect(await copy(t)).toBe('Xin chào.\nHello.\n\nHow are you?\nBạn khỏe không?')
+  it('one way keeps the U-007a text exactly (D7)', async () => {
+    const t = build()
+    t.send({ segment_id: 1, lane_id: 1, language: 'vi', kind: 'source_final', text: 'Xin chào.', stream_ms: 1000 })
+    t.send({ segment_id: 1, lane_id: 1, language: 'en', kind: 'translation', text: 'Hello.', stream_ms: 1100 })
+    t.send({ segment_id: 2, lane_id: 1, language: 'vi', kind: 'source_final', text: 'Bạn khỏe không?', stream_ms: 3000 })
+    t.send({ segment_id: 2, lane_id: 1, language: 'en', kind: 'translation', text: 'How are you?', stream_ms: 3100 })
+    expect(await copy(t)).toBe('Xin chào.\nHello.\n\nBạn khỏe không?\nHow are you?')
   })
 })

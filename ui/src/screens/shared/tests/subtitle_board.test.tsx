@@ -39,12 +39,14 @@ const lineOf = (i: number, over: Partial<SubtitleLineView> = {}): SubtitleLineVi
   translationLang: 'en',
   startMs: i * 1000,
   languageLabel: null,
-  pending: false,
+  spokenLabel: 'Tiếng Việt',
+  translationRows: [{ lang: 'en', label: 'Tiếng Anh', tag: 'EN', text: `sentence ${i}`, order: 1 }],
   ...over,
 })
 
 const boardOf = (lines: SubtitleLineView[]): SubtitleBoardView => ({
   lines,
+  conversation: false,
   phase: 'running',
   phaseText: 'Đang nghe',
   noticeText: null,

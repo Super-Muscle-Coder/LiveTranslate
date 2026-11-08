@@ -308,43 +308,6 @@ describe('pressLane / pressPosition / pressNext (D2, D3)', () => {
   })
 })
 
-describe('readLanguageView (D5): which language a conversation is read in', () => {
-  it('the saved one when the session has it', async () => {
-    const t = await running({ ready2: true })
-    expect(t.routers.readLanguageView('en', 'vi')).toEqual({ options: [expect.objectContaining({ code: 'vi' }), expect.objectContaining({ code: 'en' })], selected: 'en' })
-  })
-
-  it('nothing saved (or one the session lacks): the interface language when the session has it', async () => {
-    const t = await running({ ready2: true })
-    expect(t.routers.readLanguageView(null, 'en')?.selected).toBe('en')
-    expect(t.routers.readLanguageView('fr', 'en')?.selected).toBe('en')
-  })
-
-  it('neither: the language of the first lane', async () => {
-    const t = await running({ ready2: true })
-    expect(t.routers.readLanguageView(null, 'fr')?.selected).toBe('vi')
-    expect(t.routers.readLanguageView('fr', 'de')?.selected).toBe('vi')
-  })
-
-  it('the options are the languages of the session by name, once each', async () => {
-    const t = await running({ ready2: true })
-    expect(t.routers.readLanguageView(null, 'vi')?.options.map((o) => o.label)).toEqual([MESSAGES.languageName('vi'), MESSAGES.languageName('en')])
-  })
-
-  it('a one-way session, or none: null (it is read as it comes)', async () => {
-    const t = build()
-    await t.routers.prepare()
-    expect(t.routers.readLanguageView('vi', 'vi')).toBeNull()
-    await t.routers.start({ deviceId: '', mode: 'one_way', sourceLang: 'vi', targetLang: 'en', conversationLanguages: [] })
-    expect(t.routers.readLanguageView('en', 'en')).toBeNull()
-  })
-
-  it('a saved value that is not a language code is ignored', async () => {
-    const t = await running({ ready2: true })
-    expect(t.routers.readLanguageView('Tiếng Việt', 'en')?.selected).toBe('en')
-  })
-})
-
 describe('D8 (audit R1-02) - stopping takes as long as the engine takes', () => {
   const timedOut = { kind: 'unreachable' as const, reason: 'AbortError' }
 

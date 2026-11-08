@@ -45,6 +45,12 @@
   gap: var(--space-xs);
 }
 
+.toolbar {
+  flex: 0 0 auto;
+  padding: var(--space-sm) var(--space-card);
+  border-bottom: var(--border-width-md) solid var(--color-border);
+}
+
 .body {
   position: relative;
   display: flex;

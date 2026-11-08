@@ -134,6 +134,20 @@
   --base-font-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
   --base-font-system: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
 
+  /* U-008: the colours of the languages of a conversation (six, in the order of the languages of the session); every one reads at 4.5 : 1 or more on the card of its theme */
+  --base-lang-dark-0: #7bb0ff;
+  --base-lang-dark-1: #5fd39a;
+  --base-lang-dark-2: #ffb074;
+  --base-lang-dark-3: #e0a3ff;
+  --base-lang-dark-4: #ff9fbd;
+  --base-lang-dark-5: #e8d86a;
+  --base-lang-light-0: #0b4f9c;
+  --base-lang-light-1: #1b5e20;
+  --base-lang-light-2: #8a4b00;
+  --base-lang-light-3: #7b2fa0;
+  --base-lang-light-4: #a3174f;
+  --base-lang-light-5: #5c5300;
+
   /* role tier: dark (the application) */
   --color-text: var(--base-snow-100);
   --color-text-strong: var(--base-snow-0);
@@ -169,6 +183,12 @@
   --color-surface-danger: var(--base-red-950);
   --color-text-danger: var(--base-red-300);
   --color-meter-fill: var(--base-green-400);
+  --color-lang-0: var(--base-lang-dark-0);
+  --color-lang-1: var(--base-lang-dark-1);
+  --color-lang-2: var(--base-lang-dark-2);
+  --color-lang-3: var(--base-lang-dark-3);
+  --color-lang-4: var(--base-lang-dark-4);
+  --color-lang-5: var(--base-lang-dark-5);
   --space-xs: var(--base-space-1);
   --space-sm: var(--base-space-2);
   --space-md: var(--base-space-4);
@@ -283,6 +303,12 @@
     --color-text-warning: var(--base-amber-900);
     --color-surface-danger: var(--base-red-50);
     --color-text-danger: var(--base-red-800);
+    --color-lang-0: var(--base-lang-light-0);
+    --color-lang-1: var(--base-lang-light-1);
+    --color-lang-2: var(--base-lang-light-2);
+    --color-lang-3: var(--base-lang-light-3);
+    --color-lang-4: var(--base-lang-light-4);
+    --color-lang-5: var(--base-lang-light-5);
   }
 }
 
@@ -304,6 +330,12 @@
   --color-text-warning: var(--base-amber-900);
   --color-surface-danger: var(--base-red-50);
   --color-text-danger: var(--base-red-800);
+  --color-lang-0: var(--base-lang-light-0);
+  --color-lang-1: var(--base-lang-light-1);
+  --color-lang-2: var(--base-lang-light-2);
+  --color-lang-3: var(--base-lang-light-3);
+  --color-lang-4: var(--base-lang-light-4);
+  --color-lang-5: var(--base-lang-light-5);
 }
 
 [data-theme='dark'] {
@@ -324,4 +356,10 @@
   --color-text-warning: var(--base-amber-300);
   --color-surface-danger: var(--base-red-950);
   --color-text-danger: var(--base-red-300);
+  --color-lang-0: var(--base-lang-dark-0);
+  --color-lang-1: var(--base-lang-dark-1);
+  --color-lang-2: var(--base-lang-dark-2);
+  --color-lang-3: var(--base-lang-dark-3);
+  --color-lang-4: var(--base-lang-dark-4);
+  --color-lang-5: var(--base-lang-dark-5);
 }

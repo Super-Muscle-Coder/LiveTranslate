@@ -2,7 +2,7 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-05#U007b
+// last_updated_by: coding-agent@2026-11-08#U008
 // last_updated_at: 2026-10-25T09:00:00+07:00
 //
 // EXPERIENCES:
@@ -48,6 +48,10 @@
 //       plain sentence of the end reason (segmentCountText is gone from configs). The page draws nothing for a stop that worked; the
 //       text is only for assistive technology. ProbeView carries `status` (the probe's own verdict) so the page can pick the icon;
 //       levelFraction is still clamped to 0..1 here (meterFloorDbfs..0), the bars never get a number outside the range.
+//   - id: choose_session-EXP-U008
+//     content: >
+//       U-008: readLanguageView (and ReadLanguageView) is removed with the choice of the reading language; nothing called it any more. The
+//       session view keeps sessionLanguages: the screen hands it to the board (setConversation) as the order of the colours.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -114,7 +118,6 @@ import type {
   ListenView,
   OneWayView,
   ProbeView,
-  ReadLanguageView,
   SessionMode,
   SessionRequest,
   SessionView,
@@ -633,15 +636,6 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     // refused here with no call: the engine's 409 only guards against a wrong call.
     setActiveLane(laneId: number | null): Promise<ViewResult<ListenView>> {
       return queued(() => switchTo(laneId))
-    },
-
-    // The languages a running conversation can be read in, and the one it is read in: the saved one when the session has it, else the
-    // interface language when the session has it, else the language of the first lane (plan U-007b D5). A pure question, no call.
-    readLanguageView(saved: string | null, uiLanguage: string): ReadLanguageView {
-      if (currentSessionId === null || currentLanes === null || currentLanes.length < 2) return null
-      const all = sessionLanguages()
-      const selected = saved !== null && all.includes(saved) ? saved : all.includes(uiLanguage) ? uiLanguage : (all[0] ?? '')
-      return { options: all.map(languageOption), selected }
     },
 
     // The person pressed the button of a language (or its number): the language not heard yet becomes the one heard; the one heard

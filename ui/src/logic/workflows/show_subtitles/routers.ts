@@ -23,11 +23,11 @@ export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sess
       return services.acknowledgeRendered(draft.seq, draft.sessionId)
     },
 
-    // The language the person reads the board in (one of the languages of the session), or null = as the sentences came (source line
-    // and its translation). A code that is not a language code is rejected.
-    setReadLanguage(language: string | null): ViewResult<SubtitleBoardView> {
-      if (language !== null && !languagePattern.test(language)) return services.rejectInput({ language: 'violates_type_constraint' })
-      return services.setReadLanguage(language)
+    // The languages of the running session in the order of its lanes (an empty list or one language = a one-way board). A code that is
+    // not a language code is rejected.
+    setConversation(languages: readonly string[]): ViewResult<SubtitleBoardView> {
+      if (languages.some((code) => !languagePattern.test(code))) return services.rejectInput({ languages: 'violates_type_constraint' })
+      return services.setConversation(languages)
     },
 
     // Copies every settled sentence (and its translation) of the board to the clipboard.
@@ -49,4 +49,5 @@ export type {
   RenderAckDraft,
   SubtitleBoardView,
   SubtitleLineView,
+  TranslationRowView,
 } from './entities'

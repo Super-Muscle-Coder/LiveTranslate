@@ -121,6 +121,15 @@ const click = async (name: string) => {
     fireEvent.click(screen.getByRole('button', { name }))
   })
 }
+// the languages list of a conversation is shut at first: open it so its boxes can be read
+const openLanguages = async () => {
+  const toggle = await screen.findByRole('button', { name: /Ngôn ngữ tham gia/ })
+  if (toggle.getAttribute('aria-expanded') === 'false') {
+    await act(async () => {
+      fireEvent.click(toggle)
+    })
+  }
+}
 const callsTo = (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path)
 
 beforeEach(() => {
@@ -247,8 +256,9 @@ describe('the "Mở phiên" page: two modes (Q1)', () => {
     await screen.findByLabelText('Ngôn ngữ nghe')
     await pickMode('Hội thoại')
     expect(screen.queryByLabelText('Ngôn ngữ nghe')).toBeNull()
-    const switches = screen.getAllByRole('switch')
-    expect(switches.map((s) => [s.getAttribute('aria-checked')])).toEqual([['true'], ['true']])
+    await openLanguages()
+    const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[]
+    expect(boxes.map((b) => [String(b.checked)])).toEqual([['true'], ['true']])
     expect(document.body.textContent ?? '').not.toMatch(/làn|lane/i)
     await click('Bắt đầu')
     await waitFor(() => expect(callsTo('POST', '/session/start')).toHaveLength(1))
@@ -263,21 +273,21 @@ describe('the "Mở phiên" page: two modes (Q1)', () => {
     languages = WITH_FRENCH
     settings = { ...baseSettings(), session_mode: 'conversation', conversation_languages: ['vi', 'en'] }
     await boot('Mở phiên')
-    await screen.findAllByRole('switch')
-    const french = () => screen.getByRole('switch', { name: 'Tiếng Pháp' }) as HTMLButtonElement
+    await openLanguages()
+    const french = () => screen.getByRole('checkbox', { name: 'Tiếng Pháp' }) as HTMLInputElement
     // vi + en selected: the set is full, French is locked and (full set) has no reason
     expect(french().disabled).toBe(true)
     expect(screen.queryByText('Chưa có gói dịch giữa các ngôn ngữ này')).toBeNull()
     // take Vietnamese away: now "en" alone, and French (fr -> en only) is locked WITH the reason
     await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Tiếng Việt' }))
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Tiếng Việt' }))
     })
     expect(french().disabled).toBe(true)
     expect(screen.getByText('Chưa có gói dịch giữa các ngôn ngữ này')).toBeTruthy()
     expect((screen.getByRole('button', { name: 'Bắt đầu' }) as HTMLButtonElement).disabled).toBe(true)
     // put Vietnamese back: a pair that works, Start on
     await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Tiếng Việt' }))
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Tiếng Việt' }))
     })
     expect((screen.getByRole('button', { name: 'Bắt đầu' }) as HTMLButtonElement).disabled).toBe(false)
     expect(callsTo('POST', '/session/start')).toHaveLength(0)
@@ -291,7 +301,7 @@ describe('the "Mở phiên" page: two modes (Q1)', () => {
     await screen.findByRole('button', { name: 'Dừng' })
     // the mode and the languages cannot be changed while it runs
     expect((screen.getByRole('radio', { name: 'Một chiều' }) as HTMLButtonElement).disabled).toBe(true)
-    expect(screen.getAllByRole('switch').every((s) => (s as HTMLButtonElement).disabled)).toBe(true)
+    expect((screen.getByRole('button', { name: /Ngôn ngữ tham gia/ }) as HTMLButtonElement).disabled).toBe(true)
     await waitFor(() => expect(document.body.textContent ?? '').toContain('Đang nghe: Tiếng Việt.'))
   })
 })

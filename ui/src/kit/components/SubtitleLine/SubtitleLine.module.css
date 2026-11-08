@@ -35,10 +35,6 @@
   font-weight: var(--font-weight-medium);
 }
 
-.pending {
-  color: var(--color-text-muted);
-}
-
 .tentative {
   opacity: var(--opacity-tentative);
 }

@@ -1,0 +1,75 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-card);
+  border: var(--border-width-md) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
+
+.who {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.source,
+.translation {
+  margin: 0;
+  overflow-wrap: break-word;
+  line-height: var(--line-height-md);
+}
+
+/* what was said: the main colour of the theme and the bigger size */
+.source {
+  color: var(--color-text);
+  font-size: calc(var(--font-size-subtitle-translation) * var(--subtitle-scale, 1));
+  font-weight: var(--font-weight-strong);
+}
+
+/* the translations: a size smaller, a colour for each language, and a tag */
+.translation {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font-size: calc(var(--font-size-xl) * var(--subtitle-scale, 1));
+}
+
+.tag {
+  flex: 0 0 auto;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text {
+  min-inline-size: 0;
+}
+
+.room {
+  min-block-size: calc(var(--subtitle-min-lines) * 1lh);
+}
+
+.lang0 {
+  color: var(--color-lang-0);
+}
+
+.lang1 {
+  color: var(--color-lang-1);
+}
+
+.lang2 {
+  color: var(--color-lang-2);
+}
+
+.lang3 {
+  color: var(--color-lang-3);
+}
+
+.lang4 {
+  color: var(--color-lang-4);
+}
+
+.lang5 {
+  color: var(--color-lang-5);
+}

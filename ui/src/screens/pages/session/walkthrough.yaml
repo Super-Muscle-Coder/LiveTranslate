@@ -146,3 +146,19 @@ steps:
       và chiều dịch đã chọn lúc bấm. Đổi micro/chiều dịch hoặc bấm lại nút trong lúc chờ thì thôi chờ. Nếu thiếu tệp của ứng dụng thì
       chỉ hiện một thẻ "Thiếu tệp của ứng dụng. Hãy cài lại Live Translate." (kèm "Chi tiết kỹ thuật" đang đóng).
     covers: [ok]
+  - id: S15
+    setup: null
+    action: >
+      Chọn chế độ "Hội thoại". Với chỉ MỘT ngôn ngữ được chọn, nhìn nút "Bắt đầu"; rồi mở danh sách "Ngôn ngữ tham gia", chọn đủ
+      hai ngôn ngữ, bấm "Bắt đầu" và nói luân phiên hai ngôn ngữ; bấm Space hoặc phím 1/2 để đổi ngôn ngữ đang nghe; cuối cùng
+      bấm "Sao chép toàn bộ" và dán ra.
+    expect: >
+      Dưới hai ngôn ngữ thì nút "Bắt đầu" xám, khóa thật (con trỏ báo không bấm được) và ngay dưới hàng điều khiển có một dòng
+      chữ nhỏ cố định "Chọn ít nhất 2 ngôn ngữ"; đủ hai ngôn ngữ thì dòng chữ mất và nút xanh bấm được. "Ngôn ngữ tham gia" là
+      một nút gập kèm tóm tắt (ví dụ "VI, EN"); bấm thì thả ra bảng chọn có ô tích, danh sách dài thì cuộn bên trong bảng chứ
+      không cuộn trang; Esc hoặc bấm ra ngoài thì đóng. KHÔNG có mục "Đọc phụ đề bằng". Khi phiên chạy, các nút chọn ngôn ngữ
+      đang nghe nằm ở ĐẦU bảng "Phụ đề" và không trôi theo khi cuộn. Mỗi lượt nói là một khung: câu gốc ở trên (chữ to, kèm tên
+      ngôn ngữ nói), bản dịch ngay dưới (chữ nhỏ hơn, có nhãn ngắn như EN và màu riêng cho mỗi ngôn ngữ), theo đúng thứ tự thời
+      gian; khung chưa có bản dịch thì chỉ có câu gốc. Chữ dán ra có dạng "[hh:mm:ss] Tiếng Việt: câu gốc" rồi dòng "→ Tiếng Anh:
+      bản dịch", các khung cách nhau một dòng trống.
+    covers: [ok]

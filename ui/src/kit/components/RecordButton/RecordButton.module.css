@@ -36,7 +36,15 @@
   color: var(--color-on-accent);
 }
 
-.idle:hover {
+/* a locked button (no language to start with, or a press being worked on) is grey and shows it cannot be pressed: never the live blue */
+.idle:disabled {
+  cursor: not-allowed;
+  border-color: transparent;
+  background: var(--color-surface-disabled);
+  color: var(--color-text-dim);
+}
+
+.idle:hover:not(:disabled) {
   background: var(--color-accent-hover);
 }
 

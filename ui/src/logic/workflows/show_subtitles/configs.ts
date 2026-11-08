@@ -20,9 +20,13 @@ export const SHOW_SUBTITLES_CONFIGS = {
   copyLineBreak: '\n',
   copyBlockSeparatorTranslated: '\n\n',
   copyBlockSeparatorPlain: '\n',
-  // [UI-ONLY] plan U-007b D6: with a language being read, each settled sentence is copied as '[hh:mm:ss] <language spoken>: <text>', the
-  // time counted from the start of the stream (stream_ms), the blocks separated by a blank line. Hours have at least two digits.
-  copyReadBlockSeparator: '\n\n',
+  // [UI-ONLY] plan U-008 3.1: in a conversation each settled sentence is copied as '[hh:mm:ss] <language spoken>: <source>' and, under it,
+  // one '→ <language>: <translation>' for each translation; the cards are separated by a blank line. The time is counted from the start
+  // of the stream (stream_ms); hours have at least two digits.
+  copyTurnSeparator: '\n\n',
+  copyTranslationMark: '→ ',
+  // [UI-ONLY] a conversation needs at least this many languages in the session
+  minConversationLanguages: 2,
   copyTimeDigits: 2,
   copyLanguageSeparator: ': ',
   msPerSecond: 1000,

@@ -16,7 +16,12 @@ const mount = (opts: MountOptions = {}) => mountPage(<SessionPage />, opts)
 const ready = () => screen.findByLabelText('Chọn micro')
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement
 const mode = (name: string) => screen.getByRole('radio', { name }) as HTMLButtonElement
-const language = (name: string) => screen.getByRole('switch', { name }) as HTMLButtonElement
+const dropdown = () => screen.getByRole('button', { name: /Ngôn ngữ tham gia/ }) as HTMLButtonElement
+// the box of a language: the list is opened first when it is shut (a shut list is hidden from the accessibility tree)
+const language = (name: string) => {
+  if (dropdown().getAttribute('aria-expanded') === 'false') fireEvent.click(dropdown())
+  return screen.getByRole('checkbox', { name }) as HTMLInputElement
+}
 const press = async (el: HTMLElement) => {
   await act(async () => {
     fireEvent.click(el)
@@ -30,14 +35,14 @@ describe('the mode group', () => {
     await ready()
     expect(screen.getByRole('radiogroup', { name: 'Chế độ phiên' })).toBeTruthy()
     expect([mode('Một chiều'), mode('Hội thoại')].map((m) => m.getAttribute('aria-checked'))).toEqual(['true', 'false'])
-    expect(screen.queryAllByRole('switch')).toHaveLength(0)
+    expect(screen.queryAllByRole('checkbox', { hidden: true })).toHaveLength(0)
   })
 
   it('a saved conversation opens in conversation mode', async () => {
     mount({ fakes: prepared({ selectedMode: 'conversation' }) })
     await ready()
     expect(mode('Hội thoại').getAttribute('aria-checked')).toBe('true')
-    expect(screen.getAllByRole('switch').map((s) => s.getAttribute('aria-label') ?? s.textContent)).toBeTruthy()
+    expect(dropdown().textContent).toContain('VI, EN')
     expect(screen.queryByLabelText('Ngôn ngữ nghe')).toBeNull()
   })
 
@@ -82,10 +87,10 @@ describe('one way', () => {
 })
 
 describe('conversation', () => {
-  it('a switch for each language heard; the ones chosen are on; Start is on for a pair that works', async () => {
+  it('a box for each language heard; the ones chosen are on; Start is on for a pair that works', async () => {
     mount({ fakes: prepared({ selectedMode: 'conversation' }) })
     await ready()
-    expect(['Tiếng Việt', 'Tiếng Anh', 'Tiếng Pháp'].map((n) => language(n).getAttribute('aria-checked'))).toEqual(['true', 'true', 'false'])
+    expect(['Tiếng Việt', 'Tiếng Anh', 'Tiếng Pháp'].map((n) => String(language(n).checked))).toEqual(['true', 'true', 'false'])
     expect(button('Bắt đầu').disabled).toBe(false)
   })
 
@@ -127,7 +132,7 @@ describe('conversation', () => {
     expect(selectedValue('Dịch sang')).toBe('vi')
   })
 
-  it('a rejected conversation set is shown under the switches', async () => {
+  it('a rejected conversation set is shown under the language list', async () => {
     mount({
       fakes: {
         ...prepared({ selectedMode: 'conversation' }),
@@ -143,7 +148,7 @@ describe('conversation', () => {
     mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }, fakes: prepared({ selectedMode: 'conversation' }) })
     await ready()
     expect(mode('Một chiều').disabled).toBe(true)
-    expect(screen.getAllByRole('switch').every((s) => (s as HTMLButtonElement).disabled)).toBe(true)
+    expect(dropdown().disabled).toBe(true)
   })
 })
 

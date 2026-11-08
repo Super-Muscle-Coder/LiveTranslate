@@ -1,5 +1,5 @@
 // U-007b through Main, in jsdom: real Adapters, Services and pages; a fake engine (contract 2.0.0 shapes) behind stubbed fetch / WebSocket.
-// A running conversation: the language buttons, the keys, the shared timeline, the language read, the copy; the packs in Settings.
+// A running conversation: the language buttons, the keys, the shared timeline, the cards, the copy; the packs in Settings.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startTracked as start, unmountApps } from './app_roots'
@@ -144,7 +144,7 @@ async function bootAndStart() {
       socket.onopen?.()
     }
   })
-  await screen.findByRole('switch', { name: 'Tiếng Việt' })
+  await screen.findByRole('button', { name: /Ngôn ngữ tham gia/ })
   await click('Bắt đầu')
   await screen.findByRole('group', { name: 'Ngôn ngữ đang nghe' })
 }
@@ -229,25 +229,27 @@ describe('the language buttons of a running conversation', () => {
   })
 })
 
-describe('the shared timeline, the language read and the copy', () => {
-  const lines = () => [...container.querySelectorAll('[lang]')].map((e) => e.textContent ?? '')
+describe('the shared timeline, the cards and the copy', () => {
+  const turns = () => [...container.querySelectorAll('[data-turn="true"]')].map((e) => e.textContent ?? '')
 
-  it('the late final of the language that stopped listening goes back before the next one; read in Vietnamese, the English sentence shows its translation', async () => {
+  it('the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation', async () => {
     await bootAndStart()
     subtitle({ segment_id: 1, lane_id: 1, language: 'vi', kind: 'source_partial', text: 'xin chà', stable_prefix_chars: 3, stream_ms: 1000 })
     subtitle({ segment_id: 2, lane_id: 2, language: 'en', kind: 'source_partial', text: 'how are', stable_prefix_chars: 3, stream_ms: 4000 })
     subtitle({ segment_id: 1, lane_id: 1, language: 'vi', kind: 'source_final', text: 'Xin chào.', stream_ms: 4500 })
     subtitle({ segment_id: 2, lane_id: 2, language: 'en', kind: 'source_final', text: 'How are you?', stream_ms: 5000 })
     subtitle({ segment_id: 2, lane_id: 2, language: 'vi', kind: 'translation', text: 'Bạn khỏe không?', stream_ms: 5100 })
-    await waitFor(() => expect(lines().some((t) => t.includes('Bạn khỏe không?'))).toBe(true))
-    // read in Vietnamese by default (the interface language): the first sentence as spoken, the second as translated
-    const texts = lines().join(' | ')
-    expect(texts.indexOf('Xin chào.')).toBeGreaterThanOrEqual(0)
-    expect(texts.indexOf('Xin chào.')).toBeLessThan(texts.indexOf('Bạn khỏe không?'))
-    expect(screen.getByRole('radiogroup', { name: 'Đọc phụ đề bằng' })).toBeTruthy()
+    await waitFor(() => expect(turns().some((t) => t.includes('Bạn khỏe không?'))).toBe(true))
+    const cards = turns()
+    expect(cards).toHaveLength(2)
+    expect(cards[0]).toContain('Xin chào.')
+    expect(cards[1]).toContain('How are you?')
+    expect((cards[1] ?? '').indexOf('How are you?')).toBeLessThan((cards[1] ?? '').indexOf('Bạn khỏe không?'))
+    // the choice of a language to read in is gone
+    expect(screen.queryByRole('radiogroup', { name: 'Đọc phụ đề bằng' })).toBeNull()
   })
 
-  it('choosing English saves read_language through PUT /settings and shows the English sentences; the copy is "[hh:mm:ss] <language>: <text>"', async () => {
+  it('the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings', async () => {
     const written: string[] = []
     vi.stubGlobal('navigator', { ...window.navigator, language: 'vi-VN', clipboard: { writeText: (t: string) => (written.push(t), Promise.resolve()) } })
     await bootAndStart()
@@ -255,15 +257,12 @@ describe('the shared timeline, the language read and the copy', () => {
     subtitle({ segment_id: 1, lane_id: 1, language: 'en', kind: 'translation', text: 'Hello.', stream_ms: 1100 })
     subtitle({ segment_id: 2, lane_id: 2, language: 'en', kind: 'source_final', text: 'How are you?', stream_ms: 83000 })
     subtitle({ segment_id: 2, lane_id: 2, language: 'vi', kind: 'translation', text: 'Bạn khỏe không?', stream_ms: 83100 })
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đọc phụ đề bằng' })).getByRole('radio', { name: 'Tiếng Anh' }))
-    })
-    await waitFor(() => expect(settings.read_language).toBe('en'))
-    expect(callsTo('PUT', '/settings').some((c) => (c.body as { read_language: string }).read_language === 'en')).toBe(true)
-    await waitFor(() => expect(container.textContent ?? '').toContain('Hello.'))
+    await waitFor(() => expect(turns().some((t) => t.includes('Bạn khỏe không?'))).toBe(true))
     await click('Sao chép toàn bộ')
     await waitFor(() => expect(written).toHaveLength(1))
-    expect(written[0]).toBe('[00:00:01] Tiếng Việt: Hello.\n\n[00:01:23] Tiếng Anh: How are you?')
+    expect(written[0]).toBe('[00:00:01] Tiếng Việt: Xin chào.\n→ Tiếng Anh: Hello.\n\n[00:01:23] Tiếng Anh: How are you?\n→ Tiếng Việt: Bạn khỏe không?')
+    // starting the session saves the choice of languages; the unused read_language goes round unchanged (the contract keeps the field)
+    expect(callsTo('PUT', '/settings').every((c) => (c.body as { read_language: unknown }).read_language === null)).toBe(true)
     expect(localStorage.length).toBe(0)
   })
 })
@@ -325,7 +324,7 @@ describe('Settings > Advanced', () => {
       start(container, HASH)
     })
     await screen.findByRole('heading', { name: 'Mở phiên' })
-    await screen.findByRole('switch', { name: 'Tiếng Việt' })
+    await screen.findByRole('button', { name: /Ngôn ngữ tham gia/ })
     expect(screen.queryByRole('button', { name: 'Mở trang Gói ngôn ngữ' })).toBeNull()
   })
 })

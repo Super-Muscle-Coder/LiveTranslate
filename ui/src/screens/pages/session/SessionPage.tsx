@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, ChoiceToggles, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Switch, Text } from '../../../kit'
+import { Button, ChoiceToggles, DropdownChecklist, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Text } from '../../../kit'
 import type { IconName } from '../../../kit'
 import type { GuideContent, ProbeView, ViewResult } from '../../../logic/workflows/choose_session/routers'
 import type { CopyView, ViewResult as BoardViewResult } from '../../../logic/workflows/show_subtitles/routers'
@@ -14,11 +14,14 @@ import { OperationNotice } from '../../shared/OperationNotice'
 import { SettingsNotice, SubtitleBoard, displayOf, noticeTone } from '../../shared/SubtitleBoard'
 import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/routers'
 import type { MicIssue } from './mic_access'
+import { MIN_CONVERSATION_LANGUAGES, languageSummary } from './language_summary'
 import { recordStateOf } from './record_state'
 import { useListen } from './use_listen'
-import { useReadLanguage } from './use_read_language'
+import { useBoardMode } from './use_board_mode'
 import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
+
+const MIN_HINT_ID = 'conversation-min-hint'
 
 type Setup = ReturnType<typeof useSession>['setup']
 
@@ -129,6 +132,7 @@ function LanguageChoice({ page, disabled }: { page: Setup; disabled: boolean }) 
   const { t } = useText()
   const fieldErrors = page.startResult !== null && page.startResult.kind === 'rejected' ? page.startResult.fieldErrors : {}
   const targets = page.oneWay.targets[page.sourceLang] ?? []
+  const chosenCodes = page.conversation.options.filter((o) => o.selected).map((o) => o.code)
   return (
     <Stack gap="md">
       <SegmentedControl
@@ -169,17 +173,13 @@ function LanguageChoice({ page, disabled }: { page: Setup; disabled: boolean }) 
         </Stack>
       ) : (
         <Stack gap="sm">
-          <Text text={t('session.conversation.label')} muted />
-          {page.conversation.options.map((o) => (
-            <Switch
-              key={o.code}
-              label={o.label}
-              description={o.lockedReason}
-              checked={o.selected}
-              onChange={() => page.toggleConversationLanguage(o.code)}
-              disabled={disabled || o.locked}
-            />
-          ))}
+          <DropdownChecklist
+            label={t('session.conversation.label')}
+            summary={chosenCodes.length === 0 ? t('session.conversation.none') : languageSummary(chosenCodes)}
+            items={page.conversation.options.map((o) => ({ value: o.code, label: o.label, description: o.lockedReason, checked: o.selected, locked: o.locked }))}
+            onToggle={page.toggleConversationLanguage}
+            disabled={disabled}
+          />
           {fieldErrors.conversationLanguages === undefined ? null : <Notice tone="warning" message={fieldErrors.conversationLanguages} />}
         </Stack>
       )}
@@ -232,6 +232,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
       const noLanguage = setup.view.noLanguageText
       const chosen = page.mode === 'one_way' ? page.sourceLang !== '' && page.targetLang !== '' : page.conversation.startable
       const canStart = noLanguage === null && chosen
+      const needsMore = noLanguage === null && page.mode === 'conversation' && page.conversation.options.filter((o) => o.selected).length < MIN_CONVERSATION_LANGUAGES
       const state = recordStateOf({ starting: page.busy === 'start' || waiting, session: page.session, startResult: page.startResult, board })
       const recordAria = waiting ? t('session.record.start_preparing') : state === 'starting' ? t('session.record.start_starting') : state === 'nosound' ? t('session.record.stop_nosound') : undefined
       return (
@@ -256,6 +257,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
               state={state}
               label={running || waiting ? t('session.record.stop') : t('session.record.start')}
               ariaLabel={recordAria}
+              describedBy={needsMore ? MIN_HINT_ID : undefined}
               onPress={() => (waiting ? page.cancelStart() : void (running ? page.stop() : page.start()))}
               disabled={running || waiting ? false : !canStart || working}
               busy={page.busy === 'stop'}
@@ -263,7 +265,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
             />
           </Stack>
           {noLanguage === null ? <LanguageChoice page={page} disabled={running || working} /> : null}
-          {page.session !== null && page.session.running && page.session.listenOptions.length >= 2 ? <ListenStrip session={page.session} /> : null}
+          {needsMore ? <HintLine id={MIN_HINT_ID} message={t('session.conversation.hint_min')} /> : null}
           {noLanguage === null ? null : (
             <Stack gap="sm">
               <Notice tone="warning" message={noLanguage} />
@@ -309,22 +311,10 @@ function copyFeedbackOf(result: BoardViewResult<CopyView> | null): { done: boole
   }
 }
 
-// The language the subtitles are read in: only the languages of the session, one at a time. Nothing for a one-way session.
-function ReadLanguageChoice({ session, settings }: { session: Setup['session']; settings: ReturnType<typeof useSession>['subtitles']['settings'] }) {
-  const { t } = useText()
-  const { view, choose, refusal } = useReadLanguage(session, settings)
-  if (view === null) return null
-  return (
-    <Stack gap="sm">
-      <SegmentedControl label={t('session.read.label')} options={view.options.map((o) => ({ value: o.code, label: o.label }))} value={view.selected} onChange={choose} />
-      {refusal === null || refusal.kind === 'ok' ? null : <Notice tone="warning" message={refusal.message} />}
-    </Stack>
-  )
-}
-
 export function SessionPage() {
   const { t } = useText()
   const { setup, subtitles } = useSession()
+  useBoardMode(setup.session)
   const { board, settings, recordsText, copyResult, copyAll, clear, reloadSettings } = subtitles
   const { speechActivityHoldMs } = useScreenSettings()
   const running = setup.session?.running === true
@@ -339,13 +329,13 @@ export function SessionPage() {
       <Heading text={t('session.heading')} visuallyHidden />
       <ControlStrip page={setup} board={board} speaking={speaking} />
       <StatusLive text={announcement} hidden />
-      <ReadLanguageChoice session={setup.session} settings={settings} />
       <SettingsNotice settings={settings} onRetry={() => void reloadSettings()} />
       {copied.failure === null ? null : <Notice tone="warning" message={copied.failure} />}
       <Panel
         id="subtitles"
         title={t('subtitles.title')}
         note={recordsText ? t('subtitles.recording') : null}
+        toolbar={setup.session !== null && setup.session.running && setup.session.listenOptions.length >= 2 ? <ListenStrip session={setup.session} /> : undefined}
         actions={
           <>
             <IconButton label={t('subtitles.copy')} icon={copied.done ? 'check' : 'copy'} onPress={() => void copyAll()} disabled={empty} />

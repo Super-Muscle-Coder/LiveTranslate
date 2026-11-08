@@ -10,6 +10,8 @@ export type RecordButtonProps = {
   label: string
   // the accessible name; when it is not given the label is the name
   ariaLabel?: string | undefined
+  // the id of a sentence that says why the button is locked (read with it)
+  describedBy?: string | undefined
   onPress: () => void
   disabled?: boolean
   // the press is being worked on (stopping): locked, and said to assistive technology
@@ -27,7 +29,7 @@ const GLYPH: Record<RecordState, IconName> = {
   error: 'warning',
 }
 
-export function RecordButton({ state, label, ariaLabel, onPress, disabled = false, busy = false, interruptible = false }: RecordButtonProps) {
+export function RecordButton({ state, label, ariaLabel, describedBy, onPress, disabled = false, busy = false, interruptible = false }: RecordButtonProps) {
   const locked = disabled || busy || (state === 'starting' && !interruptible)
   return (
     <button
@@ -35,6 +37,7 @@ export function RecordButton({ state, label, ariaLabel, onPress, disabled = fals
       className={`${styles.button} ${styles[state]}`}
       data-state={state}
       aria-label={ariaLabel}
+      aria-describedby={describedBy}
       aria-busy={state === 'starting' || busy}
       disabled={locked}
       onClick={onPress}
