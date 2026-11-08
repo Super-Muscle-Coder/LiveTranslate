@@ -26,3 +26,12 @@ Bỏ `inert` → 6 test đỏ; `Esc` sai khóa → 1 đỏ; bỏ đóng khi ch�
 
 ## Chưa kiểm
 Cảm giác hoạt ảnh trượt; bề rộng thật ở 320-640 px; chủ đề sáng/tối của nút nổi và lớp phủ; nút trong đầu nav đè đúng vị trí ở mọi bề rộng; Tab/trình đọc màn hình thật (jsdom không tính `inert`); trong ngăn kéo bấm nút nổi khi chuyển giữa hai chế độ lúc đang đổi cỡ cửa sổ. Test phím Space kiểm qua `listenKeyAction`, chưa qua trang Phiên thật.
+
+## Sửa lệch dọc (chủ dự án kiểm tay, 08/11)
+**Triệu chứng:** nội dung trang tụt xuống ~1 cm khi nav ẩn.
+**Nguyên nhân gốc (đã đọc CSS, chưa đo bằng mắt):** `AppShell.module.css` có `.main { padding: var(--space-xl) ... }` (đệm trên 2rem) và lớp phụ `.mainClear { padding-block-start: calc(var(--size-touch-small) + var(--space-sm)) }` chỉ được gán cho `<main>` khi nav ẩn (`className={canHide && !open ? ... mainClear : main}`). Đệm trên khác nhau giữa hai trạng thái nên toàn bộ nội dung nhảy dọc khi chuyển. Lỗi có cả ở chế độ đẩy và ngăn kéo (cùng lớp).
+**Sửa:** bỏ `.mainClear`; `.main` luôn có đệm trên `calc(var(--size-touch-small) + var(--space-sm))` (đủ chừa chỗ cho nút nổi), một giá trị cho cả hai trạng thái; `<main>` luôn `className={styles.main}`. Nút nổi `.outerToggle` đổi từ `position: absolute` sang `position: fixed` (ngoài luồng, không trôi theo cuộn, không đẩy nội dung). Khi chuyển trạng thái chỉ còn chiều ngang đổi. Hệ quả: khi nav hiện, đệm trên của trang cũng bằng giá trị này (lớn hơn trước ~0,25 rem), nhất quán hai trạng thái.
+**Test:** `nav_u009.test.tsx` thêm "no vertical jump": `.outerToggle` có `position: fixed|sticky`; `.main` có đệm dạng `calc(` ; không còn `mainClear`; `className` của `<main>` giống nhau trước và sau khi bấm; nút nổi không nằm trong `<main>`.
+**Phép cắn:** đổi `fixed` thành `relative` → đỏ; thêm lại `.mainClear` → đỏ; đưa đệm `.main` về `var(--space-xl)` → đỏ; khôi phục → 13/13 xanh.
+**Kết quả:** `npm run check` x3 xanh, `build` xanh (nhật ký ghi đè; số test ở dòng tổng của từng tệp).
+**Chưa kiểm:** chủ dự án nhìn lại bằng mắt (không còn nhảy dọc ở hai chế độ; nút nổi không che tiêu đề trang; đệm trên lúc nav hiện có chấp nhận được).

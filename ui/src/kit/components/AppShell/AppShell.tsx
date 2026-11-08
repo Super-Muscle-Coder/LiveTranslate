@@ -114,7 +114,7 @@ export function AppShell({ nav, children, inert = false, navToggleLabel }: AppSh
           <Icon name="menu" size="md" />
         </button>
       ) : null}
-      <main className={canHide && !open ? `${styles.main} ${styles.mainClear}` : styles.main}>{children}</main>
+      <main className={styles.main}>{children}</main>
     </div>
   )
 }

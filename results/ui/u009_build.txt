@@ -8,6 +8,6 @@ transforming...
 rendering chunks...
 computing gzip size...
 [2mdist/[22m[32mindex.html                 [39m[1m[2m  0.45 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
-[2mdist/[22m[35massets/index-Cx-Gq9WZ.css  [39m[1m[2m 47.97 kB[22m[1m[22m[2m │ gzip:   8.27 kB[22m
-[2mdist/[22m[36massets/index-BDpM3Wn3.js   [39m[1m[2m429.34 kB[22m[1m[22m[2m │ gzip: 127.96 kB[22m
-[32m✓ built in 1.56s[39m
+[2mdist/[22m[35massets/index-HXpyHMP9.css  [39m[1m[2m 47.91 kB[22m[1m[22m[2m │ gzip:   8.25 kB[22m
+[2mdist/[22m[36massets/index-smAXikZ9.js   [39m[1m[2m429.27 kB[22m[1m[22m[2m │ gzip: 127.93 kB[22m
+[32m✓ built in 1.66s[39m

@@ -208,4 +208,18 @@ describe('motion and text', () => {
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByRole('navigation')).toBeTruthy()
   })
+
+  it('no vertical jump: the floating toggle is out of the flow and the top padding of the page is one value in both states', () => {
+    const css = readFileSync(join(process.cwd(), 'src/kit/components/AppShell/AppShell.module.css'), 'utf8')
+    const rule = (name: string) => new RegExp(String.raw`\.${name}\s*\{([^}]*)\}`).exec(css)?.[1] ?? ''
+    expect(rule('outerToggle')).toMatch(/position:\s*(fixed|sticky)/)
+    expect(rule('main')).toMatch(/padding:\s*calc\(/)
+    expect(css).not.toMatch(/mainClear/)
+    stubWidth(false)
+    const { container } = render(<Harness />)
+    const before = container.querySelector('main')!.className
+    fireEvent.click(toggleButton())
+    expect(container.querySelector('main')!.className).toBe(before)
+    expect(container.querySelector('main')!.contains(toggleButton())).toBe(false)
+  })
 })
