@@ -1,0 +1,19 @@
+# Đợt 33 (TRÊN MÁY): U-009, một làn (thanh điều hướng co giãn và ẩn được). Soạn 08/11/2026. Hợp đồng 2.0.0 (KHÔNG đổi).
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave33.toml snapshot
+# Sau phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-009]
+title = "U-009 (trên máy): thanh điều hướng co giãn theo cửa sổ và ẩn được"
+allow = ["ui/**", "results/ui/u009_*"]
