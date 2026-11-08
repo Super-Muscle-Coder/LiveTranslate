@@ -1,0 +1,19 @@
+# Đợt 34 (TRÊN MÁY): P-004, một làn (bộ cài tiếng Anh, dựng 2.0.0 bản giao ITM). Soạn 08/11/2026. Hợp đồng 2.0.0 (KHÔNG đổi).
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave34.toml snapshot
+# Sau phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.P-004]
+title = "P-004 (trên máy): bộ cài và bộ gỡ tiếng Anh, dựng --release 2.0.0 từ cây sạch, smoke x3"
+allow = ["packaging/**", "results/packaging/p004_*"]

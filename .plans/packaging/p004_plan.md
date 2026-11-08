@@ -1,0 +1,33 @@
+# Plan phiên P-004 — packaging, TRÊN MÁY (bộ cài/bộ gỡ tiếng Anh, bản 2.0.0 giao ITM)
+
+Soạn: Orchestrator, 08/11/2026 · Bản 1.0 · Hợp đồng 2.0.0 · Làn P-004 (`.plans/lanes/wave34.toml`) · Ước 2-4 giờ. **Điều kiện mở:** U-009 đã commit và push (HEAD `9b95780` hoặc mới hơn); `git status --short` **trống** (bắt buộc cho `--release`); **chụp `snapshot`** trước khi mở phiên; máy **không có bản Live Translate cài thật** (gỡ bản đang cài nếu có); ≥ 5 GB trống; Inno Setup có; gói thật ở `E:\LiveTranslate_models\packs`. Đọc trước: `CLAUDE.md` (2, 4, 5, 6, 9), `.plans/packaging/p003_plan.md`, `results/packaging/p003_report.md`, `.reviews/audits/packaging/audit_packaging_p003.md`, `packaging/installer/LiveTranslate.iss`.
+
+## Nguồn gốc
+Giao diện đã chốt (D-2 lần 2, U-008, U-009). Chủ dự án muốn **bộ cài và bộ gỡ bằng tiếng Anh** cho đúng ý ITM. Hiện `LiveTranslate.iss` nạp `compiler:Default.isl` (tiếng Anh) nhưng **ghi đè** bằng khối `[Messages]` và `[CustomMessages]` tiếng Việt, nên cửa sổ cài và gỡ ra tiếng Việt. Ứng dụng tự chọn ngôn ngữ giao diện theo Windows; việc đó không đổi.
+
+## Dữ kiện đã đọc (08/11)
+- `[Languages]`: một dòng `Name: "en"; MessagesFile: "compiler:Default.isl"`.
+- `[Messages]` (dòng ~61-89): ~25 chuỗi tiếng Việt (tiêu đề, nút Tiếp/Cài đặt/Hoàn tất, thông điệp chào, hoàn tất, gỡ).
+- `[CustomMessages]` (dòng ~91-103): `RunApp`, `LicenseShortcut`, `NeedSpace`, `BadDataRoot`, `PackProgress`, `PackFailed`, `WebView2Status`, `KeepOrDeleteData`, `KeepOrDeletePreexistingData`, `LockedApp`: tiếng Việt.
+- **Ràng buộc chéo:** `packaging/smoke_installer.py` (dòng ~409) kiểm lối tắt `"Live Translate - Giấy phép.lnk"`. Đổi tên lối tắt phải đổi cả smoke và test.
+- `packaging/installer_logic.py` (dòng ~217-264) sinh `THIRD_PARTY_NOTICES.txt` với nhãn tiếng Việt ("Giấy phép", "Ghi công", "Nguồn", "Bản nguồn", "không tra được"); `packaging/tests/test_installer_logic.py` kiểm các chuỗi này.
+- `{code:AppParams}`, `SetupLogging` và logic gỡ `/KEEPDATA` không đổi.
+
+## Việc
+1. **Bộ cài và bộ gỡ tiếng Anh (`LiveTranslate.iss`):** bỏ các chuỗi `[Messages]` tiếng Việt để cửa sổ dùng văn bản tiếng Anh chuẩn của `Default.isl`; chỉ giữ ghi đè khi cần chữ riêng của sản phẩm và viết **tiếng Anh**: `WelcomeLabel1/2` (Live Translate shows live subtitles and translates speech entirely on your computer: audio and text are not sent anywhere. English and Vietnamese language packs are included; no internet needed. Click Next to install.), thông báo hoàn tất và tiêu đề gỡ, nếu cần. Dịch toàn bộ `[CustomMessages]` sang tiếng Anh tự nhiên, ngắn, đúng nghĩa (giữ `%1..%4`, `%n`). Quét toàn tệp `.iss` (kể cả `[Code]`) tìm mọi chuỗi người dùng nhìn thấy còn tiếng Việt. Chú thích trong mã có thể giữ tiếng Việt.
+2. **Lối tắt giấy phép:** đổi tên thành `Live Translate - Licenses` (khóa `LicenseShortcut`). Cập nhật `smoke_installer.py` và test cho đúng. Cài đè lên bản cũ không được để lại lối tắt cũ `Live Translate - Giấy phép.lnk` mồ côi: thêm `[InstallDelete]` xóa đúng tên cũ trong `{autoprograms}` (chỉ tệp đó). Bộ gỡ của bản mới chỉ biết lối tắt mới. Test (đọc `.iss`, giống `test_iss_data_root.py`): có mục `[InstallDelete]` với đúng tên cũ và không dùng mẫu rộng.
+3. **THIRD_PARTY_NOTICES bằng tiếng Anh** (ITM đọc tệp này): đổi các nhãn trong `installer_logic.py` ("License", "Attribution", "Source", "Source archive", "not found") và cập nhật `test_installer_logic.py` tương ứng; không nới khẳng định, không đổi cấu trúc hay dữ liệu. Nếu việc này lan ngoài ý (ví dụ ảnh hưởng nơi đọc tệp), dừng và báo.
+4. **Chốt chặn:** thêm test quét `[Messages]` và `[CustomMessages]` của `.iss` (và nhãn của `installer_logic.py`) không chứa chữ có dấu tiếng Việt; test **phải đỏ** khi dán lại một chuỗi tiếng Việt (phép cắn).
+5. **Kiểm tĩnh trước khi dựng:** `py -3.11 -m unittest discover packaging\tests` x3 xanh; ISCC biên dịch không cảnh báo mới.
+6. **Dựng `--release` từ cây sạch:** nếu đã sửa mã ở việc 1-4 thì cây **bẩn**. Quy trình đã dùng ở P-003 (cất tạm, dựng từ HEAD) **không dùng nữa**, vì lần này bản dựng phải chứa chính thay đổi. Việc 1-4 phải được **chủ dự án commit `CAC:` trước khi dựng**: agent dừng sau việc 5, báo "đã xong việc 1-5, chờ commit", và chủ dự án commit + push + `git status --short` trống + chụp lại `snapshot` rồi **báo agent tiếp tục** (cùng phiên). Sau đó: `py -3.11 packaging\build_installer.py --release --packs-dir E:\LiveTranslate_models\packs` với `--out` **đúng thư mục các bản trước** (`E:\LiveTranslate_build\p002`; `index.jsonl` chỉ thêm). Không `--from-head`/`--reuse-ui-dist`. Kỳ vọng: `app_version=2.0.0`, `dirty_tree=false`, `ui_dist` dựng **mới** từ nguồn hiện tại (nêu rõ trong BUILD_INFO nếu script tái dùng dist cũ; nếu tái dùng, kiểm dist mới hơn mọi tệp `ui/src` và chứa `requestedSection`, `lane_switched`, và mã U-008/U-009 như `DropdownChecklist`/`outerToggle`), kích thước ~1,07 GB (cảnh báo nếu > 1,3 GB), 4 gói, SHA-256 ghi vào báo cáo.
+7. **Smoke:** `smoke_installer.py app` PASSED; `smoke_installer.py installer --clean-work` **chạy 3 lần liên tiếp**, mỗi lần nhật ký thô `results/packaging/p004_smoke_installer_{1,2,3}.txt`; 3/3 PASSED. Nếu có lần FAIL (nhất là gỡ `/KEEPDATA` mã 1 như P-003 lần đầu): **dừng, không dọn**, giữ `unins000.dat`, `setup*.log` và báo.
+8. **Cài đè từ 1.0.0 (nếu bộ cài 1.0.0 `LiveTranslate-Setup-9e9f46e-20261102.exe` còn trên đĩa):** cài 1.0.0 vào thư mục thử, cài đè bằng bản mới (silent, `/DataRoot` thử), kiểm: một mục gỡ duy nhất, lối tắt cũ "Giấy phép" bị xóa và lối tắt mới có, `LiveTranslate.exe` chạy được, rồi gỡ. Có thể dùng hạ tầng smoke hiện có; nếu cần mở rộng `smoke_installer.py` thì làm gọn và có test. Nếu không còn bộ cài 1.0.0, ghi "chưa kiểm" (không bịa).
+
+## Giao
+`results/packaging/p004_report.md`: kết luận một dòng; bảng việc 1-4 (cũ → mới, đếm chuỗi đã đổi, kết quả quét); đường dẫn + SHA-256 + kích thước bộ cài; `BUILD_INFO` (các trường chính, nguồn `ui_dist`); smoke app; smoke installer x3 (dòng tổng + nhật ký thô); cài đè từ 1.0.0; unittest x3; `check_scope`; **chưa kiểm** (đọc các cửa sổ cài/gỡ bằng mắt, AVG). Không `git add/commit/push`.
+
+## Không làm
+Không sửa `.contracts/ .docs/ .plans/ .reviews/ .claude/ CLAUDE.md engine/ ui/ bench/ scripts/` và tệp `results/` cũ. Không xóa ngoài `build_guard.safe_remove`; **cấm `taskkill /IM`**; không ký số; không tải gì ngoài những gì `build_installer.py` đã tải theo thiết kế. Không đổi logic cài/gỡ, `AppId`, đường dẫn dữ liệu, hay văn bản trong ứng dụng.
+
+## Dừng và báo khi
+Cây git bẩn lúc mở; thiếu gói; thiếu ISCC; smoke hỏng lần nào; bộ cài > 1,3 GB hoặc thiếu thành phần; việc 3 lan ra ngoài tệp sinh notices; muốn thêm ngôn ngữ cài đặt khác (ngoài phạm vi).
