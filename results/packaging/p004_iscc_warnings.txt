@@ -1,0 +1,208 @@
+Inno Setup 7 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 7.1.1
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Program Files\Inno Setup 7\ISPPBuiltins.iss
+   Line 27: Including file: E:\LiveTranslate_build\p002\stage\generated.inc
+   Reading file: E:\LiveTranslate_build\p002\stage\generated.inc
+Parsing [Setup] section, line 31
+Parsing [Setup] section, line 32
+Parsing [Setup] section, line 33
+Parsing [Setup] section, line 34
+Parsing [Setup] section, line 35
+Parsing [Setup] section, line 36
+Parsing [Setup] section, line 37
+Parsing [Setup] section, line 38
+Parsing [Setup] section, line 39
+Parsing [Setup] section, line 40
+Parsing [Setup] section, line 41
+Parsing [Setup] section, line 42
+Parsing [Setup] section, line 43
+Parsing [Setup] section, line 44
+Parsing [Setup] section, line 45
+Parsing [Setup] section, line 46
+Parsing [Setup] section, line 47
+Parsing [Setup] section, line 48
+Parsing [Setup] section, line 49
+Parsing [Setup] section, line 50
+Parsing [Setup] section, line 51
+Parsing [Setup] section, line 52
+Parsing [Setup] section, line 53
+Parsing [Setup] section, line 54
+Parsing [Setup] section, line 55
+Parsing [Setup] section, line 56
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+Parsing [Languages] section, line 59
+   Reading file: C:\Program Files\Inno Setup 7\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [Languages] section, line 59
+   Reading file: C:\Program Files\Inno Setup 7\Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Messages in script file
+Reading [Code] section
+Parsing [Icons] section, line 81
+Parsing [Icons] section, line 82
+Parsing [Icons] section, line 83
+Parsing [InstallDelete] section, line 90
+Parsing [UninstallDelete] section, line 93
+Parsing [Run] section, line 86
+Parsing [Files] section, line 14 of E:\LiveTranslate_build\p002\stage\generated.inc
+   Reading version info: \\?\E:\LiveTranslate_models\packs\asr-en-parakeet-1.0.0.zip
+Parsing [Files] section, line 15 of E:\LiveTranslate_build\p002\stage\generated.inc
+   Reading version info: \\?\E:\LiveTranslate_models\packs\asr-vi-zipformer-1.0.0.zip
+Parsing [Files] section, line 16 of E:\LiveTranslate_build\p002\stage\generated.inc
+   Reading version info: \\?\E:\LiveTranslate_models\packs\mt-envit5-1.0.0.zip
+Parsing [Files] section, line 17 of E:\LiveTranslate_build\p002\stage\generated.inc
+   Reading version info: \\?\E:\LiveTranslate_models\packs\vad-silero-1.0.0.zip
+Parsing [Files] section, line 18 of E:\LiveTranslate_build\p002\stage\generated.inc
+   Reading version info: \\?\E:\LiveTranslate_build\p002\cache\MicrosoftEdgeWebview2Setup.exe
+Parsing [Files] section, line 78
+Compiling [Code] section
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Storing: \\?\E:\LiveTranslate_models\packs\asr-en-parakeet-1.0.0.zip
+   Storing: \\?\E:\LiveTranslate_models\packs\asr-vi-zipformer-1.0.0.zip
+   Storing: \\?\E:\LiveTranslate_models\packs\mt-envit5-1.0.0.zip
+   Storing: \\?\E:\LiveTranslate_models\packs\vad-silero-1.0.0.zip
+   Compressing: \\?\E:\LiveTranslate_build\p002\cache\MicrosoftEdgeWebview2Setup.exe   (1.3.311.5)
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\BUILD_INFO.json
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\engine.exe
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\LiveTranslate.exe
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\THIRD_PARTY_NOTICES.txt
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\ui\dist\index.html
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\ui\dist\assets\index-HXpyHMP9.css
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\ui\dist\assets\index-smAXikZ9.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\base_library.zip
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\libcrypto-3.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\libffi-8.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\libssl-3.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\MSVCP140.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pyexpat.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\python311.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\select.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\unicodedata.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\VCRUNTIME140.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\VCRUNTIME140_1.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_asyncio.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_bz2.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_cffi_backend.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_ctypes.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_decimal.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_elementtree.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_hashlib.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_lzma.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_multiprocessing.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_overlapped.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_queue.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_socket.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_ssl.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_uuid.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_zoneinfo.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\calibration\cal_en.wav
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\calibration\cal_vi.wav
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\click-8.5.0.dist-info\INSTALLER
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\click-8.5.0.dist-info\METADATA
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\click-8.5.0.dist-info\RECORD
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\click-8.5.0.dist-info\REQUESTED
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\click-8.5.0.dist-info\WHEEL
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\click-8.5.0.dist-info\licenses\LICENSE.txt
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\clr_loader\ffi\dlls\amd64\ClrLoader.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\clr_loader\ffi\dlls\x86\ClrLoader.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\configs\engine.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\configs\shared_values.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\ctranslate2\ctranslate2.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\ctranslate2\libiomp5md.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\ctranslate2\_ext.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\core\_multiarray_tests.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\core\_multiarray_umath.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\fft\_pocketfft_internal.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\linalg\_umath_linalg.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\bit_generator.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\mtrand.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_bounded_integers.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_common.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_generator.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_mt19937.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_pcg64.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_philox.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy\random\_sfc64.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\numpy.libs\libopenblas64__v0.3.23-293-gc2f4bdbb-gcc_10_3_0-2bde3a66a51006b2b53eb373ff767a3f.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\entry_points.txt
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\INSTALLER
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\METADATA
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\RECORD
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\REQUESTED
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\WHEEL
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\opentelemetry_api-1.45.1.dist-info\licenses\LICENSE
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic-2.14.1.dist-info\INSTALLER
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic-2.14.1.dist-info\METADATA
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic-2.14.1.dist-info\RECORD
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic-2.14.1.dist-info\REQUESTED
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic-2.14.1.dist-info\WHEEL
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic-2.14.1.dist-info\licenses\LICENSE
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pydantic_core\_pydantic_core.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pythonnet\runtime\Python.Runtime.deps.json
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pythonnet\runtime\Python.Runtime.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\pythonnet\runtime\Python.Runtime.xml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\sentencepiece\_sentencepiece.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\entry_points.txt
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\INSTALLER
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\LICENSE
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\METADATA
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\RECORD
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\REQUESTED
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\top_level.txt
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\setuptools-65.5.0.dist-info\WHEEL
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\sherpa_onnx\lib\onnxruntime.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\sherpa_onnx\lib\_sherpa_onnx.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\soxr\soxr_ext.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\js\api.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\js\customize.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\js\finish.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\js\state.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\js\lib\dom_json.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\js\lib\polyfill.js
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\Microsoft.Web.WebView2.Core.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\Microsoft.Web.WebView2.WinForms.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\pywebview-android.jar
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\WebBrowserInterop.x64.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\WebBrowserInterop.x86.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\runtimes\win-arm64\native\WebView2Loader.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\runtimes\win-x64\native\WebView2Loader.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\webview\lib\runtimes\win-x86\native\WebView2Loader.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\assess_machine\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\capture_audio\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\export_diagnostics\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\inspect_audio_input\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\inspect_hardware\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\manage_glossary\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\manage_packs\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\manage_settings\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\prepare_runtime\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\publish_subtitles\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\recognize_speech\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\translate_live\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\workflows\translate_text\configs.toml
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\yaml\_yaml.cp311-win_amd64.pyd
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_sounddevice_data\portaudio-binaries\libportaudio64bit.dll
+   Compressing: \\?\E:\LiveTranslate_build\p002\stage\app\_internal\_sounddevice_data\portaudio-binaries\README.md
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+
+
+Successful compile (76,500 sec). Resulting Setup program filename is:
+E:\LiveTranslate_build\p002\iscc_check_091439\check-warnings-only.exe

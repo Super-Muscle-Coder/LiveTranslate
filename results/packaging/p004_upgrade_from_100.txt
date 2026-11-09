@@ -1,0 +1,68 @@
+[09:12:04] start; shortcuts before: {'start_menu': False, 'licenses': False, 'desktop': False} old_lnk=False entries=0 app=False data=False
+OK   precondition: nothing installed, no shortcuts, work dirs absent
+[09:12:04] install 1.0.0
+OK   [install 1.0.0] installer exit code 0 (45 s)
+[09:12:49] after 1.0.0: version=0.1.0 entries=1
+FAIL 1.0.0 installed: version 1.0.0 -- 0.1.0
+OK   1.0.0 installed: old license shortcut present, new absent
+OK   1.0.0 installed: one uninstaller
+
+===== RESUME after my wrong assertion (expected version 1.0.0; the 1.0.0 installer's AppVersion is 0.1.0). Install state kept, nothing cleaned =====
+[09:13:11] start; shortcuts before: {'start_menu': True, 'licenses': False, 'desktop': True} old_lnk=True entries=1 app=True data=True
+[09:13:11] RESUME: 1.0.0 was installed by the first run (its installer reports DisplayVersion 0.1.0, see BUILD_INFO app_version 0.1.0); continuing from that state
+OK   resume state: 1.0.0 installer's version is 0.1.0 (as its BUILD_INFO says)
+OK   resume state: old license shortcut present, new absent
+OK   resume state: one uninstaller, one entry
+[09:13:11] install 2.0.0 over
+OK   [upgrade over 1.0.0] installer exit code 0 (35 s)
+[09:13:46] after upgrade: version=2.0.0 entries=1
+OK   version is now 2.0.0
+OK   exactly one Windows uninstall entry named Live Translate
+OK   exactly one unins*.exe in install folder
+Traceback (most recent call last):
+  File "C:\Users\A\AppData\Local\Temp\claude\c3ec8fae2bbb0b55\ebc52334-d878-4fcf-9b32-d4346a9e3a7a\scratchpad\upgrade_check.py", line 43, in <module>
+    rep.check("old shortcut 'Live Translate - Gi\u1ea5y ph�p.lnk' removed", not old_lnk.exists())
+  File "E:\LiveTranslate\packaging\smoke_installer.py", line 81, in check
+    log(f"{'OK  ' if ok else 'FAIL'} {name}" + (f" -- {detail}" if (detail is not None and not ok) else ""))
+  File "E:\LiveTranslate\packaging\smoke_installer.py", line 71, in log
+    print(msg, flush=True)
+  File "C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1258.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u1ea5' in position 38: character maps to <undefined>
+
+===== RESUME 2: upgrade install already done above (exit 0); script crashed on console encoding printing a check name; post-upgrade checks continue on that state =====
+[09:13:58] start; shortcuts before: {'start_menu': True, 'licenses': True, 'desktop': True} old_lnk=False entries=1 app=True data=True
+[09:13:58] RESUME 2: the upgrade install (09:13:11, exit 0) already happened; my script crashed printing a non-ASCII check name under python -I; continuing with the post-upgrade checks on that state
+[09:13:58] after upgrade: version=2.0.0 entries=1
+OK   version is now 2.0.0
+OK   exactly one Windows uninstall entry named Live Translate
+OK   exactly one unins*.exe in install folder
+OK   old shortcut 'Live Translate - Giấy phép.lnk' removed
+OK   new shortcut 'Live Translate - Licenses.lnk' present
+OK   start menu and desktop shortcuts still present
+OK   installed: LiveTranslate.exe
+OK   installed: engine.exe
+OK   installed: THIRD_PARTY_NOTICES.txt
+OK   installed: BUILD_INFO.json
+OK   installed: data_root.txt
+OK   installed: ui/dist/index.html
+OK   installed: _internal/calibration/cal_vi.wav
+OK   installed: _internal/calibration/cal_en.wav
+OK   THIRD_PARTY_NOTICES is the English one
+[09:13:58] launch LiveTranslate.exe
+OK   [upgraded app] window 'Live Translate' appears (own process 8436)
+OK   [upgraded app] process has a listening port
+OK   [upgraded app] GET / without token: 200
+OK   [upgraded app] GET /settings without token: 401
+OK   [upgraded app] WebView2 user data under data_root
+OK   [upgraded app] WM_CLOSE: exit code 0
+OK   [upgraded app] no process still mentions data_root
+[09:14:21] uninstall (silent, delete data)
+OK   [uninstall after upgrade] uninstaller found (unins*.exe)
+OK   [uninstall after upgrade] uninstaller exit code 0
+OK   [uninstall after upgrade] install folder removed entirely
+[09:14:23] after uninstall: entries=0 shortcuts={'start_menu': False, 'licenses': False, 'desktop': False} data_exists=False
+OK   after uninstall: no uninstall entry and no shortcuts
+OK   after uninstall: data root removed (created_by_installer=1)
+[09:14:23] upgrade check PASSED
