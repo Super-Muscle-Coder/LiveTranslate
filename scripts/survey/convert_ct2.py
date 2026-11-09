@@ -1,4 +1,9 @@
-"""Convert HF models to CTranslate2 int8 in a separate process (torch allowed here only).
+"""NOTE: one-off script of survey session S-001, kept as history. Do NOT use it to build packs.
+The pack-building path is bench/workflows/build_pack/convert_ct2.py (SentencePiece shim, bench
+`build-pack`). Despite the shared file name these are two different tools. Behavior here is
+intentionally left unchanged.
+
+Convert HF models to CTranslate2 int8 in a separate process (torch allowed here only).
 
 Logs the exact command, ctranslate2/transformers versions and output size to
 results/survey/s001_models.jsonl.  Never run from a measurement process.
