@@ -1,6 +1,6 @@
 # Audit P-004 — bộ cài/bộ gỡ tiếng Anh, bản 2.0.0 giao ITM (09/11/2026)
 
-**Kết luận: Đạt có điều kiện.** Bộ cài dựng đúng và đã kiểm; lần FAIL của smoke cài lần 1 chưa giải thích được. Còn việc kiểm bằng mắt các màn hình cài/gỡ.
+**Kết luận cuối (09/11, 10:10): Đạt.** Bộ cài dựng đúng và đã kiểm. Chủ dự án cài/chạy/gỡ bằng mắt: không còn tiếng Việt, chức năng và giao diện đúng. ITM cài và dùng được trên máy Lenovo ThinkPad: ngôn ngữ tiếng Anh đúng ý, nạp gói lần đầu mất khá lâu nhưng chỉ một lần, sau đó chạy mượt, không sự cố. Lần FAIL của smoke cài lần 1 vẫn **chưa giải thích được** và vẫn là rủi ro theo dõi (không tái hiện; ITM không báo thư mục cài có hai `unins*.exe`).
 
 ## Tự kiểm lại
 - Bộ cài `E:\LiveTranslate_build\p002\LiveTranslate-Setup-1373a82-20261109.exe`: tôi tự tính lại SHA-256 = `22891de1d9996d5e9a6ab20231039c6c3ad0ad3d4da078bfd37ff2a5eb5b7c06` (khớp `index.jsonl` và báo cáo), 1 069 641 810 B. `index.jsonl` thêm một dòng đúng (`git_head 1373a82`, `dirty_tree=false`); các bản cũ còn nguyên.
