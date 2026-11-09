@@ -50,8 +50,13 @@ Ngưỡng số **đặt sau S1 và trước khi thử cải tiến**, ghi vào t
 2. Nhãn "Hiện câu gốc" chỉ áp dụng Một chiều → làm rõ nhãn/áp dụng đúng.
 3. Câu ngắn dịch giống nguồn ("Bye, yeah") / câu "giảm" ở im 1500 ms → điều tra, chỉ sửa nếu nguyên nhân rõ.
 
-## 6. Điểm mở cần chốt trước khi lập plan
+## 6. Cấu hình máy — đã chốt nguyên tắc (09/11)
 
-- **D3 — ranh giới "nới cấu hình":** (a) chỉ mô hình CPU lớn hơn với máy tối thiểu mới (ví dụ 8 nhân, 16 GB)? hay (b) cho phép GPU tùy chọn? Cả hai chạm `CLAUDE.md` mục 1 và điều cấm 6 (GPU/torch), cần chủ dự án đồng ý sửa và ghi tối thiểu mới. Gợi ý: (a) trước, đo trên máy ThinkPad của ITM làm tham chiếu mà không giao việc cho ITM.
-- Giấy phép: mô hình lớn hơn phải qua kiểm giấy phép (điều cấm 5, 8).
-- Kích thước bộ cài: mô hình lớn làm bộ cài (hiện 1,07 GB) phình thêm; cần quyết cách phân phối.
+"Nới nhưng trong tầm kiểm soát, không phá thứ gì":
+
+- **Tầng nền (bắt buộc, như v2):** 4-6 nhân, 8-16 GB RAM, chỉ CPU, offline. v3 phải chạy được ở tầng này; mặc định không đổi.
+- **Tầng nâng cao (tùy chọn):** gói dịch lớn hơn, người dùng tự chọn; chỉ CPU; gợi ý khởi điểm ≥ 8 nhân, 16 GB. Con số chốt **sau S1**. Là dữ liệu gói (quy ước 5), không nhánh mã riêng.
+- **GPU: ngoài phạm vi v3** (điều cấm 6 giữ nguyên); chỉ xét lại ở v4+ nếu đo cho thấy CPU không đủ.
+- **Cổng cho mỗi mô hình lớn:** giấy phép (điều cấm 5, 8); độ trễ phụ đề không tệ hơn ngưỡng đặt trước; RAM đỉnh còn dư trên máy 16 GB; chất lượng tăng vượt ngưỡng trên phần phát triển. Không thắng rõ thì không nới.
+- `CLAUDE.md` mục 1 chỉ bổ sung tầng nâng cao (Orchestrator kế nhiệm đề xuất khi chốt số), không gỡ điều cấm.
+- Mô hình lớn làm bộ cài phình: quyết cách phân phối (gói nâng cao tách khỏi bộ cài) khi chốt mô hình.
