@@ -1,0 +1,33 @@
+{"ok": true, "per_lane": {"E-018": 20, "U-011": 8}, "outside_lanes": [], "forbidden": [], "ambiguous": [], "orchestrator_zone": []}
+
+[E-018] E-018 (trên máy): engine translate-text (translate_live.run_text_translation, hợp đồng 2.1.0): dịch văn bản qua đường dịch thật, ghi tệp kết quả do bên gọi chỉ định: 20 tệp đổi
+  M engine/main.py
+  M engine/tests/contract/test_translate_live_contract.py
+  A engine/tests/e2e/test_e2e_translate_text.py
+  M engine/tests/main/test_main_import_pack.py
+  M engine/tests/main/test_main_replay.py
+  A engine/tests/main/test_main_translate_text.py
+  M engine/tests/main/test_main_web.py
+  A engine/tests/translate_live/test_text_translation.py
+  M engine/workflows/translate_live/adapters.py
+  M engine/workflows/translate_live/configs.toml
+  M engine/workflows/translate_live/entities.py
+  M engine/workflows/translate_live/routers.py
+  M engine/workflows/translate_live/services.py
+  A results/engine/e018_baseline_pytest.txt
+  A results/engine/e018_check_scope.txt
+  A results/engine/e018_full_pytest.txt
+  A results/engine/e018_mutations.txt
+  A results/engine/e018_new_1.txt
+  A results/engine/e018_new_2.txt
+  A results/engine/e018_new_3.txt
+
+[U-011] U-011 (trên máy): đổi ghim phiên bản hợp đồng 2.0.0 → 2.1.0 trong ba tệp test của ui: 8 tệp đổi
+  A results/ui/u011_build.txt
+  A results/ui/u011_check_1.txt
+  A results/ui/u011_check_2.txt
+  A results/ui/u011_check_3.txt
+  A results/ui/u011_report.md
+  M ui/src/logic/shared/tests/contract_support.ts
+  M ui/src/logic/shared/tests/frames_conformance.test.ts
+  M ui/src/logic/workflows/connect_engine/tests/contract_conformance.test.ts

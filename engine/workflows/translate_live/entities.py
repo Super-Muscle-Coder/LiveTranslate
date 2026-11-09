@@ -14,6 +14,14 @@ LANE_SWITCH_REQUEST_KEYS = ("session_id", "lane_id")
 LANE_SWITCH_RESULT_KEYS = ("active_lane_id",)
 FILE_SESSION_REQUEST_KEYS = ("source", "direction", "log_text", "tuning")
 SESSION_REF_KEYS = ("session_id",)
+# E-018 (hợp đồng 2.1.0): engine translate-text.
+TEXT_TRANSLATION_ORDER_KEYS = ("direction", "mt_threads", "sentences", "output_path")
+TEXT_TRANSLATION_ITEM_KEYS = ("index", "source", "translation", "translate_ms")
+TEXT_TRANSLATION_RESULT_KEYS = ("items", "engine_version", "pack_ids", "load_ms")
+TEXT_TRANSLATION_SUMMARY_KEYS = ("output_path", "sentence_count", "engine_version", "pack_ids", "load_ms")
+TEXT_TUNING_KEYS = ("asr_threads", "partials_enabled", "partial_interval_min_ms", "partial_interval_max_ms")
+# Sàn của mt_threads: translate_text dùng max(1, mt_threads) khi nạp mô hình; phiên thật không có miền nào khác.
+MIN_MT_THREADS = 1
 WEB_REPLAY_ORDER_KEYS = ("session", "ui_wait_ms", "ui_linger_ms")
 SUBSCRIBER_WAIT_KEYS = ("timeout_ms",)
 SUBSCRIBER_INFO_KEYS = ("client_id", "clock_offset_ms")
@@ -153,6 +161,7 @@ class TranslateLiveConfig:
     ui_linger_ms_min: int
     ui_linger_ms_max: int
     calibration_warmup_text: dict
+    text_translation_tuning: dict
 
     @classmethod
     def from_values(
@@ -178,6 +187,8 @@ class TranslateLiveConfig:
             raise ValueError("calibration_min_sentences must be positive")
         if config.calibration_passes < 1:
             raise ValueError("calibration_passes must be positive")
+        if set(config.text_translation_tuning) != set(TEXT_TUNING_KEYS):
+            raise ValueError("text_translation_tuning needs exactly " + ", ".join(TEXT_TUNING_KEYS))
         if any(not str(config.calibration_warmup_text.get(c.language, "")).strip() for c in clips):
             raise ValueError("calibration_warmup_text needs a non-empty text for every clip language")
         return config
@@ -202,6 +213,14 @@ class SessionTuning:
 
     def as_dict(self) -> dict:
         return {k: getattr(self, k) for k in SESSION_TUNING_KEYS}
+
+
+@dataclass(frozen=True)
+class TextTranslationOrder:
+    direction: Direction
+    mt_threads: int
+    sentences: tuple
+    output_path: str
 
 
 @dataclass(frozen=True)

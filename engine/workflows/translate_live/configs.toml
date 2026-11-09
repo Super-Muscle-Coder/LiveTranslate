@@ -41,3 +41,11 @@ language = "vi"
 [[calibration_clips]]
 file = "cal_en.wav"
 language = "en"
+
+# E-018 (engine translate-text): các trường session_tuning mà translate_text KHÔNG đọc (nó chỉ đọc mt_threads, lấy từ đơn). engine replay không có
+# mặc định (tuning nằm trong đơn); dùng đúng bộ giá trị mà test replay và hiệu chuẩn dùng.
+[text_translation_tuning]
+asr_threads = 1
+partials_enabled = true
+partial_interval_min_ms = 500
+partial_interval_max_ms = 1500

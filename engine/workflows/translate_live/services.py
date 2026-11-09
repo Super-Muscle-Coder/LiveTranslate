@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-05#E014b
-# last_updated_at: 2026-11-05T11:00:00+07:00
+# last_updated_by: coding-agent@2026-11-09#E018
+# last_updated_at: 2026-11-09T21:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -58,6 +58,13 @@
 #   - id: translate_live-EXP-E014b
 #     content: >
 #       E-014b: phiên có N làn (session_request.lanes, 1..max_lanes từ shared_values). _plan_lanes hỏi manage_packs đường dịch cho MỌI đích của MỌI làn trước khi mở nhật ký hay nạp gì (thiếu gói: 404 ngay). Làn 1 nạp đồng bộ rồi set_lane_gate(1) rồi start_capture; các làn còn lại nạp ở luồng nền (translate-live-lane-<mã>-<n>), xong thì ready=true và notice lane_ready (detail 'lane=N'). Làn nền nạp lỗi: KHÔNG có nhãn hợp đồng riêng nên làn ở lại ready=false, chỉ ghi session_error (detail 'lane_load_failed=N:<mã>') và cảnh báo stderr; phiên và làn 1 không bị ảnh hưởng. Mỗi làn có đích dịch có hàng đợi và luồng dịch riêng; segment_id do recognize_speech cấp (một bộ đếm cả phiên), translate_live KHÔNG cấp số (đã bỏ allocate_segment_id, EXP-E014a cũ không còn đúng ở điểm này). set_active_lane giữ lane_lock: 404 phiên/làn không có, 409 phiên không chạy hoặc làn chưa ready hoặc recognize_speech từ chối cổng; cùng làn đang nghe thì 200 im lặng; đổi được thì set_lane_gate, notice lane_switched, log session.lane_switched (value_ms = đồng hồ đơn điệu từ lúc nhận lệnh tới lúc cổng đổi). Dừng: stop_capture -> chờ luồng nạp nền -> end_recognition theo thứ tự làn (mỗi cái chốt nốt câu dở) -> accepting=False -> xả hàng dịch theo thứ tự làn -> end_translation theo thứ tự làn. R1-01: capture_audio báo mic_lost kèm detail 'internal_error' (luồng thu chết) thì _fail(announce=False): phiên kết thúc error/ERR_INTERNAL, không thêm nhãn mới.
+#   - id: translate_live-EXP-E018
+#     content: >
+#       E-018 (hợp đồng 2.1.0): run_text (engine translate-text) dịch chữ có sẵn qua đúng đường dịch của phiên thật: resolve_route -> begin_translation (lane 1, một đích, log_text false)
+#       -> translate_sentence từng câu theo thứ tự (segment_id từ 1, mỗi câu độc lập) -> end_translation (luôn gọi, trong finally) -> ghi tệp NGUYÊN TỬ (tệp tạm cùng thư mục + os.replace)
+#       chỉ khi mọi câu xong. Không nhật ký phiên, không capture/nhận dạng/phát phụ đề (các cổng đó không nối ở Main). Phiên thật KHÔNG có warm-up nên câu đầu tính như thật.
+#       Router kiểm đơn (400) trước mọi cổng: đúng bốn khóa, hai ngôn ngữ khác nhau, mt_threads nguyên >= MIN_MT_THREADS (1, sàn của translate_text), câu không rỗng/không toàn khoảng trắng,
+#       output_path tuyệt đối + thư mục cha có + không phải thư mục. Nhãn 404/422 chuyển nguyên từ cổng; lỗi khác 500. pack_ids = gói dịch theo thứ tự chặng, bỏ trùng. translate_ms/load_ms: ceil(làm tròn ROUND_DIGITS) của đồng hồ đơn điệu.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -223,7 +230,7 @@ import statistics
 import sys
 import threading
 
-from .adapters import CalibrationClips, PortFailure
+from .adapters import CalibrationClips, PortFailure, ResultFile
 from .entities import (
     CAPTURE_NOTICE_LEVELS,
     ENDED_ERROR,
@@ -245,7 +252,10 @@ from .entities import (
     CAPTURE_THREAD_DEAD_CODE,
     CAPTURE_THREAD_DEAD_DETAIL,
     SINGLE_LANE_ID,
+    TEXT_TRANSLATION_ITEM_KEYS,
     TIER_NONE,
+    RouteInvalid,
+    TextTranslationOrder,
     UiNotConnected,
     MachineProfile,
     NotReady,
@@ -373,13 +383,14 @@ class _ClipRun:
 
 
 class TranslateLiveService:
-    def __init__(self, config: TranslateLiveConfig, event_log, pipeline, clock, id_source, clips=None) -> None:
+    def __init__(self, config: TranslateLiveConfig, event_log, pipeline, clock, id_source, clips=None, results=None) -> None:
         self._config = config
         self._events = event_log
         self._pipe = pipeline
         self._clock = clock
         self._ids = id_source
         self._clips = clips or CalibrationClips(config.calibration_clips_dir, config.calibration_clip_max_channels)
+        self._results = results or ResultFile()
         self._lock = threading.Lock()
         self._calibrating = False
         self._calibration_pack_ids: tuple = ()
@@ -499,6 +510,51 @@ class TranslateLiveService:
             if remaining <= 0:
                 return
             self._clock.sleep(min(remaining, self._config.wait_poll_ms / MS_PER_SECOND))
+
+    def run_text(self, order: TextTranslationOrder) -> dict:
+        """engine translate-text (E-018): dịch chữ có sẵn qua đúng đường dịch của một làn một chiều; không thu âm, không nhận dạng, không phát phụ đề,
+        không mở nhật ký phiên. Mỗi câu độc lập (không ngữ cảnh), segment_id từ 1, thứ tự đúng đơn. Không có warm-up (phiên thật không có): câu đầu bị
+        tính như thật. Tệp kết quả chỉ ghi khi mọi câu đã dịch xong, nguyên tử."""
+        route = parse_pack_route(self._pipe.resolve_route(order.direction.as_dict()))
+        if not route.mt_hops:
+            raise RouteInvalid("route has no translation hop")
+        sid = self._ids.new()
+        fixed = self._config.text_translation_tuning
+        tuning = {
+            "asr_threads": fixed["asr_threads"], "mt_threads": order.mt_threads, "partials_enabled": fixed["partials_enabled"],
+            "partial_interval_min_ms": fixed["partial_interval_min_ms"], "partial_interval_max_ms": fixed["partial_interval_max_ms"],
+        }
+        started = self._clock.monotonic()
+        self._pipe.begin_translation({
+            "session_id": sid, "lane_id": SINGLE_LANE_ID, "targets": [self._target(route.mt_hops)], "tuning": tuning, "log_text": False,
+        })
+        items = []
+        try:
+            load_ms = self._elapsed_ms(started)
+            for index, sentence in enumerate(order.sentences):
+                began = self._clock.monotonic()
+                answer = self._pipe.translate_sentence({
+                    "session_id": sid, "lane_id": SINGLE_LANE_ID, "segment_id": index + 1, "text": sentence,
+                })
+                translate_ms = self._elapsed_ms(began)
+                if len(answer) != 1:
+                    raise PortFailure(500, None)
+                items.append(dict(zip(TEXT_TRANSLATION_ITEM_KEYS, (index, sentence, answer[0]["text"], translate_ms))))
+        finally:
+            try:
+                self._pipe.end_translation({"session_id": sid, "lane_id": SINGLE_LANE_ID})
+            except Exception as exc:
+                _warn(f"text translation end failed ({_error_detail(exc)})")
+        pack_ids = list(dict.fromkeys(hop["pack"]["pack_id"] for hop in route.mt_hops))
+        engine_version = self._config.engine_version
+        self._results.write_json(order.output_path, {"items": items, "engine_version": engine_version, "pack_ids": pack_ids, "load_ms": load_ms})
+        return {
+            "output_path": order.output_path, "sentence_count": len(items), "engine_version": engine_version,
+            "pack_ids": pack_ids, "load_ms": load_ms,
+        }
+
+    def _elapsed_ms(self, since: float) -> int:
+        return math.ceil(round((self._clock.monotonic() - since) * MS_PER_SECOND, ROUND_DIGITS))
 
     # ---- đầu nhận từ workflow khác (L7, L8); False = nhãn 409 ----
 

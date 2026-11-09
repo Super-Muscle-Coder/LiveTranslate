@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import os
 import secrets
 import sys
+import tempfile
 import time
 import tomllib
 import wave
@@ -182,3 +184,40 @@ class Pipeline:
             if name not in self._warned:
                 self._warned.add(name)
                 print(f"translate_live: {name} failed ({type(exc).__name__}); further failures are silent", file=sys.stderr)
+
+
+TEMP_PREFIX = ".text_translation_"
+TEMP_SUFFIX = ".tmp"
+FILE_ENCODING = "utf-8"  # không BOM
+
+
+class ResultFile:
+    """Tệp kết quả của engine translate-text: kiểm đích và ghi nguyên tử (tệp tạm cùng thư mục rồi os.replace)."""
+
+    @staticmethod
+    def problem_with(path) -> str | None:
+        if not isinstance(path, str) or not path.strip():
+            return "output_path must be a non-empty string"
+        if not os.path.isabs(path):
+            return "output_path must be an absolute path"
+        if not os.path.isdir(os.path.dirname(path)):
+            return "the folder of output_path does not exist"
+        if os.path.isdir(path):
+            return "output_path is a folder"
+        return None
+
+    @staticmethod
+    def write_json(path: str, value: dict) -> None:
+        handle, temp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=TEMP_PREFIX, suffix=TEMP_SUFFIX)
+        try:
+            with os.fdopen(handle, "w", encoding=FILE_ENCODING, newline="\n") as out:
+                json.dump(value, out, ensure_ascii=False)
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(temp, path)
+        except BaseException:
+            try:
+                os.remove(temp)
+            except OSError:
+                pass
+            raise

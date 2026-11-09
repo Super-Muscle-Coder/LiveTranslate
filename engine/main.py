@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-11-06#E015
-# last_updated_at: 2026-11-06T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-09#E018
+# last_updated_at: 2026-11-09T21:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: main-EXP-E014b
@@ -12,6 +12,11 @@
 #   - id: main-EXP-E015
 #     content: >
 #       E-015: detect_system_locale() trên Windows đọc NGÔN NGỮ GIAO DIỆN (GetUserDefaultUILanguage -> LCIDToLocaleName), không còn locale định dạng vùng (GetUserDefaultLocaleName của E-014b). Đường tiêm reader giữ nguyên; giá trị đã lưu trong cài đặt vẫn thắng.
+#   - id: main-EXP-E018
+#     content: >
+#       E-018: lệnh con cli translate-text (--input <text_translation_order.json>) đăng ký trong CLI_COMMANDS. build_text_translation_router dựng RIÊNG (không gọi build_pipeline_routers): manage_packs, manage_glossary,
+#       manage_settings, translate_text, translate_live; các cổng thu âm/nhận dạng/phát phụ đề của PipelinePorts là _port_not_wired (gọi nhầm -> lỗi rõ). Import muộn: không nạp sounddevice/sherpa_onnx/soxr (có test).
+#       web/desktop từ chối lệnh con như replay (mã thoát 2).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -687,6 +692,76 @@ def replay_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
 
 
 CLI_COMMANDS["replay"] = replay_command
+
+
+def parse_translate_text_args(args: list[str]) -> dict:
+    parser = _Parser(prog="engine translate-text", add_help=False, allow_abbrev=False)
+    parser.add_argument("--input", dest="input_path", default=None)
+    parsed = parser.parse_args(args)
+    if parsed.input_path is None:
+        raise UsageError("give --input <text_translation_order.json>")
+    return read_input_object(parsed.input_path)
+
+
+def _port_not_wired(_payload):
+    raise RuntimeError("this port is not wired for translate-text")
+
+
+def build_text_translation_router(context: EngineContext):
+    """E-018: chỉ các Router mà dịch văn bản cần (manage_packs chọn đường gói, translate_text dịch, translate_live điều khiển). Không dựng thu âm,
+    nhận dạng, phát phụ đề; không nạp sounddevice/sherpa-onnx. Các cổng khác của PipelinePorts không nối: gọi nhầm là lỗi rõ ràng."""
+    from workflows.manage_glossary import adapters as glossary_adapters
+    from workflows.manage_glossary.entities import ManageGlossaryConfig
+    from workflows.manage_glossary.routers import ManageGlossaryRouter
+    from workflows.manage_settings import adapters as settings_adapters
+    from workflows.manage_settings.entities import ManageSettingsConfig
+    from workflows.manage_settings.routers import ManageSettingsRouter
+    from workflows.translate_live import adapters as live_adapters
+    from workflows.translate_live.adapters import PipelinePorts
+    from workflows.translate_live.entities import TranslateLiveConfig
+    from workflows.translate_live.routers import TranslateLiveRouter
+    from workflows.translate_text import adapters as text_adapters
+    from workflows.translate_text.entities import TranslateTextConfig
+    from workflows.translate_text.routers import TranslateTextRouter
+
+    shared = read_toml(SHARED_VALUES_TOML)
+    log, env = context.event_log, context.config
+    packs = build_manage_packs_router(context)
+    glossary = ManageGlossaryRouter(ManageGlossaryConfig.from_values(env.glossary_file, glossary_adapters.read_workflow_configs()))
+    settings = ManageSettingsRouter(
+        ManageSettingsConfig.from_values(
+            env.settings_file, shared["subtitle_font_scale_range"], settings_adapters.read_workflow_configs(),
+            system_locale=detect_system_locale(),
+        )
+    )
+    translate = TranslateTextRouter(
+        TranslateTextConfig.from_values(shared["pack_file_layouts"], text_adapters.read_workflow_configs()), log, glossary.get_glossary_local,
+        settings.get_settings_local,
+    )
+    ports = PipelinePorts(
+        resolve_route=packs.resolve_route, start_capture=_port_not_wired, stop_capture=_port_not_wired,
+        begin_recognition=_port_not_wired, end_recognition=_port_not_wired, set_lane_gate=_port_not_wired,
+        begin_translation=translate.begin_translation, translate_sentence=translate.translate_sentence,
+        end_translation=translate.end_translation, publish_item=_port_not_wired, publish_notice=_port_not_wired,
+    )
+    return TranslateLiveRouter(
+        TranslateLiveConfig.from_values(
+            shared["audio_pcm_format"], env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
+            max_lanes=shared["max_lanes"],
+        ),
+        log, ports,
+    )
+
+
+def translate_text_command(args: list[str], context: EngineContext) -> tuple[int, dict]:
+    try:
+        order = parse_translate_text_args(args)
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return build_text_translation_router(context).run_text_translation(order)
+
+
+CLI_COMMANDS["translate-text"] = translate_text_command
 
 
 READY_FILE_OPTION = "--ready-file"

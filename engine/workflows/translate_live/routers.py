@@ -5,7 +5,7 @@ import re
 import sys
 import traceback
 
-from .adapters import Pipeline, PortFailure, SessionIdSource, SystemClock
+from .adapters import Pipeline, PortFailure, ResultFile, SessionIdSource, SystemClock
 from .entities import (
     ADVICE_CODES,
     AUDIO_SOURCE_KEYS,
@@ -25,6 +25,9 @@ from .entities import (
     SESSION_REF_KEYS,
     SESSION_REQUEST_KEYS,
     SESSION_TUNING_KEYS,
+    MIN_MT_THREADS,
+    TEXT_TRANSLATION_ORDER_KEYS,
+    TextTranslationOrder,
     SOURCE_FILE,
     SOURCE_MICROPHONE,
     TIER_NAMES,
@@ -58,6 +61,7 @@ ERR_INTERNAL = "ERR_INTERNAL"
 START_LABELS = (404, 409, 422, 424)
 FILE_LABELS = (404, 422, 424)
 CALIBRATION_LABELS = (404, 409, 422)
+TEXT_LABELS = (404, 422)
 SWITCH_LABELS = (409,)  # recognize_speech từ chối cổng (làn lỗi hoặc đang đóng)
 
 
@@ -187,12 +191,13 @@ class TranslateLiveRouter(OrderParser):
     ports (PipelinePorts hoặc đối tượng cùng thuộc tính) do Main trao: các lối vào Routers của workflow khác.
     """
 
-    def __init__(self, config: TranslateLiveConfig, event_log, ports, *, clock=None, id_source=None, clips=None) -> None:
+    def __init__(self, config: TranslateLiveConfig, event_log, ports, *, clock=None, id_source=None, clips=None, results=None) -> None:
         super().__init__(config)
+        self._results = results or ResultFile()
         self._session_re = re.compile(config.session_id_pattern)
         clock = clock or SystemClock()
         self._service = TranslateLiveService(
-            config, event_log, Pipeline(ports), clock, id_source or SessionIdSource(clock), clips,
+            config, event_log, Pipeline(ports), clock, id_source or SessionIdSource(clock), clips, self._results,
         )
 
     # address: "GET /session/current"
@@ -277,6 +282,35 @@ class TranslateLiveRouter(OrderParser):
             return _error(503, ERR_NOT_READY, "no UI connected", str(exc))
         except Exception as exc:
             return self._failure(exc, FILE_LABELS)
+
+    # address: "engine translate-text"
+    def run_text_translation(self, payload: dict) -> tuple[int, dict]:
+        try:
+            order = self._parse_text_order(payload)
+        except ValueError as exc:
+            return _error(400, ERR_VALIDATION, str(exc))
+        try:
+            return 200, self._service.run_text(order)
+        except Exception as exc:
+            return self._failure(exc, TEXT_LABELS)
+
+    def _parse_text_order(self, payload) -> TextTranslationOrder:
+        _exact_keys(payload, TEXT_TRANSLATION_ORDER_KEYS, "text_translation_order")
+        direction = self._parse_direction(payload["direction"])
+        if direction.source_lang == direction.target_lang:
+            raise ValueError("direction needs two different languages to translate text")
+        threads = payload["mt_threads"]
+        if not _is_int(threads) or threads < MIN_MT_THREADS:
+            raise ValueError(f"mt_threads must be an integer >= {MIN_MT_THREADS}")
+        sentences = payload["sentences"]
+        if not isinstance(sentences, list) or not sentences:
+            raise ValueError("sentences must be a non-empty list")
+        if any(not isinstance(s, str) or not s.strip() for s in sentences):
+            raise ValueError("every sentence must be a non-blank string")
+        problem = self._results.problem_with(payload["output_path"])
+        if problem is not None:
+            raise ValueError(problem)
+        return TextTranslationOrder(direction, threads, tuple(sentences), payload["output_path"])
 
     # address: "get_packs_in_use"
     def get_packs_in_use(self) -> tuple[int, dict]:

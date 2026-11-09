@@ -29,7 +29,7 @@ def import_main():
 
 
 def test_command_table_is_still_exactly_import_pack_and_replay():
-    assert set(import_main().CLI_COMMANDS) == {"import-pack", "replay", "replay-web"}
+    assert set(import_main().CLI_COMMANDS) == {"import-pack", "replay", "replay-web", "translate-text"}
 
 
 def test_web_options_with_cli_mode_are_validation_errors(run_main, data_root):

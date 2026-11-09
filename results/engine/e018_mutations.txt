@@ -1,0 +1,7 @@
+order of sentences reversed -> RED (caught) | 1 failed in 0.72s
+not atomic (direct write) -> RED (caught) | 1 failed, 44 passed in 1.03s
+text leaks to log (log_text true) -> RED (caught) | 1 failed, 2 passed in 0.66s
+audio library loaded -> GREEN (SURVIVED) | 68 passed in 8.08s
+end_translation not called -> RED (caught) | 1 failed, 2 passed in 0.38s
+audio library loaded -> GREEN (SURVIVED) | 68 passed in 8.12s
+audio library loaded -> RED (caught) | 1 failed, 64 passed in 8.93s

@@ -36,7 +36,7 @@ def test_command_table_is_exactly_import_pack_and_replay():
     try:
         import main
 
-        assert set(main.CLI_COMMANDS) == {"import-pack", "replay", "replay-web"}
+        assert set(main.CLI_COMMANDS) == {"import-pack", "replay", "replay-web", "translate-text"}
     finally:
         sys.path.remove(str(ENGINE_DIR))
 

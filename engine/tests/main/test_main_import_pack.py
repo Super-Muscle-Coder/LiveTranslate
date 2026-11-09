@@ -29,7 +29,7 @@ def test_command_table_has_import_pack_and_replay():
     # E-006 thêm `replay` (plan E-006, Việc 4); import-pack giữ nguyên.
     import main
 
-    assert set(main.CLI_COMMANDS) == {"import-pack", "replay", "replay-web"}
+    assert set(main.CLI_COMMANDS) == {"import-pack", "replay", "replay-web", "translate-text"}
 
 
 def test_import_valid_pack_by_flag(run_main, data_root, tmp_path):

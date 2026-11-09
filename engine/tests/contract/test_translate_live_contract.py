@@ -54,6 +54,8 @@ def test_entity_keys_match_contract_object_keys():
         "LANE_SWITCH_REQUEST_KEYS": "lane_switch_request", "LANE_SWITCH_RESULT_KEYS": "lane_switch_result",
         "WEB_REPLAY_ORDER_KEYS": "web_replay_order", "SUBSCRIBER_WAIT_KEYS": "subscriber_wait",
         "SUBSCRIBER_INFO_KEYS": "subscriber_info", "PACKS_IN_USE_KEYS": "packs_in_use",
+        "TEXT_TRANSLATION_ORDER_KEYS": "text_translation_order", "TEXT_TRANSLATION_ITEM_KEYS": "text_translation_item",
+        "TEXT_TRANSLATION_RESULT_KEYS": "text_translation_result", "TEXT_TRANSLATION_SUMMARY_KEYS": "text_translation_summary",
     }
     for constant, type_name in pairs.items():
         assert list(getattr(entities, constant)) == object_keys(type_name), constant
@@ -89,14 +91,14 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
     assert {k: (e["form"], e["address"]) for k, e in endpoints.items()} == {
         "get_session_state": ("http", "GET /session/current"), "start_session": ("http", "POST /session/start"),
         "stop_session": ("http", "POST /session/stop"), "set_active_lane": ("http", "POST /session/lane"), "run_file_session": ("cli", "engine replay"),
-        "run_web_file_session": ("cli", "engine replay-web"), "get_packs_in_use": ("in_process", "get_packs_in_use"),
+        "run_web_file_session": ("cli", "engine replay-web"), "run_text_translation": ("cli", "engine translate-text"), "get_packs_in_use": ("in_process", "get_packs_in_use"),
         "run_calibration": ("in_process", "run_calibration"), "apply_profile": ("in_process", "apply_machine_profile"),
         "on_partial_segment": ("in_process", "on_partial_segment"), "on_final_segment": ("in_process", "on_final_segment"),
         "on_capture_notice": ("in_process", "on_capture_notice"), "on_recognition_failure": ("in_process", "on_recognition_failure"),
     }
     assert {k: e["called_by"] for k, e in endpoints.items() if k in public} == {
         "get_session_state": ["external"], "start_session": ["external"], "stop_session": ["external"],
-        "set_active_lane": ["external"], "run_file_session": ["run_replay"], "run_web_file_session": ["run_replay"], "get_packs_in_use": ["manage_packs"],
+        "set_active_lane": ["external"], "run_file_session": ["run_replay"], "run_web_file_session": ["run_replay"], "run_text_translation": ["run_text_eval"], "get_packs_in_use": ["manage_packs"],
         "run_calibration": ["assess_machine"], "apply_profile": ["assess_machine"],
         "on_partial_segment": ["recognize_speech"],
         "on_final_segment": ["recognize_speech"], "on_capture_notice": ["capture_audio"],
@@ -104,7 +106,7 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
     }
     assert {k: e["input"] for k, e in endpoints.items() if k in public} == {
         "get_session_state": "none", "start_session": ["session_request"], "stop_session": ["session_ref"],
-        "set_active_lane": ["lane_switch_request"], "run_file_session": ["file_session_request"], "run_web_file_session": ["web_replay_order"], "get_packs_in_use": "none",
+        "set_active_lane": ["lane_switch_request"], "run_file_session": ["file_session_request"], "run_web_file_session": ["web_replay_order"], "run_text_translation": ["text_translation_order"], "get_packs_in_use": "none",
         "run_calibration": ["calibration_request"],
         "apply_profile": ["machine_profile"], "on_partial_segment": ["partial_segment"], "on_final_segment": ["final_segment"],
         "on_capture_notice": ["capture_notice"], "on_recognition_failure": ["recognition_failure"],
@@ -116,7 +118,7 @@ def test_declared_labels_and_error_codes():
     assert {k: set(e["output"]) for k, e in endpoints.items() if k not in NOT_IN_THIS_SESSION} == {
         "get_session_state": {200}, "start_session": {200, 400, 404, 409, 422, 424, 503},
         "stop_session": {200, 400, 404}, "set_active_lane": {200, 400, 404, 409}, "run_file_session": {200, 400, 404, 422, 424}, "apply_profile": {200, 400},
-        "run_web_file_session": {200, 400, 404, 422, 424, 503}, "get_packs_in_use": {200},
+        "run_web_file_session": {200, 400, 404, 422, 424, 503}, "run_text_translation": {200, 400, 404, 422}, "get_packs_in_use": {200},
         "run_calibration": {200, 404, 409, 422}, "on_partial_segment": {200, 409}, "on_final_segment": {200, 409}, "on_capture_notice": {200, 409},
         "on_recognition_failure": {200, 409},
     }
@@ -135,6 +137,9 @@ def test_declared_labels_and_error_codes():
     assert endpoints["get_session_state"]["output"][200] == {"ref": "session_state"}
     assert endpoints["start_session"]["output"][200] == {"ref": "session_started"}
     assert endpoints["run_file_session"]["output"][200] == {"ref": "session_summary"}
+    text_out = endpoints["run_text_translation"]["output"]
+    assert text_out[200] == {"ref": "text_translation_summary"} and text_out[400]["code"] == routers.ERR_VALIDATION
+    assert text_out[404]["code"] == routers.ERR_PACK_MISSING and text_out[422]["code"] == routers.ERR_PACK_INVALID
 
 
 def test_config_boundary_values_equal_contract_shared_values():
