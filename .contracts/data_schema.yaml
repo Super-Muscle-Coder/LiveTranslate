@@ -119,9 +119,15 @@
 #            manage_packs, manage_settings, publish_subtitles, assess_machine.
 #   v2.0.0 — [Clause A, THÊM] quy tắc "stream_ms" thuộc về dòng âm thanh của phiên (chung mọi làn): mỗi lần chạy nhận dạng của một làn tự trừ
 #            gốc riêng khi bắt đầu giữa dòng (sửa lỗi đệm số 0 phát hiện ở E-013, không phải thay đổi hình dạng).
+#   v2.1.0 — [Clause A, THÊM] Mở rộng, không phá vỡ (chủ dự án duyệt 09/11/2026, v3 S1): dịch văn bản cho bench. Kiểu
+#            text_translation_order, text_translation_item, text_translation_result, text_translation_summary (bench ↔ engine,
+#            lệnh engine translate-text) và text_eval_sentence, text_eval_order, text_eval_manifest (bench text-eval).
+#   v2.1.0 — [Clause B, SỬA] translate_live nhận text_translation_order từ run_text_eval và phát text_translation_summary;
+#            manage_packs nhận import_order và phát pack_import_result cho cả run_text_eval.
+#   v2.1.0 — [Clause C, THÊM] workflow run_text_eval.
 # =============================================================================
 
-schema_version: 2.0.0
+schema_version: 2.1.0
 contract_state: approved
 
 # =============================================================================
@@ -356,6 +362,30 @@ clause_a_common:
     # Nội dung tệp --ready-file mà Main của engine ghi khi máy chủ sẵn sàng. ui_url: URL đầy đủ của trang, kèm fragment #api=…&token=…
     # (bên mở trang có thể thêm khóa view của fragment, xem mandatory_rules). Chứa token: bên đọc xóa tệp sau khi đọc.
     web_ready_info: "object { ui_url: string }"
+
+    # ---------------- Dịch văn bản (bench ↔ engine, lệnh engine translate-text; v2.1.0) ----------------
+    # Chỉ dịch chữ đã có, không âm thanh, không nhận dạng. sentences: theo đúng thứ tự; engine không sắp lại, gộp hay bỏ câu.
+    # Mỗi câu dịch qua đúng đường dịch của một làn một chiều với `direction` (cùng gói, cùng cách dịch như phiên thật).
+    # Ngữ cảnh giữa các câu (theo lượt/chủ đề) CHƯA có ở 2.1.0; sẽ là mở rộng sau, thêm vào text_translation_order.
+    # output_path: tệp JSON do bên gọi chỉ định, engine ghi text_translation_result vào đó (ghi đè); đây là nơi DUY NHẤT
+    # chữ được ghi; nhật ký theo luật thường (log_event.text null). translate_ms: đồng hồ đơn điệu, từ lúc bắt đầu dịch câu
+    # tới khi có bản dịch (không gồm nạp gói). Số ký hiệu giữ chỗ hỏng không có ở đây: translate_text chỉ ghi vào nhật ký (placeholder_broken).
+    # Thuật ngữ bật/tắt theo user_settings.glossary_enabled trong thư mục dữ liệu của engine (như engine replay); order
+    # không có cờ riêng vì translation_begin không mang cờ này. mt_threads đi vào translation_begin.tuning.
+    # load_ms: thời gian nạp gói dịch. pack_ids: gói dịch đã dùng, theo thứ tự chặng.
+    text_translation_order: "object { direction: direction, mt_threads: integer, sentences: list[string], output_path: string }"
+    text_translation_item: "object { index: integer, source: string, translation: string, translate_ms: integer }"
+    text_translation_result: "object { items: list[text_translation_item], engine_version: string, pack_ids: list[string], load_ms: integer }"
+    text_translation_summary: "object { output_path: string, sentence_count: integer, engine_version: string, pack_ids: list[string], load_ms: integer }"
+    # Một dòng của tệp câu thử (JSONL) mà bench text-eval đọc. reference_translation null = không có tham chiếu.
+    text_eval_sentence: "object { sentence_id: string, language: language_code, text: string, reference_translation: string|null, translation_target_lang: language_code|null }"
+    # sentences_path: tệp JSONL text_eval_sentence; chỉ câu có language bằng ngôn ngữ nguồn của direction được dịch.
+    # engine_data_root, pack_archives: như replay_order; pack_archives rỗng = dùng gói đã có trong engine_data_root (không nhập gì).
+    # out_dir: thư mục chứa thư mục lần chạy. Bench CHÉP tệp sentences_path vào thư mục lần chạy trước khi dịch.
+    text_eval_order: "object { label: string, sentences_path: string, direction: direction, mt_threads: integer, engine_data_root: string, pack_archives: list[string], out_dir: string }"
+    # sentences_path: bản CHÉP trong thư mục lần chạy (không phải tệp gốc, để sửa kịch bản sau không làm lệch lần chạy cũ).
+    # result_path: tệp text_translation_result của lần chạy; sentence_ids: mã câu theo thứ tự index của result.
+    text_eval_manifest: "object { run_id: string, label: string, direction: direction, sentences_path: string, sentence_ids: list[string], result_path: string, engine_version: string, pack_ids: list[string], load_ms: integer, started_wall_ms: wall_ms }"
 
     # ---------------- Bộ dữ liệu thử (tài liệu Quy trình, Phần 4) ----------------
     # scripted_speech: câu đọc theo kịch bản, nhiều thể loại; natural_speech: lời nói tự nhiên không kịch bản (họp, tiết học, trò chuyện...).
@@ -592,7 +622,7 @@ clause_b_engine:
       event_log: { type: resource, from: prepare_runtime }
       packs_dir: { type: string, from: environment_config }
       engine_version: { type: string, from: environment_config }
-      import_order: { type: import_order, from: [end_user, run_replay] }
+      import_order: { type: import_order, from: [end_user, run_replay, run_text_eval] }
       pack_upload: { type: pack_upload, from: end_user }
       removal_order: { type: removal_order, from: end_user }
       route_query: { type: direction, from: translate_live }
@@ -606,7 +636,7 @@ clause_b_engine:
         consumed_by: none
       pack_import_result:
         type: pack_import_result
-        consumed_by: [run_replay]
+        consumed_by: [run_replay, run_text_eval]
       pack_route:
         type: pack_route
         consumed_by: [translate_live]
@@ -742,6 +772,7 @@ clause_b_engine:
       session_ref: { type: session_ref, from: end_user }
       file_session_request: { type: file_session_request, from: run_replay }
       web_replay_order: { type: web_replay_order, from: run_replay }
+      text_translation_order: { type: text_translation_order, from: run_text_eval }
       subscriber_info: { type: subscriber_info, from: publish_subtitles }
       lane_switch_request: { type: lane_switch_request, from: end_user }
       calibration_request: { type: calibration_request, from: assess_machine }
@@ -763,6 +794,9 @@ clause_b_engine:
       session_summary:
         type: session_summary
         consumed_by: [run_replay]
+      text_translation_summary:
+        type: text_translation_summary
+        consumed_by: [run_text_eval]
       calibration_result:
         type: calibration_result
         consumed_by: [assess_machine]
@@ -893,6 +927,28 @@ clause_c_bench:
         consumed_by: [translate_live]
       web_replay_order:
         type: web_replay_order
+        consumed_by: [translate_live]
+
+  run_text_eval:
+    tag: "[Clause C]"
+    workflow_type: nghiệp_vụ
+    status: đang_chờ_triển_khai
+    description: "Dịch một tệp câu thử (văn bản đúng, không âm thanh) bằng engine không cửa sổ để đo riêng khâu dịch (v3 S1): dựng thư mục dữ liệu riêng, nhập các gói zip, đọc text_eval_sentence, chọn câu đúng ngôn ngữ nguồn của direction theo thứ tự tệp, gọi engine translate-text một lần với tệp kết quả trong thư mục lần chạy, ghi text_eval_manifest. Không chấm điểm (chấm điểm là mở rộng sau). Không gửi chữ ra ngoài máy."
+    input_expected:
+      text_eval_order: { type: text_eval_order, from: end_user }
+      engine_executable: { type: string, from: environment_config }
+      text_eval_sentences: { type: "list[text_eval_sentence]", from: storage_layer }
+      pack_import_result: { type: pack_import_result, from: manage_packs }
+      text_translation_summary: { type: text_translation_summary, from: translate_live }
+    output_guaranteed:
+      text_eval_manifest:
+        type: text_eval_manifest
+        consumed_by: none
+      text_eval_import_order:
+        type: import_order
+        consumed_by: [manage_packs]
+      text_translation_order:
+        type: text_translation_order
         consumed_by: [translate_live]
 
   score_run:

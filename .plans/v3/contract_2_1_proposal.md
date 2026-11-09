@@ -52,4 +52,45 @@ Nếu U-010 không phân biệt chính xác bảng một chiều/hội thoại k
 2. ~~P3 hướng (a)~~ đã duyệt, quyết chi tiết trước S3.
 3. P2, P4, P5: chỉ ghi nhận, chưa cần quyết.
 
-Bước tiếp: chép P1 vào `.contracts/` (phiên bản 2.1.0), chạy `check_contract.py` (0 lỗi) rồi báo chủ dự án trước khi commit riêng.
+(Xem mục điều chỉnh ở cuối: bước chép bị hoãn tới khi duyệt lại.) Bước tiếp: chép P1 vào `.contracts/` (phiên bản 2.1.0), chạy `check_contract.py` (0 lỗi) rồi báo chủ dự án trước khi commit riêng.
+
+## P1+P2 điều chỉnh sau khi đọc hợp đồng thật (09/11, chiều) — CẦN DUYỆT LẠI
+
+Khi chuẩn bị chép vào `.contracts/` tôi thấy bản phác P1 ("`called_by: external`, bên gọi là bench") **không khớp cách hợp đồng đang làm**: `engine replay` và `engine replay-web` ghi `called_by: [run_replay]` (một workflow của bench), còn `external` chỉ dùng cho điểm vào của chính bench/giao diện. Bench không được có code gọi engine mà không có workflow khai báo (quy ước 1 và 3). Vì vậy một lệnh engine mới cần **một workflow bench gọi nó**, tức P1 và P2 phải đi cùng nhau. Đề xuất cụ thể (vẫn là mở rộng, không phá vỡ):
+
+**Engine, workflow `translate_text`** (không phải `translate_live`: đây là khâu dịch):
+- `run_text_translation`: `form: cli`, `address: "engine translate-text"`, `called_by: [run_text_eval]`, input `[text_translation_order]`, output 200 `text_translation_summary`; 400 `ERR_VALIDATION`, 404 `ERR_PACK_MISSING`, 422 `ERR_PACK_INVALID`.
+- Theo yêu cầu của bạn: kết quả ghi ra **tệp do bench chỉ định** (`output_path` trong order); stdout chỉ một dòng JSON tóm tắt, đúng luật cli ở Clause A. Không ghi chữ ra đĩa hay nhật ký ở chỗ nào khác (quy ước 6).
+- Kiểu mới trong `data_schema`:
+  - `text_translation_order { direction, glossary_enabled, mt_threads, sentences: list[string], output_path: string }`
+  - `text_translation_item { index, source, translation, translate_ms, placeholders_broken }`
+  - `text_translation_result { items: list[text_translation_item], engine_version, pack_ids: list[string], load_ms }` (nội dung tệp ra)
+  - `text_translation_summary { output_path, sentence_count, engine_version, pack_ids, load_ms }`
+- Thứ tự câu giữ nguyên; tùy chọn ngữ cảnh là mở rộng sau (như đã duyệt).
+
+**Bench, workflow mới `run_text_eval` (Clause C):**
+- `run_cli`: `form: cli`, `address: "bench text-eval"`, `called_by: [external]`, input `[text_eval_order]`, output 200 `text_eval_manifest`; 400 `ERR_VALIDATION`, 404 `ERR_NOT_FOUND`, 502 `ERR_ENGINE_FAILED`.
+- Kiểu mới: `text_eval_order { label, sentences_path, direction, glossary_enabled, mt_threads, output_dir }` và `text_eval_manifest { run_id, label, sentence_count, result_path, engine_version, pack_ids, load_ms }`.
+- **Chấm điểm (COMET, chrF++) chưa nằm trong 2.1.0**: B-008 chỉ chạy dịch và ghi kết quả; mở rộng `score_run` cho kết quả văn bản là việc của B-009 cùng một lần nâng hợp đồng nhỏ sau, khi biết rõ cần gì.
+
+Tác động: 19 workflow (18 → 19), thêm 2 điểm giao tiếp, 6 kiểu; số chính xác do `check_contract.py` xác nhận sau khi chép. Không đổi điểm giao tiếp hay kiểu cũ.
+
+Chờ bạn: duyệt hình dạng này (hoặc bảo sửa) rồi tôi mới chép vào `.contracts/`.
+
+## Đã chép vào `.contracts/` (09/11, chiều) — khác bản duyệt ở bốn điểm, đều báo chủ dự án
+
+1. Lệnh `engine translate-text` đặt ở **`translate_live`** (như `engine replay`), không ở `translate_text`: chỉ `translate_live` có `pack_route` từ `manage_packs` và điều khiển `translate_text`; đặt ở `translate_text` sẽ phải thêm đường nạp gói mới. `translate_text` không đổi.
+2. `text_eval_order` thêm `engine_data_root` và `pack_archives` (như `replay_order`) để lần chạy tái lập được; vì vậy `manage_packs.import_pack_cli` thêm bên gọi `run_text_eval`.
+3. Thêm kiểu `text_eval_sentence` (một dòng của tệp câu thử) vì luật hợp đồng từ chối trường thừa; `v3_script_tool.py` sẽ xuất thêm tệp đúng kiểu này.
+4. `text_eval_manifest` thêm `direction`, `sentences_path`, `sentence_ids`, `started_wall_ms` để chấm điểm sau nối được câu với tham chiếu.
+
+`check_contract.py`: 19 workflow, 63 điểm giao tiếp, 118 kiểu, 0 lỗi. Test hiện có ghim phiên bản 2.0.0 hoặc tập điểm giao tiếp cũ sẽ đỏ cho tới khi E-018 (engine), B-008 (bench) và một phiên ui nhỏ (ghim phiên bản) cập nhật.
+
+## Sửa sau phân tích rủi ro (09/11, chủ dự án đồng ý)
+
+- Bỏ `glossary_enabled` khỏi `text_translation_order` và `text_eval_order`: `translation_begin` không mang cờ này, `translate_text` đọc từ `user_settings`; giữ cờ trong order sẽ ghi nhãn sai. Thuật ngữ theo cài đặt trong `engine_data_root`, như `engine replay`. So bật/tắt thuật ngữ là mở rộng sau nếu S1 cần.
+- `pack_archives` rỗng = dùng gói đã có trong `engine_data_root` (làm rõ, không thêm trường).
+- Bench chép tệp câu vào thư mục lần chạy; `text_eval_manifest.sentences_path` trỏ vào bản chép.
+- `check_contract.py` sau sửa: 0 lỗi. Hợp đồng giữ ở cây làm việc, commit cùng đợt S1.
+
+- Bỏ `placeholders_broken` khỏi `text_translation_item` (chủ dự án đồng ý 09/11): `translate_text` chỉ ghi số này vào nhật ký, không có trong `translated_segment`; S1 không cần. Hợp đồng: 19 workflow, 63 điểm giao tiếp, 118 kiểu, 0 lỗi.

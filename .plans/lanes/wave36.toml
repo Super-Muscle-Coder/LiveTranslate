@@ -1,0 +1,23 @@
+# Đợt 36 (TRÊN MÁY): v3 S1, phía engine và ui. E-018 (engine: lệnh engine translate-text) ∥ U-011 (ui: đổi ghim phiên bản test). Soạn 09/11/2026. Hợp đồng 2.1.0.
+# Trước khi mở hai phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave36.toml snapshot
+# Sau cả hai phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-018]
+title = "E-018 (trên máy): engine translate-text (translate_live.run_text_translation, hợp đồng 2.1.0): dịch văn bản qua đường dịch thật, ghi tệp kết quả do bên gọi chỉ định"
+allow = ["engine/**", "results/engine/e018_*"]
+
+[lanes.U-011]
+title = "U-011 (trên máy): đổi ghim phiên bản hợp đồng 2.0.0 → 2.1.0 trong ba tệp test của ui"
+allow = ["ui/**", "results/ui/u011_*"]

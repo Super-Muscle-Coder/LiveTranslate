@@ -39,5 +39,5 @@ python .reviews\tools\v3_script_tool.py check .plans\owner\v3_dev
 ```
 python .reviews\tools\v3_script_tool.py build .plans\owner\v3_dev <thư_mục_ra>
 ```
-  Ra `topicN_turns.jsonl` (khóa đúng khuôn script của dt.py: sentence_id = mã lượt) và `sentences.jsonl` (mức câu, dùng để chấm).
+  Ra `topicN_turns.jsonl` (khóa đúng khuôn script của dt.py: sentence_id = mã lượt) và `sentences.jsonl` (mức câu, dùng để chấm), và `eval_sentences.jsonl` (đúng kiểu `text_eval_sentence` của hợp đồng 2.1.0: **tệp duy nhất đưa cho `bench text-eval`**).
 - Đã kiểm trên Linux (09/11): hàm đọc kịch bản của dt.py (`load_script`) chấp nhận cả 4 tệp `topicN_turns.jsonl`, 20 mục mỗi tệp, 0 lỗi. Phần thu âm và `build-manifest` chưa chạy; bạn chạy `dt.py check-script` trên Windows trước khi thu. Nếu có gì bị từ chối, báo tôi.

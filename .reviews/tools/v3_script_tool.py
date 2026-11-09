@@ -7,7 +7,9 @@ Orchestrator tool: stdlib only, Python 3.10+. Not product code.
 
 `build` writes, per topic, a turn-level JSONL for dataset_tools (dt.py) with keys
 exactly: sentence_id, language, genre, text, reference_translation,
-translation_target_lang, terms (list of {term, acceptable_translations}); and one sentence-level JSONL for scoring.
+translation_target_lang, terms (list of {term, acceptable_translations});
+one sentence-level JSONL for scoring (sentences.jsonl, with topic/turn/ref_by); and
+eval_sentences.jsonl in the contract type text_eval_sentence (2.1.0) for bench text-eval. and one sentence-level JSONL for scoring.
 """
 from __future__ import annotations
 
@@ -106,6 +108,12 @@ def build(d: Path, out: Path) -> int:
     with (out / "sentences.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for r in sent_rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    # text_eval_sentence (contract 2.1.0): exactly these keys, input of bench text-eval.
+    with (out / "eval_sentences.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+        for r in sent_rows:
+            f.write(json.dumps({"sentence_id": f"{r['turn']}-{r['idx']}", "language": r["language"], "text": r["text"],
+                                "reference_translation": r["reference_translation"],
+                                "translation_target_lang": r["translation_target_lang"]}, ensure_ascii=False) + "\n")
     print(f"wrote {len(by_topic)} turn files + sentences.jsonl ({len(sent_rows)} sentences) to {out}")
     return 0
 

@@ -50,9 +50,15 @@
 #   v2.0.0 — [Clause B, SỬA] translate_text.translate_sentence trả list[translated_segment] (một phần tử cho mỗi đích dịch của làn);
 #            start_session nhận lanes; nghĩa ERR_CONFLICT mở rộng cho "làn chưa sẵn sàng".
 #   v2.0.0 — [Toàn tệp, SỬA] contract_state: approved; mọi Điều khoản vẫn locked.
+#   v2.1.0 — [Clause B, THÊM] translate_live.run_text_translation (cli 'engine translate-text', bên gọi run_text_eval):
+#            mở rộng, không phá vỡ, chủ dự án duyệt 09/11/2026 (v3 S1). Đặt ở translate_live như engine replay vì translate_live
+#            đã chọn đường gói (pack_route) và điều khiển translate_text; translate_text không đổi. Kết quả ghi ra tệp do bên gọi
+#            chỉ định (output_path), stdout một dòng JSON tóm tắt theo luật cli. Thứ tự câu giữ nguyên; ngữ cảnh là mở rộng sau.
+#   v2.1.0 — [Clause C, THÊM] run_text_eval.run_cli (bench text-eval). [Clause B, SỬA] manage_packs.import_pack_cli thêm bên gọi
+#            run_text_eval. Đi kèm data_schema 2.1.0.
 # =============================================================================
 
-api_version: 2.0.0
+api_version: 2.1.0
 contract_state: approved
 
 # =============================================================================
@@ -260,7 +266,7 @@ clause_b_engine:
       import_pack_cli:
         form: cli
         address: "engine import-pack"
-        called_by: [run_replay]
+        called_by: [run_replay, run_text_eval]
         input: [import_order]
         output:
           200: { ref: pack_import_result }
@@ -521,6 +527,16 @@ clause_b_engine:
           422: { code: ERR_PACK_INVALID }
           424: { code: ERR_DEVICE_UNAVAILABLE }
           503: { code: ERR_NOT_READY }
+      run_text_translation:
+        form: cli
+        address: "engine translate-text"
+        called_by: [run_text_eval]
+        input: [text_translation_order]
+        output:
+          200: { ref: text_translation_summary }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_PACK_MISSING }
+          422: { code: ERR_PACK_INVALID }
       get_packs_in_use:
         form: in_process
         address: "get_packs_in_use"
@@ -700,6 +716,21 @@ clause_c_bench:
         output:
           200: { ref: run_manifest }
           404: { code: ERR_NOT_FOUND }
+
+  run_text_eval:
+    tag: "[Clause C]"
+    endpoints:
+      run_cli:
+        form: cli
+        address: "bench text-eval"
+        called_by: [external]
+        input: [text_eval_order]
+        output:
+          200: { ref: text_eval_manifest }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
+          502: { code: ERR_ENGINE_FAILED }
 
   score_run:
     tag: "[Clause C]"
