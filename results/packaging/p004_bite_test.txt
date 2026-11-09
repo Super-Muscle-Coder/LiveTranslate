@@ -1,0 +1,14 @@
+    self.assertEqual([ln for ln in lines if VI_CHARS.search(ln)], [])
+AssertionError: Lists differ: ['RunApp=M\u1edf Live Translate'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'RunApp=M\u1edf Live Translate'
+
+- ['RunApp=M\u1edf Live Translate']
++ []
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+FAILED (failures=2)

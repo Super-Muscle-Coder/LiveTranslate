@@ -59,46 +59,20 @@ SetupLogging=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-SetupWindowTitle=Cài đặt - %1
-UninstallAppTitle=Gỡ cài đặt
-UninstallAppFullTitle=Gỡ cài đặt %1
-ButtonBack=< &Quay lại
-ButtonNext=&Tiếp >
-ButtonInstall=&Cài đặt
-ButtonFinish=&Hoàn tất
-ButtonCancel=Hủy
-ButtonYes=&Có
-ButtonNo=&Không
-ButtonOK=OK
-ExitSetupTitle=Thoát cài đặt
-ExitSetupMessage=Chưa cài xong. Nếu thoát bây giờ, chương trình sẽ không được cài.%n%nThoát cài đặt?
-WelcomeLabel1=Cài đặt [name]
-WelcomeLabel2=[name/ver] hiện phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy của bạn: âm thanh và chữ không gửi đi đâu.%n%nBộ cài đã kèm sẵn gói tiếng Anh và tiếng Việt, không cần mạng. Bấm Tiếp để cài.
-WizardInstalling=Đang cài đặt
-InstallingLabel=Vui lòng chờ trong khi [name] được cài vào máy của bạn.
-FinishedHeadingLabel=Đã cài xong [name]
-FinishedLabelNoIcons=[name] đã được cài vào máy của bạn.
-FinishedLabel=[name] đã được cài vào máy của bạn. Mở từ biểu tượng trên màn hình nền hoặc trong menu Start.
-ClickFinish=Bấm Hoàn tất để đóng cài đặt.
-StatusClosingApplications=Đang đóng ứng dụng đang chạy...
-StatusExtractFiles=Đang chép tệp...
-StatusRunProgram=Đang hoàn tất cài đặt...
-ConfirmUninstall=Bạn có chắc muốn gỡ %1 không?
-UninstallStatusLabel=Vui lòng chờ trong khi %1 được gỡ khỏi máy của bạn.
-UninstalledAll=Đã gỡ %1 khỏi máy của bạn.
-UninstalledMost=Đã gỡ %1.%n%nMột số mục không xóa được, bạn có thể xóa tay.
+; Chỉ ghi đè lời chào; mọi chuỗi còn lại dùng văn bản tiếng Anh chuẩn của Default.isl.
+WelcomeLabel2=[name/ver] shows live subtitles and translates speech entirely on your computer: audio and text are not sent anywhere.%n%nEnglish and Vietnamese language packs are included; no internet connection is needed.%n%nClick Next to install.
 
 [CustomMessages]
-RunApp=Mở Live Translate
-LicenseShortcut=Live Translate - Giấy phép
-NeedSpace=Ổ %1 không đủ chỗ trống: cần khoảng %2 GB, hiện còn %3 GB. Hãy giải phóng chỗ trống rồi cài lại. Chưa có gì được cài.
-BadDataRoot=Thư mục dữ liệu không dùng được: %1%n%nChỉ chấp nhận thư mục mới, thư mục rỗng, hoặc thư mục đã được bộ cài Live Translate đánh dấu. Chưa có gì được cài.
-PackProgress=Đang nạp gói ngôn ngữ %1 (%2/%3): %4
-PackFailed=Không nạp được gói ngôn ngữ: %1%n%nBạn vẫn dùng được Live Translate; mở ứng dụng để xem trạng thái gói và nạp lại.
-WebView2Status=Đang cài thành phần hiển thị WebView2...
-KeepOrDeleteData=Xóa cả cài đặt và gói ngôn ngữ?
-KeepOrDeletePreexistingData=Thư mục dữ liệu này đã có từ trước khi cài Live Translate, có thể chứa tệp của bạn. Xóa cả cài đặt và gói ngôn ngữ trong đó?%n%nNên chọn Không để giữ nguyên.
-LockedApp=Live Translate đang chạy và không đóng được. Hãy đóng Live Translate rồi cài lại. Chưa có gì được cài.
+RunApp=Open Live Translate
+LicenseShortcut=Live Translate - Licenses
+NeedSpace=Drive %1 does not have enough free space: about %2 GB is needed, %3 GB is available. Free up some space and run Setup again. Nothing has been installed.
+BadDataRoot=The data folder cannot be used: %1%n%nOnly a new folder, an empty folder, or a folder previously marked by the Live Translate installer is accepted. Nothing has been installed.
+PackProgress=Loading language pack %1 (%2/%3): %4
+PackFailed=Could not load a language pack: %1%n%nYou can still use Live Translate; open the app to check the pack status and load it again.
+WebView2Status=Installing the WebView2 display component...
+KeepOrDeleteData=Also delete your settings and language packs?
+KeepOrDeletePreexistingData=This data folder existed before Live Translate was installed and may contain your own files. Also delete the settings and language packs in it?%n%nChoosing No keeps everything and is recommended.
+LockedApp=Live Translate is running and could not be closed. Close Live Translate and run Setup again. Nothing has been installed.
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -110,6 +84,10 @@ Name: "{autodesktop}\Live Translate"; Filename: "{app}\LiveTranslate.exe"; Param
 
 [Run]
 Filename: "{app}\LiveTranslate.exe"; Parameters: "{code:AppParams}"; WorkingDir: "{app}"; Description: "{cm:RunApp}"; Flags: nowait postinstall skipifsilent
+
+[InstallDelete]
+; Lối tắt giấy phép của bản 1.0.0 (tên tiếng Việt cũ): xóa đúng tệp này khi cài đè.
+Type: files; Name: "{autoprograms}\Live Translate - Giấy phép.lnk"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

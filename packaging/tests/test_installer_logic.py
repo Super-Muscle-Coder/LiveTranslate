@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -180,8 +181,8 @@ class NoticesTests(unittest.TestCase):
         unresolved: list[str] = []
         text = self.render(pip, [{"name": "react", "version": "18", "license": "MIT"}, {"name": "odd", "version": "1", "license": None}], packs, unresolved)
         self.assertIn("      | Line A\n      |   indented B", text)
-        self.assertIn("Giấy phép: CC-BY-4.0", text)
-        self.assertIn("* mystery 2.0\n    Giấy phép: không tra được", text)
+        self.assertIn("License: CC-BY-4.0", text)
+        self.assertIn("* mystery 2.0\n    License: not found", text)
         self.assertIn("pip mystery: license", unresolved)
         self.assertIn("npm odd: license", unresolved)
         self.assertIn("pack mt-x: license.upstream_revision", unresolved)
@@ -192,6 +193,27 @@ class NoticesTests(unittest.TestCase):
         self.render([], [], [{"pack_id": "p", "version": "1", "kind": "vad", "license": {}, "license_text": None}], unresolved)
         self.assertIn("pack p: license text file", unresolved)
         self.assertIn("pack p: license.name", unresolved)
+
+
+class NoticesEnglishTests(unittest.TestCase):
+    """P-004: nhãn và tiêu đề THIRD_PARTY_NOTICES bằng tiếng Anh (dán lại chuỗi tiếng Việt thì đỏ)."""
+
+    VI = re.compile("[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", re.IGNORECASE)
+
+    def test_rendered_notices_have_no_vietnamese(self) -> None:
+        comps = il.runtime_components(python_version="3.11.9", pyinstaller_version="6.22.3",
+                                      vc_dlls=[{"name": "MSVCP140.dll", "file_version": "14.52"}], inno_version="7.1.1")
+        packs = [{"pack_id": "p", "version": "1", "kind": "vad", "license": {}, "license_text": None}]
+        pip = [{"name": "a", "version": "1", "license_expression": None, "license": None, "home_page": None, "license_files": []}]
+        text = il.render_notices(app_name="Live Translate", app_version="2.0.0", pip_packages=pip,
+                                 node_packages=[{"name": "n", "version": None, "license": None}],
+                                 packs=packs, components=comps, unresolved=[])
+        self.assertEqual([ln for ln in text.splitlines() if self.VI.search(ln)], [])
+        self.assertIn("    Source archive: not found", text)
+        self.assertIn("    Attribution: not found", text)
+
+    def test_guard_detects_vietnamese(self) -> None:
+        self.assertTrue(self.VI.search("Giấy phép"))
 
 
 class ReleaseAndNameTests(unittest.TestCase):

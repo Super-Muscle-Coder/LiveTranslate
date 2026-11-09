@@ -406,7 +406,7 @@ def c2_cases(rep: Report, setup: Path, work: Path, lnk_before: dict, lnk: dict[s
 def shortcuts() -> dict[str, Path]:
     programs = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
     desktop = Path(powershell("[Environment]::GetFolderPath('Desktop')"))
-    return {"start_menu": programs / "Live Translate.lnk", "licenses": programs / "Live Translate - Giấy phép.lnk", "desktop": desktop / "Live Translate.lnk"}
+    return {"start_menu": programs / "Live Translate.lnk", "licenses": programs / "Live Translate - Licenses.lnk", "desktop": desktop / "Live Translate.lnk"}
 
 
 def mode_installer(args) -> int:

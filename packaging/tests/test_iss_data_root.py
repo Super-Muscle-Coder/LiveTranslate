@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -292,6 +293,51 @@ class IssSourceRules(unittest.TestCase):
         text = ISS.read_text(encoding="utf-8")
         self.assertIn("CustomMessage('KeepOrDeletePreexistingData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO)", text)
         self.assertIn("CustomMessage('KeepOrDeleteData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON1, IDYES)", text)
+
+
+VI_CHARS = re.compile("[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", re.IGNORECASE)
+
+
+def iss_section_lines(text: str, *sections: str) -> list[str]:
+    """Dòng khóa=giá trị (không phải chú thích) của các đoạn đã chọn."""
+    out: list[str] = []
+    current = ""
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            current = stripped
+        elif current in sections and stripped and not stripped.startswith(";"):
+            out.append(line)
+    return out
+
+
+class IssEnglishRules(unittest.TestCase):
+    """P-004: bộ cài/bộ gỡ hiện chữ tiếng Anh; lối tắt giấy phép đổi tên và lối tắt cũ bị xóa khi cài đè."""
+
+    def text(self) -> str:
+        return ISS.read_text(encoding="utf-8-sig")
+
+    def test_messages_and_custom_messages_have_no_vietnamese(self) -> None:
+        lines = iss_section_lines(self.text(), "[Messages]", "[CustomMessages]")
+        self.assertGreaterEqual(len(lines), 10)  # quét không ra gì thì đỏ
+        self.assertEqual([ln for ln in lines if VI_CHARS.search(ln)], [])
+
+    def test_license_shortcut_is_english(self) -> None:
+        self.assertIn("LicenseShortcut=Live Translate - Licenses", self.text())
+
+    def test_install_delete_removes_exactly_the_old_license_shortcut(self) -> None:
+        entries = iss_section_lines(self.text(), "[InstallDelete]")
+        self.assertEqual(len(entries), 1, entries)
+        self.assertIn('Name: "{autoprograms}\Live Translate - Giấy phép.lnk"', entries[0])
+        self.assertIn("Type: files;", entries[0])
+        self.assertNotIn("*", entries[0])
+        self.assertNotIn("filesandordirs", entries[0])
+
+    def test_guard_detects_pasted_vietnamese(self) -> None:
+        mutated = self.text().replace("RunApp=Open Live Translate", "RunApp=Mở Live Translate")
+        self.assertNotEqual(mutated, self.text())
+        lines = iss_section_lines(mutated, "[Messages]", "[CustomMessages]")
+        self.assertTrue(any(VI_CHARS.search(ln) for ln in lines))
 
 
 if __name__ == "__main__":

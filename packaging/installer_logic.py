@@ -29,7 +29,7 @@ import re
 import zipfile
 from pathlib import Path
 
-NOT_FOUND = "không tra được"
+NOT_FOUND = "not found"
 REQUIRED_LANGUAGES = ("vi", "en")  # bộ cài đi cùng gói phủ hai ngôn ngữ này, hai chiều dịch
 MANIFEST_NAME = "manifest.json"
 PACK_FILE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*\.zip$")
@@ -206,64 +206,64 @@ def render_notices(*, app_name: str, app_version: str, pip_packages: list[dict],
     w = out.append
     w(f"{app_name} {app_version} - THIRD_PARTY_NOTICES")
     w("=" * 78)
-    w("Live Translate chạy hoàn toàn trên máy: không gửi âm thanh hay chữ ra ngoài. Tệp này liệt kê các thành phần của bên thứ ba đi cùng bản cài,")
-    w("lấy từ siêu dữ liệu đã cài và từ manifest của các gói; mục nào không tra được thì ghi rõ 'không tra được'.")
+    w("Live Translate runs entirely on your computer: no audio or text is sent anywhere. This file lists the third-party components shipped with this install,")
+    w("taken from installed metadata and from the pack manifests; anything that could not be determined is marked 'not found'.")
     w("")
-    w("1. GÓI NGÔN NGỮ VÀ MÔ HÌNH (đi cùng bộ cài; giấy phép ghi nguyên văn theo manifest của gói)")
+    w("1. LANGUAGE PACKS AND MODELS (shipped with the installer; licenses quoted verbatim from each pack manifest)")
     w("-" * 78)
     for p in packs:
         lic = p.get("license") or {}
-        w(f"* {p['pack_id']} {p['version']} (loại: {p['kind']})")
-        for label, key in (("Giấy phép", "name"), ("Ghi công", "attribution_text"), ("Nguồn", "upstream_url"), ("Bản nguồn", "upstream_revision")):
+        w(f"* {p['pack_id']} {p['version']} (kind: {p['kind']})")
+        for label, key in (("License", "name"), ("Attribution", "attribution_text"), ("Source", "upstream_url"), ("Source archive", "upstream_revision")):
             value = lic.get(key)
             if not value:
                 value = NOT_FOUND
                 unresolved.append(f"pack {p['pack_id']}: license.{key}")
             w(f"    {label}: {value}")
         if p.get("license_text"):
-            w("    Văn bản giấy phép (nguyên văn từ gói):")
+            w("    License text (verbatim from the pack):")
             for line in p["license_text"].splitlines():
                 w(f"      | {line}")
         else:
-            w(f"    Văn bản giấy phép: {NOT_FOUND}")
+            w(f"    License text: {NOT_FOUND}")
             unresolved.append(f"pack {p['pack_id']}: license text file")
         w("")
-    w("2. THÀNH PHẦN CHẠY (runtime)")
+    w("2. RUNTIME COMPONENTS")
     w("-" * 78)
     for c in components:
         w(f"* {c['name']} {c.get('version') or ''}".rstrip())
-        w(f"    Giấy phép: {c.get('license') or NOT_FOUND}")
+        w(f"    License: {c.get('license') or NOT_FOUND}")
         if c.get("note"):
-            w(f"    Ghi chú: {c['note']}")
+            w(f"    Note: {c['note']}")
         if not c.get("license"):
             unresolved.append(f"component {c['name']}: license")
     w("")
-    w("3. THƯ VIỆN PYTHON (siêu dữ liệu đã cài trong môi trường dựng; chỉ các gói engine/requirements.txt và phụ thuộc kéo theo)")
+    w("3. PYTHON LIBRARIES (metadata installed in the build environment; only engine/requirements.txt packages and their dependencies)")
     w("-" * 78)
     for pkg in pip_packages:
         label = _license_label(pkg)
         if label == NOT_FOUND:
             unresolved.append(f"pip {pkg['name']}: license")
         w(f"* {pkg['name']} {pkg['version']}")
-        w(f"    Giấy phép: {label}")
-        w(f"    Trang chủ: {pkg.get('home_page') or NOT_FOUND}")
+        w(f"    License: {label}")
+        w(f"    Home page: {pkg.get('home_page') or NOT_FOUND}")
         for text_name, text in pkg.get("license_files", []):
-            w(f"    Tệp giấy phép {text_name}:")
+            w(f"    License file {text_name}:")
             for line in text.splitlines():
                 w(f"      | {line}")
         if not pkg.get("license_files"):
-            w("    Tệp giấy phép: không có trong siêu dữ liệu đã cài")
+            w("    License file: not present in the installed metadata")
     w("")
-    w("4. THƯ VIỆN GIAO DIỆN (JavaScript, đã biên dịch vào ui/dist; chỉ phụ thuộc chạy, không gồm công cụ dựng)")
+    w("4. USER INTERFACE LIBRARIES (JavaScript, compiled into ui/dist; runtime dependencies only, no build tools)")
     w("-" * 78)
     for pkg in node_packages:
         label = pkg.get("license") or NOT_FOUND
         if label == NOT_FOUND:
             unresolved.append(f"npm {pkg['name']}: license")
         w(f"* {pkg['name']} {pkg.get('version') or NOT_FOUND}")
-        w(f"    Giấy phép: {label}")
+        w(f"    License: {label}")
         if pkg.get("homepage"):
-            w(f"    Trang chủ: {pkg['homepage']}")
+            w(f"    Home page: {pkg['homepage']}")
     w("")
     return "\n".join(out) + "\n"
 
@@ -273,13 +273,13 @@ def runtime_components(*, python_version: str, pyinstaller_version: str, vc_dlls
     vc = ", ".join(sorted({f"{r['name']} {r.get('file_version') or ''}".strip() for r in vc_dlls})) or NOT_FOUND
     return [
         {"name": "Python (CPython)", "version": python_version, "license": "Python Software Foundation License (PSF-2.0)",
-         "note": "Bản Python dựng; thư viện chuẩn đi cùng bản cài."},
-        {"name": "PyInstaller (bộ nạp)", "version": pyinstaller_version, "license": "GPL-2.0-or-later với ngoại lệ bộ nạp (cho phép đóng gói phần mềm bất kỳ)",
-         "note": "Theo trang chính thức của PyInstaller; bộ nạp đi cùng LiveTranslate.exe và engine.exe."},
-        {"name": "Microsoft Visual C++ Runtime", "version": vc, "license": "Microsoft Software License Terms (tệp phân phối lại được)",
-         "note": "DLL từ System32 và thư mục Python dựng, có chữ ký Microsoft (xem BUILD_INFO)."},
+         "note": "The Python build used; its standard library ships with this install."},
+        {"name": "PyInstaller (bootloader)", "version": pyinstaller_version, "license": "GPL-2.0-or-later with the bootloader exception (allows bundling any software)",
+         "note": "Per the official PyInstaller page; the bootloader is part of LiveTranslate.exe and engine.exe."},
+        {"name": "Microsoft Visual C++ Runtime", "version": vc, "license": "Microsoft Software License Terms (redistributable files)",
+         "note": "DLLs from System32 and the Python build folder, signed by Microsoft (see BUILD_INFO)."},
         {"name": "Microsoft Edge WebView2 Runtime", "version": None, "license": "Microsoft Software License Terms",
-         "note": "Không nằm trong bản cài: dùng thành phần của Windows; nếu thiếu, bộ cài chạy Evergreen Bootstrapper do Microsoft cung cấp."},
+         "note": "Not included in the install: uses the Windows component; if missing, the installer runs the Evergreen Bootstrapper provided by Microsoft."},
     ]
 
 
