@@ -137,10 +137,10 @@ function entityFields(entity: string): Record<string, ts.TypeNode> {
 }
 
 describe('contract version', () => {
-  it('is the approved 2.0.0 this workflow was written against', () => {
-    expect(api.api_version).toBe('2.0.0')
+  it('is the approved 2.1.0 this workflow was written against', () => {
+    expect(api.api_version).toBe('2.1.0')
     expect(api.contract_state).toBe('approved')
-    expect(schema.schema_version).toBe('2.0.0')
+    expect(schema.schema_version).toBe('2.1.0')
   })
 })
 
