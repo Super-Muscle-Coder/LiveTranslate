@@ -65,6 +65,12 @@
 //       copyAll in the card format '[hh:mm:ss] <language>: <source>' + '→ <language>: <translation>' lines); fewer = the plain board of v1 and
 //       the U-007a copy. The flag stays when the session ends. `order` is the place of the language in that list (a language first seen on the
 //       board is appended), so a language keeps its colour for the whole session; clear() keeps the order.
+//   - id: show_subtitles-EXP-U010
+//     content: >
+//       U-010: after a page reload with no running session the screen calls restoreConversation(savedMode, savedLanguages). The board is a
+//       conversation board when it holds a spoken language, savedMode is 'conversation' and every spoken language is in savedLanguages;
+//       else (one-way, unreadable settings = null, a language outside the list, no text) the plain board. Limit: the saved choice is the
+//       LAST one of the set-up page, so changing it after a session ended and then reloading follows the new choice.
 //
 // UNSOLVED_PROBLEMS: []
 //
@@ -374,6 +380,19 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     return blocks.join(translated ? cfg.copyBlockSeparatorTranslated : cfg.copyBlockSeparatorPlain)
   }
 
+  // Sets the kind of the board from a list of languages (two or more = conversation); nothing changes when it is already so.
+  function applyConversation(languages: readonly string[]): ViewResult<SubtitleBoardView> {
+    const next = languages.length >= cfg.minConversationLanguages
+    const same = next === conversation && languages.length === languageOrder.length && languages.every((c, i) => languageOrder[i] === c)
+    if (!same) {
+      conversation = next
+      languageOrder = next ? [...languages] : []
+      for (const l of lines) l.view = null
+      emit()
+    }
+    return { kind: 'ok', view: buildView() }
+  }
+
   // Listening starts here and lasts for the life of the page (see EXP-001).
   adapters.subscribeFrames(handleFrame)
   adapters.subscribeTranscripts(handleTranscript)
@@ -402,15 +421,16 @@ export function createShowSubtitlesServices(adapters: ShowSubtitlesAdapters, cfg
     // The languages of the running session, in the order of its lanes: two or more make the board a conversation board; fewer (a one-way
     // session) make it a plain one. It stays as it is when the session ends, so the text of a conversation keeps its cards.
     setConversation(languages: readonly string[]): ViewResult<SubtitleBoardView> {
-      const next = languages.length >= cfg.minConversationLanguages
-      const same = next === conversation && languages.length === languageOrder.length && languages.every((c, i) => languageOrder[i] === c)
-      if (!same) {
-        conversation = next
-        languageOrder = next ? [...languages] : []
-        for (const l of lines) l.view = null
-        emit()
-      }
-      return { kind: 'ok', view: buildView() }
+      return applyConversation(languages)
+    },
+
+    // U-010: no session runs (the page was loaded again after one ended). The board is a conversation board when it holds text, the saved
+    // choice of the set-up page says 'conversation', and every language spoken on the board is among the saved conversation languages.
+    // Anything else (no text, one-way, a language outside the list) = the plain board. `savedMode` null = the settings could not be read.
+    restoreConversation(savedMode: 'one_way' | 'conversation' | null, savedLanguages: readonly string[]): ViewResult<SubtitleBoardView> {
+      const spoken = new Set(lines.map((l) => l.sourceLang).filter((code) => code !== ''))
+      const isConversation = savedMode === 'conversation' && spoken.size > 0 && [...spoken].every((code) => savedLanguages.includes(code))
+      return applyConversation(isConversation ? savedLanguages : [])
     },
 
     // The screen reports that it painted everything up to `seq`.

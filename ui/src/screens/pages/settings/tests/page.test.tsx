@@ -102,7 +102,7 @@ describe('opening the page', () => {
     const group = screen.getByRole('radiogroup', { name: 'Màu khung phụ đề' })
     expect(within(group).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Theo hệ thống', 'Tối', 'Sáng']) // icons only (S7): the name is the aria-label and the tooltip
     expect(radio('Theo hệ thống').getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByRole('switch', { name: 'Hiện câu gốc' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('switch', { name: 'Hiện câu gốc (một chiều)' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('Xin chào các bạn.')).toBeTruthy()
     for (const title of ['Phụ đề', 'Xem trước', 'Hỗ trợ']) expect(screen.getByRole('region', { name: title })).toBeTruthy()
   })
@@ -282,7 +282,7 @@ describe('colour of the subtitle window and the source line', () => {
     const t = mount()
     await ready()
     await act(async () => {
-      fireEvent.click(screen.getByRole('switch', { name: 'Hiện câu gốc' }))
+      fireEvent.click(screen.getByRole('switch', { name: 'Hiện câu gốc (một chiều)' }))
     })
     expect(t.manageSettings.setShowSourceLine).toHaveBeenCalledWith(false)
     expect(screen.queryByText('Xin chào các bạn.')).toBeNull()
@@ -312,7 +312,7 @@ describe('colour of the subtitle window and the source line', () => {
       fireEvent.click(radio('Tối'))
     })
     expect(radio('Sáng').disabled).toBe(true)
-    expect((screen.getByRole('switch', { name: 'Hiện câu gốc' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('switch', { name: 'Hiện câu gốc (một chiều)' }) as HTMLButtonElement).disabled).toBe(true)
     await act(async () => finish({ kind: 'ok', view: view({ theme: 'dark' }) }))
     expect(radio('Sáng').disabled).toBe(false)
   })
@@ -384,7 +384,7 @@ describe('visible text of the settings page', () => {
     'Phụ đề': '(name) title of the card',
     'Cỡ chữ': '(name) of the slider',
     '100%': '(value) of the slider',
-    'Hiện câu gốc': '(name) of the switch; its description is gone (S2)',
+    'Hiện câu gốc (một chiều)': '(name) of the switch; its description is gone (S2)',
     'Xem trước': '(name) title of the card',
     'Xin chào các bạn.': '(content) the sample sentence of the preview',
     'Hello, everyone.': '(content) its translation',

@@ -30,6 +30,12 @@ export function createShowSubtitlesRouters(services: ShowSubtitlesServices, sess
       return services.setConversation(languages)
     },
 
+    // U-010: with no session running, decides the kind of the board from the saved choice (null = settings unreadable) and the text on it.
+    restoreConversation(savedMode: 'one_way' | 'conversation' | null, savedLanguages: readonly string[]): ViewResult<SubtitleBoardView> {
+      if (savedLanguages.some((code) => !languagePattern.test(code))) return services.rejectInput({ languages: 'violates_type_constraint' })
+      return services.restoreConversation(savedMode, savedLanguages)
+    },
+
     // Copies every settled sentence (and its translation) of the board to the clipboard.
     copyAll(): Promise<ViewResult<CopyView>> {
       return services.copyAll()

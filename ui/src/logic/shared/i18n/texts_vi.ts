@@ -121,7 +121,7 @@ export const TEXTS_VI = {
   "settings.theme.system": "Theo hệ thống",
   "settings.theme.dark": "Tối",
   "settings.theme.light": "Sáng",
-  "settings.show_source": "Hiện câu gốc",
+  "settings.show_source": "Hiện câu gốc (một chiều)",
   "settings.preview": "Xem trước",
   "settings.preview_label": "Xem thử phụ đề",
   "settings.preview_vi": "Xin chào các bạn.",

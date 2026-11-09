@@ -123,7 +123,7 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "settings.theme.system": "Follow the system",
   "settings.theme.dark": "Dark",
   "settings.theme.light": "Light",
-  "settings.show_source": "Show the original sentence",
+  "settings.show_source": "Show the original sentence (one-way)",
   "settings.preview": "Preview",
   "settings.preview_label": "Subtitle preview",
   "settings.preview_vi": "Xin chào các bạn.",

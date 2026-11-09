@@ -258,6 +258,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     copyAll: vi.fn(opts.copy ?? (async () => ({ kind: 'ok' as const, view: { copied: true, message: 'Đã sao chép' } }))),
     clear: vi.fn(() => ({ kind: 'ok' as const, view: board({ lines: [] }) })),
     setConversation: vi.fn(() => ({ kind: 'ok' as const, view: board() })),
+    restoreConversation: vi.fn(() => ({ kind: 'ok' as const, view: board() })),
   }
   const load = vi.fn(opts.settings ?? (async () => ({ kind: 'ok' as const, view: settings() })))
   const manageSettings = {

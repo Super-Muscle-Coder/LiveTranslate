@@ -314,8 +314,8 @@ function copyFeedbackOf(result: BoardViewResult<CopyView> | null): { done: boole
 export function SessionPage() {
   const { t } = useText()
   const { setup, subtitles } = useSession()
-  useBoardMode(setup.session)
   const { board, settings, recordsText, copyResult, copyAll, clear, reloadSettings } = subtitles
+  useBoardMode(setup.session, settings, board === null ? 0 : board.lines.length)
   const { speechActivityHoldMs } = useScreenSettings()
   const running = setup.session?.running === true
   const speaking = useSpeechActivity(board === null ? null : board.speechCount, running, speechActivityHoldMs)

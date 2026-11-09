@@ -10,7 +10,7 @@ steps:
       Mở "Cài đặt" lần đầu với thư mục dữ liệu rỗng.
     expect: >
       Ba thẻ xếp HAI HÀNG (màn hẹp: một cột, thứ tự Phụ đề, Hỗ trợ, Xem trước): hàng trên "Phụ đề" và "Hỗ trợ" rộng bằng nhau, hàng dưới "Xem trước" một mình trọn chiều ngang. "Phụ đề" (thanh trượt "Cỡ chữ" ghi 100%, nhóm chọn màu chỉ có ba biểu tượng màn hình / trăng / mặt trời, ô sáng
-      ở biểu tượng màn hình ("Theo hệ thống"), công tắc "Hiện câu gốc" bật và KHÔNG có dòng mô tả bên dưới), "Xem trước" (khung
+      ở biểu tượng màn hình ("Theo hệ thống"), công tắc "Hiện câu gốc (một chiều)" bật và KHÔNG có dòng mô tả bên dưới), "Xem trước" (khung
       mẫu có câu gốc và bản dịch; khung cao theo nội dung, không bị cắt hay cuộn ở mọi cỡ chữ, kể cả 300%; ở khung hẹp và cỡ rất lớn từ dài có thể bị bẻ, như ở cửa sổ phụ đề thật) và "Hỗ trợ" (MỘT dòng ngắn, nút "Lưu tệp báo
       lỗi…" có biểu tượng tải xuống). Không có tiêu đề trang. Rê chuột lên biểu tượng màu thấy tên ("Theo hệ thống", "Tối", "Sáng"). Không có nút
       "Nhỏ hơn"/"Lớn hơn"/"Mặc định", không có công tắc thuật ngữ hay chế độ đo, không có hàng cảnh báo.
@@ -18,7 +18,7 @@ steps:
   - id: S2
     setup: null
     action: >
-      Kéo thanh trượt "Cỡ chữ" sang phải rồi thả; đổi "Màu cửa sổ phụ đề" sang "Tối"; tắt "Hiện câu gốc".
+      Kéo thanh trượt "Cỡ chữ" sang phải rồi thả; đổi "Màu cửa sổ phụ đề" sang "Tối"; tắt "Hiện câu gốc (một chiều)".
     expect: >
       Khi kéo, con số ở góc phải và khung "Xem trước" to dần ngay. "Đã lưu cài đặt." KHÔNG vẽ ra màn hình (chỉ được đọc cho
       người dùng trình đọc màn hình, một lần, khi thả). Đổi màu: ô sáng TRƯỢT sang biểu tượng mới; tắt câu gốc cũng lưu ngay; khung xem trước đổi nền tối
