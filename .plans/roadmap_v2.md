@@ -7,7 +7,7 @@ Phiên bản 1.0 · 04/11/2026 · Orchestrator · Chính thức. Roadmap v1 (`.p
 **Mục tiêu.** Đặt nền cho hội thoại **N ngôn ngữ trong một phiên** (mỗi ngôn ngữ một *làn*), kiểm thật với **N = 2**, đồng thời trả nợ các thiếu sót thiết kế của v1.
 
 Nguyên tắc (chủ dự án chốt 04/11):
-1. Giữ nền đã làm tốt của v1; đổi logic cho hợp với N ngôn ngữ; **không** thêm gói ngôn ngữ mới, **không** chạy theo hiệu năng/độ trễ. Hiệu năng, gói mới, số làn > 2 là việc của **v3**.
+1. Giữ nền đã làm tốt của v1; đổi logic cho hợp với N ngôn ngữ; **không** thêm gói ngôn ngữ mới, **không** chạy theo hiệu năng/độ trễ. Hiệu năng, gói mới, số làn > 2 là việc của các bản sau (sửa 09/11: v3 chỉ làm chất lượng dịch; gói mới và số làn > 2 là **v4**).
 2. Thiết kế tổng quát cho N: hợp đồng khai báo làn (`source_lang` + `target_langs`), `max_lanes` là hằng số có tên (giá trị 2 ở v2). Kiểm N ≥ 3 chỉ bằng adapter giả và ghi rõ "chưa kiểm bằng gói thật".
 3. Người dùng chỉ làm **một thao tác** khi mở hội thoại: chọn tập ngôn ngữ; làn tự sinh (mỗi ngôn ngữ nghe, đích là các ngôn ngữ còn lại).
 4. Một làn nghe tại một thời điểm; **Space** xoay vòng làn, phím số chọn thẳng, có trạng thái "không làn nào nghe"; làn chưa nạp xong bị khóa kèm hiệu ứng chờ.
@@ -45,7 +45,7 @@ Mã phiên như v1 (`E` engine, `U` ui, `P` đóng gói, `O` Orchestrator, `D` c
 | P-004 | Bộ cài và bộ gỡ tiếng Anh; dựng `--release` 2.0.0 từ cây sạch với giao diện đã chốt; smoke x3; cài đè từ 1.0.0; giao ITM | packaging | U-009 | **Xong 09/11**, Đạt (bộ cài `1373a82`; smoke lần 1 FAIL chưa giải thích, 4 lần sau + bản sao đạt; ITM đã cài và dùng được) |
 | D-2 | Chủ dự án kiểm tay hội thoại 2 ngôn ngữ (kịch bản ở mục 7); nhờ ITM dùng rồi bấm "Lưu tệp báo lỗi" gửi lại | Chủ dự án + ITM | P-003 | **Xong 08-09/11**: hai lần kiểm tay (dẫn tới U-008, U-009); ITM dùng bản P-004 |
 | O-9 | Tài liệu 01/02/04 bản 2.0 (gọn, kèm kịch bản sử dụng và số thao tác) | Orchestrator | Hợp đồng 2.0.0 | **Xong 04/11** (bản gọn) |
-| O-4 | Đo chất lượng cuối trên phần kiểm tra 40% (dùng một lần); điền Phần 9 tài liệu 03; danh sách phát hành | Orchestrator + chủ dự án | P-003 | **Chuyển sang v3** (S1 trong `.plans/v3_scope.md`) |
+| O-4 | Đo chất lượng cuối trên phần kiểm tra 40% (dùng một lần); điền Phần 9 tài liệu 03; danh sách phát hành | Orchestrator + chủ dự án | P-003 | **Chuyển sang v3**, dời về lần đo cuối (sửa 09/11; xem `.plans/v3_scope.md`) |
 
 Đợt 24: E-014a ∥ U-007a. Đợt 25: E-014b ∥ U-007b. Đợt 26: E-015. Đợt 27: P-003 + tích hợp. Thứ tự này đặt phần rủi ro (an toàn luồng, nhiều run) lên trước; ui chạy song song bằng adapter giả đúng hợp đồng 2.0.0.
 
@@ -78,7 +78,7 @@ Không kịch bản đo trên máy ITM (giữ quyết định 31/10). Sau khi gi
 | 11 | Nhờ ITM gửi tệp báo lỗi |
 | 12 | Hiệu chuẩn lấy chiều nặng hơn; `machine_profile` giữ hình dạng |
 | 13 | Tài liệu 01/02/04 bản 2.0 gọn, có kịch bản sử dụng |
-| 14 | Phạm vi nhỏ gọn nhưng thiết kế chuẩn cho mở rộng; N1 ngôn ngữ đọc theo người xem; N2 trần số làn thực tế theo hồ sơ máy để sang v3; N3 N ≥ 3 kiểm bằng giả lập |
+| 14 | Phạm vi nhỏ gọn nhưng thiết kế chuẩn cho mở rộng; N1 ngôn ngữ đọc theo người xem; N2 trần số làn thực tế theo hồ sơ máy để sang v4; N3 N ≥ 3 kiểm bằng giả lập |
 | H | Hợp đồng 2.0.0 là thay đổi phá vỡ nhưng giữ `direction` ở `file_session_request`/`run_manifest`, nên bench không đổi |
 
 ## 7. Kịch bản kiểm tay hội thoại (cho D-2, tối đa 15 phút)
@@ -91,9 +91,11 @@ Không kịch bản đo trên máy ITM (giữ quyết định 31/10). Sau khi gi
 6. Chuyển giao diện English ⇄ Tiếng Việt; chế độ Một chiều vẫn như v1.
 7. Tắt phiên, mở lại: không lỗi; kiểm bộ nhớ trong Task Manager sau 20 lần đổi làn.
 
-## 8. Việc để v3 (không làm ở v2)
+## 8. Việc để sau v2 (không làm ở v2)
 
-Gói ngôn ngữ mới (Nga, Hàn, Nhật, Trung…) và thử N ≥ 3 bằng gói thật; trần số làn theo hồ sơ máy; tối ưu độ trễ/RAM/độ mượt; điều tiết làn nền khi máy yếu; tự cập nhật gói qua mạng (nếu có chính sách); WER tiếng Anh; dữ liệu nhiều giọng (D-1b); cửa sổ phụ đề thứ hai native (B3); rà soát toàn bộ mã nguồn.
+> Sửa 09/11/2026: phiên bản sau v2 chia lại. **v3 = chất lượng dịch** (`.plans/v3_scope.md`). **v4 = thêm ngôn ngữ.** Dòng dưới giữ nguyên danh sách gốc, kèm nơi từng việc sang.
+
+Gói ngôn ngữ mới (Nga, Hàn, Nhật, Trung…) và thử N ≥ 3 bằng gói thật (**v4**); trần số làn theo hồ sơ máy (**v4**); tối ưu độ trễ/RAM/độ mượt (không làm riêng ở v3; v3 chỉ phải không thụt lùi, tiêu chí C5); điều tiết làn nền khi máy yếu (**v4**); tự cập nhật gói qua mạng (nếu có chính sách; chưa xếp); WER tiếng Anh (ngoài trục v3; chỉ xét nếu S1 cho thấy nhận dạng là nguyên nhân chính của dịch kém, khi đó chủ dự án quyết riêng); dữ liệu nhiều giọng (D-1b; chưa xếp); cửa sổ phụ đề thứ hai native (B3; chưa xếp); rà soát toàn bộ mã nguồn (đã làm 09/11).
 
 ## 9. Danh sách cắt khi trễ
 

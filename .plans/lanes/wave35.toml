@@ -1,0 +1,23 @@
+# Đợt 35 (TRÊN MÁY): chặng 0 của v3, hai làn song song: U-010 (ui) ∥ S-011 (scripts, gỡ nhầm lẫn convert_ct2). Soạn 09/11/2026. Hợp đồng 2.0.0 (KHÔNG đổi).
+# Trước khi mở hai phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave35.toml snapshot
+# Sau cả hai phiên: ... check
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-010]
+title = "U-010 (trên máy): bảng phụ đề đúng khung hội thoại sau khi nạp lại trang; nhãn Hiện câu gốc nói rõ chỉ áp dụng Một chiều"
+allow = ["ui/**", "results/ui/u010_*"]
+
+[lanes.S-011]
+title = "S-011 (trên máy): ghi chú đầu tệp scripts/survey/convert_ct2.py (lịch sử S-001, bản gốc là của bench), không đổi hành vi"
+allow = ["scripts/survey/convert_ct2.py", "results/survey/s011_*"]

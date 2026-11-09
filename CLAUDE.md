@@ -1,6 +1,6 @@
 # CLAUDE.md — Live Translate
 
-> Tệp này do Orchestrator sở hữu. Coding agent chỉ đọc, không sửa. Gốc dự án: `E:\LiveTranslate`. Phiên bản 2.0 (chính thức), 04/11/2026 (rút gọn mục 7; thêm nhiều làn).
+> Tệp này do Orchestrator sở hữu. Coding agent chỉ đọc, không sửa. Gốc dự án: `E:\LiveTranslate`. Phiên bản 2.0 (chính thức), 04/11/2026 (rút gọn mục 7; thêm nhiều làn); 09/11/2026 sửa mục 1, 4, 7, 8 cho v3.
 
 ## 1. Dự án là gì
 
@@ -11,7 +11,7 @@ Live Translate là công cụ phụ đề và dịch lời nói trực tiếp, c
 - **Máy mục tiêu:** Windows 10/11, máy tính phổ thông chỉ có CPU (4-6 nhân, 8-16 GB RAM), không card đồ họa, không quyền admin, có thể không có mạng.
 - **Thứ tự làm:** chuỗi xử lý chạy không giao diện → **ứng dụng web** (engine là dịch vụ cục bộ, giao diện mở trong trình duyệt) → độ bền → **đóng gói thành ứng dụng Windows sau cùng**.
 - **Công nghệ chốt:** Python 3.11; sherpa-onnx (VAD Silero + nhận dạng); CTranslate2 (dịch, envit5 int8); sounddevice + soxr; FastAPI cục bộ + WebSocket; pywebview/WebView2; React + TypeScript (Vite); PyInstaller onedir + Inno Setup cài theo người dùng.
-- **Ngoài phạm vi bản đầu:** điện thoại/macOS/Linux, GPU, thu âm thanh hệ thống, nhiều micro, phân biệt người nói, tự nhận ngôn ngữ, kiểm thật N ≥ 3 làn (chờ gói mới, v3), phát phụ đề qua mạng cho máy khác, tải gói qua mạng.
+- **Ngoài phạm vi bản đầu:** điện thoại/macOS/Linux, GPU, thu âm thanh hệ thống, nhiều micro, phân biệt người nói, tự nhận ngôn ngữ, kiểm thật N ≥ 3 làn (chờ gói mới, v4), phát phụ đề qua mạng cho máy khác, tải gói qua mạng.
 - **Ngôn ngữ làm việc:** trao đổi và tài liệu bằng tiếng Việt; thuật ngữ kỹ thuật, tên biến, tên hàm, thông điệp commit bằng tiếng Anh.
 
 ## 2. Kiến trúc và layer
@@ -84,7 +84,8 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `packaging/` | Script dựng bản chạy di động/bộ cài (PyInstaller spec, kiểm khói, `portable_kit/`, `requirements-build.txt`); đầu ra dựng nằm ngoài kho (`E:\LiveTranslate_build\`) | Coding agent đóng gói | **Ghi**, chỉ khi plan giao (P-001a trở đi) |
 | `results/` | Số đo thô (`*.jsonl`, báo cáo) — đầu ra của khảo sát và bench | Agent chạy phép đo; không sửa tay | Ghi thêm tệp mới theo plan; **không sửa hay xóa số đo cũ** |
 | `LiveTranslate.slnx`, `engine/engine.pyproj` | Khung Visual Studio | — | Không động tới |
-| `.gitignore`, `.gitattributes` | Cấu hình git | Chủ dự án | Đọc |
+| `.gitignore` | Cấu hình git (mẫu loại trừ) | Orchestrator (commit `OAC:`, quy ước 15) | Đọc |
+| `.gitattributes` | Cấu hình git (kết thúc dòng) | Chủ dự án | Đọc |
 
 Hai quy tắc đi kèm:
 
@@ -150,11 +151,11 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **Hợp đồng:** `data_schema` và `api_contract` **2.0.0** (N làn mỗi phiên, `max_lanes = 2`), hai lần làm rõ không đổi số phiên bản (05/11, 06/11). 18 workflow, 61 điểm giao tiếp, 111 kiểu; `check_contract.py`: 0 lỗi.
 - **Số kiểm thử gần nhất (Windows, gói thật):** engine **2431 passed + 3 skipped** (x3, 07/11); ui **1495 passed** (90 tệp, x3, 08/11), build xanh; bench + log_tools **637 passed + 9 skipped** (05/11); packaging **131** (09/11).
 - **Cổng:** G0 đạt (06/11), G1 đạt (07/11: 173/173 câu đúng làn, 0 mất; chuyển làn p95 32-47 ms; đỉnh commit ~3,7 GB), G2 đạt (P-004 + D-2). Chỉ kiểm một giọng.
-- **v2 xong (09/11).** v3 đã chốt phạm vi: **chất lượng dịch** (`.plans/v3_scope.md`, đầu vào ITM ở `.plans/v3_inputs.md`); cấu hình: giữ tầng nền, thêm tầng nâng cao chỉ CPU, GPU ngoài phạm vi. Thêm ngôn ngữ để v4.
-- **Tồn đọng:** O-4 (chuyển thành v3 S1); ngưỡng Bảng 7.2 trên máy tối thiểu thật **chưa kiểm**; câu "giảm" ở im 1500 ms chưa rõ; câu ngắn dịch giống nguồn; WER tiếng Anh 14,2% > 12% (một giọng); giấy phép Zipformer-vi, envit5 theo thẻ model card; gói không tự cập nhật; bộ cài ~1,07 GB chưa ký số; chưa so notices với 1.0.0; tài liệu 03 chưa cập nhật cho v2. Việc nhỏ ui: nút "Mở trang Gói ngôn ngữ" ở trang Mở phiên không bao giờ hiện; test Space `u007b_listen` từng đỏ 1 lần trên Windows; chủ dự án chưa rà bản English (`results/ui/u007b_report.md`).
+- **v2 xong (09/11).** v3 đã chốt phạm vi (09/11): **chất lượng dịch** (`.plans/v3_scope.md`, lộ trình `.plans/roadmap_v3.md`, đầu vào ITM ở `.plans/v3_inputs.md`); cấu hình: giữ tầng nền, thêm tầng nâng cao chỉ CPU, GPU ngoài phạm vi; mỗi mô hình mới qua kiểm giấy phép riêng, chủ dự án duyệt từng cái. Thêm ngôn ngữ để v4. Mốc giao v3 mục tiêu 31/12/2026 (không phải hạn cứng). Chặng 0 và S1 đang soạn plan; chưa có phiên coding v3 nào.
+- **Tồn đọng:** O-4 (dời về lần đo cuối của v3, phần kiểm tra dùng một lần); ngưỡng Bảng 7.2 trên máy tối thiểu thật **chưa kiểm**; câu "giảm" ở im 1500 ms chưa rõ; câu ngắn dịch giống nguồn; WER tiếng Anh 14,2% > 12% (một giọng); giấy phép Zipformer-vi, envit5 theo thẻ model card; gói không tự cập nhật; bộ cài ~1,07 GB chưa ký số; chưa so notices với 1.0.0; tài liệu 03 chưa cập nhật cho v2. Việc nhỏ ui: nút "Mở trang Gói ngôn ngữ" ở trang Mở phiên không bao giờ hiện; test Space `u007b_listen` từng đỏ 1 lần trên Windows; chủ dự án chưa rà bản English (`results/ui/u007b_report.md`).
 - **Quy trình:** phiên cloud bỏ qua test cần gói thật, luôn chạy lại trên Windows với `LT_PACKS_DIR`/`LT_MODELS_DIR`; `check_scope.py --lanes-file .plans\lanes\<đợt>.toml snapshot` khi cây sạch trước mọi phiên.
 - **Git:** quy ước commit ở mục 5 số 15; mốc sạch kiểm bằng `git status --short` trống.
-- **Orchestrator:** phiên v1 đóng 04/11, phiên v2 đóng 09/11 (báo cáo ở `.reviews/orchestrator_reports/`). v3 do Orchestrator mới nhận.
+- **Orchestrator:** phiên v1 đóng 04/11, phiên v2 đóng 09/11 (báo cáo ở `.reviews/orchestrator_reports/`). Orchestrator v3 nhận việc 09/11.
 
 ## 8. Bản đồ tài liệu
 
@@ -165,7 +166,8 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 | `.docs/LiveTranslate_03_QuyTrinh.md` | Lịch, máy thử, dữ liệu thử, cách đo, quy tắc chọn | Khi làm bench, khảo sát, đo |
 | `.docs/LiveTranslate_04_PhanRaWorkflow.md` | Phân rã workflow, phân loại, ba chế độ chạy, quyết định đã chốt | Trước khi nhận phiên đầu tiên của một layer |
 | `.contracts/*.yaml` | Hợp đồng tối cao | Mỗi phiên, **việc 0** |
-| `.plans/roadmap_v2.md` | Lộ trình v2 (đang dùng) | Biết phiên mình nằm đâu |
+| `.plans/roadmap_v3.md`, `.plans/v3_scope.md` | Lộ trình và phạm vi v3 (đang dùng) | Biết phiên mình nằm đâu |
+| `.plans/roadmap_v2.md` | Lộ trình v2 (đã đóng, lưu truy vết) | Khi cần lịch sử v2 |
 | `.plans/roadmap.md` | Lộ trình v1 (lưu để truy vết, không viết tiếp) | Khi cần lịch sử |
 | `.reviews/orchestrator_reports/` | Báo cáo tổng kết của Orchestrator | Orchestrator mới vào dự án |
 | `.plans/<layer>/session<NNN>_plan.md` | Việc của phiên | Mỗi phiên |

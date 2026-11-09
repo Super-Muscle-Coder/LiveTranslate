@@ -1,0 +1,120 @@
+"""Check and convert the v3 dev-set script (.plans/owner/v3_dev/topic*.md).
+
+Orchestrator tool: stdlib only, Python 3.10+. Not product code.
+
+  python v3_script_tool.py check  <dir>
+  python v3_script_tool.py build  <dir> <out_dir>
+
+`build` writes, per topic, a turn-level JSONL for dataset_tools (dt.py) with keys
+exactly: sentence_id, language, genre, text, reference_translation,
+translation_target_lang, terms (list of {term, acceptable_translations}); and one sentence-level JSONL for scoring.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+GENRE = {1: "work", 2: "conversation", 3: "conversation", 4: "lecture"}
+TARGET = {"vi": "en", "en": "vi"}
+HEAD = re.compile(r"^## (t(\d)-(\d\d)) · (vi|en) · (.+)$")
+LINE = re.compile(r"^(\d+)\. (.+?) \|\|(\*?) (.+)$")
+
+
+def parse_topic(path: Path):
+    turns, cur = [], None
+    for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.rstrip()
+        m = HEAD.match(line)
+        if m:
+            cur = {"id": m[1], "topic": int(m[2]), "turn": int(m[3]), "lang": m[4],
+                   "speaker": m[5], "sents": [], "terms": [], "where": f"{path.name}:{n}"}
+            turns.append(cur)
+            continue
+        if cur is None:
+            continue
+        m = LINE.match(line)
+        if m:
+            cur["sents"].append({"idx": int(m[1]), "text": m[2], "ref": m[4],
+                                 "ref_by": "owner" if m[3] else "orchestrator_draft"})
+        elif line.startswith("terms:"):
+            for part in line[6:].split(";"):
+                if "=" in part:
+                    src, acc = part.split("=", 1)
+                    cur["terms"].append({"source": src.strip(),
+                                         "accepted": [a.strip() for a in acc.split("/") if a.strip()]})
+        elif line and re.match(r"^\d+\. ", line):
+            cur["problems"] = cur.get("problems", []) + [f"{path.name}:{n}: bad sentence line"]
+    return turns
+
+
+def load(d: Path):
+    files = sorted(d.glob("topic*.md"))
+    return [t for f in files for t in parse_topic(f)]
+
+
+def check(d: Path) -> int:
+    turns = load(d)
+    bad, counts, own = [], {}, {"vi": 0, "en": 0}
+    for t in turns:
+        bad += t.get("problems", [])
+        if not t["sents"]:
+            bad.append(f"{t['where']}: turn {t['id']} has no sentences")
+        for s in t["sents"]:
+            counts[(t["topic"], t["lang"])] = counts.get((t["topic"], t["lang"]), 0) + 1
+            if s["ref_by"] == "owner":
+                own[t["lang"]] += 1
+            if "||" in s["text"] or "||" in s["ref"]:
+                bad.append(f"{t['where']}: stray || in {t['id']}")
+    ids = [t["id"] for t in turns]
+    if len(ids) != len(set(ids)):
+        bad.append("duplicate turn ids")
+    for k in sorted(counts):
+        print(f"topic {k[0]} {k[1]}: {counts[k]} sentences")
+    print(f"owner-rewritten (||*): vi-source {own['vi']}, en-source {own['en']}")
+    for b in bad:
+        print("PROBLEM:", b)
+    print("OK" if not bad else f"{len(bad)} problem(s)")
+    return 1 if bad else 0
+
+
+def build(d: Path, out: Path) -> int:
+    if check(d):
+        return 1
+    out.mkdir(parents=True, exist_ok=True)
+    by_topic: dict[int, list] = {}
+    for t in load(d):
+        by_topic.setdefault(t["topic"], []).append(t)
+    sent_rows = []
+    for tp, turns in by_topic.items():
+        with (out / f"topic{tp}_turns.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+            for t in turns:
+                row = {"sentence_id": t["id"], "language": t["lang"], "genre": GENRE[tp],
+                       "text": " ".join(s["text"] for s in t["sents"]),
+                       "reference_translation": " ".join(s["ref"] for s in t["sents"]),
+                       "translation_target_lang": TARGET[t["lang"]],
+                       "terms": [{"term": x["source"], "acceptable_translations": x["accepted"]} for x in t["terms"]]}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                for s in t["sents"]:
+                    sent_rows.append({"topic": tp, "turn": t["id"], "idx": s["idx"],
+                                      "speaker": t["speaker"], "language": t["lang"],
+                                      "genre": GENRE[tp], "text": s["text"],
+                                      "reference_translation": s["ref"],
+                                      "translation_target_lang": TARGET[t["lang"]],
+                                      "terms": t["terms"], "ref_by": s["ref_by"]})
+    with (out / "sentences.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+        for r in sent_rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print(f"wrote {len(by_topic)} turn files + sentences.jsonl ({len(sent_rows)} sentences) to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) == 2 and a[0] == "check":
+        sys.exit(check(Path(a[1])))
+    if len(a) == 3 and a[0] == "build":
+        sys.exit(build(Path(a[1]), Path(a[2])))
+    print(__doc__)
+    sys.exit(2)

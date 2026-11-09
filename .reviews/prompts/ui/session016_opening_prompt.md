@@ -1,0 +1,7 @@
+# Prompt mở đầu — U-010 (TRÊN MÁY, song song với S-011)
+
+> Dán vào phiên Claude Code mở trong `E:\LiveTranslate` (Windows Terminal, máy cục bộ), sau khi `git status --short` trống và đã chụp snapshot (`.plans/lanes/wave35.toml`). Chạy song song với phiên S-011 (scripts) — hai phiên ghi hai nhóm đường dẫn khác nhau. Ước 2-3 giờ.
+
+Bạn là coding agent ui. Làm đúng **`.plans/ui/session016_plan.md`**. **Chỉ ghi** `ui/**` và `results/ui/u010_*`. Đọc trước: `CLAUDE.md` (2, 4, 5, 6, 9), skill `iwca-implementation`, `.plans/lanes.md` mục 2, plan, `ui/src/screens/pages/session/use_board_mode.ts`, `ui/src/logic/workflows/show_subtitles/services.ts`, `ui/src/logic/workflows/choose_session/services.ts`, `ui/src/screens/shared/SubtitleBoard.tsx`, `ui/src/logic/shared/i18n/texts_en.ts` và `texts_vi.ts`.
+
+Quy tắc: hợp đồng 2.0.0 không đổi; không `localStorage`; không thêm trường cài đặt; không `git add/commit/push`; không nới test; không đọc hay sửa gì của phiên S-011. Đối chiếu từng "dữ kiện đã đọc trong mã" của plan với mã thật trước khi sửa và nêu chỗ lệch trong báo cáo. Nếu không làm đúng được luồng chính (hội thoại kết thúc rồi nạp lại trang) mà không có dữ liệu mới từ engine thì **dừng và báo**, không đoán. **Lưu nhật ký thô** `npm run check` x3 và `npm run build` vào `results/ui/u010_*.txt`. Báo cáo `results/ui/u010_report.md`; tin cuối: kết luận một dòng, quy tắc cuối cùng và giới hạn, `npm run check` x3 (dòng tổng), phép cắn, `check_scope`, chưa kiểm.
