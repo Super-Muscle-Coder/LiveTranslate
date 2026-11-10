@@ -1,0 +1,32 @@
+# Values for scripts/baseline (S-012). Not part of the contract; named so nothing is hard-coded elsewhere.
+repo = "facebook/nllb-200-distilled-600M"
+expected_license = "cc-by-nc-4.0"
+model_name = "nllb_200_distilled_600m_hf"
+ct2_name = "nllb_200_distilled_600m_ct2_int8"
+models_root = 'E:\LiveTranslate_models'
+pack_id = "nllb-200-distilled-600m"
+engine_version_prefix = "nllb-200-distilled-600m-ct2-int8"
+quantization = "int8"
+# Same value the engine's translate_text workflow uses (engine/workflows/translate_text/configs.toml).
+max_decoding_length = 256
+warmup_text = "Hello."
+allow_patterns = ["*.json", "*.bin", "*.safetensors", "*.model", "*.md", "LICENSE*"]
+label_pattern = '^[a-z0-9._-]{1,45}$'
+min_free_gb = 5
+required_libraries = ["ctranslate2", "transformers", "torch", "sentencepiece", "huggingface_hub"]
+
+[lang_codes]
+vi = "vie_Latn"
+en = "eng_Latn"
+
+[file_names]
+sentences_copy = "sentences.jsonl"
+result = "text_translation_result.json"
+manifest = "text_eval_manifest.json"
+environment = "environment.json"
+
+[keys]
+sentence = ["sentence_id", "language", "text", "reference_translation", "translation_target_lang"]
+manifest = ["run_id", "label", "direction", "sentences_path", "sentence_ids", "result_path", "engine_version", "pack_ids", "load_ms", "started_wall_ms"]
+result = ["items", "engine_version", "pack_ids", "load_ms"]
+item = ["index", "source", "translation", "translate_ms"]

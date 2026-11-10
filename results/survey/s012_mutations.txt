@@ -1,0 +1,13 @@
+mutation: reverse selected order
+  exit=1
+  FAILED scripts/baseline/tests/test_nllb_baseline.py::test_only_source_language_sentences_are_translated_in_file_order
+  1 failed in 0.22s
+mutation: drop language filter
+  exit=1
+  FAILED scripts/baseline/tests/test_nllb_baseline.py::test_only_source_language_sentences_are_translated_in_file_order
+  1 failed in 0.23s
+mutation: warm-up leaks into results
+  exit=1
+  FAILED scripts/baseline/tests/test_nllb_baseline.py::test_only_source_language_sentences_are_translated_in_file_order
+  1 failed in 0.30s
+restored: True
