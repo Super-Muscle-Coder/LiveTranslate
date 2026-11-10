@@ -3,7 +3,9 @@
   python v3_blind_sheet.py pick   --eval eval_sentences.jsonl --n 100 --seed 20261110 --out pick.json [--google-out google_paste.txt]
   python v3_blind_sheet.py sheet  --pick pick.json --eval eval_sentences.jsonl --out-dir DIR
                                   --sys LABEL=RUN_DIR [--sys ...] [--tsv LABEL=FILE.tsv ...] [--seed N]
+                                  [--repeat-percent 10]
   python v3_blind_sheet.py decode --key DIR/key.json --grades DIR/sheet.csv --baseline LABEL [--meta score_meta.jsonl] [--out summary.md]
+  python v3_blind_sheet.py compare --key DIR/key.json --grades OWNER.csv --second ORCH.csv [--out compare.md]
 
 pick   chooses the grading sample (fixed seed, balanced over directions and topics) and optionally the text to paste
        into an online translator (--google-out STEM: STEM_vi.txt / STEM_en.txt, one source sentence per line, never references,
@@ -13,8 +15,13 @@ join   python v3_blind_sheet.py join --ids STEM_vi.ids --lines translated_vi.txt
 sheet  collects each system's translation of the sampled sentences (a bench text-eval / S-012 run directory, or a TSV
        "sentence_id<TAB>translation" file pasted back by the owner), shuffles sentences and candidates, hides system
        labels and references. Writes sheet.csv (to grade), reference.csv (open only AFTER grading) and key.json (do not open).
-decode joins the grades with the key: means per system, direction and criterion (and on the owner-rewritten subset when
-       --meta is given), plus win/tie/loss against a baseline.
+       About --repeat-percent of the candidate rows appear a second time under a new item id, at a random position (hidden
+       consistency check); the optional column doan_he lets the grader write which system they think it is (E2).
+decode joins the grades with the key: means per system, direction and criterion (and on the owner-source subset, i.e.
+       sentences whose SOURCE the owner rewrote, when --meta is given; references are AI-written everywhere), win/tie/loss
+       against a baseline, grader consistency on the hidden repeats, and the guess table. Repeats never enter the means.
+compare  two graders on the same sheet (owner = gate score, Orchestrator = second opinion, v3_scope D4): agreement per
+       criterion and the items where they differ by 2 or more.
 """
 from __future__ import annotations
 
@@ -27,7 +34,7 @@ from collections import defaultdict
 from pathlib import Path
 
 CRITERIA = ["nghia", "tu_nhien", "ngu_canh", "thuat_ngu"]
-SHEET_COLUMNS = ["item_id", "source", "translation"] + CRITERIA + ["ghi_chu"]
+SHEET_COLUMNS = ["item_id", "source", "translation"] + CRITERIA + ["ghi_chu", "doan_he"]
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -140,6 +147,13 @@ def sheet(args) -> int:
             key[item] = {"sentence_id": sid, "system": label, "source_language": ev[sid]["language"]}
             sheet_rows.append({"item_id": item, "source": ev[sid]["text"], "translation": translation})
         ref_rows.append({"sentence_id": sid, "reference": ev[sid].get("reference_translation") or ""})
+    n_rep = round(len(sheet_rows) * args.repeat_percent / 100)
+    for j, src in enumerate(rng.sample(range(len(sheet_rows)), n_rep), 1):
+        orig = sheet_rows[src]
+        item = f"R{j:03d}"
+        key[item] = {**key[orig["item_id"]], "repeat_of": orig["item_id"]}
+        lo = min(len(sheet_rows), src + len(sheet_rows) // 3)       # place the repeat well after the original
+        sheet_rows.insert(rng.randint(lo, len(sheet_rows)), {**orig, "item_id": item})
     with (out_dir / "sheet.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=SHEET_COLUMNS)
         w.writeheader()
@@ -150,22 +164,19 @@ def sheet(args) -> int:
         w.writeheader()
         w.writerows(ref_rows)
     (out_dir / "key.json").write_text(json.dumps(key, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"sheet.csv: {len(sheet_rows)} rows for {len(ref_rows)} sentences; skipped {skipped} (fewer than two systems)")
+    print(f"sheet.csv: {len(sheet_rows)} rows ({n_rep} hidden repeats) for {len(ref_rows)} sentences; skipped {skipped} (fewer than two systems)")
     print("Grade sheet.csv blind (1-5; leave thuat_ngu empty when the sentence has no terminology). Do not open key.json or reference.csv until done.")
     return 0
 
 
-def decode(args) -> int:
-    key = json.loads(Path(args.key).read_text(encoding="utf-8"))
-    owner: set[str] | None = None
-    if args.meta:
-        owner = {r["sentence_id"] for r in read_jsonl(Path(args.meta)) if r.get("owner_reference")}
+def read_grades(path: Path, key: dict) -> tuple[dict, dict]:
     grades: dict[str, dict[str, int | None]] = {}
-    with Path(args.grades).open(encoding="utf-8-sig", newline="") as f:
+    guesses: dict[str, str] = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
         for n, row in enumerate(csv.DictReader(f), 2):
             item = row["item_id"]
             if item not in key:
-                sys.exit(f"line {n}: unknown item {item}")
+                sys.exit(f"{path.name} line {n}: unknown item {item}")
             g = {}
             for c in CRITERIA:
                 v = (row.get(c) or "").strip()
@@ -174,15 +185,64 @@ def decode(args) -> int:
                 elif v in "12345" and len(v) == 1:
                     g[c] = int(v)
                 else:
-                    sys.exit(f"line {n}: {c} must be 1-5 or empty, got '{v}'")
+                    sys.exit(f"{path.name} line {n}: {c} must be 1-5 or empty, got '{v}'")
             grades[item] = g
+            if (row.get("doan_he") or "").strip():
+                guesses[item] = row["doan_he"].strip().lower()
+    return grades, guesses
+
+
+def consistency_lines(grades: dict, key: dict) -> list[str]:
+    pairs = [(i, k["repeat_of"]) for i, k in key.items() if "repeat_of" in k and i in grades and k["repeat_of"] in grades]
+    if not pairs:
+        return []
+    out = ["", "## Consistency on hidden repeats", "", "| criterion | pairs | same | differ by 1 | differ by >=2 |", "|---|---|---|---|---|"]
+    for c in CRITERIA:
+        d = [abs(grades[a][c] - grades[b][c]) for a, b in pairs if grades[a][c] is not None and grades[b][c] is not None]
+        if d:
+            out.append(f"| {c} | {len(d)} | {sum(x == 0 for x in d)} | {sum(x == 1 for x in d)} | {sum(x >= 2 for x in d)} |")
+    return out
+
+
+def compare(args) -> int:
+    key = json.loads(Path(args.key).read_text(encoding="utf-8"))
+    a, _ = read_grades(Path(args.grades), key)
+    b, _ = read_grades(Path(args.second), key)
+    lines = ["# Two graders (first = gate score, second = opinion)", "", "| criterion | items | same | differ by 1 | differ by >=2 |",
+             "|---|---|---|---|---|"]
+    far = []
+    for c in CRITERIA:
+        d = []
+        for item in a:
+            if item in b and "repeat_of" not in key[item] and a[item][c] is not None and b[item][c] is not None:
+                x = abs(a[item][c] - b[item][c]); d.append(x)
+                if x >= 2:
+                    far.append(f"- {item} {c}: {a[item][c]} vs {b[item][c]} ({key[item]['sentence_id']})")
+        if d:
+            lines.append(f"| {c} | {len(d)} | {sum(x == 0 for x in d)} | {sum(x == 1 for x in d)} | {sum(x >= 2 for x in d)} |")
+    lines += ["", "## Items differing by 2 or more (discuss, record both scores and reasons)", ""] + (far or ["(none)"])
+    text = "\n".join(lines) + "\n"
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8", newline="\n")
+    print(text)
+    return 0
+
+
+def decode(args) -> int:
+    key = json.loads(Path(args.key).read_text(encoding="utf-8"))
+    owner: set[str] | None = None
+    if args.meta:
+        owner = {r["sentence_id"] for r in read_jsonl(Path(args.meta)) if r.get("owner_reference")}
+    grades, guesses = read_grades(Path(args.grades), key)
     missing = [i for i, g in grades.items() if all(v is None for v in g.values())]
     if missing:
         print(f"warning: {len(missing)} items have no grade at all (first: {missing[0]})", file=sys.stderr)
     cells: dict[tuple, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
     for item, g in grades.items():
         k = key[item]
-        for subset in ("all",) + (("owner",) if owner is not None and k["sentence_id"] in owner else ()):
+        if "repeat_of" in k:
+            continue
+        for subset in ("all",) + (("owner-source",) if owner is not None and k["sentence_id"] in owner else ()):
             for c, v in g.items():
                 if v is not None:
                     cells[(k["system"], k["source_language"], subset)][c].append(v)
@@ -195,6 +255,8 @@ def decode(args) -> int:
     if args.baseline:
         per: dict[str, dict[str, float]] = defaultdict(dict)
         for item, g in grades.items():
+            if "repeat_of" in key[item]:
+                continue
             vals = [v for v in g.values() if v is not None]
             if vals:
                 per[key[item]["sentence_id"]][key[item]["system"]] = sum(vals) / len(vals)
@@ -210,6 +272,13 @@ def decode(args) -> int:
             lines.append(f"| {other} | {w} | {t} | {l} |")
         lines.append("")
         lines.append("A difference of at most 0.25 counts as a tie.")
+    lines += consistency_lines(grades, key)
+    if guesses:
+        table: dict[tuple, int] = defaultdict(int)
+        for item, gs in guesses.items():
+            table[(key[item]["system"], gs)] += 1
+        lines += ["", "## Guessed system (doan_he) against the true system", "", "| true system | guess | count |", "|---|---|---|"]
+        lines += [f"| {t} | {g} | {n} |" for (t, g), n in sorted(table.items())]
     text = "\n".join(lines) + "\n"
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8", newline="\n")
@@ -227,14 +296,17 @@ def main() -> int:
     b = sub.add_parser("sheet")
     b.add_argument("--pick", required=True); b.add_argument("--eval", required=True); b.add_argument("--out-dir", required=True)
     b.add_argument("--sys", action="append"); b.add_argument("--tsv", action="append")
-    b.add_argument("--seed", type=int, default=7)
+    b.add_argument("--seed", type=int, default=7); b.add_argument("--repeat-percent", type=float, default=10)
     j = sub.add_parser("join")
     j.add_argument("--ids", required=True); j.add_argument("--lines", required=True); j.add_argument("--out", required=True)
     c = sub.add_parser("decode")
     c.add_argument("--key", required=True); c.add_argument("--grades", required=True)
     c.add_argument("--baseline"); c.add_argument("--meta"); c.add_argument("--out")
+    m = sub.add_parser("compare")
+    m.add_argument("--key", required=True); m.add_argument("--grades", required=True); m.add_argument("--second", required=True)
+    m.add_argument("--out")
     args = p.parse_args()
-    return {"pick": pick, "join": join_lines, "sheet": sheet, "decode": decode}[args.cmd](args)
+    return {"pick": pick, "join": join_lines, "sheet": sheet, "decode": decode, "compare": compare}[args.cmd](args)
 
 
 if __name__ == "__main__":

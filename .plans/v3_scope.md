@@ -1,6 +1,6 @@
 # Live Translate v3 — Phạm vi, tiêu chí và cách chấm
 
-Ngày 09/11/2026 · Orchestrator v3 cùng chủ dự án · Bản 1.0 · Trạng thái: **đã chốt với chủ dự án ngày 09/11** (sau phiên hỏi đáp đầu); thay bản sơ bộ của Orchestrator trước. Lộ trình và phiên: `.plans/roadmap_v3.md`.
+Ngày 09/11/2026 · Orchestrator v3 cùng chủ dự án · Bản 1.1 · Trạng thái: **đã chốt với chủ dự án ngày 09/11** (sau phiên hỏi đáp đầu); bản 1.1 (10/11) sửa D4, D8, mục 3 và 4.5 theo rà soát độc lập và quyết định của chủ dự án. Thứ tự đợt và trình tự khóa: `.plans/v3/implementation_plan.md` (nguồn duy nhất). Lộ trình và phiên: `.plans/roadmap_v3.md`.
 
 ## 1. Quyết định đã chốt
 
@@ -9,11 +9,11 @@ Ngày 09/11/2026 · Orchestrator v3 cùng chủ dự án · Bản 1.0 · Trạng
 | D1 | v3 chỉ một trục: **chất lượng dịch** (vi↔en). Thêm ngôn ngữ/làn là v4. Mỗi phiên bản xây trên phần đã chắc của phiên bản trước. |
 | D2 | "Chất lượng" gồm: đúng nghĩa, tự nhiên, hợp ngữ cảnh và mức trang trọng, thuật ngữ nhất quán, câu không bị cắt vụn/lệch. Thêm **thử nghiệm dịch theo ngữ cảnh** (câu trước ảnh hưởng câu sau; trước hết các câu trước trong cùng một làn, câu của người kia là biến thể thứ hai nếu còn thời gian). |
 | D3 | Được nới cấu hình để chọn công nghệ thoải mái, theo nguyên tắc "nới nhưng trong tầm kiểm soát, không phá thứ gì" (mục 6). |
-| D4 | Chủ dự án và Orchestrator **cùng chấm**. Khi hai bên lệch điểm: ghi cả hai điểm kèm lý do; chỉ số tự động là trọng tài phụ, không thay thế. |
+| D4 | Chủ dự án và Orchestrator **cùng chấm, độc lập**, trên cùng phiếu mù (sửa 10/11). **Điểm của chủ dự án là điểm tính vào cổng**; điểm của Orchestrator báo cáo riêng làm ý kiến thứ hai, dùng để soi chỗ hai bên lệch (≥ 2 điểm: ghi cả hai điểm kèm lý do). Mỗi phiếu trộn ~10% câu lặp ẩn để đo độ nhất quán của từng người chấm. Orchestrator không mở `key.json` trước khi chấm xong. Chỉ số tự động là trọng tài phụ, không thay thế. |
 | D5 | Có **chặng 0** dọn nền nhỏ (≤ 3 việc), không tính vào tiêu chí hoàn thành. |
 | D6 | ITM không tham gia thiết kế và đánh giá. Phản hồi của ITM (nếu có) ghi lại làm thông tin, không chặn việc giao bản. |
 | D7 | **Bộ đánh giá theo chủ đề:** 4 chủ đề phát triển + 2 chủ đề kiểm tra, khoảng 50 câu mỗi ngôn ngữ mỗi chủ đề, một giọng (chủ dự án), thu liền mạch với ngắt nghỉ tự nhiên, cả hai chiều vi và en. Phần phát triển thu trước (dự kiến 15/11); phần kiểm tra do chủ dự án tự viết, thu sau và giữ kín; Orchestrator không xem nội dung phần kiểm tra trước lần đo cuối. |
-| D8 | **Tham chiếu:** phần phát triển do Orchestrator nháp, chủ dự án sửa (không dùng envit5 hay OPUS-MT để soạn). Phần kiểm tra do chủ dự án viết toàn bộ. Rủi ro: tham chiếu do LLM nháp có thể hợp văn phong mô hình kiểu LLM và đẩy điểm lên; cách xử lý ở mục 4 (điểm cần chủ dự án xác nhận). |
+| D8 | **Tham chiếu:** phần phát triển: câu nguồn do Orchestrator nháp, chủ dự án viết lại 36 câu nguồn tiếng Việt (`||*`); **mọi bản dịch tham chiếu do AI soạn** (không dùng envit5 hay OPUS-MT), chủ dự án chọn không viết lại tham chiếu (10/11). Phần kiểm tra do chủ dự án viết toàn bộ, kể cả tham chiếu. Rủi ro: tham chiếu do AI có thể hợp văn phong mô hình kiểu AI và đẩy điểm tự động lên; cách xử lý ở mục 4.5. |
 | D9 | **Công cụ so sánh:** linh hoạt, nhiều công cụ để có nền đa dạng (kể cả dịch trực tuyến), với điều kiện: chỉ gửi **văn bản kịch bản do chủ dự án viết** (không âm thanh, không dữ liệu người dùng thật), plan ghi tường minh (điều cấm 12); chạy trong venv riêng của bench, không đưa vào engine; công cụ có giấy phép không cho dùng làm mặc định (ví dụ NLLB-200) chỉ để so sánh trong bench (điều cấm 5); Google Translate chỉ bằng API chính thức, hoặc chủ dự án tự dán khoảng 100 câu mẫu vào trang web rồi lưu kết quả (không dùng thư viện không chính thức); mọi kết quả ghi công cụ, phiên bản, ngày chạy. |
 | D10 | **Hợp đồng:** Orchestrator được mở lại Điều khoản như v2, **mọi thay đổi báo chủ dự án trước khi commit**. Dự kiến cần: lệnh dịch văn bản cho bench (2.1.0, mở rộng); cách chọn gói dịch nâng cao (luật D14 của `manage_packs` luôn chọn gói `min_tier` thấp hơn nên gói nâng cao không bao giờ được chọn); làm rõ "dịch greedy" nếu thử beam. `read_language` giữ nguyên. |
 | D11 | **Giao diện đóng băng ở chặng đầu.** Chỉ thử ở engine bằng đo. Nếu cắt câu tốt hơn đòi dịch lại hoặc sửa câu trước trên màn hình, xin quyết riêng sau khi có số. |
@@ -32,7 +32,7 @@ Ngày 09/11/2026 · Orchestrator v3 cùng chủ dự án · Bản 1.0 · Trạng
 
 ## 3. Tiêu chí hoàn thành
 
-Ngưỡng số **đặt sau S1 và trước khi thử cải tiến**, ghi vào tài liệu, không nới về sau.
+Ngưỡng số **đặt sau S1 và trước khi thử cải tiến**, ghi vào tài liệu, không nới về sau. Cụ thể (10/11): Khóa A (phần văn bản) sau K-text, trước mọi biến thể phía dịch; Khóa B (phần cả chuỗi) sau K-audio, trước mọi lần đo cả chuỗi của biến thể (`implementation_plan.md` mục 1b; giá trị ở `.plans/v3/thresholds.md`). Cổng chỉ gồm **Nghĩa** và **Tự nhiên khi nói**; Hợp ngữ cảnh, Thuật ngữ, COMET, chrF++ chỉ báo cáo.
 
 | # | Tiêu chí |
 |---|---|
@@ -51,7 +51,7 @@ Ngưỡng số **đặt sau S1 và trước khi thử cải tiến**, ghi vào t
 2. **Mù:** trộn thứ tự A/B, che nhãn phiên bản; chấm từng câu theo thang 1-5 cho bốn tiêu chí (đúng nghĩa, tự nhiên khi nói, hợp ngữ cảnh và mức trang trọng, thuật ngữ); chi tiết ở `.plans/v3/eval_protocol.md` mục 2 (duyệt 10/11).
 3. Chấm độc lập rồi đối chiếu bất đồng (D4). Người xây dựng dễ chấm cao; Orchestrator cũng không trung lập, nên chỉ số tự động trên văn bản (COMET wmt22, chrF++) là đối trọng. Chỉ số chính: COMET, chrF++, chấm tay 1-5.
 4. Một giọng chỉ cho kết luận chắc về giọng đó; đánh giá dịch trên văn bản bù phần này.
-5. **Đã chốt 09/11 (chủ dự án duyệt hướng xử lý mâu thuẫn "chọn chỉ trên phần kiểm tra" vs "kiểm tra dùng một lần"):** "chọn biến thể chỉ dựa vào phần kiểm tra" xung đột với "phần kiểm tra dùng một lần". Cách xử lý đã duyệt: phần phát triển dùng để **loại biến thể kém rõ rệt và quyết định ứng viên**, nhưng tham chiếu của nó có thể lệch (D8) nên (a) chủ dự án tự viết lại ít nhất khoảng 30 câu mỗi chiều ở phần phát triển (như đã làm với D-1a) và thứ hạng được tính riêng trên tập con đó, thứ hạng hai tập lệch nhau thì tin tập con; (b) chấm tay mù không dùng tham chiếu; (c) phần kiểm tra chỉ chạy một lần ở cuối để **xác nhận** (C2, C3), không để chọn.
+5. **Đã chốt 09/11 (chủ dự án duyệt hướng xử lý mâu thuẫn "chọn chỉ trên phần kiểm tra" vs "kiểm tra dùng một lần"):** "chọn biến thể chỉ dựa vào phần kiểm tra" xung đột với "phần kiểm tra dùng một lần". Cách xử lý đã duyệt: phần phát triển dùng để **loại biến thể kém rõ rệt và quyết định ứng viên**, nhưng tham chiếu của nó có thể lệch (D8). **Sửa 10/11 theo dữ liệu thật** (chủ dự án chỉ viết lại câu nguồn, không viết lại tham chiếu): (a) tập con `||*` (36 câu nguồn vi) chỉ kiểm **thiên lệch phong cách câu nguồn**, không kiểm thiên lệch tham chiếu, không có ở en→vi; (b) biện pháp chống thiên lệch tham chiếu thực sự: chấm tay mù là tín hiệu chính, COMET/chrF++ là phụ, **không chọn biến thể chỉ vì COMET/chrF++ cao hơn** (chênh lệch chỉ số phải cùng chiều chấm mù); (c) phần kiểm tra do chủ dự án viết toàn bộ, chạy một lần ở cuối để **xác nhận** (C2, C3), là bằng chứng duy nhất không do AI chi phối.
 
 ## 5. Chặng 0 — dọn nền (≤ 3 việc)
 

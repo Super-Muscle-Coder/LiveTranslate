@@ -129,6 +129,9 @@
 #            text_score_meta, text_score_order, text_sentence_score, text_score_stats, text_score (bench text-score).
 #   v2.2.0 — [Clause C, THÊM] workflow score_text_eval. [Clause C, SỬA] run_text_eval phát text_eval_manifest cho score_text_eval
 #            và nhận text_eval_query từ score_text_eval (đọc manifest qua read_text_eval_manifest, như run_replay/score_run).
+#   v2.2.0 (làm rõ 10/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] chú thích text_score_meta: owner_reference
+#            true nghĩa là câu NGUỒN do chủ dự án tự viết lại, không phải bản dịch tham chiếu (tham chiếu bộ phát triển do AI soạn).
+#            Theo rà soát độc lập 10/11; chủ dự án chọn sửa tài liệu, không viết lại tham chiếu. Không thêm/bớt kiểu hay điểm giao tiếp.
 # =============================================================================
 
 schema_version: 2.2.0
@@ -392,8 +395,9 @@ clause_a_common:
     text_eval_manifest: "object { run_id: string, label: string, direction: direction, sentences_path: string, sentence_ids: list[string], result_path: string, engine_version: string, pack_ids: list[string], load_ms: integer, started_wall_ms: wall_ms }"
 
     # ---------------- Chấm điểm văn bản (bench text-score; v2.2.0) ----------------
-    # text_score_meta: một dòng JSONL mỗi câu (tệp score_meta.jsonl do công cụ dựng kịch bản sinh); owner_reference true = bản dịch
-    # tham chiếu do chủ dự án tự viết lại; terms chỉ gồm thuật ngữ có dạng nguồn xuất hiện trong câu đó. Meta có thể chứa cả hai chiều:
+    # text_score_meta: một dòng JSONL mỗi câu (tệp score_meta.jsonl do công cụ dựng kịch bản sinh); owner_reference true = CÂU NGUỒN
+    # do chủ dự án tự viết lại (làm rõ 10/11/2026: tên trường giữ nguyên; bản dịch tham chiếu của bộ phát triển đều do AI soạn, kể cả
+    # câu owner_reference true); terms chỉ gồm thuật ngữ có dạng nguồn xuất hiện trong câu đó. Meta có thể chứa cả hai chiều:
     # câu không thuộc lần chạy bị bỏ qua; câu của lần chạy thiếu meta là lỗi.
     text_eval_query: "object { run_dir: string }"
     text_score_meta: "object { sentence_id: string, owner_reference: boolean, terms: list[term_reference] }"
