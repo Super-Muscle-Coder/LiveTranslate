@@ -1,5 +1,7 @@
 # Lộ trình v3 — chất lượng dịch (vi↔en)
 
+> Kế hoạch triển khai chi tiết theo đợt và làn: `.plans/v3/implementation_plan.md` (10/11).
+
 Phiên bản 0.1 (nháp), 09/11/2026. Phạm vi và quyết định: `v3_scope.md` (D1–D13). Mốc mục tiêu 31/12/2026 (không phải hạn cứng); báo cáo thực tập cuối tháng 3/2027.
 
 ## Thứ tự

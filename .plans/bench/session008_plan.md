@@ -1,0 +1,30 @@
+# Plan phiên 008 — bench, TRÊN MÁY (B-008: workflow `run_text_eval`, lệnh `bench text-eval`)
+
+Mã: B-008 (v3, S1) · Soạn: Orchestrator, 10/11/2026 · Bản 1.0 · Hợp đồng **2.1.0** (không đổi) · Làn B-008 (`.plans/lanes/wave37.toml`) · Ước 3-4 giờ · Trên máy (Windows, gói thật).
+**Điều kiện mở:** `git status --short` trống; snapshot wave37. `LT_PACKS_DIR=E:\LiveTranslate_models\packs`, `LT_MODELS_DIR=E:\LiveTranslate_models`. Đọc trước: `CLAUDE.md` (2, 4, 5, 6, 9), skill `wca-implementation` (`SKILL.md`, `07`, `08`), `.plans/lanes.md` mục 2, `bench/README_dev.md`, `bench/main.py`, `bench/workflows/run_replay/` (mẫu: nhập gói, chạy engine tiến trình con, giới hạn thời gian, ghi manifest), mục v2.1.0 và chú thích "Dịch văn bản" trong `.contracts/data_schema.yaml`, `.contracts/api_contract.yaml` (`run_text_eval`, `translate_live.run_text_translation`, `manage_packs.import_pack_cli`), `results/engine/e018_report.md`.
+
+## Làn và phạm vi ghi
+- **Làn:** B-008 · **Song song:** E-019 (chỉ `engine/tests/**`; bạn không đọc, không sửa `engine/`).
+- **Được ghi:** `bench/**`, `results/bench/b008_*`. Không `pip install`, không thư viện mới (dừng và báo nếu cần).
+
+## Hợp đồng (nguồn sự thật)
+`bench text-eval --input <text_eval_order.json>`: `text_eval_order { label, sentences_path, direction, mt_threads, engine_data_root, pack_archives, out_dir }` → 200 `text_eval_manifest { run_id, label, direction, sentences_path, sentence_ids, result_path, engine_version, pack_ids, load_ms, started_wall_ms }`; 400 `ERR_VALIDATION`, 404 `ERR_NOT_FOUND`, 422 `ERR_DATASET_INVALID`, 502 `ERR_ENGINE_FAILED`. Tệp câu: JSONL `text_eval_sentence { sentence_id, language, text, reference_translation, translation_target_lang }` (sinh bởi `.reviews/tools/v3_script_tool.py build`, tệp `eval_sentences.jsonl`).
+
+## Việc cần làm
+0. Baseline: `bench\.venv\Scripts\python -m pytest bench\tests -q` một lần trước khi sửa, lưu `results/bench/b008_baseline_pytest.txt`. Test ghim phiên bản/tập điểm giao tiếp của hợp đồng có thể đỏ vì 2.1.0 (liệt kê và lý do); đỏ khác → dừng và báo. Kiểm `bench/configs/shared_values.toml` còn khớp hợp đồng (2.1.0 không đổi `shared_values`).
+1. **Kiểm đơn (400, trước mọi việc nặng):** đúng bảy khóa; `label` đúng `formats.id`; `direction` hai ngôn ngữ khác nhau; `mt_threads` nguyên ≥ 1; các đường dẫn tuyệt đối; `sentences_path` là tệp có thật (không có → 404); `engine_data_root`, `out_dir`: thư mục cha có; `pack_archives` là danh sách đường dẫn tệp có thật (**rỗng = dùng gói đã có trong `engine_data_root`, không nhập**).
+2. **Đọc tệp câu (422 `ERR_DATASET_INVALID`):** mỗi dòng không rỗng là đối tượng đúng năm khóa của `text_eval_sentence`; `sentence_id` đúng `formats.id`, không trùng; `language` mã ngôn ngữ; `text` không rỗng; `reference_translation` chuỗi không rỗng hoặc null, null ⇔ `translation_target_lang` null. Chọn câu có `language == direction.source_lang` **theo thứ tự tệp**; nếu `translation_target_lang` khác null thì phải bằng `direction.target_lang` (khác → 422). Không còn câu nào → 422.
+3. **Thư mục lần chạy:** `run_id` theo cách `run_replay` đặt (cùng quy tắc); tạo `<out_dir>/<run_id>/`; **chép** tệp câu vào đó (`sentences.jsonl`), `sentences_path` của manifest trỏ vào bản chép; `result_path` = `<run_dir>/text_translation_result.json`.
+4. **Nhập gói** (nếu `pack_archives` không rỗng) qua `engine import-pack` như `run_replay`. Ràng buộc từ audit E-018: `engine translate-text` đòi đủ gói VAD và ASR của ngôn ngữ nguồn cùng gói dịch; thiếu → engine trả 404 → bench trả 502 `ERR_ENGINE_FAILED` kèm thông điệp rõ (nêu trong README).
+5. **Gọi engine** `translate-text --input <order.json trong run_dir> --data-root <engine_data_root>` bằng tiến trình con, `--mode cli`, cùng cách giới hạn thời gian và rút stderr như `run_replay` (hằng số có tên trong `configs.toml`); mã thoát khác 0 hoặc stdout không đúng một dòng JSON `text_translation_summary` → 502. Kiểm tệp kết quả có số `items` bằng số câu đã chọn và `index` 0..n-1.
+6. **Manifest:** ghi `<run_dir>/text_eval_manifest.json` đúng mười khóa (`sentence_ids` theo thứ tự `index`; `engine_version`, `pack_ids`, `load_ms` lấy từ tóm tắt của engine; `started_wall_ms` đồng hồ hệ thống lúc bắt đầu); in manifest ra stdout (một dòng JSON). Ghi kèm `<run_dir>/environment.json`: CPU, số nhân, RAM, phiên bản Python và thư viện bench, `engine_version` (quy ước 8) — không phải trường hợp đồng, là tệp phụ của lần chạy (nêu trong báo cáo).
+7. **Không chấm điểm** (B-009). Không gửi chữ ra ngoài máy.
+8. **Test:** đơn vị (engine giả bằng tiến trình con giả như `tests/run_replay/fakes`): mọi nhánh 400/404/422/502; chọn đúng câu và thứ tự; bản chép tệp câu; manifest đúng khóa; `pack_archives` rỗng không gọi `import-pack`. Hợp đồng: hình dạng `text_eval_order`/`text_eval_manifest`/`text_eval_sentence` khớp YAML. E2E thật (gói thật, đánh dấu như e2e của `run_replay`): chạy `bench text-eval` trên `eval_sentences.jsonl` dựng từ `.plans/owner/v3_dev` bằng `v3_script_tool.py build` (đọc, không sửa `.plans/`; đầu ra tạm ngoài kho), hai chiều, kiểm số câu = số câu của chiều đó (vi→en và en→vi), không câu rỗng.
+9. **Kiểm:** test mới + bị ảnh hưởng ×3 (`results/bench/b008_new_1..3.txt`); toàn bộ `bench\tests` một lần (`b008_full_pytest.txt`, 0 đỏ); phép cắn (đảo thứ tự câu / bỏ lọc ngôn ngữ / không chép tệp câu → test đỏ; khôi phục); `check_scope.py --lanes-file .plans\lanes\wave37.toml check`; cập nhật `bench/README_dev.md` (lệnh `text-eval`, ví dụ đơn, ràng buộc bốn gói). Khối checkpoint đầu `services.py`.
+10. **Báo cáo** `results/bench/b008_report.md`: kết luận; baseline đỏ; quy tắc đã cài và chỗ bạn tự chọn; tệp; dòng tổng; phép cắn; e2e (số câu mỗi chiều, `load_ms`, thời gian chạy); **chưa kiểm**.
+
+## Không làm
+Không sửa `.contracts/ .docs/ .plans/ .reviews/ .claude/ CLAUDE.md engine/ ui/ packaging/ scripts/` và `results/` cũ. Không chấm điểm, không NLLB, không gọi mạng, không thư viện mới, không `git add/commit/push`, không nới test.
+
+## Dừng và báo khi
+Cần trường/mã lỗi ngoài hợp đồng; engine `translate-text` không chạy như hợp đồng nói; test baseline đỏ không do 2.1.0; cần ghi ngoài `allow`.

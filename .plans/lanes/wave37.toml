@@ -1,0 +1,22 @@
+# Đợt 37 (TRÊN MÁY): v3 S1. B-008 (bench: run_text_eval, bench text-eval) ∥ E-019 (engine: F1 + test glossary của translate-text). Soạn 10/11/2026. Hợp đồng 2.1.0 (không đổi).
+# Trước khi mở hai phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave37.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-008]
+title = "B-008 (trên máy): workflow bench run_text_eval (bench text-eval, hợp đồng 2.1.0): dịch tệp câu thử qua engine translate-text, ghi text_eval_manifest"
+allow = ["bench/**", "results/bench/b008_*"]
+
+[lanes.E-019]
+title = "E-019 (trên máy): engine translate-text: test output_path tương đối có thư mục (F1), test glossary_enabled=false"
+allow = ["engine/tests/**", "results/engine/e019_*"]
