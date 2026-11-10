@@ -1,0 +1,22 @@
+# Đợt 38 (TRÊN MÁY): v3 S1. B-009 (bench: score_text_eval, bench text-score) ∥ U-012 (ui: ghim phiên bản hợp đồng 2.2.0). Soạn 10/11/2026. Mở SAU KHI hợp đồng 2.2.0 đã duyệt, chép và commit.
+# Trước khi mở hai phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave38.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-009]
+title = "B-009 (trên máy): workflow bench score_text_eval (bench text-score, hợp đồng 2.2.0): chấm chrF++/COMET/thuật ngữ/thời gian trên kết quả text-eval; sửa F2 và ca chọn câu theo ngôn ngữ"
+allow = ["bench/**", "results/bench/b009_*"]
+
+[lanes.U-012]
+title = "U-012 (trên máy): đổi ghim phiên bản hợp đồng 2.1.0 → 2.2.0 trong ba tệp test của ui"
+allow = ["ui/**", "results/ui/u012_*"]

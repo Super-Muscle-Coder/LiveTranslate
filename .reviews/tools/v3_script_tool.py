@@ -9,7 +9,8 @@ Orchestrator tool: stdlib only, Python 3.10+. Not product code.
 exactly: sentence_id, language, genre, text, reference_translation,
 translation_target_lang, terms (list of {term, acceptable_translations});
 one sentence-level JSONL for scoring (sentences.jsonl, with topic/turn/ref_by); and
-eval_sentences.jsonl in the contract type text_eval_sentence (2.1.0) for bench text-eval. and one sentence-level JSONL for scoring.
+eval_sentences.jsonl in the contract type text_eval_sentence (2.1.0) for bench text-eval, and score_meta.jsonl
+(planned text_score_meta rows of contract 2.2.0, input of bench text-score).
 """
 from __future__ import annotations
 
@@ -114,7 +115,26 @@ def build(d: Path, out: Path) -> int:
             f.write(json.dumps({"sentence_id": f"{r['turn']}-{r['idx']}", "language": r["language"], "text": r["text"],
                                 "reference_translation": r["reference_translation"],
                                 "translation_target_lang": r["translation_target_lang"]}, ensure_ascii=False) + "\n")
-    print(f"wrote {len(by_topic)} turn files + sentences.jsonl ({len(sent_rows)} sentences) to {out}")
+    # text_score_meta (planned contract 2.2.0, input of bench text-score): one row per eval sentence, same order.
+    # owner_reference: true for lines marked ||* (rewritten by the owner). terms: only the turn's terms whose
+    # source form occurs in this sentence's source text (NFC, casefold), so terms_total counts what the sentence needs.
+    import unicodedata
+    fold = lambda s: unicodedata.normalize("NFC", s).casefold()
+    unmatched = 0
+    with (out / "score_meta.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+        for r in sent_rows:
+            terms = [x for x in r["terms"] if fold(x["source"]) in fold(r["text"])]
+            f.write(json.dumps({"sentence_id": f"{r['turn']}-{r['idx']}", "owner_reference": r["ref_by"] == "owner",
+                                "terms": [{"term": x["source"], "acceptable_translations": x["accepted"]} for x in terms]},
+                               ensure_ascii=False) + "\n")
+    seen = {(r["turn"], x["source"]) for r in sent_rows for x in r["terms"] if fold(x["source"]) in fold(r["text"])}
+    for r in sent_rows:
+        for x in r["terms"]:
+            if (r["turn"], x["source"]) not in seen:
+                unmatched += 1
+                seen.add((r["turn"], x["source"]))
+                print(f"warning: term '{x['source']}' of {r['turn']} occurs in no sentence of that turn")
+    print(f"wrote {len(by_topic)} turn files + sentences.jsonl ({len(sent_rows)} sentences) + score_meta.jsonl to {out}")
     return 0
 
 

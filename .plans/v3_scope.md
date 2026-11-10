@@ -7,7 +7,7 @@ Ngày 09/11/2026 · Orchestrator v3 cùng chủ dự án · Bản 1.0 · Trạng
 | # | Quyết định |
 |---|---|
 | D1 | v3 chỉ một trục: **chất lượng dịch** (vi↔en). Thêm ngôn ngữ/làn là v4. Mỗi phiên bản xây trên phần đã chắc của phiên bản trước. |
-| D2 | "Chất lượng" gồm: đúng nghĩa, tự nhiên, thuật ngữ nhất quán, câu không bị cắt vụn/lệch. Thêm **thử nghiệm dịch theo ngữ cảnh** (câu trước ảnh hưởng câu sau; trước hết các câu trước trong cùng một làn, câu của người kia là biến thể thứ hai nếu còn thời gian). |
+| D2 | "Chất lượng" gồm: đúng nghĩa, tự nhiên, hợp ngữ cảnh và mức trang trọng, thuật ngữ nhất quán, câu không bị cắt vụn/lệch. Thêm **thử nghiệm dịch theo ngữ cảnh** (câu trước ảnh hưởng câu sau; trước hết các câu trước trong cùng một làn, câu của người kia là biến thể thứ hai nếu còn thời gian). |
 | D3 | Được nới cấu hình để chọn công nghệ thoải mái, theo nguyên tắc "nới nhưng trong tầm kiểm soát, không phá thứ gì" (mục 6). |
 | D4 | Chủ dự án và Orchestrator **cùng chấm**. Khi hai bên lệch điểm: ghi cả hai điểm kèm lý do; chỉ số tự động là trọng tài phụ, không thay thế. |
 | D5 | Có **chặng 0** dọn nền nhỏ (≤ 3 việc), không tính vào tiêu chí hoàn thành. |
@@ -48,7 +48,7 @@ Ngưỡng số **đặt sau S1 và trước khi thử cải tiến**, ghi vào t
 ## 4. Cách chấm chung
 
 1. Chạy v2 và v3 trên cùng dữ liệu; xuất biên bản bằng "sao chép tất cả" của ứng dụng.
-2. **Mù:** trộn thứ tự A/B, che nhãn phiên bản; chấm từng câu theo thang 1-5 cho ba tiêu chí (đúng nghĩa, tự nhiên, thuật ngữ).
+2. **Mù:** trộn thứ tự A/B, che nhãn phiên bản; chấm từng câu theo thang 1-5 cho bốn tiêu chí (đúng nghĩa, tự nhiên khi nói, hợp ngữ cảnh và mức trang trọng, thuật ngữ); chi tiết ở `.plans/v3/eval_protocol.md` mục 2 (duyệt 10/11).
 3. Chấm độc lập rồi đối chiếu bất đồng (D4). Người xây dựng dễ chấm cao; Orchestrator cũng không trung lập, nên chỉ số tự động trên văn bản (COMET wmt22, chrF++) là đối trọng. Chỉ số chính: COMET, chrF++, chấm tay 1-5.
 4. Một giọng chỉ cho kết luận chắc về giọng đó; đánh giá dịch trên văn bản bù phần này.
 5. **Đã chốt 09/11 (chủ dự án duyệt hướng xử lý mâu thuẫn "chọn chỉ trên phần kiểm tra" vs "kiểm tra dùng một lần"):** "chọn biến thể chỉ dựa vào phần kiểm tra" xung đột với "phần kiểm tra dùng một lần". Cách xử lý đã duyệt: phần phát triển dùng để **loại biến thể kém rõ rệt và quyết định ứng viên**, nhưng tham chiếu của nó có thể lệch (D8) nên (a) chủ dự án tự viết lại ít nhất khoảng 30 câu mỗi chiều ở phần phát triển (như đã làm với D-1a) và thứ hạng được tính riêng trên tập con đó, thứ hạng hai tập lệch nhau thì tin tập con; (b) chấm tay mù không dùng tham chiếu; (c) phần kiểm tra chỉ chạy một lần ở cuối để **xác nhận** (C2, C3), không để chọn.

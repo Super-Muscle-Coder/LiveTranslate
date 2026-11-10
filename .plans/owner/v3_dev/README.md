@@ -21,6 +21,7 @@ Tất cả nhân vật, số liệu, tổ chức đều hư cấu.
 - `terms:` là thuật ngữ cần dịch nhất quán, các cách dịch chấp nhận được cách nhau bằng `/`.
 - Bản dịch tham chiếu do tôi soạn nháp (không dùng envit5 hay OPUS). Bạn **sửa trực tiếp** phần sau `||`.
 - Câu nào bạn tự viết lại hẳn thì đổi `||` thành `||*`. Mục tiêu: **ít nhất khoảng 30 câu mỗi hướng** (xem `v3_scope.md` mục 4.5). Xếp hạng chọn cấu hình sẽ dựa thêm vào tập con này vì nó không do mô hình soạn.
+- Khi viết lại bản dịch `||*`, viết như người Việt (hoặc Anh) thật sẽ nói trong tình huống đó, không dịch sát từng chữ: COMET so với tham chiếu, tham chiếu sách vở sẽ phạt bản dịch tự nhiên. Ví dụ: "Mình chuyển họp sang thứ Sáu được không?" tốt hơn "Bạn có phiền nếu chúng ta chuyển cuộc họp này sang thứ Sáu không?".
 - Sửa **câu nguồn** thoải mái nếu nghe không tự nhiên khi bạn đọc; sửa luôn bản tham chiếu tương ứng.
 - Đừng đổi tiêu đề `## tX-NN · ...` và đừng xóa `||`, công cụ đọc theo khuôn này.
 

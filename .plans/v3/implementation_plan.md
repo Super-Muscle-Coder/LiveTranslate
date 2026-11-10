@@ -45,7 +45,7 @@ Không làm ở v3: ui mới (đóng băng; ngoại lệ duy nhất có thể l�
 
 - Phiếu chạy M1 (`.plans/v3/runbook_m1.md`): lệnh đúng, máy yên, ghi CPU/RAM/phiên bản (quy ước 8), lặp ×3 cho số thời gian.
 - Phiếu Google (`.plans/v3/google_paste.md`): ~100 câu chọn bằng hạt giống cố định từ `eval_sentences.jsonl`, chủ dự án dán vào trang web, ghi ngày và phiên bản trang; chỉ chữ chủ dự án viết.
-- Công cụ dựng phiếu chấm mù (`.reviews/tools/v3_blind_sheet.py`): trộn thứ tự hệ, ẩn nhãn, xuất bảng chấm 1-5 ba tiêu chí + cột phân bổ lỗi; giải mã sau khi chấm xong.
+- Công cụ dựng phiếu chấm mù (`.reviews/tools/v3_blind_sheet.py`): trộn thứ tự hệ, ẩn nhãn, xuất bảng chấm 1-5 bốn tiêu chí (nghĩa, tự nhiên, hợp ngữ cảnh/trang trọng, thuật ngữ) + cột phân bổ lỗi; giải mã sau khi chấm xong.
 
 ## 4. Rủi ro và cách giữ
 
