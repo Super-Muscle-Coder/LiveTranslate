@@ -1,0 +1,19 @@
+# Đợt 39 (TRÊN MÁY, một làn): v3 S1. S-012 (scripts/baseline: tải, chuyển đổi và chạy NLLB-200-distilled-600M làm mốc so sánh). Soạn 10/11/2026. Hợp đồng 2.2.0 (không đổi).
+# Giấy phép NLLB đã được chủ dự án duyệt 10/11/2026 (.plans/v3/nllb_license_note.md); mở được ngay sau commit.
+# Trước khi mở phiên: git status --short trống, rồi
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave39.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-012]
+title = "S-012 (trên máy): scripts/baseline: tải NLLB-200-distilled-600M (ghim commit), chuyển sang CTranslate2 int8, chạy trên tệp câu thử, ghi thư mục lần chạy đúng khuôn text-eval để bench text-score chấm"
+allow = ["scripts/baseline/**", "results/survey/s012_*"]

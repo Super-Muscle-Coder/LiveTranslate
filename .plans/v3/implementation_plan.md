@@ -15,10 +15,10 @@ Bản 1.0 · 10/11/2026 · Orchestrator v3. Phạm vi và tiêu chí đã chốt
 |---|---|---|---|---|
 | ✅ 35 | U-010 ∥ S-011 | Chặng 0 | — | xong 09/11 |
 | ✅ 36 | E-018 ∥ U-011 | `engine translate-text`; ghim 2.1.0 | hợp đồng 2.1.0 | xong 09/11 |
-| **37** | **B-008 ∥ E-019** | B-008: workflow bench `run_text_eval` (`bench text-eval`). E-019: sửa F1 (test `output_path` tương đối có thư mục) + test `glossary_enabled=false` của `translate-text` | không | 1 ngày |
+| ✅ 37 | **B-008 ∥ E-019** | B-008: workflow bench `run_text_eval` (`bench text-eval`). E-019: sửa F1 (test `output_path` tương đối có thư mục) + test `glossary_enabled=false` của `translate-text` | không | xong 10/11 |
 | D | (chủ dự án) | Sửa kịch bản bộ phát triển, `||*` ≥ ~30 câu/chiều, `dt.py check-script`, thu âm (~15/11), dựng bộ dữ liệu bằng `dt.py build-manifest` | kịch bản | đến ~16/11 |
-| **38** | **B-009** (một mình) | Chấm điểm kết quả văn bản: COMET wmt22 + chrF++ cho `text_eval_manifest` (+ tập con `||*`, + bỏ/không bỏ câu đầu cho thời gian); cần **hợp đồng 2.2.0** (mở rộng `score_run` hoặc workflow chấm mới) | B-008; chủ dự án duyệt 2.2.0 | 1 ngày |
-| **39** | **B-010** (một mình, bench) | Mốc so sánh NLLB-200 (chỉ trong bench, giấy phép chỉ để so sánh), chạy trên `eval_sentences.jsonl`, cùng khuôn kết quả để B-009 chấm được. Google Translate: **không viết code**, chủ dự án dán tay ~100 câu theo phiếu (mục 3) | B-009; kiểm giấy phép NLLB đã ghi | 1 ngày |
+| ✅ 38 | **B-009 ∥ U-012** | Workflow bench `score_text_eval` (`bench text-score`, hợp đồng 2.2.0) + ghim ui 2.2.0 | B-008 | xong 10/11 |
+| **39** | **S-012** (một mình, `scripts/baseline`) | Mốc NLLB-200-distilled-600M (chỉ so sánh, CC-BY-NC): tải ghim commit, chuyển CT2 int8, chạy trên `eval_sentences.jsonl`, ghi thư mục lần chạy đúng khuôn `text-eval` để `bench text-score` chấm (không đổi hợp đồng; đổi từ "B-010 bench" vì NLLB cần PyTorch). Google: không viết code, chủ dự án dán tay theo `google_paste.md` | chủ dự án duyệt `nllb_license_note.md` | 4-5 giờ |
 | M1 | (người vận hành) | **Đo baseline S1** theo phiếu: A văn bản (`bench text-eval` ×2 chiều), B cả chuỗi (`bench run` trên âm thanh bộ phát triển, có sẵn), C NLLB + Google; chấm tay ~100 câu mù (phiếu chấm do Orchestrator dựng) | 38, 39, D | 2-3 ngày |
 | K | Orchestrator + chủ dự án | Phân bổ lỗi ASR/tách đoạn/dịch; **khóa ngưỡng C2, C3, tầng nâng cao**; chọn hướng cải tiến (ngữ cảnh / gói nâng cao / tách đoạn); nếu nhận dạng là nguyên nhân chính → chủ dự án quyết | M1 | 1-2 ngày |
 | **40+** | theo K | Cải tiến S2-S4 (mục 2) | K | ~3 tuần |
