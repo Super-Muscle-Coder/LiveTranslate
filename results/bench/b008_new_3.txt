@@ -1,0 +1,4 @@
+......................................................................................................................................................................................................B008-E2E vi->en: sentences=170 load_ms=469 wall_s=22.7 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=188
+B008-E2E en->vi: sentences=174 load_ms=390 wall_s=21.8 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=282
+.
+199 passed in 77.55s (0:01:17)

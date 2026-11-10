@@ -1,0 +1,8 @@
+Mutation: adapters.py ResultFile.problem_with: 'if not os.path.isabs(path):' -> 'if False:'. Expected: new F1 case RED (only it). Restored from backup; git status shows adapters.py unmodified.
+
+E       assert (200 == 400)
+
+E:\LiveTranslate\engine\tests\translate_live\test_text_translation.py:200: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/translate_live/test_text_translation.py::test_a_relative_path_with_a_real_folder_is_a_400_and_creates_nothing
+1 failed, 48 passed in 0.62s

@@ -1,0 +1,47 @@
+# Giá trị nội bộ của run_text_eval (B-008; không có trong hợp đồng, trừ hình dạng các kiểu chép từ data_schema.yaml 2.1.0
+# và quy tắc id). Main đọc tệp này và trao vào TextEvalConfig.
+
+engine_mode = "cli"                   # mọi lời gọi engine có `--mode cli`
+translate_command = "translate-text"
+import_command = "import-pack"
+details_max_chars = 200
+
+# Tên tệp trong thư mục lần chạy.
+sentences_copy_name = "sentences.jsonl"
+engine_order_name = "text_translation_order.json"
+result_name = "text_translation_result.json"
+manifest_name = "text_eval_manifest.json"
+environment_name = "environment.json"
+
+# run_id = <label>-r0-<yyyymmddThhmmss>, cùng quy tắc với run_replay (một lần chạy, repeat_index 0).
+run_id_repeat_infix = "-r0-"
+id_pattern = '^[a-z0-9._-]{1,64}$'
+language_pattern = '^[a-z]{2}$'
+id_max_chars = 64
+timestamp_chars = 15                  # độ dài 'yyyymmddThhmmss'
+min_mt_threads = 1
+
+# Hết hạn: nạp gói + từng câu; nhập một gói có hạn riêng.
+translate_base_timeout_s = 600
+translate_per_sentence_timeout_s = 30
+import_timeout_s = 900
+
+# Hình dạng tối thiểu của dữ liệu đọc vào / nhận từ engine.
+sentence_keys = ["sentence_id", "language", "text", "reference_translation", "translation_target_lang"]
+summary_keys = ["output_path", "sentence_count", "engine_version", "pack_ids", "load_ms"]
+result_keys = ["items", "engine_version", "pack_ids", "load_ms"]
+item_keys = ["index", "source", "translation", "translate_ms"]
+
+# environment.json (quy ước 8): thư viện của bench cần ghi phiên bản.
+environment_libraries = ["psutil", "numpy", "soxr", "ctranslate2", "sentencepiece"]
+
+[issue_codes]
+file_unreadable = "E_SENTENCES_UNREADABLE"
+line_shape = "E_LINE_SHAPE"
+id_format = "E_ID_FORMAT"
+duplicate_id = "E_DUPLICATE_SENTENCE_ID"
+language_format = "E_LANGUAGE_FORMAT"
+text_empty = "E_TEXT_EMPTY"
+reference_shape = "E_REFERENCE_SHAPE"
+target_mismatch = "E_TARGET_MISMATCH"
+no_sentence = "E_NO_SENTENCE_FOR_SOURCE"

@@ -49,11 +49,11 @@ def order(tmp_path: Path, dataset: Path, runs: list[Path], baseline: list[Path],
     return path
 
 
-def test_command_table_is_the_five_bench_commands():
-    # B-004 thêm run-ui (trước đó bốn lệnh).
+def test_command_table_is_the_six_bench_commands():
+    # B-004 thêm run-ui (trước đó bốn lệnh); B-008 thêm text-eval (hợp đồng 2.1.0).
     import main
 
-    assert set(main.CLI_COMMANDS) == {"build-pack", "validate-dataset", "run", "run-ui", "summarize"}
+    assert set(main.CLI_COMMANDS) == {"build-pack", "validate-dataset", "run", "run-ui", "summarize", "text-eval"}
 
 
 def test_environment_config_names_the_comet_python_and_model_directory():

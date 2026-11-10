@@ -60,6 +60,11 @@
 #   - content: >
 #       B-004 thêm lệnh con run-ui (--input <replay_order>) cùng khuôn với run: run_replay_router(context, with_browser=True) ráp BrowserFactory từ bảng [web] của workflows/run_replay/configs.toml (kênh, headless, khung, thời hạn, tên tiến trình trình duyệt) và trao cho Services; lệnh run không có BrowserFactory. playwright chỉ nạp lười trong BrowserSession.launch() (import main không nạp playwright, có test). Mã thoát theo bảng cli_exit_codes như các lệnh khác (502 -> 7).
 #     written_at: 2026-10-27
+#   - content: >
+#       B-008 thêm lệnh con text-eval (--input <text_eval_order.json> -> text_eval_manifest, một dòng JSON) cùng khuôn với run:
+#       run_text_eval_router(context) ráp TextEvalConfig (workflows/run_text_eval/configs.toml), EngineRunner riêng của workflow
+#       (không import run_replay, quy ước 3) trên cùng engine_command. Không BrowserFactory, không psutil/numpy lúc import.
+#     written_at: 2026-11-10
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -79,7 +84,8 @@ SHARED_VALUES_TOML = BENCH_DIR / "configs" / "shared_values.toml"
 BUILD_PACK_TOML = BENCH_DIR / "workflows" / "build_pack" / "configs.toml"
 VALIDATE_DATASET_TOML = BENCH_DIR / "workflows" / "validate_dataset" / "configs.toml"
 RUN_REPLAY_TOML = BENCH_DIR / "workflows" / "run_replay" / "configs.toml"
-SCORE_RUN_TOML = BENCH_DIR / "workflows" / "score_run" / "configs.toml"
+RUN_TEXT_EVAL_TOML = BENCH_DIR / "workflows" / "run_text_eval" / "configs.toml"
+SCORE_RUN_TOML =BENCH_DIR / "workflows" / "score_run" / "configs.toml"
 SCORE_RUN_NUMBER_WORDS_DIR = BENCH_DIR / "workflows" / "score_run" / "number_words"
 SUMMARIZE_RUNS_TOML = BENCH_DIR / "workflows" / "summarize_runs" / "configs.toml"
 REPO_ROOT = BENCH_DIR.parent
@@ -310,6 +316,30 @@ def summarize_command(args: list[str], context: BenchContext) -> tuple[int, dict
 
 
 CLI_COMMANDS["summarize"] = summarize_command
+
+
+def run_text_eval_router(context: BenchContext):
+    from workflows.run_text_eval.adapters import Clock, EngineRunner, EnvironmentProbe, EvalFiles, Notifier
+    from workflows.run_text_eval.entities import TextEvalConfig
+    from workflows.run_text_eval.routers import RunTextEvalRouter
+    from workflows.run_text_eval.services import RunTextEvalService
+
+    config = TextEvalConfig.from_toml(read_toml(RUN_TEXT_EVAL_TOML))
+    runner = EngineRunner(engine_command(context.engine_executable, context.repo_root))
+    service = RunTextEvalService(config, EvalFiles(), runner, Clock(), Notifier(), EnvironmentProbe())
+    return RunTextEvalRouter(service, config)
+
+
+def text_eval_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    """B-008 (v3 S1): dịch tệp câu thử bằng `engine translate-text`, ghi text_eval_manifest. Không chấm điểm."""
+    try:
+        order = parse_input_order(args, "bench text-eval")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return run_text_eval_router(context).run_cli(order)
+
+
+CLI_COMMANDS["text-eval"] = text_eval_command
 
 
 

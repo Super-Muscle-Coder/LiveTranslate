@@ -1,6 +1,6 @@
 # bench — hướng dẫn phát triển
 
-Layer bench của Live Translate: công cụ chạy riêng, **không vào bộ cài**. Workflow hiện có: `build_pack` (B-001, tạo gói ngôn ngữ dạng zip), `validate_dataset` và `run_replay` (B-002), `score_run` và `summarize_runs` (B-003, chấm điểm và so sánh các lần chạy). B-004 thêm lệnh `run-ui` (độ trễ tới lúc giao diện vẽ).
+Layer bench của Live Translate: công cụ chạy riêng, **không vào bộ cài**. Workflow hiện có: `run_text_eval` (B-008, `text-eval`, dịch tệp câu thử), `build_pack` (B-001, tạo gói ngôn ngữ dạng zip), `validate_dataset` và `run_replay` (B-002), `score_run` và `summarize_runs` (B-003, chấm điểm và so sánh các lần chạy). B-004 thêm lệnh `run-ui` (độ trễ tới lúc giao diện vẽ).
 
 ## Dựng venv (Python 3.11)
 
@@ -217,3 +217,32 @@ bench\.venv\Scripts\python bench\main.py summarize --input <summary_order>.json
 ```
 
 `replay_order`: `repeat_count = 4`, `clip_ids` là các đoạn `selection`, `pack_archives` là các zip của cấu hình đó, `tuning` tường minh. Bỏ thư mục `repeat_index = 0` (lần khởi động nguội) khi điền `run_dirs` và `baseline_run_dirs` của `summary_order`.
+
+## Lệnh `text-eval` (B-008, v3 S1: dịch tệp câu thử, không âm thanh)
+
+```
+bench\.venv\Scripts\python bench\main.py text-eval --input <text_eval_order>.json
+```
+
+Dịch các câu của một tệp câu thử bằng `engine translate-text` (hợp đồng 2.1.0) để đo riêng khâu dịch. **Không chấm điểm** (việc của phiên sau). Kết quả là một dòng JSON `text_eval_manifest` (mã thoát 0) hoặc `error_body` (400 → 2, 404 → 3, 422 → 5, 502 → 7). Không gọi mạng.
+
+Ví dụ `text_eval_order` (đúng bảy khóa, mọi đường dẫn tuyệt đối):
+
+```json
+{
+  "label": "v3-dev-envit5",
+  "sentences_path": "E:\LiveTranslate_work\script\eval_sentences.jsonl",
+  "direction": {"source_lang": "vi", "target_lang": "en"},
+  "mt_threads": 4,
+  "engine_data_root": "E:\LiveTranslate_work\engine_data",
+  "pack_archives": [],
+  "out_dir": "E:\LiveTranslate_work\out"
+}
+```
+
+- `sentences_path`: JSONL `text_eval_sentence`, sinh bằng `py -3.11 .reviews\tools\v3_script_tool.py build .plans\owner\v3_dev <thư_mục_ra>` (tệp `eval_sentences.jsonl`). Chỉ câu có `language` bằng `direction.source_lang` được dịch, theo thứ tự tệp; câu có tham chiếu thì `translation_target_lang` phải bằng `direction.target_lang` (không thì 422).
+- `pack_archives` rỗng = dùng gói đã có trong `engine_data_root`, không nhập gì. Có zip thì nhập tuần tự bằng `engine import-pack` vào chính `engine_data_root` (không thêm thư mục con theo `run_id`).
+- **Ràng buộc bốn gói:** `engine translate-text` đi đúng đường của phiên thật nên đòi đủ gói VAD và gói nhận dạng (ASR) của **ngôn ngữ nguồn** cùng gói dịch của chiều đó. Thiếu một gói thì engine trả 404 và bench trả **502 `ERR_ENGINE_FAILED`** với `details` `ERR_NOT_FOUND` và thông điệp nêu ràng buộc này. Với bốn gói của v2 (`vad-silero`, `asr-vi-zipformer`, `asr-en-parakeet`, `mt-envit5`) cả hai chiều chạy được.
+- Thư mục lần chạy `<out_dir>/<run_id>/` (`run_id` = `<label>-r0-<yyyymmddThhmmss>`, `label` tối đa 45 ký tự): `sentences.jsonl` (bản **chép** của tệp câu; manifest trỏ vào đây), `text_translation_order.json` (đơn đưa cho engine), `text_translation_result.json`, `text_eval_manifest.json`, `environment.json` (CPU, số nhân, RAM, Python, phiên bản thư viện, `engine_version`; tệp phụ, không phải kiểu của hợp đồng). Lỗi sau khi tạo thư mục thì thư mục lần chạy bị xóa, `engine_data_root` giữ nguyên.
+- Mã lỗi: 400 sai hình dạng đơn (kể cả thư mục cha của `engine_data_root`/`out_dir` không có); 404 thiếu `sentences_path` hoặc zip; 422 tệp câu sai (`details` ghi mã nội bộ như `E_LINE_SHAPE line 7`, không đường dẫn) hoặc không có câu nào của ngôn ngữ nguồn; 502 engine hỏng, hết hạn, tóm tắt hoặc tệp kết quả sai hình dạng.
+- Test: `tests/run_text_eval/` (engine giả `fakes/fake_engine.py`), `tests/contract/test_b008_contract.py`, `tests/main/test_main_b008.py`; cờ `e2e` (`tests/e2e/test_e2e_text_eval.py`, cần `LT_E2E=1` và `LT_PACK_ARCHIVES_DIR`) chạy engine thật trên tệp câu dựng từ kịch bản `v3_dev`, hai chiều.

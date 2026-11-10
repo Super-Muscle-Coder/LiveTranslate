@@ -1,0 +1,6 @@
+......................................................................................................................................................................................................B008-E2E vi->en: sentences=170 load_ms=500 wall_s=24.1 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=266
+B008-E2E en->vi: sentences=174 load_ms=437 wall_s=23.1 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=281
+......................................................................................................................................................................................................B008-E2E vi->en: sentences=170 load_ms=515 wall_s=24.2 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=219
+B008-E2E en->vi: sentences=174 load_ms=407 wall_s=22.7 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=297
+......................................................................................................................................................................................................B008-E2E vi->en: sentences=170 load_ms=469 wall_s=22.7 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=188
+B008-E2E en->vi: sentences=174 load_ms=390 wall_s=21.8 engine_version=0.1.0 pack_ids=['mt-envit5'] max_translate_ms=282

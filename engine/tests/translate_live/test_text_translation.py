@@ -191,6 +191,17 @@ def test_a_bad_order_is_a_400_before_any_port_is_called(tmp_path, name):
     assert not list(tmp_path.glob("*.json")) and not list(tmp_path.glob("*.tmp"))
 
 
+def test_a_relative_path_with_a_real_folder_is_a_400_and_creates_nothing(tmp_path, monkeypatch):
+    """F1 (audit wave36): đường dẫn tương đối có thư mục có thật vẫn bị từ chối vì không tuyệt đối, không phải vì thiếu thư mục."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "sub").mkdir()
+    h = Harness()
+    label, body = h.router.run_text_translation(order(tmp_path, output_path="sub/out.json"))
+    assert label == 400 and body["code"] == "ERR_VALIDATION" and "absolute" in f"{body['message']} {body['details']}"
+    assert h.timeline.names({"port", "log"}) == []
+    assert list((tmp_path / "sub").iterdir()) == [] and not (tmp_path / "out.json").exists()
+
+
 # ---- gói thiếu hoặc hỏng ----
 
 def test_missing_pack_route_is_404_and_nothing_is_written(tmp_path):

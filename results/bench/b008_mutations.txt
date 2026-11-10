@@ -1,0 +1,13 @@
+MUTATION: reverse the order of the selected sentences
+  exit=1 (CAUGHT)
+  1 failed, 17 passed in 6.96s
+  ['FAILED bench\\tests\\run_text_eval\\test_te_flow.py::test_only_sentences_of_the_source_language_are_translated_in_file_order']
+MUTATION: drop the source-language filter
+  exit=1 (CAUGHT)
+  1 failed in 0.50s
+  ['FAILED bench\\tests\\run_text_eval\\test_te_errors.py::test_a_wrong_engine_answer_is_502_with_a_short_reason[translate_fail-ERR_FAKE_FAILURE]']
+MUTATION: do not copy the sentences file into the run directory
+  exit=1 (CAUGHT)
+  1 failed, 20 passed in 11.41s
+  ['FAILED bench\\tests\\run_text_eval\\test_te_flow.py::test_the_sentences_file_is_copied_into_the_run_directory_and_the_manifest_points_at_the_copy']
+restored: True
