@@ -3,7 +3,8 @@
 Orchestrator tool: stdlib only, Python 3.10+. Not product code.
 
   python v3_script_tool.py check  <dir>
-  python v3_script_tool.py build  <dir> <out_dir>
+  python v3_script_tool.py hash   <dir>            (freeze: writes <dir>/SHA256SUMS.txt)
+  python v3_script_tool.py build  <dir> <out_dir>  (refuses if SHA256SUMS.txt missing or differs)
 
 `build` writes, per topic, a turn-level JSONL for dataset_tools (dt.py) with keys
 exactly: sentence_id, language, genre, text, reference_translation,
@@ -14,6 +15,7 @@ eval_sentences.jsonl in the contract type text_eval_sentence (2.1.0) for bench t
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -82,7 +84,46 @@ def check(d: Path) -> int:
     return 1 if bad else 0
 
 
+HASH_FILE = "SHA256SUMS.txt"
+
+
+def _digests(d: Path) -> dict[str, str]:
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(d.glob("topic*.md"))}
+
+
+def write_hashes(d: Path) -> int:
+    if check(d) != 0:
+        return 1
+    lines = [f"{h}  {n}" for n, h in _digests(d).items()]
+    (d / HASH_FILE).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print("\n".join(lines))
+    print(f"wrote {d / HASH_FILE}")
+    return 0
+
+
+def verify_hashes(d: Path) -> bool:
+    hf = d / HASH_FILE
+    if not hf.exists():
+        print(f"error: {hf} missing; run `hash` first (script must be frozen before build)")
+        return False
+    want = {}
+    for line in hf.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            h, n = line.split(None, 1)
+            want[n.strip()] = h
+    have = _digests(d)
+    if want != have:
+        for n in sorted(set(want) | set(have)):
+            if want.get(n) != have.get(n):
+                print(f"error: {n} differs from {HASH_FILE} (script changed after freeze)")
+        return False
+    print(f"hashes OK ({len(have)} files)")
+    return True
+
+
 def build(d: Path, out: Path) -> int:
+    if not verify_hashes(d):
+        return 1
     if check(d):
         return 1
     out.mkdir(parents=True, exist_ok=True)
@@ -142,6 +183,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == "check":
         sys.exit(check(Path(a[1])))
+    if len(a) == 2 and a[0] == "hash":
+        sys.exit(write_hashes(Path(a[1])))
     if len(a) == 3 and a[0] == "build":
         sys.exit(build(Path(a[1]), Path(a[2])))
     print(__doc__)

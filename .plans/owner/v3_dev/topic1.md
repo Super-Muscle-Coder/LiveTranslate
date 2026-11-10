@@ -6,10 +6,10 @@ Cách đọc tệp: mỗi lượt nói là một mục `## <mã lượt> · <ng�
 
 ## t1-01 · vi · Linh
 1. Chào anh Mark, cảm ơn anh đã dành thời gian cho buổi họp hôm nay. || Hi Mark, thank you for making time for today's meeting.
-2. Mình sẽ đi qua ba việc: tiến độ sprint, lỗi thanh toán và kế hoạch chuyển dữ liệu. || I'll go through three things: sprint progress, the payment bug, and the data migration plan.
-3. Sprint này nhóm đã hoàn thành mười bốn trong mười chín hạng mục. || The team finished fourteen of the nineteen items this sprint.
+2. Hôm nay chúng ta sẽ trao đổi ba nội dung chính: tiến độ sprint, lỗi thanh toán và kế hoạch chuyển dữ liệu. ||* Today we'll cover three main topics: sprint progress, the payment issue, and the data migration plan.
+3. Sprint này nhóm đã hoàn thành mười bốn trong tổng số mười chín hạng mục. ||* The team has completed fourteen of the nineteen items in this sprint.
 4. Năm hạng mục còn lại đều liên quan đến cổng thanh toán. || The remaining five all involve the payment gateway.
-5. Anh cứ ngắt lời nếu chỗ nào chưa rõ nhé. || Feel free to stop me if anything isn't clear.
+5. Đại khái tình hình hiện tại là như vậy, chi tiết hơn thì mình sẽ lần lượt trao đổi ở các phần tiếp theo. Trong suốt buổi làm việc, nếu anh có bất kỳ thắc mắc hay góp ý nào thì cứ thoải mái trao đổi nhé. ||* That's the overall picture for now. We'll go into the details as we move through each topic. Throughout the meeting, please feel free to ask questions or share any feedback at any time.
 terms: cổng thanh toán = payment gateway; sprint = sprint
 
 ## t1-02 · en · Mark
@@ -21,11 +21,11 @@ terms: cổng thanh toán = payment gateway; sprint = sprint
 terms: staging environment = môi trường staging / môi trường thử nghiệm; deploy = triển khai
 
 ## t1-03 · vi · Linh
-1. Bên mình cũng làm vậy, và thêm một bước kiểm tra tải trước khi triển khai. || We do the same, plus a load test before deployment.
-2. Lần gần nhất, hệ thống chịu được hai nghìn người dùng cùng lúc mà không bị chậm. || The last time, the system handled two thousand simultaneous users without slowing down.
-3. Nhưng lỗi thanh toán thì không xuất hiện trong lần kiểm tra đó. || But the payment bug didn't show up in that test.
-4. Nó chỉ xảy ra khi người dùng nhấn thanh toán hai lần liên tiếp. || It only happens when a user clicks pay twice in a row.
-5. Lúc đó hệ thống tính tiền hai lần cho cùng một đơn hàng. || In that case the system charges twice for the same order.
+1. Bên mình cũng làm tương tự, nhưng có bổ sung thêm một bước kiểm tra tải trước khi triển khai. ||* We do the same, but we also run a load test before deployment.
+2. Trong lần kiểm tra gần nhất, hệ thống vẫn hoạt động ổn định với hai nghìn người dùng đồng thời. ||* During the most recent test, the system handled two thousand concurrent users without any noticeable slowdown.
+3. Tuy nhiên, lỗi thanh toán lại không xuất hiện trong lần kiểm tra đó. ||* However, the payment bug didn't show up during that test.
+4. Lỗi này chỉ xảy ra khi người dùng nhấn thanh toán hai lần liên tiếp. ||* It only occurs when a user clicks the payment button twice in succession.
+5. Khi đó, hệ thống sẽ tính tiền hai lần cho cùng một đơn hàng. ||* In that case, the system charges the customer twice for the same order.
 terms: kiểm tra tải = load test; lỗi thanh toán = payment bug / payment error
 
 ## t1-04 · en · Mark
@@ -37,11 +37,11 @@ terms: kiểm tra tải = load test; lỗi thanh toán = payment bug / payment e
 terms: idempotency check = kiểm tra idempotency / kiểm tra tính lũy đẳng; unique key = khóa duy nhất; refund = hoàn tiền
 
 ## t1-05 · vi · Linh
-1. Theo nhật ký, có bốn mươi bảy đơn bị tính trùng trong ba ngày. || According to the logs, forty-seven orders were charged twice over three days.
-2. Chúng mình đã hoàn tiền cho tất cả, nên khách hàng không phải làm gì thêm. || We've refunded all of them, so customers don't need to do anything else.
-3. Điều mình lo hơn là lỗi này có thể quay lại khi bản mới ra mắt. || What worries me more is that the bug could come back when the new version launches.
-4. Bản phát hành ba chấm hai dự kiến lên vào thứ Bảy tuần này. || Release 3.2 is scheduled to go live this Saturday.
-5. Anh nghĩ chúng ta nên hoãn không? || Do you think we should postpone it?
+1. Theo nhật ký hệ thống, có bốn mươi bảy đơn hàng bị tính trùng trong vòng ba ngày. ||* According to the system logs, forty-seven orders were charged twice over a three-day period.
+2. Chúng mình đã hoàn tiền cho tất cả các trường hợp này, nên khách hàng không cần làm gì thêm. ||* We've already refunded all of those cases, so our customers don't need to take any further action.
+3. Điều mình lo hơn là lỗi này có thể tái diễn khi bản mới ra mắt. ||* What concerns me more is that this issue could resurface when the new release goes live.
+4. Trong khi đó, bản phát hành 3.2 dự kiến sẽ lên vào thứ Bảy tuần này. ||* Meanwhile, Release 3.2 is scheduled to go live this Saturday.
+5. Anh nghĩ chúng ta có nên cân nhắc hoãn lại không? ||* Do you think we should consider postponing it?
 terms: bản phát hành = release; hoàn tiền = refund
 
 ## t1-06 · en · Mark
@@ -53,11 +53,11 @@ terms: bản phát hành = release; hoàn tiền = refund
 terms: rollback plan = kế hoạch hoàn tác / kế hoạch rollback
 
 ## t1-07 · vi · Linh
-1. Có, kế hoạch hoàn tác nằm trong tài liệu chuyển dữ liệu mà nhóm vừa viết xong. || Yes, the rollback plan is in the migration document the team just finished.
-2. Nếu có sự cố, chúng mình khôi phục bản sao lưu trong vòng ba mươi phút. || If something goes wrong, we restore the backup within thirty minutes.
-3. Việc chuyển dữ liệu bắt đầu lúc hai mươi hai giờ và dự kiến kéo dài hai tiếng. || The data migration starts at 22:00 and is expected to take two hours.
-4. Trong thời gian đó, trang web sẽ ở chế độ bảo trì. || During that time, the website will be in maintenance mode.
-5. Anh thấy khung giờ này ổn chưa? || Does that time window work for you?
+1. Có, kế hoạch hoàn tác đã được đưa vào tài liệu chuyển dữ liệu mà nhóm mình vừa hoàn thiện. ||* Yes, the rollback plan is included in the migration document the team has just completed.
+2. Theo đó, nếu xảy ra sự cố, chúng mình có thể khôi phục từ bản sao lưu trong vòng ba mươi phút. ||* According to the plan, if anything goes wrong, we can restore from the backup within thirty minutes.
+3. Về thời gian thực hiện, việc chuyển dữ liệu sẽ bắt đầu lúc hai mươi hai giờ và dự kiến kéo dài khoảng hai tiếng. ||* As for the timeline, the data migration will begin at 22:00 and is expected to take around two hours.
+4. Trong khoảng thời gian đó, trang web sẽ được chuyển sang chế độ bảo trì. ||* During that period, the website will be placed in maintenance mode.
+5. Với khung thời gian như vậy, anh thấy đã phù hợp chưa? ||* Does that time window work for you?
 terms: kế hoạch hoàn tác = rollback plan; bản sao lưu = backup
 
 ## t1-08 · en · Mark
@@ -69,11 +69,11 @@ terms: kế hoạch hoàn tác = rollback plan; bản sao lưu = backup
 terms: on call = trực / trực ca; database = cơ sở dữ liệu
 
 ## t1-09 · vi · Linh
-1. Cảm ơn anh, mình rất trân trọng điều đó. || Thank you, I really appreciate that.
-2. Hiện có Hùng và Mai trực chính, còn mình là người dự phòng. || Right now Hung and Mai are the primary on-call engineers, and I'm the backup.
-3. Nếu anh tham gia thì tốt quá. || It would be great if you could join.
-4. Mình sẽ gửi liên kết cuộc họp và danh sách số điện thoại khẩn cấp vào chiều nay. || I'll send the meeting link and the emergency contact list this afternoon.
-5. Còn về phần kiểm thử, chúng mình cần thêm một ngày nữa. || As for testing, we need one more day.
+1. Cảm ơn anh, mình thực sự rất trân trọng sự hỗ trợ đó. ||* Thank you, I really appreciate that support.
+2. Hiện tại Hùng và Mai sẽ là hai người trực chính, còn mình sẽ phụ trách vai trò dự phòng. ||* At the moment, Hung and Mai will be the primary on-call engineers, while I'll serve as the backup.
+3. Nếu anh có thể tham gia cùng thì càng tốt quá. ||* It would be even better if you could join us as well.
+4. Chiều nay mình sẽ gửi liên kết cuộc họp cùng danh sách các số điện thoại khẩn cấp để mọi người tiện theo dõi. ||* This afternoon, I'll send out the meeting link along with the emergency contact list so everyone has it handy.
+5. Còn liên quan đến phần kiểm thử, chúng mình sẽ cần thêm khoảng một ngày nữa để hoàn tất. ||* As for testing, we'll need about one more day to finish everything.
 
 ## t1-10 · en · Mark
 1. One more day is fine, as long as it's before Thursday. || Thêm một ngày thì được, miễn là trước thứ Năm.
@@ -81,7 +81,7 @@ terms: on call = trực / trực ca; database = cơ sở dữ liệu
 3. By the way, has anyone reviewed the pull request for the unique key? || À mà, đã có ai xem xét pull request cho khóa duy nhất chưa?
 4. I can take a look tonight if you send me the link. || Nếu chị gửi liên kết thì tối nay tôi có thể xem qua.
 5. Fresh eyes usually catch things the author misses. || Người nhìn bằng con mắt mới thường phát hiện những điều tác giả bỏ sót.
-terms: pull request = pull request / yêu cầu hợp nhất; code freeze = đóng băng mã nguồn
+terms: pull request = pull request / yêu cầu hợp nhất
 
 ## t1-11 · vi · Linh
 1. Mình sẽ gửi liên kết ngay sau cuộc họp này. || I'll send the link right after this meeting.
@@ -110,11 +110,11 @@ terms: token = mã thông báo / token; refresh = làm mới
 5. Please remind your team to remove the test accounts before the release. || Nhờ chị nhắc nhóm xóa các tài khoản thử nghiệm trước khi phát hành.
 
 ## t1-15 · vi · Linh
-1. Hay quá, mình ghi lại rồi. || Great, I've noted it down.
+1. Rất tốt, mình ghi lại rồi. ||* Great, I've noted it down.
 2. Tài khoản thử nghiệm thì chúng mình xóa bằng một tập lệnh vào sáng thứ Sáu. || We delete the test accounts with a script on Friday morning.
 3. Sau đó có một người khác kiểm tra lại, để không bỏ sót tài khoản nào. || Then someone else double-checks, so no account is missed.
 4. Còn một vấn đề nhỏ về giao diện: nút thanh toán chưa bị khóa sau khi nhấn. || There's also a small interface issue: the pay button isn't disabled after it's clicked.
-5. Đó chính là nguyên nhân khiến khách nhấn hai lần. || That's exactly why customers click twice.
+5. Đó cũng chính là nguyên nhân khiến khách nhấn hai lần. ||* That's exactly why customers click twice.
 
 ## t1-16 · en · Mark
 1. Then fix that first. || Vậy hãy sửa việc đó trước.
@@ -127,6 +127,7 @@ terms: token = mã thông báo / token; refresh = làm mới
 2. Phần khóa duy nhất ở máy chủ thì cần khoảng hai ngày, kể cả kiểm thử. || The unique key on the server needs about two days, including testing.
 3. Vậy là kịp trước hạn đóng băng mã nguồn vào thứ Năm. || So we'll make it before the code freeze on Thursday.
 4. Mình sẽ cập nhật bảng công việc ngay hôm nay. || I'll update the task board today.
+terms: đóng băng mã nguồn = code freeze
 
 ## t1-18 · en · Mark
 1. Perfect. Let's also agree on how we tell customers about the maintenance window. || Tuyệt. Chúng ta cũng nên thống nhất cách thông báo cho khách hàng về khung giờ bảo trì.
@@ -135,10 +136,10 @@ terms: token = mã thông báo / token; refresh = làm mới
 4. We don't want to alarm everyone for a two-hour job. || Chúng ta không muốn làm mọi người hoang mang chỉ vì một việc kéo dài hai tiếng.
 
 ## t1-19 · vi · Linh
-1. Mình đồng ý, thông báo ngắn gọn sẽ tốt hơn. || I agree, a short notice is better.
-2. Nhóm chăm sóc khách hàng sẽ soạn nội dung, mình sẽ duyệt trước khi gửi. || The customer care team will write the content, and I'll approve it before it goes out.
-3. Vậy là chúng ta đã chốt xong ba việc chính. || So we've settled the three main items.
-4. Cảm ơn anh Mark rất nhiều, buổi họp hôm nay rất hữu ích. || Thank you very much, Mark, today's meeting was very useful.
+1. Mình đồng ý, thông báo ngắn gọn và đúng trọng tâm sẽ phù hợp hơn. ||* I agree. A short and focused notice would be more appropriate.
+2. Nhóm chăm sóc khách hàng sẽ phụ trách soạn nội dung, còn mình sẽ rà soát và duyệt lần cuối trước khi gửi đi. ||* The customer support team will prepare the message, and I'll review and approve it before it goes out.
+3. Như vậy là chúng ta đã thống nhất xong cả ba đầu việc chính của buổi họp hôm nay. ||* That means we've now aligned on all three key items from today's meeting.
+4. Một lần nữa cảm ơn anh Mark vì những góp ý rất hữu ích, buổi trao đổi hôm nay thực sự giúp mình nhìn rõ các rủi ro và việc cần ưu tiên. ||* Thanks again, Mark, for all the valuable input. Today's discussion really helped clarify the risks and priorities.
 
 ## t1-20 · en · Mark
 1. Likewise, Linh. This was a productive session. || Tôi cũng vậy, chị Linh. Buổi làm việc hôm nay rất hiệu quả.

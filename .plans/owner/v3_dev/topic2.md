@@ -27,7 +27,7 @@ terms: thủ tục nhận phòng = check-in; hộ chiếu = passport
 
 ## t2-04 · vi · Thảo
 1. Dạ được ạ, em sẽ nhờ nhân viên cất hành lý và gắn thẻ tên cho chị. || Of course, I'll ask a staff member to store your luggage and tag it.
-2. Quán cà phê ở ngay sảnh bên trái, chị cứ dùng thoải mái. || The café is right there in the lobby on the left, please help yourself.
+2. Quán cà phê nằm ngay bên trái sảnh chính ạ, chị có thể ghé đó nghỉ ngơi trong lúc chờ phòng. ||* The café is right beside the main lobby, and you're welcome to relax there while waiting for your room.
 3. Khi phòng xong, em sẽ nhắn tin vào điện thoại của chị nhé. || When the room is ready, I'll send a message to your phone.
 4. Nhân tiện, bữa sáng đã được tính trong giá phòng của chị. || By the way, breakfast is included in your room rate.
 5. Nhà hàng ở tầng hai, mở cửa từ sáu giờ rưỡi đến mười giờ. || The restaurant is on the second floor and is open from 6:30 to 10:00.
@@ -42,7 +42,7 @@ terms: bữa sáng = breakfast; sảnh = lobby
 ## t2-06 · vi · Thảo
 1. Mật khẩu Wi-Fi được in trên thẻ phòng của chị ạ. || The Wi-Fi password is printed on your room card.
 2. Khách sạn có xe đưa đón sân bay, giá hai trăm năm mươi nghìn đồng một người. || The hotel has an airport shuttle for two hundred and fifty thousand dong per person.
-3. Nếu chuyến bay lúc tám giờ tối thì xe nên rời khách sạn lúc năm giờ chiều. || If your flight is at eight in the evening, the shuttle should leave the hotel at five in the afternoon.
+3. Với chuyến bay lúc tám giờ tối thì em khuyến nghị mình đi xe lúc năm giờ chiều để có thời gian làm thủ tục ạ. ||* For an 8 PM flight, I'd recommend taking the shuttle at 5 PM so you'll have enough time for the airport check-in procedures.
 4. Chị muốn em đặt xe trước luôn không ạ? || Would you like me to book it in advance?
 terms: xe đưa đón sân bay = airport shuttle
 
@@ -55,7 +55,7 @@ terms: xe đưa đón sân bay = airport shuttle
 1. Trả phòng muộn thì tùy tình trạng phòng hôm đó ạ. || Late checkout depends on room availability that day.
 2. Giờ trả phòng tiêu chuẩn là mười hai giờ trưa. || Standard checkout time is twelve noon.
 3. Chị có thể trả muộn đến hai giờ chiều mà không mất phí. || You can check out as late as two in the afternoon at no charge.
-4. Sau hai giờ, khách sạn sẽ tính thêm nửa giá phòng, nên chị cân nhắc nhé. || After two, the hotel charges half the room rate, so please keep that in mind.
+4. Sau hai giờ chiều thì khách sạn sẽ áp dụng phụ thu bằng nửa giá phòng, nên em thông tin để chị tiện sắp xếp ạ. ||* After 2 PM, the hotel applies an additional charge equal to half the room rate, so I just wanted to let you know for planning purposes.
 5. Em sẽ ghi chú vào hồ sơ để chị khỏi phải hỏi lại. || I'll note it on your file so you don't have to ask again.
 terms: trả phòng = checkout / check out
 
@@ -94,7 +94,7 @@ terms: báo thức = wake-up call
 ## t2-14 · vi · Thảo
 1. Dạ, em kiểm tra lại ngay cho chị ạ. || Of course, let me check that for you right away.
 2. Em xin lỗi, nhân viên dọn phòng đã ghi nhầm vào phòng của chị. || I'm sorry, the housekeeper recorded it to your room by mistake.
-3. Em xóa khoản đó ngay, tổng tiền còn lại là bốn triệu bảy trăm nghìn đồng cho bốn đêm. || I'll remove that charge now; the remaining total is 4,700,000 dong for four nights.
+3. Em đã điều chỉnh lại hóa đơn cho chị rồi ạ, tổng chi phí còn lại là bốn triệu bảy trăm nghìn đồng cho bốn đêm lưu trú. ||* I've corrected the bill for you, and the remaining total is 4,700,000 dong for your four-night stay.
 4. Chị thanh toán bằng thẻ hay tiền mặt ạ? || Will you be paying by card or cash?
 
 ## t2-15 · en · Hayes
@@ -117,7 +117,7 @@ terms: đồ thất lạc = lost and found
 ## t2-18 · vi · Thảo
 1. Dạ được ạ, em sẽ gửi vali của chị ở quầy hành lý, hoàn toàn miễn phí. || Certainly, I'll keep your suitcase at the luggage desk, free of charge.
 2. Xe đưa đón sẽ đến cổng chính lúc năm giờ chiều. || The shuttle will arrive at the main entrance at five in the afternoon.
-3. Nếu chị quay lại muộn hơn, chị cứ gọi cho em, em sẽ nhờ tài xế đợi thêm mười phút. || If you're back later than that, call me and I'll ask the driver to wait ten more minutes.
+3. Trong trường hợp chị về trễ hơn dự kiến thì cứ gọi cho em nhé, em sẽ trao đổi với tài xế để hỗ trợ chị tốt nhất có thể. ||* If you happen to return later than expected, just give me a call and I'll coordinate with the driver to assist you as best as possible.
 4. Chị nhớ mang theo thẻ ngân hàng và hộ chiếu nhé. || Please remember to take your bank card and passport.
 
 ## t2-19 · en · Hayes
@@ -128,6 +128,6 @@ terms: đồ thất lạc = lost and found
 
 ## t2-20 · vi · Thảo
 1. Dạ, chị chu đáo quá ạ. || Oh, that's very thoughtful of you.
-2. Em có sẵn phiếu góp ý ở quầy, chị điền vài dòng là được. || I have feedback cards at the desk, you just need to write a few lines.
-3. Chúc chị có một buổi đi dạo thật vui và một chuyến bay bình an. || Have a lovely walk and a safe flight.
+2. Em có sẵn phiếu góp ý ở quầy ạ, nếu chị có thời gian thì chia sẻ vài dòng cảm nhận giúp khách sạn nhé. ||* We have feedback cards available at the front desk. If you have a moment, we'd really appreciate a few comments about your stay.
+3. Chúc chị có khoảng thời gian thật thư giãn trên bãi biển và một chuyến bay thật thuận lợi ạ. ||* I hope you enjoy a relaxing walk along the beach and have a smooth and pleasant flight home.
 4. Hẹn gặp lại chị ở khách sạn Vịnh Sen nhé. || We hope to see you again at the Sen Bay Hotel.

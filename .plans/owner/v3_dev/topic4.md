@@ -100,7 +100,7 @@ terms: islanding = tách lưới; inverter = bộ biến tần; essential circui
 2. Sodium is far more abundant than lithium, so the raw material cost could be much lower. || Natri dồi dào hơn lithium rất nhiều, nên chi phí nguyên liệu có thể thấp hơn nhiều.
 3. Their energy density is currently about thirty percent lower, which makes them better suited for stationary storage than for electric vehicles. || Mật độ năng lượng của chúng hiện thấp hơn khoảng ba mươi phần trăm, khiến chúng phù hợp với lưu trữ tại chỗ hơn là xe điện.
 4. There are also flow batteries, which keep the energy in liquid tanks and can be scaled up simply by adding bigger tanks. || Cũng có pin dòng chảy, giữ năng lượng trong các bể chứa chất lỏng và có thể mở rộng quy mô đơn giản bằng cách thêm bể lớn hơn.
-terms: sodium-ion battery = pin natri-ion; energy density = mật độ năng lượng; flow battery = pin dòng chảy
+terms: sodium-ion batteries = pin natri-ion; energy density = mật độ năng lượng; flow batteries = pin dòng chảy
 
 ## t4-15 · vi · Hoa
 1. Thưa tiến sĩ, với một quốc gia nhiều nắng như Việt Nam, đâu là bước đầu tiên hợp lý? || Doctor, for a sunny country like Vietnam, what is a sensible first step?
