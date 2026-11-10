@@ -31,8 +31,10 @@ from pathlib import PureWindowsPath
 
 from .adapters import Clock, EngineRunner, EnvironmentProbe, EvalFiles, Notifier
 from .entities import (
+    DIRECTION_KEYS,
     ENGINE_ORDER_KEYS,
     MANIFEST_KEYS,
+    Direction,
     EngineFailed,
     EngineResult,
     EngineSummary,
@@ -92,6 +94,32 @@ class RunTextEvalService:
         except BaseException:
             self._files.remove_tree(run_dir)
             raise
+
+    # ------------------------------------------------------------------ read_manifest (in_process, v2.2.0)
+    def read_manifest(self, run_dir: str) -> TextEvalManifest:
+        """Đọc text_eval_manifest của một lần chạy. Không có tệp -> EvalNotFound (404); sai hình dạng -> ValueError."""
+        raw = self._files.read_bytes(os.path.join(run_dir, self._c.manifest_name))
+        if raw is None:
+            raise EvalNotFound("text eval manifest not found", self._c.manifest_name)
+        return self._manifest_from(json.loads(raw.decode("utf-8-sig")))
+
+    @staticmethod
+    def _manifest_from(data: object) -> TextEvalManifest:
+        if not isinstance(data, dict) or set(data) != set(MANIFEST_KEYS):
+            raise ValueError("text_eval_manifest has wrong keys")
+        direction = data["direction"]
+        if not isinstance(direction, dict) or set(direction) != set(DIRECTION_KEYS)                 or not all(isinstance(direction[k], str) for k in DIRECTION_KEYS):
+            raise ValueError("text_eval_manifest direction is wrong")
+        strings = ("run_id", "label", "sentences_path", "result_path", "engine_version")
+        ids, packs = data["sentence_ids"], data["pack_ids"]
+        if not all(isinstance(data[k], str) for k in strings) or not is_int(data["load_ms"])                 or not is_int(data["started_wall_ms"])                 or not isinstance(ids, list) or not all(isinstance(x, str) for x in ids)                 or not isinstance(packs, list) or not all(isinstance(x, str) for x in packs):
+            raise ValueError("text_eval_manifest values are wrong")
+        return TextEvalManifest(
+            run_id=data["run_id"], label=data["label"], direction=Direction(direction["source_lang"], direction["target_lang"]),
+            sentences_path=data["sentences_path"], sentence_ids=tuple(ids), result_path=data["result_path"],
+            engine_version=data["engine_version"], pack_ids=tuple(packs), load_ms=data["load_ms"],
+            started_wall_ms=data["started_wall_ms"],
+        )
 
     # ------------------------------------------------------------------ Việc 1 (phần tồn tại của tệp)
     def _check_order(self, order: TextEvalOrder) -> None:

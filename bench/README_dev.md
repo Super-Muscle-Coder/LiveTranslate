@@ -1,6 +1,6 @@
 # bench — hướng dẫn phát triển
 
-Layer bench của Live Translate: công cụ chạy riêng, **không vào bộ cài**. Workflow hiện có: `run_text_eval` (B-008, `text-eval`, dịch tệp câu thử), `build_pack` (B-001, tạo gói ngôn ngữ dạng zip), `validate_dataset` và `run_replay` (B-002), `score_run` và `summarize_runs` (B-003, chấm điểm và so sánh các lần chạy). B-004 thêm lệnh `run-ui` (độ trễ tới lúc giao diện vẽ).
+Layer bench của Live Translate: công cụ chạy riêng, **không vào bộ cài**. Workflow hiện có: `run_text_eval` (B-008, `text-eval`, dịch tệp câu thử) và `score_text_eval` (B-009, `text-score`, chấm điểm lần chạy đó), `build_pack` (B-001, tạo gói ngôn ngữ dạng zip), `validate_dataset` và `run_replay` (B-002), `score_run` và `summarize_runs` (B-003, chấm điểm và so sánh các lần chạy). B-004 thêm lệnh `run-ui` (độ trễ tới lúc giao diện vẽ).
 
 ## Dựng venv (Python 3.11)
 
@@ -246,3 +246,31 @@ Ví dụ `text_eval_order` (đúng bảy khóa, mọi đường dẫn tuyệt đ
 - Thư mục lần chạy `<out_dir>/<run_id>/` (`run_id` = `<label>-r0-<yyyymmddThhmmss>`, `label` tối đa 45 ký tự): `sentences.jsonl` (bản **chép** của tệp câu; manifest trỏ vào đây), `text_translation_order.json` (đơn đưa cho engine), `text_translation_result.json`, `text_eval_manifest.json`, `environment.json` (CPU, số nhân, RAM, Python, phiên bản thư viện, `engine_version`; tệp phụ, không phải kiểu của hợp đồng). Lỗi sau khi tạo thư mục thì thư mục lần chạy bị xóa, `engine_data_root` giữ nguyên.
 - Mã lỗi: 400 sai hình dạng đơn (kể cả thư mục cha của `engine_data_root`/`out_dir` không có); 404 thiếu `sentences_path` hoặc zip; 422 tệp câu sai (`details` ghi mã nội bộ như `E_LINE_SHAPE line 7`, không đường dẫn) hoặc không có câu nào của ngôn ngữ nguồn; 502 engine hỏng, hết hạn, tóm tắt hoặc tệp kết quả sai hình dạng.
 - Test: `tests/run_text_eval/` (engine giả `fakes/fake_engine.py`), `tests/contract/test_b008_contract.py`, `tests/main/test_main_b008.py`; cờ `e2e` (`tests/e2e/test_e2e_text_eval.py`, cần `LT_E2E=1` và `LT_PACK_ARCHIVES_DIR`) chạy engine thật trên tệp câu dựng từ kịch bản `v3_dev`, hai chiều.
+
+## Lệnh `text-score` (B-009, v3 S1: chấm điểm một lần chạy `text-eval`)
+
+```
+bench\.venv\Scripts\python bench\main.py text-score --input <text_score_order>.json
+```
+
+Chấm một thư mục lần chạy của `text-eval` trên chữ đúng (hợp đồng 2.2.0): chrF++ và COMET mức câu, thuật ngữ đúng, thống kê cả lần chạy và riêng các câu chủ dự án tự viết lại, thời gian dịch có và không có câu đầu. Kết quả là một dòng JSON `text_score` (mã thoát 0; cảnh báo ra stderr) **và** tệp `<run_dir>/text_score.json` (ghi tạm rồi đổi tên; chấm lại cùng lần chạy thì ghi đè). Lỗi: 400 → 2, 404 → 3, 422 → 5. Không gọi mạng.
+
+Ví dụ `text_score_order` (đúng hai khóa, cả hai đường dẫn tuyệt đối):
+
+```json
+{
+  "run_dir": "E:\LiveTranslate_work\out\v3-dev-envit5-r0-20261110t101500",
+  "meta_path": "E:\LiveTranslate_work\script\score_meta.jsonl"
+}
+```
+
+- `run_dir`: thư mục lần chạy do `text-eval` tạo (phải có `text_eval_manifest.json`; không có thì 404). Bench đọc manifest qua `read_text_eval_manifest` của `run_text_eval`, rồi đọc bản chép tệp câu và `text_translation_result.json` mà manifest trỏ tới.
+- `meta_path`: JSONL `text_score_meta` (`sentence_id`, `owner_reference`, `terms`), sinh cùng lúc với tệp câu bằng `py -3.11 .reviews\tools\v3_script_tool.py build .plans\owner\v3_dev <thư_mục_ra>` (tệp `score_meta.jsonl`). Meta chứa **cả hai chiều**: dòng của câu không thuộc lần chạy bị bỏ qua (một dòng `note:` ra stderr), nhưng mọi dòng đều được kiểm hình dạng; câu của lần chạy thiếu dòng meta là 422.
+- **Ghép theo `sentence_id`** (`sentence_ids[index]` của manifest), không theo vị trí. Thứ tự trong kết quả là thứ tự `index`.
+- **Thang điểm:** `chrf_plus_plus` thang **0-100** (sacrebleu `CHRF(word_order=2)`, mức câu, đúng như `score_run`), `comet` thang **[0, 1]** (`Unbabel/wmt22-comet-da`, CPU, cả lô một lần trong tiến trình con của `bench\comet\.venv`). Cả hai là `null` khi câu không có `reference_translation`. Điểm mức bộ là trung bình điểm câu bỏ `null`.
+- `terms_total` = số thuật ngữ của câu trong meta; `terms_correct` = số thuật ngữ mà bản dịch chứa một cách dịch chấp nhận (NFC, không phân biệt hoa thường).
+- `owner_rewritten`: thống kê riêng các câu `owner_reference` true của lần chạy; `null` nếu không có câu nào.
+- `translate_ms_without_first` bỏ câu có `index` 0 **của cả lần chạy**, không phải câu đầu của tập con (tập con không chứa index 0 giữ nguyên mọi mẫu). `percentile_pair`: p95 theo thứ hạng gần nhất (như `score_run`); không còn mẫu nào thì toàn 0 với `sample_count` 0.
+- `comet_model` = `Unbabel/wmt22-comet-da@<commit>` (commit đọc từ siêu dữ liệu tải mô hình; không đọc được thì chỉ tên).
+- Mã `422` có `details` như `E_META_MISSING t1-3`, `E_RESULT_SHAPE item 4`, `E_SENTENCE_SHAPE line 7` (mã nội bộ, không chứa chữ của câu hay đường dẫn đầy đủ). `404` khi thiếu manifest, `meta_path`, hoặc thư mục mô hình COMET (`comet_model_dir`, chỉ khi có câu cần chấm). Con COMET lỗi thì 500 như `score_run`.
+- Test: `tests/score_text_eval/` (COMET giả, lần chạy tổng hợp dựng tay, chrF++ tính tay), `tests/contract/test_b009_contract.py`, `tests/main/test_main_b009.py`, `tests/run_text_eval/test_te_read_manifest.py`; cờ `e2e` (`tests/e2e/test_e2e_text_score.py`, cần `LT_E2E=1`, `LT_PACK_ARCHIVES_DIR`, COMET theo `bench.toml`) chạy `text-eval` rồi `text-score` thật trên bộ `v3_dev`, hai chiều.

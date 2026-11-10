@@ -1,0 +1,47 @@
+# Giá trị nội bộ của score_text_eval (B-009; không có trong hợp đồng, trừ hình dạng các kiểu chép từ data_schema.yaml 2.2.0).
+# Main đọc tệp này và trao vào ScoreTextConfig.
+
+output_name = "text_score.json"       # ghi vào thư mục lần chạy (ghi đè được: chấm lại cùng lần chạy là hợp lệ)
+details_max_chars = 200
+
+# chrF++ = chrF với word_order 2 (sacrebleu), mức câu, thang 0-100 (cùng thang với score_run).
+chrf_word_order = 2
+
+# p95 theo thứ hạng gần nhất = phần tử thứ ceil(p95_percent * n / 100) của dãy sắp tăng (như score_run). n = 0 -> toàn 0.
+p95_percent = 95
+# translate_ms_without_first: bỏ câu có index này của CẢ lần chạy (câu đầu có thể chứa chi phí khởi động nguội).
+first_index = 0
+
+# COMET như score_run: tiến trình con của bench\comet\.venv, chỉ CPU; script tính từ thư mục bench; threads 0 = để torch tự chọn.
+[comet]
+script = "comet/score_comet.py"
+batch_size = 8
+threads = 0
+timeout_s = 1800
+# comet_model = "<model_name>@<commit>"; commit đọc dòng đầu của tệp siêu dữ liệu tải về trong thư mục mô hình, không có thì chỉ tên.
+model_name = "Unbabel/wmt22-comet-da"
+model_dir_name = "wmt22-comet-da"
+revision_file_parts = [".cache", "huggingface", "download", "hparams.yaml.metadata"]
+
+# Hình dạng tối thiểu của dữ liệu đọc vào (test hợp đồng đối chiếu).
+[shapes]
+order_keys = ["run_dir", "meta_path"]
+sentence_keys = ["sentence_id", "language", "text", "reference_translation", "translation_target_lang"]
+result_keys = ["items", "engine_version", "pack_ids", "load_ms"]
+item_keys = ["index", "source", "translation", "translate_ms"]
+meta_keys = ["sentence_id", "owner_reference", "terms"]
+term_keys = ["term", "acceptable_translations"]
+
+# Mã trong `details` của 422 (chuỗi cố định + vị trí, không chứa chữ của câu).
+[issue_codes]
+manifest_shape = "E_MANIFEST_SHAPE"
+sentences_unreadable = "E_SENTENCES_UNREADABLE"
+sentence_shape = "E_SENTENCE_SHAPE"
+sentence_missing = "E_SENTENCE_MISSING"
+result_unreadable = "E_RESULT_UNREADABLE"
+result_shape = "E_RESULT_SHAPE"
+result_count = "E_RESULT_COUNT"
+meta_unreadable = "E_META_UNREADABLE"
+meta_shape = "E_META_SHAPE"
+meta_duplicate = "E_META_DUPLICATE_ID"
+meta_missing = "E_META_MISSING"

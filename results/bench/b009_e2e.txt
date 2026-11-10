@@ -1,0 +1,8 @@
+B009-E2E vi->en overall: sentences=170 chrf++=54.42 comet=0.8452 terms=13/26 ms_median=94.0 ms_p95=172.0 ms_median_wo_first=94.0 ms_p95_wo_first=172.0 (n=170/169)
+B009-E2E vi->en owner_rewritten: null
+B009-E2E vi->en: eval_s=22.6 score_s=150.3 comet_model=Unbabel/wmt22-comet-da@2760a223ac957f30acfb18c8aa649b01cf1d75f2 engine_version=0.1.0
+B009-E2E en->vi overall: sentences=174 chrf++=52.16 comet=0.8738 terms=17/35 ms_median=109.5 ms_p95=203.0 ms_median_wo_first=109.0 ms_p95_wo_first=203.0 (n=174/173)
+B009-E2E en->vi owner_rewritten: null
+B009-E2E en->vi: eval_s=21.9 score_s=80.3 comet_model=Unbabel/wmt22-comet-da@2760a223ac957f30acfb18c8aa649b01cf1d75f2 engine_version=0.1.0
+.
+1 passed in 275.83s (0:04:35)

@@ -16,6 +16,7 @@ MANIFEST_KEYS = (
     "load_ms", "started_wall_ms",
 )
 ENGINE_ORDER_KEYS = ("direction", "mt_threads", "sentences", "output_path")
+QUERY_KEYS = ("run_dir",)
 
 
 class EvalError(Exception):

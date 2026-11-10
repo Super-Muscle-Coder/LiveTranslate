@@ -65,6 +65,12 @@
 #       run_text_eval_router(context) ráp TextEvalConfig (workflows/run_text_eval/configs.toml), EngineRunner riêng của workflow
 #       (không import run_replay, quy ước 3) trên cùng engine_command. Không BrowserFactory, không psutil/numpy lúc import.
 #     written_at: 2026-11-10
+#   - content: >
+#       B-009 thêm lệnh con text-score (--input <text_score_order.json> -> text_score, một dòng JSON, ghi text_score.json vào thư mục
+#       lần chạy). score_text_eval_router(context) trao run_text_eval_router(context).read_manifest (callable in-process) cho
+#       ManifestSource, như score_run nhận read_run của run_replay; hai workflow không import nhau. COMET như score_run
+#       (comet_python, comet_model_dir). Sửa F2: SCORE_RUN_TOML thiếu một dấu cách.
+#     written_at: 2026-11-10
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -85,7 +91,8 @@ BUILD_PACK_TOML = BENCH_DIR / "workflows" / "build_pack" / "configs.toml"
 VALIDATE_DATASET_TOML = BENCH_DIR / "workflows" / "validate_dataset" / "configs.toml"
 RUN_REPLAY_TOML = BENCH_DIR / "workflows" / "run_replay" / "configs.toml"
 RUN_TEXT_EVAL_TOML = BENCH_DIR / "workflows" / "run_text_eval" / "configs.toml"
-SCORE_RUN_TOML =BENCH_DIR / "workflows" / "score_run" / "configs.toml"
+SCORE_TEXT_EVAL_TOML = BENCH_DIR / "workflows" / "score_text_eval" / "configs.toml"
+SCORE_RUN_TOML = BENCH_DIR / "workflows" / "score_run" / "configs.toml"
 SCORE_RUN_NUMBER_WORDS_DIR = BENCH_DIR / "workflows" / "score_run" / "number_words"
 SUMMARIZE_RUNS_TOML = BENCH_DIR / "workflows" / "summarize_runs" / "configs.toml"
 REPO_ROOT = BENCH_DIR.parent
@@ -340,6 +347,34 @@ def text_eval_command(args: list[str], context: BenchContext) -> tuple[int, dict
 
 
 CLI_COMMANDS["text-eval"] = text_eval_command
+
+
+def score_text_eval_router(context: BenchContext):
+    """score_text_eval chỉ lấy text_eval_manifest qua `read_text_eval_manifest` của run_text_eval (callable do Main trao, quy ước 3)."""
+    from workflows.score_text_eval.adapters import ChrfScorer, CometScorer, ManifestSource, Notifier, ScoreFiles
+    from workflows.score_text_eval.entities import ScoreTextConfig
+    from workflows.score_text_eval.routers import ScoreTextEvalRouter
+    from workflows.score_text_eval.services import ScoreTextEvalService
+
+    config = ScoreTextConfig.from_toml(read_toml(SCORE_TEXT_EVAL_TOML))
+    read_manifest = run_text_eval_router(context).read_manifest
+    python = context.repo_root / context.comet_python
+    comet = CometScorer(config, str(python), str(context.bench_dir / config.comet_script), context.comet_model_dir)
+    service = ScoreTextEvalService(config, ManifestSource(config, read_manifest), ScoreFiles(),
+                                   ChrfScorer(config.chrf_word_order), comet, Notifier())
+    return ScoreTextEvalRouter(service)
+
+
+def text_score_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    """B-009 (v3 S1): chấm lần chạy `text-eval` (chrF++, COMET, thuật ngữ, thời gian), ghi text_score.json vào thư mục lần chạy."""
+    try:
+        order = parse_input_order(args, "bench text-score")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return score_text_eval_router(context).score_cli(order)
+
+
+CLI_COMMANDS["text-score"] = text_score_command
 
 
 

@@ -10,6 +10,7 @@ from .entities import (
     ERR_VALIDATION,
     DIRECTION_KEYS,
     ORDER_KEYS,
+    QUERY_KEYS,
     Direction,
     EvalError,
     OrderInvalid,
@@ -54,6 +55,17 @@ class RunTextEvalRouter:
             return LABELS_BY_CODE[exc.code], error_body(exc.code, exc.message, exc.details)
         except Exception as exc:  # noqa: BLE001 - lỗi không lường trước
             return LABEL_INTERNAL, error_body(ERR_INTERNAL, f"{type(exc).__name__}: {exc}")
+
+    def read_manifest(self, query: object) -> Result:
+        """Điểm giao tiếp read_manifest (in_process, `read_text_eval_manifest`). Không có mã 400: input sai hình dạng và tệp
+        sai hình dạng là ValueError (như read_run của run_replay)."""
+        if not isinstance(query, dict) or set(query) != set(QUERY_KEYS) or not isinstance(query["run_dir"], str) \
+                or not query["run_dir"]:
+            raise ValueError("text_eval_query must be {run_dir: non-empty string}")
+        try:
+            return LABEL_OK, manifest_dict(self._service.read_manifest(query["run_dir"]))
+        except EvalError as exc:
+            return LABELS_BY_CODE[exc.code], error_body(exc.code, exc.message, exc.details)
 
     # ------------------------------------------------------------------ Việc 1: kiểm đơn (400)
     def _parse_order(self, raw: object) -> TextEvalOrder:

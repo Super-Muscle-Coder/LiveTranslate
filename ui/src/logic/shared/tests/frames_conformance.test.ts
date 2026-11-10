@@ -11,7 +11,7 @@ describeEntityConformance(resolve(import.meta.dirname, '../frames.ts'), {
 })
 
 describe('frames.ts', () => {
-  it('is written against the approved 2.1.0', () => {
-    expect(schema.schema_version).toBe('2.1.0')
+  it('is written against the approved 2.2.0', () => {
+    expect(schema.schema_version).toBe('2.2.0')
   })
 })
