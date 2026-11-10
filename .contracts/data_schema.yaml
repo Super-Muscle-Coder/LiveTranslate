@@ -125,9 +125,13 @@
 #   v2.1.0 — [Clause B, SỬA] translate_live nhận text_translation_order từ run_text_eval và phát text_translation_summary;
 #            manage_packs nhận import_order và phát pack_import_result cho cả run_text_eval.
 #   v2.1.0 — [Clause C, THÊM] workflow run_text_eval.
+#   v2.2.0 — [Clause A, THÊM] Mở rộng, không phá vỡ (chủ dự án duyệt 10/11/2026, v3 S1): chấm điểm văn bản. Kiểu text_eval_query,
+#            text_score_meta, text_score_order, text_sentence_score, text_score_stats, text_score (bench text-score).
+#   v2.2.0 — [Clause C, THÊM] workflow score_text_eval. [Clause C, SỬA] run_text_eval phát text_eval_manifest cho score_text_eval
+#            và nhận text_eval_query từ score_text_eval (đọc manifest qua read_text_eval_manifest, như run_replay/score_run).
 # =============================================================================
 
-schema_version: 2.1.0
+schema_version: 2.2.0
 contract_state: approved
 
 # =============================================================================
@@ -386,6 +390,20 @@ clause_a_common:
     # sentences_path: bản CHÉP trong thư mục lần chạy (không phải tệp gốc, để sửa kịch bản sau không làm lệch lần chạy cũ).
     # result_path: tệp text_translation_result của lần chạy; sentence_ids: mã câu theo thứ tự index của result.
     text_eval_manifest: "object { run_id: string, label: string, direction: direction, sentences_path: string, sentence_ids: list[string], result_path: string, engine_version: string, pack_ids: list[string], load_ms: integer, started_wall_ms: wall_ms }"
+
+    # ---------------- Chấm điểm văn bản (bench text-score; v2.2.0) ----------------
+    # text_score_meta: một dòng JSONL mỗi câu (tệp score_meta.jsonl do công cụ dựng kịch bản sinh); owner_reference true = bản dịch
+    # tham chiếu do chủ dự án tự viết lại; terms chỉ gồm thuật ngữ có dạng nguồn xuất hiện trong câu đó. Meta có thể chứa cả hai chiều:
+    # câu không thuộc lần chạy bị bỏ qua; câu của lần chạy thiếu meta là lỗi.
+    text_eval_query: "object { run_dir: string }"
+    text_score_meta: "object { sentence_id: string, owner_reference: boolean, terms: list[term_reference] }"
+    text_score_order: "object { run_dir: string, meta_path: string }"
+    # chrf_plus_plus, comet: null khi câu không có bản dịch tham chiếu. Điểm mức bộ là trung bình điểm câu (như clip_score).
+    text_sentence_score: "object { sentence_id: string, owner_reference: boolean, chrf_plus_plus: number|null, comet: number|null, translate_ms: integer, terms_total: integer, terms_correct: integer }"
+    # translate_ms_without_first: bỏ câu có index 0 của cả lần chạy (không theo tập con), vì câu đầu có thể chứa chi phí khởi động nguội.
+    text_score_stats: "object { sentences: integer, chrf_plus_plus_mean: number|null, comet_mean: number|null, terms_total: integer, terms_correct: integer, translate_ms: percentile_pair, translate_ms_without_first: percentile_pair }"
+    # owner_rewritten: thống kê riêng các câu owner_reference true; null khi không câu nào. comet_model: nhãn mô hình COMET đã dùng.
+    text_score: "object { run_id: string, label: string, direction: direction, comet_model: string, sentence_scores: list[text_sentence_score], overall: text_score_stats, owner_rewritten: text_score_stats|null }"
 
     # ---------------- Bộ dữ liệu thử (tài liệu Quy trình, Phần 4) ----------------
     # scripted_speech: câu đọc theo kịch bản, nhiều thể loại; natural_speech: lời nói tự nhiên không kịch bản (họp, tiết học, trò chuyện...).
@@ -940,16 +958,34 @@ clause_c_bench:
       text_eval_sentences: { type: "list[text_eval_sentence]", from: storage_layer }
       pack_import_result: { type: pack_import_result, from: manage_packs }
       text_translation_summary: { type: text_translation_summary, from: translate_live }
+      text_eval_query: { type: text_eval_query, from: score_text_eval }
     output_guaranteed:
       text_eval_manifest:
         type: text_eval_manifest
-        consumed_by: none
+        consumed_by: [score_text_eval]
       text_eval_import_order:
         type: import_order
         consumed_by: [manage_packs]
       text_translation_order:
         type: text_translation_order
         consumed_by: [translate_live]
+
+  score_text_eval:
+    tag: "[Clause C]"
+    workflow_type: nghiệp_vụ
+    status: đang_chờ_triển_khai
+    description: "Chấm điểm một lần chạy bench text-eval trên chữ đúng (v3 S1): đọc manifest của lần chạy qua run_text_eval, ghép từng bản dịch với câu nguồn, bản dịch tham chiếu và dòng meta theo sentence_id; chấm chrF++ mức câu và COMET (tiến trình con, chỉ CPU), đếm thuật ngữ đúng, tổng hợp cả lần chạy và riêng tập con do chủ dự án tự viết lại, kèm thời gian dịch có và không có câu đầu. Ghi text_score.json vào thư mục lần chạy. Không gọi mạng."
+    input_expected:
+      text_score_order: { type: text_score_order, from: end_user }
+      text_eval_manifest: { type: text_eval_manifest, from: run_text_eval }
+      text_score_meta: { type: "list[text_score_meta]", from: storage_layer }
+    output_guaranteed:
+      text_score:
+        type: text_score
+        consumed_by: none
+      text_eval_query:
+        type: text_eval_query
+        consumed_by: [run_text_eval]
 
   score_run:
     tag: "[Clause C]"

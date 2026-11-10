@@ -56,9 +56,12 @@
 #            chỉ định (output_path), stdout một dòng JSON tóm tắt theo luật cli. Thứ tự câu giữ nguyên; ngữ cảnh là mở rộng sau.
 #   v2.1.0 — [Clause C, THÊM] run_text_eval.run_cli (bench text-eval). [Clause B, SỬA] manage_packs.import_pack_cli thêm bên gọi
 #            run_text_eval. Đi kèm data_schema 2.1.0.
+#   v2.2.0 — [Clause C, THÊM] score_text_eval.score_cli (bench text-score, bên gọi external); [Clause C, SỬA] run_text_eval thêm
+#            read_manifest (in_process, bên gọi score_text_eval, như run_replay.read_run). Mở rộng, không phá vỡ, chủ dự án duyệt
+#            10/11/2026 (v3 S1). Đi kèm data_schema 2.2.0. Không mã lỗi mới.
 # =============================================================================
 
-api_version: 2.1.0
+api_version: 2.2.0
 contract_state: approved
 
 # =============================================================================
@@ -731,6 +734,28 @@ clause_c_bench:
           404: { code: ERR_NOT_FOUND }
           422: { code: ERR_DATASET_INVALID }
           502: { code: ERR_ENGINE_FAILED }
+      read_manifest:
+        form: in_process
+        address: "read_text_eval_manifest"
+        called_by: [score_text_eval]
+        input: [text_eval_query]
+        output:
+          200: { ref: text_eval_manifest }
+          404: { code: ERR_NOT_FOUND }
+
+  score_text_eval:
+    tag: "[Clause C]"
+    endpoints:
+      score_cli:
+        form: cli
+        address: "bench text-score"
+        called_by: [external]
+        input: [text_score_order]
+        output:
+          200: { ref: text_score }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
 
   score_run:
     tag: "[Clause C]"
