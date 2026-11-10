@@ -1,7 +1,7 @@
 # Plan phiên 013 — scripts, TRÊN MÁY (S-013: đo ứng viên gói dịch nâng cao H2) — NHÁP, CHƯA MỞ
 
 Mã: S-013 (v3, đợt 40) · Soạn: Orchestrator, 10/11/2026 · Bản 0.1 nháp · Hợp đồng 2.2.0 (không đổi) · Làn riêng, **một mình** · Trên máy (Windows, CPU).
-**Điều kiện mở (tất cả):** (1) **Khóa A đã khóa** (ngưỡng thời gian dịch và RAM của tầng nâng cao ghi trong `.plans/v3/thresholds.md`); (2) chủ dự án đã duyệt `.plans/v3/madlad_license_note.md` và chọn phương án nguồn tải 1/2/3; (3) `git status --short` trống, snapshot `check_scope`; (4) M1-text xong (có số nền envit5 trên cùng `eval_sentences.jsonl`). Thiếu một điều kiện: không mở.
+**Điều kiện mở (tất cả):** (1) **Khóa A đã khóa** (ngưỡng thời gian dịch và RAM của tầng nâng cao ghi trong `.plans/v3/thresholds.md`); (2) chủ dự án đã duyệt `.plans/v3/madlad_license_note.md`: **phương án 1 (điểm kiểm T5X gốc, tự chuyển) đã chọn 10/11/2026**; (3) `git status --short` trống, snapshot `check_scope`; (4) M1-text xong (có số nền envit5 trên cùng `eval_sentences.jsonl`). Thiếu một điều kiện: không mở.
 
 Bản nháp này **chưa phải plan để chạy**: các phần ghi "(điền khi mở)" phụ thuộc quyết định nguồn tải và Khóa A. Soạn sẵn để mở nhanh.
 

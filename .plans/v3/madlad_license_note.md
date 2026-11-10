@@ -1,4 +1,4 @@
-# Ghi chú giấy phép MADLAD-400-3B-MT (ứng viên H2 #1): CHỜ CHỦ DỰ ÁN DUYỆT
+# Ghi chú giấy phép MADLAD-400-3B-MT (ứng viên H2 #1): ĐÃ DUYỆT phương án 1 (10/11/2026)
 
 10/11/2026, Orchestrator v3. Theo `v3_scope.md` ("mỗi mô hình mới qua kiểm giấy phép riêng, chủ dự án duyệt từng cái"). Đọc từ trang Hugging Face và README công khai ngày 10/11; **chưa đọc tệp `LICENSE` gốc ở commit sẽ dùng** (việc của chủ dự án trước khi duyệt, hoặc của agent đợt 40 ở bước tải, dừng nếu khác).
 
@@ -18,4 +18,4 @@
 2. **Duyệt dùng kho `google/madlad400-3b-mt` trên HF** như một ngoại lệ có ghi lý do (kho nằm dưới tổ chức Google nhưng người chuyển đổi là cá nhân): nhanh hơn nhưng trái chữ của điều cấm 8; cần ghi quyết định ngoại lệ vào hồ sơ.
 3. **Không duyệt:** bỏ MADLAD; H2 chuyển sang ứng viên khác hoặc ghi cho v4.
 
-**Quyết định:** _(chủ dự án điền)_
+**Quyết định (10/11/2026):** chủ dự án chọn **phương án 1**: đo MADLAD-400-3B-MT bằng điểm kiểm T5X gốc của Google Research, tự chuyển; không dùng kho HF do cá nhân chuyển đổi. Chỉ đo, không đóng gói. Đợt 40 vẫn chờ Khóa A; nếu không chuyển được trong một buổi thì agent dừng và báo, quay lại bàn phương án 2 hoặc 3. Việc đọc tệp LICENSE gốc tại commit đã ghim vẫn là bước 1 của S-013 (khác Apache-2.0 thì dừng).
