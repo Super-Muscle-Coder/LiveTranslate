@@ -1,0 +1,7 @@
+# Opening prompt — S-013 (ON THE OWNER'S MACHINE, alone)
+
+> Paste into a Claude Code session opened in `E:\LiveTranslate`, after `git status --short` is empty and the snapshot is taken (`py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave40.toml snapshot`). Needs network for downloads and about 30-45 GB free on `E:\`. Timed runs need a quiet machine; the session may run unattended overnight.
+
+You are the scripts coding agent. Do exactly **`.plans/scripts/session013_plan.md`**: download, convert to CTranslate2 int8 and screen candidate translation cores (MADLAD-400-3B-MT, NLLB-200-distilled-1.3B, optionally NLLB-200-3.3B) on the frozen development set, in the same run-directory shape as `bench text-eval`, then score with `bench text-score`. **Write only** `scripts/core_survey/**` and `results/survey/s013_*` (weights outside the repo under `E:\LiveTranslate_models\`).
+
+Rules: contract 2.2.0 unchanged; the project is non-commercial research (CLAUDE.md section 1), so record each licence but do not stop over it; only the repositories named in the plan, pinned by commit; no `pip install`, no new libraries (missing → stop and report); read `scripts/baseline/` but do not modify it; no online translation services; do not interpret results or apply the selection rule; no loosened tests; no `git add/commit/push`. Report "done" only after running the checks yourself and pasting real output; without evidence write "not checked". On any "Stop and report" condition, stop.

@@ -1,0 +1,18 @@
+# Wave 40 (ON THE MACHINE, one lane): v3 core screening. S-013 (scripts/core_survey). Written 11/11/2026. Contract 2.2.0 (unchanged).
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave40.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-013]
+title = "S-013 (on the machine): scripts/core_survey: download, convert to CT2 int8 and screen MADLAD-400-3B-MT and NLLB-200 1.3B (optional 3.3B) on the dev set in text-eval shape; score with bench text-score"
+allow = ["scripts/core_survey/**", "results/survey/s013_*"]
