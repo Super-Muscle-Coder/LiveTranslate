@@ -1,4 +1,4 @@
-# M1-text mục A: mốc v2 (envit5) trên kịch bản đã chốt, số của người vận hành
+# M1-text mục A và C: mốc v2 (envit5) và NLLB trên kịch bản đã chốt, số của người vận hành
 
 11/11/2026, Orchestrator v3. **Trạng thái: số do người vận hành chạy (lời khai), tôi đọc thẳng từ `text_score.json`; chưa phải số nền chính thức.** Theo `runbook_m1.md`, Orchestrator tự chạy lại một lần trên máy yên trước khi dùng làm số nền (CLAUDE.md mục 3 điều 5). Tôi không chạy lại được từ phiên này.
 
@@ -20,3 +20,28 @@ Máy: Intel Core i5-12450HX, 8 nhân vật lý / 12 luồng logic, RAM 32 GB, Wi
 - Thuật ngữ đúng chỉ ~44-49%: nhiều chỗ để H1/H2 cải thiện, nhưng đừng chọn biến thể chỉ vì con số này (eval_protocol).
 
 **Chưa kiểm:** chạy lại trên máy yên bởi Orchestrator; so với hai hệ ngoài (NLLB, Google); chấm tay mù (Nghĩa, Tự nhiên khi nói), là cổng thật.
+
+
+## Mục C: NLLB-200-distilled-600M chạy lại (so sánh, CC-BY-NC, không phát hành)
+
+Chạy 11/11/2026 (09:38–09:44 giờ máy) bằng `scripts/baseline/nllb_baseline.py` (S-012) trên cùng `eval_sentences.jsonl`, CT2 int8, CPU, **2 luồng**, từng câu một, câu khởi động nguội bỏ đi. Cùng máy và cùng COMET như mục A. Thư viện: ctranslate2 4.8.3, transformers 5.20.2, torch 2.14.1+cpu. Mỗi cấu hình chạy **một lần** (điểm tất định; thời gian chưa lặp ba lần).
+
+| Hệ (giải mã, 2 luồng) | Chiều | chrF++ | COMET | Thuật ngữ | translate_ms median / p95 |
+|---|---|---|---|---|---|
+| envit5 (greedy) | vi→en | 52,86 | 0,8439 | 12 / 27 | 94 / 188 |
+| NLLB beam 1 | vi→en | 51,21 | 0,8234 | 12 / 27 | 297 / 547 |
+| NLLB beam 4 | vi→en | 51,85 | 0,8271 | 12 / 27 | 422 / 859 |
+| envit5 (greedy) | en→vi | 52,16 | 0,8738 | 18 / 37 | 109 / 203 |
+| NLLB beam 1 | en→vi | 49,11 | 0,8542 | 13 / 37 | 343 / 703 |
+| NLLB beam 4 | en→vi | 50,60 | 0,8686 | 16 / 37 | 422 / 859 |
+
+Tập con 36 câu nguồn do chủ dự án viết (chỉ vi→en): envit5 43,98 / 0,8279 / 4 trên 9; NLLB beam 1 45,06 / 0,8241 / 6 trên 9; NLLB beam 4 45,40 / 0,8324 / 6 trên 9.
+
+**Đọc sơ bộ (chưa phải kết luận; cổng thật là chấm tay mù):**
+- Trên cả ba chỉ số tự động, envit5 đứng đầu cả hai chiều ở toàn bộ tập, và nhanh gấp khoảng 3-4 lần NLLB. Beam 4 cải thiện NLLB so với beam 1 (chrF++ +0,64 vi→en, +1,49 en→vi; COMET +0,004, +0,014) nhưng chậm thêm.
+- Ở tập con 36 câu do chủ dự án viết, NLLB beam 4 nhỉnh hơn envit5 về COMET và thuật ngữ (6 trên 9 so với 4 trên 9). Chỉ 36 câu, chênh nhỏ: không đủ để rút kết luận; chỉ là lý do để chấm tay mù kỹ hơn nhóm này.
+- NLLB beam 4 ở en→vi (COMET 0,8686) gần envit5 (0,8738): khoảng cách nhỏ hơn ở vi→en. Con số tự động chưa nói được ai nghe tự nhiên hơn.
+- **Độ phân giải thời gian:** mọi giá trị `translate_ms` là bội gần đúng của 15,6 ms (độ phân giải đồng hồ Windows), nên median và p95 mang sai số cỡ ±16 ms; hai ô trùng nhau (422 và 859 của NLLB beam 4 hai chiều) là ngẫu nhiên, danh sách từng câu khác nhau. Áp dụng cho cả mục A.
+- Thời gian NLLB beam 4 (p95 859 ms) vượt ngưỡng 500 ms của Bảng 7.2 nhưng NLLB chỉ để so sánh (CC-BY-NC), không phải ứng viên đóng gói.
+
+**Còn lại của M1-text:** T3 (Google, dán tay) và chấm tay mù (~100 câu, có câu lặp ẩn); sau đó K-text và Khóa A.
