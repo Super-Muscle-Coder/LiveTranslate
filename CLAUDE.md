@@ -7,8 +7,8 @@
 Live Translate là công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy: nghe qua micro, chuyển thành chữ, dịch sang ngôn ngữ người dùng chọn (hoặc giữ nguyên ngôn ngữ ở chế độ chỉ phụ đề), hiện phụ đề ngay khi người nói đang nói. Từ bản 2.0: một phiên có **N làn** (mỗi làn một ngôn ngữ nghe và các đích dịch), chế độ một chiều hoặc hội thoại nhiều ngôn ngữ; bản 2.0 kiểm thật N = 2. Không gửi âm thanh hay chữ ra ngoài.
 
 - **Tổng quát, không gắn tình huống:** dùng được cho học tập, thuyết trình, hội thảo, họp, gọi video, trò chuyện, phát trực tiếp, phụ đề hỗ trợ tiếp cận. **Không viết code, trường dữ liệu hay nhánh xử lý dành riêng cho một tình huống nào** (luật chung cuối cùng của hợp đồng).
-- **Người dùng:** cá nhân hoặc tổ chức; phát miễn phí, phi thương mại (đồ án thực tập, TUI Blue).
-- **Máy mục tiêu:** Windows 10/11, máy tính phổ thông chỉ có CPU (4-6 nhân, 8-16 GB RAM), không card đồ họa, không quyền admin, có thể không có mạng.
+- **Mục đích (chủ dự án chốt 11/11/2026):** dự án **tự nghiên cứu, học tập và báo cáo thực tập** (TUI Blue), **không thương mại hóa**, không cloud/server/API trả phí, chạy hoàn toàn cục bộ. ITM dùng thử chỉ để đánh giá thực tập. Giấy phép phi thương mại (vd. CC-BY-NC) **được phép**; mỗi mô hình vẫn ghi giấy phép và nguồn vào tài liệu cho minh bạch.
+- **Máy mục tiêu (từ v3):** máy của chủ dự án (Windows, i5-12450HX 8 nhân vật lý / 12 luồng, 32 GB RAM), chạy CPU, không cần mạng. Máy phổ thông 4-6 nhân / 8-16 GB **không còn là ràng buộc**; ngưỡng tốc độ chỉ giữ vì trải nghiệm phụ đề trực tiếp (`.plans/v3/thresholds.md`).
 - **Thứ tự làm:** chuỗi xử lý chạy không giao diện → **ứng dụng web** (engine là dịch vụ cục bộ, giao diện mở trong trình duyệt) → độ bền → **đóng gói thành ứng dụng Windows sau cùng**.
 - **Công nghệ chốt:** Python 3.11; sherpa-onnx (VAD Silero + nhận dạng); CTranslate2 (dịch, envit5 int8); sounddevice + soxr; FastAPI cục bộ + WebSocket; pywebview/WebView2; React + TypeScript (Vite); PyInstaller onedir + Inno Setup cài theo người dùng.
 - **Ngoài phạm vi bản đầu:** điện thoại/macOS/Linux, GPU, thu âm thanh hệ thống, nhiều micro, phân biệt người nói, tự nhận ngôn ngữ, kiểm thật N ≥ 3 làn (chờ gói mới, v4), phát phụ đề qua mạng cho máy khác, tải gói qua mạng.
@@ -113,7 +113,7 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 | 5 | Ngôn ngữ, chiều dịch, mô hình là dữ liệu của gói (`manifest.json`), không ghi cứng trong code | Yêu cầu "lego ngôn ngữ" |
 | 6 | Chế độ bình thường: không ghi âm thanh, không ghi chữ nhận dạng/bản dịch ra đĩa hay nhật ký | Tiêu chí 8, Bảng 7.1 tài liệu 02 |
 | 7 | Đo thời gian bằng đồng hồ đơn điệu; mốc so với giao diện dùng đồng hồ hệ thống | Đổi giờ máy không làm sai số đo |
-| 8 | Mọi phép đo hiệu năng chạy chỉ bằng CPU, ghi phiên bản thư viện, CPU, RAM vào nhật ký; số đo giả lập (giới hạn nhân) phải ghi rõ là giả lập | Số đo trên máy phát triển mạnh không đại diện máy tính phổ thông |
+| 8 | Mọi phép đo hiệu năng chạy chỉ bằng CPU, ghi phiên bản thư viện, CPU, RAM vào nhật ký; số đo giả lập (giới hạn nhân) phải ghi rõ là giả lập | Truy vết số đo (từ 11/11/2026 máy đo chuẩn là máy chủ dự án) |
 | 9 | Engine dùng venv sạch chỉ chứa thư viện đã ghim; bench và khảo sát dùng venv riêng | PyInstaller gom mọi thứ import được; PyTorch lọt vào làm bộ cài phình hàng trăm MB |
 | 10 | Mỗi phiên kết thúc bằng khối checkpoint (giao thức 07) và báo cáo đúng khuôn của plan | Bàn giao giữa các phiên |
 | 11 | Chỉ báo "xong" khi đã tự chạy lệnh kiểm trong plan và dán kết quả thật; không có bằng chứng thì ghi "chưa kiểm" | Lời báo cáo là lời khai |
@@ -132,11 +132,11 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 | 2 | Sửa `.contracts/`, `.docs/`, `.plans/`, `.reviews/`, `.claude/`, `CLAUDE.md` | Phân quyền mục 4 |
 | 3 | Tự bịa giá trị, điểm giao tiếp, mã lỗi chưa có trong hợp đồng | WCA, quay lui về Giai đoạn 2 |
 | 4 | Fabricate dữ liệu thử, số đo, kết quả chạy, hay đoạn âm thanh "mô phỏng" thay cho dữ liệu thật | Quy trình Phần 4; audit bước "tự chạy lại" |
-| 5 | Dùng thành phần có giấy phép không cho doanh nghiệp dùng làm mặc định: Zipformer-vi 30M, moonshine-base-vi, ChunkFormer, NLLB-200 (chỉ so sánh trong bench), TEN VAD, VinAI Translate | Tài liệu 02, Bảng 6.1 |
+| 5 | ~~Dùng thành phần có giấy phép không cho doanh nghiệp dùng làm mặc định~~ **Bỏ 11/11/2026** (chủ dự án: dự án không thương mại). Thay bằng: dùng mô hình mà không ghi giấy phép và nguồn vào tài liệu của phiên | Quyết định chủ dự án 11/11/2026 |
 | 6 | Dùng GPU, CUDA, `torch`, `faster-whisper`/Whisper làm lõi engine; PyInstaller `--onefile` hay UPX; bind địa chỉ khác 127.0.0.1 | Tài liệu 02, mục 4.3, 4.8 và 4.12 |
 | 13 | Thêm trường, mã lỗi, điểm giao tiếp hay nhánh xử lý dành riêng cho một tình huống ứng dụng (ví dụ "chế độ họp") | Luật chung của hợp đồng; tài liệu 01 mục 3.5 |
 | 7 | Cài thư viện vào Python toàn cục; chạy `pip install` ngoài venv của chính layer | Quy ước 9; tài liệu 02 mục 5.2 |
-| 8 | Tải mô hình hay dữ liệu từ nguồn không được plan nêu; dùng bản chuyển đổi mô hình của cá nhân trên mạng | Tài liệu 02, mục 4.6 |
+| 8 | Tải mô hình hay dữ liệu từ nguồn không được plan nêu. (Từ 11/11/2026: bản chuyển đổi của bên thứ ba **được dùng** nếu plan nêu rõ kho, commit và băm tệp) | Tài liệu 02, mục 4.6; nới 11/11/2026 |
 | 9 | `git commit`, `git push`, `git add` thay chủ dự án | Chủ dự án commit |
 | 10 | Xóa hoặc sửa số đo cũ trong `results/` | Tính truy vết |
 | 11 | Sửa test hoặc ngưỡng để làm test qua; nới ngưỡng ở Bảng 7.2 | Tính trung thực của audit |
