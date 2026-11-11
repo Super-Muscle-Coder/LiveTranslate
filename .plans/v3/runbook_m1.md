@@ -24,8 +24,17 @@ Mỗi lần: một tệp đơn JSON (đường dẫn dùng `/` hoặc `\\` trong
 - Mỗi thư mục lần chạy (`out\v2-vi-1-r0-<giờ>\`) chấm bằng: `bench\.venv\Scripts\python bench\main.py text-score --input <order>.json` với `{"run_dir": "<thư mục lần chạy>", "meta_path": "E:/LiveTranslate_work/script/score_meta.jsonl"}`. **Chấm cả sáu lần** (điểm giống nhau giữa các lần vì giải mã tất định; thời gian thì khác).
 - Báo cáo: điểm lấy từ lần 1 (chrF++, COMET, thuật ngữ, `owner_rewritten`); thời gian lấy **trung vị của ba lần** (`translate_ms` median/p95 không câu đầu). Nếu điểm khác nhau giữa các lần: dừng, báo Orchestrator (giải mã không tất định là một phát hiện).
 
-## B. Cả chuỗi (âm thanh → chữ → dịch)
-`bench run` trên bộ âm thanh phát triển (đã thu và dựng bằng `dt.py build-manifest`). Lệnh và đơn: theo `bench/README_dev.md` mục `run`; Orchestrator điền ở đây khi bộ âm thanh xong (chủ đề, `dataset_dir`, số lần lặp). Đầu ra là mốc ASR + tách đoạn + dịch; hiệu giữa A và B cho biết phần lỗi do nhận dạng/tách đoạn (đầu vào phân bổ lỗi ở mục K).
+## B. Cả chuỗi (âm thanh → chữ → dịch), mốc v2
+
+Điền 11/11/2026 sau khi bốn bộ `v3dev-t1..t4` đã thu và dựng manifest (mỗi bộ 20 đoạn, 1 người nói, toàn bộ `selection`; tổng 25,91 phút; 10/10, 10/10, 10/10, 8 vi / 12 en theo ngôn ngữ nói). Chỉ chạy **sau khi** máy yên và T1, T2 xong (không chạy cùng lúc, thời gian phải sạch).
+
+- **Tám tệp đơn** `replay_order` sẵn ở `.plans/v3/m1_audio_orders/order_v2a_t<N>_<vi|en>.json` (mỗi bộ hai chiều; `clip_ids` là các đoạn có ngôn ngữ nói đúng chiều; `repeat_count = 4`, bỏ `repeat_index = 0` khi tổng hợp, như README bench; `out_dir` = `E:/LiveTranslate_work/out_audio`; `engine_data_root` = `E:/LiveTranslate_work/engine_data_audio`; `cpu_core_limit = null`, tức dùng đủ nhân thật của máy, ghi số nhân vào báo cáo).
+- **`tuning` (cần kiểm trước khi chạy):** `asr_threads 1, mt_threads 2, partials_enabled true, partial_interval 500/1500 ms`. Lấy theo mức `minimum` của `assess_machine` (`mt_threads_max = 2`, nhận dạng 1 luồng khi chạy cùng dịch theo `asr_threads_with_mt_cap = 1`; khoảng chữ tạm theo Bảng 4.9). Đây là suy ra từ cấu hình, **chưa** đối chiếu với `session_start.detail` của một lần chạy thật: sau lần đầu, đọc dòng `asr_threads=..;mt_threads=..;partials=..` trong `log_events.jsonl` và so; lệch thì dừng và báo.
+- **Bốn gói** như mục A (mỗi lần lặp nhập lại vào thư mục dữ liệu mới của lần chạy).
+- Chạy từng tệp: `bench\.venv\Scripts\python bench\main.py run --input .plans\v3\m1_audio_orders\order_v2a_t1_vi.json` (lặp cho `t1_en`, `t2_vi`, ... `t4_en`). Mỗi tệp ~4 lần phát lại; ước tổng khoảng 4 × 25,91 phút âm thanh ghép thành thời gian chạy, **chưa đo**: chạy một tệp ngắn nhất (`t3`) trước để ước giờ cho cả tám.
+- **Báo cáo**: tổng hợp bằng `summarize` (README bench) trên các thư mục `repeat_index ≥ 1`; dán cho Orchestrator: số lần chạy, `engine_version`, dòng `session_start.detail`, lỗi từ nhận dạng, COMET dịch, độ trễ, bộ nhớ đỉnh; ghi số nhân và mọi lần lặp lỗi.
+- Hiệu giữa A (chữ đúng) và B (chữ nhận dạng) cho biết phần lỗi do nhận dạng và tách đoạn: đầu vào phân bổ lỗi ở K-audio.
+- **Giới hạn đã biết:** một giọng, một micro; hai chiều có số đoạn không đều (topic 4); mốc này là v2 (envit5, Zipformer-vi, Parakeet-en); `bench run` đo độ trễ tới mốc engine, không phải màn hình (muốn mốc giao diện dùng `run-ui`, chưa đặt trong v3).
 
 ## C. Mốc ngoài họ mô hình
 - **NLLB**: **chạy lại** trên `E:\LiveTranslate_work\script\eval_sentences.jsonl` đã chốt (số S-012 đo trên bản nháp kịch bản, là số tạm), beam 1 và beam 4, hai chiều, `--threads 2`, ra `E:\LiveTranslate_work\out`; chấm bằng `text-score`. Lệnh cụ thể Orchestrator đưa khi chạy.
