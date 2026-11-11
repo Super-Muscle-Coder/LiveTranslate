@@ -1,0 +1,238 @@
+{
+ "seed": 20261111,
+ "s2_margin": 0.01,
+ "paired_vs_envit5_greedy": {
+  "MADLAD-3B b1 t2": {
+   "vi": {
+    "n": 170,
+    "mean_diff": 0.0124,
+    "se": 0.0068,
+    "ci95_bootstrap": [
+     -0.0016,
+     0.0263
+    ],
+    "wins": 101,
+    "losses": 63,
+    "ties": 6
+   },
+   "en": {
+    "n": 174,
+    "mean_diff": 0.0002,
+    "se": 0.006,
+    "ci95_bootstrap": [
+     -0.0113,
+     0.0124
+    ],
+    "wins": 74,
+    "losses": 91,
+    "ties": 9
+   }
+  },
+  "MADLAD-3B b4 t2": {
+   "vi": {
+    "n": 170,
+    "mean_diff": 0.0132,
+    "se": 0.0069,
+    "ci95_bootstrap": [
+     -0.0003,
+     0.0267
+    ],
+    "wins": 94,
+    "losses": 65,
+    "ties": 11
+   },
+   "en": {
+    "n": 174,
+    "mean_diff": 0.004,
+    "se": 0.0051,
+    "ci95_bootstrap": [
+     -0.0056,
+     0.0145
+    ],
+    "wins": 84,
+    "losses": 85,
+    "ties": 5
+   }
+  },
+  "NLLB-1.3B b1 t2": {
+   "vi": {
+    "n": 170,
+    "mean_diff": 0.002,
+    "se": 0.0074,
+    "ci95_bootstrap": [
+     -0.0123,
+     0.0166
+    ],
+    "wins": 81,
+    "losses": 75,
+    "ties": 14
+   },
+   "en": {
+    "n": 174,
+    "mean_diff": 0.002,
+    "se": 0.0058,
+    "ci95_bootstrap": [
+     -0.0093,
+     0.0139
+    ],
+    "wins": 77,
+    "losses": 83,
+    "ties": 14
+   }
+  },
+  "NLLB-1.3B b4 t2": {
+   "vi": {
+    "n": 170,
+    "mean_diff": 0.0044,
+    "se": 0.0065,
+    "ci95_bootstrap": [
+     -0.0086,
+     0.0167
+    ],
+    "wins": 81,
+    "losses": 76,
+    "ties": 13
+   },
+   "en": {
+    "n": 174,
+    "mean_diff": 0.0026,
+    "se": 0.0058,
+    "ci95_bootstrap": [
+     -0.0086,
+     0.0144
+    ],
+    "wins": 77,
+    "losses": 85,
+    "ties": 12
+   }
+  }
+ },
+ "detok_artefacts_sentence_counts": {
+  "envit5 greedy (M1 engine)|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "envit5 greedy (M1 engine)|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-600M b1|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-600M b1|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-1.3B b1|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-1.3B b1|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "MADLAD-3B b1|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "MADLAD-3B b1|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "MADLAD-3B b1 t2|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "MADLAD-3B b1 t2|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "MADLAD-3B b4 t2|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "MADLAD-3B b4 t2|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-1.3B b1 t2|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-1.3B b1 t2|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-1.3B b4 t2|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "NLLB-1.3B b4 t2|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "reference|vi": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  },
+  "reference|en": {
+   "space_before_punct": 0,
+   "double_space": 0,
+   "leading_or_trailing_ws": 0,
+   "replacement_char": 0,
+   "angle_tag": 0
+  }
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "nllb_200_distilled_1.3b_hf:vi->en": {
+  "runner_tokens": [
+   "vie_Latn",
+   "▁Xin",
+   "▁chào",
+   ",",
+   "▁hôm",
+   "▁nay",
+   "▁chúng",
+   "▁ta",
+   "▁sẽ",
+   "▁nói",
+   "▁về",
+   "▁dịch",
+   "▁thuật",
+   ".",
+   "</s>"
+  ],
+  "call_tokens": [
+   "vie_Latn",
+   "▁Xin",
+   "▁chào",
+   ",",
+   "▁hôm",
+   "▁nay",
+   "▁chúng",
+   "▁ta",
+   "▁sẽ",
+   "▁nói",
+   "▁về",
+   "▁dịch",
+   "▁thuật",
+   ".",
+   "</s>"
+  ],
+  "identical": true,
+  "first": "vie_Latn",
+  "last": "</s>",
+  "target_prefix_given": [
+   "eng_Latn"
+  ],
+  "tgt_token_in_vocab": true,
+  "src_token_in_vocab": true
+ },
+ "nllb_200_distilled_1.3b_hf:en->vi": {
+  "runner_tokens": [
+   "eng_Latn",
+   "▁Hello",
+   ",",
+   "▁today",
+   "▁we",
+   "▁will",
+   "▁talk",
+   "▁about",
+   "▁translation",
+   ".",
+   "</s>"
+  ],
+  "call_tokens": [
+   "eng_Latn",
+   "▁Hello",
+   ",",
+   "▁today",
+   "▁we",
+   "▁will",
+   "▁talk",
+   "▁about",
+   "▁translation",
+   ".",
+   "</s>"
+  ],
+  "identical": true,
+  "first": "eng_Latn",
+  "last": "</s>",
+  "target_prefix_given": [
+   "vie_Latn"
+  ],
+  "tgt_token_in_vocab": true,
+  "src_token_in_vocab": true
+ },
+ "madlad:vi->en": {
+  "runner_tokens": [
+   "▁",
+   "<2en>",
+   "▁Xin",
+   "▁chà",
+   "o",
+   ",",
+   "▁",
+   "hôm",
+   "▁nay",
+   "▁chúng",
+   "▁ta",
+   "▁sẽ",
+   "▁nói",
+   "▁về",
+   "▁dịch",
+   "▁thuật",
+   ".",
+   "</s>"
+  ],
+  "call_tokens": [
+   "▁",
+   "<2en>",
+   "▁Xin",
+   "▁chà",
+   "o",
+   ",",
+   "▁",
+   "hôm",
+   "▁nay",
+   "▁chúng",
+   "▁ta",
+   "▁sẽ",
+   "▁nói",
+   "▁về",
+   "▁dịch",
+   "▁thuật",
+   ".",
+   "</s>"
+  ],
+  "identical": true,
+  "raw_spm_pieces": [
+   "▁",
+   "<2en>",
+   "▁Xin",
+   "▁chà",
+   "o",
+   ",",
+   "▁",
+   "hôm",
+   "▁nay",
+   "▁chúng",
+   "▁ta",
+   "▁sẽ",
+   "▁nói",
+   "▁về",
+   "▁dịch",
+   "▁thuật",
+   ".",
+   "</s>"
+  ],
+  "runner_equals_raw_spm": true,
+  "no_space_variant_equals_runner": false,
+  "direction_token_single_piece": false,
+  "first": "▁",
+  "last": "</s>"
+ },
+ "madlad:en->vi": {
+  "runner_tokens": [
+   "▁",
+   "<2vi>",
+   "▁Hello",
+   ",",
+   "▁today",
+   "▁we",
+   "▁will",
+   "▁talk",
+   "▁about",
+   "▁translation",
+   ".",
+   "</s>"
+  ],
+  "call_tokens": [
+   "▁",
+   "<2vi>",
+   "▁Hello",
+   ",",
+   "▁today",
+   "▁we",
+   "▁will",
+   "▁talk",
+   "▁about",
+   "▁translation",
+   ".",
+   "</s>"
+  ],
+  "identical": true,
+  "raw_spm_pieces": [
+   "▁",
+   "<2vi>",
+   "▁Hello",
+   ",",
+   "▁today",
+   "▁we",
+   "▁will",
+   "▁talk",
+   "▁about",
+   "▁translation",
+   ".",
+   "</s>"
+  ],
+  "runner_equals_raw_spm": true,
+  "no_space_variant_equals_runner": false,
+  "direction_token_single_piece": false,
+  "first": "▁",
+  "last": "</s>"
+ },
+ "envit5:vi->en": {
+  "engine_tokens": [
+   "▁vi",
+   ":",
+   "▁Xin",
+   "▁chào",
+   ",",
+   "▁hôm",
+   "▁nay",
+   "▁chúng",
+   "▁ta",
+   "▁sẽ",
+   "▁nói",
+   "▁về",
+   "▁dịch",
+   "▁thuật",
+   ".",
+   "</s>"
+  ]
+ },
+ "envit5:en->vi": {
+  "engine_tokens": [
+   "▁en",
+   ":",
+   "▁Hello",
+   ",",
+   "▁today",
+   "▁we",
+   "▁will",
+   "▁talk",
+   "▁about",
+   "▁translation",
+   ".",
+   "</s>"
+  ]
+ }
+}
+{
+ "output_lengths": {
+  "madlad3b-b1-t2-en-r0-20261111T175226": {
+   "max_output_tokens_retokenised": 46,
+   "n_ge_250": 0
+  },
+  "madlad3b-b1-t2-vi-r0-20261111T174039": {
+   "max_output_tokens_retokenised": 48,
+   "n_ge_250": 0
+  },
+  "madlad3b-b4-t2-en-r0-20261111T175638": {
+   "max_output_tokens_retokenised": 50,
+   "n_ge_250": 0
+  },
+  "madlad3b-b4-t2-vi-r0-20261111T174433": {
+   "max_output_tokens_retokenised": 49,
+   "n_ge_250": 0
+  },
+  "madlad3b-b4-t4-en-r0-20261111T180758": {
+   "max_output_tokens_retokenised": 50,
+   "n_ge_250": 0
+  },
+  "madlad3b-b4-t4-vi-r0-20261111T174847": {
+   "max_output_tokens_retokenised": 49,
+   "n_ge_250": 0
+  },
+  "nllb13b-b1-t2-en-r0-20261111T182929": {
+   "max_output_tokens_retokenised": 43,
+   "n_ge_250": 0
+  },
+  "nllb13b-b1-t2-vi-r0-20261111T181345": {
+   "max_output_tokens_retokenised": 47,
+   "n_ge_250": 0
+  },
+  "nllb13b-b4-t2-en-r0-20261111T183642": {
+   "max_output_tokens_retokenised": 42,
+   "n_ge_250": 0
+  },
+  "nllb13b-b4-t2-vi-r0-20261111T181752": {
+   "max_output_tokens_retokenised": 45,
+   "n_ge_250": 0
+  },
+  "nllb13b-b4-t4-en-r0-20261111T184416": {
+   "max_output_tokens_retokenised": 42,
+   "n_ge_250": 0
+  },
+  "nllb13b-b4-t4-vi-r0-20261111T182202": {
+   "max_output_tokens_retokenised": 45,
+   "n_ge_250": 0
+  }
+ }
+}
+{"sources_with_edge_whitespace": 0, "longest_source_chars": 202}
+{"envit5_longest_source_tokens": 51, "engine_split_limit": 400}

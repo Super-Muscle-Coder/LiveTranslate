@@ -1,0 +1,137 @@
+{
+ "model": "nllb13b",
+ "direction": "vi:en",
+ "threads": 2,
+ "n_sentences": 170,
+ "clock_info": {
+  "monotonic_resolution_s": 0.015625,
+  "perf_counter_resolution_s": 1e-07
+ },
+ "snapshot_before": {
+  "system_cpu_percent_3s": 15.4,
+  "ram_used_mb": 16134,
+  "ram_available_mb": 16341,
+  "top_processes_cpu_percent_rss_mb": [
+   [
+    1002.8,
+    "System Idle Process",
+    0
+   ],
+   [
+    53.6,
+    "python.exe",
+    25
+   ],
+   [
+    37.3,
+    "msedge.exe",
+    745
+   ],
+   [
+    29.1,
+    "msedge.exe",
+    527
+   ],
+   [
+    20.5,
+    "servicehost.exe",
+    103
+   ],
+   [
+    20.2,
+    "msedge.exe",
+    282
+   ],
+   [
+    20.1,
+    "System",
+    0
+   ],
+   [
+    12.3,
+    "msedge.exe",
+    331
+   ]
+  ]
+ },
+ "config": "nllb13b beam1 t2",
+ "load_ms": 6782,
+ "repeats": [
+  {
+   "repeat": 1,
+   "monotonic_ms_p50": 875.0,
+   "monotonic_ms_p95": 1790.4,
+   "perf_ms_p50": 862.9,
+   "perf_ms_p95": 1792.0,
+   "perf_ms_mean": 977.9,
+   "perf_ms_max": 2900.9
+  },
+  {
+   "repeat": 2,
+   "monotonic_ms_p50": 1250.0,
+   "monotonic_ms_p95": 2322.0,
+   "perf_ms_p50": 1249.6,
+   "perf_ms_p95": 2322.7,
+   "perf_ms_mean": 1311.5,
+   "perf_ms_max": 4044.1
+  },
+  {
+   "repeat": 3,
+   "monotonic_ms_p50": 1250.0,
+   "monotonic_ms_p95": 2297.0,
+   "perf_ms_p50": 1245.5,
+   "perf_ms_p95": 2299.4,
+   "perf_ms_mean": 1339.2,
+   "perf_ms_max": 4127.8
+  }
+ ],
+ "outputs_identical_across_repeats": true,
+ "peak_working_set_mb": 2699,
+ "snapshot_after": {
+  "system_cpu_percent_3s": 42.9,
+  "ram_used_mb": 17733,
+  "ram_available_mb": 14742,
+  "top_processes_cpu_percent_rss_mb": [
+   [
+    772.3,
+    "System Idle Process",
+    0
+   ],
+   [
+    84.2,
+    "msedge.exe",
+    833
+   ],
+   [
+    55.9,
+    "python.exe",
+    1904
+   ],
+   [
+    37.1,
+    "AVGSvc.exe",
+    390
+   ],
+   [
+    28.7,
+    "msedge.exe",
+    599
+   ],
+   [
+    24.9,
+    "System",
+    0
+   ],
+   [
+    14.0,
+    "WmiPrvSE.exe",
+    17
+   ],
+   [
+    13.2,
+    "msedge.exe",
+    295
+   ]
+  ]
+ }
+}

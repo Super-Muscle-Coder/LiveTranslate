@@ -1,0 +1,137 @@
+{
+ "model": "envit5",
+ "direction": "vi:en",
+ "threads": 2,
+ "n_sentences": 170,
+ "clock_info": {
+  "monotonic_resolution_s": 0.015625,
+  "perf_counter_resolution_s": 1e-07
+ },
+ "snapshot_before": {
+  "system_cpu_percent_3s": 27.8,
+  "ram_used_mb": 14995,
+  "ram_available_mb": 17480,
+  "top_processes_cpu_percent_rss_mb": [
+   [
+    888.5,
+    "System Idle Process",
+    0
+   ],
+   [
+    58.8,
+    "WmiPrvSE.exe",
+    17
+   ],
+   [
+    53.1,
+    "python.exe",
+    25
+   ],
+   [
+    44.6,
+    "msedge.exe",
+    518
+   ],
+   [
+    24.7,
+    "rsEngineSvc.exe",
+    645
+   ],
+   [
+    22.4,
+    "AVGSvc.exe",
+    384
+   ],
+   [
+    20.9,
+    "System",
+    0
+   ],
+   [
+    13.6,
+    "msedge.exe",
+    302
+   ]
+  ]
+ },
+ "config": "envit5 greedy t2",
+ "load_ms": 1000,
+ "repeats": [
+  {
+   "repeat": 1,
+   "monotonic_ms_p50": 204.0,
+   "monotonic_ms_p95": 550.2,
+   "perf_ms_p50": 209.7,
+   "perf_ms_p95": 550.6,
+   "perf_ms_mean": 252.3,
+   "perf_ms_max": 2473.8
+  },
+  {
+   "repeat": 2,
+   "monotonic_ms_p50": 235.0,
+   "monotonic_ms_p95": 469.0,
+   "perf_ms_p50": 241.4,
+   "perf_ms_p95": 462.9,
+   "perf_ms_mean": 259.9,
+   "perf_ms_max": 877.2
+  },
+  {
+   "repeat": 3,
+   "monotonic_ms_p50": 235.0,
+   "monotonic_ms_p95": 468.0,
+   "perf_ms_p50": 235.2,
+   "perf_ms_p95": 464.7,
+   "perf_ms_mean": 259.3,
+   "perf_ms_max": 876.3
+  }
+ ],
+ "outputs_identical_across_repeats": true,
+ "peak_working_set_mb": 510,
+ "snapshot_after": {
+  "system_cpu_percent_3s": 16.7,
+  "ram_used_mb": 16416,
+  "ram_available_mb": 16059,
+  "top_processes_cpu_percent_rss_mb": [
+   [
+    917.5,
+    "System Idle Process",
+    0
+   ],
+   [
+    55.9,
+    "python.exe",
+    329
+   ],
+   [
+    43.9,
+    "msedge.exe",
+    503
+   ],
+   [
+    24.1,
+    "msedge.exe",
+    395
+   ],
+   [
+    18.6,
+    "System",
+    0
+   ],
+   [
+    8.3,
+    "CCleaner_service.exe",
+    198
+   ],
+   [
+    8.0,
+    "msedge.exe",
+    325
+   ],
+   [
+    6.9,
+    "services.exe",
+    24
+   ]
+  ]
+ }
+}

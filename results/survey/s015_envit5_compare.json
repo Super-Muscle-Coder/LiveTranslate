@@ -1,0 +1,42 @@
+{
+ "vi": {
+  "n": 170,
+  "identical_translations": 170,
+  "match_rate": 1.0,
+  "engine": {
+   "chrf_plus_plus_mean": 52.860983402674655,
+   "comet_mean": 0.8439036437693764,
+   "terms_correct": 12,
+   "terms_total": 27
+  },
+  "s013_logic": {
+   "chrf_plus_plus_mean": 52.860983402674655,
+   "comet_mean": 0.8439036437693764,
+   "terms_correct": 12,
+   "terms_total": 27
+  },
+  "comet_diff": 0.0,
+  "chrf_diff": 0.0,
+  "first_diffs": []
+ },
+ "en": {
+  "n": 174,
+  "identical_translations": 174,
+  "match_rate": 1.0,
+  "engine": {
+   "chrf_plus_plus_mean": 52.15874213074837,
+   "comet_mean": 0.873796793578685,
+   "terms_correct": 18,
+   "terms_total": 37
+  },
+  "s013_logic": {
+   "chrf_plus_plus_mean": 52.15874213074837,
+   "comet_mean": 0.873796793578685,
+   "terms_correct": 18,
+   "terms_total": 37
+  },
+  "comet_diff": 0.0,
+  "chrf_diff": 0.0,
+  "first_diffs": []
+ }
+}
