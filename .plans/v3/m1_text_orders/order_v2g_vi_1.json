@@ -1,0 +1,17 @@
+{
+ "label": "v2g-vi-1",
+ "sentences_path": "E:/LiveTranslate_work/script/eval_sentences.jsonl",
+ "direction": {
+  "source_lang": "vi",
+  "target_lang": "en"
+ },
+ "mt_threads": 2,
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_gloss",
+ "pack_archives": [
+  "E:/LiveTranslate_models/packs/vad-silero-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/asr-vi-zipformer-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/asr-en-parakeet-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/mt-envit5-1.0.0.zip"
+ ],
+ "out_dir": "E:/LiveTranslate_work/out"
+}
