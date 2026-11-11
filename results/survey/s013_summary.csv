@@ -1,0 +1,19 @@
+source,model,params,disk_mb,direction,beam,threads,chrf_plus_plus,comet,terms_correct,terms_total,translate_ms_p50,translate_ms_p95,peak_ws_mb,load_ms,label
+m1,envit5 (v2),~0.2B,,vi:en,greedy,2,52.861,0.8439,12,27,94,188,,,
+m1,envit5 (v2),~0.2B,,en:vi,greedy,2,52.159,0.8738,18,37,109,203,,,
+m1,nllb-200-distilled-600m,0.6B,,vi:en,1,2,51.21,0.8234,12,27,297,547,,,
+m1,nllb-200-distilled-600m,0.6B,,vi:en,4,2,51.85,0.8271,12,27,422,859,,,
+m1,nllb-200-distilled-600m,0.6B,,en:vi,1,2,49.11,0.8542,13,37,343,703,,,
+m1,nllb-200-distilled-600m,0.6B,,en:vi,4,2,50.6,0.8686,16,37,422,859,,,
+s013,madlad400-3b-mt,3B,2839,vi:en,1,2,55.047,0.8563,13,27,859.0,1641.0,5443,11016,madlad3b-b1-t2-vi
+s013,madlad400-3b-mt,3B,2839,vi:en,4,2,55.618,0.8571,13,27,1078.0,2203.0,5443,8625,madlad3b-b4-t2-vi
+s013,madlad400-3b-mt,3B,2839,vi:en,4,4,55.618,0.8571,13,27,844.0,1843.0,5444,8312,madlad3b-b4-t4-vi
+s013,madlad400-3b-mt,3B,2839,en:vi,1,2,49.911,0.874,16,37,1015.0,2110.0,5443,8390,madlad3b-b1-t2-en
+s013,madlad400-3b-mt,3B,2839,en:vi,4,2,51.885,0.8778,14,37,2984.0,7125.0,5444,8672,madlad3b-b4-t2-en
+s013,madlad400-3b-mt,3B,2839,en:vi,4,4,51.885,0.8778,14,37,1422.0,3594.0,5444,8391,madlad3b-b4-t4-en
+s013,nllb-200-distilled-1.3b,1.3B,1345,vi:en,1,2,52.952,0.8459,11,27,953.0,2235.0,2699,6031,nllb13b-b1-t2-vi
+s013,nllb-200-distilled-1.3b,1.3B,1345,vi:en,4,2,53.947,0.8483,12,27,641.0,1250.0,2698,6329,nllb13b-b4-t2-vi
+s013,nllb-200-distilled-1.3b,1.3B,1345,vi:en,4,4,53.947,0.8483,12,27,1454.0,3344.0,2699,7437,nllb13b-b4-t4-vi
+s013,nllb-200-distilled-1.3b,1.3B,1345,en:vi,1,2,52.183,0.8758,24,37,1391.0,2906.0,2698,14453,nllb13b-b1-t2-en
+s013,nllb-200-distilled-1.3b,1.3B,1345,en:vi,4,2,52.545,0.8764,23,37,2000.0,4218.0,2698,12204,nllb13b-b4-t2-en
+s013,nllb-200-distilled-1.3b,1.3B,1345,en:vi,4,4,52.545,0.8764,23,37,578.0,1109.0,2699,5657,nllb13b-b4-t4-en

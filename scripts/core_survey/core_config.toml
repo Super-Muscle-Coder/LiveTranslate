@@ -1,0 +1,68 @@
+# Values for scripts/core_survey (S-013). Not part of the contract; named so nothing is hard-coded elsewhere.
+models_root = 'E:\LiveTranslate_models'
+work_dir = 'E:\LiveTranslate_work\script'
+quantization = "int8"
+# Same value the engine's translate_text workflow uses (engine/workflows/translate_text/configs.toml).
+max_decoding_length = 256
+warmup_text = "Hello."
+label_pattern = '^[a-z0-9._-]{1,45}$'
+min_free_gb = 30
+engine_version_suffix = "ct2-int8"
+slow_run_minutes = 20
+peak_ram_stop_mb = 16384
+required_libraries = ["ctranslate2", "transformers", "torch", "sentencepiece", "huggingface_hub"]
+
+[families.nllb]
+# Direction chosen by a target_prefix language token (decoder side); source language set on the tokenizer.
+mode = "target_prefix"
+copy_files = ["sentencepiece.bpe.model", "tokenizer.json"]
+[families.nllb.codes]
+vi = "vie_Latn"
+en = "eng_Latn"
+
+[families.madlad]
+# Direction chosen by a source-side prefix token prepended to the text (T5 style). Tokens verified in the vocabulary.
+mode = "source_prefix"
+copy_files = ["spiece.model", "tokenizer.json"]
+[families.madlad.codes]
+vi = "<2vi>"
+en = "<2en>"
+
+[models.madlad3b]
+repo = "google/madlad400-3b-mt"
+family = "madlad"
+params = "3B"
+model_name = "madlad400_3b_mt_hf"
+ct2_name = "madlad400_3b_mt_ct2_int8"
+pack_id = "madlad400-3b-mt"
+allow_patterns = ["*.json", "*.safetensors", "*.model", "*.md", "LICENSE*"]
+
+[models.nllb13b]
+repo = "facebook/nllb-200-distilled-1.3B"
+family = "nllb"
+params = "1.3B"
+model_name = "nllb_200_distilled_1.3b_hf"
+ct2_name = "nllb_200_distilled_1.3b_ct2_int8"
+pack_id = "nllb-200-distilled-1.3b"
+allow_patterns = ["*.json", "*.bin", "*.model", "*.md", "LICENSE*"]
+
+[models.nllb33b]
+repo = "facebook/nllb-200-3.3B"
+family = "nllb"
+params = "3.3B"
+model_name = "nllb_200_3.3b_hf"
+ct2_name = "nllb_200_3.3b_ct2_int8"
+pack_id = "nllb-200-3.3b"
+allow_patterns = ["*.json", "*.bin", "*.model", "*.md", "LICENSE*"]
+
+[file_names]
+sentences_copy = "sentences.jsonl"
+result = "text_translation_result.json"
+manifest = "text_eval_manifest.json"
+environment = "environment.json"
+
+[keys]
+sentence = ["sentence_id", "language", "text", "reference_translation", "translation_target_lang"]
+manifest = ["run_id", "label", "direction", "sentences_path", "sentence_ids", "result_path", "engine_version", "pack_ids", "load_ms", "started_wall_ms"]
+result = ["items", "engine_version", "pack_ids", "load_ms"]
+item = ["index", "source", "translation", "translate_ms"]

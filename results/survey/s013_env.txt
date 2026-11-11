@@ -1,0 +1,14 @@
+python 3.11.9 (E:\LiveTranslate\scripts\survey\.venv\Scripts\python.exe)
+platform Windows-10-10.0.26300-SP0
+logical_cores 12
+processor Intel64 Family 6 Model 151 Stepping 2, GenuineIntel
+free_gb_on_E:\ 694.8 (need 30)
+physical_cores 8
+ram_mb 32475
+psutil 7.2.2
+cpu_name 12th Gen Intel(R) Core(TM) i5-12450HX
+ctranslate2 4.8.3
+transformers 5.20.2
+torch 2.14.1+cpu
+sentencepiece 0.2.2
+huggingface_hub 2.2.0

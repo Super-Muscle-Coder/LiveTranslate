@@ -1,0 +1,20 @@
+BITE: wrong prefix for one direction (source language code used for the direction token)
+  exit=1
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_madlad_family_puts_the_direction_token_in_front_of_the_source_and_has_no_target_prefix
+  1 failed, 20 passed in 1.14s
+BITE: warm-up sentence leaks into the results
+  exit=1
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_only_source_language_sentences_are_translated_in_file_order
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_result_items_have_consecutive_index_and_integer_non_negative_ms
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_the_warm_up_sentence_is_translated_first_and_never_recorded
+  3 failed, 18 passed in 1.11s
+BITE: manifest key order changed (run_id and label swapped)
+  exit=1
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_result_items_have_consecutive_index_and_integer_non_negative_ms
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_the_warm_up_sentence_is_translated_first_and_never_recorded
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_the_plan_example_label_is_valid
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_environment_records_peak_memory_load_time_disk_size_beam_and_threads
+  FAILED scripts/core_survey/tests/test_core_baseline.py::test_a_run_directory_is_never_overwritten
+  8 failed, 13 passed in 1.12s
+RESTORED from copy: True
+  after restore: 21 passed in 0.83s
