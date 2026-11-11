@@ -1,0 +1,18 @@
+# Wave 40b (on the machine, one lane): S-015 independent review of the screening. Written 11/11/2026. Contract 2.2.0 (unchanged).
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave40b.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-015]
+title = "S-015: independent review of S-012/S-013 screening (fairness, formats, envit5 through the same runner, re-timing)"
+allow = ["scripts/survey_review/**", "results/survey/s015_*"]

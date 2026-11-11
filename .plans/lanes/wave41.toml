@@ -1,0 +1,22 @@
+# Wave 41 (local, two lanes): v3 reinforcement R1. E-020 (engine post-processing) || S-014 (context experiment). Written 11/11/2026. Contract 2.2.0 unchanged.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave41.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-020]
+title = "E-020: translate_text post-processing (detokenisation rules as config, sentence-initial capital, one retry for untranslated output)"
+allow = ["engine/workflows/translate_text/**", "engine/tests/translate_text/**"]
+
+[lanes.S-014]
+title = "S-014: context experiment on envit5 (previous sentence as forced decoder prefix), dev set, text-eval shape"
+allow = ["scripts/context_survey/**", "results/survey/s014_*"]
