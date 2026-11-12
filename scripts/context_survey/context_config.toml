@@ -1,0 +1,32 @@
+# Values for scripts/context_survey (S-014). Not part of the contract; named so nothing is hard-coded elsewhere.
+models_root = 'E:\LiveTranslate_models'
+work_dir = 'E:\LiveTranslate_work\script'
+engine_runs_dir = 'E:\LiveTranslate_work\out'
+runs_dir = 'E:\LiveTranslate_models\s014_runs'
+model_dir = 'E:\LiveTranslate_models\envit5_ct2_int8'
+# The pack's own prefix data (same file the engine pack carries); templates use {source_lang} / {target_lang}.
+ct2_options = 'E:\LiveTranslate_models\envit5_translation_hf\ct2_options.json'
+spm_file = "spiece.model"
+# Same values as engine/workflows/translate_text/configs.toml.
+max_decoding_length = 256
+end_of_sequence = "</s>"
+max_prefix_strips = 2
+warmup_text = "Hello."
+label_pattern = '^[a-z0-9._-]{1,45}$'
+engine_version_suffix = "ctx-ct2-int8"
+pack_id = "mt-envit5"
+beam_size = 1
+threads = 2
+# Engine reference runs (first repeat of each direction) that X0 must reproduce.
+engine_run_prefix = "v2-"
+engine_run_index = 1
+x0_match_stop_fraction = 0.95
+slow_run_minutes = 20
+peak_ram_stop_mb = 16384
+report_pairs_per_direction = 10
+
+# variant -> number of previous sentences given as context
+[variants]
+x0 = 0
+x1 = 1
+x2 = 2

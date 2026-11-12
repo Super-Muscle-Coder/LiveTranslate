@@ -44,6 +44,16 @@
 #       (translate_model_lock = "per_model", mặc định an toàn vì G0 chưa đo an toàn luồng CTranslate2): hai làn khác mô hình dịch song song, cùng mô hình thì tuần tự.
 #       "none" chỉ bật sau G0 đạt. Bộ nhớ đệm không bỏ bản mô hình đang có lần chạy giữ (kẻo hai bản sao, hai khóa).
 #
+#   - id: translate_text-EXP-008
+#     content: >
+#       E-020 hậu xử lý. Thứ tự trong _render: dịch (mỗi chặng: dịch -> cắt tiền tố) -> khôi phục thuật ngữ -> detokenise theo luật của
+#       MÃ NGÔN NGỮ ĐÍCH (configs.toml [[detokenise_rules.<mã>]], dữ liệu, không có tên ngôn ngữ trong code; mã lạ = không luật) -> viết hoa
+#       chữ đầu nếu nguồn mở đầu hoa mà bản dịch mở đầu thường -> kiểm "chưa dịch" (chuẩn hóa casefold/khoảng trắng/dấu câu hai đầu bằng nguồn
+#       và nguồn >= retry_min_words từ) -> thử lại ĐÚNG MỘT lần với retry_beam_size qua cùng _render; giữ kết quả thử lại nếu khác, nếu không
+#       giữ bản đầu. translate_ms bao cả hai lần. beam_size chỉ truyền cho mô hình ở lần thử lại (đường thường gọi translate_tokens(tokens)).
+#       Giới hạn đã biết của luật tiếng Anh của bảng: "(\w) - (\w)" cũng nối cả dấu gạch ngăn ý ("wait - what" -> "wait-what"); "(\d): (\d{2})" cũng đổi
+#       "Note 2: 30 items". Chấp nhận theo plan 030; chưa có số đo tác động trên bộ thật (chưa kiểm).
+#
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE:
@@ -163,8 +173,12 @@ from .entities import (
     TranslationNotFound,
     TranslationRequest,
     TranslationTarget,
+    capitalise_like_source,
+    compile_detokenise_rules,
     count_broken_placeholders,
+    detokenise,
     expand_template,
+    is_untranslated,
     make_translated_segment,
     mask_terms,
     merge_terms,
@@ -220,6 +234,7 @@ class TranslateTextService:
         self._model_factory = model_factory
         self._clock = clock
         self._placeholder_re = placeholder_regex(config.placeholder_template)
+        self._detokenise_rules = compile_detokenise_rules(config.detokenise_rules, config.language_code_pattern)
         # _lock chỉ bảo vệ bảng lần chạy và được giữ rất ngắn: KHÔNG giữ khi nạp mô hình hay khi dịch, nên làn này dịch/nạp không chặn làn kia.
         self._lock = threading.Lock()
         self._load_lock = threading.Lock()
@@ -268,21 +283,31 @@ class TranslateTextService:
 
     def _translate_target(self, run: _Run, target: _Target, request: TranslationRequest, text: str, shared: dict) -> dict:
         started = self._clock.now()
-        masked = mask_terms(text, target.terms, self._config.placeholder_template)
-        output = self._translate_hops(target.hops, masked.text, shared)
-        if masked.targets:
-            broken = count_broken_placeholders(output, len(masked.targets), self._placeholder_re)
-            if broken:
-                self._event(run.session_id, STAGE_MT, "placeholder_broken", segment_id=request.segment_id, count=broken)
-                output = self._translate_hops(target.hops, text, shared)
-            else:
-                output = restore_terms(output, masked.targets, self._placeholder_re)
+        output = self._render(run, target, request, text, shared, None)
+        if is_untranslated(text, output, self._config.retry_min_words):
+            retried = self._render(run, target, request, text, shared, self._config.retry_beam_size)
+            if retried != output:
+                output = retried
         self._event(
             run.session_id, STAGE_MT, "translate_done", segment_id=request.segment_id,
             value_ms=(self._clock.now() - started) * MS_PER_SECOND, count=len(target.hops),
             text=output if run.log_text else None,
         )
         return make_translated_segment(run.session_id, run.lane_id, request.segment_id, target.target_lang, output)
+
+    def _render(self, run: _Run, target: _Target, request: TranslationRequest, text: str, shared: dict, beam_size) -> str:
+        """Dịch -> (cắt tiền tố, trong từng chặng) -> khôi phục thuật ngữ -> ghép lại theo luật ngôn ngữ đích -> viết hoa đầu câu."""
+        masked = mask_terms(text, target.terms, self._config.placeholder_template)
+        output = self._translate_hops(target.hops, masked.text, shared, beam_size)
+        if masked.targets:
+            broken = count_broken_placeholders(output, len(masked.targets), self._placeholder_re)
+            if broken:
+                self._event(run.session_id, STAGE_MT, "placeholder_broken", segment_id=request.segment_id, count=broken)
+                output = self._translate_hops(target.hops, text, shared, beam_size)
+            else:
+                output = restore_terms(output, masked.targets, self._placeholder_re)
+        output = detokenise(output, self._detokenise_rules.get(target.target_lang, ()))
+        return capitalise_like_source(text, output)
 
     # ---- chuẩn bị đích và chặng (T1, T2) ----
 
@@ -401,17 +426,17 @@ class TranslateTextService:
 
     # ---- dịch (T3) ----
 
-    def _translate_hops(self, hops: tuple, text: str, shared: dict) -> str:
+    def _translate_hops(self, hops: tuple, text: str, shared: dict, beam_size=None) -> str:
         for hop in hops:
-            memo_key = (hop.model_key, hop.direction, text)
+            memo_key = (hop.model_key, hop.direction, text, beam_size)
             if memo_key not in shared:
-                shared[memo_key] = self._translate_hop(hop, text)
+                shared[memo_key] = self._translate_hop(hop, text, beam_size)
             text = shared[memo_key]
         return text
 
-    def _translate_hop(self, hop: _Hop, text: str) -> str:
+    def _translate_hop(self, hop: _Hop, text: str, beam_size=None) -> str:
         parts = split_long(text, lambda piece: len(hop.model.encode(piece)), self._config.max_input_tokens)
-        return " ".join(self._translate_piece(hop, part) for part in parts)
+        return " ".join(self._translate_piece(hop, part, beam_size) for part in parts)
 
     def _model_guard(self, hop: _Hop):
         """Khóa theo mô hình (mặc định) hoặc không khóa. Hai đích/làn khác mô hình không chặn nhau; cùng mô hình thì tuần tự."""
@@ -419,10 +444,12 @@ class TranslateTextService:
             return contextlib.nullcontext()
         return self._model_locks.setdefault(hop.model_key, threading.Lock())
 
-    def _translate_piece(self, hop: _Hop, text: str) -> str:
+    def _translate_piece(self, hop: _Hop, text: str, beam_size=None) -> str:
         tokens = hop.model.encode(hop.source_prefix + text) + [self._config.end_of_sequence]
+        # Đường thường không truyền beam_size (mô hình dùng beam_size cấu hình); chỉ lần thử lại truyền retry_beam_size.
+        extra = {} if beam_size is None else {"beam_size": beam_size}
         with self._model_guard(hop):
-            output = hop.model.decode(hop.model.translate_tokens(tokens))
+            output = hop.model.decode(hop.model.translate_tokens(tokens, **extra))
         return strip_output_prefix(output, hop.strip_prefixes, self._config.max_prefix_strips)
 
     # ---- nhật ký ----

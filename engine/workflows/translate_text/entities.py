@@ -74,10 +74,16 @@ class TranslateTextConfig:
     max_input_tokens: int
     placeholder_template: str
     translate_model_lock: str
+    retry_beam_size: int
+    retry_min_words: int
+    detokenise_rules: dict
 
     @classmethod
     def from_values(cls, layouts: dict, internal: dict) -> "TranslateTextConfig":
         config = cls(pack_file_layouts=layouts, **internal)
+        if config.retry_beam_size < 1 or config.retry_min_words < 1:
+            raise ValueError("retry_beam_size and retry_min_words must be positive")
+        compile_detokenise_rules(config.detokenise_rules, config.language_code_pattern)
         if config.placeholder_template.count(PLACEHOLDER_NUMBER_FIELD) != 1:
             raise ValueError("placeholder_template must contain {n} exactly once")
         if config.beam_size < 1 or config.max_decoding_length < 1 or config.max_input_tokens < 1:
@@ -187,6 +193,64 @@ def strip_output_prefix(text: str, templates: tuple, max_strips: int) -> str:
         else:
             break
     return text.strip()
+
+
+# ---------------------------------------------------------------- hậu xử lý (E-020)
+
+RULE_KEYS = ("pattern", "replacement")
+
+
+def compile_detokenise_rules(table, language_code_pattern: str) -> dict:
+    """Bảng luật {mã ngôn ngữ đích: [{pattern, replacement}...]} -> {mã: ((regex, mẫu thay)...)}; sai hình dạng là ValueError."""
+    if not isinstance(table, dict):
+        raise ValueError("detokenise_rules must be a table keyed by target language")
+    language_re = re.compile(language_code_pattern)
+    compiled = {}
+    for lang, rules in table.items():
+        if not language_re.fullmatch(lang) or not isinstance(rules, list):
+            raise ValueError("detokenise_rules must map a language code to a list of rules")
+        items = []
+        for rule in rules:
+            if (not isinstance(rule, dict) or set(rule) != set(RULE_KEYS)
+                    or not all(isinstance(rule[key], str) for key in RULE_KEYS)):
+                raise ValueError("a detokenise rule needs exactly pattern and replacement strings")
+            try:
+                regex = re.compile(rule["pattern"])
+                regex.sub(rule["replacement"], "")
+            except re.error as exc:
+                raise ValueError(f"invalid detokenise rule: {exc}") from exc
+            items.append((regex, rule["replacement"]))
+        compiled[lang] = tuple(items)
+    return compiled
+
+
+def detokenise(text: str, rules: tuple) -> str:
+    for regex, replacement in rules:
+        text = regex.sub(replacement, text)
+    return text
+
+
+def capitalise_like_source(source: str, output: str) -> str:
+    """Nguồn mở đầu bằng chữ hoa mà bản dịch mở đầu bằng chữ thường thì viết hoa chữ đầu (Unicode, không phụ thuộc ngôn ngữ)."""
+    if source and output and source[0].isupper() and output[0].islower():
+        return output[0].upper() + output[1:]
+    return output
+
+
+def _comparable(text: str) -> str:
+    folded = " ".join(text.casefold().split())
+    start, stop = 0, len(folded)
+    while start < stop and (unicodedata.category(folded[start]).startswith("P") or folded[start].isspace()):
+        start += 1
+    while stop > start and (unicodedata.category(folded[stop - 1]).startswith("P") or folded[stop - 1].isspace()):
+        stop -= 1
+    return folded[start:stop]
+
+
+def is_untranslated(source: str, output: str, min_words: int) -> bool:
+    """Bản dịch (chuẩn hóa: casefold, gộp khoảng trắng, bỏ dấu câu hai đầu) trùng nguồn và nguồn có ít nhất min_words từ."""
+    wanted = _comparable(source)
+    return len(source.split()) >= min_words and bool(wanted) and wanted == _comparable(output)
 
 
 # ---------------------------------------------------------------- thuật ngữ

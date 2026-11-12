@@ -109,9 +109,9 @@ class Ct2Translator:
     def encode(self, text: str) -> list[str]:
         return self._sp_source.encode(text, out_type=str)
 
-    def translate_tokens(self, tokens: list[str]) -> list[str]:
+    def translate_tokens(self, tokens: list[str], beam_size: int | None = None) -> list[str]:
         result = self._translator.translate_batch(
-            [tokens], beam_size=self._beam_size, max_decoding_length=self._max_decoding_length,
+            [tokens], beam_size=beam_size or self._beam_size, max_decoding_length=self._max_decoding_length,
         )
         return list(result[0].hypotheses[0])
 

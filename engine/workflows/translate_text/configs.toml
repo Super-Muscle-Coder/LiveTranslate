@@ -18,3 +18,24 @@ placeholder_template = "TERM{n}"
 # E-014a: khóa dịch. "per_model" (mặc định, an toàn): mỗi mô hình một khóa, hai làn khác mô hình dịch song song, hai làn dùng chung mô hình
 # dịch tuần tự trên mô hình đó. "none": không khóa; CHỈ bật sau khi Cổng G0 (an toàn luồng CTranslate2 khi hai luồng dùng chung một mô hình) đạt.
 translate_model_lock = "per_model"
+# E-020: thử lại đúng một lần khi bản dịch trùng câu nguồn (chuẩn hóa) và câu nguồn có ít nhất retry_min_words từ.
+retry_beam_size = 4
+retry_min_words = 2
+
+# E-020: luật ghép lại sau giải mã (detokenise), khóa theo MÃ NGÔN NGỮ ĐÍCH; ngôn ngữ không có bảng thì không có luật.
+# Mỗi luật: pattern (regex Python) -> replacement (mẫu re.sub), áp theo thứ tự khai báo. Chuỗi literal (nháy đơn) để khỏi gấp dấu gạch ngược.
+[[detokenise_rules.en]]
+pattern = '''(\w) n't\b'''
+replacement = '''\1n't'''
+[[detokenise_rules.en]]
+pattern = '''(\w) '(s|re|ve|ll|d|m)\b'''
+replacement = '''\1'\2'''
+[[detokenise_rules.en]]
+pattern = '(\w) - (\w)'
+replacement = '\1-\2'
+[[detokenise_rules.en]]
+pattern = '(\d): (\d{2})\b'
+replacement = '\1:\2'
+[[detokenise_rules.en]]
+pattern = '([$€£]) (\d)'
+replacement = '\1\2'

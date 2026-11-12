@@ -1,0 +1,7 @@
+variant,direction,chrf_plus_plus,comet,terms_correct,terms_total,translate_ms_p50,translate_ms_p95,x0_vs_engine_match,empty_outputs,differs_from_x0,cpu_busy_pct_before,label
+x0,vi:en,52.861,0.8439,12,27,94.0,187.0,170/170,0,0,12.4,envit5-x0-b1-t2-vi
+x0,en:vi,52.159,0.8738,18,37,109.0,203.0,174/174,0,0,8.2,envit5-x0-b1-t2-en
+x1,vi:en,40.486,0.7367,11,27,171.0,297.0,,46,136,9.2,envit5-x1-b1-t2-vi
+x1,en:vi,36.489,0.7302,15,37,172.0,375.0,,49,148,11.5,envit5-x1-b1-t2-en
+x2,vi:en,48.084,0.8028,13,27,250.0,422.0,,19,137,14.7,envit5-x2-b1-t2-vi
+x2,en:vi,48.891,0.8398,18,37,281.0,563.0,,17,144,12.6,envit5-x2-b1-t2-en

@@ -30,9 +30,18 @@ def shared_toml() -> dict:
         return tomllib.load(f)
 
 
+# Bản giả mặc định chỉ đổi chữ hoa/thường, mà so sánh "chưa dịch" dùng casefold: các test cũ (viết trước E-020) tắt lần thử lại
+# bằng ngưỡng từ cao vô hạn; test của E-020 đặt lại retry_min_words = cấu hình thật.
+NO_RETRY_MIN_WORDS = 10 ** 9
+
+
 def make_config(**overrides) -> TranslateTextConfig:
     return TranslateTextConfig.from_values(
-        shared_toml()["pack_file_layouts"], {**read_workflow_configs(), **overrides})
+        shared_toml()["pack_file_layouts"], {**read_workflow_configs(), "retry_min_words": NO_RETRY_MIN_WORDS, **overrides})
+
+
+def real_retry_min_words() -> int:
+    return read_workflow_configs()["retry_min_words"]
 
 
 class FakeClock:
@@ -69,6 +78,7 @@ class FakeModel:
 
     def __init__(self, translate_fn=None, output_prefix: list[str] | None = None, delay=None):
         self.calls: list[list[str]] = []
+        self.beams: list = []
         self.output_prefix = output_prefix or []
         self.translate_fn = translate_fn
         self.delay = delay
@@ -79,8 +89,9 @@ class FakeModel:
     def decode(self, tokens: list[str]) -> str:
         return " ".join(tokens)
 
-    def translate_tokens(self, tokens: list[str]) -> list[str]:
+    def translate_tokens(self, tokens: list[str], beam_size: int | None = None) -> list[str]:
         self.calls.append(list(tokens))
+        self.beams.append(beam_size)
         body = tokens[:-1]
         if self.delay:
             self.delay()
