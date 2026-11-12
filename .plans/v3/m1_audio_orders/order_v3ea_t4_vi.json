@@ -1,0 +1,35 @@
+{
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3dev-t4",
+ "clip_ids": [
+  "t4-01-spk01",
+  "t4-04-spk01",
+  "t4-07-spk01",
+  "t4-10-spk01",
+  "t4-13-spk01",
+  "t4-15-spk01",
+  "t4-17-spk01",
+  "t4-19-spk01"
+ ],
+ "direction": {
+  "source_lang": "vi",
+  "target_lang": "en"
+ },
+ "tuning": {
+  "asr_threads": 1,
+  "mt_threads": 2,
+  "partials_enabled": true,
+  "partial_interval_min_ms": 500,
+  "partial_interval_max_ms": 1500
+ },
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_audio",
+ "pack_archives": [
+  "E:/LiveTranslate_models/packs/vad-silero-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/asr-vi-zipformer-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/asr-en-parakeet-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/mt-envit5-1.0.0.zip"
+ ],
+ "cpu_core_limit": null,
+ "repeat_count": 4,
+ "out_dir": "E:/LiveTranslate_work/out_audio",
+ "label": "v3ea-t4-vi"
+}

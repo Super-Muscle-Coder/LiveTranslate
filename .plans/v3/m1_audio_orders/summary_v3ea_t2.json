@@ -1,0 +1,14 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_audio/v3ea-t2-en-r1-20261112t085100",
+  "E:/LiveTranslate_work/out_audio/v3ea-t2-en-r2-20261112t085416",
+  "E:/LiveTranslate_work/out_audio/v3ea-t2-en-r3-20261112t085733",
+  "E:/LiveTranslate_work/out_audio/v3ea-t2-vi-r1-20261112t082411",
+  "E:/LiveTranslate_work/out_audio/v3ea-t2-vi-r2-20261112t082734",
+  "E:/LiveTranslate_work/out_audio/v3ea-t2-vi-r3-20261112t083056"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3dev-t2",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_audio/summary"
+}
