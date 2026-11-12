@@ -16,7 +16,7 @@ Phân bổ lỗi mỗi câu chấm tay: **ASR** (nghe sai), **tách đoạn** (V
 
 - **Nghĩa:** 5 đúng đủ; 4 sai nhẹ không đổi ý chính; 3 mất/thêm ý đáng kể; 2 sai ý chính; 1 vô nghĩa.
 - **Tự nhiên khi nói:** (gộp "tự nhiên" và "dễ đọc" của phụ đề) 5 như người bản ngữ nói thật; 3 hiểu được nhưng gượng, giọng sách vở hoặc từng-từ-một; 1 không thể đọc. Ví dụ: "Hãy để tôi kiểm tra điều đó cho bạn" ≈ 3; "Để tôi kiểm tra giúp anh/chị nhé" = 5.
-- **Hợp ngữ cảnh và mức trang trọng:** (mới) câu có hợp tình huống, xưng hô và quan hệ giữa hai người không (anh/chị/em/mình, giọng dịch vụ hay giọng bạn bè), và có nối đúng với câu trước (đại từ, tỉnh lược) không. 5 hợp hẳn; 3 đúng nhưng trung tính/lạc giọng; 1 sai xưng hô hoặc sai quan hệ gây hiểu lầm. Chấm theo ngữ cảnh đã biết từ chủ đề và lượt trước, không đoán thêm.
+- **Hợp ngữ cảnh và mức trang trọng:** (mới) câu có hợp tình huống, xưng hô và quan hệ giữa hai người không (anh/chị/em/mình, giọng dịch vụ hay giọng bạn bè), và có nối đúng với câu trước (đại từ, tỉnh lược) không. 5 hợp hẳn; 3 đúng nhưng trung tính/lạc giọng; 1 sai xưng hô hoặc sai quan hệ gây hiểu lầm. Chấm theo chính câu nguồn của dòng đó, không dùng lượt trước (sửa 12/11: hệ thống dịch từng câu riêng lẻ, phiếu mù xáo trộn câu; xem `core_decision.md`).
 - **Thuật ngữ:** chỉ chấm câu có `terms`; 5 dùng đúng và nhất quán trong lượt, 1 sai hoặc bỏ.
 
 Điểm mức cả câu là bốn số riêng, không cộng gộp thành một điểm. **Cổng chỉ gồm Nghĩa và Tự nhiên khi nói** (10/11); Hợp ngữ cảnh, Thuật ngữ, COMET, chrF++ chỉ báo cáo.

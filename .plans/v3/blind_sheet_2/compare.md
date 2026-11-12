@@ -1,0 +1,45 @@
+# Two graders (first = gate score, second = opinion)
+
+| criterion | items | same | differ by 1 | differ by >=2 |
+|---|---|---|---|---|
+| nghia | 300 | 211 | 76 | 13 |
+| tu_nhien | 300 | 194 | 91 | 15 |
+| thuat_ngu | 48 | 30 | 11 | 7 |
+
+## Items differing by 2 or more (discuss, record both scores and reasons)
+
+- S001-C nghia: 3 vs 5 (t2-02-2)
+- S011-A nghia: 2 vs 4 (t1-17-1)
+- S019-B nghia: 2 vs 4 (t2-04-1)
+- S023-B nghia: 2 vs 4 (t2-14-4)
+- S037-B nghia: 1 vs 3 (t2-05-3)
+- S048-C nghia: 2 vs 4 (t2-16-3)
+- S051-A nghia: 5 vs 3 (t1-13-2)
+- S051-B nghia: 5 vs 3 (t1-13-2)
+- S051-C nghia: 5 vs 3 (t1-13-2)
+- S055-A nghia: 2 vs 4 (t2-11-1)
+- S070-C nghia: 2 vs 4 (t2-20-4)
+- S098-C nghia: 4 vs 2 (t3-12-1)
+- S100-C nghia: 3 vs 5 (t3-16-3)
+- S010-A tu_nhien: 2 vs 4 (t4-05-3)
+- S010-B tu_nhien: 2 vs 4 (t4-05-3)
+- S010-C tu_nhien: 2 vs 4 (t4-05-3)
+- S019-A tu_nhien: 5 vs 3 (t2-04-1)
+- S019-C tu_nhien: 5 vs 3 (t2-04-1)
+- S026-A tu_nhien: 5 vs 3 (t2-12-3)
+- S026-B tu_nhien: 5 vs 3 (t2-12-3)
+- S037-B tu_nhien: 1 vs 3 (t2-05-3)
+- S047-B tu_nhien: 3 vs 5 (t2-01-4)
+- S047-C tu_nhien: 3 vs 5 (t2-01-4)
+- S059-C tu_nhien: 2 vs 4 (t4-16-1)
+- S067-B tu_nhien: 2 vs 5 (t2-06-4)
+- S070-A tu_nhien: 3 vs 5 (t2-20-4)
+- S098-C tu_nhien: 3 vs 5 (t3-12-1)
+- S100-C tu_nhien: 3 vs 5 (t3-16-3)
+- S005-A thuat_ngu: 3 vs 5 (t3-03-4)
+- S005-B thuat_ngu: 3 vs 5 (t3-03-4)
+- S005-C thuat_ngu: 3 vs 5 (t3-03-4)
+- S024-B thuat_ngu: 5 vs 3 (t4-09-4)
+- S044-A thuat_ngu: 2 vs 5 (t1-02-4)
+- S044-B thuat_ngu: 2 vs 5 (t1-02-4)
+- S044-C thuat_ngu: 2 vs 5 (t1-02-4)
