@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-GENRE = {1: "work", 2: "conversation", 3: "conversation", 4: "lecture"}
+GENRE = {1: "work", 2: "conversation", 3: "conversation", 4: "lecture", 5: "conversation", 6: "lecture"}  # t5/t6 = test set (owner 13/11)
 TARGET = {"vi": "en", "en": "vi"}
 HEAD = re.compile(r"^## (t(\d)-(\d\d)) · (vi|en) · (.+)$")
 LINE = re.compile(r"^(\d+)\. (.+?) \|\|(\*?) (.+)$")
@@ -55,7 +55,11 @@ def parse_topic(path: Path):
 
 
 def load(d: Path):
+    if not d.is_dir():
+        sys.exit(f"error: folder not found: {d}")
     files = sorted(d.glob("topic*.md"))
+    if not files:
+        sys.exit(f"error: no topic*.md files in {d}")
     return [t for f in files for t in parse_topic(f)]
 
 
@@ -72,6 +76,11 @@ def check(d: Path) -> int:
                 own[t["lang"]] += 1
             if "||" in s["text"] or "||" in s["ref"]:
                 bad.append(f"{t['where']}: stray || in {t['id']}")
+    if not turns:
+        bad.append("no turns parsed (check the '## tN-NN · vi|en · Speaker' headings)")
+    unknown = sorted({t["topic"] for t in turns} - set(GENRE))
+    if unknown:
+        bad.append(f"topic number(s) {unknown} have no genre in GENRE (ask the Orchestrator)")
     ids = [t["id"] for t in turns]
     if len(ids) != len(set(ids)):
         bad.append("duplicate turn ids")
