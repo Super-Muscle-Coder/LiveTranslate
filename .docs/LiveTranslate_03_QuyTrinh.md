@@ -1,6 +1,6 @@
 # Tài liệu Quy trình triển khai: Live Translate
 
-Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
+Bổ sung 13/11/2026: Phần 10 (quy trình v3); Phần 2-3 (lịch 11 tuần, máy phổ thông) là của v1, giữ để truy vết. · Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
 
 Tài liệu này mô tả cách đi từ tài liệu Kỹ thuật tới một công cụ chạy được trên máy tính phổ thông, trước ở chế độ web, sau cùng bằng bộ cài: làm theo thứ tự nào, thử trên máy nào, đo bằng dữ liệu nào, đo ra sao, khi nào được đi tiếp và khi nào được phát hành. Các lựa chọn công nghệ và ngưỡng chốt nằm trong tài liệu Kỹ thuật; tài liệu này chỉ nói cách kiểm chứng chúng.
 
@@ -300,3 +300,22 @@ Các bảng dưới đây để trống, điền sau khi đo. Mỗi ô ghi trung
 | 4 | Dễ đọc, không tự sinh | | |
 | 5 | Ổn định khi chạy lâu | | |
 | 6 | Thêm, gỡ ngôn ngữ đúng thiết kế | | |
+
+## Phần 10. Quy trình đo v3 (bổ sung 13/11/2026)
+
+Tài liệu này viết cho v1; v2 vận hành theo `.plans/roadmap_v2.md` và `.plans/lanes.md` (làn song song, `check_scope.py`). Quy trình v3 tóm tắt dưới đây; chi tiết ở `.plans/v3/`.
+
+### 10.1. Dữ liệu
+- **Bộ phát triển** (dùng để chọn): 4 chủ đề, 344 câu (vi 170 / en 174), một giọng (chủ dự án); câu nguồn Orchestrator nháp, chủ dự án viết lại 36 câu nguồn tiếng Việt (`||*`), tham chiếu do AI; băm SHA-256 trước khi thu (`.plans/owner/v3_dev/`).
+- **Bộ kiểm tra** (dùng một lần ở S5): 2 chủ đề do chủ dự án viết, nằm ngoài kho, Orchestrator không mở; chỉ băm vào kho (`.plans/v3/test_set_hashes.md`).
+
+### 10.2. Ba mức đo
+1. Dịch trên chữ đúng: `bench text-eval` → `bench text-score` (chrF++, COMET wmt22, thuật ngữ, thời gian).
+2. Cả chuỗi lời nói: `bench run` (4 lần lặp, bỏ lần đầu) → `bench summarize`.
+3. Chấm tay mù: `.reviews/tools/v3_blind_sheet.py` (`pick`, `sheet`, `decode`, `compare`); thang 1-5; cổng chỉ **Nghĩa** và **Tự nhiên khi nói**; chủ dự án chấm điểm cổng, Orchestrator chấm độc lập; ~10 % dòng lặp ẩn; chấm Tự nhiên khi che câu nguồn, rồi mới Nghĩa; không dùng ngữ cảnh của lượt trước (`.plans/v3/eval_protocol.md`).
+
+### 10.3. Khóa ngưỡng trước khi nhìn số
+Khóa A (văn bản, 11/11) và Khóa B (âm thanh, 13/11) ở `.plans/v3/thresholds.md`, ghi SHA-256 lúc khóa, không nới. Mọi số đã thấy trước khi khóa được liệt kê ở mục "Disclosed before locking".
+
+### 10.4. Máy và điều kiện đo
+Máy chủ dự án, chỉ CPU; mọi lần đo thời gian chạy khi máy yên (tắt trình duyệt nặng, phần mềm diệt virus không quét, cắm điện); không chạy hai việc nặng CPU cùng lúc. Số đo khi máy bận chỉ dùng cho kết quả không phụ thuộc thời gian.

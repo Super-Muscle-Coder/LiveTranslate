@@ -1,5 +1,7 @@
 # Lệnh M1-text cho người vận hành (T1–T3)
 
+> **Trạng thái 13/11/2026: đã chạy xong (11/11).** Kết quả: `m1_text_results_v2.md`.
+
 10/11/2026, Orchestrator v3. Mỗi khối là **một dòng cmd** (không nối `&`/`&&` sau `else`). Chi tiết giải thích ở `runbook_m1.md` (mục A, C, D) và `google_paste.md`; tệp này chỉ gom lệnh theo thứ tự. **Không chạy khi đang thu âm** (số thời gian cần máy yên).
 
 Chạy khi: cây git sạch, tệp kịch bản không bị sửa, máy yên, cắm điện.

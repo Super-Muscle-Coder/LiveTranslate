@@ -1,5 +1,7 @@
 # Đề xuất hợp đồng 2.3.0 (NHÁP, chưa duyệt, chưa chép vào `.contracts/`)
 
+> **Trạng thái 13/11/2026: không dùng.** H1 (ngữ cảnh) bỏ sau S-014; H4 không mở thành biến thể riêng. Hợp đồng giữ 2.2.0. Lưu để truy vết.
+
 10/11/2026, Orchestrator v3. Phục vụ H1 (ngữ cảnh câu trước trong cùng làn) và H4 (beam search cho envit5). **Chỉ dùng sau Khóa A**: nếu K-text không chọn H1 hoặc H4 thì bản này bỏ. Mọi thay đổi hợp đồng cần chủ dự án duyệt trước khi chép (quy ước dự án). Tôi chưa đọc `translate_text/services.py`; các chỗ "kiểm khi soạn" bên dưới là việc của plan đợt 41, không phải kết luận.
 
 Hiện trạng đã đọc trong hợp đồng 2.2.0: `translation_request = {session_id, lane_id, segment_id, text}`; `translation_begin` mang `tuning: session_tuning` và `targets`; `text_translation_order = {direction, mt_threads, sentences, output_path}`; `text_eval_order = {label, sentences_path, direction, mt_threads, engine_data_root, pack_archives, out_dir}`; mô tả `translate_text` nói "dịch greedy" (data_schema dòng ~768). Ghi chú v2.1.0 đã dự kiến "ngữ cảnh là mở rộng sau".

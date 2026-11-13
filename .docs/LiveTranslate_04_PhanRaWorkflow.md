@@ -1,6 +1,6 @@
 # Tài liệu 04: Phân rã workflow và hợp đồng — Live Translate
 
-Phiên bản 2.0 · 04/11/2026 · Orchestrator · Đi kèm hợp đồng `data_schema` 2.0.0 và `api_contract` 2.0.0 (đã duyệt, đã khóa). Bản 1.0 giữ trong lịch sử git; Phần 6 (mới) ghi thay đổi 2.0.0.
+Bổ sung 13/11/2026: Phần 7 (hợp đồng 2.1.0, 2.2.0). · Phiên bản 2.0 · 04/11/2026 · Orchestrator · Đi kèm hợp đồng `data_schema` 2.0.0 và `api_contract` 2.0.0 (đã duyệt, đã khóa). Bản 1.0 giữ trong lịch sử git; Phần 6 (mới) ghi thay đổi 2.0.0.
 
 Tài liệu này ghi đầu ra của Giai đoạn 1 (phân rã), lý do của Giai đoạn 2 (hợp đồng) và kết quả Giai đoạn 3 (phân loại) theo skill WCA. Nó không thay thế hợp đồng: khi hai bên khác nhau, hợp đồng thắng.
 
@@ -154,3 +154,14 @@ Các câu hỏi mở của bản nháp 0.1 được chốt theo đề xuất m�
 Luồng phiên (mục 2.3) khác ở bước 3: `translate_live` dựng các làn; làn đầu nạp trước và active; các làn khác nạp ở nền và phát notice `lane_ready`; `set_active_lane` phát `lane_gate` cho `recognize_speech`. `segment_id` duy nhất toàn phiên; mọi bản dịch của một câu mang cùng `segment_id` và `lane_id`.
 
 **Quyết định phát sinh (04/11):** (14) Làn thay cho "cặp chiều ngược nhau", để mở rộng N ngôn ngữ. (15) Bản 2.0 kiểm N = 2; `max_lanes` là hằng số có tên. (16) Giao diện chọn tập ngôn ngữ chỉ gồm các tập mà mọi cặp có đường dịch (`language_support.reachable`). (17) Ngôn ngữ đọc do từng người xem chọn. (18) Thuật ngữ (UI) gỡ; workflow `manage_glossary` giữ nguyên trong hợp đồng.
+
+## Phần 7. Thay đổi hợp đồng 2.1.0 và 2.2.0 (v3, bổ sung 13/11/2026)
+
+Cả hai là mở rộng không phá vỡ, chủ dự án duyệt trước khi chép vào `.contracts/`. Hiện hành: **2.2.0**, 20 workflow, 65 điểm giao tiếp, 124 kiểu.
+
+| Bản | Ngày | Thay đổi | Lý do |
+|---|---|---|---|
+| 2.1.0 | 09/11 | `translate_live.run_text_translation` (cli `engine translate-text`, bên gọi `run_text_eval`): dịch một tệp câu qua đúng đường gói và `translate_text` của sản phẩm, ghi kết quả ra `output_path`. Workflow bench mới `run_text_eval` (`bench text-eval`); `manage_packs.import_pack_cli` thêm bên gọi `run_text_eval` | Đo dịch trên chữ đúng bằng chính sản phẩm (gồm tiền/hậu xử lý, thuật ngữ), tách khỏi lỗi nhận dạng |
+| 2.2.0 | 10/11 | Workflow bench mới `score_text_eval` (`bench text-score`): chrF++, COMET, thuật ngữ đúng, thời gian dịch có/không câu đầu; `run_text_eval.read_manifest` (in_process) | Chấm điểm lần chạy `text-eval` |
+
+`run_text_translation` đặt ở `translate_live` (như `engine replay`) vì workflow này đã chọn đường gói và điều khiển `translate_text`; `translate_text` không đổi hình dạng. E-020 (12/11) chỉ đổi bên trong `translate_text` (cấu hình và Services), không đổi hợp đồng. Đề xuất 2.3.0 (ngữ cảnh câu trước, beam) không dùng (`.plans/v3/contract_2_3_proposal.md`).

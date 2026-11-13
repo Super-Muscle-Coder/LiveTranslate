@@ -1,6 +1,6 @@
 # Tài liệu Tổng quan: Live Translate
 
-Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Bản 2.0 ghi lại sản phẩm sau khi giao 1.0.0 cho người dùng thật: một phiên có nhiều làn ngôn ngữ (hội thoại), giao diện có ngôn ngữ chọn được, và những điều đã gỡ hoặc đổi ở v1 (cửa sổ phụ đề riêng, màn hình kiểm tra máy). Thiết kế dưới đây đi từ kịch bản sử dụng, không đi từ kỹ thuật.
+Bổ sung 13/11/2026: Phần 6 (v3). · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Bản 2.0 ghi lại sản phẩm sau khi giao 1.0.0 cho người dùng thật: một phiên có nhiều làn ngôn ngữ (hội thoại), giao diện có ngôn ngữ chọn được, và những điều đã gỡ hoặc đổi ở v1 (cửa sổ phụ đề riêng, màn hình kiểm tra máy). Thiết kế dưới đây đi từ kịch bản sử dụng, không đi từ kỹ thuật.
 
 Đọc theo thứ tự: Tổng quan, Kỹ thuật, Quy trình, Phân rã workflow. Tài liệu này nói công cụ là gì và vì sao làm; lựa chọn công nghệ nằm trong tài liệu Kỹ thuật; cách kiểm chứng và lịch làm việc nằm trong tài liệu Quy trình.
 
@@ -189,3 +189,11 @@ Chỉ có hai gói ngôn ngữ (Anh, Việt) nên chỉ kiểm thật hai làn; 
 | Sao chép biên bản | Một nút | 1 |
 | Đổi ngôn ngữ giao diện | Cài đặt → chọn | 2 |
 | Cập nhật gói ngôn ngữ | Cài đặt → Nâng cao → chọn tệp | 3 |
+
+## Phần 6. Bản 3 — chất lượng dịch (bổ sung 13/11/2026)
+
+- **Mục tiêu v3:** một trục duy nhất là chất lượng dịch vi↔en (phạm vi: `.plans/v3_scope.md`). Thêm ngôn ngữ để v4.
+- **Máy mục tiêu đổi (11/11, chủ dự án):** dự án là nghiên cứu, học tập, phi thương mại; máy đo chuẩn là máy của chủ dự án (Windows, i5-12450HX 8 nhân / 12 luồng, 32 GB, chỉ CPU, không cần mạng). Mục 3.6 (máy phổ thông 4-6 nhân) giữ để truy vết, **không còn là ràng buộc**.
+- **Điều v3 thay đổi trong sản phẩm:** chỉ phía dịch. Lõi vẫn là envit5 (đã so với MADLAD-400-3B, NLLB-200 600M/1.3B và tra cứu tài liệu ngoài; không mô hình nào chạy CPU vừa nhanh vừa tốt hơn). Thêm hậu xử lý câu dịch (ghép dấu tiếng Anh, viết hoa đầu câu, dịch lại câu bị giữ nguyên) và khuyến nghị bộ thuật ngữ nhiều từ.
+- **Điều v3 đo được:** trên chữ đúng, v3 không kém v2 và sửa đúng lỗi thuật ngữ, dấu câu; chưa đạt mức "tốt hơn rõ rệt" theo ngưỡng đã khóa trên bộ phát triển. Trên cả chuỗi lời nói, chất lượng mất chủ yếu ở nhận dạng tiếng Anh (một người Việt đọc): hướng cho v4.
+- **Đã thử và bỏ:** dịch có ngữ cảnh câu trước (làm bản dịch kém đi với envit5).

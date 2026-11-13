@@ -1,6 +1,6 @@
 # Tài liệu Kỹ thuật: Live Translate
 
-Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
+Bổ sung 13/11/2026: Phần 10 (v3). · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
 
 Tài liệu này chốt các lựa chọn kỹ thuật cho phạm vi của dự án: một công cụ phụ đề và dịch lời nói trực tiếp, dùng được trong mọi tình huống có người nói (học tập, thuyết trình, hội thảo, họp, gọi video, trò chuyện, phát trực tiếp, hỗ trợ tiếp cận), chạy hoàn toàn bằng CPU trên máy tính Windows phổ thông. Công cụ chạy trước ở chế độ web (lõi xử lý là dịch vụ cục bộ, giao diện mở trong trình duyệt); đóng gói thành ứng dụng có bộ cài là bước sau cùng. Mỗi lựa chọn đi kèm lý do, phương án thay thế và điều kiện để chuyển sang phương án thay thế. Cách đo các điều kiện đó nằm trong tài liệu Quy trình.
 
@@ -567,3 +567,25 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Bộ nhớ | Hai ASR nạp: ≈ 3,0-3,6 GB private (commit), ≈ 1,2-1,9 GB working set; làn thứ hai nạp ở nền làm làn một chậm thêm (finalize ≈ 530 → 806 ms ở 4 nhân giả lập, n = 2). Máy 8 GB là rủi ro, ghi trung thực |
 | Luồng | R1-R6 đo cho một nhận dạng cộng một dịch; hai nhận dạng chồng nhau lúc chốt câu dở cần đo lại ở nhịp thực (E-015) |
 | Đã kiểm / chưa kiểm | Hai làn trên gói thật: kiểm bằng phiên tệp. Micro thật (WASAPI), máy yếu thật, nhiều giọng, ba làn trở lên: **chưa kiểm** |
+
+## Phần 10. Bản 3 — thay đổi kỹ thuật (bổ sung 13/11/2026)
+
+Các mục dưới đây cập nhật Phần 2, 4.6, 4.7, 6 và 7 cho v3; phần gốc giữ để truy vết. Chi tiết số đo: `.plans/v3/`.
+
+### 10.1. Máy đo chuẩn (thay Phần 2 về vai trò ràng buộc)
+Từ 11/11/2026 máy đo chuẩn là máy của chủ dự án (i5-12450HX, 8 nhân vật lý / 12 luồng, 32 GB). Bốn mức máy và `assess_machine` vẫn chạy như v2; Bảng 7.2 vẫn là ngưỡng của sản phẩm cho mức máy, nhưng cổng v3 dùng A6 (p95 dịch ≤ 1000 ms) và A7 (RAM đỉnh engine ≤ 12 GB) trên máy chuẩn (`.plans/v3/thresholds.md`).
+
+### 10.2. Dịch máy (bổ sung 4.6)
+- **Lõi:** envit5 (275M, CTranslate2 int8, greedy, 2 luồng). Đã sàng lọc MADLAD-400-3B-MT (vi→en COMET tốt hơn nhưng p95 > 1,6 s) và NLLB-200-distilled 600M/1.3B (kém hơn envit5); tra soát độc lập S-015 tái lập envit5 đúng từng chữ. Quyết định: `.plans/v3/core_decision.md`.
+- **Hậu xử lý (E-020, `translate_text`):** (1) luật ghép dấu sau giải mã lưu dạng dữ liệu theo mã ngôn ngữ đích (`[[detokenise_rules.en]]` trong `configs.toml`: rút gọn `n't`, `'s/'re/...`, gạch nối, giờ `h:mm`, ký hiệu tiền); tiếng Việt không có luật; (2) viết hoa chữ đầu bản dịch khi câu nguồn viết hoa (nhận Unicode); (3) câu nguồn ≥ 2 từ mà bản dịch trùng nguồn (sau chuẩn hóa) thì dịch lại đúng một lần ở beam 4, giữ bản mới nếu khác; `translate_ms` tính cả hai lượt. `beam_size` mặc định vẫn 1.
+- **Ngữ cảnh câu trước:** thử dạng tiền tố bắt buộc của bộ giải mã (S-014), COMET giảm 0,03-0,14 và sinh câu rỗng; không dùng.
+- **Số đo (bộ phát triển, chữ đúng):** COMET vi→en 0,8439 → 0,8472, en→vi 0,8738 → 0,8785; p95 dịch ~172-203 ms.
+
+### 10.3. Bộ thuật ngữ (bổ sung 4.7)
+Thuật ngữ được che bằng ký hiệu giữ chỗ `TERM{n}` trước khi dịch; mô hình không thấy từ thật nên dễ bỏ mạo từ hoặc hiểu sai câu khi mục quá chung. Khuyến nghị cho người soạn bộ thuật ngữ: chỉ dùng **cụm danh từ nhiều từ** (vế tiếng Anh ≥ 2 từ); tránh động từ (ví dụ "đăng xuất" → "log out" sinh "being log out") và từ đơn chung. Đây là hướng dẫn dữ liệu người dùng, không phải code.
+
+### 10.4. Giấy phép (cập nhật Phần 6)
+Điều cấm 5 (cấm giấy phép không cho doanh nghiệp) bỏ 11/11/2026: dự án phi thương mại; thay bằng nghĩa vụ ghi giấy phép và nguồn của mọi mô hình. Bản chuyển đổi của bên thứ ba được dùng khi plan nêu kho, commit và băm.
+
+### 10.5. Kết quả cả chuỗi (bổ sung Phần 7)
+M1-audio (12/11, `.plans/v3/m1_audio_results.md`): WER nhận dạng tiếng Việt 4-6 %, tiếng Anh 18-28 % (một giọng người Việt); thời gian tới bản dịch p95 ≤ 1,7 s (vi) và 1,5-2,5 s (en, chủ yếu do giải mã Parakeet và chờ VAD); RAM đỉnh ~1,7 GB. Khóa B chỉ canh chuỗi không hỏng vì v3 không đổi nhận dạng.

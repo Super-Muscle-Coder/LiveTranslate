@@ -1,5 +1,7 @@
 # Phụ lục: việc làm được trước khi có bản thu (v3 S1)
 
+> **Trạng thái 13/11/2026: lịch sử.** Các mạch T0-T11 đã xong hoặc thay bằng quyết định sau (H1, H2 không làm). Trạng thái hiện hành: `implementation_plan.md` bản 1.2.
+
 Bản 1.1 · 10/11/2026 · Orchestrator v3. **Phụ lục chi tiết** của `.plans/v3/implementation_plan.md`; thứ tự đợt và trình tự khóa ngưỡng **chỉ** ở tệp đó (mục 1 và 1b). Cách chạy: `.plans/v3/runbook_m1.md`. Bản 1.1 bỏ phần tự định nghĩa thứ tự của bản 1.0 (mâu thuẫn `v3_scope` mục 3, rà soát độc lập 10/11).
 
 ## 0. Ý chính

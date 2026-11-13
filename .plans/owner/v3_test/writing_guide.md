@@ -18,7 +18,7 @@ Bộ phát triển (4 chủ đề) dùng để chọn cấu hình. Bộ kiểm t
 
 1. **Khuôn tệp y hệt bộ phát triển**: `## tN-NN · vi|en · Người nói`, câu đánh số `câu nguồn || bản dịch tham chiếu`, dòng `terms:`. Dùng mã `t5`, `t6` (không trùng `t1`–`t4`).
 2. **Mật độ thuật ngữ** gần bộ phát triển: mỗi chủ đề khoảng 6–10 thuật ngữ cần nhất quán, mỗi thuật ngữ xuất hiện ít nhất 3 lần ở các lượt khác nhau, kèm các cách dịch chấp nhận được (`/`). Chỉ là chỉ số báo cáo, không quyết cổng.
-3. **Thành phần đa dạng** (không cần đúng tỷ lệ, chỉ cần có đủ): số, ngày giờ, tên riêng hư cấu, từ viết tắt, câu hỏi, câu ngắn xác nhận ("vâng", "được rồi"), câu có đại từ hoặc tỉnh lược cần ngữ cảnh câu trước (để phép H1 có việc), một vài chỗ ngập ngừng hoặc tự sửa như lời nói thật.
+3. **Thành phần đa dạng** (không cần đúng tỷ lệ, chỉ cần có đủ): số, ngày giờ, tên riêng hư cấu, từ viết tắt, câu hỏi, câu ngắn xác nhận ("vâng", "được rồi"), câu có đại từ hoặc tỉnh lược cần ngữ cảnh câu trước (như lời nói thật; H1 đã bỏ 12/11), một vài chỗ ngập ngừng hoặc tự sửa như lời nói thật.
 4. **Hư cấu**: nhân vật, số liệu, tổ chức đều bịa; không dùng tên người hoặc đơn vị thật.
 5. **Tự nhiên**: nghe như người nói thật. Nhớ bài học đã ghi trong README bộ phát triển: tham chiếu sách vở sẽ phạt bản dịch tự nhiên.
 

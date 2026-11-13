@@ -1,5 +1,7 @@
 # v3 reinforcement plan (core kept: envit5)
 
+> **Trạng thái 13/11/2026: đã xong.** R1 = E-020 (giữ) ∥ S-014 (ngữ cảnh bỏ); E-021 không mở. Kết quả: `.reviews/audits/engine/audit_wave41_e020_s014.md`.
+
 11/11/2026, Orchestrator v3, agreed with the owner. Supersedes waves 40-42 of `implementation_plan.md` section 1 (H2 closed, H4 folded into E-020 retry). Thresholds: `thresholds.md` (Lock A, core selection rule).
 
 ## Decision so far

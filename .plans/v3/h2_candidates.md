@@ -1,5 +1,7 @@
 # Ứng viên gói dịch nâng cao (H2): giấy phép, cỡ, đường chạy
 
+> **Trạng thái 13/11/2026: đã kết thúc.** Ứng viên đo ở S-013/S-015, không ai qua S1-S2; quyết định ở `core_decision.md`.
+
 10/11/2026, Orchestrator v3. **Chưa có mô hình nào được duyệt.** Mỗi mô hình phải qua: (1) chủ dự án đọc văn bản giấy phép gốc ở đúng commit sẽ dùng và duyệt riêng; (2) chỉ sau đó mới tải (đợt 40, S-013) và đo. Thông tin dưới đây lấy từ trang mô hình và tin tức (tra ngày 10/11, chưa đọc văn bản giấy phép đầy đủ), nên chỉ là cơ sở để chọn ai đáng đọc kỹ.
 
 Điều kiện chung (`implementation_plan.md` mục 2): giấy phép cho dùng thương mại, chạy được trên CPU, chuyển được sang CTranslate2 bằng công cụ của chính dự án (không dùng bản chuyển đổi của cá nhân, điều cấm 8), có vi↔en, RAM vừa 16 GB, thời gian dịch qua ngưỡng riêng của tầng nâng cao trên máy 8 nhân (Khóa A). Mức `minimum` (500 ms/câu) và `recommended` (300 ms) của gói nền **không** áp cho tầng này.
