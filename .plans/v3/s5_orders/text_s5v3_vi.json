@@ -1,0 +1,12 @@
+{
+ "label": "s5v3-vi",
+ "sentences_path": "E:/LiveTranslate_work/script_test_build/eval_sentences.jsonl",
+ "direction": {
+  "source_lang": "vi",
+  "target_lang": "en"
+ },
+ "mt_threads": 2,
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_v3",
+ "pack_archives": [],
+ "out_dir": "E:/LiveTranslate_work/out_s5"
+}
