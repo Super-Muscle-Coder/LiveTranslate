@@ -79,6 +79,6 @@ Không sửa các mục trên (bản ghi quyết định); trạng thái hiện 
 - **D2 / C4 (ngữ cảnh):** đã thử (S-014), bỏ, có số đo (`results/survey/s014_*`).
 - **D3, mục 6 (cấu hình máy):** sửa 11/11 bởi chủ dự án: dự án nghiên cứu phi thương mại, máy đo chuẩn là máy chủ dự án (i5-12450HX, 32 GB); máy phổ thông 4-6 nhân không còn là ràng buộc (`CLAUDE.md` mục 1, `thresholds.md` A6/A7). Tầng nâng cao: không có ứng viên (`v3/core_decision.md`).
 - **D12:** điều cấm 5 bỏ 11/11 (ghi giấy phép và nguồn thay cho cấm); bản chuyển đổi bên thứ ba được dùng khi plan nêu kho, commit, băm.
-- **D13:** M1-audio (12/11) cho thấy nhận dạng tiếng Anh là nguyên nhân chính; chờ chủ dự án quyết, đề xuất để v4.
+- **D13:** M1-audio (12/11) cho thấy nhận dạng tiếng Anh là nguyên nhân chính; chủ dự án quyết 13/11: không sửa trong v3, để v4.
 - **Mục 3 (ngưỡng):** Khóa A 11/11, Khóa B 13/11 (`v3/thresholds.md`).
-- **S5:** bộ kiểm tra t5/t6 (băm 13/11). Phần D-1a 40 % (O-4): chờ chủ dự án quyết có đưa vào S5 không (`v3/implementation_plan.md` mục 5).
+- **S5:** bộ kiểm tra t5/t6 (băm 13/11). Phần D-1a 40 % (O-4): chủ dự án quyết 13/11 đưa vào S5 chỉ để báo cáo, không quyết cổng.

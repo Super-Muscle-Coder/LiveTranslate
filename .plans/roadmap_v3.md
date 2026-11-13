@@ -24,7 +24,7 @@ Phạm vi và quyết định: `v3_scope.md` (D1–D13). Cách chấm: `v3/eval_
 - Mọi thay đổi hợp đồng: báo chủ dự án trước khi chép vào `.contracts/`.
 - Mọi mô hình hay công cụ mới: kiểm giấy phép riêng, chủ dự án duyệt (D12). Công cụ so sánh chỉ nhận chữ do kịch bản (D9); ghi công cụ, phiên bản, ngày.
 - Phiên coding mặc định chạy cục bộ; đám mây chỉ khi chủ dự án báo trước.
-- S1 chỉ ra nhận dạng tiếng Anh là nguyên nhân chính (M1-audio 12/11): theo D13 chờ chủ dự án quyết; đề xuất ghi hướng v4.
+- S1 chỉ ra nhận dạng tiếng Anh là nguyên nhân chính (M1-audio 12/11): chủ dự án quyết 13/11 (D13): không sửa trong v3, để v4.
 
 ## Mục "chờ xác nhận" đã giải quyết
 

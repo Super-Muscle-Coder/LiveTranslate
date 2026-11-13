@@ -81,7 +81,7 @@ Cổng **cuối cùng** của v3 vẫn là C2/C3 trên bộ kiểm tra dùng m�
 | Test hiệu chuẩn nhạy tải máy | Mọi lần chạy toàn bộ: máy yên; không chạy hai việc nặng CPU cùng lúc |
 | Một giọng, một máy | Ghi hạn chế ở báo cáo cuối; không mở rộng phạm vi |
 
-## 5. Việc còn mở (13/11)
+## 5. Quyết định của chủ dự án (13/11, trước S5)
 
-- **D-1a 40 % (O-4):** `v3_scope` S5 ghi chạy cả phần kiểm tra 40 % của D-1a; Khóa B chỉ nêu `v3test-t5/t6`. Chủ dự án quyết trước S5: thêm D-1a 40 % vào S5 như số báo cáo (không quyết), hoặc bỏ.
-- **D13:** lỗi chính ở nhận dạng tiếng Anh; theo D13 việc sửa nhận dạng cần chủ dự án quyết riêng. Đề xuất của Orchestrator: không mở trong v3, ghi hướng v4.
+- **D-1a 40 % (O-4):** đưa vào S5 **chỉ để báo cáo** (không quyết cổng): `bench run` engine v3 trên phần kiểm tra 40 % của D-1a, như B4 của Khóa B.
+- **D13:** không sửa nhận dạng trong v3; nhận dạng tiếng Anh với giọng người Việt ghi là hướng v4.
