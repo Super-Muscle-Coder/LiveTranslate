@@ -1,0 +1,10 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-terms-en-r1-20261114t094202",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-terms-vi-r1-20261114t094446"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/ds-terms",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_s5_audio/summary/ds-terms"
+}

@@ -1,0 +1,10 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-loud-en-r1-20261114t092209",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-loud-vi-r1-20261114t092406"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/ds-loud",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_s5_audio/summary/ds-loud"
+}

@@ -1,0 +1,10 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-fast-en-r1-20261114t091822",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-fast-vi-r1-20261114t092014"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/ds-fast",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_s5_audio/summary/ds-fast"
+}

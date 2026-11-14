@@ -22,7 +22,7 @@ for ds, split, reps, role in SETS:
         o = {"dataset_dir": str(DATA / ds).replace("\\", "/"), "clip_ids": ids,
              "direction": {"source_lang": lang, "target_lang": tgt}, "tuning": TUNING,
              "engine_data_root": "E:/LiveTranslate_work/engine_data_v3",  # v3 = envit5 + E-020 + glossary (Khóa B)
-             "pack_archives": [], "cpu_core_limit": None, "repeat_count": reps,
+             "pack_archives": ["E:/LiveTranslate_models/packs/vad-silero-1.0.0.zip", "E:/LiveTranslate_models/packs/asr-vi-zipformer-1.0.0.zip", "E:/LiveTranslate_models/packs/asr-en-parakeet-1.0.0.zip", "E:/LiveTranslate_models/packs/mt-envit5-1.0.0.zip"], "cpu_core_limit": None, "repeat_count": reps,
              "out_dir": "E:/LiveTranslate_work/out_s5_audio", "label": f"s5a-{ds}-{lang}"}
         f = HERE / f"audio_{ds}_{lang}.json"
         f.write_text(json.dumps(o, indent=1), encoding="utf-8")

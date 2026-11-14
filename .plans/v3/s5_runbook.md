@@ -48,9 +48,10 @@ Trong `E:\LiveTranslate`:
 ```
 bench\.venv\Scripts\python bench\main.py text-eval --input .plans\v3\s5_orders\text_s5v3_vi.json
 bench\.venv\Scripts\python bench\main.py text-eval --input .plans\v3\s5_orders\text_s5v3_en.json
-scripts\baseline\.venv\Scripts\python scripts\baseline\nllb_baseline.py --model-dir E:\LiveTranslate_models\nllb_200_distilled_600m_ct2_int8 --sentences E:\LiveTranslate_work\script_test_build\eval_sentences.jsonl --direction vi:en --label nllb600s5-b4-vi --out-dir E:\LiveTranslate_work\out_s5 --threads 2 --beam-size 4
-scripts\baseline\.venv\Scripts\python scripts\baseline\nllb_baseline.py --model-dir E:\LiveTranslate_models\nllb_200_distilled_600m_ct2_int8 --sentences E:\LiveTranslate_work\script_test_build\eval_sentences.jsonl --direction en:vi --label nllb600s5-b4-en --out-dir E:\LiveTranslate_work\out_s5 --threads 2 --beam-size 4
+scripts\survey\.venv\Scripts\python scripts\baseline\nllb_baseline.py --model-dir E:\LiveTranslate_models\nllb_200_distilled_600m_ct2_int8 --tokenizer-dir E:\LiveTranslate_models\nllb_200_distilled_1.3b_hf --sentences E:\LiveTranslate_work\script_test_build\eval_sentences.jsonl --direction vi:en --label nllb600s5-b4-vi --out-dir E:\LiveTranslate_work\out_s5 --threads 2 --beam-size 4
+scripts\survey\.venv\Scripts\python scripts\baseline\nllb_baseline.py --model-dir E:\LiveTranslate_models\nllb_200_distilled_600m_ct2_int8 --tokenizer-dir E:\LiveTranslate_models\nllb_200_distilled_1.3b_hf --sentences E:\LiveTranslate_work\script_test_build\eval_sentences.jsonl --direction en:vi --label nllb600s5-b4-en --out-dir E:\LiveTranslate_work\out_s5 --threads 2 --beam-size 4
 ```
+(Thư mục HF 600M đã bị xóa; bốn tệp tokenizer của `nllb_200_distilled_1.3b_hf` trùng byte với bốn tệp tokenizer 600M ghi ở `results/survey/s012_models.jsonl` — Orchestrator kiểm SHA-256 ngày 14/11 — nên dùng làm `--tokenizer-dir`. Venv: `scripts\survey`, không phải `scripts\baseline`.)
 Chấm điểm tự động (in ra các lệnh `text-score`; chạy các dòng có `s5v2-`, `s5v3-`, `nllb600s5-`; **không** chạy dòng `s5v2check`):
 ```
 py -3.11 .plans\v3\m1_text_orders\make_score_orders.py E:\LiveTranslate_work\out_s5 E:\LiveTranslate_work\script_test_build\score_meta.jsonl .plans\v3\s5_orders

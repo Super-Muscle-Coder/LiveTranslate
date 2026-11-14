@@ -1,0 +1,37 @@
+{
+ "dataset_dir": "E:/LiveTranslateData/datasets/ds-terms",
+ "clip_ids": [
+  "en-020-spk01",
+  "en-038-spk01",
+  "en-039-spk01",
+  "en-042-spk01",
+  "en-058-spk01",
+  "en-067-spk01",
+  "en-071-spk01",
+  "en-080-spk01",
+  "en-082-spk01",
+  "en-100-spk01"
+ ],
+ "direction": {
+  "source_lang": "en",
+  "target_lang": "vi"
+ },
+ "tuning": {
+  "asr_threads": 1,
+  "mt_threads": 2,
+  "partials_enabled": true,
+  "partial_interval_min_ms": 500,
+  "partial_interval_max_ms": 1500
+ },
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_v3",
+ "pack_archives": [
+  "E:/LiveTranslate_models/packs/vad-silero-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/asr-vi-zipformer-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/asr-en-parakeet-1.0.0.zip",
+  "E:/LiveTranslate_models/packs/mt-envit5-1.0.0.zip"
+ ],
+ "cpu_core_limit": null,
+ "repeat_count": 2,
+ "out_dir": "E:/LiveTranslate_work/out_s5_audio",
+ "label": "s5a-ds-terms-en"
+}

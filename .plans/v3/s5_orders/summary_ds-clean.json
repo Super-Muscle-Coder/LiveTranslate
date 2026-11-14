@@ -1,0 +1,10 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-clean-en-r1-20261114t085618",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-clean-vi-r1-20261114t090612"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/ds-clean",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_s5_audio/summary/ds-clean"
+}

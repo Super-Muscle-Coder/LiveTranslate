@@ -1,0 +1,14 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_s5_audio/s5a-v3test-t6-en-r1-20261114t082601",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-v3test-t6-en-r2-20261114t082942",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-v3test-t6-en-r3-20261114t083323",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-v3test-t6-vi-r1-20261114t084124",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-v3test-t6-vi-r2-20261114t084339",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-v3test-t6-vi-r3-20261114t084557"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3test-t6",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_s5_audio/summary/v3test-t6"
+}

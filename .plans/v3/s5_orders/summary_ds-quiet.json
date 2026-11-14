@@ -1,0 +1,10 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-quiet-en-r1-20261114t093153",
+  "E:/LiveTranslate_work/out_s5_audio/s5a-ds-quiet-vi-r1-20261114t093411"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/ds-quiet",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate_work/out_s5_audio/summary/ds-quiet"
+}
