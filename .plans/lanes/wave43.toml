@@ -1,0 +1,18 @@
+# Wave 43 (local, one lane): v4 group A. S-017 English ASR candidates and sentence-endpoint silence on Vietnamese-accented English, dev data only. Written 15/11/2026. Contract 2.2.0 unchanged.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave43.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-017]
+title = "S-017: English ASR candidates (Parakeet v2 baseline, Unified, v3, Moonshine v2) and VAD min-silence sweep on dev data; hotwords trial"
+allow = ["scripts/asr_survey/**", "results/survey/s017_*"]
