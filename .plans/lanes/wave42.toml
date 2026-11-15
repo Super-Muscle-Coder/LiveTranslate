@@ -1,0 +1,22 @@
+# Wave 42 (local, sequential): v3 release. B-010 (pack mt-envit5 1.1.0 with v3 glossary + equivalence) then P-005 (installer 3.0.0). Written 15/11/2026. Contract 2.2.0 unchanged.
+# Before each session: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave42.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-010]
+title = "B-010: build mt-envit5 1.1.0 with the v3 glossary as pack default; byte check; equivalence 153/153 + 170 + 174"
+allow = ["results/bench/b010_*"]
+
+[lanes.P-005]
+title = "P-005: installer 3.0.0 (app_version, packs_v3, smoke x3, upgrade from 2.0.0, glossary check)"
+allow = ["packaging/**", "results/packaging/p005_*", "engine/configs/engine.toml"]
