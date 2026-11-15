@@ -1,0 +1,37 @@
+{
+  "source_dir": "E:\\LiveTranslate_models\\envit5_translation_hf",
+  "output_dir": "E:\\LiveTranslate_models\\packs_v3",
+  "pack_id": "mt-envit5",
+  "version": "1.1.0",
+  "kind": "mt",
+  "languages": [
+    "en",
+    "vi"
+  ],
+  "directions": [
+    {
+      "source_lang": "en",
+      "target_lang": "vi"
+    },
+    {
+      "source_lang": "vi",
+      "target_lang": "en"
+    }
+  ],
+  "engine_type": "ct2_seq2seq",
+  "commit_mode": null,
+  "needs_punctuation": false,
+  "min_tier": "below_minimum",
+  "recommended_threads": 2,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "OpenRAIL",
+    "attribution_text": "VietAI envit5-translation, licensed under OpenRAIL (terms stated on the model card, included as the license text). Converted to CTranslate2 int8.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\envit5-translation\\2026-10-20\\README.md",
+    "upstream_url": "https://huggingface.co/VietAI/envit5-translation",
+    "upstream_revision": "840bc88104d5a4277af740eaedb024df8c3093e7"
+  },
+  "glossary_source_file": "E:\\LiveTranslate_work\\engine_data_v3\\glossary.json",
+  "convert_from": "ctranslate2_from_hf",
+  "quantization": "int8"
+}

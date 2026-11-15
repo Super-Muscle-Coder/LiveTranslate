@@ -1,0 +1,12 @@
+{
+ "label": "b010-dev-vi",
+ "sentences_path": "E:/LiveTranslate_work/script/eval_sentences.jsonl",
+ "direction": {
+  "source_lang": "vi",
+  "target_lang": "en"
+ },
+ "mt_threads": 2,
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_b010",
+ "pack_archives": [],
+ "out_dir": "E:/LiveTranslate_work/out_b010"
+}

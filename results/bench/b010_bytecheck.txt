@@ -1,0 +1,12 @@
+README.md                    SAME  1.0.0=97861b67a173c3c4  1.1.0=97861b67a173c3c4  size=3679/3679
+config.json                  SAME  1.0.0=f1859dad6c46f6b3  1.1.0=f1859dad6c46f6b3  size=236/236
+ct2_options.json             SAME  1.0.0=8bfa617db6cc850d  1.1.0=8bfa617db6cc850d  size=118/118
+glossary.json                DIFF  1.0.0=-  1.1.0=83c7893a5e232ec5  size=-/7224
+manifest.json                DIFF  1.0.0=770f10d8d7d66a32  1.1.0=633c50bf02df7fe7  size=1979/2143
+model.bin                    SAME  1.0.0=e8a3d9be0fc07766  1.1.0=e8a3d9be0fc07766  size=276586816/276586816
+shared_vocabulary.json       SAME  1.0.0=ae6bbd3199d0264b  1.1.0=ae6bbd3199d0264b  size=911469/911469
+source.spm                   SAME  1.0.0=3b4eda923bbac172  1.1.0=3b4eda923bbac172  size=1102207/1102207
+target.spm                   SAME  1.0.0=3b4eda923bbac172  1.1.0=3b4eda923bbac172  size=1102207/1102207
+manifest keys differing: ['version', 'files', 'glossary_file']
+glossary_file: glossary.json
+[({'source_lang': 'vi', 'target_lang': 'en'}, 34), ({'source_lang': 'en', 'target_lang': 'vi'}, 34)]
