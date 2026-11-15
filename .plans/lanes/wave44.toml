@@ -1,0 +1,18 @@
+# Wave 44 (local, one lane): v4 group A. B-011 end-to-end (engine) finalize latency and English WER by VAD min-silence, dev data only. Written 15/11/2026. Contract 2.2.0 unchanged.
+# Before opening: S-017 committed, git status --short empty, worktree E:\LiveTranslate_work\wt_b011 built, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave44.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-011]
+title = "B-011: engine replay of English dev clips at vad_min_silence_ms 350/450/600 in a scratch worktree; WER + finalize latency; no contract change"
+allow = ["results/bench/b011_*"]

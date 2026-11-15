@@ -1,0 +1,27 @@
+# Plan phiên 011 — bench, TRÊN MÁY (B-011: độ trễ chốt câu và WER tiếng Anh qua engine thật theo ngưỡng im lặng VAD, dữ liệu phát triển)
+
+Mã: B-011 (v4, nhóm A) · Soạn: Orchestrator, 15/11/2026 · Bản 1.0 · Hợp đồng **2.2.0** (không đổi) · Làn B-011 (`.plans/lanes/wave44.toml`) · Ước 2-3 giờ · Trên máy (Windows), **máy yên**.
+**Điều kiện mở:** commit của S-017 đã xong, `git status --short` trống; snapshot wave44; chủ dự án đã dựng **cây làm việc tạm** `E:\LiveTranslate_work\wt_b011` (xem "Cây tạm"). `LT_MODELS_DIR=E:\LiveTranslate_models`, không đặt `LT_PACKS_DIR`. Đọc trước: `CLAUDE.md` (2, 4, 5, 6, 8, 9), skill `wca-implementation` (`SKILL.md`, `07`, `08`), `bench/README_dev.md` (lệnh `run`, `summarize`), `.plans/v3/s5_orders/make_s5_audio_orders.py` (mẫu đơn), `results/survey/s017_report.md` và `.reviews/audits/scripts/audit_scripts_s017.md` (đầu vào), `engine/workflows/recognize_speech/configs.toml` (chỉ đọc).
+
+## Nguồn gốc
+S-017 đo từng đoạn VAD bằng sherpa-onnx rời, nên độ trễ chốt câu chỉ là **ước** (ngưỡng im lặng + giải mã), 1 luồng, không có cắt cưỡng bức 9 s, không đi qua engine. Kết quả: WER giảm mạnh khi tăng ngưỡng im lặng (E0: 450→800 ms, 23,6→19,4 %), đổi lại độ trễ ước tăng (p95 1,3→3,1 s). Để khóa ngưỡng cho nhóm A cần **số đo qua engine thật**: `finalize_ms` theo mốc engine, WER qua `score_run`, CPU/RAM. Ngưỡng `vad_min_silence_ms` **không** nằm trong `session_tuning` của hợp đồng (chỉ có `asr_threads`, `mt_threads`, `partials_enabled`, hai khoảng partial) nên bench không đặt được qua đơn. Không đổi hợp đồng cho một phép đo: đo trên **bản sao engine** chỉ khác một giá trị cấu hình.
+
+## Cây tạm (chủ dự án dựng trước khi mở phiên; agent không dựng)
+`git worktree add --detach E:\LiveTranslate_work\wt_b011 HEAD`, rồi junction `bench\.venv` và `engine\.venv` từ cây chính sang cây tạm (các thư mục này không vào git). Cây tạm là bản sao **commit hiện tại**; agent chỉ sửa **một dòng** `vad_min_silence_ms` trong `E:\LiveTranslate_work\wt_b011\engine\workflows\recognize_speech\configs.toml` giữa các cấu hình, và chạy `bench` **từ cây tạm** (`engine_executable` tương đối so với gốc kho nên engine chạy là bản trong cây tạm). Không sửa tệp nào của cây chính. `pause_settle_silence_ms` giữ 700 (luôn lớn hơn ngưỡng thử; ngưỡng cao nhất là 600).
+
+## Việc
+1. **Chuẩn bị.** Ghi `git rev-parse HEAD` của cả hai cây (phải trùng), `git -C E:\LiveTranslate_work\wt_b011 diff --stat` (trống ở đầu), máy (CPU, RAM, nguồn điện), phiên bản thư viện. Bắt buộc máy yên: CPU nền ≤ 15 % (đo 60 s trước mỗi cấu hình, ghi giá trị).
+2. **Đơn đo.** Viết `results/bench/b011_make_orders.py`: chỉ đọc `clip_id`, `language`, `split` của manifest (không đọc `reference_text` ở đây). Lấy clip tiếng Anh `split == "selection"` của `v3dev-t1`..`v3dev-t4` và `ds-clean`; **từ chối** mọi tập `v3test-*` và `split == "test"` (ném lỗi, có test). Hướng en→vi (giống S5), `tuning` như S5 (`asr_threads 1`, `mt_threads 2`, partial bật 500-1500 ms), `repeat_count` 2, ba gói ở `E:\LiveTranslate_models\packs_v3\` (vad-silero, asr-en-parakeet, mt-envit5 1.1.0) và `engine_data_root` mới cho mỗi cấu hình (kho thuật ngữ người dùng trống). `out_dir` `E:\LiveTranslate_work\out_b011\`.
+3. **Cấu hình đo (cùng đơn, đổi một giá trị):** `vad_min_silence_ms` = **450** (đang giao, nền), **350**, **600**. Thứ tự ngẫu nhiên hóa bằng hạt cố định, ghi hạt. Sau mỗi lần đổi: `git diff` ở cây tạm chỉ có một dòng đó; ghi vào báo cáo.
+4. **Chạy** `bench run` cho từng cấu hình, rồi `bench summarize` gộp ba cấu hình. Mỗi cấu hình một nhãn `b011-sil<ms>`.
+5. **Kiểm có hiệu lực:** số câu chốt (`final_emitted`) mỗi lượt phải đổi theo ngưỡng (350 nhiều hơn 450, 450 nhiều hơn 600) cùng chiều với S-017 (2,90 / 2,28 / 1,61 đoạn mỗi lượt, tính trên đoạn VAD, không phải câu chốt: chỉ so chiều). Không đổi chiều → dừng và báo (nghi engine không đọc cấu hình ở cây tạm).
+6. **Đối chiếu S-017 (chỉ ghi, không kết luận):** bảng cạnh nhau WER, `finalize_ms` trung vị/p95, `finalize_decode_ms`, "chờ VAD ≈ trung vị chốt − trung vị giải mã", CPU p95, RAM đỉnh; cột S-017 (E0 ước) lấy nguyên từ `s017_summary.csv`. Nêu rõ khác biệt phương pháp (engine có cắt 9 s, partial bật, hai lần lặp, ghép lượt cách nhau 2000 ms im lặng).
+
+## Giao
+`results/bench/b011_report.md`: kết luận một dòng (không xếp hạng ngưỡng); bảng ba cấu hình × (WER, CER, `finalize_ms` trung vị/p95/p99 nếu có, giải mã chốt, CPU p95, RAM đỉnh, số `final_emitted`); bảng đối chiếu S-017; hạt thứ tự; phiên bản; CPU nền từng cấu hình; `git diff` từng cấu hình; **chưa kiểm**. Nhật ký thô `results/bench/b011_*` (đơn, `summary`, đường dẫn thư mục ra). Test cho `b011_make_orders.py` (từ chối `v3test-*` và `test`, chọn đúng tập, không đọc `reference_text`) chạy ba lần kèm hai phép cắn; dán kết quả. Khối checkpoint theo giao thức 07.
+
+## Không làm
+Không ghi ngoài `results/bench/b011_*` và các thư mục ngoài kho đã nêu (cây tạm, `out_b011`, `engine_data_b011_*`). Không sửa `engine/`, `bench/`, hợp đồng, cấu hình cây chính; không đổi ngưỡng nào trong cây chính (việc của E-022). Không nạp `v3test-*`, không dùng `split = test`. Không dựng gói ASR mới (E1 sau Khóa A-v4, B-012). Không kết luận ngưỡng nào "đúng". Không `git add/commit/push`; không `git stash/checkout/reset/clean`; không tải gì. Xong thì **không xóa cây tạm** (chủ dự án gỡ sau audit).
+
+## Dừng và báo khi
+Hai cây khác commit; máy không yên sau 3 lần đợi; số câu chốt không đổi theo ngưỡng; `bench run` lỗi `ERR_ENGINE_FAILED`; `git diff` ở cây tạm có nhiều hơn một dòng; bất kỳ nhu cầu sửa mã.
