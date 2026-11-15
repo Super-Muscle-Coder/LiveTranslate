@@ -1,0 +1,8 @@
+{
+ "E2@450ms": {
+  "segments_n": 431,
+  "flagged_n": 0,
+  "flagged": [],
+  "method": "alphabet only (no language identifier in the venv)"
+ }
+}

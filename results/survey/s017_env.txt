@@ -1,0 +1,20 @@
+S-017 environment, recorded 2026-11-15T13:07:17.032321+07:00
+cpu: 12th Gen Intel(R) Core(TM) i5-12450HX
+physical cores: 8  logical: 12
+ram total GB: 31.7  available GB: 17.3
+os: Windows-10-10.0.26300-SP0
+python: 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+python executable: E:\LiveTranslate\scripts\survey\.venv\Scripts\python.exe
+decode mode: CPU only, num_threads=1 per recognizer (as the engine), greedy search
+sherpa-onnx: 1.13.8
+jiwer: 4.0.0
+soundfile: 0.14.0
+soxr: 1.1.0
+psutil: 7.2.2
+numpy: 2.4.6
+pytest: 9.2.0
+torch importable in this venv: True
+disk E:\\ free GB: 613.7 of 931.5
+disk C:\\ free GB: 29.3 of 354.6
+battery: plugged=True percent=100
+cpu percent over 5 s (machine quietness): 25.1

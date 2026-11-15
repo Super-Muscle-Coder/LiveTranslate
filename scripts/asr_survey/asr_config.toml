@@ -1,0 +1,71 @@
+# S-017 survey configuration. Every number has a name. Values mirror engine/workflows/recognize_speech/configs.toml
+# where noted (read-only reference). Nothing here is a verdict.
+
+[audio]
+sample_rate_hz = 16000
+feed_chunk_ms = 30                 # engine chunk_ms: audio goes to the VAD in 30 ms blocks
+
+[vad]                              # same Silero file and parameters as the engine
+model_path = 'E:\LiveTranslate_models\silero_vad\silero_vad.onnx'
+threshold = 0.5
+min_speech_ms = 250
+max_speech_ms = 30000
+window_size = 512
+threads = 1
+buffer_seconds = 60
+default_min_silence_ms = 450       # engine vad_min_silence_ms
+min_silence_sweep_ms = [250, 350, 450, 600, 800]
+
+[recognizer]
+threads = 1                        # engine asr_threads
+decoding_method = "greedy_search"
+hotwords_decoding_method = "modified_beam_search"
+hotwords_max_active_paths = 4
+hotwords_score = 1.5
+feature_dim = 80
+
+[timing]
+repeats = 3
+discard_first_repeats = 1          # the first repeat is warm-up: not used for time statistics
+short_segment_s = 1.0              # segments shorter than this are counted as "possibly split a sentence"
+slow_limit_s = 1800                # a config estimated above this (from the first segments) is stopped: "too slow"
+slow_estimate_first_segments = 5
+ram_limit_mb = 16384               # one run above this is stopped and recorded
+quiet_cpu_limit_pct = 15.0         # machine quietness check before each config (as S-001)
+quiet_wait_max_s = 120
+
+[data]
+datasets_dir = 'E:\LiveTranslateData\datasets'
+language = "en"
+allowed_split = "selection"
+forbidden_dataset_prefixes = ["v3test-"]
+forbidden_splits = ["test"]
+dev_datasets = ["v3dev-t1", "v3dev-t2", "v3dev-t3", "v3dev-t4",
+                "ds-clean", "ds-terms", "ds-quiet", "ds-loud", "ds-fast", "ds-slow", "ds-disfluent", "ds-mispron"]
+
+[paths]
+models_dir = 'E:\LiveTranslate_models'
+results_dir = 'results/survey'
+raw_prefix = "s017_raw_"
+
+# Model table. kind: nemo_transducer (OfflineRecognizer.from_transducer, model_type="nemo_transducer")
+#                    moonshine_v2   (OfflineRecognizer.from_moonshine_v2)
+[models.E0]
+name = "parakeet_tdt_0.6b_v2_int8"
+dir = 'parakeet_tdt_0.6b_v2_int8\sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8'
+kind = "nemo_transducer"
+
+[models.E1]
+name = "parakeet_unified_en_0.6b_int8"
+dir = 'parakeet_unified_en_0.6b_int8\sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming'
+kind = "nemo_transducer"
+
+[models.E2]
+name = "parakeet_tdt_0.6b_v3_int8"
+dir = 'parakeet_tdt_0.6b_v3_int8\sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8'
+kind = "nemo_transducer"
+
+[models.E3]
+name = "moonshine_base_en_quantized_2026_02_27"
+dir = 'moonshine_base_en_quantized_2026_02_27\sherpa-onnx-moonshine-base-en-quantized-2026-02-27'
+kind = "moonshine_v2"
