@@ -1,0 +1,14 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b011/b011-sil350-r0-20261115t154052",
+  "E:/LiveTranslate_work/out_b011/b011-sil350-r1-20261115t154804",
+  "E:/LiveTranslate_work/out_b011/b011-sil450-r0-20261115t143353",
+  "E:/LiveTranslate_work/out_b011/b011-sil450-r1-20261115t144104",
+  "E:/LiveTranslate_work/out_b011/b011-sil600-r0-20261115t134200",
+  "E:/LiveTranslate_work/out_b011/b011-sil600-r1-20261115t134911"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3dev-t4",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate/results/bench/b011_summary/v3dev-t4"
+}

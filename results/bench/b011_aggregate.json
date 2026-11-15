@@ -1,0 +1,41 @@
+{
+ "350": {
+  "runs": 10,
+  "final_emitted": 726,
+  "per_run": 72.6,
+  "fin_med": 782,
+  "fin_p95": 1469,
+  "fin_p99": 2000,
+  "dec_med": 344,
+  "dec_p95": 859,
+  "wait_vad": 438,
+  "cpu_p95": 8.5,
+  "rss_peak": 1680.7
+ },
+ "450": {
+  "runs": 10,
+  "final_emitted": 564,
+  "per_run": 56.4,
+  "fin_med": 1078,
+  "fin_p95": 2141,
+  "fin_p99": 3078,
+  "dec_med": 500,
+  "dec_p95": 1078,
+  "wait_vad": 578,
+  "cpu_p95": 9.0,
+  "rss_peak": 1674.9
+ },
+ "600": {
+  "runs": 10,
+  "final_emitted": 444,
+  "per_run": 44.4,
+  "fin_med": 1515,
+  "fin_p95": 2953,
+  "fin_p99": 3375,
+  "dec_med": 656,
+  "dec_p95": 1250,
+  "wait_vad": 859,
+  "cpu_p95": 9.5,
+  "rss_peak": 1674.2
+ }
+}

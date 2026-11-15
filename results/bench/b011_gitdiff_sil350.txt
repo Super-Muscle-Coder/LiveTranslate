@@ -1,0 +1,15 @@
+diff --git a/engine/workflows/recognize_speech/configs.toml b/engine/workflows/recognize_speech/configs.toml
+index 6308261..e1561fb 100644
+--- a/engine/workflows/recognize_speech/configs.toml
++++ b/engine/workflows/recognize_speech/configs.toml
+@@ -12,7 +12,7 @@ audio_buffer_ms = 60000
+ # R6: ngưỡng VAD (tài liệu 02 mục 4.2). max_speech đặt lớn vì cắt cưỡng bức do R9.
+ vad_threshold = 0.5
+ vad_min_speech_ms = 250
+-vad_min_silence_ms = 450
++vad_min_silence_ms = 350
+ vad_max_speech_ms = 30000
+ vad_window_size = 512
+ vad_threads = 1
+ engine/workflows/recognize_speech/configs.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

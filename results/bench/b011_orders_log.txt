@@ -1,0 +1,16 @@
+sil450 v3dev-t1: 10 clips
+sil450 v3dev-t2: 10 clips
+sil450 v3dev-t3: 10 clips
+sil450 v3dev-t4: 12 clips
+sil450 ds-clean: 60 clips
+sil350 v3dev-t1: 10 clips
+sil350 v3dev-t2: 10 clips
+sil350 v3dev-t3: 10 clips
+sil350 v3dev-t4: 12 clips
+sil350 ds-clean: 60 clips
+sil600 v3dev-t1: 10 clips
+sil600 v3dev-t2: 10 clips
+sil600 v3dev-t3: 10 clips
+sil600 v3dev-t4: 12 clips
+sil600 ds-clean: 60 clips
+seed 11011 run order [600, 450, 350]

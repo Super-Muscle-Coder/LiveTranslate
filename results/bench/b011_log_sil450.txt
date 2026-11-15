@@ -1,0 +1,13 @@
+warning: in the working copy of 'engine/workflows/recognize_speech/configs.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'engine/workflows/recognize_speech/configs.toml', LF will be replaced by CRLF the next time Git touches it
+== v3dev-t1 21:13:44
+exit 0
+== v3dev-t2 21:21:41
+exit 0
+== v3dev-t3 21:28:19
+exit 0
+== v3dev-t4 21:33:52
+exit 0
+== ds-clean 21:48:14
+exit 0
+DONE 22:04:18

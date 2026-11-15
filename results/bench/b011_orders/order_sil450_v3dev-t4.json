@@ -1,0 +1,38 @@
+{
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3dev-t4",
+ "clip_ids": [
+  "t4-02-spk01",
+  "t4-03-spk01",
+  "t4-05-spk01",
+  "t4-06-spk01",
+  "t4-08-spk01",
+  "t4-09-spk01",
+  "t4-11-spk01",
+  "t4-12-spk01",
+  "t4-14-spk01",
+  "t4-16-spk01",
+  "t4-18-spk01",
+  "t4-20-spk01"
+ ],
+ "direction": {
+  "source_lang": "en",
+  "target_lang": "vi"
+ },
+ "tuning": {
+  "asr_threads": 1,
+  "mt_threads": 2,
+  "partials_enabled": true,
+  "partial_interval_min_ms": 500,
+  "partial_interval_max_ms": 1500
+ },
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_b011_sil450",
+ "pack_archives": [
+  "E:/LiveTranslate_models/packs_v3/vad-silero-1.0.0.zip",
+  "E:/LiveTranslate_models/packs_v3/asr-en-parakeet-1.0.0.zip",
+  "E:/LiveTranslate_models/packs_v3/mt-envit5-1.1.0.zip"
+ ],
+ "cpu_core_limit": null,
+ "repeat_count": 2,
+ "out_dir": "E:/LiveTranslate_work/out_b011",
+ "label": "b011-sil450"
+}

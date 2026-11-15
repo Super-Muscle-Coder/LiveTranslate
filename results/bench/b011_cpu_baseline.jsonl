@@ -1,0 +1,12 @@
+{"label": "pre-sil600", "mean": 23.7, "p95": 38.0, "max": 63.3}
+{"label": "pre-sil600-try2", "mean": 17.3, "p95": 36.3, "max": 38.8}
+{"label": "pre-sil600-try3", "mean": 22.3, "p95": 43.7, "max": 49.0}
+{"label": "pre-sil600-try4", "mean": 30.8, "p95": 42.0, "max": 47.8}
+{"label": "pre-sil600-try5", "mean": 12.9, "p95": 25.3, "max": 42.4}
+{"label": "pre-sil450", "mean": 12.4, "p95": 22.6, "max": 32.1}
+{"label": "pre-sil350", "mean": 24.8, "p95": 45.0, "max": 52.5}
+{"label": "pre-sil350-try2", "mean": 19.4, "p95": 37.5, "max": 49.4}
+{"label": "pre-sil350-try3", "mean": 23.8, "p95": 47.7, "max": 53.1}
+{"label": "pre-sil350-try4", "mean": 15.4, "p95": 30.7, "max": 42.2}
+{"label": "pre-sil350-try5", "mean": 21.4, "p95": 39.6, "max": 43.5}
+{"label": "pre-sil350-try6", "mean": 11.3, "p95": 20.2, "max": 21.0}
