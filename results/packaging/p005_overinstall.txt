@@ -1,0 +1,55 @@
+entries before: []
+OK   [install 2.0.0] installer exit code 0 (46 s)
+entries after 2.0.0: [('{6D3B1C52-7A41-4E8B-9F0A-2C5E8B71D4A3}_is1', 'Live Translate', '2.0.0')]
+packs after 2.0.0: {'.staging': None, 'asr-en-parakeet': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.0.0', 'vad-silero': '1.0.0'}
+FAIL 2.0.0 data root has mt-envit5 1.0.0 -- {'.staging': None, 'asr-en-parakeet': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.0.0', 'vad-silero': '1.0.0'}
+--- translate [2.0.0_before] rc=2 pack_ids=None
+FAIL [2.0.0_before] translate-text rc 0, 3 items -- 
+OK   [install 3.0.0 over 2.0.0] installer exit code 0 (34 s)
+entries after 3.0.0: [('{6D3B1C52-7A41-4E8B-9F0A-2C5E8B71D4A3}_is1', 'Live Translate', '3.0.0')]
+OK   exactly one uninstall entry, version 3.0.0
+OK   exactly one unins*.exe
+packs after 3.0.0: {'.staging': None, 'asr-en-parakeet': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.1.0', 'vad-silero': '1.0.0'}
+FAIL mt-envit5 1.1.0 present, 1.0.0 gone -- {'.staging': None, 'asr-en-parakeet': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.1.0', 'vad-silero': '1.0.0'}
+OK   user file kept
+['2026-11-15 10:53:24.485   Pack asr-en-parakeet 1.0.0 already in data root: skipped', '2026-11-15 10:53:24.485   Pack asr-vi-zipformer 1.0.0 already in data root: skipped', '2026-11-15 10:53:25.737   Pack mt-envit5 imported', '2026-11-15 10:53:25.737   Pack vad-silero 1.0.0 already in data root: skipped']
+OK   [upgraded] window 'Live Translate' appears (own process 7448)
+OK   [upgraded] process has a listening port
+OK   [upgraded] GET / without token: 200
+OK   [upgraded] GET /settings without token: 401
+OK   [upgraded] WebView2 user data under data_root
+OK   [upgraded] WM_CLOSE: exit code 0
+OK   [upgraded] no process still mentions data_root
+--- translate [3.0.0_after_upgrade] rc=0 pack_ids=['mt-envit5']
+   VI: Năm hạng mục còn lại đều liên quan đến cổng thanh toán.
+   EN: The other five categories are all related to payment gateway.
+   VI: Vậy là kịp trước hạn đóng băng mã nguồn vào thứ Năm.
+   EN: That's before code freeze on Thursday.
+   VI: Bên mình cũng làm tương tự, nhưng có bổ sung thêm một bước kiểm tra tải trước khi triển khai.
+   EN: It does the same thing, but adds a load test step before implementation.
+OK   [3.0.0_after_upgrade] translate-text rc 0, 3 items
+OK   upgraded: glossary target 'payment gateway' present
+OK   upgraded: glossary target 'code freeze' present
+OK   upgraded: glossary target 'load test' present
+before-term hits (2.0.0 packs): []
+OK   [uninstall upgraded] uninstaller found (unins*.exe)
+OK   [uninstall upgraded] uninstaller exit code 0
+OK   [uninstall upgraded] install folder removed entirely
+OK   entries gone
+OK   [fresh install 3.0.0] installer exit code 0 (36 s)
+--- translate [3.0.0_fresh] rc=0 pack_ids=['mt-envit5']
+   VI: Năm hạng mục còn lại đều liên quan đến cổng thanh toán.
+   EN: The other five categories are all related to payment gateway.
+   VI: Vậy là kịp trước hạn đóng băng mã nguồn vào thứ Năm.
+   EN: That's before code freeze on Thursday.
+   VI: Bên mình cũng làm tương tự, nhưng có bổ sung thêm một bước kiểm tra tải trước khi triển khai.
+   EN: It does the same thing, but adds a load test step before implementation.
+OK   [3.0.0_fresh] translate-text rc 0, 3 items
+OK   fresh: glossary target 'payment gateway' present
+OK   fresh: glossary target 'code freeze' present
+OK   fresh: glossary target 'load test' present
+OK   [uninstall fresh] uninstaller found (unins*.exe)
+OK   [uninstall fresh] uninstaller exit code 0
+OK   [uninstall fresh] install folder removed entirely
+OK   entries gone (fresh)
+OVERINSTALL FAILED
