@@ -59,6 +59,9 @@
 #   v2.2.0 — [Clause C, THÊM] score_text_eval.score_cli (bench text-score, bên gọi external); [Clause C, SỬA] run_text_eval thêm
 #            read_manifest (in_process, bên gọi score_text_eval, như run_replay.read_run). Mở rộng, không phá vỡ, chủ dự án duyệt
 #            10/11/2026 (v3 S1). Đi kèm data_schema 2.2.0. Không mã lỗi mới.
+#   v2.2.0 (làm rõ 16/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] sau rà soát wave 45: ghi chú bốn điểm
+#            external ui không còn gọi (GET /machine/hardware, PUT /machine/tier, GET/PUT /glossary); ghi chú bộ cài (packaging, ngoài
+#            layer) gọi engine import-pack lúc cài như một bên gọi external. Đi kèm làm rõ data_schema cùng ngày.
 # =============================================================================
 
 api_version: 2.2.0
@@ -149,6 +152,7 @@ clause_b_engine:
     endpoints:
       get_report_http:
         form: http
+        # Làm rõ 16/11/2026: ui không còn gọi (trang kiểm tra máy gỡ ở U-007a); giữ cho bên gọi external khác (chẩn đoán, công cụ đo).
         address: "GET /machine/hardware"
         called_by: [external]
         input: none
@@ -206,6 +210,7 @@ clause_b_engine:
           404: { code: ERR_NOT_FOUND }
       set_tier:
         form: http
+        # Làm rõ 16/11/2026: ui không còn gọi (U-007a); giữ cho bên gọi external khác.
         address: "PUT /machine/tier"
         called_by: [external]
         input: [tier_choice]
@@ -268,6 +273,7 @@ clause_b_engine:
           422: { code: ERR_PACK_INVALID }
       import_pack_cli:
         form: cli
+        # Làm rõ 16/11/2026: bộ cài (packaging, ngoài layer, không có Clause) cũng chạy lệnh này lúc cài để nhập gói kèm theo; dùng đúng import_order và mã thoát như dưới.
         address: "engine import-pack"
         called_by: [run_replay, run_text_eval]
         input: [import_order]
@@ -334,6 +340,7 @@ clause_b_engine:
     endpoints:
       get_glossary_http:
         form: http
+        # Làm rõ 16/11/2026: ui không còn gọi (trang thuật ngữ gỡ ở U-006e); bộ thuật ngữ mặc định đi trong gói dịch (B-010). Giữ cho bên gọi external khác.
         address: "GET /glossary"
         called_by: [external]
         input: [glossary_query]
@@ -342,6 +349,7 @@ clause_b_engine:
           400: { code: ERR_VALIDATION }
       save_glossary:
         form: http
+        # Làm rõ 16/11/2026: ui không còn gọi (U-006e); giữ cho bên gọi external khác.
         address: "PUT /glossary"
         called_by: [external]
         input: [glossary_update]

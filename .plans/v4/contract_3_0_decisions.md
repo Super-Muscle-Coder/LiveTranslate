@@ -1,6 +1,6 @@
 # Hợp đồng 3.0.0 — ngưỡng im lặng chốt câu theo gói nhận dạng (đề xuất, chờ chủ dự án duyệt)
 
-> **NHÁP — chờ rà soát nhất quán (wave45).** Soạn khi chưa đối chiếu Bảng 7.2 (`.docs/02`); không dùng làm bản chính cho tới khi chủ dự án chốt ngưỡng im lặng.
+> **KHÔNG DÙNG (16/11/2026).** Chủ dự án chọn giữ 450 ms cho mọi ngôn ngữ (`.plans/v4/lock_a_v4.md`), nên không cần ngưỡng theo gói. Giữ để truy vết; bản hợp đồng nháp ở `contract_3_0_draft/` cũng không dùng.
 
 Soạn: Orchestrator, 16/11/2026 · Bản 0.1 (đề xuất) · Nền 2.2.0 · Căn cứ: Khóa A-v4 (`.plans/v4/lock_a_v4.md`), chủ dự án chọn phương án (a) ngày 16/11.
 

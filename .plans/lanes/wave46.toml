@@ -1,0 +1,18 @@
+# Wave 46 (local, one lane): v4 group A. B-012 builds asr-en-parakeet 2.0.0 from Parakeet Unified EN 0.6B (S-017 E1) with the NVIDIA licence text; smoke replay on v3dev-t1. Written 16/11/2026. Contract 2.2.0 unchanged.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave46.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-012]
+title = "B-012: build asr-en-parakeet 2.0.0 (Parakeet Unified EN 0.6B int8) + NVIDIA licence; import; smoke replay v3dev-t1"
+allow = ["bench/orders/asr-en-parakeet-2.0.0.json", "results/bench/b012_*", "results/survey/licenses/parakeet-unified-en-0.6b/**"]

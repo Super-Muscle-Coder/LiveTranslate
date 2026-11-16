@@ -1,6 +1,6 @@
 # Tài liệu Kỹ thuật: Live Translate
 
-Bổ sung 13/11/2026: Phần 10 (v3). · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
+Bổ sung 13/11/2026: Phần 10 (v3); sửa 16/11/2026 theo rà soát wave 45: Bảng 7.2 (mức tiếng Anh giọng Việt), WebView2, thư viện native, bản zip, mục 2.2. · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
 
 Tài liệu này chốt các lựa chọn kỹ thuật cho phạm vi của dự án: một công cụ phụ đề và dịch lời nói trực tiếp, dùng được trong mọi tình huống có người nói (học tập, thuyết trình, hội thảo, họp, gọi video, trò chuyện, phát trực tiếp, hỗ trợ tiếp cận), chạy hoàn toàn bằng CPU trên máy tính Windows phổ thông. Công cụ chạy trước ở chế độ web (lõi xử lý là dịch vụ cục bộ, giao diện mở trong trình duyệt); đóng gói thành ứng dụng có bộ cài là bước sau cùng. Mỗi lựa chọn đi kèm lý do, phương án thay thế và điều kiện để chuyển sang phương án thay thế. Cách đo các điều kiện đó nằm trong tài liệu Quy trình.
 
@@ -50,7 +50,7 @@ Ba đặc điểm của các máy này quyết định cách chọn mô hình:
 - Máy chỉ có một thanh RAM chạy ở chế độ kênh đơn (single-channel), băng thông bộ nhớ bằng khoảng một nửa so với hai thanh (dual-channel). Việc sinh từng từ của mô hình nhận dạng và mô hình dịch phụ thuộc nhiều vào băng thông bộ nhớ, nên đây là trường hợp chậm nhất dù CPU khá mạnh.
 - Card đồ họa tích hợp UHD 730 quá yếu để tăng tốc mô hình. Vì vậy phiên bản này chỉ dùng CPU.
 
-### 2.2. Bốn mức máy
+### 2.2. Ba mức máy
 
 Máy cũ còn nhiều trong các tổ chức, trường học và gia đình (i3 hai nhân, máy 4 GB RAM, ổ cứng HDD) không đủ sức vừa nhận dạng vừa dịch trực tiếp. Mức tối thiểu vì vậy được nâng lên trên mức máy cũ, nhưng vẫn bao phủ mọi máy tính phổ thông mua trong 3 đến 4 năm gần đây.
 
@@ -193,7 +193,7 @@ Phương án thay thế là VAD theo năng lượng âm thanh, chỉ dùng cho m
 | Tiếng Anh trên máy tối thiểu | Mô hình tiếng Anh nhẹ hơn do sherpa-onnx hỗ trợ: Moonshine streaming small (MIT) hoặc Parakeet 110M | Trên máy tối thiểu, phụ đề dịch hiện chậm hơn 3 giây sau khi dứt câu với hơn 5% số câu |
 | Ngôn ngữ thứ ba (phiên bản sau) | Qwen3-ASR 0.6B (Apache-2.0, khoảng 30 ngôn ngữ), chỉ chạy khi chốt câu, chỉ trên máy khuyến nghị | Khi cần một ngôn ngữ mà chưa có mô hình chuyên |
 
-Ba mô hình tiếng Việt nhanh hơn trên giấy không được làm mặc định vì giấy phép không cho tổ chức sử dụng: Zipformer tiếng Việt 30M (CC-BY-NC-ND, cấm dùng thương mại và cấm sửa đổi), moonshine-base-vi (giấy phép cộng đồng của Moonshine, chỉ miễn phí cho dùng phi thương mại) và các mô hình ChunkFormer.
+Ba mô hình tiếng Việt nhanh hơn trên giấy không được làm mặc định (quyết định của v1, khi dự án còn tính tới tổ chức sử dụng; từ 11/11 điều cấm 5 đã nới vì dự án phi thương mại, quyết định này giữ vì lõi đã chốt) vì giấy phép không cho tổ chức sử dụng: Zipformer tiếng Việt 30M (CC-BY-NC-ND, cấm dùng thương mại và cấm sửa đổi), moonshine-base-vi (giấy phép cộng đồng của Moonshine, chỉ miễn phí cho dùng phi thương mại) và các mô hình ChunkFormer.
 
 ### 4.4. Chốt kết quả theo dòng âm thanh
 
@@ -267,7 +267,7 @@ Giao diện là một trang web, dùng chung cho hai chế độ chạy. Chế �
 | Xác nhận đã hiển thị | Giao diện gửi lại thời điểm đã vẽ phụ đề lên màn hình, kèm mã riêng của giao diện, để đo độ trễ tới mắt người xem trên đúng một giao diện |
 | Tệp từ người dùng | Chế độ web: gói ngôn ngữ được tải lên qua HTTP; tệp chẩn đoán được tải về qua HTTP. Chế độ ứng dụng: thêm cách chọn đường dẫn bằng hộp thoại hệ điều hành |
 | Cấu hình giao diện | Lưu phía engine, không lưu trong bộ nhớ của trình duyệt: cổng đổi mỗi lần khởi động làm trình duyệt coi đó là một trang khác và mất dữ liệu đã lưu |
-| Thiếu WebView2 (chế độ ứng dụng) | Bộ cài kiểm tra và cài WebView2 bản độc lập đi kèm. Nếu vẫn không mở được, ứng dụng chuyển sang chế độ web |
+| Thiếu WebView2 (chế độ ứng dụng) | Bộ cài kiểm tra; nếu máy chưa có WebView2 Runtime thì chạy Evergreen Bootstrapper của Microsoft đi kèm (cần mạng). Không có mạng hoặc cài lỗi thì ứng dụng mở bằng trình duyệt (chế độ web) |
 
 Lý do làm chế độ web trước: toàn bộ chuỗi xử lý và giao diện được kiểm thử, đo độ trễ tới màn hình và dùng thử ngay mà không chờ đóng gói; rủi ro riêng của đóng gói (phần mềm diệt virus, thư viện Visual C++, WebView2) được xử lý một lần ở chặng cuối. Để rủi ro đó không bị phát hiện quá muộn, chặng chuỗi xử lý có một lần dựng thử PyInstaller để biết sớm thư viện native nào khó đóng gói (xem tài liệu Quy trình).
 
@@ -325,7 +325,7 @@ Gói ngôn ngữ là cách hiện thực yêu cầu "thêm, gỡ ngôn ngữ nh�
 | Nhận dạng tiếng Việt (Zipformer) | Khoảng 74 MB |
 | Nhận dạng tiếng Anh (Parakeet 0.6B int8) | Khoảng 0,7 GB |
 | Dịch Anh và Việt (envit5 int8) | Khoảng 0,3 GB |
-| Tổng bộ cài, kèm thư viện và WebView2 bản độc lập | Khoảng 1,3 đến 1,5 GB |
+| Tổng bộ cài, kèm thư viện và WebView2 Bootstrapper | Khoảng 1,07 GB (3.0.0) |
 
 Nếu điều kiện chuyển ở Bảng 4.2 xảy ra cho tiếng Anh, gói tiếng Anh nhẹ được đưa vào bộ cài và Parakeet 0.6B trở thành gói tải thêm cho máy khuyến nghị.
 
@@ -360,13 +360,13 @@ Kết quả hiệu chuẩn quyết định mức máy, số luồng cho từng k
 |---|---|
 | Đóng gói engine | PyInstaller 6.22 trở lên, chế độ một thư mục (onedir: chương trình và thư viện nằm trong một thư mục, không tự giải nén mỗi lần chạy) |
 | Không dùng | Chế độ một tệp duy nhất (onefile) và công cụ nén UPX, vì cả hai hay bị phần mềm diệt virus nhận nhầm là mã độc |
-| Thư viện native trong bộ cài | Chỉ hai họ: sherpa-onnx (có ONNX Runtime bên trong) và CTranslate2. Không cài thêm gói onnxruntime riêng để tránh hai bản thư viện trùng nhau |
+| Thư viện native trong bộ cài | Lõi mô hình chỉ hai họ: sherpa-onnx (có ONNX Runtime bên trong) và CTranslate2; không cài thêm gói onnxruntime riêng để tránh hai bản thư viện trùng nhau. Ngoài lõi, bộ cài còn các thư viện native của pywebview (.NET: ClrLoader, Python.Runtime, WebView2Loader), PortAudio (sounddevice) và libiomp5md (CTranslate2) |
 | Bộ cài | Inno Setup 6, cài theo người dùng hiện tại vào `%LOCALAPPDATA%\Programs\LiveTranslate`, không cần quyền admin |
 | Thư viện Visual C++ | Ba tệp thư viện chạy Visual C++ mà ONNX Runtime và CTranslate2 cần được đặt ngay cạnh tệp chạy, vì bộ cài chính thức của Microsoft đòi quyền admin |
-| WebView2 | Kèm bản cài độc lập, chỉ cài khi máy chưa có |
+| WebView2 | Kèm Evergreen Bootstrapper, chỉ chạy khi máy chưa có runtime (cần mạng); Windows 10/11 cập nhật thường đã có sẵn. Bản Standalone (~170 MB) không dùng (chủ dự án quyết 16/11) |
 | Dữ liệu người dùng | `%LOCALAPPDATA%\LiveTranslate\` chứa gói ngôn ngữ, cài đặt, nhật ký; tách khỏi thư mục chương trình để cập nhật hay cài lại không mất dữ liệu |
 | Gỡ cài đặt | Hỏi người dùng có xóa gói ngôn ngữ và nhật ký hay không |
-| Bản dự phòng | Bản nén zip chạy trực tiếp không cần cài, cho máy bị chính sách của tổ chức chặn chạy chương trình từ thư mục người dùng |
+| Bản dự phòng | Bản zip chạy trực tiếp (`packaging/portable_kit`) **chỉ là công cụ cho máy thử**, không phải sản phẩm giao (chủ dự án quyết 16/11). Sản phẩm giao là bộ cài |
 | Ký số | Không ký số. Lần chạy đầu Windows hiện cảnh báo SmartScreen; tài liệu cài đặt có hình hướng dẫn chọn "More info" rồi "Run anyway" |
 | Cập nhật | Không có cập nhật tự động; bản mới cài đè lên bản cũ |
 
@@ -484,10 +484,16 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Thời gian dịch một câu, p95 | Không quá 0,5 giây | Không quá 0,3 giây |
 | Tỷ lệ lỗi từ tiếng Việt, micro gần | Không quá 15% | Không quá 15% |
 | Tỷ lệ lỗi từ tiếng Anh, micro gần | Không quá 12% | Không quá 12% |
+| Tiếng Anh giọng Việt (mức riêng, 16/11/2026): tỷ lệ lỗi từ, micro gần | Không quá 25% | Không quá 12% (mục tiêu dài hạn) |
+| Tiếng Anh giọng Việt (mức riêng, 16/11/2026): dứt câu → câu gốc chốt, p95 | Không quá 2,5 giây | Không quá 1 giây (mục tiêu dài hạn) |
+| Tiếng Anh giọng Việt (mức riêng, 16/11/2026): dứt câu → bản dịch hiện, p95 | Không quá 3,5 giây | Không quá 2 giây (mục tiêu dài hạn) |
 | Tổng CPU ứng dụng dùng, p95 | Không quá 60% | Không quá 40% |
 | Bộ nhớ ứng dụng dùng, đỉnh (**đo bằng working set**; báo thêm commit đỉnh) | Không quá 2 GB working set (bản 1.0.0: chưa kiểm trên máy tối thiểu thật; commit đỉnh đo được 3,5-4,1 GB) | Không quá 3 GB working set |
 | Khởi động lần đầu đến khi sẵn sàng | Không quá 25 giây | Không quá 20 giây |
 | Chạy liên tục 3 giờ | Không lỗi dừng; độ trễ cuối phiên không tăng quá 20% so với đầu phiên; bộ nhớ không tăng quá 10% | Như mức tối thiểu |
+
+
+Mức riêng cho tiếng Anh giọng Việt (chủ dự án duyệt 16/11/2026, v4 Khóa A-v4): các dòng tiếng Anh ở trên đặt cho giọng bản ngữ và chưa từng đạt với người Việt nói tiếng Anh. Số đo qua engine (B-011, bộ phát triển, ngưỡng im lặng 450 ms): WER khoảng 21 %, chốt câu p95 2,1 s, phần lớn do giải mã lại cả câu dài của mô hình nhận dạng offline. Mức khuyến nghị cũ chỉ đạt được bằng mô hình streaming hoặc tinh chỉnh theo giọng (ngoài v4). Các dòng không ghi "giọng Việt" giữ nguyên.
 
 ---
 
@@ -506,7 +512,7 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Trung bình | Micro bị chính sách tắt quyền, tai nghe Bluetooth chất lượng thấp, cắm rút giữa phiên | Kiểm tra tín hiệu khi khởi động; cảnh báo rõ; tự mở lại luồng thu |
 | Cao | Trang web lạ mở trong cùng trình duyệt gọi vào máy chủ cục bộ (chế độ web) | Chỉ bind 127.0.0.1; mã phiên ngẫu nhiên; kiểm tra Host và Origin; thử bằng một trang web khác ở bài kiểm tra W2 |
 | Trung bình | Đóng gói làm sau cùng nên lỗi đóng gói lộ muộn | Một lần dựng thử PyInstaller ở chặng chuỗi xử lý; giữ danh sách thư viện native tối thiểu |
-| Trung bình | Máy Windows 10 không có WebView2 và không có mạng | Kèm bản cài WebView2 độc lập; dự phòng mở bằng trình duyệt |
+| Trung bình | Máy Windows 10 không có WebView2 và không có mạng | Bootstrapper cần mạng nên không cài được; ứng dụng mở bằng trình duyệt (chế độ web) |
 | Thấp | Windows 10 hết được cập nhật bảo mật | Thử trên Windows 10 22H2 sạch trong mọi đợt kiểm tra |
 
 ---
@@ -573,7 +579,7 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 Các mục dưới đây cập nhật Phần 2, 4.6, 4.7, 6 và 7 cho v3; phần gốc giữ để truy vết. Chi tiết số đo: `.plans/v3/`.
 
 ### 10.1. Máy đo chuẩn (thay Phần 2 về vai trò ràng buộc)
-Từ 11/11/2026 máy đo chuẩn là máy của chủ dự án (i5-12450HX, 8 nhân vật lý / 12 luồng, 32 GB). Bốn mức máy và `assess_machine` vẫn chạy như v2; Bảng 7.2 vẫn là ngưỡng của sản phẩm cho mức máy, nhưng cổng v3 dùng A6 (p95 dịch ≤ 1000 ms) và A7 (RAM đỉnh engine ≤ 12 GB) trên máy chuẩn (`.plans/v3/thresholds.md`).
+Từ 11/11/2026 máy đo chuẩn là máy của chủ dự án (i5-12450HX, 8 nhân vật lý / 12 luồng, 32 GB). Ba mức máy và `assess_machine` vẫn chạy như v2; Bảng 7.2 vẫn là ngưỡng của sản phẩm cho mức máy, nhưng cổng v3 dùng A6 (p95 dịch ≤ 1000 ms) và A7 (RAM đỉnh engine ≤ 12 GB) trên máy chuẩn (`.plans/v3/thresholds.md`).
 
 ### 10.2. Dịch máy (bổ sung 4.6)
 - **Lõi:** envit5 (275M, CTranslate2 int8, greedy, 2 luồng). Đã sàng lọc MADLAD-400-3B-MT (vi→en COMET tốt hơn nhưng p95 > 1,6 s) và NLLB-200-distilled 600M/1.3B (kém hơn envit5); tra soát độc lập S-015 tái lập envit5 đúng từng chữ. Quyết định: `.plans/v3/core_decision.md`.

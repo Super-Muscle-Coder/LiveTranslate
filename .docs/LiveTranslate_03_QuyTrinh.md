@@ -1,6 +1,6 @@
 # Tài liệu Quy trình triển khai: Live Translate
 
-Bổ sung 13/11/2026: Phần 10 (quy trình v3); Phần 2-3 (lịch 11 tuần, máy phổ thông) là của v1, giữ để truy vết. · Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
+Bổ sung 13/11/2026: Phần 10 (quy trình v3); sửa 16/11/2026 bước 1 quy tắc 7.1 (giấy phép) theo rà soát wave 45; Phần 2-3 (lịch 11 tuần, máy phổ thông) là của v1, giữ để truy vết. · Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
 
 Tài liệu này mô tả cách đi từ tài liệu Kỹ thuật tới một công cụ chạy được trên máy tính phổ thông, trước ở chế độ web, sau cùng bằng bộ cài: làm theo thứ tự nào, thử trên máy nào, đo bằng dữ liệu nào, đo ra sao, khi nào được đi tiếp và khi nào được phát hành. Các lựa chọn công nghệ và ngưỡng chốt nằm trong tài liệu Kỹ thuật; tài liệu này chỉ nói cách kiểm chứng chúng.
 
@@ -228,7 +228,7 @@ Hai cấu hình được so sánh trên cùng các câu. Hiệu số của một
 
 Khi chọn giữa lựa chọn mặc định và phương án thay thế của một khâu (Phần 4 tài liệu Kỹ thuật), áp dụng theo thứ tự, dừng ở bước đầu tiên phân định được:
 
-1. Loại lựa chọn không có văn bản giấy phép gốc cho phép doanh nghiệp sử dụng.
+1. Loại lựa chọn không có văn bản giấy phép gốc rõ ràng. (Bản 1.1 ghi "cho phép doanh nghiệp sử dụng"; từ 11/11/2026 dự án phi thương mại, giấy phép phi thương mại và bản chuyển đổi của bên thứ ba được dùng, chỉ cần ghi lại; CLAUDE.md điều cấm 5, 8.)
 2. Loại lựa chọn vượt ngưỡng tài nguyên hoặc độ trễ của mức máy đang xét.
 3. Chọn lựa chọn có chất lượng cao hơn theo chỉ số chính của khâu (tỷ lệ lỗi từ cho nhận dạng, COMET cho dịch).
 4. Nếu khoảng tin cậy của hiệu số chất lượng chứa 0, chọn lựa chọn có độ trễ thấp hơn.

@@ -14,9 +14,9 @@ Phạm vi và quyết định: `v3_scope.md` (D1–D13). Cách chấm: `v3/eval_
 | S1 | Đo nền v2 trên chữ đúng, chấm mù 1; M1-audio cả chuỗi | xong 11-12/11 |
 | Khóa A / B | Ngưỡng phần văn bản / phần âm thanh | khóa 11/11 / 13/11 |
 | S2–S4 | Sàng lọc lõi (S-013, S-015): giữ envit5; ngữ cảnh (S-014): bỏ; E-020 + glossary: giữ; chấm mù 2: không kém v2, A4 trượt | xong 12/11 |
-| T-set | Bộ kiểm tra t5/t6, băm 13/11, thu âm tối 13/11 | đang làm |
-| S5 | Đo cuối một lần, chấm mù, báo cáo | chưa |
-| G | Đóng gói 3.0.0 | chưa |
+| T-set | Bộ kiểm tra t5/t6, băm 13/11, thu âm tối 13/11 | xong (14/11) |
+| S5 | Đo cuối một lần, chấm mù, báo cáo | xong 15/11 (`v3/s5_results.md`) |
+| G | Đóng gói 3.0.0 | xong 15/11 (B-010, P-005; v3 đóng) |
 
 ## Ràng buộc
 

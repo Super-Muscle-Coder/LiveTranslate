@@ -1,19 +1,16 @@
-# Mục lục `.plans/` (Orchestrator, cập nhật 13/11/2026)
+# Mục lục `.plans/` (Orchestrator, cập nhật 16/11/2026)
 
 Thư mục này chỉ Orchestrator ghi. Khi hai tệp mâu thuẫn: hợp đồng > plan của phiên > `CLAUDE.md` > tệp ở đây > `.docs/`. Tệp **đang dùng** phản ánh trạng thái hiện hành; tệp **lịch sử** giữ để truy vết, không cập nhật tiếp.
 
-## Đang dùng (v3)
+## Đang dùng (v4)
 | Tệp | Vai trò |
 |---|---|
-| `roadmap_v3.md` | Tổng quan một trang v3 và trạng thái chặng |
-| `v3_scope.md` | Quyết định D1-D13, tiêu chí C1-C6 (bản ghi quyết định; mục 8 = trạng thái hiện hành) |
-| `v3/implementation_plan.md` | **Nguồn duy nhất** cho thứ tự đợt, kết quả từng đợt, việc còn mở |
-| `v3/thresholds.md` | Khóa A, Khóa B (đã khóa, không nới) |
-| `v3/core_decision.md` | Quyết định lõi dịch v3 và bằng chứng |
-| `v3/eval_protocol.md` | Thang chấm, chống thiên lệch, quy tắc phiếu mù |
-| `v3/m1_text_*`, `v3/blind_sheet_2/`, `v3/m1_audio_*`, `v3/research/` | Số đo và kết quả v3 |
-| `v3/test_set_hashes.md` | Băm bộ kiểm tra (nội dung ở ngoài kho) |
-| `owner/v3_dev/`, `owner/v3_test/` | Kịch bản bộ phát triển (đã băm), hướng dẫn viết và phiếu thu âm bộ kiểm tra |
+| `roadmap_v4.md` | Lộ trình v4 và trạng thái phiên |
+| `v4_scope.md` | Phạm vi v4 (A tiếng Anh giọng Việt; B tiếng Nga có cổng; D dọn nợ; C phát hành) |
+| `v4/research/asr_ru_survey_v4.md` | Khảo sát mô hình ASR tiếng Anh và tiếng Nga (15/11) |
+| `v4/lock_a_v4.md` | Khóa A-v4 (ngưỡng nhóm A, khóa trước bộ kiểm tra) |
+| `v4/contract_3_0_decisions.md`, `v4/contract_3_0_draft/` | Đề xuất hợp đồng 3.0.0 (ngưỡng im lặng theo gói) — **không dùng** (chủ dự án chọn giữ 450 ms, 16/11); giữ để truy vết |
+| `review_v4/review_plan.md` | Rà soát nhất quán wave 45, làn R-001..R-005 (khác R-001 của v1 ở `review/`) |
 | `lanes.md`, `lanes.toml`, `lanes/wave<N>.toml`, `ownership.md` | Vận hành song song |
 | `plan_skeleton.md`, `plan_skeleton_v2.md` | Khung plan (một mình / song song) |
 | `cloud_run.md` | Quy tắc khi chạy phiên trên cloud |
@@ -22,6 +19,8 @@ Thư mục này chỉ Orchestrator ghi. Khi hai tệp mâu thuẫn: hợp đồn
 ## Lịch sử (không viết tiếp)
 | Tệp | Nội dung |
 |---|---|
+| `roadmap_v3.md`, `v3_scope.md`, `v3/` | v3 (đóng 15/11): thứ tự đợt `v3/implementation_plan.md`, ngưỡng `v3/thresholds.md`, lõi dịch `v3/core_decision.md`, kết luận `v3/s5_results.md` |
+| `owner/v3_dev/`, `owner/v3_test/` | Kịch bản bộ phát triển và bộ kiểm tra v3 |
 | `roadmap.md`, `history/claude_md_status_log_v1.md` | v1 (đến 02-04/11) |
 | `roadmap_v2.md`, `v2_scope.md` | v2 (đóng 09/11) |
 | `v3_inputs.md` | Đầu vào ITM cho v3 (09/11) |

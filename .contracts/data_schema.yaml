@@ -19,7 +19,7 @@
 #   - Dòng bắt đầu bằng "#" là chú thích cho người đọc, không phải một phần khai báo.
 #   - Giải thích từng trường của một kiểu đặt ngay trên kiểu đó dưới dạng chú thích,
 #     vì cú pháp `type` không cho phép chú thích bên trong dấu ngoặc nhọn.
-#   - Mọi workflow đang `đang_chờ_triển_khai`.
+#   - Trạng thái từng workflow ghi ở trường status của workflow đó (từ 16/11/2026: cả 20 workflow `đã_hoàn_thiện`).
 #
 # Changelog:
 #   v0.1.0 — [Toàn tệp, THÊM] Khởi tạo bản nháp: Clause A, Clause B (engine, 13
@@ -132,6 +132,12 @@
 #   v2.2.0 (làm rõ 10/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] chú thích text_score_meta: owner_reference
 #            true nghĩa là câu NGUỒN do chủ dự án tự viết lại, không phải bản dịch tham chiếu (tham chiếu bộ phát triển do AI soạn).
 #            Theo rà soát độc lập 10/11; chủ dự án chọn sửa tài liệu, không viết lại tham chiếu. Không thêm/bớt kiểu hay điểm giao tiếp.
+#   v2.2.0 (làm rõ 16/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] sau rà soát nhất quán wave 45
+#            (`results/consistency/r00*_findings.*`, audit `.reviews/audits/review_v4/audit_wave45.md`): (1) cả 20 workflow
+#            chuyển status sang đã_hoàn_thiện (đã triển khai, có test, đã audit); (2) luật kiểm token/Host/Origin nêu đúng chỗ
+#            kiểm (cổng kiểm chung của máy chủ cục bộ) và kiểm thêm Sec-Fetch-Site đã có trong mã; (3) bỏ chú thích "chờ duyệt"
+#            của formats.id (đã dùng làm quy tắc từ 1.0.0); (4) ghi ui giữ bản sao ba shared_values; (5) manifest_version hiện bằng 1.
+#            Không thêm/bớt kiểu, trường, điểm giao tiếp hay mã lỗi.
 # =============================================================================
 
 schema_version: 2.2.0
@@ -152,7 +158,7 @@ clause_a_common:
     # --- Kết nối cục bộ ---
     - "Engine có ba chế độ chạy, do Main chọn từ tham số dòng lệnh: 'web' (mặc định; chạy máy chủ cục bộ, phục vụ trang ui đã biên dịch và mở trình duyệt mặc định), 'desktop' (như 'web' nhưng mở trang trong cửa sổ pywebview và bật native_dialogs; chỉ có từ chặng đóng gói), 'cli' (không máy chủ, không giao diện; chỉ cho các điểm giao tiếp form cli). Ngoại lệ duy nhất của 'cli' là lệnh engine replay-web (bench đo độ trễ tới lúc giao diện vẽ): lệnh này chạy máy chủ cục bộ như chế độ 'web' nhưng không mở trình duyệt, phát một phiên tệp, rồi tắt máy chủ khi phiên xong. Mọi workflow giống hệt nhau ở cả ba chế độ; chế độ chỉ ảnh hưởng Main và cross_cutting."
     - "Engine chỉ bind địa chỉ 127.0.0.1. Cổng là cổng trống chọn ngẫu nhiên, trừ khi cấu hình chỉ định cổng cố định; mã phiên (token) sinh ngẫu nhiên mỗi lần khởi động. Đối với các workflow, cả hai là giá trị environment_config. Main truyền địa chỉ API và token cho trang trong fragment của URL khi mở trang: <gốc>/#api=<địa chỉ API>&token=<token> (fragment không đi vào nhật ký truy cập hay tiêu đề Referer). Ui đọc fragment rồi xóa nó khỏi thanh địa chỉ, giữ token trong bộ nhớ của thẻ (sessionStorage), không trong localStorage. Fragment không có khóa nào khác; khóa lạ (kể cả view=subtitles_only của bản 1.2.0) bị ui bỏ qua."
-    - "Mọi điểm giao tiếp form http, http_upload, http_download, websocket và ws_message kiểm tra ở lớp Routers, như kiểm tra định dạng của lời gọi (không phải quyết định nghiệp vụ): token đúng; tiêu đề Host là 127.0.0.1:<cổng> hoặc localhost:<cổng>; tiêu đề Origin (nếu có) là origin của chính engine, hoặc origin của máy chủ phát triển ui chỉ khi cấu hình phát triển bật. Sai một trong ba điều trả nhãn 401 với ERR_UNAUTHORIZED."
+    - "Mọi điểm giao tiếp form http, http_upload, http_download, websocket và ws_message kiểm tra ở lớp Routers, như kiểm tra định dạng của lời gọi (không phải quyết định nghiệp vụ): token đúng; tiêu đề Host là 127.0.0.1:<cổng> hoặc localhost:<cổng>; tiêu đề Origin (nếu có) là origin của chính engine, hoặc origin của máy chủ phát triển ui chỉ khi cấu hình phát triển bật. Sai một trong ba điều trả nhãn 401 với ERR_UNAUTHORIZED. Làm rõ 16/11/2026: phần kiểm này đặt ở cổng kiểm chung của máy chủ cục bộ (cross_cutting web_server, chạy trước khi lời gọi tới Routers của workflow), không lặp lại trong từng Routers; cổng kiểm còn từ chối lời gọi có tiêu đề Sec-Fetch-Site là 'cross-site' (cùng nhãn 401), lớp bảo vệ thêm cho trình duyệt."
     - "Nhiều giao diện có thể cùng mở (nhiều thẻ trình duyệt, màn hình chiếu, lớp phủ phát trực tiếp). Mỗi giao diện tự sinh một client_id ngẫu nhiên khi mở trang và gửi kèm trong subscribe_request, render_ack, clock_probe. publish_subtitles gửi mọi stream_message tới mọi giao diện đang kết nối. Engine chỉ có tối đa một phiên dịch tại một thời điểm (một phiên có thể có nhiều làn); giao diện nào cũng có thể dừng phiên đó và đổi làn."
     - "Chế độ chỉ phụ đề: trong một làn, đích trùng source_lang của làn nghĩa là không dịch cho đích đó (một direction có source_lang trùng target_lang ở lệnh engine replay cũng vậy). Khi đó pack_route.mt_hops là danh sách rỗng, translate_text không được gọi cho đích đó, và không có display_item kind 'translation' cho đích đó."
     - "Nhiều làn trong một phiên (v2.0.0): phiên có 1..shared_values.max_lanes làn. lane_id là số nguyên từ 1, engine gán theo thứ tự lanes của session_request. Hợp lệ: source_lang các làn đôi một khác nhau; target_langs không rỗng, không trùng; mỗi cặp (source_lang, đích) phải có pack_route (trực tiếp hoặc qua tiếng Anh) trừ đích trùng nguồn; sai thì 400 (cấu trúc) hoặc 404 ERR_PACK_MISSING (thiếu gói). Tại một thời điểm chỉ một làn nhận micro (active_lane_id; null = không làn nào). Làn bị tạm dừng ngừng nhận âm thanh mới nhưng PHẢI chốt và dịch nốt câu đang dở rồi mới yên. Mô hình nhận dạng và dịch dùng chung giữa các làn, không nạp bản sao theo làn. Đổi làn không dừng phiên, không mở lại micro. Một làn chưa nạp xong (lane_info.ready = false) không được chọn: set_active_lane trả 409 ERR_CONFLICT. Chế độ một chiều là phiên một làn."
@@ -177,7 +183,6 @@ clause_a_common:
   formats:
     timestamp: "ISO 8601, UTC, hậu tố Z, độ chính xác mili-giây, ví dụ 2026-10-20T09:53:00.123Z"
     date: "ISO 8601, chỉ ngày, ví dụ 2026-10-20"
-    # Đề xuất của Orchestrator, chờ chủ dự án duyệt (xem câu hỏi mở trong tài liệu 04).
     id: "Mã phiên (session_id): chữ 's' + yyyymmddThhmmss (UTC) + '-' + 4 ký tự hex thường, ví dụ s20261020T095300-a1b2. Mọi mã định danh khác (pack_id, clip_id, run_id, label...) là chuỗi gồm a-z, 0-9, dấu chấm, gạch dưới, gạch ngang; dài 1 đến 64 ký tự."
 
   types:
@@ -270,6 +275,7 @@ clause_a_common:
     # languages: với gói nhận dạng là ngôn ngữ nghe được; với gói dịch là mọi ngôn ngữ xuất hiện trong directions; với VAD là danh sách rỗng.
     # commit_mode: chỉ có nghĩa với gói nhận dạng; các loại khác là null.
     # glossary_file: đường dẫn tương đối tới bộ thuật ngữ mặc định của gói dịch, hoặc null.
+    # manifest_version: hiện bằng 1 (bench ghi, engine chỉ nhận 1; làm rõ 16/11/2026).
     # min_engine_version: engine cũ hơn thì từ chối nạp gói.
     pack_manifest: "object { manifest_version: integer, pack_id: string, version: string, kind: pack_kind, languages: list[language_code], directions: list[direction], engine_type: engine_type, commit_mode: commit_mode|null, needs_punctuation: boolean, min_tier: tier_name, recommended_threads: integer, min_engine_version: string, files: list[pack_file], license: pack_license, glossary_file: string|null }"
     # Hình dạng gói đang cài mà ui cần để liệt kê.
@@ -523,6 +529,7 @@ clause_a_common:
         ct2_seq2seq: { required_files: [model.bin, config.json, source.spm, target.spm, ct2_options.json] }
       used_by: [clause_b_engine, clause_c_bench]
     # Số làn tối đa của một phiên. Bản 2.0 kiểm thật với 2; nâng giá trị này là thay Config và chạy lại phép đo, không đổi hình dạng hợp đồng.
+    # ui (bên gọi external, ngoài Clause) giữ bản sao của max_lanes, subtitle_font_scale_range và subtitle_stream_close_codes trong ui/src/configs, đối chiếu bằng test của ui (làm rõ 16/11/2026).
     max_lanes:
       value: 2
       used_by: [clause_b_engine]
@@ -574,7 +581,7 @@ clause_b_engine:
   prepare_runtime:
     tag: "[Clause B]"
     workflow_type: nền_tảng
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Chuẩn bị bộ ghi nhật ký JSONL (mở tệp, giới hạn dung lượng, dọn nhật ký cũ) trước khi mọi workflow khác chạy."
     input_expected:
       log_dir: { type: string, from: environment_config }
@@ -588,7 +595,7 @@ clause_b_engine:
   inspect_hardware:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Đọc thông số tĩnh của máy (hệ điều hành, CPU, RAM và số thanh RAM, ổ đĩa, WebView2, nguồn điện) và ghi sự kiện hardware_inspected."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -600,7 +607,7 @@ clause_b_engine:
   inspect_audio_input:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Liệt kê thiết bị thu âm (làm mới được khi cắm rút) và thu thử 1-2 giây để phát hiện micro bị tắt quyền, quá nhỏ hoặc chất lượng thấp. Danh sách chỉ gồm thiết bị có ít nhất một kênh vào, qua host_api MME hoặc Windows WASAPI (bỏ WDM-KS, DirectSound và các host_api khác), và bỏ thiết bị có tên thô của trình điều khiển (tên bắt đầu bằng '@')."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -616,7 +623,7 @@ clause_b_engine:
   assess_machine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Quyết định mức máy và số luồng cho từng khâu: đọc thông số tĩnh, dùng lại hồ sơ đã lưu nếu máy và bộ gói không đổi, nếu không thì yêu cầu hiệu chuẩn (chạy chuỗi đầy đủ trên đoạn mẫu) rồi chọn mức cao nhất đạt ngưỡng. Lưu hồ sơ và đẩy cho translate_live. Cũng nhận lựa chọn mức bằng tay của người dùng. Hồ sơ mới (do kiểm tra máy hay chọn mức bằng tay) áp dụng từ phiên bắt đầu sau đó; phiên đang chạy giữ tuning đã có lúc bắt đầu. Hồ sơ do hiệu chuẩn cho mức 'below_minimum' được đo lại đúng một lần, ở lần kiểm tra máy kế tiếp (thường là lần mở ứng dụng sau), dù máy và bộ gói không đổi; giữ mức cao hơn trong hai lần đo. Mỗi pack_fingerprint chỉ đo lại tối đa một lần; hồ sơ chọn mức bằng tay không đo lại. Dấu 'đã đo lại' là dữ liệu nội bộ của assess_machine, không thuộc machine_profile. Đoạn hiệu chuẩn đi kèm bộ cài thiếu thì kiểm tra máy trả ERR_PACK_MISSING, hỏng hoặc không đủ câu để đo thì trả ERR_PACK_INVALID; details nêu đoạn nào. Từ v2.0.0: với phiên nhiều làn hồ sơ máy lấy chiều nặng hơn (hiệu chuẩn đã gộp theo giá trị lớn nhất), hình dạng machine_profile không đổi."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -638,7 +645,7 @@ clause_b_engine:
   manage_packs:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Sở hữu kho gói ngôn ngữ: liệt kê, kiểm SHA-256, nhập từ tệp zip (giải nén vào thư mục tạm rồi đổi tên nguyên tử), gỡ gói, chọn gói và đường dịch (trực tiếp hoặc qua tiếng Anh tối đa một lần) cho một chiều, và cung cấp văn bản giấy phép của các gói đang cài. Gỡ một gói, hoặc nhập đè một gói, có pack_id nằm trong packs_in_use (hỏi translate_live ngay lúc đó) thì trả ERR_CONFLICT và không đổi gì. Từ v2.0.0 còn trả language_support (ngôn ngữ nghe được và các chiều dịch tới được, kể cả qua tiếng Anh) để trang Mở phiên chỉ cho chọn tập ngôn ngữ dùng được; resolve_route vẫn theo từng chiều, translate_live gọi một lần cho mỗi đích của mỗi làn."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -672,7 +679,7 @@ clause_b_engine:
   manage_settings:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Lưu và trả lại cài đặt người dùng (thay thế localStorage). Không có tệp thì trả giá trị mặc định; tệp hỏng thì dùng giá trị mặc định và không ghi đè cho tới khi người dùng lưu. subtitle_font_scale ngoài shared_values.subtitle_font_scale_range là ERR_VALIDATION. Từ v2.0.0 tệp cài đặt cũ thiếu trường mới vẫn đọc được (xem luật tương thích cài đặt)."
     input_expected:
       settings_file: { type: string, from: environment_config }
@@ -685,7 +692,7 @@ clause_b_engine:
   manage_glossary:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Lưu và trả lại bộ thuật ngữ do người dùng nhập cho từng chiều dịch (bảng hai cột, thay toàn bộ khi lưu). Bộ thuật ngữ mặc định nằm trong gói dịch, không thuộc workflow này."
     input_expected:
       glossary_file: { type: string, from: environment_config }
@@ -699,7 +706,7 @@ clause_b_engine:
   export_diagnostics:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Gom nhật ký (không âm thanh, không chữ nếu phiên không ở chế độ đo) và cài đặt thành một tệp zip chẩn đoán, lưu tại đường dẫn người dùng chọn (chế độ ứng dụng) hoặc trong thư mục exports để giao diện tải về (chế độ web). Mỗi lần xuất thành công ghi một sự kiện diagnostics_exported."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -722,7 +729,7 @@ clause_b_engine:
   capture_audio:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Thu âm từ micro (hoặc đọc tệp WAV với tốc độ cho trước), chuẩn hóa về 16 kHz một kênh, cắt khối 30 ms và đẩy cho nhận dạng. Tự mở lại khi thiết bị mất, đếm khối bị rơi, báo sự cố qua capture_notice."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -742,7 +749,7 @@ clause_b_engine:
   recognize_speech:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live. Từ v2.0.0 có thể có nhiều lần chạy cùng lúc, mỗi làn một lần (lane_id), dùng chung mô hình đã nạp; chỉ lần chạy của làn đang nghe (lane_gate) nhận âm thanh mới, lần chạy của làn khác chốt nốt câu dở rồi yên. Mỗi lần chạy trừ gốc stream_ms của riêng nó khi bắt đầu giữa dòng âm thanh, không đệm số 0 cả quãng đã trôi qua."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -764,7 +771,7 @@ clause_b_engine:
   translate_text:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Dịch từng câu đã chốt qua chuỗi gói dịch mà translate_live giao (một hoặc hai chặng): che thuật ngữ bằng ký hiệu giữ chỗ (bộ mặc định của gói, bộ của người dùng ghi đè), dịch greedy, trả thuật ngữ; nếu ký hiệu hỏng thì dịch lại không che và ghi nhật ký. Đọc user_settings một lần lúc bắt đầu dịch của phiên: glossary_enabled false thì không che thuật ngữ nào (cả bộ mặc định của gói lẫn bộ của người dùng) cho tới hết phiên. Gói dự phòng khi dịch quá chậm chưa có ở bản đầu (notice 'mt_fallback_active' và sự kiện 'fallback_model_switched' được giữ chỗ). Từ v2.0.0 một câu của một làn được dịch sang mọi đích của làn (translation_target); đường qua tiếng Anh dùng chung kết quả trung gian giữa các đích; nhiều làn dịch cùng lúc không chặn nhau (khóa theo làn, không khóa toàn dịch vụ)."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -784,7 +791,7 @@ clause_b_engine:
   translate_live:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Điều phối một phiên gồm 1..max_lanes làn (mỗi làn một ngôn ngữ nghe và các đích dịch; chỉ phụ đề khi đích trùng nguồn): nhận yêu cầu bắt đầu/dừng, cho biết phiên hiện hành, hỏi manage_packs gói và đường dịch, áp tuning của hồ sơ máy (hoặc tuning tường minh với phiên tệp), khởi động rồi dừng thu âm, nhận dạng, dịch theo đúng thứ tự, định tuyến chữ tạm, câu chốt, bản dịch và thông báo tới publish_subtitles (bỏ sự kiện của phiên đã kết thúc), tổng hợp tóm tắt phiên. Phiên dừng theo yêu cầu thì phát notice 'session_stopped'. Cũng chạy hiệu chuẩn bằng các đoạn mẫu kèm bộ cài khi assess_machine yêu cầu. Với lệnh engine replay-web (bench): giữ chỗ phiên duy nhất ngay khi lệnh bắt đầu (start_session và kiểm tra máy trả ERR_CONFLICT như khi có phiên), hỏi publish_subtitles chờ một giao diện, rồi phát phiên tệp như engine replay và giữ máy chủ thêm ui_linger_ms sau khi phiên xong. Từ v2.0.0: dựng các làn (làn đầu nạp trước và active, các làn khác nạp ở nền rồi phát notice 'lane_ready'), hỏi manage_packs đường dịch cho từng đích, giữ active_lane_id và phát lane_gate khi người dùng đổi làn (set_active_lane, 409 nếu làn chưa ready), phát notice 'lane_switched' và sự kiện nhật ký lane_switched, bảo đảm segment_id duy nhất toàn phiên (một bộ đếm chung mọi làn do recognize_speech giữ cho cả phiên; không có điểm giao tiếp riêng để xin số). Dừng phiên dừng mọi làn, xả câu dở theo thứ tự làn."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -868,7 +875,7 @@ clause_b_engine:
   publish_subtitles:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Đưa phụ đề và thông báo tới mọi giao diện đang kết nối qua WebSocket: đánh số thứ tự toàn cục, hàng đợi có giới hạn (chữ tạm cũ bị thay bằng bản mới nhất, câu chốt không bao giờ bị bỏ), cho phép nối lại từ số thứ tự cuối đã nhận, giữ toàn bộ câu chốt và bản dịch của phiên gần nhất để giao diện đọc lại (chỉ trong bộ nhớ: không ghi đĩa, không vào nhật ký hay tệp chẩn đoán; xóa khi phiên mới phát bản tin đầu tiên), nhận xác nhận đã vẽ (dồn) để ghi mốc ui_rendered, trả lời lượt hỏi đáp đồng hồ. Đóng kết nối bằng các mã ở shared_values.subtitle_stream_close_codes. Trả lời translate_live khi đã có một giao diện mở luồng và hỏi giờ (lệnh engine replay-web). Từ v2.0.0 display_item mang lane_id; transcript giữ mọi làn của phiên."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
@@ -903,7 +910,7 @@ clause_c_bench:
   validate_dataset:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Kiểm một thư mục bộ dữ liệu thử: manifest đúng hình dạng, tệp âm thanh tồn tại và đọc được, độ dài khớp, mã người nói và phần chia selection/test nhất quán (mỗi đoạn chỉ thuộc một phần; một người nói có mặt ở cả hai phần chỉ là cảnh báo, vì bộ một người nói chia theo câu), có mã phiếu đồng ý, bộ im lặng không có đáp án. Chỉ báo cáo, không sửa."
     input_expected:
       dataset_check_order: { type: dataset_check_order, from: end_user }
@@ -916,7 +923,7 @@ clause_c_bench:
   build_pack:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Tạo gói ngôn ngữ dạng zip từ thư mục mô hình nguồn: chuyển đổi nếu cần (envit5 sang CTranslate2 int8), tính SHA-256 từng tệp, viết manifest.json đúng kiểu pack_manifest, kèm văn bản giấy phép gốc, đóng zip với một thư mục gốc <pack_id>-<version>/."
     input_expected:
       pack_build_order: { type: pack_build_order, from: end_user }
@@ -928,7 +935,7 @@ clause_c_bench:
   run_replay:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Chạy engine không cửa sổ trên một bộ dữ liệu: dựng thư mục dữ liệu riêng, nhập các gói zip, ghép các đoạn đã chọn thành một dòng âm thanh phát đúng tốc độ thật, chạy phiên tệp với tuning tường minh (tùy chọn giới hạn số nhân CPU), lấy mẫu CPU và bộ nhớ của tiến trình engine mỗi giây, chép nhật ký của phiên vào thư mục chạy, và ghi run_manifest. Lặp repeat_count lần. Lệnh bench run-ui làm giống hệt nhưng gọi engine replay-web và mở giao diện chỉ phụ đề bằng một trình duyệt tự động, để có mốc ui_rendered của đúng một giao diện (ghi ui_client_id, ui_browser vào run_manifest)."
     input_expected:
       replay_order: { type: replay_order, from: end_user }
@@ -954,7 +961,7 @@ clause_c_bench:
   run_text_eval:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Dịch một tệp câu thử (văn bản đúng, không âm thanh) bằng engine không cửa sổ để đo riêng khâu dịch (v3 S1): dựng thư mục dữ liệu riêng, nhập các gói zip, đọc text_eval_sentence, chọn câu đúng ngôn ngữ nguồn của direction theo thứ tự tệp, gọi engine translate-text một lần với tệp kết quả trong thư mục lần chạy, ghi text_eval_manifest. Không chấm điểm (chấm điểm là mở rộng sau). Không gửi chữ ra ngoài máy."
     input_expected:
       text_eval_order: { type: text_eval_order, from: end_user }
@@ -977,7 +984,7 @@ clause_c_bench:
   score_text_eval:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Chấm điểm một lần chạy bench text-eval trên chữ đúng (v3 S1): đọc manifest của lần chạy qua run_text_eval, ghép từng bản dịch với câu nguồn, bản dịch tham chiếu và dòng meta theo sentence_id; chấm chrF++ mức câu và COMET (tiến trình con, chỉ CPU), đếm thuật ngữ đúng, tổng hợp cả lần chạy và riêng tập con do chủ dự án tự viết lại, kèm thời gian dịch có và không có câu đầu. Ghi text_score.json vào thư mục lần chạy. Không gọi mạng."
     input_expected:
       text_score_order: { type: text_score_order, from: end_user }
@@ -994,7 +1001,7 @@ clause_c_bench:
   score_run:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Chấm điểm một lần chạy theo tài liệu Quy trình Phần 5: tỷ lệ lỗi từ và ký tự (jiwer, chuẩn hóa NFC, bỏ dấu câu, thống nhất dấu thanh, số), chrF++ và COMET trên chữ đúng và chữ nhận dạng, tỷ lệ thuật ngữ đúng, độ trễ từ các mốc nhật ký (sau khi hiệu chỉnh độ lệch đồng hồ; khi run_manifest.ui_client_id khác null thì theo mốc ui_rendered của đúng giao diện đó, bỏ mốc của giao diện khác), độ nhấp nháy, phụ đề tự sinh, tài nguyên, số câu không quy được về đoạn nào. Không ghi gì ra ngoài kết quả trả về."
     input_expected:
       score_query: { type: score_query, from: summarize_runs }
@@ -1011,7 +1018,7 @@ clause_c_bench:
   summarize_runs:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
-    status: đang_chờ_triển_khai
+    status: đã_hoàn_thiện
     description: "Gom các lần chạy của cùng một cấu hình (trung vị của các lần, p95 trong từng lần), so với cấu hình nền bằng bootstrap ghép cặp có giữ tỷ lệ người nói (từ 1000 vòng) để có khoảng tin cậy 95% của hiệu số, và ghi báo cáo theo khuôn Bảng 9.1/9.2. Chỉ đề xuất lựa chọn theo bước 3-5 của quy tắc 7.1; bước 1-2 do người quyết định."
     input_expected:
       summary_order: { type: summary_order, from: end_user }

@@ -1,6 +1,6 @@
 # Lộ trình v4
 
-Soạn: Orchestrator, 15/11/2026 · Bản 1.0 · Nền 3.0.0 (`5ab7fc9`), hợp đồng 2.2.0 · Phạm vi: `.plans/v4_scope.md` · Khảo sát: `.plans/v4/research/asr_ru_survey_v4.md`.
+Soạn: Orchestrator, 15/11/2026 · Bản 1.1 (16/11: Khóa A-v4, rà soát wave 45) · Nền 3.0.0 (`5ab7fc9`), hợp đồng 2.2.0 · Phạm vi: `.plans/v4_scope.md` · Khảo sát: `.plans/v4/research/asr_ru_survey_v4.md`.
 
 Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/prompts/<layer>/`, audit ở `.reviews/audits/<layer>/`. Thứ tự: **A → (B ‖ D) → C**.
 
@@ -8,12 +8,11 @@ Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/promp
 | Mã | Layer | Việc | Phụ thuộc |
 |---|---|---|---|
 | S-017 | scripts | Đo ứng viên ASR tiếng Anh (E0-E3) và ngưỡng im lặng chốt câu trên bộ phát triển: WER/CER, giải mã p95, độ trễ chốt câu ước, tỉ lệ cắt đôi câu, RAM, RTF; thử nhỏ hotwords; ghi giấy phép | — |
-| (chủ dự án) | — | Tuỳ chọn: mời 2-3 người Việt khác đọc kịch bản phát triển tiếng Anh (có phiếu đồng ý) | song song S-017 |
 | B-011 | bench | Đo qua engine thật (cây tạm) độ trễ chốt câu và WER tiếng Anh ở ngưỡng im lặng 350/450/600 ms, dữ liệu phát triển; không đổi hợp đồng | S-017 |
-| Khóa A-v4 | Orchestrator | Khóa ngưỡng A (sau S-017 và B-011, trước bộ kiểm tra) | S-017, B-011 |
-| B-012 | bench | Dựng gói ASR tiếng Anh mới (nếu Khóa A-v4 chọn mô hình khác v2; E1 cần văn bản giấy phép NVIDIA Open Model License, S-017 chưa lưu) | Khóa A-v4 |
-| E-022 | engine | Ngưỡng chốt câu/VAD theo ngôn ngữ (dữ liệu cấu hình), nếu S-017 và B-011 cho thấy đáng | B-011, Khóa A-v4 |
-| S5-A | Orchestrator + chủ dự án | Đo một lần trên bộ kiểm tra tiếng Anh mới (t7), kết luận A | B-012 (nếu có), E-022 |
+| Khóa A-v4 | Orchestrator + chủ dự án | Khóa ngưỡng A (`v4/lock_a_v4.md`): E1 + giữ 450 ms; Bảng 7.2 có mức tiếng Anh giọng Việt | S-017, B-011 |
+| B-012 | bench | Dựng gói ASR tiếng Anh E1 (Parakeet Unified), kèm văn bản giấy phép NVIDIA Open Model License (S-017 chưa lưu) | Khóa A-v4 |
+| D-t7 | chủ dự án + Orchestrator | Chủ dự án tải L2-ARCTIC (4 người nói tiếng Việt); Orchestrator soạn manifest t7, không mở chữ | Khóa A-v4 |
+| S5-A | Orchestrator + chủ dự án | Đo một lần trên t7 (L2-ARCTIC), kết luận A theo `v4/lock_a_v4.md` | B-012, D-t7 |
 
 ## B — tiếng Nga (có cổng) ‖ D — dọn nợ
 | Mã | Layer | Việc |
@@ -23,14 +22,17 @@ Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/promp
 | E-023 | engine | Bộ thuật ngữ của gói ở đường hai chặng; adapter cho dịch ru; 3 làn |
 | B-013 | bench | Gói ASR ru, gói dịch en↔ru (và vi↔ru nếu thẳng tốt hơn) |
 | U-013 | ui | Tiếng Nga trong danh sách ngôn ngữ, 3 làn ở Conversation |
-| D-x | các layer | Công cụ thuật ngữ, `ui/dist`, chạy lại toàn bộ test engine, lỗi nhỏ ui, `.docs` 03, báo cáo v3 |
+| D-x | các layer | Công cụ thuật ngữ (`v3_script_tool.py`); chạy lại toàn bộ test engine và ghi số mới; lỗi nhỏ ui và `ui/docs/i1_decomposition.md` (gỡ workflow ui đã xóa); hai khóa cấu hình không ai đọc (`models_root`, `bytes_per_mb`, R4-015); `.docs` 03 phần đóng gói và Bảng 8.1; tóm tắt số đo B-005 vào `results/soak/`; báo cáo Orchestrator v3. Danh sách đầy đủ: `results/consistency/r00*_findings.csv` (mục chưa xử lý ở lượt 16/11) |
 
 ## C — độ bền, phát hành 4.0.0
-Máy tối thiểu thật, nhiều giọng, ký số (quyết riêng), notices, P-006 bộ cài 4.0.0.
+Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký số (quyết riêng); notices; sửa chuỗi chào bộ cài (WebView2 cần mạng khi thiếu); `build_installer.py` (`ui/dist` theo commit, mặc định `--packs-dir`); P-006 bộ cài 4.0.0. Ngoài v4: chốt câu streaming (E4) để đạt mức Bảng 7.2 dài hạn cho tiếng Anh (v5).
 
 ## Trạng thái
 | Mã | Trạng thái |
 |---|---|
 | Khảo sát (4 hướng) | xong 15/11 |
 | S-017 | xong, audit Pass có điều kiện 15/11 (`.reviews/audits/scripts/audit_scripts_s017.md`) |
-| B-011 | plan và prompt soạn 15/11 |
+| B-011 | xong, audit đạt 15/11 (`.reviews/audits/bench/audit_bench_b011.md`) |
+| Rà soát wave 45 (R-001..R-005) | xong, audit đạt 16/11 (`.reviews/audits/review_v4/audit_wave45.md`); sửa tài liệu một lượt 16/11 |
+| Khóa A-v4 | khóa 16/11 |
+| B-012 | plan và prompt soạn 16/11 (wave46) |
