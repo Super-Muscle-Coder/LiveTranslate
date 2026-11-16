@@ -12,7 +12,7 @@ Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/promp
 | Khóa A-v4 | Orchestrator + chủ dự án | Khóa ngưỡng A (`v4/lock_a_v4.md`): E1 + giữ 450 ms; Bảng 7.2 có mức tiếng Anh giọng Việt | S-017, B-011 |
 | B-012 | bench | Dựng gói ASR tiếng Anh E1 (Parakeet Unified), kèm văn bản giấy phép NVIDIA Open Model License (S-017 chưa lưu) | Khóa A-v4 |
 | D-t7 | chủ dự án + Orchestrator | Chủ dự án tải L2-ARCTIC (4 người nói tiếng Việt); Orchestrator soạn manifest t7, không mở chữ | Khóa A-v4 |
-| S5-A | Orchestrator + chủ dự án | Đo một lần trên t7 (L2-ARCTIC), kết luận A theo `v4/lock_a_v4.md` | B-012, D-t7 |
+| S5-A | bench (B-013) + Orchestrator | B-013 đo một lần trên t7 (L2-ARCTIC); Orchestrator tính A1-A6 theo `v4/lock_a_v4.md` và kết luận | B-012, D-t7 |
 
 ## B — tiếng Nga (có cổng) ‖ D — dọn nợ
 | Mã | Layer | Việc |
@@ -20,7 +20,7 @@ Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/promp
 | S-018 (B0) | scripts | Đo ASR ru (GigaAM v2 RNN-T, Parakeet v3, Vosk ru) trên FLEURS ru và Golos; dịch en↔ru, vi↔ru (thẳng và qua en) trên FLORES; RAM 3 làn → kết luận làm / cân nhắc / không làm |
 | Hợp đồng 2.3.0 | Orchestrator | Chỉ khi B0 "làm": `max_lanes` 3; thẻ đích OPUS-MT nếu cần; `engine_type` CTC nếu chọn mô hình CTC |
 | E-023 | engine | Bộ thuật ngữ của gói ở đường hai chặng; adapter cho dịch ru; 3 làn |
-| B-013 | bench | Gói ASR ru, gói dịch en↔ru (và vi↔ru nếu thẳng tốt hơn) |
+| B-014 | bench | Gói ASR ru, gói dịch en↔ru (và vi↔ru nếu thẳng tốt hơn) |
 | U-013 | ui | Tiếng Nga trong danh sách ngôn ngữ, 3 làn ở Conversation |
 | D-x | các layer | Công cụ thuật ngữ (`v3_script_tool.py`); chạy lại toàn bộ test engine và ghi số mới; lỗi nhỏ ui và `ui/docs/i1_decomposition.md` (gỡ workflow ui đã xóa); hai khóa cấu hình không ai đọc (`models_root`, `bytes_per_mb`, R4-015); `.docs` 03 phần đóng gói và Bảng 8.1; tóm tắt số đo B-005 vào `results/soak/`; báo cáo Orchestrator v3. Danh sách đầy đủ: `results/consistency/r00*_findings.csv` (mục chưa xử lý ở lượt 16/11) |
 
@@ -37,4 +37,4 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | Khóa A-v4 | khóa 16/11 |
 | B-012 | xong, audit đạt 16/11 (`.reviews/audits/bench/audit_bench_b012.md`); gói `packs_v4\asr-en-parakeet-2.0.0.zip` |
 | D-t7 | xong 16/11: L2-ARCTIC đã tải; S-019 dựng `v4test-l2vi-read` (400) và `v4test-l2vi-suitcase` (4), audit đạt |
-| S5-A | chờ plan |
+| S5-A (B-013) | plan và prompt soạn 16/11 (wave48) |

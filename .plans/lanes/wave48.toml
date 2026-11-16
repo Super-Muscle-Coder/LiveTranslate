@@ -1,0 +1,18 @@
+# Wave 48 (local, one lane): v4 group A final measurement S5-A. B-013 replays test set t7 (L2-ARCTIC) with v3 and v4 English packs, plus Vietnamese dev check; 10-minute progress checks. Written 16/11/2026. Contract 2.2.0 unchanged.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave48.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-013]
+title = "B-013 (S5-A): one-time replay of t7 (read 400, suitcase 4) v3 vs v4 English pack, Vietnamese dev identity check, summarize; no conclusion"
+allow = ["results/bench/b013_*"]

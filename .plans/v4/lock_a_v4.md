@@ -26,11 +26,11 @@ Soạn: Orchestrator, 16/11/2026 · **Bản 1.0 (khóa)** · Khóa **trước kh
 | A2 | WER theo người nói, phần đọc | v4 không tệ hơn v3 quá 0,5 điểm ở **cả 4** người nói |
 | A3 | WER phần nói tự do | v4 không tệ hơn v3 quá 0,5 điểm |
 | A4 | Mức tối thiểu Bảng 7.2 tiếng Anh giọng Việt, cấu hình v4 | WER gộp ≤ 25 %; chốt câu p95 ≤ 2,5 s; bản dịch hiện p95 ≤ 3,5 s (mốc engine) |
-| A5 | Tiếng Việt không đổi | bộ phát triển tiếng Việt `v3dev-t1..t4`: chữ chốt của v4 **trùng** v3 |
-| A6 | RAM đỉnh một phiên hai làn vi+en | tăng không quá **300 MB** so với v3 |
+| A5 | Tiếng Việt không đổi | bộ phát triển tiếng Việt `v3dev-t1..t4` (38 đoạn `selection`): chữ chốt của v4 **trùng** v3 |
+| A6 | RAM đỉnh engine khi chạy T-read (một làn tiếng Anh; làm rõ 16/11 trước khi đo: `bench run` chỉ phát một chiều, và hai cấu hình chỉ khác gói tiếng Anh nên chênh RAM là của gói này) | v4 tăng không quá **300 MB** so với v3 |
 
 - **Kết luận:** đạt A1-A6 → "A cải thiện". A1 không đạt nhưng A2-A6 đạt → "không kém, chưa chứng minh cải thiện"; phát hành nếu chủ dự án đồng ý. A4, A5 hoặc A6 không đạt → không phát hành cấu hình v4.
 - Không đổi ngưỡng sau khi thấy số của t7.
 
 ## Việc kế tiếp
-B-012 (gói E1 + giấy phép) → chủ dự án tải L2-ARCTIC → Orchestrator soạn manifest t7 (không mở chữ) → S5-A.
+B-012 xong (gói 2.0.0); S-019 xong (manifest t7: `v4test-l2vi-read` 400 đoạn, `v4test-l2vi-suitcase` 4 đoạn); S5-A chạy bằng phiên bench B-013 (`.plans/bench/session013_plan.md`), Orchestrator tính A1-A6.
