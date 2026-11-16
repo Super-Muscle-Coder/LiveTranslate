@@ -1,0 +1,35 @@
+# Wave 45 (local, five READ-ONLY lanes): v4 consistency review. Each lane reads the contract, roadmaps and docs against one layer's code and writes only two report files. Written 16/11/2026. Contract 2.2.0 unchanged.
+# Deliberate exception to lanes.md "max two lanes": all four conditions of section 1 hold because no lane writes code or shared files; owner approved five lanes on 16/11.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave45.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.R-001]
+title = "R-001: read-only consistency review of engine against contract, roadmaps and docs; two report files only"
+allow = ["results/consistency/r001_*"]
+
+[lanes.R-002]
+title = "R-002: read-only consistency review of bench against contract, roadmaps and docs; two report files only"
+allow = ["results/consistency/r002_*"]
+
+[lanes.R-003]
+title = "R-003: read-only consistency review of ui against contract, roadmaps and docs; two report files only"
+allow = ["results/consistency/r003_*"]
+
+[lanes.R-004]
+title = "R-004: read-only consistency review of scripts against contract, roadmaps and docs; two report files only"
+allow = ["results/consistency/r004_*"]
+
+[lanes.R-005]
+title = "R-005: read-only consistency review of packaging against contract, roadmaps and docs; two report files only"
+allow = ["results/consistency/r005_*"]
