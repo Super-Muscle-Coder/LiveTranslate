@@ -1,0 +1,23 @@
+# Giá trị của build_t7.py (S-019). Mọi con số có tên ở đây.
+source_root = 'E:\LiveTranslateData\datasets\v4test-l2arctic-vi'
+out_read = 'E:\LiveTranslateData\datasets\v4test-l2vi-read'
+out_suitcase = 'E:\LiveTranslateData\datasets\v4test-l2vi-suitcase'
+speakers = ["HQTV", "PNV", "THV", "TLV"]
+seed = 20261116
+test_per_speaker = 100
+selection_per_speaker = 0           # validate-dataset không bắt buộc selection (S-019, đã kiểm: 0 vấn đề)
+consent_ref = "license:CC-BY-NC-4.0;source:L2-ARCTIC v5.0"
+language = "en"
+manifest_name = "dataset_manifest.json"
+read_dataset_id = "v4test-l2vi-read"
+read_kind = "scripted_speech"
+suitcase_dataset_id = "v4test-l2vi-suitcase"
+suitcase_kind = "natural_speech"
+suitcase_dir = "suitcase_corpus"
+suitcase_clip_suffix = "suitcase"
+split_test = "test"
+split_selection = "selection"
+clip_id_pattern = '^[a-z0-9._-]{1,64}$'
+allowed_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 '.,?!-"
+wav_channels = 1
+wav_subtype = "PCM_16"
