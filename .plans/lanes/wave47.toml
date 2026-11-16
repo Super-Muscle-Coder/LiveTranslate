@@ -1,0 +1,18 @@
+# Wave 47 (local, one lane): v4 group A. S-019 builds dataset manifests for test set t7 from L2-ARCTIC (4 Vietnamese speakers) without printing reference text. Written 16/11/2026. Contract 2.2.0 unchanged.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave47.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-019]
+title = "S-019: t7 dataset manifests from L2-ARCTIC (read 100 x 4 speakers, suitcase 4), validate-dataset, hashes; no text printed"
+allow = ["scripts/l2arctic_t7/**", "results/survey/s019_*"]
