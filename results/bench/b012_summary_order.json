@@ -1,0 +1,9 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b012/b012-smoke-r0-20261116t070849"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3dev-t1",
+ "baseline_run_dirs": [],
+ "bootstrap_rounds": 1000,
+ "output_dir": "E:/LiveTranslate/results/bench/b012_summary"
+}

@@ -1,0 +1,10 @@
+url: https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+retrieved: 2026-11-16
+agreement_version: Last Modified / Version Release Date October 24, 2025
+file: nvidia-open-model-license.txt (text extracted from raw.html: scripts/styles/tags removed, site navigation/footer cut; no wording changed)
+sha256_text: 63524eb85aae2de2858b5bfe7c0be5d6c484c6a79b01a12c98bbf1732e4d575f
+sha256_raw_html: 12c2a9438b393d5b8fcb44bfe7faa0de0e16584d5f3684214130bc8c76f87e24
+model_card: https://huggingface.co/nvidia/parakeet-unified-en-0.6b
+model_card_license: license=other, license_name=nvidia-open-model-license, license_link=the url above
+upstream_revision: fe53cd885760c96b6a5f51a0bfd362cb4584a98b (HF API sha, lastModified 2026-06-09T07:18:04Z)
+sherpa_bundle_files: explainability.md and safety.md name the same NVIDIA Open Model License Agreement (same URL); no conflict.
