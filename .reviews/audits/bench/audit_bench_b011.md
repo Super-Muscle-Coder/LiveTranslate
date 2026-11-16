@@ -1,6 +1,6 @@
 # Audit B-011 — độ trễ chốt câu và WER tiếng Anh qua engine theo `vad_min_silence_ms`
 
-Ngày: 15/11/2026. Người audit: Orchestrator. Làn: `wave44`. Kết luận: **Pass** (kèm lưu ý máy chưa thật yên).
+Ngày: 15/11/2026. Người audit: Orchestrator. Làn: `wave44`. Kết luận: **Pass** (CPU nền do Windows, không đổi chiều kết quả).
 
 ## Đã tự kiểm
 - **Độ trễ và số câu chốt tính lại từ `log_events.jsonl` của 30 lần chạy trong `out_b011`**, phân vị theo thứ hạng gần nhất: 350: 726 câu, `finalize_ms` trung vị 782, p95 1469, giải mã 344 / 859; 450: 564, 1078 / 2141, 500 / 1078; 600: 444, 1515 / 2953, 656 / 1250. **Khớp báo cáo.**
@@ -14,7 +14,7 @@ Ngày: 15/11/2026. Người audit: Orchestrator. Làn: `wave44`. Kết luận: *
 - `check_scope ... check`: chưa chạy (chủ dự án chạy trên Windows).
 
 ## Lưu ý
-- CPU nền p95 20-25 % ở cả ba cấu hình (trung bình đạt ≤ 15 %). Agent đo lại quá 3 lần đợi theo lời chủ dự án; ghi nhận, không phạt. Số độ trễ có thể lạc quan hoặc bi quan vài chục ms, không đổi chiều.
+- CPU nền p95 20-25 % ở cả ba cấu hình (trung bình đạt ≤ 15 %), do tiến trình Windows (MRT.exe, svchost, WmiPrvSE) và chính Claude app; chủ dự án không chạy ứng dụng nào khác, AVG đã tắt. Không do code dự án (đo trước khi engine chạy). Agent đo lại quá 3 lần đợi theo lời chủ dự án; ghi nhận, không phạt. Số độ trễ có thể lạc quan hoặc bi quan vài chục ms, không đổi chiều.
 - WER gộp là trung bình trọng số theo từ của các bộ, không phải tổng lỗi/tổng từ; xấp xỉ, đủ để so chiều.
 
 ## Đọc số (Orchestrator)
