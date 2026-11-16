@@ -35,4 +35,5 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | B-011 | xong, audit đạt 15/11 (`.reviews/audits/bench/audit_bench_b011.md`) |
 | Rà soát wave 45 (R-001..R-005) | xong, audit đạt 16/11 (`.reviews/audits/review_v4/audit_wave45.md`); sửa tài liệu một lượt 16/11 |
 | Khóa A-v4 | khóa 16/11 |
-| B-012 | plan và prompt soạn 16/11 (wave46) |
+| B-012 | xong, audit đạt 16/11 (`.reviews/audits/bench/audit_bench_b012.md`); gói `packs_v4\asr-en-parakeet-2.0.0.zip` |
+| D-t7 | chờ chủ dự án tải L2-ARCTIC |
