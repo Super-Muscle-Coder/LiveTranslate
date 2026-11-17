@@ -38,3 +38,5 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | B-012 | xong, audit đạt 16/11 (`.reviews/audits/bench/audit_bench_b012.md`); gói `packs_v4\asr-en-parakeet-2.0.0.zip` |
 | D-t7 | xong 16/11: L2-ARCTIC đã tải; S-019 dựng `v4test-l2vi-read` (400) và `v4test-l2vi-suitcase` (4), audit đạt |
 | S5-A (B-013) | xong 17/11 (`v4/s5a_results.md`): E1 **không** tốt hơn E0 trên t7 (A1-A3 trượt, A4-A6 đạt) → giữ gói tiếng Anh 1.0.0; nhóm A đóng |
+| Khóa B0 | khóa 17/11 (`v4/lock_b0.md`) |
+| S-018 (B0) | plan và prompt soạn 17/11 (wave49) |
