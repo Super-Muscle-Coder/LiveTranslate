@@ -1,0 +1,5 @@
+url: https://github.com/salute-developers/golos/raw/master/license/en_us.pdf
+readme: https://github.com/salute-developers/golos/blob/master/golos/README.md
+date: 2026-11-17
+sha256(license_en.pdf): 14f4845e9c8d3de875cbac4139491da368ab1040a7f565e02894477279134d22
+note: decoded text (partial, glyph-mapped, first ~9000 chars; PDF is 5 pages) says the license is a rework of CC BY-SA 4.0 ('Public license with attribution and conditions reserved'); no non-commercial clause seen in sections read.

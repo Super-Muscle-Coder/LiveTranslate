@@ -1,0 +1,3 @@
+url: https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-zle
+date: 2026-11-17
+sha256: 20a1bf8e91021f5aae1b271c633fbb70319acce47206292f0063f39db1cb67f9

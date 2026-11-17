@@ -1,0 +1,5 @@
+url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
+date: 2026-11-17
+sha256: a1b7eb3a097fd332fd541b563d9311c609f07f18b03ac7c0ca48e3cc9b6b937b
+repo_license: https://raw.githubusercontent.com/facebookresearch/flores/main/LICENSE_CC-BY-SA
+sha256: fe38377ee0e52dc6c9c78554055a4e5e78781d73022df4508c9cf284e0f462e9

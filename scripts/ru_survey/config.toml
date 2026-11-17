@@ -1,0 +1,67 @@
+# S-018 survey configuration (B0, Russian gate). Every number has a name. Nothing here is a verdict.
+
+[audio]
+sample_rate_hz = 16000
+
+[selection]
+seed = 20261117
+subset_size = 300
+
+[asr]
+threads = 1                       # engine asr_threads
+decoding_method = "greedy_search"
+repeats = 3
+discard_first_repeats = 1
+quiet_cpu_limit_pct = 15.0
+quiet_wait_max_s = 120
+
+[asr_models.R1]
+name = "gigaam_v2_rnnt"
+dir = 'ru_gigaam_v2_rnnt\sherpa-onnx-nemo-transducer-giga-am-v2-russian-2025-04-19'
+model_type = "nemo_transducer"
+files = { encoder = "encoder.int8.onnx", decoder = "decoder.onnx", joiner = "joiner.onnx", tokens = "tokens.txt" }
+
+[asr_models.R2]
+name = "parakeet_tdt_0.6b_v3_int8"
+dir = 'parakeet_tdt_0.6b_v3_int8\sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8'
+model_type = "nemo_transducer"
+files = { encoder = "encoder.int8.onnx", decoder = "decoder.int8.onnx", joiner = "joiner.int8.onnx", tokens = "tokens.txt" }
+
+[asr_models.R3]
+name = "vosk_zipformer_ru"
+dir = 'ru_vosk_zipformer'
+model_type = ""                   # plain zipformer transducer
+files = { encoder = "am-onnx/encoder.int8.onnx", decoder = "am-onnx/decoder.int8.onnx", joiner = "am-onnx/joiner.int8.onnx", tokens = "lang/tokens.txt" }
+
+[data]
+fleurs_dir = 'E:\LiveTranslateData\public\fleurs_ru'
+golos_dir = 'E:\LiveTranslateData\public\golos_test'
+flores_dir = 'E:\LiveTranslateData\public\flores200'
+flores_split = "devtest"
+
+[mt]
+beam_size = 1                     # engine translate_text beam_size
+max_decoding_length = 256
+inter_threads = 1
+intra_threads = 2
+chrf_word_order = 2               # chrF++
+envit5_dir = 'E:\LiveTranslate_models\envit5_ct2_int8'
+rus_tag = ">>rus<<"
+
+[mt_models]
+en_ru = { hf = "opus_mt_tc_big_en_zle_hf", ct2 = "opus_mt_tc_big_en_zle_ct2_int8" }
+ru_en = { hf = "opus_mt_tc_big_zle_en_hf", ct2 = "opus_mt_tc_big_zle_en_ct2_int8" }
+vi_ru = { hf = "opus_mt_vi_ru_hf", ct2 = "opus_mt_vi_ru_ct2_int8" }
+ru_vi = { hf = "opus_mt_ru_vi_hf", ct2 = "opus_mt_ru_vi_ct2_int8" }
+
+[ram]
+asr_sentences = 20
+mt_sentences = 20
+limit_mb = 6144                   # Khoa B0 G7
+silero = 'E:\LiveTranslate_models\silero_vad\silero_vad.onnx'
+vi_zipformer_dir = 'E:\LiveTranslate_models\zipformer_vi_int8_2025_04_20\sherpa-onnx-zipformer-vi-int8-2025-04-20'
+en_parakeet_dir = 'E:\LiveTranslate_models\parakeet_tdt_0.6b_v2_int8\sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8'
+
+[paths]
+models_dir = 'E:\LiveTranslate_models'
+results_dir = 'results/survey'

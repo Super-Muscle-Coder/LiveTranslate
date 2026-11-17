@@ -1,0 +1,3 @@
+url: https://huggingface.co/alphacep/vosk-model-ru
+date: 2026-11-17
+sha256: f0368da122cbb179949a01dbb2c1fbce258c37237f0c97af58c6a99d42f86763

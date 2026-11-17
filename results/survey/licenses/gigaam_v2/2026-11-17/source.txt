@@ -1,0 +1,7 @@
+url: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-transducer-giga-am-v2-russian-2025-04-19.tar.bz2
+date: 2026-11-17
+sha256(archive): 6c4bec4c4a70961fc4ec583bf5506089480a9a649c1816ef96b6e4fb8338cd71
+sha256(LICENSE): 874977ccf439dc5147325d1191514bc71d029c57e52fe5dd9759635cd4b90217
+license_url: https://raw.githubusercontent.com/salute-developers/GigaAM/main/LICENSE
+sha256: f00de6715714c7a63d08639cdbfaa40224eefc407302614bd19f1a8b98c875aa
+note: archive LICENSE (180 KB) is the sherpa-onnx project license, not the model's; README points to the GigaAM repo license above
