@@ -28,3 +28,7 @@ Không sửa mã `bench/`, `engine/`, hợp đồng, đơn cũ; không dựng g�
 
 ## Dừng và báo khi
 Giấy phép mâu thuẫn; `build-pack` hay `import-pack` từ chối; chrF++ hoặc WER thử khói lệch quá ngưỡng; cần sửa mã.
+
+## Sửa đổi 17/11 (Orchestrator, sau lần dừng thứ nhất)
+1. **Gói dịch dựng từ bản CT2 int8 của S-018** (`convert_from` `none`), không sửa `convert_ct2.py`. Nguồn: `E:\LiveTranslate_models\opus_mt_tc_big_{en_zle,zle_en}_ct2_int8\` (`model.bin`, `config.json`, `shared_vocabulary.json`) cộng `source.spm`, `target.spm` từ thư mục `_hf` tương ứng, cộng `ct2_options.json`; dàn vào thư mục tạm ngoài kho `E:\LiveTranslate_work\stage_b014\<gói>\`. Ghi SHA-256 từng tệp và rằng `model.bin` là đầu ra S-018 (`s018_convert.jsonl`). Thử khói chrF++ ở việc 5 là phép kiểm bắt buộc cho cách này. Lỗi từ vựng Marian của `convert_ct2.py` (dựng từ vựng từ SentencePiece, không đọc `vocab.json`) ghi vào báo cáo làm việc D, không sửa.
+2. **Hai test ghim phiên bản hợp đồng** `bench/tests/contract/test_b008_contract.py` và `test_b009_contract.py` (`test_the_contract_is_still_2_2_0`): hợp đồng đã lên 2.3.0 có duyệt, nên sửa **chỉ** giá trị phiên bản mong đợi thành `2.3.0` (đổi cả tên hàm cho đúng), không đổi gì khác. Hai tệp này thêm vào phạm vi ghi.

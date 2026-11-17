@@ -22,7 +22,7 @@ Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/promp
 | E-023 | engine | `max_lanes` 3 (cấu hình + `shared_values.toml`), test và đo 3 làn; bộ thuật ngữ của gói ở đường hai chặng |
 | B-014 | bench | Gói `asr-ru-vosk`, `mt-opus-en-ru`, `mt-opus-ru-en`; `bench/configs/shared_values.toml` `max_lanes` 3; vi↔ru qua tiếng Anh, không đóng gói mô hình thẳng |
 | U-013 | ui | Tiếng Nga trong danh sách ngôn ngữ, 3 làn ở Conversation |
-| D-x | các layer | Công cụ thuật ngữ (`v3_script_tool.py`); chạy lại toàn bộ test engine và ghi số mới; lỗi nhỏ ui và `ui/docs/i1_decomposition.md` (gỡ workflow ui đã xóa); hai khóa cấu hình không ai đọc (`models_root`, `bytes_per_mb`, R4-015); `.docs` 03 phần đóng gói và Bảng 8.1; tóm tắt số đo B-005 vào `results/soak/`; báo cáo Orchestrator v3. Danh sách đầy đủ: `results/consistency/r00*_findings.csv` (mục chưa xử lý ở lượt 16/11) |
+| D-x | các layer | Công cụ thuật ngữ (`v3_script_tool.py`); chạy lại toàn bộ test engine và ghi số mới; lỗi nhỏ ui và `ui/docs/i1_decomposition.md` (gỡ workflow ui đã xóa); hai khóa cấu hình không ai đọc (`models_root`, `bytes_per_mb`, R4-015); `.docs` 03 phần đóng gói và Bảng 8.1; tóm tắt số đo B-005 vào `results/soak/`; báo cáo Orchestrator v3. Mới 17/11: hiệu chuẩn `assess_machine` xếp máy chuẩn `below_minimum` (2 test e2e lỗi, có từ trước E-023); `convert_ct2.py` không đọc `vocab.json` của Marian. Danh sách đầy đủ: `results/consistency/r00*_findings.csv` (mục chưa xử lý ở lượt 16/11) |
 
 ## C — độ bền, phát hành 4.0.0
 Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký số (quyết riêng); notices; sửa chuỗi chào bộ cài (WebView2 cần mạng khi thiếu); `build_installer.py` (`ui/dist` theo commit, mặc định `--packs-dir`); P-006 bộ cài 4.0.0. Ngoài v4: chốt câu streaming (E4) để đạt mức Bảng 7.2 dài hạn cho tiếng Anh (v5).
@@ -41,4 +41,5 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | Khóa B0 | khóa 17/11 (`v4/lock_b0.md`) |
 | S-018 (B0) | xong 17/11, audit đạt; kết luận theo khóa: **Làm** (`v4/b0_results.md`), chủ dự án xác nhận 17/11 |
 | Hợp đồng 2.3.0 | duyệt 17/11 (`max_lanes` 3; thuật ngữ theo chặng) |
-| E-023 ‖ B-014 | plan và prompt soạn 17/11 (wave50, song song) |
+| E-023 ‖ B-014 | xong 17/11, audit đạt cả hai (`.reviews/audits/engine/audit_engine_e023.md`, `.reviews/audits/bench/audit_bench_b014.md`); ba gói tiếng Nga ở `packs_v4`; en→ru không thẻ `>>rus<<` |
+| U-013 | chờ plan |

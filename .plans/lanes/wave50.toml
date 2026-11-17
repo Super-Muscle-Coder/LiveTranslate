@@ -19,4 +19,4 @@ allow = ["engine/configs/shared_values.toml", "engine/workflows/translate_text/*
 
 [lanes.B-014]
 title = "B-014: Russian packs asr-ru-vosk, mt-opus-en-ru, mt-opus-ru-en; bench shared_values max_lanes 3; engine smoke via text-eval and run"
-allow = ["bench/orders/asr-ru-vosk.json", "bench/orders/mt-opus-en-ru.json", "bench/orders/mt-opus-ru-en.json", "bench/configs/shared_values.toml", "results/bench/b014_*", "results/survey/licenses/opus_mt_tc_big_en_zle_hf/2026-11-17/**", "results/survey/licenses/opus_mt_tc_big_zle_en_hf/2026-11-17/**", "results/survey/licenses/ru_vosk_zipformer/2026-11-17/**"]
+allow = ["bench/tests/contract/test_b008_contract.py", "bench/tests/contract/test_b009_contract.py", "bench/orders/asr-ru-vosk.json", "bench/orders/mt-opus-en-ru.json", "bench/orders/mt-opus-ru-en.json", "bench/configs/shared_values.toml", "results/bench/b014_*", "results/survey/licenses/opus_mt_tc_big_en_zle_hf/2026-11-17/**", "results/survey/licenses/opus_mt_tc_big_zle_en_hf/2026-11-17/**", "results/survey/licenses/ru_vosk_zipformer/2026-11-17/**"]
