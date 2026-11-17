@@ -1,0 +1,22 @@
+# Wave 50 (local, two lanes in parallel): v4 group B after gate B0 (do). E-023 engine three lanes + pack glossary per hop; B-014 bench Russian packs. Contract 2.3.0. Written 17/11/2026.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave50.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-023]
+title = "E-023: max_lanes 3 (shared_values.toml), three-lane tests, pack glossary per hop on two-hop routes; full engine test run"
+allow = ["engine/configs/shared_values.toml", "engine/workflows/translate_text/**", "engine/tests/translate_text/**", "engine/tests/translate_live/**"]
+
+[lanes.B-014]
+title = "B-014: Russian packs asr-ru-vosk, mt-opus-en-ru, mt-opus-ru-en; bench shared_values max_lanes 3; engine smoke via text-eval and run"
+allow = ["bench/orders/asr-ru-vosk.json", "bench/orders/mt-opus-en-ru.json", "bench/orders/mt-opus-ru-en.json", "bench/configs/shared_values.toml", "results/bench/b014_*", "results/survey/licenses/opus_mt_tc_big_en_zle_hf/2026-11-17/**", "results/survey/licenses/opus_mt_tc_big_zle_en_hf/2026-11-17/**", "results/survey/licenses/ru_vosk_zipformer/2026-11-17/**"]

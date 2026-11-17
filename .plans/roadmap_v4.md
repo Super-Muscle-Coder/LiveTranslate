@@ -18,9 +18,9 @@ Mỗi phiên: một làn, plan ở `.plans/<layer>/`, prompt ở `.reviews/promp
 | Mã | Layer | Việc |
 |---|---|---|
 | S-018 (B0) | scripts | Đo ASR ru (GigaAM v2 RNN-T, Parakeet v3, Vosk ru) trên FLEURS ru và Golos; dịch en↔ru, vi↔ru (thẳng và qua en) trên FLORES; RAM 3 làn → kết luận làm / cân nhắc / không làm |
-| Hợp đồng 2.3.0 | Orchestrator | Chỉ khi B0 "làm": `max_lanes` 3; thẻ đích OPUS-MT nếu cần; `engine_type` CTC nếu chọn mô hình CTC |
-| E-023 | engine | Bộ thuật ngữ của gói ở đường hai chặng; adapter cho dịch ru; 3 làn |
-| B-014 | bench | Gói ASR ru, gói dịch en↔ru (và vi↔ru nếu thẳng tốt hơn) |
+| Hợp đồng 2.3.0 | Orchestrator + chủ dự án | `max_lanes` 2 → 3 (mở rộng; duyệt 17/11). Không cần thẻ đích trong hợp đồng (đặt qua `ct2_options.source_prefix_template` của gói), không cần `engine_type` mới (Vosk là transducer) |
+| E-023 | engine | `max_lanes` 3 (cấu hình + `shared_values.toml`), test và đo 3 làn; bộ thuật ngữ của gói ở đường hai chặng |
+| B-014 | bench | Gói `asr-ru-vosk`, `mt-opus-en-ru`, `mt-opus-ru-en`; `bench/configs/shared_values.toml` `max_lanes` 3; vi↔ru qua tiếng Anh, không đóng gói mô hình thẳng |
 | U-013 | ui | Tiếng Nga trong danh sách ngôn ngữ, 3 làn ở Conversation |
 | D-x | các layer | Công cụ thuật ngữ (`v3_script_tool.py`); chạy lại toàn bộ test engine và ghi số mới; lỗi nhỏ ui và `ui/docs/i1_decomposition.md` (gỡ workflow ui đã xóa); hai khóa cấu hình không ai đọc (`models_root`, `bytes_per_mb`, R4-015); `.docs` 03 phần đóng gói và Bảng 8.1; tóm tắt số đo B-005 vào `results/soak/`; báo cáo Orchestrator v3. Danh sách đầy đủ: `results/consistency/r00*_findings.csv` (mục chưa xử lý ở lượt 16/11) |
 
@@ -39,4 +39,6 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | D-t7 | xong 16/11: L2-ARCTIC đã tải; S-019 dựng `v4test-l2vi-read` (400) và `v4test-l2vi-suitcase` (4), audit đạt |
 | S5-A (B-013) | xong 17/11 (`v4/s5a_results.md`): E1 **không** tốt hơn E0 trên t7 (A1-A3 trượt, A4-A6 đạt) → giữ gói tiếng Anh 1.0.0; nhóm A đóng |
 | Khóa B0 | khóa 17/11 (`v4/lock_b0.md`) |
-| S-018 (B0) | plan và prompt soạn 17/11 (wave49) |
+| S-018 (B0) | xong 17/11, audit đạt; kết luận theo khóa: **Làm** (`v4/b0_results.md`), chủ dự án xác nhận 17/11 |
+| Hợp đồng 2.3.0 | duyệt 17/11 (`max_lanes` 3; thuật ngữ theo chặng) |
+| E-023 ‖ B-014 | plan và prompt soạn 17/11 (wave50, song song) |

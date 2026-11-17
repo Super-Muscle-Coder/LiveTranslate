@@ -138,9 +138,14 @@
 #            kiểm (cổng kiểm chung của máy chủ cục bộ) và kiểm thêm Sec-Fetch-Site đã có trong mã; (3) bỏ chú thích "chờ duyệt"
 #            của formats.id (đã dùng làm quy tắc từ 1.0.0); (4) ghi ui giữ bản sao ba shared_values; (5) manifest_version hiện bằng 1.
 #            Không thêm/bớt kiểu, trường, điểm giao tiếp hay mã lỗi.
+#   v2.3.0 — [Clause A, SỬA] Mở rộng, không phá vỡ (chủ dự án duyệt 17/11/2026, v4 nhóm B): shared_values.max_lanes 2 → 3
+#            để chế độ hội thoại có đủ ba ngôn ngữ (vi, en, ru; cổng B0 `.plans/v4/b0_results.md`). Không đổi hình dạng kiểu
+#            hay điểm giao tiếp; bản sao max_lanes ở engine, bench và ui phải cập nhật cùng (E-023, B-014, U-013).
+#   v2.3.0 — [Clause B, SỬA] mô tả translate_text: bộ thuật ngữ mặc định của gói áp theo từng chặng ở đường hai chặng (trước đây
+#            chỉ áp ở đường một chặng); cần cho vi↔ru đi qua tiếng Anh. Không đổi kiểu hay điểm giao tiếp.
 # =============================================================================
 
-schema_version: 2.2.0
+schema_version: 2.3.0
 contract_state: approved
 
 # =============================================================================
@@ -528,10 +533,10 @@ clause_a_common:
         sherpa_streaming: { required_files: [encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt] }
         ct2_seq2seq: { required_files: [model.bin, config.json, source.spm, target.spm, ct2_options.json] }
       used_by: [clause_b_engine, clause_c_bench]
-    # Số làn tối đa của một phiên. Bản 2.0 kiểm thật với 2; nâng giá trị này là thay Config và chạy lại phép đo, không đổi hình dạng hợp đồng.
+    # Số làn tối đa của một phiên. Bản 2.0 kiểm thật với 2; từ 2.3.0 là 3 (vi, en, ru), phải đo lại với 3 làn (E-023). Nâng giá trị này là thay Config, không đổi hình dạng hợp đồng.
     # ui (bên gọi external, ngoài Clause) giữ bản sao của max_lanes, subtitle_font_scale_range và subtitle_stream_close_codes trong ui/src/configs, đối chiếu bằng test của ui (làm rõ 16/11/2026).
     max_lanes:
-      value: 2
+      value: 3
       used_by: [clause_b_engine]
     # Dải hợp lệ của user_settings.subtitle_font_scale (cả hai đầu được nhận). manage_settings trả 400 ngoài dải; ui (bên gọi external) đọc để giới hạn nút chỉnh.
     subtitle_font_scale_range:
@@ -772,7 +777,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đã_hoàn_thiện
-    description: "Dịch từng câu đã chốt qua chuỗi gói dịch mà translate_live giao (một hoặc hai chặng): che thuật ngữ bằng ký hiệu giữ chỗ (bộ mặc định của gói, bộ của người dùng ghi đè), dịch greedy, trả thuật ngữ; nếu ký hiệu hỏng thì dịch lại không che và ghi nhật ký. Đọc user_settings một lần lúc bắt đầu dịch của phiên: glossary_enabled false thì không che thuật ngữ nào (cả bộ mặc định của gói lẫn bộ của người dùng) cho tới hết phiên. Gói dự phòng khi dịch quá chậm chưa có ở bản đầu (notice 'mt_fallback_active' và sự kiện 'fallback_model_switched' được giữ chỗ). Từ v2.0.0 một câu của một làn được dịch sang mọi đích của làn (translation_target); đường qua tiếng Anh dùng chung kết quả trung gian giữa các đích; nhiều làn dịch cùng lúc không chặn nhau (khóa theo làn, không khóa toàn dịch vụ)."
+    description: "Dịch từng câu đã chốt qua chuỗi gói dịch mà translate_live giao (một hoặc hai chặng): che thuật ngữ bằng ký hiệu giữ chỗ (bộ mặc định của gói, bộ của người dùng ghi đè), dịch greedy, trả thuật ngữ; từ 2.3.0, ở đường hai chặng mỗi chặng che và trả bộ mặc định của gói chặng đó theo hop_direction của chặng (bộ của người dùng vẫn theo chiều tổng của đường, che trước chặng đầu và trả sau chặng cuối, và thắng khi trùng thuật ngữ nguồn của chặng đầu); nếu ký hiệu hỏng thì dịch lại không che và ghi nhật ký. Đọc user_settings một lần lúc bắt đầu dịch của phiên: glossary_enabled false thì không che thuật ngữ nào (cả bộ mặc định của gói lẫn bộ của người dùng) cho tới hết phiên. Gói dự phòng khi dịch quá chậm chưa có ở bản đầu (notice 'mt_fallback_active' và sự kiện 'fallback_model_switched' được giữ chỗ). Từ v2.0.0 một câu của một làn được dịch sang mọi đích của làn (translation_target); đường qua tiếng Anh dùng chung kết quả trung gian giữa các đích; nhiều làn dịch cùng lúc không chặn nhau (khóa theo làn, không khóa toàn dịch vụ)."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       translation_begin: { type: translation_begin, from: translate_live }

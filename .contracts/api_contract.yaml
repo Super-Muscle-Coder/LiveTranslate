@@ -62,9 +62,10 @@
 #   v2.2.0 (làm rõ 16/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] sau rà soát wave 45: ghi chú bốn điểm
 #            external ui không còn gọi (GET /machine/hardware, PUT /machine/tier, GET/PUT /glossary); ghi chú bộ cài (packaging, ngoài
 #            layer) gọi engine import-pack lúc cài như một bên gọi external. Đi kèm làm rõ data_schema cùng ngày.
+#   v2.3.0 — [Toàn tệp, SỬA] Đi kèm data_schema 2.3.0 (max_lanes 3). Không thêm/bớt điểm giao tiếp hay mã lỗi.
 # =============================================================================
 
-api_version: 2.2.0
+api_version: 2.3.0
 contract_state: approved
 
 # =============================================================================
