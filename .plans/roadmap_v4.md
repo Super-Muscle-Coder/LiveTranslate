@@ -42,4 +42,5 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | S-018 (B0) | xong 17/11, audit đạt; kết luận theo khóa: **Làm** (`v4/b0_results.md`), chủ dự án xác nhận 17/11 |
 | Hợp đồng 2.3.0 | duyệt 17/11 (`max_lanes` 3; thuật ngữ theo chặng) |
 | E-023 ‖ B-014 | xong 17/11, audit đạt cả hai (`.reviews/audits/engine/audit_engine_e023.md`, `.reviews/audits/bench/audit_bench_b014.md`); ba gói tiếng Nga ở `packs_v4`; en→ru không thẻ `>>rus<<` |
-| U-013 | plan và prompt soạn 17/11 (wave51) |
+| U-013 | xong 17/11, audit đạt (`.reviews/audits/ui/audit_ui_u013.md`); ui 1518 passed |
+| Chạy thử ba làn (vi+en+ru) | chủ dự án 17/11: đạt — một chiều và hội thoại ba làn chạy được; nói tiếng Nga ra en và vi (qua tiếng Anh); chốt câu và dịch dưới 1 s bằng cảm nhận; giao diện ổn. **Nhóm B xong** |
