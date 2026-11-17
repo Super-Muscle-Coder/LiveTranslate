@@ -1,0 +1,11 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b013\\b013-d-vi-v3dev-t1-v4-r0-20261117t015657"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v3dev-t1",
+ "baseline_run_dirs": [
+  "E:/LiveTranslate_work/out_b013\\b013-d-vi-v3dev-t1-v3-r0-20261117t013927"
+ ],
+ "bootstrap_rounds": 2000,
+ "output_dir": "E:/LiveTranslate/results/bench/b013_summary/D-vi-t1"
+}

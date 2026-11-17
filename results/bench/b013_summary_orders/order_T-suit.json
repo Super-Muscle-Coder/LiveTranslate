@@ -1,0 +1,13 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b013\\b013-t-suit-v4-r0-20261117t013003",
+  "E:/LiveTranslate_work/out_b013\\b013-t-suit-v4-r1-20261117t013335"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v4test-l2vi-suitcase",
+ "baseline_run_dirs": [
+  "E:/LiveTranslate_work/out_b013\\b013-t-suit-v3-r0-20261117t011634",
+  "E:/LiveTranslate_work/out_b013\\b013-t-suit-v3-r1-20261117t012008"
+ ],
+ "bootstrap_rounds": 2000,
+ "output_dir": "E:/LiveTranslate/results/bench/b013_summary/T-suit"
+}

@@ -1,0 +1,6 @@
+T-read v4test-l2vi-read: 400 clips
+T-suit v4test-l2vi-suitcase: 4 clips
+D-vi v3dev-t1: 10 clips
+D-vi v3dev-t2: 10 clips
+D-vi v3dev-t3: 10 clips
+D-vi v3dev-t4: 8 clips

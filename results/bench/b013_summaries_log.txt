@@ -1,0 +1,13 @@
+== T-suit 09:12:43
+exit 0
+== D-vi-t1 09:12:44
+exit 0
+== D-vi-t2 09:14:27
+exit 0
+== D-vi-t3 09:15:26
+exit 0
+== D-vi-t4 09:16:18
+exit 0
+== T-read 09:17:10
+exit 0
+DONE 09:17:12

@@ -1,0 +1,13 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b013\\b013-t-read-v4-r0-20261116t125352",
+  "E:/LiveTranslate_work/out_b013\\b013-t-read-v4-r1-20261116t133306"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v4test-l2vi-read",
+ "baseline_run_dirs": [
+  "E:/LiveTranslate_work/out_b013\\b013-t-read-v3-r0-20261116t113026",
+  "E:/LiveTranslate_work/out_b013\\b013-t-read-v3-r1-20261116t120940"
+ ],
+ "bootstrap_rounds": 2000,
+ "output_dir": "E:/LiveTranslate/results/bench/b013_summary/T-read"
+}
