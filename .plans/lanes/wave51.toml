@@ -1,0 +1,18 @@
+# Wave 51 (local, one lane): v4 group B. U-013 ui three-lane conversation and Russian (data-driven), contract 2.3.0 pins. Written 17/11/2026.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave51.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-013]
+title = "U-013: ui maxLanes 3, contract pins 2.3.0, three-lane conversation (Space cycles three), tests"
+allow = ["ui/**", "results/ui/u013_*"]
