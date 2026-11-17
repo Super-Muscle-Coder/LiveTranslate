@@ -1,0 +1,25 @@
+{
+  "source_dir": "E:\\LiveTranslate_work\\asr_ru_vosk_b014",
+  "output_dir": "E:\\LiveTranslate_models\\packs_v4",
+  "pack_id": "asr-ru-vosk",
+  "version": "1.0.0",
+  "kind": "asr",
+  "languages": ["ru"],
+  "directions": [],
+  "engine_type": "sherpa_offline_transducer",
+  "commit_mode": "segment_redecode",
+  "needs_punctuation": true,
+  "min_tier": "below_minimum",
+  "recommended_threads": 1,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "Apache-2.0",
+    "attribution_text": "Vosk Russian Zipformer2 speech recognition model (alphacep/vosk-model-ru, version 0.54, trained with k2-fsa/icefall), Apache License 2.0. int8 ONNX encoder, decoder and joiner.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\ru_vosk_zipformer\\2026-11-17\\apache-2.0.txt",
+    "upstream_url": "https://huggingface.co/alphacep/vosk-model-ru",
+    "upstream_revision": "df6a54a4d8e5d43e82675e4f5dba2d507731a0d1"
+  },
+  "glossary_source_file": null,
+  "convert_from": "none",
+  "quantization": "int8"
+}

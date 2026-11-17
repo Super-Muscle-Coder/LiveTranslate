@@ -317,10 +317,11 @@ class Masked:
     targets: tuple  # target_term của ký hiệu thứ n là targets[n - 1]
 
 
-def mask_terms(text: str, terms: tuple, template: str) -> Masked:
+def mask_terms(text: str, terms: tuple, template: str, start_number: int = 1) -> Masked:
     """T6: thay mỗi lần xuất hiện của thuật ngữ bằng ký hiệu thứ tự.
 
     Khớp không phân biệt hoa/thường (casefold, chuỗi NFC), chỉ khớp trọn từ, thuật ngữ dài trước, không chồng lấn.
+    start_number: số thứ tự của ký hiệu đầu tiên (đường hai chặng: bộ mặc định của chặng đánh số tiếp sau ký hiệu của bộ người dùng).
     """
     if not terms:
         return Masked(text, ())
@@ -351,7 +352,7 @@ def mask_terms(text: str, terms: tuple, template: str) -> Masked:
         return Masked(text, ())
     chosen.sort()
     pieces, targets, cursor = [], [], 0
-    for index, (first, stop, target) in enumerate(chosen, start=1):
+    for index, (first, stop, target) in enumerate(chosen, start=start_number):
         pieces.append(normalized[cursor:first])
         pieces.append(template.replace(PLACEHOLDER_NUMBER_FIELD, str(index)))
         targets.append(target)
@@ -368,8 +369,22 @@ def count_broken_placeholders(output: str, count: int, regex: re.Pattern) -> int
     return broken
 
 
-def restore_terms(output: str, targets: tuple, regex: re.Pattern) -> str:
-    return regex.sub(lambda match: targets[int(match.group(1)) - 1], output)
+def count_broken_in_range(output: str, numbers: range, regex: re.Pattern, known: range | None = None) -> int:
+    """Như count_broken_placeholders nhưng chỉ xét các số trong `numbers` (mỗi số đúng một lần); số lạ chỉ tính khi có `known`
+    (số nằm ngoài `known` là lạ). Dùng ở đường hai chặng, nơi ký hiệu của bộ người dùng và của từng chặng cùng nằm trong một chuỗi."""
+    found = Counter(int(match.group(1)) for match in regex.finditer(output))
+    broken = sum(1 for n in numbers if found[n] != 1)
+    if known is not None:
+        broken += sum(times for n, times in found.items() if n not in known)
+    return broken
+
+
+def restore_terms(output: str, targets: tuple, regex: re.Pattern, start_number: int = 1) -> str:
+    """Trả ký hiệu start_number.. về target_term; ký hiệu ngoài dải giữ nguyên (thuộc bộ khác ở đường hai chặng)."""
+    def replace(match):
+        index = int(match.group(1)) - start_number
+        return targets[index] if 0 <= index < len(targets) else match.group(0)
+    return regex.sub(replace, output)
 
 
 # ---------------------------------------------------------------- chia câu dài

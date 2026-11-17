@@ -2,8 +2,8 @@
 # workflow: translate_text
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-04#E014a
-# last_updated_at: 2026-11-04T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-17#E023
+# last_updated_at: 2026-11-17T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_text-EXP-001
@@ -53,6 +53,16 @@
 #       giữ bản đầu. translate_ms bao cả hai lần. beam_size chỉ truyền cho mô hình ở lần thử lại (đường thường gọi translate_tokens(tokens)).
 #       Giới hạn đã biết của luật tiếng Anh của bảng: "(\w) - (\w)" cũng nối cả dấu gạch ngăn ý ("wait - what" -> "wait-what"); "(\d): (\d{2})" cũng đổi
 #       "Note 2: 30 items". Chấp nhận theo plan 030; chưa có số đo tác động trên bộ thật (chưa kiểm).
+#
+#   - id: translate_text-EXP-009
+#     content: >
+#       E-023 (hợp đồng 2.3.0). Đường hai chặng (_render_chain/_run_chain): bộ người dùng (chiều tổng) che trước chặng đầu, đánh số 1..U, trả sau chặng cuối;
+#       bộ mặc định của gói từng chặng (theo hop_direction của chặng đó, _Target.hop_terms) đánh số tiếp từ U+1, che trước chặng đó và trả NGAY sau chặng đó
+#       (chặng sau thấy thuật ngữ đã trả như chữ thường). Ký hiệu người dùng đi nguyên qua cả hai chặng. Hỏng ký hiệu bộ mặc định của một chặng: chỉ chặng đó
+#       dịch lại không che bộ mặc định (giữ ký hiệu người dùng), ghi placeholder_broken. Hỏng ký hiệu người dùng sau chặng cuối: chạy lại cả chuỗi không che bộ
+#       người dùng (bộ mặc định từng chặng vẫn áp). Người dùng thắng bộ mặc định chặng đầu: bộ người dùng che trước nên khớp nguồn trùng không bao giờ lọt tới bộ
+#       mặc định; _chain_defaults còn lọc nguồn trùng cho rõ ràng (phép cắn "bộ mặc định thắng" phải đảo thứ tự che mới đỏ). Đường một chặng không đổi.
+#       glossary_enabled false: hop_terms rỗng cho từng chặng (phải là ((),)*số chặng, không phải () vì zip sẽ bỏ qua mọi chặng).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -113,6 +123,13 @@
 #       (e) bản sao thừa mô hình: 4 đỏ, (e2) bỏ bản mô hình đang được giữ: 1 đỏ; (f) end làn này kết thúc làn kia: 2 đỏ; (g) khóa toàn dịch vụ: 3 đỏ;
 #       (h) trung gian dịch hai lần: 1 đỏ; (i) bỏ đích: 3 đỏ; (j) bộ đếm segment_id ở recognize_speech: 1 đỏ; (k) translate_model_lock mặc định none: 2 đỏ.
 #     recorded_at: 2026-11-04T18:00:00+07:00
+#   - claim: >
+#       E-023: hai chặng áp bộ mặc định theo chặng, ba làn theo max_lanes 3; mô hình giả, chưa chạy gói thật ba làn.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine	ests	ranslate_text engine	ests	ranslate_live engine	ests\contract -q (x3)
+#     result: >
+#       639 passed, 8 skipped, ba lần như nhau. Phép cắn: bỏ áp theo chặng 7 đỏ; max_lanes 2 là 6 đỏ; bộ mặc định thắng người dùng (đảo thứ tự) 3 đỏ.
+#     recorded_at: 2026-11-17T12:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -175,6 +192,7 @@ from .entities import (
     TranslationTarget,
     capitalise_like_source,
     compile_detokenise_rules,
+    count_broken_in_range,
     count_broken_placeholders,
     detokenise,
     expand_template,
@@ -215,6 +233,7 @@ class _Target:
     target_lang: str
     hops: tuple
     terms: tuple
+    hop_terms: tuple = ()  # chỉ ở đường hai chặng: bộ mặc định của gói từng chặng (một tuple thuật ngữ mỗi chặng); đường một chặng để rỗng
 
 
 @dataclass
@@ -297,6 +316,8 @@ class TranslateTextService:
 
     def _render(self, run: _Run, target: _Target, request: TranslationRequest, text: str, shared: dict, beam_size) -> str:
         """Dịch -> (cắt tiền tố, trong từng chặng) -> khôi phục thuật ngữ -> ghép lại theo luật ngôn ngữ đích -> viết hoa đầu câu."""
+        if len(target.hops) > 1:
+            return self._render_chain(run, target, request, text, shared, beam_size)
         masked = mask_terms(text, target.terms, self._config.placeholder_template)
         output = self._translate_hops(target.hops, masked.text, shared, beam_size)
         if masked.targets:
@@ -308,6 +329,41 @@ class TranslateTextService:
                 output = restore_terms(output, masked.targets, self._placeholder_re)
         output = detokenise(output, self._detokenise_rules.get(target.target_lang, ()))
         return capitalise_like_source(text, output)
+
+    def _render_chain(self, run: _Run, target: _Target, request: TranslationRequest, text: str, shared: dict, beam_size) -> str:
+        """Đường hai chặng (2.3.0): bộ người dùng che trước chặng đầu và trả sau chặng cuối; bộ mặc định của gói che và trả ngay trong từng chặng."""
+        output = self._run_chain(run, target, request, text, shared, beam_size, target.terms)
+        if output is None:  # ký hiệu của bộ người dùng hỏng: dịch lại không che bộ người dùng (bộ mặc định từng chặng vẫn áp)
+            output = self._run_chain(run, target, request, text, shared, beam_size, ())
+        output = detokenise(output, self._detokenise_rules.get(target.target_lang, ()))
+        return capitalise_like_source(text, output)
+
+    def _run_chain(self, run: _Run, target: _Target, request: TranslationRequest, text: str, shared: dict, beam_size, user_terms: tuple):
+        regex = self._placeholder_re
+        template = self._config.placeholder_template
+        user = mask_terms(text, user_terms, template)
+        user_count = len(user.targets)
+        current = user.text
+        start = user_count + 1
+        for hop, defaults in zip(target.hops, target.hop_terms):
+            masked = mask_terms(current, defaults, template, start)
+            output = self._translate_hops((hop,), masked.text, shared, beam_size)
+            if masked.targets:
+                numbers = range(start, start + len(masked.targets))
+                if count_broken_in_range(output, numbers, regex):
+                    self._event(run.session_id, STAGE_MT, "placeholder_broken", segment_id=request.segment_id,
+                                count=count_broken_in_range(output, numbers, regex))
+                    output = self._translate_hops((hop,), current, shared, beam_size)
+                else:
+                    output = restore_terms(output, masked.targets, regex, start)
+            current = output
+        if user.targets:
+            broken = count_broken_in_range(current, range(1, user_count + 1), regex, known=range(1, user_count + 1))
+            if broken:
+                self._event(run.session_id, STAGE_MT, "placeholder_broken", segment_id=request.segment_id, count=broken)
+                return None
+            current = restore_terms(current, user.targets, regex)
+        return current
 
     # ---- chuẩn bị đích và chặng (T1, T2) ----
 
@@ -324,7 +380,10 @@ class TranslateTextService:
     def _prepare_target(self, request: TranslationBegin, target: TranslationTarget, glossary_enabled: bool) -> _Target:
         hops = tuple(self._prepare_hop(request, hop) for hop in target.hops)
         terms = self._applicable_terms(target.hops) if glossary_enabled else ()
-        return _Target(target.target_lang, hops, terms)
+        hop_terms = ((),) * len(target.hops)
+        if glossary_enabled and len(target.hops) > 1:
+            hop_terms = self._chain_defaults(target.hops, terms)
+        return _Target(target.target_lang, hops, terms, hop_terms)
 
     def _prepare_hop(self, request: TranslationBegin, hop: RouteHop) -> _Hop:
         pack = hop.pack
@@ -406,6 +465,13 @@ class TranslateTextService:
             return merge_terms(defaults, self._user_terms(direction))
         total = Direction(hops[0].hop_direction.source_lang, hops[-1].hop_direction.target_lang)
         return merge_terms((), self._user_terms(total))
+
+    def _chain_defaults(self, hops: tuple, user_terms: tuple) -> tuple:
+        """Bộ mặc định của gói từng chặng theo hop_direction của chặng. Chặng đầu bỏ thuật ngữ trùng nguồn với bộ người dùng (người dùng thắng)."""
+        user_sources = {source.casefold() for source, _ in user_terms}
+        per_hop = [self._pack_defaults(hop) for hop in hops]
+        per_hop[0] = tuple(pair for pair in per_hop[0] if pair[0].casefold() not in user_sources)
+        return tuple(per_hop)
 
     def _pack_defaults(self, hop: RouteHop) -> tuple:
         if hop.pack.glossary_file is None:

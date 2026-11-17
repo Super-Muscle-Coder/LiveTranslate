@@ -1,8 +1,8 @@
 # Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (2.0.0). Không thêm, không bớt.
 log_schema_version = 1
 
-# Số làn tối đa của một phiên (hợp đồng 2.0.0; bản 2.0 kiểm thật với 2).
-max_lanes = 2
+# Số làn tối đa của một phiên (hợp đồng 2.3.0; ba làn).
+max_lanes = 3
 
 [audio_pcm_format]
 sample_rate_hz = 16000

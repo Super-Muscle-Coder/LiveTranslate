@@ -17,7 +17,7 @@
 # ===WCA-CHECKPOINT-END===
 # Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (2.0.0). Không thêm, không bớt.
 log_schema_version = 1
-max_lanes = 2
+max_lanes = 3
 
 [audio_pcm_format]
 sample_rate_hz = 16000

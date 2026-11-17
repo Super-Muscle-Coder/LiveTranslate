@@ -1,0 +1,62 @@
+{
+ "en_ru": {
+  "engine_chrf_sent_mean": 56.45,
+  "engine_chrf_corpus": 56.54,
+  "s018_chrf_sent_mean": 56.62,
+  "s018_chrf_corpus": 56.48,
+  "delta_sent": -0.17,
+  "identical_to_s018": 44,
+  "cyrillic_ok_of_100": 100,
+  "score_json_chrf": null,
+  "run": "b014-en_ru-r0-20261117t082055",
+  "keys": [
+   "run_id",
+   "label",
+   "direction",
+   "comet_model",
+   "sentence_scores",
+   "overall",
+   "owner_rewritten"
+  ]
+ },
+ "ru_en": {
+  "engine_chrf_sent_mean": 60.98,
+  "engine_chrf_corpus": 61.13,
+  "s018_chrf_sent_mean": 60.98,
+  "s018_chrf_corpus": 61.13,
+  "delta_sent": 0.0,
+  "identical_to_s018": 100,
+  "cyrillic_ok_of_100": null,
+  "score_json_chrf": null,
+  "run": "b014-ru_en-r0-20261117t081401",
+  "keys": [
+   "run_id",
+   "label",
+   "direction",
+   "comet_model",
+   "sentence_scores",
+   "overall",
+   "owner_rewritten"
+  ]
+ },
+ "vi_ru": {
+  "engine_chrf_sent_mean": 48.76,
+  "engine_chrf_corpus": 49.35,
+  "s018_chrf_sent_mean": 48.56,
+  "s018_chrf_corpus": 49.19,
+  "delta_sent": 0.2,
+  "identical_to_s018": 55,
+  "cyrillic_ok_of_100": 100,
+  "score_json_chrf": null,
+  "run": "b014-vi_ru-r0-20261117t082303",
+  "keys": [
+   "run_id",
+   "label",
+   "direction",
+   "comet_model",
+   "sentence_scores",
+   "overall",
+   "owner_rewritten"
+  ]
+ }
+}

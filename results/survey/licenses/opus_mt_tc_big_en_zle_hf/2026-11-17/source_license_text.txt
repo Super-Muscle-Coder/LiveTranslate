@@ -1,0 +1,5 @@
+file: cc-by-4.0.txt
+url: https://creativecommons.org/licenses/by/4.0/legalcode.txt
+date: 2026-11-17
+sha256: 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411
+note: model card (README.md) states license cc-by-4.0; HF commit in results/survey/s018_models.jsonl

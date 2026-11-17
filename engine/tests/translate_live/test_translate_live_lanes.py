@@ -14,6 +14,7 @@ VI_JA = {"source_lang": "vi", "target_lang": "ja"}
 LANE_VI = {"source_lang": "vi", "target_langs": ["en"]}
 LANE_EN = {"source_lang": "en", "target_langs": ["vi"]}
 LANE_JA = {"source_lang": "ja", "target_langs": ["vi"]}
+LANE_RU = {"source_lang": "ru", "target_langs": ["vi"]}
 ERR_PACK_MISSING_BODY = {"code": "ERR_PACK_MISSING", "message": "x", "details": None}
 
 
@@ -29,7 +30,7 @@ def make(lanes=None, *, max_lanes=None, hold_lane=None, fail_lane=None, **kwargs
     """Harness với các tuyến theo chiều. hold_lane: begin_recognition của làn đó chờ release; fail_lane: làn đó nạp lỗi sau khi được thả."""
     h = Harness(**({"max_lanes": max_lanes} if max_lanes else {}), **kwargs)
     h.ready()
-    for direction in (VI_EN, EN_VI, JA_VI, VI_JA, {"source_lang": "vi", "target_lang": "vi"}):
+    for direction in (VI_EN, EN_VI, JA_VI, VI_JA, {"source_lang": "ru", "target_lang": "vi"}, {"source_lang": "vi", "target_lang": "vi"}):
         h.ports.routes_by_direction[(direction["source_lang"], direction["target_lang"])] = route_dict(
             direction, mt=direction["source_lang"] != direction["target_lang"])
     targets: dict[int, list[str]] = {}
@@ -386,7 +387,7 @@ def test_the_session_summary_counts_every_lane():
 # ---------------------------------------------------------------- kiểm định dạng yêu cầu
 
 @pytest.mark.parametrize("lanes", [
-    [], "vi", [LANE_VI, LANE_EN, LANE_JA],  # vượt max_lanes (2)
+    [], "vi", [LANE_VI, LANE_EN, LANE_JA, LANE_RU],  # vượt max_lanes (3, từ hợp đồng 2.3.0)
     [LANE_VI, {"source_lang": "vi", "target_langs": ["ja"]}],  # source_lang trùng
     [{"source_lang": "vi", "target_langs": []}], [{"source_lang": "vi", "target_langs": ["en", "en"]}],
     [{"source_lang": "vi", "target_langs": "en"}], [{"source_lang": "vietnamese", "target_langs": ["en"]}],
@@ -502,3 +503,81 @@ def test_a_real_capture_audio_thread_that_dies_ends_the_translate_live_session()
         assert summary["ended_reason"] == "error" and summary["error_code"] == "ERR_INTERNAL"
     finally:
         capture.cleanup()
+
+
+# ---------------------------------------------------------------- E-023: ba làn theo max_lanes mặc định của shared_values (2.3.0)
+
+def test_default_max_lanes_is_three_and_a_three_lane_session_starts():
+    """Phép cắn: để max_lanes 2 trong shared_values.toml."""
+    h, _ = make()
+    assert h.config.max_lanes == 3
+    started = start(h, [LANE_VI, LANE_EN, LANE_RU])
+    assert [(l["lane_id"], l["source_lang"]) for l in started["lanes"]] == [(1, "vi"), (2, "en"), (3, "ru")]
+    wait_until(lambda: lane_ready_flags(h) == [True, True, True])
+    h.stop()
+
+
+def test_four_lanes_are_400_with_the_default_config_and_touch_nothing():
+    h, _ = make()
+    label, body = h.router.start_session({"source": h_source(), "lanes": [LANE_VI, LANE_EN, LANE_JA, LANE_RU], "log_text": False})
+    assert (label, body["code"]) == (400, "ERR_VALIDATION")
+    assert h.timeline.entries == [] and h.state()["active"] is False
+
+
+def test_three_lanes_with_three_different_sources_are_required():
+    h, _ = make()
+    label, body = h.router.start_session({"source": h_source(), "lanes": [LANE_VI, LANE_EN, {"source_lang": "en", "target_langs": ["ru"]}], "log_text": False})
+    assert (label, body["code"]) == (400, "ERR_VALIDATION")
+
+
+def test_switching_through_all_three_lanes_and_back():
+    h, _ = make([LANE_VI, LANE_EN, LANE_RU])
+    start(h, [LANE_VI, LANE_EN, LANE_RU])
+    wait_until(lambda: lane_ready_flags(h) == [True, True, True])
+    for lane in (2, 3, 1, 3, 2, 1):
+        assert switch(h, lane) == (200, {"active_lane_id": lane})
+    assert gates(h) == [1, 2, 3, 1, 3, 2, 1]
+    h.stop()
+
+
+def test_a_third_lane_that_is_not_ready_is_409_while_the_second_is_switchable():
+    h, release = make(hold_lane=3)
+    start(h, [LANE_VI, LANE_EN, LANE_RU])
+    wait_until(lambda: lane_ready_flags(h)[1])
+    assert switch(h, 2) == (200, {"active_lane_id": 2})
+    label, body = switch(h, 3)
+    assert (label, body["code"]) == (409, "ERR_CONFLICT")
+    assert gates(h) == [1, 2]
+    release.set()
+    wait_until(lambda: lane_ready_flags(h) == [True, True, True])
+    assert switch(h, 3) == (200, {"active_lane_id": 3})
+    h.stop()
+
+
+def test_a_pending_sentence_of_the_old_lane_still_finishes_when_switching_on_to_the_third_lane():
+    h, _ = make([LANE_VI, LANE_EN, LANE_RU])
+    start(h, [LANE_VI, LANE_EN, LANE_RU])
+    wait_until(lambda: lane_ready_flags(h) == [True, True, True])
+    h.router.on_partial_segment(lane_partial(1, 1, "xin", "vi"))
+    assert switch(h, 3) == (200, {"active_lane_id": 3})
+    assert h.router.on_final_segment(lane_final(1, 1, "xin chào.", "vi")) == (200, None)
+    assert h.router.on_final_segment(lane_final(3, 2, "привет.", "ru", end_ms=5000)) == (200, None)
+    wait_until(lambda: len(h.ports.items_of("translation")) == 2)
+    h.stop()
+    by_segment = {i["segment_id"]: i for i in h.ports.items_of("translation")}
+    assert (by_segment[1]["lane_id"], by_segment[1]["text"]) == (1, "en:xin chào.")
+    assert (by_segment[2]["lane_id"], by_segment[2]["language"], by_segment[2]["text"]) == (3, "vi", "vi:привет.")
+
+
+def test_segment_ids_stay_unique_across_the_whole_three_lane_session():
+    h, _ = make([LANE_VI, LANE_EN, LANE_RU])
+    start(h, [LANE_VI, LANE_EN, LANE_RU])
+    wait_until(lambda: lane_ready_flags(h) == [True, True, True])
+    sentences = [(1, 1, "một.", "vi"), (2, 2, "two.", "en"), (3, 3, "три.", "ru"), (1, 4, "bốn.", "vi"), (3, 5, "пять.", "ru")]
+    for lane, segment, text, language in sentences:
+        assert h.router.on_final_segment(lane_final(lane, segment, text, language, end_ms=1000 * segment + 1000)) == (200, None)
+    wait_until(lambda: len(h.ports.items_of("translation")) == 5)
+    h.stop()
+    translations = h.ports.items_of("translation")
+    assert sorted(i["segment_id"] for i in translations) == [1, 2, 3, 4, 5]
+    assert {i["segment_id"]: i["lane_id"] for i in translations} == {1: 1, 2: 2, 3: 3, 4: 1, 5: 3}

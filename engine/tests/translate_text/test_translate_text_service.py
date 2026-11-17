@@ -403,7 +403,7 @@ def test_glossary_is_captured_once_so_later_changes_do_not_reach_a_running_sessi
     assert h.say("học máy", session_id=OTHER_SESSION_ID)[1]["text"] == "HỌC MÁY"
 
 
-def test_through_a_pivot_only_the_users_total_direction_table_is_used(tmp_path):
+def test_through_a_pivot_the_users_table_is_the_total_direction_and_pack_defaults_apply_per_hop(tmp_path):
     de_en = {"source_lang": "de", "target_lang": "en"}
     h = Harness(tmp_path, user_glossary={
         ("vi", "vi"): [("tên riêng", "Proper Name")],        # chiều tổng (nguồn chặng 1 -> đích chặng 2)
@@ -415,8 +415,9 @@ def test_through_a_pivot_only_the_users_total_direction_table_is_used(tmp_path):
     h.begin([hop(VI_EN, first), hop(EN_VI, second)])
     assert h.lookups == [{"source_lang": "vi", "target_lang": "vi"}]
     text = h.say("gọi tên riêng và không dùng và mặc định")[1]["text"]
-    assert text == "GỌI Proper Name VÀ KHÔNG DÙNG VÀ MẶC ĐỊNH"
-    # câu gốc đi vào chặng 1 đã che ký hiệu; chặng 2 nhận ký hiệu đó từ chặng 1
+    # 2.3.0: bộ mặc định của gói chặng 1 ("mặc định") áp ở chặng 1 (trả ngay, rồi chặng 2 dịch nó); bộ mặc định chặng 2 ("khác") không khớp
+    assert text == "GỌI Proper Name VÀ KHÔNG DÙNG VÀ IGNORED DEFAULT"
+    # câu gốc đi vào chặng 1 đã che ký hiệu của bộ người dùng (số 1); chặng 2 nhận ký hiệu đó từ chặng 1
     assert h.models["mt-first"].calls[0][1:-1][1] == "TERM1"
 
 
