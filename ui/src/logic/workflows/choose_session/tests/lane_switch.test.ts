@@ -392,3 +392,57 @@ describe('D8 (audit R1-02) - stopping takes as long as the engine takes', () => 
     expect(r.kind === 'ok' && r.view.stopping).toBe(false)
   })
 })
+
+// Three languages (vi, en, ru): the conversation the contract allows from 2.3.0 (max_lanes 3).
+describe('three lanes: start, Space round all three, the number keys', () => {
+  const three = () => [
+    { lane_id: 1, source_lang: 'vi', target_langs: ['en', 'ru'], pivot_used: true, ready: true },
+    { lane_id: 2, source_lang: 'en', target_langs: ['vi', 'ru'], pivot_used: false, ready: true },
+    { lane_id: 3, source_lang: 'ru', target_langs: ['en', 'vi'], pivot_used: true, ready: true },
+  ]
+  const all = ['vi', 'en', 'ru'].flatMap((a) => ['vi', 'en', 'ru'].filter((b) => b !== a).map((b) => ({ source_lang: a, target_lang: b })))
+
+  async function running3(active: number | null = null) {
+    const t = build({
+      languages: () => ok({ speech_languages: ['vi', 'en', 'ru'], reachable: all }),
+      start: () => ok(sessionStarted({ lanes: three(), active_lane_id: active })),
+    })
+    await t.routers.prepare()
+    const views: SessionView[] = []
+    t.routers.subscribeSession((v) => views.push(v))
+    await t.routers.start(conversation(['vi', 'en', 'ru']))
+    return { ...t, last: () => views[views.length - 1] as SessionView, bodies: () => t.calls('/session/lane').map((c) => (c.body as { lane_id: number | null }).lane_id) }
+  }
+
+  it('starting with three languages sends three lanes in the order chosen', async () => {
+    const t = await running3()
+    const body = t.calls('/session/start')[0]?.body as { lanes: Array<{ source_lang: string }> }
+    expect(body.lanes).toHaveLength(3)
+    expect(body.lanes.map((l) => l.source_lang)).toEqual(['vi', 'en', 'ru'])
+    expect(t.last().listenOptions.map((o) => o.language)).toEqual(['vi', 'en', 'ru'])
+    expect(t.last().sessionLanguages).toEqual(['vi', 'en', 'ru'])
+  })
+
+  it('Space goes round 1 -> 2 -> 3 -> 1', async () => {
+    const t = await running3(null)
+    await t.routers.pressNext()
+    await t.routers.pressNext()
+    await t.routers.pressNext()
+    await t.routers.pressNext()
+    expect(t.bodies()).toEqual([1, 2, 3, 1])
+  })
+
+  it('the key 3 chooses the third language, and again turns it off', async () => {
+    const t = await running3(1)
+    await t.routers.pressPosition(3)
+    expect(t.bodies()).toEqual([3])
+    expect(t.last().listenOptions.map((o) => o.listening)).toEqual([false, false, true])
+    await t.routers.pressPosition(3)
+    expect(t.bodies()).toEqual([3, null])
+  })
+
+  it('the name of the third language comes from Intl.DisplayNames', async () => {
+    const t = await running3(1)
+    expect(t.last().listenOptions[2]?.label).toBe(new Intl.DisplayNames(['vi'], { type: 'language' }).of('ru'))
+  })
+})

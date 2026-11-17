@@ -1,0 +1,3 @@
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (41)[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m src/logic/workflows/choose_session/tests/lane_switch.test.ts[2m > [22mthree lanes: start, Space round all three, the number keys[2m > [22mSpace goes round 1 -> 2 -> 3 -> 1

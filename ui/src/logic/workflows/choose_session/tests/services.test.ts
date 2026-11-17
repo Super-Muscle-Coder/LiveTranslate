@@ -89,13 +89,49 @@ describe('the conversation mode: a set of languages, every ordered pair translat
     expect(view.startable).toBe(false)
   })
 
-  it('more than max_lanes languages are never offered: the fourth is locked and nothing starts', async () => {
-    const t = build({ languages: () => ok(support({ speech_languages: ['vi', 'en', 'fr'], reachable: ['vi', 'en', 'fr'].flatMap((a) => ['vi', 'en', 'fr'].filter((b) => b !== a).map((b) => ({ source_lang: a, target_lang: b }))) })) })
+  const full = (codes: string[]) => support({ speech_languages: codes, reachable: codes.flatMap((a) => codes.filter((b) => b !== a).map((b) => ({ source_lang: a, target_lang: b }))) })
+
+  it('more than max_lanes (3) languages are never offered: the fourth is locked and nothing starts', async () => {
+    const t = build({ languages: () => ok(full(['vi', 'en', 'fr', 'de'])) })
     await t.routers.prepare()
-    const full = t.routers.evaluateConversation(['vi', 'en'])
-    expect(CFG.maxLanes).toBe(2)
-    expect(full.options.find((o) => o.code === 'fr')).toMatchObject({ locked: true, lockedReason: null })
+    expect(CFG.maxLanes).toBe(3)
+    const view = t.routers.evaluateConversation(['vi', 'en', 'fr'])
+    expect(view.options.find((o) => o.code === 'de')).toMatchObject({ selected: false, locked: true, lockedReason: null })
+    expect(view.options.filter((o) => o.selected).map((o) => o.code)).toEqual(['vi', 'en', 'fr'])
+    expect(view.startable).toBe(true)
+    expect(t.routers.evaluateConversation(['vi', 'en', 'fr', 'de']).startable).toBe(false)
+  })
+
+  it('three languages are offered while the set has room: the third is not locked, and every ordered pair of the three is checked', async () => {
+    const t = build({ languages: () => ok(full(['vi', 'en', 'fr'])) })
+    await t.routers.prepare()
+    const two = t.routers.evaluateConversation(['vi', 'en'])
+    expect(two.options.find((o) => o.code === 'fr')).toMatchObject({ locked: false })
+    expect(t.routers.evaluateConversation(['vi', 'en', 'fr']).startable).toBe(true)
+  })
+
+  it('a pair that does not translate (reachable lacks one direction) keeps the three from starting; a path through English counts as reachable', async () => {
+    const missing = support({
+      speech_languages: ['vi', 'en', 'fr'],
+      reachable: [['vi', 'en'], ['en', 'vi'], ['en', 'fr'], ['fr', 'en'], ['vi', 'fr'], ['fr', 'vi']]
+        .filter(([a, b]) => !(a === 'fr' && b === 'vi'))
+        .map(([a, b]) => ({ source_lang: a, target_lang: b })),
+    })
+    const t = build({ languages: () => ok(missing) })
+    await t.routers.prepare()
     expect(t.routers.evaluateConversation(['vi', 'en', 'fr']).startable).toBe(false)
+    expect(t.routers.evaluateConversation(['vi', 'en']).options.find((o) => o.code === 'fr')).toMatchObject({ locked: true })
+    const t2 = build({ languages: () => ok(full(['vi', 'en', 'fr'])) })
+    await t2.routers.prepare()
+    expect(t2.routers.evaluateConversation(['vi', 'fr']).startable).toBe(true)
+  })
+
+  it('the language name comes from the message source (Intl.DisplayNames), never a hard-coded string', async () => {
+    const t = build({ languages: () => ok(full(['vi', 'en', 'ru'])) })
+    await t.routers.prepare()
+    const ru = t.routers.evaluateConversation([]).options.find((o) => o.code === 'ru')
+    expect(ru?.label).toBe(new Intl.DisplayNames(['vi'], { type: 'language' }).of('ru'))
+    expect(ru?.label).toBe(MESSAGES.languageName('ru'))
   })
 
   it('one language is not a conversation', async () => {
@@ -410,7 +446,8 @@ describe('start and stop', () => {
     expect(await t.routers.start({ ...oneWay('vi', 'en'), mode: 'meeting' as 'one_way' })).toMatchObject({ kind: 'rejected', fieldErrors: { mode: 'IN_not_in_list' } })
     // conversation: none, too many (above max_lanes), a bad code, a set that is not a pair that translates
     expect(await t.routers.start(conversation([]))).toMatchObject({ kind: 'rejected', fieldErrors: { conversationLanguages: 'IN_required' } })
-    expect(await t.routers.start(conversation(['vi', 'en', 'fr']))).toMatchObject({ kind: 'rejected', fieldErrors: { conversationLanguages: 'IN_violates' } })
+    expect(await t.routers.start(conversation(['vi', 'en', 'fr', 'de']))).toMatchObject({ kind: 'rejected', fieldErrors: { conversationLanguages: 'IN_violates' } })
+    expect(await t.routers.start(conversation(['vi', 'en', 'fr']))).toMatchObject({ kind: 'rejected', origin: 'input', fieldErrors: { conversationLanguages: 'IN_not_in_list' } })
     expect(await t.routers.start(conversation(['vi', 'EN']))).toMatchObject({ kind: 'rejected', fieldErrors: { conversationLanguages: 'IN_violates' } })
     expect(await t.routers.start(conversation(['vi']))).toMatchObject({ kind: 'rejected', origin: 'input', fieldErrors: { conversationLanguages: 'IN_not_in_list' } })
     expect(await t.routers.start(conversation(['vi', 'fr']))).toMatchObject({ kind: 'rejected', origin: 'input', fieldErrors: { conversationLanguages: 'IN_not_in_list' } })

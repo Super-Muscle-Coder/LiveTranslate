@@ -3,8 +3,8 @@ import type { TextKey } from '../../shared/i18n/translator'
 import type { ConnectionPhase, ConnectionSeverity, FailureReason, NoticeCode } from './entities'
 
 export const CONNECT_ENGINE_CONFIGS = {
-  // [CONTRACT] data_schema.yaml v2.0.0 shared_values.max_lanes
-  maxLanes: 2,
+  // [CONTRACT] data_schema.yaml v2.3.0 shared_values.max_lanes
+  maxLanes: 3,
   endpoints: {
     // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.get_session_state
     // Used as the authenticated probe: it is a GET, has no input and mutates nothing.

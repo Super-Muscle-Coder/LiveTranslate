@@ -275,9 +275,9 @@ describe('the "Mở phiên" page: two modes (Q1)', () => {
     await boot('Mở phiên')
     await openLanguages()
     const french = () => screen.getByRole('checkbox', { name: 'Tiếng Pháp' }) as HTMLInputElement
-    // vi + en selected: the set is full, French is locked and (full set) has no reason
+    // vi + en selected: the set has room (3 from contract 2.3.0), but fr -> vi does not translate: French is locked WITH the reason
     expect(french().disabled).toBe(true)
-    expect(screen.queryByText('Chưa có gói dịch giữa các ngôn ngữ này')).toBeNull()
+    expect(screen.getByText('Chưa có gói dịch giữa các ngôn ngữ này')).toBeTruthy()
     // take Vietnamese away: now "en" alone, and French (fr -> en only) is locked WITH the reason
     await act(async () => {
       fireEvent.click(screen.getByRole('checkbox', { name: 'Tiếng Việt' }))

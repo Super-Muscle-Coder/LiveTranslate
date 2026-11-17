@@ -50,3 +50,11 @@ describe('which key presses choose a language (D3)', () => {
     expect(listenKeyAction(key(' '), null)).toEqual({ kind: 'next' })
   })
 })
+
+describe('language summary with three languages', () => {
+  it('lists all three codes without a "+N" (max summary codes is 3)', async () => {
+    const { languageSummary } = await import('../language_summary')
+    expect(languageSummary(['vi', 'en', 'ru'])).toBe('VI, EN, RU')
+    expect(languageSummary(['vi', 'en', 'ru', 'fr'])).toBe('VI, EN, RU +1')
+  })
+})

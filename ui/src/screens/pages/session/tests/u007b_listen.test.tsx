@@ -182,3 +182,32 @@ describe('stopping and coming back (D8, Việc 4)', () => {
     await vi.waitFor(() => expect(t.chooseSession.readSession.mock.calls.length).toBeGreaterThan(before))
   })
 })
+
+describe('three languages (contract 2.3.0): three buttons, the key 3, Space', () => {
+  const three = (): SessionView => ({
+    ...conversation(),
+    runningText: 'Đang chạy: ba ngôn ngữ.',
+    listenOptions: [
+      ...options(),
+      { laneId: 3, language: 'ru', label: new Intl.DisplayNames(['vi'], { type: 'language' }).of('ru') ?? 'ru', ready: true, listening: false },
+    ],
+    sessionLanguages: ['vi', 'en', 'ru'],
+  })
+
+  it('three buttons in the group, each with its number as the key hint; the third is named by the logic tier data', async () => {
+    mount({ session: three() })
+    await screen.findByLabelText('Chọn micro')
+    const buttons = Array.from(group().querySelectorAll('button'))
+    expect(buttons).toHaveLength(3)
+    expect(buttons[2]?.getAttribute('aria-label')).toBe(`Nghe ${new Intl.DisplayNames(['vi'], { type: 'language' }).of('ru')}`)
+  })
+
+  it('the key 3 asks for position 3; Space asks for the next (the logic tier goes round all three)', async () => {
+    const t = mount({ session: three() })
+    await screen.findByLabelText('Chọn micro')
+    await key('3')
+    expect(t.chooseSession.pressPosition).toHaveBeenCalledWith(3)
+    await key(' ')
+    expect(t.chooseSession.pressNext).toHaveBeenCalledTimes(1)
+  })
+})

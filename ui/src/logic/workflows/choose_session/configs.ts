@@ -80,8 +80,8 @@ export const CHOOSE_SESSION_CONFIGS = {
   // [CONTRACT] data_schema.yaml v2.0.0 formats.id / language_code / session_started
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
   languageCodePattern: '^[a-z]{2}$',
-  // [CONTRACT] data_schema.yaml v2.0.0 shared_values.max_lanes (compared with the YAML by a test): the most languages of a conversation
-  maxLanes: 2,
+  // [CONTRACT] data_schema.yaml v2.3.0 shared_values.max_lanes (compared with the YAML by a test): the most languages of a conversation
+  maxLanes: 3,
   // [UI-ONLY] a conversation needs at least two languages
   minConversationLanguages: 2,
   // [CONTRACT] data_schema.yaml v2.0.0 notice_code: the detail of 'lane_ready' is 'lane=<lane_id>', of 'lane_switched' 'lane=<lane_id>' or 'lane=none'

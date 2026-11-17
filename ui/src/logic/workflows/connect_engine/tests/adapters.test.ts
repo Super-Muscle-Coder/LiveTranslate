@@ -85,7 +85,7 @@ describe('getSessionState (GET /session/current)', () => {
     ['bad tier', { active: true, current: { ...sessionState(true).current, tier: 'huge' } }],
     ['undefined lanes', { active: true, current: { ...sessionState(true).current, lanes: null } }],
     ['no lane', { active: true, current: { ...sessionState(true).current, lanes: [] } }],
-    ['more lanes than max_lanes', { active: true, current: { ...sessionState(true).current, lanes: [1, 2, 3].map((n) => ({ lane_id: n, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true })) } }],
+    ['more lanes than max_lanes', { active: true, current: { ...sessionState(true).current, lanes: [1, 2, 3, 4].map((n) => ({ lane_id: n, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true })) } }],
     ['lane_id 0', { active: true, current: { ...sessionState(true).current, lanes: [{ lane_id: 0, source_lang: 'vi', target_langs: ['en'], pivot_used: false, ready: true }] } }],
   ])('body with %s is a contract violation', async (_name, body) => {
     const { adapters } = build(() => ok(body))
