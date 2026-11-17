@@ -1,0 +1,22 @@
+# Wave 52 (local, two lanes in parallel): v4 group D, first batch. D-1 engine calibration below_minimum on the reference machine; D-2 bench Marian conversion in build_pack. Contract 2.3.0 unchanged. Written 17/11/2026.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave52.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.D-1]
+title = "D-1: assess_machine calibration classifies the reference machine below_minimum (asr_rtf > 1); find cause, fix measurement inside assess_machine only"
+allow = ["engine/workflows/assess_machine/**", "engine/tests/assess_machine/**", "engine/tests/e2e/test_e2e_calibration.py", "results/engine/d1_*"]
+
+[lanes.D-2]
+title = "D-2: build_pack converts Marian (OPUS-MT) with its own vocabulary; envit5 byte-identical; tests"
+allow = ["bench/workflows/build_pack/**", "bench/tests/build_pack/**", "bench/README_dev.md", "results/bench/d2_*"]
