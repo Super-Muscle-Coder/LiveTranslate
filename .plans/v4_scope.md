@@ -36,4 +36,4 @@ Soạn: Orchestrator, 15/11/2026 · **Bản 1.1** (16/11: Khóa A-v4, rà soát 
 Máy tối thiểu thật (Bảng 7.2); bài thử nhiễu (việc dở của B-005; máy hai thanh RAM bỏ); gói tự cập nhật hoặc ghi rõ ngoài phạm vi; ký số (quyết riêng); notices; bộ cài giữ WebView2 bootstrapper, sửa chuỗi chào và tài liệu (cần mạng khi máy thiếu WebView2); `build_installer.py` kiểm `ui/dist` theo commit và mặc định thư mục gói hiện hành; bộ cài 4.0.0 (ngưỡng kích thước mới nếu có gói ru). Bản zip chạy trực tiếp chỉ là công cụ cho máy thử, không phải sản phẩm.
 
 ## 7. Ngoài phạm vi v4
-GPU lúc chạy; mô hình nhận dạng streaming cho tiếng Anh (E4, đường duy nhất tới mức Bảng 7.2 dài hạn; xét ở v5); ngôn ngữ thứ tư; thu âm thanh hệ thống; phân biệt người nói; tự nhận ngôn ngữ; macOS/Linux/điện thoại; phát phụ đề qua mạng.
+GPU lúc chạy; LLM nhẹ hậu xử lý bản dịch (ý của chủ dự án 18/11, chỉ xét khi lõi CPU đã chạm trần; v5); mô hình nhận dạng streaming cho tiếng Anh (E4, đường duy nhất tới mức Bảng 7.2 dài hạn; xét ở v5); ngôn ngữ thứ tư; thu âm thanh hệ thống; phân biệt người nói; tự nhận ngôn ngữ; macOS/Linux/điện thoại; phát phụ đề qua mạng.
