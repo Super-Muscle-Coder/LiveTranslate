@@ -47,4 +47,6 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | D-1 ‖ D-2 (đợt D đầu) | xong 18/11, audit đạt (`audit_engine_d1.md`, `audit_bench_d2.md`). D-1: không lỗi tính `asr_rtf`; `below_minimum` do đoạn ghép của test e2e; máy chuẩn ổn định ở `minimum`. D-2: Marian dựng thẳng được, trùng byte |
 | Việc D mới | làm bền `test_e2e_web`/`machine_support` khi máy bận; quyết ngưỡng chọn mức theo Bảng 7.2 mức tiếng Anh giọng Việt (chủ dự án) |
 | Thử tay chủ dự án (18/11) | độ trễ, chất lượng đạt mức dùng thường; giới hạn chủ yếu từ cách nói của người dùng; ý v5: LLM nhẹ hậu xử lý bản dịch khi lõi CPU chạm trần |
-| U-014 | plan và prompt soạn 18/11 (wave53): khối cấu hình phiên thu gọn + việc ui nhỏ |
+| U-014 | xong 18/11, audit đạt (`.reviews/audits/ui/audit_ui_u014.md`); ui 1536 passed; chờ chủ dự án xem bằng mắt |
+| Thử U-014 (chủ dự án 18/11) | chức năng đúng; thiếu chuyển tiếp, dòng thu gọn hội thoại vỡ hàng, bung khi chạy thừa |
+| U-015 | plan và prompt soạn 18/11 (wave54): một cây phần tử, một hàng, bỏ bung, vũ đạo Start/Stop, bằng chứng thị giác |
