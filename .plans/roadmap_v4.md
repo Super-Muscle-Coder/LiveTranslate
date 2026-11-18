@@ -49,4 +49,5 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | Thử tay chủ dự án (18/11) | độ trễ, chất lượng đạt mức dùng thường; giới hạn chủ yếu từ cách nói của người dùng; ý v5: LLM nhẹ hậu xử lý bản dịch khi lõi CPU chạm trần |
 | U-014 | xong 18/11, audit đạt (`.reviews/audits/ui/audit_ui_u014.md`); ui 1536 passed; chờ chủ dự án xem bằng mắt |
 | Thử U-014 (chủ dự án 18/11) | chức năng đúng; thiếu chuyển tiếp, dòng thu gọn hội thoại vỡ hàng, bung khi chạy thừa |
-| U-015 | plan và prompt soạn 18/11 (wave54): một cây phần tử, một hàng, bỏ bung, vũ đạo Start/Stop, bằng chứng thị giác |
+| U-015 | xong 18/11 sau năm vòng góp ý của chủ dự án, audit đạt (`.reviews/audits/ui/audit_ui_u015.md`); ui 1573 passed; 0 khung > 32 ms, không tràn ngang, không thanh cuộn trang; dòng thu gọn hai cụm + đồng hồ phiên, nút làn mã ngắn; năm vòng góp ý |
+| Việc D nhỏ | test `main_u007b` chậm (quá 5 s khi máy bận) |
