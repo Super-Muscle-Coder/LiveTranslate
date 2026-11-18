@@ -1,7 +1,7 @@
 // U-007b through Main, in jsdom: real Adapters, Services and pages; a fake engine (contract 2.0.0 shapes) behind stubbed fetch / WebSocket.
 // A running conversation: the language buttons, the keys, the shared timeline, the cards, the copy; the packs in Settings.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startTracked as start, unmountApps } from './app_roots'
 
 const TOKEN = 'aB3_-xYz9KqLmN0pQrStUvWxYz123456'
@@ -148,6 +148,30 @@ async function bootAndStart() {
   await click('Bắt đầu')
   await screen.findByRole('group', { name: 'Ngôn ngữ đang nghe' })
 }
+
+// The first full render in a file pays the cold cost (module warm-up, first layout pass), ~0.5 s alone and several times that on
+// a busy machine, and it used to land inside the first test's 5 s budget. One throw-away boot here moves it to the hook's own
+// budget (hookTimeout, 10 s); every test below is unchanged and still builds its own app from scratch.
+beforeAll(async () => {
+  calls = []
+  sockets = []
+  settings = baseSettings()
+  running = false
+  speechLanguages = ['vi', 'en']
+  lanesNow = []
+  document.body.innerHTML = '<div id="boot-root"></div>'
+  vi.stubGlobal('WebSocket', FakeWebSocket)
+  stubFetch()
+  await act(async () => {
+    start(document.getElementById('boot-root') as HTMLElement, HASH)
+  })
+  await screen.findByRole('heading', { name: 'Mở phiên' })
+  unmountApps()
+  cleanup()
+  vi.unstubAllGlobals()
+  sessionStorage.clear()
+  localStorage.clear()
+})
 
 beforeEach(() => {
   calls = []

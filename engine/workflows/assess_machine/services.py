@@ -62,8 +62,21 @@
 #       asr_rtf 0,16-0,55 ở mọi lần đo (CPU nền 14-26 % do làn D-2, KHÔNG phải máy yên); đoạn sản phẩm en finalize 836-1273 ms; test_e2e_calibration sau sửa 2 passed; assess_machine+contract 204 passed ×3;
 #       test_e2e_web (chưa sửa, ngoài phạm vi) 2 failed + 3 errors cùng nguyên nhân (results/engine/d1_report.md). Không đổi mã assess_machine. Chưa kiểm: máy yên, máy tối thiểu thật.
 #     recorded_at: 2026-11-17T00:00:00+07:00
+#   - claim: >
+#       D-3: ngưỡng chốt câu theo ngôn ngữ của đoạn hiệu chuẩn (en: 1500/2500 ms, bảng finalize_overrides trong configs.toml); mỗi đoạn xếp mức theo ngưỡng của nó, máy lấy mức thấp nhất.
+#     how: >
+#       engine\.venv\Scripts\python -m pytest engine\tests\assess_machine engine\tests\contract -q ×3; phép cắn: bỏ tra bảng ghi đè (8 failed), lấy mức cao nhất (9 failed). e2e: xem results/engine/d3_report.md
+#     result: >
+#       232 passed ×3 (28 test mới ở test_d3_finalize_overrides.py). Số e2e và mức hồ sơ: results/engine/d3_report.md.
+#     recorded_at: 2026-11-18T00:00:00+07:00
 #
 # NOTES:
+#   - content: >
+#       D-3: choose_tier(measurements, config, language=None) vẫn nhận số đo gộp (language None = ngưỡng chung); đường đánh giá dùng choose_tier_for_clips (theo đoạn).
+#       Bỏ mức tay (PUT tier null): số đo gộp không đủ để tính lại theo ngưỡng từng ngôn ngữ, nên lần đầu chuyển từ hồ sơ calibration sang mức tay, hồ sơ calibration được ghi vào
+#       profile_file + calibrated_note_suffix (không thuộc machine_profile); bỏ mức tay dùng lại nó nếu cùng pack_fingerprint, measurements, calibrated_wall_ms; thiếu/không khớp thì
+#       tính lại theo ngưỡng CHUNG (cách cũ). Bắt lỗi ở e2e: en 2352 ms (minimum) từng quay về below_minimum.
+#     written_at: 2026-11-18
 #   - content: >
 #       Quyết định ghi lại: (a) rtf_recommended_max = rtf_minimum_max = 1.0 là giá trị của Orchestrator (plan A6), không có trong tài liệu,
 #       chờ S-002/B-004. (b) Bảng 4.9 cho nhận dạng 2-4 luồng nhưng R1 (S-001b) nói nhận dạng 1 luồng khi chạy cùng dịch: dùng R1 làm
@@ -97,6 +110,7 @@ from .entities import (
     advice_for,
     aggregate_measurements,
     choose_tier,
+    choose_tier_for_clips,
     pack_fingerprint,
     parse_calibration_result,
     parse_hardware,
@@ -113,7 +127,8 @@ def _warn(message: str) -> None:
 
 
 class AssessMachineService:
-    def __init__(self, config: AssessMachineConfig, ports, store, clock, event_log, marker) -> None:
+    def __init__(self, config: AssessMachineConfig, ports, store, clock, event_log, marker, calibrated_store=None) -> None:
+        self._calibrated = calibrated_store
         self._config = config
         self._ports = ports
         self._store = store
@@ -191,6 +206,8 @@ class AssessMachineService:
             if tier is None:
                 profile = self._revert_to_calibration(stored, hardware)
             else:
+                if stored["tier_source"] == SOURCE_CALIBRATION:
+                    self._remember_calibrated(stored)
                 profile = dict(stored)
                 profile.update({
                     "tier": tier, "tier_source": SOURCE_MANUAL,
@@ -211,13 +228,16 @@ class AssessMachineService:
         request = {"tuning": tuning_for_tier(self._config.calibration_tier, threads, self._config)}
         clips = parse_calibration_result(self._ports.run_calibration(request))
         measurements = aggregate_measurements(clips)
-        return self._profile(choose_tier(measurements, self._config), measurements, hardware, fingerprint)
+        tier, minimum_max = choose_tier_for_clips(clips, self._config)  # D-3: mỗi đoạn theo ngưỡng của nó, lấy mức thấp nhất
+        return self._profile(tier, measurements, hardware, fingerprint, minimum_max)
 
-    def _profile(self, tier: str, measurements: dict | None, hardware: dict, fingerprint: str) -> dict:
+    def _profile(self, tier: str, measurements: dict | None, hardware: dict, fingerprint: str,
+                 finalize_minimum_max_ms: int | None = None) -> dict:
         return validate_profile({
             "tier": tier, "tier_source": SOURCE_CALIBRATION,
             "tuning": tuning_for_tier(tier, hardware["cpu_logical_threads"], self._config),
-            "measurements": measurements, "advice": advice_for(tier, measurements, hardware, self._config),
+            "measurements": measurements,
+            "advice": advice_for(tier, measurements, hardware, self._config, finalize_minimum_max_ms),
             "calibrated_wall_ms": self._clock.wall_ms(), "pack_fingerprint": fingerprint,
         })
 
@@ -227,7 +247,10 @@ class AssessMachineService:
         measurements = stored["measurements"]
         if measurements is None:
             raise AssessConflict("no calibration measurements to return to")
-        tier = choose_tier(measurements, self._config)
+        remembered = self._recall_calibrated(stored)
+        if remembered is not None:
+            return remembered
+        tier = choose_tier(measurements, self._config)  # không còn ghi chú hiệu chuẩn: chỉ có số đo gộp, nên dùng ngưỡng chung
         profile = dict(stored)
         profile.update({
             "tier": tier, "tier_source": SOURCE_CALIBRATION,
@@ -235,6 +258,31 @@ class AssessMachineService:
             "advice": advice_for(tier, measurements, hardware, self._config),
         })
         return validate_profile(profile)
+
+    # ---- ghi chú hồ sơ hiệu chuẩn (D-3) ----
+
+    def _remember_calibrated(self, profile: dict) -> None:
+        """Lưu hồ sơ do hiệu chuẩn trước khi ghi đè bằng mức tay (số đo gộp không đủ để tính lại mức theo ngưỡng từng ngôn ngữ). Lỗi ghi: bỏ qua, quay về cách cũ."""
+        if self._calibrated is None:
+            return
+        try:
+            self._calibrated.write_atomic(profile)
+        except OSError as exc:
+            _warn(f"cannot write the calibrated-profile note ({type(exc).__name__}); reverting will use the general thresholds")
+
+    def _recall_calibrated(self, manual: dict) -> dict | None:
+        """Hồ sơ hiệu chuẩn đã nhớ, chỉ khi cùng gói, cùng số đo và cùng thời điểm hiệu chuẩn với hồ sơ tay hiện tại; không thì None."""
+        if self._calibrated is None:
+            return None
+        try:
+            raw = self._calibrated.read()
+            if raw is None:
+                return None
+            note = validate_profile(raw)
+        except (OSError, ValueError, ProfileInvalid):
+            return None
+        same = all(note[key] == manual[key] for key in ("pack_fingerprint", "measurements", "calibrated_wall_ms"))
+        return note if same and note["tier_source"] == SOURCE_CALIBRATION else None
 
     # ---- hồ sơ đã lưu (A1, A2) ----
 

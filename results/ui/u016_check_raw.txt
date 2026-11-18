@@ -1,0 +1,19 @@
+   ✓ the state of the main button (idle / starting / listening / nosound / error) > nosound: mic_silent / mic_lost while running; it is still Stop (the session can be ended), and it goes back to listening on mic_recovered  338ms
+   ✓ the microphone card on the page (H1-H4) > Thử micro then Bắt đầu, and Bắt đầu then Thử micro: ONE card both ways, the button in error, no red block, no technical details  534ms
+ ✓ src/logic/shared/tests/error_messages.test.ts (6 tests) 8ms
+ Test Files  97 passed (97)
+      Tests  1573 passed (1573)
+   Duration  33.16s (transform 8.55s, setup 10.31s, collect 68.31s, tests 74.82s, environment 73.75s, prepare 23.17s)
+--- check 1 exit=0
+   ✓ the microphone card on the page (H1-H4) > Thử micro then Bắt đầu, and Bắt đầu then Thử micro: ONE card both ways, the button in error, no red block, no technical details  602ms
+ ✓ src/logic/shared/tests/error_messages.test.ts (6 tests) 12ms
+ Test Files  97 passed (97)
+      Tests  1573 passed (1573)
+   Duration  34.63s (transform 6.62s, setup 11.96s, collect 67.08s, tests 66.80s, environment 70.42s, prepare 30.48s)
+--- check 2 exit=0
+   ✓ the microphone card on the page (H1-H4) > Thử micro then Bắt đầu, and Bắt đầu then Thử micro: ONE card both ways, the button in error, no red block, no technical details  612ms
+ ✓ src/logic/shared/tests/error_messages.test.ts (6 tests) 8ms
+ Test Files  97 passed (97)
+      Tests  1573 passed (1573)
+   Duration  34.83s (transform 7.01s, setup 11.38s, collect 61.47s, tests 71.28s, environment 71.56s, prepare 29.98s)
+--- check 3 exit=0

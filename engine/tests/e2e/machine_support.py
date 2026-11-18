@@ -1,10 +1,11 @@
-"""Đoạn hiệu chuẩn cho test đầu-cuối: cắt từ test_wavs của nhà phát hành, KHÔNG tạo âm thanh mới (điều cấm 4).
+"""Đoạn hiệu chuẩn cho test đầu-cuối: bản sao đoạn của sản phẩm engine/calibration/cal_*.wav (do chủ dự án cung cấp, D-1a), KHÔNG tạo âm thanh mới (điều cấm 4).
 
-engine/calibration/cal_*.wav thật do chủ dự án cung cấp (D-1a); test này dùng thư mục tạm riêng, không đụng engine/calibration/.
+Test dùng thư mục tạm riêng, không ghi vào engine/calibration/.
 """
 from __future__ import annotations
 
 import dataclasses
+import shutil
 import wave
 from pathlib import Path
 
@@ -28,13 +29,18 @@ def truncate_to_samples(source: Path, out: Path, samples: int = CLIP_SAMPLES) ->
     return out
 
 
+PRODUCT_CALIBRATION_DIR = Path(__file__).resolve().parents[2] / "calibration"
+
+
 def make_calibration_dir(models: str, out_dir: Path) -> Path:
-    """cal_vi.wav, cal_en.wav (tối đa 15 s) từ test_wavs: ghép như test replay rồi đọc CLIP_SAMPLES mẫu đầu."""
+    """D-3: bản sao đoạn hiệu chuẩn CỦA SẢN PHẨM (engine/calibration/cal_*.wav) vào thư mục tạm riêng, để assess đo đúng thứ người dùng sẽ đo
+    và các ngưỡng theo ngôn ngữ của assess_machine áp đúng. Trước đây đoạn ghép từ test_wavs (câu đầu dài, finalize_ms 1000-1560 ms) làm máy chuẩn
+    rơi xuống below_minimum và buộc test gặp lần đo lại. `models` giữ lại cho chữ ký cũ; ghép từ test_wavs vẫn có ở truncate_to_samples/splice."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, files in (("cal_vi.wav", VI_CLIP_SOURCES), ("cal_en.wav", EN_CLIP_SOURCES)):
-        spliced = splice([Path(models) / f for f in files], out_dir / ("spliced_" + name))
-        truncate_to_samples(spliced, out_dir / name)
-        spliced.unlink()
+    for name in ("cal_vi.wav", "cal_en.wav"):
+        source = PRODUCT_CALIBRATION_DIR / name
+        assert source.is_file(), source
+        shutil.copyfile(source, out_dir / name)
     return out_dir
 
 

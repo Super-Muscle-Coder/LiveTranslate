@@ -31,11 +31,12 @@ class AssessMachineRouter:
     hardware, packs, live là Router của inspect_hardware, manage_packs, translate_live do Main trao (không phải Services).
     """
 
-    def __init__(self, config: AssessMachineConfig, event_log, hardware, packs, live, *, store=None, clock=None, ports=None, marker=None) -> None:
+    def __init__(self, config: AssessMachineConfig, event_log, hardware, packs, live, *, store=None, clock=None, ports=None, marker=None, calibrated_store=None) -> None:
         self._service = AssessMachineService(
             config, ports or RouterPorts(hardware, packs, live), store or ProfileStore(config.profile_file),
             clock or SystemClock(), event_log,
             marker or RemeasureMarker(config.profile_file + config.remeasure_marker_suffix),
+            calibrated_store or ProfileStore(config.profile_file + config.calibrated_note_suffix),
         )
 
     # address: "POST /machine/assess"

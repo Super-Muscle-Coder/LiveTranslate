@@ -190,7 +190,8 @@ def ready_env(web_env):
     return routers, models, archives
 
 
-CALIBRATION_TIMEOUT_S = 300  # POST /machine/assess hiệu chuẩn theo thời gian thực, 3 lượt (E-009c): khoảng 80-105 s
+TIER_ORDER = ("below_minimum", "minimum", "recommended")  # thấp -> cao, như TIER_NAMES của assess_machine
+CALIBRATION_TIMEOUT_S = 300 # POST /machine/assess hiệu chuẩn theo thời gian thực, 3 lượt (E-009c): khoảng 80-105 s
 
 
 def http_json(server, method, path, body=None, token="tok-e2e-web", timeout=15):
@@ -225,8 +226,16 @@ def test_session_start_is_503_until_assess_then_a_real_session_runs(web_env, tmp
         print("hardware (calibration machine):", json.dumps(hardware, ensure_ascii=True))
         assert status == 200 and profile["tier_source"] == "calibration" and profile["measurements"] is not None
         assert http_json(server, "GET", "/machine/profile") == (200, profile)
-        # lần hai (như khi giao diện mở lại): không hiệu chuẩn nữa
+        # lần hai (như khi giao diện mở lại): không hiệu chuẩn nữa. Ngoại lệ (hợp đồng 1.3.0, E-012): hồ sơ below_minimum được đo lại ĐÚNG MỘT LẦN
+        # ở lần kiểm tra kế tiếp (hiệu chuẩn thật, cần timeout dài, giữ mức cao hơn); chỉ lần sau đó mới dùng lại hồ sơ.
         began = time.monotonic()
+        if profile["tier"] == "below_minimum":
+            status, second = http_json(server, "POST", "/machine/assess", {"force_recalibration": False}, timeout=CALIBRATION_TIMEOUT_S)
+            assert status == 200 and second["tier_source"] == "calibration" and second["measurements"] is not None
+            assert TIER_ORDER.index(second["tier"]) >= TIER_ORDER.index(profile["tier"])
+            profile = second
+            assert http_json(server, "GET", "/machine/profile") == (200, profile)
+            began = time.monotonic()
         assert http_json(server, "POST", "/machine/assess", {"force_recalibration": False}) == (200, profile)
         assert time.monotonic() - began < 5
         status, started = http_json(server, "POST", "/session/start", request)

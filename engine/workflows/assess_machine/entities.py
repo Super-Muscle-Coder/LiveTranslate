@@ -68,6 +68,33 @@ class TierSettings:
 
 
 @dataclass(frozen=True)
+class FinalizeThresholds:
+    """Ngưỡng chốt câu ghi đè cho một ngôn ngữ của đoạn hiệu chuẩn (D-3)."""
+    finalize_recommended_max_ms: int
+    finalize_minimum_max_ms: int
+
+
+FINALIZE_OVERRIDE_KEYS = ("finalize_recommended_max_ms", "finalize_minimum_max_ms")
+
+
+def _parse_finalize_overrides(raw) -> dict:
+    if not isinstance(raw, dict):
+        raise ValueError("finalize_overrides must be a table keyed by language code")
+    parsed = {}
+    for language, row in raw.items():
+        if not isinstance(language, str) or not language:
+            raise ValueError("finalize_overrides keys must be non-empty language codes")
+        if not isinstance(row, dict) or set(row) != set(FINALIZE_OVERRIDE_KEYS):
+            raise ValueError(f"finalize_overrides.{language} must have exactly the keys {', '.join(FINALIZE_OVERRIDE_KEYS)}")
+        if not all(_is_int(row[key]) and row[key] > 0 for key in FINALIZE_OVERRIDE_KEYS):
+            raise ValueError(f"finalize_overrides.{language} values must be positive integers")
+        if row["finalize_recommended_max_ms"] > row["finalize_minimum_max_ms"]:
+            raise ValueError(f"finalize_overrides.{language}: recommended threshold exceeds the minimum threshold")
+        parsed[language] = FinalizeThresholds(row["finalize_recommended_max_ms"], row["finalize_minimum_max_ms"])
+    return parsed
+
+
+@dataclass(frozen=True)
 class AssessMachineConfig:
     # Giá trị ranh giới.
     profile_file: str
@@ -85,19 +112,29 @@ class AssessMachineConfig:
     mt_threads_with_asr_max: int
     calibration_tier: str
     remeasure_marker_suffix: str
+    calibrated_note_suffix: str
     tiers: dict
+    finalize_overrides: dict
 
     @classmethod
     def from_values(cls, profile_file: str, internal: dict) -> "AssessMachineConfig":
         values = dict(internal)
         tiers = values.pop("tiers")
+        if "finalize_overrides" not in values:
+            raise ValueError("finalize_overrides table is missing")
+        overrides = _parse_finalize_overrides(values.pop("finalize_overrides"))
         if set(tiers) != set(TIER_NAMES):
             raise ValueError("tiers must define exactly the three tier names")
-        config = cls(profile_file=profile_file, tiers={name: TierSettings(**{k: tiers[name][k] for k in TIER_CONFIG_KEYS}) for name in tiers}, **values)
+        config = cls(
+            profile_file=profile_file, finalize_overrides=overrides,
+            tiers={name: TierSettings(**{k: tiers[name][k] for k in TIER_CONFIG_KEYS}) for name in tiers}, **values,
+        )
         if config.calibration_tier not in TIER_NAMES:
             raise ValueError("calibration_tier is not a tier name")
         if not config.remeasure_marker_suffix:
             raise ValueError("remeasure_marker_suffix must not be empty")
+        if not config.calibrated_note_suffix or config.calibrated_note_suffix == config.remeasure_marker_suffix:
+            raise ValueError("calibrated_note_suffix must be non-empty and differ from remeasure_marker_suffix")
         if config.asr_threads_with_mt_cap < 1 or config.mt_threads_with_asr_max < 1:
             raise ValueError("thread caps must be at least 1")
         return config
@@ -230,25 +267,51 @@ def parse_calibration_result(result) -> list[dict]:
     return clips
 
 
-def choose_tier(measurements: dict, config: AssessMachineConfig) -> str:
-    """A6: Bảng 7.2. Mọi so sánh là 'không quá' (<=)."""
+def finalize_limits(config: AssessMachineConfig, language: str | None = None) -> tuple[int, int]:
+    """(recommended_max, minimum_max) của chốt câu: bảng ghi đè theo ngôn ngữ của đoạn nếu có, không thì ngưỡng chung (D-3)."""
+    row = config.finalize_overrides.get(language) if language is not None else None
+    if row is None:
+        return config.finalize_recommended_max_ms, config.finalize_minimum_max_ms
+    return row.finalize_recommended_max_ms, row.finalize_minimum_max_ms
+
+
+def choose_tier(measurements: dict, config: AssessMachineConfig, language: str | None = None) -> str:
+    """A6: Bảng 7.2. Mọi so sánh là 'không quá' (<=). language: ngôn ngữ của đoạn đo (None = ngưỡng chung)."""
     finalize, translate, rtf = measurements["finalize_ms"], measurements["translate_ms"], measurements["asr_rtf"]
-    if (finalize <= config.finalize_recommended_max_ms and translate <= config.translate_recommended_max_ms
+    finalize_recommended, finalize_minimum = finalize_limits(config, language)
+    if (finalize <= finalize_recommended and translate <= config.translate_recommended_max_ms
             and rtf <= config.rtf_recommended_max):
         return TIER_RECOMMENDED
-    if (finalize <= config.finalize_minimum_max_ms and translate <= config.translate_minimum_max_ms
+    if (finalize <= finalize_minimum and translate <= config.translate_minimum_max_ms
             and rtf <= config.rtf_minimum_max):
         return TIER_MINIMUM
     return TIER_BELOW
 
 
-def advice_for(tier: str, measurements: dict | None, hardware: dict, config: AssessMachineConfig) -> list[str]:
-    """A7: đúng bốn mã hợp đồng, theo thứ tự khai báo."""
+def choose_tier_for_clips(clips: list[dict], config: AssessMachineConfig) -> tuple[str, int]:
+    """D-3: mỗi đoạn xếp mức theo ngưỡng của chính nó; mức của máy = mức thấp nhất giữa các đoạn.
+    Trả (mức, ngưỡng finalize_minimum_max_ms của đoạn quyết định mức); đoạn quyết định = mức thấp nhất, hòa thì đoạn sát ngưỡng tối thiểu nhất."""
+    if not clips:
+        raise ValueError("calibration_result has no clips")
+    best = None
+    for clip in clips:
+        tier = choose_tier(clip, config, clip["language"])
+        minimum_max = finalize_limits(config, clip["language"])[1]
+        key = (TIER_NAMES.index(tier), -clip["finalize_ms"] / minimum_max)
+        if best is None or key < best[0]:
+            best = (key, tier, minimum_max)
+    return best[1], best[2]
+
+
+def advice_for(tier: str, measurements: dict | None, hardware: dict, config: AssessMachineConfig,
+               finalize_minimum_max_ms: int | None = None) -> list[str]:
+    """A7: đúng bốn mã hợp đồng, theo thứ tự khai báo. finalize_minimum_max_ms: ngưỡng của đoạn quyết định mức (D-3); None = ngưỡng chung."""
     advice = []
     if hardware["ram_stick_count"] == 1 and hardware["ram_total_mb"] <= config.ram_advice_max_mb:
         advice.append(ADVICE_SECOND_STICK)
     if tier == TIER_MINIMUM and measurements is not None:
-        light_from = config.finalize_minimum_max_ms * (1 - config.light_mode_margin_percent / PERCENT)
+        minimum_max = config.finalize_minimum_max_ms if finalize_minimum_max_ms is None else finalize_minimum_max_ms
+        light_from = minimum_max * (1 - config.light_mode_margin_percent / PERCENT)
         if measurements["finalize_ms"] >= light_from:
             advice.append(ADVICE_LIGHT_MODE)
     if tier == TIER_BELOW or not hardware["cpu_has_avx2"] or hardware["ram_total_mb"] < config.ram_floor_mb:

@@ -1,0 +1,110 @@
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 247ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 172ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 166ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 136ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 117ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 109ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 158ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 65ms
+      Tests  8 passed (8)
+   Duration  6.71s (transform 744ms, setup 14ms, collect 2.11s, tests 1.32s, environment 355ms, prepare 71ms)
+--- run 1
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 221ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 181ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 165ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 134ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 109ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 95ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 158ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 47ms
+      Tests  8 passed (8)
+   Duration  6.55s (transform 681ms, setup 16ms, collect 1.96s, tests 1.25s, environment 363ms, prepare 76ms)
+--- run 2
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 670ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 373ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 392ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 289ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 209ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 92ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 179ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 64ms
+      Tests  8 passed (8)
+   Duration  9.27s (transform 1.71s, setup 32ms, collect 3.82s, tests 2.66s, environment 437ms, prepare 88ms)
+--- run 3
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 282ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 207ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 213ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 214ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 166ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 93ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 220ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 61ms
+      Tests  8 passed (8)
+   Duration  8.01s (transform 721ms, setup 20ms, collect 2.03s, tests 1.61s, environment 436ms, prepare 91ms)
+--- run 4
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 247ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 172ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 166ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 136ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 141ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 95ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 173ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 51ms
+      Tests  8 passed (8)
+   Duration  6.85s (transform 757ms, setup 16ms, collect 2.10s, tests 1.34s, environment 408ms, prepare 89ms)
+--- run 5
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 255ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 179ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 184ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 130ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 109ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 94ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 189ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 64ms
+      Tests  8 passed (8)
+   Duration  7.07s (transform 754ms, setup 20ms, collect 2.07s, tests 1.35s, environment 379ms, prepare 82ms)
+--- run 6
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 261ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 178ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 164ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 165ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 182ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 124ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 185ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 52ms
+      Tests  8 passed (8)
+   Duration  6.67s (transform 684ms, setup 20ms, collect 1.90s, tests 1.46s, environment 365ms, prepare 75ms)
+--- run 7
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 207ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 186ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 154ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 138ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 82ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 94ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 173ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 49ms
+      Tests  8 passed (8)
+   Duration  7.12s (transform 694ms, setup 19ms, collect 2.11s, tests 1.20s, environment 361ms, prepare 91ms)
+--- run 8
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 231ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 214ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 180ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 147ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 141ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 94ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 157ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 66ms
+      Tests  8 passed (8)
+   Duration  7.00s (transform 735ms, setup 21ms, collect 1.98s, tests 1.36s, environment 378ms, prepare 74ms)
+--- run 9
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > the second language is locked until its lane_ready notice; then a click switches (one POST /session/lane) and the engine notice keeps the state 258ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > Space goes round, a number key picks, the number of the one heard pauses ("Không nghe"), and typing in a field never switches 197ms
+ ✓ src/tests/main_u007b.test.tsx > the language buttons of a running conversation > a refusal (409) is told in a sentence and the state stays 188ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the late final of the language that stopped listening goes back before the next one; each turn is a card: what was said, then its translation 144ms
+ ✓ src/tests/main_u007b.test.tsx > the shared timeline, the cards and the copy > the copy is "[hh:mm:ss] <language spoken>: <source>" with "→ <language>: <translation>" under it; nothing is written to the settings 126ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the menu has the two pages; the packs are in Settings, closed, and open on request 98ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > no recognition pack: "Mở trang Gói ngôn ngữ" goes to Settings with Advanced open and the packs read; with the packs there it is not shown 153ms
+ ✓ src/tests/main_u007b.test.tsx > Settings > Advanced > the packs for the languages are installed: the button is not on the page 49ms
+      Tests  8 passed (8)
+   Duration  7.33s (transform 815ms, setup 14ms, collect 2.35s, tests 1.39s, environment 334ms, prepare 72ms)
+--- run 10
