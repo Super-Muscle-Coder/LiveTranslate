@@ -74,6 +74,8 @@ Zip có đúng một thư mục gốc `<pack_id>-<version>/`; tên mục dùng `
 
 Bảng vai → mẫu tên nằm ở `workflows/build_pack/configs.toml`, không ở mã.
 
+**Hai đường chuyển đổi (`convert_from = ctranslate2_from_hf`, D-2).** `convert_ct2.py` đọc `model_type` trong `config.json` của nguồn: `marian` (OPUS-MT) dùng bộ chuyển Marian chuẩn của CTranslate2, từ vựng lấy từ `vocab.json` của mô hình (từ vựng chung, `source.spm`/`target.spm` là hai SentencePiece khác nhau); loại khác (T5/envit5) giữ đường cũ với shim dựng từ một tệp SentencePiece (`spiece.model`). Đơn lệnh không đổi; `source_dir` của Marian vẫn cần `source.spm`, `target.spm` và `ct2_options.json` (nguồn Hugging Face không có tệp cuối, tự thêm vào bản sao nguồn).
+
 ## Thêm một gói mới
 
 1. Có sẵn `engine_type` trong `configs.toml`: chỉ cần tệp lệnh `bench/orders/<pack_id>.json` (17 trường) trỏ tới thư mục mô hình nguồn và văn bản giấy phép; chạy `build-pack`. Không sửa mã.

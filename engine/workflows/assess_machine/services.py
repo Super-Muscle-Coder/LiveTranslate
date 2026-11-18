@@ -54,6 +54,15 @@
 #       test_remeasure xanh; phép cắn: 1 failed; toàn bộ ×3: 2424 passed, 3 skipped mỗi lần (results/engine/e015_report.md). Máy: i5-12450HX, Windows 11, không giới hạn nhân.
 #     recorded_at: 2026-11-06T18:00:00+07:00
 #
+#   - claim: >
+#       D-1: máy chuẩn không bị xếp below_minimum do cách tính asr_rtf; below_minimum ở hai test e2e do finalize_ms của câu đầu đoạn en ghép từ test_wavs (1000-1560 ms), lần gọi thứ hai là đo lại E-012.
+#     how: >
+#       results\engine\d1_probe.py (bọc _measure_clip/_clip_final từ ngoài), engine\tests\e2e\test_e2e_calibration.py và test_e2e_web.py, assess_machine+contract ×3 (LT_PACKS_DIR, LT_MODELS_DIR đặt)
+#     result: >
+#       asr_rtf 0,16-0,55 ở mọi lần đo (CPU nền 14-26 % do làn D-2, KHÔNG phải máy yên); đoạn sản phẩm en finalize 836-1273 ms; test_e2e_calibration sau sửa 2 passed; assess_machine+contract 204 passed ×3;
+#       test_e2e_web (chưa sửa, ngoài phạm vi) 2 failed + 3 errors cùng nguyên nhân (results/engine/d1_report.md). Không đổi mã assess_machine. Chưa kiểm: máy yên, máy tối thiểu thật.
+#     recorded_at: 2026-11-17T00:00:00+07:00
+#
 # NOTES:
 #   - content: >
 #       Quyết định ghi lại: (a) rtf_recommended_max = rtf_minimum_max = 1.0 là giá trị của Orchestrator (plan A6), không có trong tài liệu,

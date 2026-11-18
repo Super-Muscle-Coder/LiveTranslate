@@ -25,6 +25,7 @@ pytestmark = pytest.mark.e2e
 CALIBRATION_TUNING = {"asr_threads": 1, "mt_threads": 2, "partials_enabled": True, "partial_interval_min_ms": 500, "partial_interval_max_ms": 1500}
 REALTIME_SLACK_S = 20
 CALIBRATION_PASSES = 3  # translate_live/configs.toml
+TIER_ORDER = ("below_minimum", "minimum", "recommended")  # thấp -> cao, như TIER_NAMES của assess_machine
 
 
 @pytest.fixture(scope="module")
@@ -76,8 +77,20 @@ def test_assess_machine_end_to_end_builds_and_stores_a_profile_then_reuses_it(li
     assert label == 200 and profile["tier_source"] == "calibration" and profile["measurements"] is not None
     assert json.loads(Path(config.profile_file).read_text(encoding="utf-8")) == profile
     began = time.monotonic()
-    assert routers["assess_machine"].run_assessment({"force_recalibration": False}) == (200, profile)
-    assert time.monotonic() - began < 5  # không hiệu chuẩn lại
+    label, second = routers["assess_machine"].run_assessment({"force_recalibration": False})
+    if profile["tier"] != "below_minimum":
+        assert (label, second) == (200, profile)
+        assert time.monotonic() - began < 5  # không hiệu chuẩn lại
+    else:
+        # D-1 (17/11): hợp đồng 1.3.0 — hồ sơ below_minimum được đo lại ĐÚNG MỘT LẦN ở lần kiểm tra kế tiếp, giữ mức cao hơn.
+        # Đoạn en ghép từ test_wavs có câu đầu dài (78 ký tự) với finalize_ms 1000-1560 ms, sát ngưỡng 1500: lần đo đầu có thể
+        # rơi xuống below_minimum chỉ vì nó. Khi đó lần gọi thứ hai là lần đo lại, và chỉ lần thứ ba mới dùng lại hồ sơ.
+        assert label == 200 and second["tier_source"] == "calibration" and second["measurements"] is not None
+        assert TIER_ORDER.index(second["tier"]) >= TIER_ORDER.index(profile["tier"])
+        profile = second
+        began = time.monotonic()
+        assert routers["assess_machine"].run_assessment({"force_recalibration": False}) == (200, profile)
+        assert time.monotonic() - began < 5  # đã đánh dấu đã đo lại: không hiệu chuẩn nữa
     assert routers["assess_machine"].get_profile() == (200, profile)
     label, manual = routers["assess_machine"].set_tier({"tier": "below_minimum"})
     assert label == 200 and manual["tier_source"] == "manual" and manual["measurements"] == profile["measurements"]

@@ -2,8 +2,8 @@
 # workflow: build_pack
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#003
-# last_updated_at: 2026-10-23T18:05:00+07:00
+# last_updated_by: coding-agent@2026-11-17#D-2
+# last_updated_at: 2026-11-17T22:30:00+07:00
 #
 # EXPERIENCES:
 #   - id: build_pack-EXP-001
@@ -18,6 +18,14 @@
 #       biết tệp nguồn nào thành tệp đích nào; shared_values.pack_file_layouts (Main trao vào BuildPackConfig) cho
 #       biết tệp bắt buộc. Thêm engine_type mới là thêm một bảng [engine_types.<tên>] và, nếu cần, một nhánh Services
 #       cho cách đặt tệp mới; test hợp đồng bắt khi hai bảng lệch nhau.
+#
+#   - id: build_pack-EXP-003
+#     content: >
+#       convert_ct2.py chọn đường chuyển đổi theo model_type của config.json nguồn (D-2): marian dùng bộ chuyển chuẩn
+#       của CTranslate2 với từ vựng vocab.json (không shim, vì Marian có từ vựng chung hơn 61 000 mục và hai
+#       SentencePiece khác nhau); loại khác giữ shim một tệp SentencePiece. Dựng lại từ nguồn cho zip trùng byte
+#       với gói B-014 (mt-opus-en-ru, mt-opus-ru-en) và mt-envit5-1.0.0. Nguồn Marian cần thêm ct2_options.json vào
+#       bản sao nguồn (repo HF không có).
 #
 # UNSOLVED_PROBLEMS: []
 #

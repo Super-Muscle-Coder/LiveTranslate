@@ -1,0 +1,4 @@
+=========================== short test summary info ===========================
+FAILED bench\tests\build_pack\test_convert_branch.py::test_marian_uses_standard_converter_without_shim
+FAILED bench\tests\build_pack\test_convert_branch.py::test_dispatch_calls_exactly_one_branch
+2 failed, 140 passed in 3.25s
