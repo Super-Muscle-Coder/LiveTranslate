@@ -30,7 +30,9 @@ import zipfile
 from pathlib import Path
 
 NOT_FOUND = "not found"
-REQUIRED_LANGUAGES = ("vi", "en")  # bộ cài đi cùng gói phủ hai ngôn ngữ này, hai chiều dịch
+# Ranh giới nội dung bộ cài (R5-019): bản 4.0.0 kèm gói cho ba ngôn ngữ này; ru đã chủ dự án chốt kèm sẵn ngày 18/11/2026 (v4 nhóm B).
+REQUIRED_LANGUAGES = ("vi", "en", "ru")
+PIVOT_LANGUAGE = "en"  # luật resolve_route: cặp không có gói trực tiếp thì đi qua tiếng Anh, tối đa một lần
 MANIFEST_NAME = "manifest.json"
 PACK_FILE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*\.zip$")
 MB = 1024 * 1024
@@ -95,7 +97,7 @@ def read_pack_zip(path: Path) -> dict:
 
 
 def check_pack_coverage(records: list[dict]) -> list[str]:
-    """Danh sách điều thiếu (rỗng = đủ): một vad, asr phủ mọi REQUIRED_LANGUAGES, mt phủ hai chiều mọi cặp."""
+    """Danh sách điều thiếu (rỗng = đủ): một vad, asr phủ mọi REQUIRED_LANGUAGES, mọi cặp nguồn/đích tới được trực tiếp hoặc qua tiếng Anh một lần."""
     problems: list[str] = []
     if not any(r["kind"] == "vad" for r in records):
         problems.append("no 'vad' pack")
@@ -106,8 +108,11 @@ def check_pack_coverage(records: list[dict]) -> list[str]:
     directions = {d for r in records if r["kind"] == "mt" for d in r["directions"]}
     for a in REQUIRED_LANGUAGES:
         for b in REQUIRED_LANGUAGES:
-            if a != b and (a, b) not in directions:
-                problems.append(f"no 'mt' pack for direction {a}->{b}")
+            if a == b or (a, b) in directions:
+                continue
+            if (a, PIVOT_LANGUAGE) in directions and (PIVOT_LANGUAGE, b) in directions:
+                continue  # đi qua tiếng Anh một lần
+            problems.append(f"no 'mt' route for direction {a}->{b} (direct or through '{PIVOT_LANGUAGE}')")
     seen: dict[str, str] = {}
     for r in records:
         if r["pack_id"] in seen:

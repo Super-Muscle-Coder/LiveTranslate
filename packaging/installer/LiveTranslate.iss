@@ -60,7 +60,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 ; Chỉ ghi đè lời chào; mọi chuỗi còn lại dùng văn bản tiếng Anh chuẩn của Default.isl.
-WelcomeLabel2=[name/ver] shows live subtitles and translates speech entirely on your computer: audio and text are not sent anywhere.%n%nEnglish and Vietnamese language packs are included; no internet connection is needed.%n%nClick Next to install.
+WelcomeLabel2=[name/ver] shows live subtitles and translates speech entirely on your computer: audio and text are not sent anywhere.%n%nVietnamese, English and Russian language packs are included; no internet connection is needed, except to install Microsoft Edge WebView2 Runtime if this computer does not have it yet (without it, the app opens in your web browser).%n%nClick Next to install.
 
 [CustomMessages]
 RunApp=Open Live Translate

@@ -70,7 +70,7 @@ import smoke_portable  # noqa: E402  (dùng lại web_session để kiểm /audi
 DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p001b")
 PYINSTALLER_VERSION = "6.22.3"
 EXCLUDED_PREFIXES = ("engine/tests/",)
-EXCLUDED_FILES = ("engine/engine.py", "engine/engine.pyproj", "engine/pytest.ini", "engine/requirements-dev.txt")
+EXCLUDED_FILES = ("engine/engine.pyproj", "engine/pytest.ini", "engine/requirements-dev.txt")
 CALIBRATION_WAVS = ("cal_vi.wav", "cal_en.wav")
 KIT_FILES = ("run_web.cmd", "import_packs.cmd", "README_TESTMACHINE.md")
 PORTAUDIO_KEEP = ("libportaudio64bit.dll", "README.md")

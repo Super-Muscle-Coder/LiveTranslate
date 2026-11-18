@@ -58,6 +58,9 @@ def make_full_set(directory: Path) -> None:
     make_pack(directory, "asr-vi-zipformer", "1.0.0", "asr", languages=["vi"], bom=True)
     make_pack(directory, "asr-en-parakeet", "1.0.0", "asr", languages=["en"])
     make_pack(directory, "mt-envit5", "1.0.0", "mt", languages=["en", "vi"], directions=[("vi", "en"), ("en", "vi")])
+    make_pack(directory, "asr-ru-vosk", "1.0.0", "asr", languages=["ru"])
+    make_pack(directory, "mt-opus-en-ru", "1.0.0", "mt", languages=["en", "ru"], directions=[("en", "ru")])
+    make_pack(directory, "mt-opus-ru-en", "1.0.0", "mt", languages=["en", "ru"], directions=[("ru", "en")])
 
 
 class ScanPacksTests(unittest.TestCase):
@@ -69,7 +72,7 @@ class ScanPacksTests(unittest.TestCase):
     def test_full_set_is_accepted_and_hashed(self) -> None:
         make_full_set(self.dir)
         records = il.scan_packs_dir(self.dir)
-        self.assertEqual([r["pack_id"] for r in records], ["asr-en-parakeet", "asr-vi-zipformer", "mt-envit5", "vad-silero"])
+        self.assertEqual([r["pack_id"] for r in records], ["asr-en-parakeet", "asr-ru-vosk", "asr-vi-zipformer", "mt-envit5", "mt-opus-en-ru", "mt-opus-ru-en", "vad-silero"])
         self.assertTrue(all(len(r["sha256"]) == 64 for r in records))
         self.assertEqual(records[0]["unpacked_bytes"], 1020)
         self.assertEqual(records[0]["license_text"], "LICENSE BODY\nline 2")
@@ -79,6 +82,25 @@ class ScanPacksTests(unittest.TestCase):
         (self.dir / "asr-en-parakeet-1.0.0.zip").unlink()
         with self.assertRaisesRegex(il.PackSetError, "asr.*'en'"):
             il.scan_packs_dir(self.dir)
+
+    def test_missing_asr_ru_is_refused(self) -> None:
+        make_full_set(self.dir)
+        (self.dir / "asr-ru-vosk-1.0.0.zip").unlink()
+        with self.assertRaisesRegex(il.PackSetError, "asr.*'ru'"):
+            il.scan_packs_dir(self.dir)
+
+    def test_missing_ru_to_en_is_refused(self) -> None:
+        make_full_set(self.dir)
+        (self.dir / "mt-opus-ru-en-1.0.0.zip").unlink()
+        with self.assertRaisesRegex(il.PackSetError, r"ru->en"):
+            il.scan_packs_dir(self.dir)
+
+    def test_vi_ru_is_reachable_through_english_only(self) -> None:
+        problems = il.check_pack_coverage([
+            {"kind": "vad", "pack_id": "v", "file": "v", "languages": [], "directions": []},
+            {"kind": "asr", "pack_id": "a", "file": "a", "languages": ["vi", "en", "ru"], "directions": []},
+            {"kind": "mt", "pack_id": "m", "file": "m", "languages": [], "directions": [("vi", "en"), ("en", "vi"), ("en", "ru"), ("ru", "en")]}])
+        self.assertEqual(problems, [])
 
     def test_missing_vad_is_refused(self) -> None:
         make_full_set(self.dir)
@@ -91,6 +113,12 @@ class ScanPacksTests(unittest.TestCase):
         (self.dir / "mt-envit5-1.0.0.zip").unlink()
         make_pack(self.dir, "mt-oneway", "1.0.0", "mt", languages=["en", "vi"], directions=[("vi", "en")])
         with self.assertRaisesRegex(il.PackSetError, r"en->vi"):
+            il.scan_packs_dir(self.dir)
+
+    def test_two_versions_of_asr_en_are_refused(self) -> None:
+        make_full_set(self.dir)
+        make_pack(self.dir, "asr-en-parakeet", "2.0.0", "asr", languages=["en"])
+        with self.assertRaisesRegex(il.PackSetError, "pack_id 'asr-en-parakeet' appears in"):
             il.scan_packs_dir(self.dir)
 
     def test_same_pack_id_twice_is_refused(self) -> None:

@@ -26,7 +26,7 @@
                                             [--calibration-dir DIR] [--iscc PATH] [--clean] [--from-head] [--release]
 
 --out             Thư mục dựng ngoài kho (cùng luật an toàn với build_portable.py: tệp đánh dấu .lt_build_root).
---packs-dir       Thư mục chứa các gói *.zip đi cùng bộ cài. Bắt buộc đủ: một vad, asr phủ vi+en, mt phủ vi->en và en->vi.
+--packs-dir       Thư mục chứa các gói *.zip đi cùng bộ cài. Bắt buộc đủ: một vad, asr phủ vi+en+ru, mỗi cặp tới được trực tiếp hoặc qua tiếng Anh một lần.
 --calibration-dir Thư mục nguồn của các đoạn mẫu hiệu chuẩn (mặc định engine\\calibration). Đổi giọng = thay tệp ở đây rồi dựng lại.
 --iscc            Đường dẫn ISCC.exe (mặc định: C:\\Program Files\\Inno Setup 7, rồi Inno Setup 6, rồi PATH).
 --release         Bộ cài chính thức: từ chối nếu cây git bẩn hoặc dùng --from-head.
@@ -58,7 +58,7 @@ import build_portable as bp  # noqa: E402
 import installer_logic as il  # noqa: E402
 
 DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p002")
-DEFAULT_PACKS = Path(r"E:\LiveTranslate_models\packs")
+DEFAULT_PACKS = Path(r"E:\LiveTranslate_models\packs_release_v4")  # bộ gói phát hành 4.0.0 (R5-016)
 ISCC_CANDIDATES = (r"C:\Program Files\Inno Setup 7\ISCC.exe", r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe")
 WEBVIEW2_BOOTSTRAPPER_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"  # Evergreen Bootstrapper, trang tải chính thức của Microsoft
 WEBVIEW2_BOOTSTRAPPER_NAME = "MicrosoftEdgeWebview2Setup.exe"
