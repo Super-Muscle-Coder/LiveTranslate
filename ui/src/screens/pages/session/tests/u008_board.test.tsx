@@ -164,11 +164,11 @@ describe('the buttons of the language heard are at the top of the Subtitles pane
     expect(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length).toBe(1)
   })
 
-  it('the language heard is named in words and pressed in the buttons', async () => {
+  it('the language heard is told by the pressed button (no sentence)', async () => {
     mount({ session: conversation() })
     await ready()
     const strip = screen.getByRole('group', { name: 'Phiên đang chạy' })
-    expect(within(strip).getByText('Đang nghe: Tiếng Việt.')).toBeTruthy()
+    expect(within(strip).queryByText('Đang nghe: Tiếng Việt.')).toBeNull()
     expect(within(strip).getByRole('button', { name: 'Nghe Tiếng Việt' }).getAttribute('aria-pressed')).toBe('true')
   })
 

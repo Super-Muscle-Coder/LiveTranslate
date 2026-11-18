@@ -11,7 +11,7 @@
   justify-content: center;
   gap: var(--space-sm);
   min-height: var(--size-touch-min);
-  padding: var(--space-sm) var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
   border: var(--border-width-md) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   font: inherit;
@@ -50,10 +50,25 @@
   background: var(--color-surface-control-hover);
 }
 
-.hint {
+.hint,
+.hintHidden {
   color: var(--color-text-muted);
   font-size: var(--font-size-control);
   font-weight: var(--font-weight-regular);
+}
+
+.slot {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--size-toggle-slot);
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+}
+
+.hintHidden {
+  visibility: hidden;
 }
 
 .marker {

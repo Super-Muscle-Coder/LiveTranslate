@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, ChoiceToggles, CompactBar, DropdownChecklist, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Text } from '../../../kit'
+import { Button, ChoiceToggles, CompactBar, CompactSlot, DropdownChecklist, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Text } from '../../../kit'
 import type { IconName } from '../../../kit'
 import type { GuideContent, ProbeView, ViewResult } from '../../../logic/workflows/choose_session/routers'
 import type { CopyView, ViewResult as BoardViewResult } from '../../../logic/workflows/show_subtitles/routers'
@@ -16,8 +16,9 @@ import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/
 import type { MicIssue } from './mic_access'
 import { MIN_CONVERSATION_LANGUAGES, languageSummary, pairSummary } from './language_summary'
 import { recordStateOf } from './record_state'
-import { useConfigPeek } from './use_config_peek'
+import { SessionClockChip } from './SessionClockChip'
 import { useListen } from './use_listen'
+import { useStopFocus } from './use_stop_focus'
 import { useBoardMode } from './use_board_mode'
 import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
@@ -193,20 +194,23 @@ function LanguageChoice({ page, disabled }: { page: Setup; disabled: boolean }) 
 }
 
 // The languages that can be heard while a conversation runs: a button for each, by name; the one heard is lit; one still loading is
-// locked with a turning marker. Space = the next, 1-9 = the N-th (use_listen.ts). The state is also said in words.
-function ListenStrip({ session }: { session: NonNullable<Setup['session']> }) {
+// locked with a turning marker. Space = the next, 1-9 = the N-th (use_listen.ts). The state is told by aria-pressed and the name of each
+// button (no sentence); a refusal is drawn under the row by the caller.
+function ListenStrip({ session, listen }: { session: NonNullable<Setup['session']>; listen: ReturnType<typeof useListen> }) {
   const { t } = useText()
-  const { refusal, pressLane, keysActive, onKeyDown, onKeyUp } = useListen(session)
+  const { pressLane, keysActive, onKeyDown, onKeyUp } = listen
   const byValue = new Map(session.listenOptions.map((o) => [String(o.laneId), o.laneId]))
   return (
-    <Stack gap="sm">
+    <>
       <PageKeys active={keysActive} onKeyDown={onKeyDown} onKeyUp={onKeyUp} />
       <ChoiceToggles
         label={t('session.lane.group_aria')}
         options={session.listenOptions.map((o, i) => ({
           value: String(o.laneId),
-          label: o.label,
+          // the strip is short: the button shows the code of the language (from the data, in capitals); the full name stays in the name and the title
+          label: o.language.toUpperCase(),
           ariaLabel: t('session.lane.listen_aria', { language: o.label }),
+          title: o.label,
           keyHint: String(i + 1),
           pressed: o.listening,
           waiting: !o.ready,
@@ -217,9 +221,7 @@ function ListenStrip({ session }: { session: NonNullable<Setup['session']> }) {
           if (laneId !== undefined) pressLane(laneId)
         }}
       />
-      {session.listeningText === null ? null : <Text text={session.listeningText} muted />}
-      {refusal === null || refusal.kind === 'ok' ? null : <Notice tone="warning" message={refusal.message} />}
-    </Stack>
+    </>
   )
 }
 
@@ -228,7 +230,8 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
   const { t } = useText()
   const setup = page.setup
   const sessionRunning = page.session?.running === true
-  const { open: peek, toggle: togglePeek, stopRef } = useConfigPeek(sessionRunning)
+  const stopRef = useStopFocus(sessionRunning)
+  const listen = useListen(page.session)
   if (setup === null) return <ProgressNote text={t('session.loading')} />
   switch (setup.kind) {
     case 'ok': {
@@ -243,12 +246,11 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
       const needsMore = noLanguage === null && page.mode === 'conversation' && page.conversation.options.filter((o) => o.selected).length < MIN_CONVERSATION_LANGUAGES
       const state = recordStateOf({ starting: page.busy === 'start' || waiting, session: page.session, startResult: page.startResult, board })
       const recordAria = waiting ? t('session.record.start_preparing') : state === 'starting' ? t('session.record.start_starting') : state === 'nosound' ? t('session.record.stop_nosound') : undefined
-      const deviceSelect = (growing: boolean) => (
+      const deviceSelect = (
         <Select
           id="deviceId"
           label={t('session.device.label')}
           hideLabel
-          grow={growing}
           icon="mic"
           options={page.devices.map((d) => ({ value: d.id, label: d.label }))}
           value={page.deviceId}
@@ -272,53 +274,52 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
           buttonRef={stopRef}
         />
       )
-      // A running session: one short strip (microphone, bars, languages or the language buttons, Stop, the arrow). The settings of the
-      // session are the same controls, locked, and only when the person opens them.
+      // ONE block for both states (U-015): the microphone, the bars and the Start / Stop button are the same elements whether the block is
+      // the form or the one-row strip of a running session; the rest comes and goes around them.
       const languages = page.session?.sessionLanguages ?? []
       const sessionLanguageText =
         languages.length > MAX_PAIR_CODES
           ? languageSummary(languages)
           : pairSummary(languages.length > 0 ? languages : [page.sourceLang, page.targetLang].filter((c, i, all) => c !== '' && all.indexOf(c) === i))
-      const strip = (
-        <CompactBar label={t('session.config.bar_aria')}>
-          {deviceSelect(false)}
-          <Meter setup={page} speaking={speaking} />
-          {page.session !== null && page.session.listenOptions.length >= 2 ? (
-            <ListenStrip session={page.session} />
-          ) : (
-            <Text text={sessionLanguageText} />
-          )}
-          {recordButton}
-          <IconButton label={peek ? t('session.config.hide') : t('session.config.show')} icon="chevron-down" onPress={togglePeek} expanded={peek} />
-        </CompactBar>
-      )
+      const refusal = listen.refusal === null || listen.refusal.kind === 'ok' ? null : <Notice tone="warning" message={listen.refusal.message} />
       return (
         <Stack gap="md">
-          {running ? (
-            <>
-              {strip}
-              {peek ? (
-                <Stack gap="md">
-                  <Stack gap="md" direction="row">
-                    {refreshButton}
-                    {probeButton}
-                  </Stack>
-                  {noLanguage === null ? <LanguageChoice page={page} disabled /> : null}
-                </Stack>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <Stack gap="md" direction="row">
-                {deviceSelect(true)}
-                {refreshButton}
-                {probeButton}
-                <Meter setup={page} speaking={speaking} />
-                {recordButton}
-              </Stack>
-              {noLanguage === null ? <LanguageChoice page={page} disabled={working} /> : null}
-            </>
-          )}
+          <CompactBar
+            compact={running}
+            label={t('session.config.bar_aria')}
+            main={
+              <>
+                <CompactSlot slot="device">{deviceSelect}</CompactSlot>
+                <CompactSlot slot="extra">{refreshButton}</CompactSlot>
+                <CompactSlot slot="extra">{probeButton}</CompactSlot>
+                <CompactSlot slot="meter">
+                  <Meter setup={page} speaking={speaking} />
+                </CompactSlot>
+              </>
+            }
+            trail={
+              running ? (
+                <>
+                  <CompactSlot slot="enter">
+                    {page.session !== null && page.session.listenOptions.length >= 2 ? <ListenStrip session={page.session} listen={listen} /> : <Text text={sessionLanguageText} />}
+                  </CompactSlot>
+                  {page.session !== null && page.session.sessionId !== null ? (
+                    <CompactSlot slot="enter">
+                      <SessionClockChip sessionId={page.session.sessionId} />
+                    </CompactSlot>
+                  ) : null}
+                </>
+              ) : null
+            }
+            end={recordButton}
+            fold={noLanguage === null ? <LanguageChoice page={page} disabled={running || working} /> : null}
+            after={
+              <>
+                {refusal}
+                <BoardNotices board={board} probeNote={page.probeFact !== null && page.probeFact.kind === 'ok' ? page.probeFact.view.qualityNote : null} />
+              </>
+            }
+          />
           {needsMore ? <HintLine id={MIN_HINT_ID} message={t('session.conversation.hint_min')} /> : null}
           {noLanguage === null ? null : <Notice tone="warning" message={noLanguage} />}
           {/* U-014 item 7: the way to the packs is offered whenever a pack is missing for what is chosen: no recognition pack at all, or a
@@ -331,7 +332,6 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
           <OperationNotice result={page.refreshResult} okMessage={null} retryLabel={t('session.retry.refresh')} onRetry={() => void page.refreshDevices()} />
           <MicIssueCard issue={page.micIssue} />
           <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
-          <BoardNotices board={board} probeNote={page.probeFact !== null && page.probeFact.kind === 'ok' ? page.probeFact.view.qualityNote : null} />
           <OperationNotice result={page.startRefusal} okMessage={null} retryLabel={t('session.retry.start')} onRetry={() => void page.start()} fieldErrorsShownElsewhere />
           {page.session !== null && page.session.stopping ? <ProgressNote text={t('session.stopping')} /> : null}
           <OperationNotice result={page.stopResult} okMessage={null} retryLabel={t('session.retry.stop')} onRetry={() => void page.stop()} />

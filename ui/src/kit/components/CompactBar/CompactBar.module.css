@@ -1,29 +1,121 @@
+.block {
+  display: flex;
+  flex-direction: column;
+}
+
 .bar {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* the left group: the microphone, the bars (and, in the form, the two buttons) */
+.cluster {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
   flex-flow: row wrap;
   align-items: center;
   gap: var(--space-sm) var(--space-md);
-  animation: bar-in var(--duration-short) var(--ease-out);
-}
-
-.bar > * {
-  flex: 0 0 auto;
-  max-inline-size: 100%;
   min-inline-size: 0;
 }
 
-@keyframes bar-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+/* the right group: the languages (or the pair), the clock, Start / Stop; it always ends at the right edge */
+.right {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  max-inline-size: 100%;
+  margin-inline-start: auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bar {
-    animation: none;
-  }
+/* compact: two groups at the two ends of the row; too narrow, the right group goes down as ONE block and Stop stays at its end */
+.block[data-layout='compact'] .bar {
+  flex-wrap: wrap;
+  column-gap: var(--space-sm);
+}
+
+.block[data-layout='compact'] .cluster {
+  flex: 0 1 auto;
+  column-gap: var(--space-sm);
+}
+
+.block[data-hold='true'] .cluster {
+  flex-wrap: nowrap;
+}
+
+/* no part of the row is squeezed */
+.slot {
+  display: flex;
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+}
+
+.slot[data-slot='device'] {
+  flex: 1 1 var(--size-control-basis);
+  min-inline-size: 0;
+}
+
+.slot[data-slot='device'] > * {
+  inline-size: 100%;
+}
+
+.block[data-layout='compact'] .slot[data-slot='device'] {
+  flex: 0 0 auto;
+}
+
+/* leaves the row (and the flow) when compact; the morph fades it out first */
+.block[data-layout='compact'] .slot[data-slot='extra'] {
+  position: absolute;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.end {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.block[data-layout='compact'] .fold {
+  grid-template-rows: 0fr;
+}
+
+/* clipped only while it is folded or moving, so that the lists and focus rings of the open form are not cut */
+.foldInner {
+  min-block-size: 0;
+}
+
+.block[data-layout='compact'] .foldInner,
+.block[data-animating='true'] .foldInner {
+  overflow: hidden;
+}
+
+.block[data-layout='compact'] .foldInner {
+  visibility: hidden;
+}
+
+.foldContent {
+  padding-block-start: var(--space-md);
+}
+
+.foldContent:empty {
+  padding: 0;
+}
+
+.after {
+  padding-block-start: var(--space-md);
+}
+
+.after:empty {
+  display: none;
 }

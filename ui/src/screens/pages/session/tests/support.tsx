@@ -1,5 +1,5 @@
 // Shared test double for the "Mở phiên" page: every Router the two hooks call, as fakes.
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { vi } from 'vitest'
 import type { MachineView } from '../../../../logic/workflows/check_machine_ui/routers'
@@ -54,8 +54,8 @@ export const paint = async () => {
   await frame()
 }
 
-export const idle: SessionView = { running: false, recordsText: false, runningText: null, stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: true, canStop: false }
-export const running: SessionView = { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }
+export const idle: SessionView = { running: false, sessionId: null, recordsText: false, runningText: null, stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: true, canStop: false }
+export const running: SessionView = { running: true, sessionId: 's20261118T090000-a1b2', recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }
 
 // Vietnamese and English both ways (what the packs of the application give).
 export const ONE_WAY: OneWayView = {
@@ -317,8 +317,3 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
 
 export type { ChooseResult }
 
-// U-014: while a session runs the settings are collapsed; this opens them (read-only) with the arrow of the collapsed strip.
-export const openSettings = () =>
-  act(() => {
-    fireEvent.click(screen.getByRole('button', { name: 'Xem cấu hình phiên' }))
-  })

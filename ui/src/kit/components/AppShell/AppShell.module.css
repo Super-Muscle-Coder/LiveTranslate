@@ -100,6 +100,17 @@
   overflow-y: auto;
 }
 
+/* while the session block moves (it is a little taller than the window for a moment) the page does not flash a scroll bar; if a scroll bar
+   was there when the motion began its place is kept, so the width of the page does not change in the middle of it. With no scroll bar there
+   is no gutter: the two margins of the page are the same. */
+.main:has([data-animating='true']) {
+  overflow-y: hidden;
+}
+
+.main:has([data-animating='true'][data-gutter='true']) {
+  scrollbar-gutter: stable;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .navPane,
   .shell[data-mode='drawer'] .navPane {

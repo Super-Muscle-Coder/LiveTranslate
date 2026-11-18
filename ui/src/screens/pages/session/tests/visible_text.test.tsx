@@ -8,10 +8,15 @@ import { pairSummary } from '../language_summary'
 import { MIC_BLOCKED_TEXT, board, frame, guide, idle, line, mountPage, probeView, running, setupView, stubFrames, sys } from './support'
 import type { MountOptions } from './support'
 
-beforeEach(stubFrames)
+beforeEach(() => {
+  stubFrames()
+  // the clock chip of a running session (U-015) reads the time: fixed at the second the fake session began
+  vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 10, 18, 9, 0, 0))
+})
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 const mount = (opts: MountOptions = {}) => mountPage(<SessionPage />, opts)
@@ -27,6 +32,7 @@ const DIRECTION = setupView().oneWay.sources[0]?.label ?? ''
 
 // Always on this page: names of controls and the values of the two fields.
 const BASE: Record<string, string> = {
+  '00:00:00': '(value) the clock of the running session, U-015',
   'Micro mặc định của hệ thống': '(value) the microphone field',
   [DIRECTION]: '(value) the language heard',
   'Tiếng Anh': '(value) the language to show',

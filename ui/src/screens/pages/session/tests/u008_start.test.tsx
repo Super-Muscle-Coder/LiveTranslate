@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SessionPage } from '../SessionPage'
-import { conversationOf, mountPage, openSettings, running, setupView, stubFrames } from './support'
+import { conversationOf, mountPage, running, setupView, stubFrames } from './support'
 import type { MountOptions } from './support'
 
 beforeEach(stubFrames)
@@ -79,7 +79,6 @@ describe('shortcut keys around the languages list', () => {
   it('while a conversation runs the list button is locked and Space / 1 work with the focus outside it', async () => {
     const t = mount({ session: live, fakes: prepared({ selectedMode: 'conversation' }) })
     await ready()
-    openSettings() // U-014: collapsed while running; the arrow opens the locked settings
     expect(dropdown().disabled).toBe(true)
     key(' ')
     expect(t.chooseSession.pressNext).toHaveBeenCalledTimes(1)

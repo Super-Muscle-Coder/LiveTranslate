@@ -13,7 +13,6 @@ import {
   idle,
   line,
   mountPage,
-  openSettings,
   paint,
   probeView,
   running,
@@ -120,7 +119,7 @@ describe('opening the page (prepare)', () => {
     expect(screen.queryByRole('button', { name: 'Bắt đầu' })).toBeNull()
     expect(button('Dừng').disabled).toBe(false)
     expect(screen.getByText('Đang chạy: Tiếng Việt → Tiếng Anh')).toBeTruthy()
-    openSettings() // U-014: the settings of a running session are collapsed; the arrow opens them, read-only
+    // U-015: the folded settings are in the same block, locked
     expect((screen.getByLabelText('Chọn micro') as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByLabelText('Ngôn ngữ nghe') as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByLabelText('Dịch sang') as HTMLButtonElement).disabled).toBe(true)
@@ -777,14 +776,14 @@ describe('the measurement label and the session the engine reports', () => {
 
   // U-006b A5: a session that another window started (this page did not press Start) is labelled the same way
   it('a session started by another window that writes text is labelled; when it stops the label goes (an always-hidden and an always-shown label both fail)', async () => {
-    const t = mount({ session: { running: true, recordsText: true, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true } })
+    const t = mount({ session: { running: true, sessionId: 's20261118T090000-a1b2', recordsText: true, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true } })
     expect(screen.getByText('Đang ghi chữ để đo')).toBeTruthy()
     t.pushSession({ ...idle, running: false, recordsText: false })
     expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
   })
 
   it('a session started by another window that does NOT write text has no label', async () => {
-    mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true } })
+    mount({ session: { running: true, sessionId: 's20261118T090000-a1b2', recordsText: false, runningText: 'Đang chạy: Tiếng Việt → Tiếng Anh', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true } })
     expect(screen.queryByText('Đang ghi chữ để đo')).toBeNull()
   })
 

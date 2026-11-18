@@ -41,14 +41,15 @@ describe('the language buttons', () => {
     expect(group()).toBeTruthy()
     expect(lane('Nghe Tiếng Việt').getAttribute('aria-pressed')).toBe('true')
     expect(lane('Nghe Tiếng Anh').getAttribute('aria-pressed')).toBe('false')
-    expect(screen.getByText('Đang nghe: Tiếng Việt.')).toBeTruthy()
+    // U-015: the state is in aria-pressed and the name of the buttons; the sentence is not drawn
+    expect(screen.queryByText('Đang nghe: Tiếng Việt.')).toBeNull()
     expect(document.body.innerHTML).not.toMatch(/làn|\blane/i)
   })
 
-  it('"Không nghe" is written when no language is heard', async () => {
+  it('no language is heard: no button is pressed and no sentence is drawn', async () => {
     mount({ session: conversation([{ listening: false }, {}], 'Không nghe') })
     await screen.findByLabelText('Chọn micro')
-    expect(screen.getByText('Không nghe')).toBeTruthy()
+    expect(screen.queryByText('Không nghe')).toBeNull()
     expect(screen.getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(0)
   })
 

@@ -282,6 +282,7 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
     const running = currentSessionId !== null
     return {
       running,
+      sessionId: currentSessionId,
       stopping: running && currentStopping,
       recordsText: running && currentRecordsText,
       runningText: running ? runningSentence() : null,

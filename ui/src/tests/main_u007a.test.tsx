@@ -299,8 +299,7 @@ describe('the "Mở phiên" page: two modes (Q1)', () => {
     await pickMode('Hội thoại')
     await click('Bắt đầu')
     await screen.findByRole('button', { name: 'Dừng' })
-    // U-014: the settings of a running session are collapsed; the arrow opens them (read-only)
-    await click('Xem cấu hình phiên')
+    // U-015: the settings of a running session are in the same block (folded, locked), there is no arrow to open them
     // the mode and the languages cannot be changed while it runs
     expect((screen.getByRole('radio', { name: 'Một chiều' }) as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByRole('button', { name: /Ngôn ngữ tham gia/ }) as HTMLButtonElement).disabled).toBe(true)

@@ -180,6 +180,8 @@ export type ListenOptionView = {
 
 export type SessionView = {
   running: boolean
+  // the code of the session that runs (the clock of the session is built from it); null when none runs
+  sessionId: string | null
   // the engine is still finishing a stop (it flushes the sentence being spoken): the answer did not come in time but the session may still end
   stopping: boolean
   // the languages that can be heard in this session, in the order of the session; empty when none runs, or when it has one language (one way)
