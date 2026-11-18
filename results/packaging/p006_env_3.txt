@@ -1,0 +1,7 @@
+run=3 start=2026-11-18T19:38:51 end=2026-11-18T19:44:08 exit=0
+--- Get-MpThreatDetection
+
+--- Defender/Operational events
+none/error: No events were found that match the specified selection criteria.
+--- Application log: crashes mentioning Setup/.tmp
+none/error: No events were found that match the specified selection criteria.

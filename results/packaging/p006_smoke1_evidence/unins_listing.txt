@@ -1,0 +1,6 @@
+-rw-r--r-- 1 A 197121       0 2026-11-18 18:59:24.025859700 +0700 /e/LiveTranslate_build/p002/run_smoke/Thư mục cài thử/Live Translate/unins000.dat
+-rwxr-xr-x 1 A 197121 4485348 2026-11-18 18:59:22.518344500 +0700 /e/LiveTranslate_build/p002/run_smoke/Thư mục cài thử/Live Translate/unins000.exe
+-rw-r--r-- 1 A 197121       0 2026-11-18 18:59:53.679947800 +0700 /e/LiveTranslate_build/p002/run_smoke/Thư mục cài thử/Live Translate/unins001.dat
+-rwxr-xr-x 1 A 197121 4485348 2026-11-18 18:59:48.721054800 +0700 /e/LiveTranslate_build/p002/run_smoke/Thư mục cài thử/Live Translate/unins001.exe
+-rw-r--r-- 1 A 197121  182329 2026-11-18 19:03:13.546373100 +0700 /e/LiveTranslate_build/p002/run_smoke/Thư mục cài thử/Live Translate/unins002.dat
+-rwxr-xr-x 1 A 197121 4485348 2026-11-18 19:02:35.982612800 +0700 /e/LiveTranslate_build/p002/run_smoke/Thư mục cài thử/Live Translate/unins002.exe

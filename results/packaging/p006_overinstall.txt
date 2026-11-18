@@ -1,0 +1,31 @@
+OK   no install present before
+OK   [old 3.0.0] installer exit code 0
+OK   3.0.0: one uninstall entry, DisplayVersion 3.0.0
+packs after 3.0.0: {'asr-en-parakeet': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.1.0', 'vad-silero': '1.0.0'}
+OK   3.0.0 has no Russian pack
+OK   [new 4.0.0] installer exit code 0
+OK   after over-install: ONE uninstall entry (registry keys)
+OK   after over-install: DisplayVersion 4.0.0
+OK   exactly one unins*.exe
+OK   LiveTranslate.exe and engine.exe present
+OK   BUILD_INFO app_version 4.0.0
+packs after 4.0.0: {'asr-en-parakeet': '1.0.0', 'asr-ru-vosk': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.1.0', 'mt-opus-en-ru': '1.0.0', 'mt-opus-ru-en': '1.0.0', 'vad-silero': '1.0.0'}
+OK   all 7 packs present with expected versions
+OK   Russian packs present
+OK   user file intact
+log: skipped = 4 imported lines = 3
+OK   en->ru translate-text rc 0
+  src: Late on Sunday, the United States President Donald Trump, in a statement delivered via the press secretary, announced US troops would be leaving Syria. 
+  dst: В воскресенье поздно вечером президент США Дональд Трамп в заявлении, сделанном через пресс-секретаря, объявил, что американские войска покинут Сирию.
+  src: Efforts to search for the crash site are being met by bad weather and harsh terrain. 
+  dst: Усилия по поиску места крушения встречают плохая погода и суровая местность.
+OK   en->ru uses mt-opus-en-ru and output is Cyrillic
+OK   [over-installed app] window 'Live Translate' appears (own process 34292)
+OK   [over-installed app] process has a listening port
+OK   [over-installed app] GET / without token: 200
+OK   [over-installed app] GET /settings without token: 401
+OK   [over-installed app] WebView2 user data under data_root
+OK   [over-installed app] WM_CLOSE: exit code 0
+OK   [over-installed app] no process still mentions data_root
+OK   after uninstall: no entry
+TOTAL FAIL: 0

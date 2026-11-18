@@ -1,0 +1,42 @@
+install rc 0 unins: ['unins000.dat', 'unins000.exe']
+pack asr-en-parakeet asr-en-parakeet 1.0.0 asr
+pack asr-ru-vosk asr-ru-vosk 1.0.0 asr
+pack asr-vi-zipformer asr-vi-zipformer 1.0.0 asr
+pack mt-envit5 mt-envit5 1.1.0 mt
+pack mt-opus-en-ru mt-opus-en-ru 1.0.0 mt
+pack mt-opus-ru-en mt-opus-ru-en 1.0.0 mt
+pack vad-silero vad-silero 1.0.0 vad
+BUILD_INFO app_version 4.0.0
+glossary sentence ids ['t1-01-4', 't1-17-3']
+[vi_en_gloss] vi->en rc=0
+  pack_ids ['mt-envit5']
+  src : Năm hạng mục còn lại đều liên quan đến cổng thanh toán.
+  dst : The other five categories are all related to payment gateway.
+  src : Vậy là kịp trước hạn đóng băng mã nguồn vào thứ Năm.
+  dst : That's before code freeze on Thursday.
+[vi_ru_gloss] vi->ru rc=0
+  pack_ids ['mt-envit5', 'mt-opus-en-ru']
+  src : Năm hạng mục còn lại đều liên quan đến cổng thanh toán.
+  dst : Остальные пять категорий связаны с платежным шлюзом.
+  src : Vậy là kịp trước hạn đóng băng mã nguồn vào thứ Năm.
+  dst : Это до того, как код заморозят в четверг.
+[en_vi] en->vi rc=0
+  pack_ids ['mt-envit5']
+  src : Late on Sunday, the United States President Donald Trump, in a statement delivered via the press secretary, announced US troops would be leaving Syria.
+  dst : Cuối ngày Chủ nhật, Tổng thống Hoa Kỳ Donald Trump, trong một tuyên bố thông qua thư ký báo chí, tuyên bố quân đội Mỹ sẽ rời khỏi Syria.
+  src : Efforts to search for the crash site are being met by bad weather and harsh terrain.
+  dst : Những nỗ lực tìm kiếm địa điểm rơi đang gặp phải thời tiết xấu và địa hình khắc nghiệt.
+[en_ru] en->ru rc=0
+  pack_ids ['mt-opus-en-ru']
+  src : Late on Sunday, the United States President Donald Trump, in a statement delivered via the press secretary, announced US troops would be leaving Syria.
+  dst : В воскресенье поздно вечером президент США Дональд Трамп в заявлении, сделанном через пресс-секретаря, объявил, что американские войска покинут Сирию.
+  src : Efforts to search for the crash site are being met by bad weather and harsh terrain.
+  dst : Усилия по поиску места крушения встречают плохая погода и суровая местность.
+[ru_en] ru->en rc=0
+  pack_ids ['mt-opus-ru-en']
+  src : Поздно вечером в воскресенье президент США Дональд Трамп через пресс-секретаря заявил, что войска США покинут Сирию.
+  dst : Late on Sunday, US President Donald Trump said through a spokesman that US troops would leave Syria.
+  src : Попытки провести поиск места крушения наталкиваются на плохие погодные условия и сложный рельеф.
+  dst : Attempts to search for the crash site are met with bad weather and difficult terrain.
+en->ru Cyrillic: True
+after uninstall: entry present = False

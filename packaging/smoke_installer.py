@@ -60,7 +60,7 @@ MARKER = ".lt_smoke_root"
 DEFAULT_WORK = Path(r"E:\LiveTranslate_build\p002\run_smoke")
 APP_DIR_NAME = "Thư mục cài thử"
 DATA_DIR_NAME = "dữ liệu thử"
-EXPECTED_PACKS = ("vad-silero", "asr-vi-zipformer", "asr-en-parakeet", "mt-envit5")
+EXPECTED_PACKS = ("vad-silero", "asr-vi-zipformer", "asr-en-parakeet", "mt-envit5", "asr-ru-vosk", "mt-opus-en-ru", "mt-opus-ru-en")  # bộ gói phát hành 4.0.0 (packs_release_v4)
 UNINSTALLER_GLOB = "unins*.exe"
 REQUIRED_FILES = ("LiveTranslate.exe", "engine.exe", "THIRD_PARTY_NOTICES.txt", "BUILD_INFO.json", "data_root.txt",
                   "ui/dist/index.html", "_internal/calibration/cal_vi.wav", "_internal/calibration/cal_en.wav")
@@ -472,7 +472,7 @@ def mode_installer(args) -> int:
     rep.check("program files still complete after upgrade", all((app_dir / rel).is_file() for rel in REQUIRED_FILES))
     log2 = (work / "setup2.log").read_text(encoding="utf-8", errors="replace") if (work / "setup2.log").is_file() else ""
     rep.info["skipped_packs_in_upgrade_log"] = log2.count("already in data root: skipped")
-    rep.check("upgrade skipped the four packs already installed", log2.count("already in data root: skipped") == len(EXPECTED_PACKS))
+    rep.check("upgrade skipped the packs already installed", log2.count("already in data root: skipped") == len(EXPECTED_PACKS))
 
     # 4. gỡ, giữ dữ liệu
     run_uninstaller(rep, app_dir, "uninstall /KEEPDATA", "/KEEPDATA")

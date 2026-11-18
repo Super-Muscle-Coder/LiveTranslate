@@ -1,0 +1,27 @@
+{"ok": false, "per_lane": {"P-006": 18}, "outside_lanes": ["results/packaging/p006_smoke1_evidence/setup1.log", "results/packaging/p006_smoke1_evidence/setup2.log", "results/packaging/p006_smoke1_evidence/setup3.log", "results/packaging/p006_smoke1_evidence/unins_listing.txt"], "forbidden": [], "ambiguous": [], "orchestrator_zone": []}
+
+[P-006] P-006: installer 4.0.0 (7 packs incl. Russian), coverage check vi/en/ru with pivot, default packs dir, greeting, app_version, smoke x3, overinstall from 3.0.0: 18 tệp đổi
+  M packaging/smoke_installer.py
+  A results/packaging/p006_build.txt
+  A results/packaging/p006_check_scope.txt
+  A results/packaging/p006_env_1.txt
+  A results/packaging/p006_env_2.txt
+  A results/packaging/p006_env_3.txt
+  A results/packaging/p006_item10_script.py
+  A results/packaging/p006_item11_script.py
+  A results/packaging/p006_overinstall.txt
+  A results/packaging/p006_progress.log
+  A results/packaging/p006_smoke_app.txt
+  A results/packaging/p006_smoke_installer_1.txt
+  A results/packaging/p006_smoke_installer_2.txt
+  A results/packaging/p006_smoke_installer_3.txt
+  A results/packaging/p006_translate_check.txt
+  A results/packaging/p006_unittest_after_smokefix_1.txt
+  A results/packaging/p006_unittest_after_smokefix_2.txt
+  A results/packaging/p006_unittest_after_smokefix_3.txt
+
+VI PHẠM — tệp đổi nằm ngoài mọi làn (agent ghi ra ngoài phạm vi):
+  results/packaging/p006_smoke1_evidence/setup1.log
+  results/packaging/p006_smoke1_evidence/setup2.log
+  results/packaging/p006_smoke1_evidence/setup3.log
+  results/packaging/p006_smoke1_evidence/unins_listing.txt

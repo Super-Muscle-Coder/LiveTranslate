@@ -1,0 +1,11 @@
+OK   LiveTranslate.exe present
+OK   engine.exe present
+OK   engine.exe --mode cli import-pack (vad-silero): exit 0
+OK   [LiveTranslate.exe in accented path] window 'Live Translate' appears (own process 37184)
+OK   [LiveTranslate.exe in accented path] process has a listening port
+OK   [LiveTranslate.exe in accented path] GET / without token: 200
+OK   [LiveTranslate.exe in accented path] GET /settings without token: 401
+OK   [LiveTranslate.exe in accented path] WebView2 user data under data_root
+OK   [LiveTranslate.exe in accented path] WM_CLOSE: exit code 0
+OK   [LiveTranslate.exe in accented path] no process still mentions data_root
+smoke app PASSED; results: E:\LiveTranslate_build\p002\run_smoke\smoke_app_results.json
