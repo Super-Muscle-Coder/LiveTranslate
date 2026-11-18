@@ -1,5 +1,5 @@
 // Shared test double for the "Mở phiên" page: every Router the two hooks call, as fakes.
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { vi } from 'vitest'
 import type { MachineView } from '../../../../logic/workflows/check_machine_ui/routers'
@@ -316,3 +316,9 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
 }
 
 export type { ChooseResult }
+
+// U-014: while a session runs the settings are collapsed; this opens them (read-only) with the arrow of the collapsed strip.
+export const openSettings = () =>
+  act(() => {
+    fireEvent.click(screen.getByRole('button', { name: 'Xem cấu hình phiên' }))
+  })

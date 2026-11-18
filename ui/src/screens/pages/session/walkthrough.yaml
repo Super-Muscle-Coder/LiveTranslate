@@ -54,8 +54,9 @@ steps:
       Chọn chiều "Tiếng Việt → Tiếng Anh", bấm "Bắt đầu" và nói vài câu tiếng Việt.
     expect: >
       Nút "Bắt đầu" đổi ngay sang trạng thái khởi động: biểu tượng vòng cung QUAY, màu xám, khóa (nhãn vẫn là "Bắt đầu"); xong
-      thì thành "Dừng" cùng chỗ: ô vuông đỏ nhạt có vòng sóng lan ra liên tục; không còn nhãn "Đang chạy: …"; hai danh sách bị
-      khóa. Khi có người nói, các vạch nhảy; ngừng nói khoảng một giây thì nghỉ (vạch chỉ báo có tiếng nói, không phải mức to
+      thì khối cấu hình (micro, nút làm mới, "Thử micro", chế độ, ngôn ngữ) THU GỌN thành MỘT dòng: ô micro (khóa), thanh vạch,
+      cặp ngôn ngữ dạng "VI → EN" (hội thoại thì các nút làn), nút "Dừng" (ô vuông đỏ nhạt có vòng sóng lan ra liên tục) và một
+      mũi tên bung; tiêu điểm nằm ở nút "Dừng"; bảng "Phụ đề" chiếm phần chiều cao được giải phóng; không còn nhãn "Đang chạy: …". Khi có người nói, các vạch nhảy; ngừng nói khoảng một giây thì nghỉ (vạch chỉ báo có tiếng nói, không phải mức to
       nhỏ). Trang KHÔNG tự chuyển đi đâu; phụ đề hiện dần trong bảng "Phụ đề": phần đầu của câu đứng yên, phần đuôi còn đoán
       mờ hơn, từ mới trượt vào một lần; khi câu được sửa lại thì chữ đổi tại chỗ, KHÔNG chạy lại hoạt ảnh; khung câu đang nói
       cao đủ hai dòng nên bố cục không giật.
@@ -75,8 +76,8 @@ steps:
     action: >
       Khi phiên đang chạy, bấm "Dừng".
     expect: >
-      KHÔNG có câu nào hiện ra (không "Phiên dịch đã dừng", không "Đã dừng phiên. N câu đã chốt."); nút trở lại "Bắt đầu" xanh
-      với biểu tượng micro, bấm được; vòng sóng tắt; các dòng phụ đề vẫn còn trong bảng. Người dùng trình đọc màn hình nghe "Đã dừng".
+      KHÔNG có câu nào hiện ra (không "Phiên dịch đã dừng", không "Đã dừng phiên. N câu đã chốt."); khối cấu hình BUNG lại đủ ba
+      dòng như trước khi bắt đầu; nút trở lại "Bắt đầu" xanh với biểu tượng micro, bấm được; vòng sóng tắt; các dòng phụ đề vẫn còn trong bảng. Người dùng trình đọc màn hình nghe "Đã dừng".
     covers: [ok]
   - id: S8
     setup: >
@@ -161,4 +162,16 @@ steps:
       ngôn ngữ nói), bản dịch ngay dưới (chữ nhỏ hơn, có nhãn ngắn như EN và màu riêng cho mỗi ngôn ngữ), theo đúng thứ tự thời
       gian; khung chưa có bản dịch thì chỉ có câu gốc. Chữ dán ra có dạng "[hh:mm:ss] Tiếng Việt: câu gốc" rồi dòng "→ Tiếng Anh:
       bản dịch", các khung cách nhau một dòng trống.
+    covers: [ok]
+  - id: S16
+    setup: >
+      Phiên đang chạy (một chiều rồi hội thoại ba ngôn ngữ).
+    action: >
+      Bấm mũi tên bung trên dòng thu gọn, xem, bấm lại; sau đó tải lại trang (F5) giữa phiên; cuối cùng rút micro (hoặc để nguồn
+      kết thúc) khi phiên đang chạy.
+    expect: >
+      Mũi tên bung hiện cấu hình của phiên đang chạy ở chế độ chỉ đọc (mọi điều khiển khóa), `aria-expanded` đổi theo, bấm lại thì
+      thu; không có gì khác tự bung hay thu. Tải lại giữa phiên: khối hiện thu gọn ngay, không chớp bung rồi thu. Hội thoại: các nút
+      làn trên dòng thu gọn đổi làn đang nghe, Space và phím 1-9 vẫn chạy. Phiên kết thúc không do bấm "Dừng": khối tự bung kèm câu
+      lý do. Cửa sổ hẹp: phần tử của dòng thu gọn xuống hàng nguyên khối, không tràn; hiệu ứng ngắn và tắt khi bật "giảm chuyển động".
     covers: [ok]

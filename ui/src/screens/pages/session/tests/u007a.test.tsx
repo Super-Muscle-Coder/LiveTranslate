@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chooseOption, optionTexts, selectedValue } from '../../../../tests/select_support'
 import { SessionPage } from '../SessionPage'
-import { conversationOf, mountPage, setupView, stubFrames } from './support'
+import { conversationOf, mountPage, openSettings, setupView, stubFrames } from './support'
 import type { MountOptions } from './support'
 
 beforeEach(stubFrames)
@@ -147,6 +147,7 @@ describe('conversation', () => {
   it('while a session runs the modes and the languages cannot be changed', async () => {
     mount({ session: { running: true, recordsText: false, runningText: 'Đang chạy', stopping: false, listenOptions: [], listeningText: null, sessionLanguages: [], canStart: false, canStop: true }, fakes: prepared({ selectedMode: 'conversation' }) })
     await ready()
+    openSettings() // U-014: collapsed while running; the arrow opens the locked settings
     expect(mode('Một chiều').disabled).toBe(true)
     expect(dropdown().disabled).toBe(true)
   })

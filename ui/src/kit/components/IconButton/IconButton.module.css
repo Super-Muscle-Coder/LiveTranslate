@@ -26,3 +26,7 @@
   background: var(--color-surface-control-hover);
   color: var(--color-text);
 }
+
+.button[data-expanded='true'] svg {
+  transform: rotate(180deg);
+}

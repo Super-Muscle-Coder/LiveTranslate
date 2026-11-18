@@ -9,12 +9,14 @@ export type IconButtonProps = {
   onPress: () => void
   disabled?: boolean
   busy?: boolean
+  // a button that opens and closes something: whether it is open now (aria-expanded; the glyph turns over when it is)
+  expanded?: boolean | undefined
 }
 
 // A square button that shows only a glyph (refresh, clear, open the big window...).
-export function IconButton({ label, icon, onPress, disabled = false, busy = false }: IconButtonProps) {
+export function IconButton({ label, icon, onPress, disabled = false, busy = false, expanded }: IconButtonProps) {
   return (
-    <button type="button" className={styles.button} aria-label={label} title={label} aria-busy={busy} disabled={disabled || busy} onClick={onPress}>
+    <button type="button" className={styles.button} aria-label={label} title={label} aria-busy={busy} aria-expanded={expanded} data-expanded={expanded === true ? 'true' : undefined} disabled={disabled || busy} onClick={onPress}>
       <Icon name={busy ? 'spinner' : icon} size="md" />
     </button>
   )

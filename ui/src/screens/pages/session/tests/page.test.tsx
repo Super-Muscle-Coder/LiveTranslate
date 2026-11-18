@@ -13,6 +13,7 @@ import {
   idle,
   line,
   mountPage,
+  openSettings,
   paint,
   probeView,
   running,
@@ -119,6 +120,7 @@ describe('opening the page (prepare)', () => {
     expect(screen.queryByRole('button', { name: 'Bắt đầu' })).toBeNull()
     expect(button('Dừng').disabled).toBe(false)
     expect(screen.getByText('Đang chạy: Tiếng Việt → Tiếng Anh')).toBeTruthy()
+    openSettings() // U-014: the settings of a running session are collapsed; the arrow opens them, read-only
     expect((screen.getByLabelText('Chọn micro') as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByLabelText('Ngôn ngữ nghe') as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByLabelText('Dịch sang') as HTMLButtonElement).disabled).toBe(true)

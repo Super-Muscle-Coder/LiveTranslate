@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { unlisted, visibleStrings } from '../../../../tests/visible_text_support'
 import { SessionPage } from '../SessionPage'
+import { pairSummary } from '../language_summary'
 import { MIC_BLOCKED_TEXT, board, frame, guide, idle, line, mountPage, probeView, running, setupView, stubFrames, sys } from './support'
 import type { MountOptions } from './support'
 
@@ -35,7 +36,9 @@ const BASE: Record<string, string> = {
   'Phụ đề': '(name) title of the subtitle panel',
 }
 const IDLE: Record<string, string> = { ...BASE, 'Bắt đầu': '(name) the main button' }
-const RUNNING: Record<string, string> = { ...BASE, Dừng: '(name) the main button' }
+// U-014: the strip of a running session writes the languages as a sign (built by pairSummary from the codes, never typed here)
+const SESSION_PAIR = pairSummary([setupView().selectedSourceLang, setupView().selectedTargetLang])
+const RUNNING: Record<string, string> = { ...BASE, Dừng: '(name) the main button', [SESSION_PAIR]: '(value) the languages of the running session, U-014' }
 
 describe('visible text of the session page, by state', () => {
   it('idle', async () => {

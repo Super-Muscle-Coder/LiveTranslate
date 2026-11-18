@@ -28,3 +28,8 @@ export function languageSummary(codes: readonly string[]): string {
   const rest = codes.length - shown.length
   return rest > 0 ? `${shown.join(', ')} +${rest}` : shown.join(', ')
 }
+
+// ['vi','en'] -> 'VI → EN'; ['vi'] (subtitles only) -> 'VI'; [] -> ''. The arrow is a sign, not a language: no word is written here.
+export function pairSummary(codes: readonly string[]): string {
+  return codes.map((c) => c.toUpperCase()).join(' → ')
+}

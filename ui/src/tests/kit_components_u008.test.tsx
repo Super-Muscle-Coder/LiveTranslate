@@ -125,7 +125,7 @@ describe('TurnCard and the Panel toolbar', () => {
   it('the source first, with the language spoken; one row for each translation, each with its tag and its colour slot', () => {
     const { container } = render(<TurnCard sourceStable="Xin chào." sourceTentative="" sourceLang="vi" spokenLabel="Tiếng Việt" translations={rows} settled />)
     const paragraphs = Array.from(container.querySelectorAll('p'))
-    expect(paragraphs.map((p) => p.textContent)).toEqual(['Xin chào.', 'ENHello.', 'FRBonjour.'])
+    expect(paragraphs.map((p) => p.textContent)).toEqual(['Xin chào.', 'EN Hello.', 'FR Bonjour.'])
     expect(paragraphs[0]?.getAttribute('lang')).toBe('vi')
     expect(paragraphs.slice(1).map((p) => p.getAttribute('data-lang-slot'))).toEqual(['1', '2'])
     expect(container.textContent).toContain('Tiếng Việt')

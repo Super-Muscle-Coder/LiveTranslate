@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, ChoiceToggles, DropdownChecklist, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Text } from '../../../kit'
+import { Button, ChoiceToggles, CompactBar, DropdownChecklist, Heading, PageKeys, HintLine, IconButton, LevelMeter, Notice, Panel, ProgressNote, RecordButton, SegmentedControl, Select, Stack, StatusLive, Text } from '../../../kit'
 import type { IconName } from '../../../kit'
 import type { GuideContent, ProbeView, ViewResult } from '../../../logic/workflows/choose_session/routers'
 import type { CopyView, ViewResult as BoardViewResult } from '../../../logic/workflows/show_subtitles/routers'
@@ -14,14 +14,17 @@ import { OperationNotice } from '../../shared/OperationNotice'
 import { SettingsNotice, SubtitleBoard, displayOf, noticeTone } from '../../shared/SubtitleBoard'
 import type { SubtitleBoardView } from '../../../logic/workflows/show_subtitles/routers'
 import type { MicIssue } from './mic_access'
-import { MIN_CONVERSATION_LANGUAGES, languageSummary } from './language_summary'
+import { MIN_CONVERSATION_LANGUAGES, languageSummary, pairSummary } from './language_summary'
 import { recordStateOf } from './record_state'
+import { useConfigPeek } from './use_config_peek'
 import { useListen } from './use_listen'
 import { useBoardMode } from './use_board_mode'
 import { useSession } from './use_session'
 import { useSpeechActivity } from './use_speech_activity'
 
 const MIN_HINT_ID = 'conversation-min-hint'
+// [UI-ONLY] a session of more languages than this is written as a list ("VI, EN, RU"), not as one arrow
+const MAX_PAIR_CODES = 2
 
 type Setup = ReturnType<typeof useSession>['setup']
 
@@ -91,6 +94,8 @@ function BoardNotices({ board, probeNote }: { board: SubtitleBoardView | null; p
   if (board === null) return probeNote === null ? null : <HintLine message={probeNote} />
   if (board.noticeSeverity === 'problem' && board.noticeText !== null) return <MicNotice message={board.noticeText} tone={noticeTone(board.noticeSeverity)} guide={board.noticeGuide} />
   if (board.micTrouble !== null) return <MicNotice message={board.micTrouble.text} tone="warning" guide={board.micTrouble.guide} />
+  // a session that ended without Stop being pressed (source ended, microphone lost...): the reason stays beside the settings that opened again
+  if (board.phase === 'ended' && board.noticeSeverity === 'warning' && board.noticeText !== null) return <MicNotice message={board.noticeText} tone="warning" guide={board.noticeGuide} />
   const hint = board.lowQuality ?? probeNote
   return hint === null ? null : <HintLine message={hint} />
 }
@@ -222,6 +227,8 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
   const { isEnabled } = useNavigation()
   const { t } = useText()
   const setup = page.setup
+  const sessionRunning = page.session?.running === true
+  const { open: peek, toggle: togglePeek, stopRef } = useConfigPeek(sessionRunning)
   if (setup === null) return <ProgressNote text={t('session.loading')} />
   switch (setup.kind) {
     case 'ok': {
@@ -230,52 +237,97 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
       const waiting = page.waiting
       const fieldErrors = page.startResult !== null && page.startResult.kind === 'rejected' ? page.startResult.fieldErrors : {}
       const noLanguage = setup.view.noLanguageText
+      const packMissing = page.startResult !== null && page.startResult.kind === 'rejected' && page.startResult.code === 'ERR_PACK_MISSING'
       const chosen = page.mode === 'one_way' ? page.sourceLang !== '' && page.targetLang !== '' : page.conversation.startable
       const canStart = noLanguage === null && chosen
       const needsMore = noLanguage === null && page.mode === 'conversation' && page.conversation.options.filter((o) => o.selected).length < MIN_CONVERSATION_LANGUAGES
       const state = recordStateOf({ starting: page.busy === 'start' || waiting, session: page.session, startResult: page.startResult, board })
       const recordAria = waiting ? t('session.record.start_preparing') : state === 'starting' ? t('session.record.start_starting') : state === 'nosound' ? t('session.record.stop_nosound') : undefined
+      const deviceSelect = (growing: boolean) => (
+        <Select
+          id="deviceId"
+          label={t('session.device.label')}
+          hideLabel
+          grow={growing}
+          icon="mic"
+          options={page.devices.map((d) => ({ value: d.id, label: d.label }))}
+          value={page.deviceId}
+          onChange={page.setDeviceId}
+          disabled={running || working}
+          error={fieldErrors.deviceId ?? null}
+        />
+      )
+      const refreshButton = <IconButton label={t('session.device.refresh')} icon="refresh" onPress={() => void page.refreshDevices()} busy={page.busy === 'refresh'} disabled={running || working || waiting} />
+      const probeButton = <Button label={t('session.probe.button')} onPress={() => void page.probe()} busy={page.busy === 'probe'} disabled={running || working || waiting} variant="ghost" />
+      const recordButton = (
+        <RecordButton
+          state={state}
+          label={running || waiting ? t('session.record.stop') : t('session.record.start')}
+          ariaLabel={recordAria}
+          describedBy={needsMore ? MIN_HINT_ID : undefined}
+          onPress={() => (waiting ? page.cancelStart() : void (running ? page.stop() : page.start()))}
+          disabled={running || waiting ? false : !canStart || working}
+          busy={page.busy === 'stop'}
+          interruptible={waiting}
+          buttonRef={stopRef}
+        />
+      )
+      // A running session: one short strip (microphone, bars, languages or the language buttons, Stop, the arrow). The settings of the
+      // session are the same controls, locked, and only when the person opens them.
+      const languages = page.session?.sessionLanguages ?? []
+      const sessionLanguageText =
+        languages.length > MAX_PAIR_CODES
+          ? languageSummary(languages)
+          : pairSummary(languages.length > 0 ? languages : [page.sourceLang, page.targetLang].filter((c, i, all) => c !== '' && all.indexOf(c) === i))
+      const strip = (
+        <CompactBar label={t('session.config.bar_aria')}>
+          {deviceSelect(false)}
+          <Meter setup={page} speaking={speaking} />
+          {page.session !== null && page.session.listenOptions.length >= 2 ? (
+            <ListenStrip session={page.session} />
+          ) : (
+            <Text text={sessionLanguageText} />
+          )}
+          {recordButton}
+          <IconButton label={peek ? t('session.config.hide') : t('session.config.show')} icon="chevron-down" onPress={togglePeek} expanded={peek} />
+        </CompactBar>
+      )
       return (
         <Stack gap="md">
-          <Stack gap="md" direction="row">
-            <Select
-              id="deviceId"
-              label={t('session.device.label')}
-              hideLabel
-              grow
-              icon="mic"
-              options={page.devices.map((d) => ({ value: d.id, label: d.label }))}
-              value={page.deviceId}
-              onChange={page.setDeviceId}
-              disabled={running || working}
-              error={fieldErrors.deviceId ?? null}
-            />
-            <IconButton label={t('session.device.refresh')} icon="refresh" onPress={() => void page.refreshDevices()} busy={page.busy === 'refresh'} disabled={running || working || waiting} />
-            <Button label={t('session.probe.button')} onPress={() => void page.probe()} busy={page.busy === 'probe'} disabled={running || working || waiting} variant="ghost" />
-            <Meter setup={page} speaking={speaking} />
-            <RecordButton
-              state={state}
-              label={running || waiting ? t('session.record.stop') : t('session.record.start')}
-              ariaLabel={recordAria}
-              describedBy={needsMore ? MIN_HINT_ID : undefined}
-              onPress={() => (waiting ? page.cancelStart() : void (running ? page.stop() : page.start()))}
-              disabled={running || waiting ? false : !canStart || working}
-              busy={page.busy === 'stop'}
-              interruptible={waiting}
-            />
-          </Stack>
-          {noLanguage === null ? <LanguageChoice page={page} disabled={running || working} /> : null}
-          {needsMore ? <HintLine id={MIN_HINT_ID} message={t('session.conversation.hint_min')} /> : null}
-          {noLanguage === null ? null : (
-            <Stack gap="sm">
-              <Notice tone="warning" message={noLanguage} />
-              {isEnabled(PAGE_KEYS.settings) ? (
-                <Stack gap="sm" direction="row">
-                  <Button label={t('session.open_packs')} onPress={page.openPacks} variant="ghost" />
+          {running ? (
+            <>
+              {strip}
+              {peek ? (
+                <Stack gap="md">
+                  <Stack gap="md" direction="row">
+                    {refreshButton}
+                    {probeButton}
+                  </Stack>
+                  {noLanguage === null ? <LanguageChoice page={page} disabled /> : null}
                 </Stack>
               ) : null}
-            </Stack>
+            </>
+          ) : (
+            <>
+              <Stack gap="md" direction="row">
+                {deviceSelect(true)}
+                {refreshButton}
+                {probeButton}
+                <Meter setup={page} speaking={speaking} />
+                {recordButton}
+              </Stack>
+              {noLanguage === null ? <LanguageChoice page={page} disabled={working} /> : null}
+            </>
           )}
+          {needsMore ? <HintLine id={MIN_HINT_ID} message={t('session.conversation.hint_min')} /> : null}
+          {noLanguage === null ? null : <Notice tone="warning" message={noLanguage} />}
+          {/* U-014 item 7: the way to the packs is offered whenever a pack is missing for what is chosen: no recognition pack at all, or a
+              Start the engine refused with ERR_PACK_MISSING (before, only the first case drew it, and a normal engine never has it) */}
+          {(noLanguage !== null || packMissing) && isEnabled(PAGE_KEYS.settings) ? (
+            <Stack gap="sm" direction="row">
+              <Button label={t('session.open_packs')} onPress={page.openPacks} variant="ghost" />
+            </Stack>
+          ) : null}
           <OperationNotice result={page.refreshResult} okMessage={null} retryLabel={t('session.retry.refresh')} onRetry={() => void page.refreshDevices()} />
           <MicIssueCard issue={page.micIssue} />
           <ProbeBlock result={page.probeResult} retry={() => void page.probe()} />
@@ -335,7 +387,6 @@ export function SessionPage() {
         id="subtitles"
         title={t('subtitles.title')}
         note={recordsText ? t('subtitles.recording') : null}
-        toolbar={setup.session !== null && setup.session.running && setup.session.listenOptions.length >= 2 ? <ListenStrip session={setup.session} /> : undefined}
         actions={
           <>
             <IconButton label={t('subtitles.copy')} icon={copied.done ? 'check' : 'copy'} onPress={() => void copyAll()} disabled={empty} />

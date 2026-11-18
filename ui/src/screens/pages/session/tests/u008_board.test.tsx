@@ -150,20 +150,26 @@ describe('a conversation draws one card per turn', () => {
 })
 
 describe('the buttons of the language heard are at the top of the Subtitles panel', () => {
-  it('inside the panel (above the scrolling lines), not in the control strip', async () => {
+  // U-014: the language buttons moved from the subtitle panel to the collapsed strip of the running session, above the panel.
+  it('in the collapsed strip of the running session (above the panel), every language has its button, the heard one pressed', async () => {
     mount({ session: conversation() })
     await ready()
     const group = screen.getByRole('group', { name: 'Ngôn ngữ đang nghe' })
-    expect(panel().contains(group)).toBe(true)
-    const body = panel().querySelector('[data-follow-scroll], [role="log"], [role="region"]')
-    expect(group.compareDocumentPosition(body ?? document.body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const strip = screen.getByRole('group', { name: 'Phiên đang chạy' })
+    expect(strip.contains(group)).toBe(true)
+    expect(panel().contains(group)).toBe(false)
+    expect(group.compareDocumentPosition(panel()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const buttons = within(group).getAllByRole('button')
+    expect(buttons.length).toBe(conversation().listenOptions.length)
+    expect(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length).toBe(1)
   })
 
   it('the language heard is named in words and pressed in the buttons', async () => {
     mount({ session: conversation() })
     await ready()
-    expect(within(panel()).getByText('Đang nghe: Tiếng Việt.')).toBeTruthy()
-    expect(within(panel()).getByRole('button', { name: 'Nghe Tiếng Việt' }).getAttribute('aria-pressed')).toBe('true')
+    const strip = screen.getByRole('group', { name: 'Phiên đang chạy' })
+    expect(within(strip).getByText('Đang nghe: Tiếng Việt.')).toBeTruthy()
+    expect(within(strip).getByRole('button', { name: 'Nghe Tiếng Việt' }).getAttribute('aria-pressed')).toBe('true')
   })
 
   it('not shown with one language, or when no session runs', async () => {

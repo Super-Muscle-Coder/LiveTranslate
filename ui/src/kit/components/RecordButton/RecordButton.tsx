@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/Icon'
 import styles from './RecordButton.module.css'
@@ -18,6 +19,8 @@ export type RecordButtonProps = {
   busy?: boolean
   // true: the `starting` state can still be pressed (it cancels the wait); otherwise `starting` is locked
   interruptible?: boolean
+  // gives the screen the button itself (to move the focus to it)
+  buttonRef?: Ref<HTMLButtonElement> | undefined
 }
 
 // One glyph, one colour and one kind of motion for each state, so the state never rests on colour alone.
@@ -29,10 +32,11 @@ const GLYPH: Record<RecordState, IconName> = {
   error: 'warning',
 }
 
-export function RecordButton({ state, label, ariaLabel, describedBy, onPress, disabled = false, busy = false, interruptible = false }: RecordButtonProps) {
+export function RecordButton({ state, label, ariaLabel, describedBy, onPress, disabled = false, busy = false, interruptible = false, buttonRef }: RecordButtonProps) {
   const locked = disabled || busy || (state === 'starting' && !interruptible)
   return (
     <button
+      ref={buttonRef}
       type="button"
       className={`${styles.button} ${styles[state]}`}
       data-state={state}

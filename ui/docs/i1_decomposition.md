@@ -11,12 +11,12 @@ Phiên U-001, 24/10/2026; cập nhật U-004, 27/10/2026. Căn cứ: `.contracts
 | `subtitles_only` | Cửa sổ chỉ có phụ đề (màn hình phụ, chia sẻ màn hình); bố cục `bare`, không nằm trong menu; mở bằng `#...&view=subtitles_only`; `client_id` riêng | `connect_engine`, `show_subtitles`, `manage_settings_ui` | U-002 | `hoàn_tất` đề xuất (như trên) |
 | `packs` (U-003 đổi tên từ `pack_manager`) | Gói ngôn ngữ đã cài, kiểm tra toàn vẹn, thêm (tải lên zip, hai pha), gỡ (có hỏi lại), và mục Giấy phép (mở/đóng được) | `manage_packs_ui` | U-003 | `hoàn_tất` đề xuất (chạy thật bằng proxy thử, xem NOTES của `main`) |
 | `settings` | Cỡ chữ (nhỏ hơn / lớn hơn / mặc định), chủ đề, hiện dòng nguồn, chế độ đo (hỏi lại khi bật); xem thử | `manage_settings_ui` | U-003 | `hoàn_tất` đề xuất |
-| `glossary` (tách khỏi `settings`) | Chọn chiều, bảng hai cột sửa được, thêm/xóa dòng, Lưu, Hoàn tác, hỏi lại khi rời trang hoặc đổi chiều với thay đổi chưa lưu | `manage_glossary_ui` (tên cũ `edit_glossary_ui`) | U-003 | `hoàn_tất` đề xuất |
-| `machine_check` | Phần cứng (bảng 11 hàng), mức máy bằng chữ, nguồn (lần đo hay chọn tay), ba số đo kèm câu giải thích, lời khuyên, "Đo lại máy" (có hỏi lại), chọn mức bằng tay | `check_machine_ui`, `choose_session` (chỉ để biết có phiên) | U-004 | `hoàn_tất` đề xuất (đã chạy thật một phần, xem NOTES `main`) |
 | `diagnostics` | Giải thích gói chẩn đoán gồm gì (không âm thanh, không chữ), tạo gói, tải về bằng `fetch` + Blob | `export_diagnostics_ui` | U-004 | `hoàn_tất` đề xuất (xem NOTES `main`) |
 | `licenses` | Không còn là trang riêng: mục "Giấy phép" trong trang `packs` (quyết định P5 của plan U-003) | `manage_packs_ui` | U-003 | gộp vào `packs` |
 
-Trang hiện trong menu (U-006a, quyết định Q1-Q3): chỉ `session` và `settings`; `packs`, `glossary`, `machine_check`, `diagnostics`, `connection_status` **ẩn, không xóa** (còn trong bảng điều hướng, có mã, logic, test và walkthrough; bật lại bằng cách thêm khóa vào `LAYER_CONFIGS.enabledPages`).
+Trang hiện trong menu (U-006a, quyết định Q1-Q3): chỉ `session` và `settings`; `packs`, `diagnostics`, `connection_status` **ẩn, không xóa** (còn trong bảng điều hướng, có mã, logic, test và walkthrough; bật lại bằng cách thêm khóa vào `LAYER_CONFIGS.enabledPages`; `packs` còn nhúng trong mục Nâng cao của `settings`).
+
+**Cập nhật 18/11/2026 (U-014, R3-003, R3-004):** đã gỡ khỏi tài liệu các mục không còn trong mã: trang `glossary` và workflow `manage_glossary_ui` (gỡ ở U-006e/U-007a; không workflow nào còn gọi `GET`/`PUT /glossary`), trang `machine_check` (workflow `check_machine_ui` còn, chỉ giữ `ensureProfile`/`reassess`, gọi `POST /machine/assess` và `GET /machine/profile`). Các đoạn lịch sử ở mục 7 (U-004) nói về chúng là ghi chép thời điểm đó, không còn đúng với mã.
 
 ## 2. Workflow giao diện
 
@@ -30,15 +30,13 @@ Tất cả là workflow nghiệp vụ có đủ năm lớp (trừ workflow nền
 | `choose_session` | nghiệp vụ | `translate_live`, `inspect_audio_input`, `manage_packs` | `GET /audio/devices`, `POST /audio/probe`, `GET /packs`, `GET /session/current`, `POST /session/start`, `POST /session/stop` | danh sách chiều dịch suy từ gói đã cài; câu cho `ERR_NOT_READY`, `ERR_PACK_MISSING`… | U-002/U-003 |
 | `manage_packs_ui` | nghiệp vụ | `manage_packs` | `GET /packs`, `POST /packs/verify`, `POST /packs/upload`, `POST /packs/remove`, `GET /packs/licenses` (không gọi `POST /packs/import`: chế độ web nhập bằng tải lên) | sắp xếp theo loại, kích thước đọc được, tiến trình hai pha, câu hỏi gỡ gói | U-003 ✔ |
 | `manage_settings_ui` | nghiệp vụ | `manage_settings` | `GET /settings`, `PUT /settings` | từng thay đổi là đọc-sửa-ghi đủ 9 khóa; bước cỡ chữ (không có dải trong giao diện); phát cài đặt đã xác nhận cho người nghe | U-002 / U-003 ✔ |
-| `manage_glossary_ui` (tên cũ `edit_glossary_ui`) | nghiệp vụ | `manage_glossary`, `manage_packs` | `GET /glossary`, `PUT /glossary`, `GET /packs` (chọn chiều) | chiều chọn từ gói dịch; kiểm ô rỗng/trùng tại chỗ; mọi giới hạn khác do engine | U-003 ✔ |
-| `check_machine_ui` | nghiệp vụ | `inspect_hardware`, `assess_machine` | `GET /machine/hardware`, `POST /machine/assess`, `GET /machine/profile`, `PUT /machine/tier` | diễn giải bậc `tier_name` và mã `advice` thành chữ | U-002 (phần tối thiểu: `ensureProfile`, hiện mức máy) / U-004 |
+| `check_machine_ui` | nghiệp vụ | `inspect_hardware`, `assess_machine` | `POST /machine/assess`, `GET /machine/profile` (không còn gọi `GET /machine/hardware`, `PUT /machine/tier`) | diễn giải bậc `tier_name` và mã `advice` thành chữ; chỉ còn `ensureProfile`/`reassess` cho nút Bắt đầu | U-002 |
 | `export_diagnostics_ui` | nghiệp vụ | `export_diagnostics` | `POST /diagnostics/export`, `GET /diagnostics/download` | tên tệp, kích thước đọc được | U-004 |
 
 Quyết định thực hiện ở U-003 (workflow vẫn không import nhau; mỗi tài nguyên mới là một dòng ở Main):
 - `scaffold_ui` thêm `UploadClient` (XMLHttpRequest, có tiến trình), `VisibilitySource` (thẻ hiện lại) và `createSignal`.
 - `manage_packs_ui` báo "gói đã đổi" qua tín hiệu `packsChanged`; `choose_session` nghe và dựng lại chiều (không đo lại máy; lần bắt đầu phiên sau trả 503 thì luồng `ensureProfile` của U-002 xử lý).
 - `manage_settings_ui.subscribe` phát cài đặt đã xác nhận cho trang Phụ đề cùng thẻ; thẻ khác đọc lại khi `visibilitychange`.
-- ~~`glossary_enabled` không hiện trên trang nào~~ — từ U-004 (hợp đồng 1.2.0, E-009b) hiện thành công tắc "Dùng bảng thuật ngữ khi dịch" ở trang Cài đặt; trang Thuật ngữ nhắc khi công tắc tắt.
 - Trang có việc dở dang đăng ký "chốt chặn rời trang" qua `NavigationContext.setLeaveGuard`; `AppRoot` hỏi trước khi đổi trang.
 
 Quyết định thực hiện ở U-002 (workflow không import nhau, R2; Main trao tài nguyên, mỗi cái một dòng):
@@ -62,9 +60,8 @@ Hợp đồng có **56** điểm: 53 điểm trong Điều khoản B/C cộng 3 
 | `POST /clock/probe` | http | `connect_engine` | có (E-007b) |
 | `GET /packs`, `POST /packs/verify`, `POST /packs/import`, `POST /packs/upload`, `POST /packs/remove`, `GET /packs/licenses` | http / http_upload | `manage_packs_ui` (và `choose_session` cho `GET /packs`) | có |
 | `GET /settings`, `PUT /settings` | http | `manage_settings_ui` | có |
-| `GET /glossary`, `PUT /glossary` | http | `edit_glossary_ui` | có |
 | `GET /audio/devices`, `POST /audio/probe` | http | `choose_session` | có |
-| `GET /machine/hardware`, `POST /machine/assess`, `GET /machine/profile`, `PUT /machine/tier` | http | `check_machine_ui` | có (E-008, E-009) |
+| `POST /machine/assess`, `GET /machine/profile` | http | `check_machine_ui` | có (E-008, E-009) |
 | `POST /diagnostics/export`, `GET /diagnostics/download` | http / http_download | `export_diagnostics_ui` | có (E-009) |
 
 Mã đóng WebSocket (1000/1001/1009/1013) **không** nằm trong hợp đồng; lấy từ plan U-001 và `engine/README_dev.md`. Ghi nhận cho Orchestrator (backlog hợp đồng 1.2).
@@ -85,7 +82,7 @@ ui/
   src/main.tsx                        Main (checkpoint `main`)
   src/configs/layer_configs.ts
   src/logic/shared/{results,resources,frames,readers}.ts + tests/ (đối chiếu hợp đồng, đồ giả)
-  src/logic/workflows/{scaffold_ui,connect_engine,show_subtitles,choose_session,check_machine_ui,manage_settings_ui}/{configs,entities,adapters,services,routers}.ts + tests/
+  src/logic/workflows/{scaffold_ui,connect_engine,show_subtitles,choose_session,check_machine_ui,manage_settings_ui,manage_packs_ui,export_diagnostics_ui,native_dialogs_ui}/{configs,entities,adapters,services,routers}.ts + tests/
   src/kit/{index.ts, tokens/tokens.css, styles/global.css, components/*}
   src/screens/{navigation.ts, page_keys.ts, navigation_context.ts, logic_context.ts, assert_never.ts, app_root.tsx, use_app_startup.ts, layouts/, pages/, shared/, tests/}
   src/tests/                          kiểm thử Main đầu-cuối trong jsdom

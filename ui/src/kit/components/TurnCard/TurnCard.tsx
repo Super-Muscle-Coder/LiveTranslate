@@ -45,6 +45,8 @@ export function TurnCard({ sourceStable, sourceTentative, sourceLang, spokenLabe
       {translations.map((row) => (
         <p key={row.key} className={`${styles.translation} ${styles[`lang${row.order % LANGUAGE_COLORS}`]}`} lang={row.lang} data-lang-slot={row.order % LANGUAGE_COLORS}>
           <span className={styles.tag}>{row.tag}</span>
+          {/* a real space between the tag and the text: the gap of the flex row is only drawn, so a screen reader or a copy read "ENI'd" (U-014 item 8) */}
+          {' '}
           <span className={styles.text}>
             <Chunked text={row.text} stableChars={Array.from(row.text).length} />
           </span>
