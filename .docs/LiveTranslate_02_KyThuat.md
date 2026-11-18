@@ -485,7 +485,7 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Tỷ lệ lỗi từ tiếng Việt, micro gần | Không quá 15% | Không quá 15% |
 | Tỷ lệ lỗi từ tiếng Anh, micro gần | Không quá 12% | Không quá 12% |
 | Tiếng Anh giọng Việt (mức riêng, 16/11/2026): tỷ lệ lỗi từ, micro gần | Không quá 25% | Không quá 12% (mục tiêu dài hạn) |
-| Tiếng Anh giọng Việt (mức riêng, 16/11/2026): dứt câu → câu gốc chốt, p95 | Không quá 2,5 giây | Không quá 1 giây (mục tiêu dài hạn) |
+| Tiếng Anh giọng Việt (mức riêng, 16/11/2026; khuyến nghị sửa 18/11): dứt câu → câu gốc chốt, p95 | Không quá 2,5 giây | Không quá 1,5 giây (v4); 1 giây là mục tiêu dài hạn |
 | Tiếng Anh giọng Việt (mức riêng, 16/11/2026): dứt câu → bản dịch hiện, p95 | Không quá 3,5 giây | Không quá 2 giây (mục tiêu dài hạn) |
 | Tổng CPU ứng dụng dùng, p95 | Không quá 60% | Không quá 40% |
 | Bộ nhớ ứng dụng dùng, đỉnh (**đo bằng working set**; báo thêm commit đỉnh) | Không quá 2 GB working set (bản 1.0.0: chưa kiểm trên máy tối thiểu thật; commit đỉnh đo được 3,5-4,1 GB) | Không quá 3 GB working set |
@@ -493,7 +493,7 @@ Các ngưỡng này đo khi nhận dạng và dịch chạy cùng lúc, trong l�
 | Chạy liên tục 3 giờ | Không lỗi dừng; độ trễ cuối phiên không tăng quá 20% so với đầu phiên; bộ nhớ không tăng quá 10% | Như mức tối thiểu |
 
 
-Mức riêng cho tiếng Anh giọng Việt (chủ dự án duyệt 16/11/2026, v4 Khóa A-v4): các dòng tiếng Anh ở trên đặt cho giọng bản ngữ và chưa từng đạt với người Việt nói tiếng Anh. Số đo qua engine (B-011, bộ phát triển, ngưỡng im lặng 450 ms): WER khoảng 21 %, chốt câu p95 2,1 s, phần lớn do giải mã lại cả câu dài của mô hình nhận dạng offline. Mức khuyến nghị cũ chỉ đạt được bằng mô hình streaming hoặc tinh chỉnh theo giọng (ngoài v4). Các dòng không ghi "giọng Việt" giữ nguyên.
+Mức riêng cho tiếng Anh giọng Việt (chủ dự án duyệt 16/11/2026, v4 Khóa A-v4): các dòng tiếng Anh ở trên đặt cho giọng bản ngữ và chưa từng đạt với người Việt nói tiếng Anh. Số đo qua engine (B-011, bộ phát triển, ngưỡng im lặng 450 ms): WER khoảng 21 %, chốt câu p95 2,1 s, phần lớn do giải mã lại cả câu dài của mô hình nhận dạng offline. Mức khuyến nghị cũ chỉ đạt được bằng mô hình streaming hoặc tinh chỉnh theo giọng (ngoài v4). Các dòng không ghi "giọng Việt" giữ nguyên. Mức khuyến nghị 1,5 s (chủ dự án duyệt 18/11) để máy chuẩn đạt `recommended` ở `assess_machine` (chốt câu đoạn hiệu chuẩn tiếng Anh khoảng 0,8-1,3 s, D-1); `assess_machine` áp mức riêng này cho đoạn hiệu chuẩn tiếng Anh, tiếng Việt giữ dòng chung.
 
 ---
 

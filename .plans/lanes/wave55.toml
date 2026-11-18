@@ -1,0 +1,22 @@
+# Wave 55 (local, two lanes in parallel): v4 group D, last batch. D-3 engine tier thresholds for Vietnamese-accented English + e2e robustness; U-016 ui slow test. Contract 2.3.0 unchanged. Written 18/11/2026.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave55.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.D-3]
+title = "D-3: assess_machine per-language finalize thresholds (en 1500/2500 ms), e2e calibration/web robustness"
+allow = ["engine/workflows/assess_machine/**", "engine/tests/assess_machine/**", "engine/tests/e2e/machine_support.py", "engine/tests/e2e/test_e2e_web.py", "engine/tests/e2e/test_e2e_calibration.py", "results/engine/d3_*"]
+
+[lanes.U-016]
+title = "U-016: speed up main_u007b test without dropping assertions"
+allow = ["ui/src/tests/**", "results/ui/u016_*"]

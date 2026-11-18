@@ -1,0 +1,18 @@
+# Wave 56 (local, one lane): v4 group C. P-006 installer 4.0.0 with Russian packs, release pack set, greeting text, overinstall from 3.0.0. Contract 2.3.0 unchanged. Written 18/11/2026.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave56.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.P-006]
+title = "P-006: installer 4.0.0 (7 packs incl. Russian), coverage check vi/en/ru with pivot, default packs dir, greeting, app_version, smoke x3, overinstall from 3.0.0"
+allow = ["packaging/**", "results/packaging/p006_*", "engine/configs/engine.toml"]
