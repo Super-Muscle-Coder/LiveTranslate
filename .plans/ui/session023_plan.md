@@ -99,3 +99,41 @@ Owner feedback after 4.0.0:
 ## Allowed paths
 
 `ui/src/**`, `ui/public/**` (only for a bundled font), `results/ui/u017_*`.
+
+## Addendum 19/11 — Phase A2: depth system, owner-tuned (replaces the choice step after step 4)
+
+The owner rejected all three directions (1–3) after viewing them. The problem is not hue but **flat surfaces with no depth**: page→card contrast is 1.08:1, and card, raised and list use the same colour. Phase B waits for A2.
+
+**The owner's aesthetic** (the starting point, not a final answer):
+- **Smoke black** for the deepest background (page, the gaps between regions). It is not pure #000; it is a dark neutral with a hint of warmth or blue.
+- **Navy** for the shallower layers. The ramp goes from deep to shallow: smoke black → dark navy → navy lighter step by step (sidebar < content frame < card/input). Shallower layers are lighter.
+- **Ivory** for decorative lines and element edges: the top-edge highlight, rules, the frame line. Use a low-opacity ivory, not pure white.
+- **No neon or garish colours.** Saturation stays low everywhere except the three language colours, which are unchanged. Gold, mint and brass from directions 1–3 are dropped unless the owner asks for them back.
+
+**A2 steps:**
+
+9. **Real-product references.** Capture 4–6 dark interfaces that run on this machine or are public (e.g. GitHub "Dark dimmed", VS Code default dark, Obsidian, Discord, Windows 11 dark Settings, a documentation site in dark mode). Capture at the same window size.
+   - For each, extract its depth system: the surface steps with their hex and lightness L in OKLCH, how borders and highlights are drawn, and how saturated it is.
+   - Save `results/ui/u017_refs.md` and the screenshots in `results/ui/u017_refs/`.
+   - Measure only; do not copy branding.
+10. **Tuning page** `results/ui/u017_tuner/index.html`. It is static, offline, and uses the real Session screen (conversation, 3 lanes) and the Open session screen with the real `tokens.css`. Controls:
+    - base smoke-black colour (hue/lightness);
+    - navy hue and chroma;
+    - number of surface steps (3–4) and lightness gap per step;
+    - ivory line opacity: top-edge highlight, borders, rules;
+    - background gradient/vignette strength;
+    - grain strength (CSS/SVG noise, no image file from the web);
+    - multi-layer shadow strength.
+
+    Also:
+    - presets: "owner's taste" (smoke black → navy → ivory), plus one preset per reference from step 9;
+    - a live AA contrast table that turns red on any failure;
+    - an "Export" button that shows the token values as text (no localStorage).
+11. **Four or more static mockups** from the presets, PNG at 1366×768 and 1920×1080. Then **STOP**. The owner tunes by eye in the tuner and sends back the exported values. Phase B uses exactly those values.
+
+**Rules unchanged:**
+- no layout, animation or transition change;
+- the subtitle panel stays white;
+- AA contrast;
+- offline;
+- colours only in tokens.
