@@ -137,3 +137,10 @@ $RECYCLE.BIN/
 # ── Phiên Claude Code cục bộ (không phải bộ skill của dự án) ─────────
 .claude/settings.local.json
 .claude/projects/
+
+# ── Ảnh chụp và bằng chứng hình ảnh: chỉ để trên máy, không vào kho ──
+results/**/*.png
+results/**/*.jpg
+results/**/*.jpeg
+results/**/*.webp
+results/**/*.gif
