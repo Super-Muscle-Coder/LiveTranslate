@@ -55,3 +55,4 @@ Máy tối thiểu thật; bài thử nhiễu (việc dở của B-005); ký s�
 | D-3 ‖ U-016 | xong 18/11, audit đạt (`audit_engine_d3.md`, `audit_ui_u016.md`); D-3 thêm tệp ghi chú `.calibrated` ngoài plan (chấp nhận); bộ engine đầy đủ chạy lại ở P-006 |
 | P-006 (bộ cài 4.0.0) | xong 18/11, audit đạt kèm ghi chú (`audit_packaging_p006.md`): 1,63 GB, smoke 3/3 + cài đè từ 3.0.0 đạt, dịch 5 hướng; lỗi lần cài đầu của exe mới lặp lại lần 3 (theo dõi) |
 | U-017 (giao diện: chiều sâu, nguồn sáng, viền) | xong 19/11, audit đạt kèm ghi chú (`audit_ui_u017.md`); chủ dự án tự chỉnh trên tuner; bỏ grain vì chi phí khung hình; ui 1628 passed |
+| P-007 (bộ cài 4.0.1) | xong 19/11, audit đạt (`audit_packaging_p007.md`); 1,63 GB, smoke 3/3, cài đè từ 4.0.0 đạt; chủ dự án xác nhận giao diện; bản giao cho ITM |
