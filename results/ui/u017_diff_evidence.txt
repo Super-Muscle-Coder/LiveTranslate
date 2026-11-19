@@ -1,0 +1,45 @@
+U-017 Phase B evidence — git diff --stat (ui/), 2026-11-19
+ ui/src/kit/components/Alert/Alert.module.css       |  10 +-
+ ui/src/kit/components/AppShell/AppShell.module.css |   1 -
+ ui/src/kit/components/Button/Button.module.css     |  16 +-
+ ui/src/kit/components/Card/Card.module.css         |  20 ++-
+ ui/src/kit/components/Card/Card.tsx                |   6 +-
+ .../kit/components/DataTable/DataTable.module.css  |  21 ++-
+ ui/src/kit/components/DataTable/DataTable.tsx      |   6 +-
+ .../components/Disclosure/Disclosure.module.css    |  11 +-
+ .../FatalMessage/FatalMessage.module.css           |  13 +-
+ ui/src/kit/components/Icon/Icon.tsx                |  25 +++
+ ui/src/kit/components/Notice/Notice.module.css     |  34 +++-
+ ui/src/kit/components/Notice/Notice.tsx            |  10 +-
+ ui/src/kit/components/Panel/Panel.module.css       |  14 +-
+ .../components/ProgressBar/ProgressBar.module.css  |   8 +-
+ .../SegmentedControl/SegmentedControl.module.css   |   4 +-
+ ui/src/kit/components/Select/Select.module.css     |   3 +-
+ ui/src/kit/components/SideNav/SideNav.module.css   |   3 +
+ .../components/StatusBadge/StatusBadge.module.css  |  26 ++-
+ ui/src/kit/components/Switch/Switch.module.css     |   5 +
+ ui/src/kit/styles/global.css                       |  16 +-
+ ui/src/kit/tokens/tokens.css                       | 195 ++++++++++++---------
+ ui/src/screens/pages/packs/PacksPage.tsx           |   9 +-
+ ui/src/screens/pages/settings/SettingsPage.tsx     |   4 +-
+ 23 files changed, 324 insertions(+), 136 deletions(-)
+
+untracked in ui/: 
+?? ui/src/tests/u017_no_raw_colors.test.ts
+
+=== grep: layout and animation properties in the + / - lines of every changed *.css except tokens.css (only lines that name such a property)
++  display: flex;
++  align-items: flex-start;
++  gap: var(--space-sm);
++  display: flex;
++  align-items: center;
++  min-block-size: 1lh;
++  position: fixed;
++  z-index: -1;
++  inset: 0;
+
+=== the same grep for tokens.css (lengths/durations that changed)
++  --base-border-3: 3px;
+-  --base-switch-off-edge: #8a92a0;
++  --border-width-rule: var(--base-border-3);
+-  --color-switch-edge: var(--base-switch-off-edge);

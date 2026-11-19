@@ -2,14 +2,21 @@
   max-width: var(--size-content-max);
   margin: var(--space-lg) auto;
   padding: var(--space-lg);
-  background: var(--color-surface-danger);
-  color: var(--color-text-danger);
-  border: var(--border-width-md) solid currentcolor;
+  border: var(--border-width-md) solid transparent;
   border-radius: var(--radius-md);
+  background:
+    linear-gradient(var(--color-surface-input), var(--color-surface-input)) padding-box,
+    var(--rim-strong) border-box;
+  box-shadow:
+    inset var(--border-width-rule) 0 0 0 var(--color-text-danger),
+    inset 0 var(--border-width-md) 0 var(--color-edge-highlight),
+    var(--shadow-frame);
+  color: var(--color-text);
 }
 
 .title {
   margin: 0 0 var(--space-sm);
+  color: var(--color-text-danger);
   font-size: var(--font-size-lg);
 }
 

@@ -1,0 +1,32 @@
+/* Warm Codex: role-token override on top of the real tokens.css (Phase B would write the --base-* tier instead) */
+:root {
+  --color-surface: #16110d;
+  --color-surface-nav: #1c1611;
+  --color-surface-card: #241c15;
+  --color-surface-panel: #241c15;
+  --color-surface-raised: #2a2118;
+  --color-surface-input: #110d09;
+  --color-surface-control: #30251b;
+  --color-surface-control-hover: #3b2d21;
+  --color-surface-selected: #3a2c1f;
+  --color-surface-list: #241c15;
+  --color-border: #44372b;
+  --color-border-strong: #8a7154;
+  --color-text: #f3e9d8;
+  --color-text-strong: #fff8ea;
+  --color-text-muted: #d0c0a8;
+  --color-text-dim: #ae9c82;
+  --color-accent: #d9a05b;
+  --color-on-accent: #1c1208;
+  --color-accent-text: #ecbb7c;
+  --color-focus: #f2c88f;
+  --color-segment-selected: #5a3f24;
+  --color-surface-option-selected: #5a3f24;
+  --color-surface-disabled: #3a3026;
+  --color-text-warning: #ffb074;
+  --color-surface-warning: #2f1d12;
+  --color-text-danger: #ffa79c;
+  --color-surface-danger: #3d1713;
+  --color-text-ok: #93d89c;
+  --color-surface-ok: #16301a;
+}

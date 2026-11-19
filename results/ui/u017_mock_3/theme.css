@@ -1,0 +1,32 @@
+/* Deep Teal Ledger: role-token override on top of the real tokens.css (Phase B would write the --base-* tier instead) */
+:root {
+  --color-surface: #0a1618;
+  --color-surface-nav: #0e1d20;
+  --color-surface-card: #12262a;
+  --color-surface-panel: #12262a;
+  --color-surface-raised: #153035;
+  --color-surface-input: #081214;
+  --color-surface-control: #1a3a40;
+  --color-surface-control-hover: #234a52;
+  --color-surface-selected: #1f4249;
+  --color-surface-list: #12262a;
+  --color-border: #24474d;
+  --color-border-strong: #4a8791;
+  --color-text: #e9f5f4;
+  --color-text-strong: #ffffff;
+  --color-text-muted: #b3d2d0;
+  --color-text-dim: #93b6b4;
+  --color-accent: #3fd0bd;
+  --color-on-accent: #04201d;
+  --color-accent-text: #7de6d6;
+  --color-focus: #9ff0e3;
+  --color-segment-selected: #1f5a5c;
+  --color-surface-option-selected: #1f5a5c;
+  --color-surface-disabled: #1f3a3f;
+  --color-text-warning: #ffb074;
+  --color-surface-warning: #2a2014;
+  --color-text-danger: #ffa3a3;
+  --color-surface-danger: #3d1a1c;
+  --color-text-ok: #6fe0a8;
+  --color-surface-ok: #0f3024;
+}

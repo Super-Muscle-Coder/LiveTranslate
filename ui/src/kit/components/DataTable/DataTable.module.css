@@ -1,8 +1,23 @@
 .scroll {
+  --rim-use: var(--rim-mid);
+
   overflow-x: auto;
-  border: var(--border-width-md) solid var(--color-border);
+  border: var(--border-width-md) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background:
+    linear-gradient(var(--color-surface-raised), var(--color-surface-raised)) padding-box,
+    var(--rim-use) border-box;
+  box-shadow:
+    inset 0 var(--border-width-md) 0 var(--color-edge-highlight),
+    var(--shadow-frame);
+}
+
+.rimStrong {
+  --rim-use: var(--rim-strong);
+}
+
+.rimSoft {
+  --rim-use: var(--rim-soft);
 }
 
 .table {
@@ -22,7 +37,7 @@
 .rowHead,
 .cell {
   padding: var(--space-sm) var(--space-md);
-  border-top: var(--border-width-md) solid var(--color-border);
+  border-top: var(--border-width-md) solid var(--color-line-rule);
   text-align: start;
   vertical-align: top;
 }

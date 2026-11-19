@@ -1,0 +1,32 @@
+/* Baseline (current): role-token override on top of the real tokens.css (Phase B would write the --base-* tier instead) */
+:root {
+  --color-surface: #0f1115;
+  --color-surface-nav: #14171c;
+  --color-surface-card: #171a20;
+  --color-surface-panel: #12151a;
+  --color-surface-raised: #171a20;
+  --color-surface-input: #0f1115;
+  --color-surface-control: #1c2028;
+  --color-surface-control-hover: #232833;
+  --color-surface-selected: #1f2530;
+  --color-surface-list: #171a20;
+  --color-border: #262b34;
+  --color-border-strong: #343a45;
+  --color-text: #f4f5f7;
+  --color-text-strong: #ffffff;
+  --color-text-muted: #a9b0bc;
+  --color-text-dim: #8a92a0;
+  --color-accent: #5b9bff;
+  --color-on-accent: #0b1324;
+  --color-accent-text: #8db8ff;
+  --color-focus: #8db8ff;
+  --color-segment-selected: #22304a;
+  --color-surface-option-selected: #22304a;
+  --color-surface-disabled: #2a303b;
+  --color-text-warning: #ffb074;
+  --color-surface-warning: #2a1f15;
+  --color-text-danger: #ffa3a3;
+  --color-surface-danger: #3d1414;
+  --color-text-ok: #5fd39a;
+  --color-surface-ok: #12301a;
+}

@@ -23,6 +23,9 @@ export type IconName =
   | 'sun'
   | 'trash'
   | 'subtitles'
+  | 'info'
+  | 'success'
+  | 'error'
 
 export type IconProps = {
   name: IconName
@@ -154,6 +157,28 @@ function Shape({ name }: { name: IconName }) {
         <>
           <rect x="3" y="5" width="18" height="14" rx="3" />
           <path d="M7 11h4M13 11h4M7 15h7" />
+        </>
+      )
+    case 'info':
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5" />
+          <path d="M12 8h.01" />
+        </>
+      )
+    case 'success':
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12.5l3 3 5-6" />
+        </>
+      )
+    case 'error':
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 9l6 6M15 9l-6 6" />
         </>
       )
     default: {

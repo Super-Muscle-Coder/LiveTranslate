@@ -1,7 +1,12 @@
 .details {
-  border: var(--border-width-md) solid var(--color-border);
+  border: var(--border-width-md) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background:
+    linear-gradient(var(--color-surface-raised), var(--color-surface-raised)) padding-box,
+    var(--rim-soft) border-box;
+  box-shadow:
+    inset 0 var(--border-width-md) 0 var(--color-edge-highlight),
+    var(--shadow-frame);
 }
 
 .summary {
@@ -18,5 +23,5 @@
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md) var(--space-md);
-  border-top: var(--border-width-md) solid var(--color-border);
+  border-top: var(--border-width-md) solid var(--color-line-rule);
 }

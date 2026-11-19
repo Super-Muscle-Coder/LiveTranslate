@@ -89,7 +89,7 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
         />
       ) : null}
       <CardRow>
-        <Card id="language" title={t('settings.language')}>
+        <Card id="language" title={t('settings.language')} rim="strong">
           <SegmentedControl
             label={t('settings.language')}
             options={languageOptions}
@@ -135,7 +135,7 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
       </CardRow>
       {/* U-006d T5: the preview has a row of its own, so large type has the whole width and does not squeeze the other cards */}
       <CardRow>
-        <Card id="preview" title={t('settings.preview')}>
+        <Card id="preview" title={t('settings.preview')} rim="soft">
           <PreviewFrame>
             <ThemeScope theme={view.theme}>
               <SubtitleStage label={t('settings.preview_label')} scale={percent / control.percentScale} fit>

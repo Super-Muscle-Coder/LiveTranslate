@@ -1,0 +1,48 @@
+/* Mock-only structural CSS: mirrors the colour/border/radius rules of the real component CSS (Panel, Card, SideNav, Select, Button, TurnCard, Notice, StatusBadge). */
+html,body{margin:0;height:100%}
+body{background:var(--color-surface);color:var(--color-text);font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.5}
+*{box-sizing:border-box}
+.shell{display:flex;min-height:100vh;position:relative}
+.nav{width:220px;flex:none;padding:24px 16px;background:var(--color-surface-nav);border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:4px;position:relative}
+.nav h1{font-size:18px;font-weight:600;margin:0;text-align:center;padding:4px 0 20px}
+.item{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--color-text-muted);font-weight:500;position:relative}
+.item.active{background:var(--color-surface-selected);color:var(--color-text-strong)}
+.item i{width:16px;height:16px;border-radius:4px;background:var(--color-text-dim);opacity:.8}
+.item.active i{background:var(--color-accent-text)}
+.main{flex:1;min-width:0;padding:52px 40px 40px;display:flex;flex-direction:column;gap:16px;position:relative}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.select{flex:1 1 220px;min-height:44px;display:flex;align-items:center;padding:0 12px 0 16px;border:1px solid var(--color-border-strong);border-radius:10px;background:var(--color-surface-input);color:var(--color-text)}
+.btn{min-height:44px;padding:8px 24px;border-radius:10px;border:1px solid transparent;font-weight:600;display:inline-flex;align-items:center;font-size:15px}
+.btn.primary{background:var(--color-accent);color:var(--color-on-accent)}
+.btn.ghost{border-color:var(--color-border-strong);background:var(--color-surface-control);color:var(--color-text);font-weight:500;font-size:14px}
+.btn.stop{border-color:var(--color-text-warning);color:var(--color-text-warning)}
+.dots{flex:1 1 80px;height:6px;background:radial-gradient(circle,var(--color-text-dim) 2px,transparent 2.5px) 0 0/10px 6px repeat-x;opacity:.6}
+.card{flex:1 1 300px;padding:20px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-card);display:flex;flex-direction:column;gap:12px;position:relative}
+.card h2{margin:0;font-size:15px;font-weight:600;color:var(--color-text-strong)}
+.label{font-weight:700}
+.card .select{flex:none}
+.row>.card{align-self:flex-start}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-input)}
+.seg span{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;font-weight:500;color:var(--color-text-muted)}
+.seg .on{background:var(--color-segment-selected);color:var(--color-text-strong)}
+.notice{padding:16px;border:1px solid currentColor;border-radius:10px;background:var(--color-surface-warning);color:var(--color-text-warning)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:4px 14px;border:1px solid currentColor;border-radius:10px;font-weight:700;background:var(--color-surface-raised)}
+.chip.ok{background:var(--color-surface-ok);color:var(--color-text-ok)}
+.chip.n{color:var(--color-text-muted)}
+.chip.d{background:var(--color-surface-danger);color:var(--color-text-danger)}
+.panel{display:flex;flex-direction:column;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-panel);overflow:hidden;position:relative;flex:1 1 200px}
+.panel .head{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 8px 20px;border-bottom:1px solid var(--color-border)}
+.panel .head b{font-size:15px;font-weight:600;color:var(--color-text-strong)}
+.panel .head em{font-style:normal;color:var(--color-text-dim);letter-spacing:6px}
+.panel .body{flex:1;padding:16px;background:var(--color-surface-panel);color:var(--color-text)}
+.turn{padding:16px 20px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-raised);display:flex;flex-direction:column;gap:4px;margin-bottom:12px;position:relative}
+.turn .who{font-size:14px;font-weight:500;color:var(--color-text-muted)}
+.turn .src{font-size:28px;font-weight:700;margin:0;line-height:1.5}
+.turn .tr{font-size:24px;display:flex;gap:8px;align-items:baseline;margin:0}
+.turn .tr small{font-size:14px;font-weight:600}
+.l0{color:var(--color-lang-0)}.l1{color:var(--color-lang-1)}.l2{color:var(--color-lang-2)}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.clock{font-variant-numeric:tabular-nums;color:var(--color-text-muted)}
+/* the real light scope, copied from tokens.css, so the subtitle body is the same white as the product's */
+[data-theme='light']{--color-text:#17202a;--color-text-strong:#17202a;--color-text-muted:#4a5560;--color-text-dim:#4a5560;--color-surface-panel:#fff;--color-surface-raised:#fff;--color-border:#d5dbe1;--color-lang-0:#0b4f9c;--color-lang-1:#1b5e20;--color-lang-2:#8a4b00}

@@ -1,0 +1,32 @@
+/* Midnight Study: role-token override on top of the real tokens.css (Phase B would write the --base-* tier instead) */
+:root {
+  --color-surface: #0d0f20;
+  --color-surface-nav: #11142b;
+  --color-surface-card: #171a36;
+  --color-surface-panel: #171a36;
+  --color-surface-raised: #1a1e3d;
+  --color-surface-input: #0a0c1a;
+  --color-surface-control: #20244a;
+  --color-surface-control-hover: #2a2f5c;
+  --color-surface-selected: #262b57;
+  --color-surface-list: #171a36;
+  --color-border: #2f3566;
+  --color-border-strong: #6a72b8;
+  --color-text: #eef0fb;
+  --color-text-strong: #ffffff;
+  --color-text-muted: #bcc1e6;
+  --color-text-dim: #a0a6d6;
+  --color-accent: #f0c05a;
+  --color-on-accent: #1a1405;
+  --color-accent-text: #f4cf7a;
+  --color-focus: #ffd98a;
+  --color-segment-selected: #3a3f86;
+  --color-surface-option-selected: #3a3f86;
+  --color-surface-disabled: #2a2e57;
+  --color-text-warning: #ffae7a;
+  --color-surface-warning: #2b1c1a;
+  --color-text-danger: #ffa3b0;
+  --color-surface-danger: #3a1424;
+  --color-text-ok: #6fdca6;
+  --color-surface-ok: #10302a;
+}

@@ -6,13 +6,15 @@ export type CardProps = {
   title: string
   id: string
   children: ReactNode
+  // how near the card is to the light (the rim of its edge): the first block of a page is 'strong', the lowest 'soft'
+  rim?: 'strong' | 'mid' | 'soft'
 }
 
 // A titled block on the page background. Cards sit in a CardRow and share its width; they wrap when the window is narrow.
-export function Card({ title, id, children }: CardProps) {
+export function Card({ title, id, children, rim = 'mid' }: CardProps) {
   const headingId = `${id}-heading`
   return (
-    <section className={styles.card} aria-labelledby={headingId}>
+    <section className={`${styles.card} ${rim === 'strong' ? styles.rimStrong : rim === 'soft' ? styles.rimSoft : ''}`} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles.title}>
         {title}
       </h2>

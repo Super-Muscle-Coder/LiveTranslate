@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U-017 depth tuner</title>
+<!-- Static, offline. tokens.css is a copy of ui/src/kit/tokens/tokens.css (language colours, light scope). No network, no storage. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.45 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; background: #0b0c0e; color: #e8e8ea; }
+.app { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+.ctl { padding: 14px 16px 40px; border-right: 1px solid #2a2c31; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; background: #141518; }
+.ctl h1 { font-size: 16px; margin: 0 0 4px; }
+.ctl h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9ba0a8; margin: 18px 0 6px; }
+.ctl p.n { color: #9ba0a8; font-size: 12px; margin: 2px 0 8px; }
+.row { display: grid; grid-template-columns: 1fr 52px; gap: 4px 8px; align-items: center; margin: 6px 0; }
+.row label { grid-column: 1 / -1; font-size: 12px; color: #c9ccd2; }
+.row input[type=range] { width: 100%; }
+.row output { font-variant-numeric: tabular-nums; font-size: 12px; text-align: right; color: #e8e8ea; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; background: #23252b; color: #e8e8ea; border: 1px solid #3a3d45; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button.on { border-color: #d9d2bd; background: #34322c; }
+.right { padding: 14px 18px 40px; min-width: 0; }
+.tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.below { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-top: 16px; }
+table.ct { border-collapse: collapse; width: 100%; font-size: 12px; }
+table.ct td, table.ct th { padding: 3px 6px; border-bottom: 1px solid #25272c; text-align: left; }
+table.ct .bad { background: #6b1111; color: #fff; font-weight: 700; }
+table.ct .good { color: #7fd9a4; }
+textarea { width: 100%; height: 330px; background: #0b0c0e; color: #d9d6c9; border: 1px solid #2a2c31; font: 12px/1.4 ui-monospace, Consolas, monospace; }
+.notes { font-size: 12px; color: #9ba0a8; margin-top: 8px; }
+body.shot .ctl, body.shot .tabs, body.shot .below, body.shot .notes { display: none; }
+body.shot .app { display: block; } body.shot .right { padding: 0; }
+
+/* ---------- preview (the product's roles, driven by the controls) ---------- */
+.pv { position: relative; border: 1px solid #2a2c31; overflow: hidden; background: var(--c-page); color: var(--c-text); font-family: 'Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 15px; line-height: 1.5; isolation: isolate; }
+body.shot .pv { border: 0; min-height: 100vh; }
+.pv .shell { display: flex; min-height: 720px; position: relative; background-color: var(--c-page); background-image: radial-gradient(ellipse var(--l-rx) var(--l-ry) at var(--l-x) var(--l-y), var(--l-core) 0%, var(--l-mid) 46%, var(--c-page) 100%); background-attachment: fixed; }
+body.shot .pv .shell { min-height: 100vh; }
+.pv .shell::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--grain); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+.pv .nav, .pv .main { position: relative; z-index: 1; }
+.pv .nav { width: 220px; flex: none; padding: 24px 16px; background: linear-gradient(180deg, var(--c-nav-top), var(--c-nav)); border-right: 1px solid var(--line-border); box-shadow: inset -1px 0 0 var(--line-top-v); display: flex; flex-direction: column; gap: 4px; }
+.pv .nav h1 { font-size: 18px; font-weight: 600; margin: 0; text-align: center; padding: 4px 0 20px; color: var(--c-strong); }
+.pv .item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--c-muted); font-weight: 500; }
+.pv .item i { width: 16px; height: 16px; border-radius: 4px; background: var(--c-dim); }
+.pv .item.active { background: var(--c-card); color: var(--c-strong); box-shadow: inset 0 1px 0 var(--line-top), inset 0 0 0 1px var(--line-border); }
+.pv .item.active i { background: var(--c-acctext); }
+.pv .main { flex: 1; min-width: 0; padding: 52px 40px 40px; display: flex; flex-direction: column; gap: 16px; }
+.pv .row2 { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pv .select { flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; padding: 0 12px 0 16px; border-radius: 10px; background: var(--c-card); color: var(--c-text); border: 1px solid var(--line-control); }
+.pv .btn { min-height: 44px; padding: 8px 24px; border-radius: 10px; border: 1px solid transparent; font-weight: 600; display: inline-flex; align-items: center; font-size: 15px; }
+.pv .btn.primary { background: var(--c-accent); color: var(--c-onaccent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.pv .btn.ghost { background: var(--c-ctrl); color: var(--c-text); border-color: var(--line-control); font-weight: 500; font-size: 14px; box-shadow: inset 0 1px 0 var(--line-top); }
+.pv .btn.stop { border-color: var(--c-warn); color: var(--c-warn); }
+.pv .dots { flex: 1 1 80px; height: 6px; background: radial-gradient(circle, var(--c-dim) 2px, transparent 2.5px) 0 0 / 10px 6px repeat-x; opacity: .6; }
+.pv .card { flex: 1 1 300px; align-self: flex-start; padding: 20px; border: 1px solid var(--line-border); border-radius: 12px; background: linear-gradient(180deg, var(--c-frame-hi), var(--c-frame)); display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .card h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--c-strong); padding-bottom: 8px; border-bottom: 1px solid var(--line-rule); }
+.pv .label { font-weight: 700; }
+.pv .card .select { flex: none; }
+.pv .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border: 1px solid var(--line-control); border-radius: 10px; background: var(--c-card); }
+.pv .seg span { min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--c-muted); }
+.pv .seg .on { background: var(--c-ctrl); color: var(--c-strong); box-shadow: inset 0 1px 0 var(--line-top); }
+.pv .notice { padding: 16px; border: 1px solid currentColor; border-radius: 10px; background: var(--c-warnbg); color: var(--c-warn); }
+.pv .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.pv .chip { padding: 4px 14px; border: 1px solid currentColor; border-radius: 10px; font-weight: 700; background: var(--c-card); }
+.pv .chip.ok { background: var(--c-okbg); color: var(--c-ok); } .pv .chip.n { color: var(--c-muted); } .pv .chip.d { background: var(--c-dangerbg); color: var(--c-danger); }
+.pv .panel { display: flex; flex-direction: column; border: 1px solid var(--line-border); border-radius: 12px; background: var(--c-frame); overflow: hidden; flex: 1 1 200px; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .panel .head { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px 8px 20px; background: linear-gradient(180deg, var(--c-frame-hi), var(--c-frame)); border-bottom: 1px solid var(--line-rule); box-shadow: inset 0 1px 0 var(--line-top); }
+.pv .panel .head b { font-size: 15px; font-weight: 600; color: var(--c-strong); }
+.pv .panel .head em { font-style: normal; color: var(--c-dim); letter-spacing: 6px; }
+.pv .panel .body { flex: 1; padding: 16px; }
+.pv .turn { padding: 16px 20px; border: 1px solid #d5dbe1; border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; box-shadow: 0 1px 2px rgb(23 32 42 / .08); }
+.pv .turn .who { font-size: 14px; font-weight: 500; color: #4a5560; } .pv .turn .src { font-size: 28px; font-weight: 700; margin: 0; line-height: 1.5; color: #17202a; }
+.pv .turn .tr { font-size: 24px; display: flex; gap: 8px; align-items: baseline; margin: 0; } .pv .turn .tr small { font-size: 14px; font-weight: 600; }
+.pv .bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pv .clock { font-variant-numeric: tabular-nums; color: var(--c-muted); }
+.pv .lc { padding: 4px 14px; border: 1px solid currentColor; border-radius: 10px; font-weight: 700; background: var(--c-card); }
+.pv .screen { display: none; flex-direction: column; gap: 16px; flex: 1; }
+.pv[data-screen=session] .s-session, .pv[data-screen=open] .s-open, .pv[data-screen=settings] .s-settings, .pv[data-screen=packs] .s-packs { display: flex; }
+/* Settings and Language packs: same layer mapping (frames = step 2, inputs/segments = step 3, buttons/selected segment = step 4) */
+.pv h2.page { margin: 0; font-size: 20px; font-weight: 600; color: var(--c-strong); }
+.pv .txt { margin: 0; color: var(--c-muted); }
+.pv .txt.body { color: var(--c-text); }
+.pv .cols { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.pv .cols > .card { flex: 1 1 340px; }
+.pv .sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.pv .sw .tr2 { width: 48px; height: 28px; border-radius: 14px; background: var(--c-ctrl); border: 1px solid var(--line-control); position: relative; flex: none; }
+.pv .sw .tr2::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--c-muted); }
+.pv .sw .tr2.on { background: var(--c-accent); border-color: transparent; }
+.pv .sw .tr2.on::after { left: 22px; background: var(--c-onaccent); }
+.pv .slider { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.pv .slider .rail { flex: 1; height: 6px; border-radius: 3px; background: var(--c-ctrl); border: 1px solid var(--line-control); position: relative; }
+.pv .slider .rail::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 45%; border-radius: 3px; background: var(--c-accent); }
+.pv .slider .rail::after { content: ""; position: absolute; left: 45%; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--c-strong); }
+.pv .slider b { min-width: 48px; text-align: right; font-weight: 600; }
+.pv .disc { border: 1px solid var(--line-border); border-radius: 10px; background: var(--c-frame); box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .disc > .sum { padding: 12px 16px; color: var(--c-acctext); font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.pv .disc > .sum::before { content: "\25B8"; color: var(--c-dim); }
+.pv .disc.open > .sum::before { content: "\25BE"; }
+.pv .disc.open { padding-bottom: 16px; }
+.pv .disc .in { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.pv .disc .disc { background: var(--c-card); }
+.pv table.dt { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line-border); border-radius: 10px; overflow: hidden; background: var(--c-frame); font-size: 13.5px; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv table.dt th { text-align: left; padding: 8px 10px; background: var(--c-card); color: var(--c-muted); font-weight: 600; border-bottom: 1px solid var(--line-rule); }
+.pv table.dt td { padding: 10px; border-bottom: 1px solid var(--line-rule); color: var(--c-text); vertical-align: middle; }
+.pv table.dt tr:last-child td { border-bottom: 0; }
+.pv table.dt td.m { color: var(--c-muted); }
+.pv .btn.sm { min-height: 36px; padding: 4px 14px; font-size: 13px; }
+.pv .prog { display: flex; flex-direction: column; gap: 6px; }
+.pv .prog .rail2 { height: 8px; border-radius: 4px; background: var(--c-card); border: 1px solid var(--line-control); overflow: hidden; }
+.pv .prog .rail2 i { display: block; height: 100%; width: 62%; background: var(--c-accent); }
+.pv .scrolltxt { max-height: 110px; overflow: hidden; padding: 10px 12px; border: 1px solid var(--line-control); border-radius: 10px; background: var(--c-card); color: var(--c-muted); font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
+.pv .sec { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--c-strong); padding-bottom: 6px; border-bottom: 1px solid var(--line-rule); }
+.pv .stage { padding: 16px; border: 1px solid var(--line-border); border-radius: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.pv .stage p { margin: 0; color: #17202a; font-size: 24px; font-weight: 700; } .pv .stage small { color: #4a5560; font-size: 15px; }
+.pv [data-theme='light'] { --c-text: #17202a; --c-strong: #17202a; --c-muted: #4a5560; --c-dim: #4a5560; color: #17202a; background: #fff; }
+
+/* ---- status elements: one component, three styles (a tinted fill / b card + left rule + icon / c dot + icon only). No animation. ---- */
+.pv .st { --m: none; display: flex; align-items: center; gap: 10px; border-radius: 10px; }
+.pv .st .ic { width: 18px; height: 18px; flex: none; background: var(--k); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.pv .st[data-k=info] { --k: var(--st-info); --kb: var(--st-info-bg); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7.1 4.2h1.8V6H7.1zm0 3h1.8v4.6H7.1z'/></svg>"); }
+.pv .st[data-k=ok] { --k: var(--st-ok); --kb: var(--st-ok-bg); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7 10.6 4.4 8l1-1L7 8.6l3.6-3.6 1 1z'/></svg>"); }
+.pv .st[data-k=warn] { --k: var(--st-warn); --kb: var(--st-warn-bg); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1.5 15 14H1zM7.1 6h1.8v4H7.1zm0 5h1.8v1.8H7.1z'/></svg>"); }
+.pv .st[data-k=err] { --k: var(--st-err); --kb: var(--st-err-bg); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.3 6.3l1-1L8 7l1.7-1.7 1 1L9 8l1.7 1.7-1 1L8 9l-1.7 1.7-1-1L7 8z'/></svg>"); }
+.pv .st.box { padding: 14px 16px; }
+.pv .st.chipx { display: inline-flex; padding: 1px 10px; font-weight: 700; font-size: 13px; gap: 6px; }
+.pv .st.chipx .ic { width: 14px; height: 14px; }
+.pv .btn.st { min-height: 44px; padding: 8px 20px; font-weight: 600; font-size: 15px; display: inline-flex; }
+.pv[data-sty=a] .st { background: var(--kb); color: var(--k); border: 1px solid var(--k); }
+.pv[data-sty=a] .btn.st { background: transparent; }
+.pv[data-sty=b] .st { background: var(--c-card); color: var(--c-text); border: 1px solid var(--line-border); box-shadow: inset 3px 0 0 var(--k), inset 0 1px 0 var(--line-top); }
+.pv[data-sty=b] .st.box { padding-left: 20px; }
+.pv[data-sty=b] .st.chipx { padding-left: 12px; }
+.pv[data-sty=c] .st { background: none; color: var(--c-text); border: 0; box-shadow: none; padding: 2px 0; }
+.pv[data-sty=c] .st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k); flex: none; }
+.pv[data-sty=c] .btn.st { padding: 8px 4px; }
+.pv .prog .rail2 { border-color: rgb(244 238 224 / calc(var(--ctl-a) + 0.1)); background: var(--c-card); } .pv .prog .rail2 i { background: var(--st-info); }
+.sty { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.pv[data-sty=a] .st.box { box-shadow: var(--shadow-frame); }
+.pv[data-sty=b] .st.box { box-shadow: inset 3px 0 0 var(--k), inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv { --rim-grad: linear-gradient(180deg, var(--line-border), var(--line-border)); }
+.pv .card { border-color: transparent; background: linear-gradient(180deg, var(--c-frame-hi), var(--c-frame)) padding-box, var(--rim-grad) border-box; }
+.pv .panel, .pv .disc, .pv table.dt { border-color: transparent; background: linear-gradient(var(--c-frame), var(--c-frame)) padding-box, var(--rim-grad) border-box; }
+.pv[data-sty=b] .st.box { border-color: transparent; background: linear-gradient(var(--c-card), var(--c-card)) padding-box, var(--rim-grad) border-box; }
+.pv .disc .disc { background: linear-gradient(var(--c-card), var(--c-card)) padding-box, var(--rim-grad) border-box; }
+.pv .select, .pv .seg { box-shadow: inset 0 1px 0 var(--line-top-v); }
+.l0 { color: #0b4f9c; } .l1 { color: #1b5e20; } .l2 { color: #8a4b00; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="ctl">
+    <h1>Depth tuner (U-017 A2)</h1>
+    <p class="n">Smoke black → navy steps → ivory lines. Static page, offline, nothing stored. Presets are approximations of the measured references (see <code>u017_refs.md</code>); "Owner's taste" is the starting point. Subtitle body stays white; language colours unchanged.</p>
+    <h2>Presets</h2><div class="presets" id="presets"></div>
+    <h2>Smoke black (page, gaps)</h2><div id="g-smoke"></div>
+    <h2>Navy ladder</h2><div id="g-navy"></div>
+    <h2>Ivory lines (alpha)</h2><div id="g-line"></div>
+    <h2>Atmosphere</h2><div id="g-atm"></div>
+    <h2>Accent (primary button; no neon)</h2><div id="g-acc"></div>
+    <h2>Status colours (no animation)</h2><div id="g-st"></div><div class="n" style="font-size:12px;color:#9ba0a8">Style of warning / error / success / info elements:</div><div class="sty" id="sty"></div>
+    <h2>Share</h2><button id="copyLink">Show link with values</button>
+    <p class="n" id="linkOut"></p>
+  </aside>
+  <main class="right">
+    <div class="tabs"><button data-s="session" class="on">Session · conversation, 3 lanes</button><button data-s="open">Open session</button><button data-s="settings">Settings</button><button data-s="packs">Language packs</button></div>
+    <div class="pv" id="pv" data-screen="session">
+      <div class="shell">
+        <div class="nav"><h1>Live Translate</h1><div class="item active"><i></i>Open session</div><div class="item"><i></i>Settings</div></div>
+        <div class="main">
+          <div class="screen s-session">
+            <div class="bar"><div class="row2"><div class="select" style="flex:none;min-width:230px">System default microphone</div><div class="dots" style="width:90px;flex:none"></div></div>
+              <div class="row2"><span class="lc" style="color:var(--color-lang-0)">vi</span><span class="lc" style="color:var(--color-lang-1)">en</span><span class="lc" style="color:var(--color-lang-2)">ru</span><span class="clock">00:12:48</span><span class="btn st" data-k="warn"><i class="ic"></i>Stop</span></div></div>
+            <div class="panel"><div class="head"><b>Subtitles</b><em>&#9633; &#9633;</em></div><div class="body" data-theme="light">
+              <div class="turn"><span class="who">Speaker 1 &middot; vi</span><p class="src">Hôm nay chúng ta sẽ nói về lịch sử của bản dịch trực tiếp.</p>
+                <p class="tr l1"><small>en</small>Today we will talk about the history of live translation.</p><p class="tr l2"><small>ru</small>Сегодня мы поговорим об истории синхронного перевода.</p></div>
+              <div class="turn"><span class="who">Speaker 2 &middot; en</span><p class="src">That sounds great, please go on.</p>
+                <p class="tr l0"><small>vi</small>Nghe hay đấy, xin hãy tiếp tục.</p><p class="tr l2"><small>ru</small>Звучит отлично, продолжайте.</p></div>
+            </div></div>
+          </div>
+          <div class="screen s-settings">
+            <h2 class="page">Settings</h2>
+            <div class="cols">
+              <div class="card"><h2>Recording text for measurement</h2>
+                <p class="txt">Off for normal use: no recognised text or translation is written to the log on this computer.</p>
+                <div class="sw"><span>Record text for measurement</span><span class="tr2"></span></div></div>
+              <div class="card"><h2>Ngôn ngữ / Language</h2>
+                <div class="seg"><span class="on">Tiếng Việt</span><span>English</span><span>Русский</span></div>
+                <p class="txt">The language of the application interface. It does not change the languages of a session.</p></div>
+            </div>
+            <div class="cols">
+              <div class="card"><h2>Subtitles</h2>
+                <div class="label">Text size</div><div class="slider"><div class="rail"></div><b>125 %</b></div>
+                <div class="label">Subtitle panel color</div><div class="seg"><span>System</span><span>Dark</span><span class="on">Light</span></div>
+                <div class="sw"><span>Show the original sentence (one-way)</span><span class="tr2 on"></span></div></div>
+              <div class="card"><h2>Support</h2>
+                <p class="txt">Saves a file with the state of this computer and the application (versions, packs, last errors) that you can send to the developer. It holds no audio and no text.</p>
+                <div><span class="btn ghost">Save the support file</span></div></div>
+            </div>
+            <div class="card" style="flex:none;align-self:stretch"><h2>Preview</h2>
+              <div class="stage"><small>Xin chào, đây là bản xem trước.</small><p>Hello, this is a preview.</p></div></div>
+            <div class="disc"><div class="sum">Advanced</div></div>
+          </div>
+          <div class="screen s-packs">
+            <h2 class="page">Language packs</h2>
+            <p class="txt">Each pack is a model that runs on this computer (speech recognition, translation). Add a pack as a .zip file; the languages on the Open session page come from the packs installed.</p>
+            <div class="row2"><span class="btn primary">Add a pack</span><span class="btn ghost">Check the packs</span></div>
+            <div class="prog"><span class="txt body" style="font-size:13px">Adding mt-opus-en-ru-1.0.0.zip · 62 %</span><div class="rail2"><i></i></div></div>
+            <table class="dt"><tr><th>Pack</th><th>Type</th><th>Languages and directions</th><th>Size</th><th>Status</th><th>License</th><th>Actions</th></tr>
+              <tr><td>asr-vi-zipformer 1.0.0</td><td class="m">Recognition</td><td class="m">vi</td><td class="m">77 MB</td><td><span class="st chipx" data-k="ok"><i class="ic"></i>Intact</span></td><td class="m">CC-BY-NC 4.0</td><td><span class="btn ghost sm">Remove</span></td></tr>
+              <tr><td>asr-en-parakeet 1.0.0</td><td class="m">Recognition</td><td class="m">en</td><td class="m">661 MB</td><td><span class="st chipx" data-k="ok"><i class="ic"></i>Intact</span></td><td class="m">CC-BY 4.0</td><td><span class="btn ghost sm">Remove</span></td></tr>
+              <tr><td>mt-envit5 1.1.0</td><td class="m">Translation</td><td class="m">en ↔ vi</td><td class="m">278 MB</td><td><span class="st chipx" data-k="err"><i class="ic"></i>Damaged</span></td><td class="m">MIT</td><td><span class="btn ghost sm">Remove</span></td></tr>
+              <tr><td>asr-ru-vosk 1.0.0</td><td class="m">Recognition</td><td class="m">ru</td><td class="m">72 MB</td><td><span class="st chipx" data-k="ok"><i class="ic"></i>Intact</span></td><td class="m">Apache-2.0</td><td><span class="btn ghost sm">Remove</span></td></tr></table>
+            <div class="st box" data-k="err"><i class="ic"></i><span>1 pack is damaged. Remove it and add it again.</span></div>
+            <h3 class="sec">Licenses</h3>
+            <div class="disc open"><div class="sum">envit5 · MIT · mt-envit5</div><div class="in"><p class="txt">Source: the upstream model repository, see the pack.</p><div class="scrolltxt">MIT License — Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software…</div></div></div>
+            <div class="disc"><div class="sum">Zipformer · CC-BY-NC 4.0 · asr-vi-zipformer</div></div>
+          </div>
+          <div class="screen s-open">
+            <div class="st box" data-k="err"><i class="ic"></i><span>The microphone is blocked. Allow access in the browser settings, then press Test microphone.</span></div>
+            <div class="st box" data-k="warn"><i class="ic"></i><span>Disconnected from the engine. Trying to reconnect…</span></div>
+            <div class="row2"><div class="select">System default microphone</div><span class="btn ghost">Test microphone</span><div class="dots"></div><span class="btn primary">Start</span></div>
+            <div class="row2"><div class="card"><h2>Languages</h2><div class="label">Session</div><div class="seg"><span class="on">One-way</span><span>Conversation</span></div><div class="select">Vietnamese</div><div class="select">English</div></div>
+              <div class="card"><h2>Status</h2><div class="chips"><span class="st chipx" data-k="ok"><i class="ic"></i>Ready</span><span class="st chipx" data-k="info"><i class="ic"></i>Idle</span><span class="st chipx" data-k="err"><i class="ic"></i>Mic blocked</span></div><div class="st box" data-k="warn"><i class="ic"></i><span>Please allow microphone access in the browser settings.</span></div></div></div>
+            <div class="panel"><div class="head"><b>Subtitles</b><em>&#9633; &#9633;</em></div><div class="body" data-theme="light" style="display:flex;align-items:center;justify-content:center;color:#5d6670">No subtitles yet</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="below">
+      <div><h2 style="font-size:13px;margin:0 0 6px">Contrast (WCAG 2.1 AA) — live</h2><table class="ct" id="ct"></table><div class="notes" id="ctNote"></div></div>
+      <div><h2 style="font-size:13px;margin:0 0 6px">Export (token values as text)</h2><textarea id="out" readonly></textarea></div>
+    </div>
+    <p class="notes">Layer map: page and gaps = smoke · sidebar = navy step 1 · content frames (panel, cards) = step 2 · inputs, segmented control = step 3 · raised controls (buttons, selected segment) = step 4 (with 3 steps: step 3 + ⅔ gap). Lines are ivory at the alpha you set, drawn as 1px borders and <code>inset</code> shadows only, so nothing changes size.</p>
+  </main>
+</div>
+<script>
+(() => {
+  // ---------- colour maths (OKLCH <-> sRGB) ----------
+  const toLin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const toSrgb = x => x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+  function oklchToRgb(L, C, h) { // returns [r,g,b] 0..255, chroma reduced until in gamut
+    for (let k = 0; k < 40; k++) {
+      const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+      const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+      const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, bl = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+      if ([r, g, bl].every(v => v >= -0.0005 && v <= 1.0005)) return [r, g, bl].map(v => Math.round(255 * toSrgb(Math.min(1, Math.max(0, v)))));
+      C *= 0.93;
+    }
+    return [0, 0, 0];
+  }
+  const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  const lumOf = c => { const [r, g, b] = c.map(v => toLin(v / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { let x = lumOf(a), y = lumOf(b); if (x < y) [x, y] = [y, x]; return (x + 0.05) / (y + 0.05); };
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t)); // t of b over a
+  const IV = [244, 238, 224]; // ivory
+
+  // ---------- controls ----------
+  const DEF = { sL: 0.15, sC: 0.006, sH: 70, nH: 258, nC: 0.034, n: 4, st: 0.205, gap: 0.034, top: 0.10, bor: 0.13, rul: 0.09, ctl: 0.42, li: 1, lr: 0.95, lx: 54, ly: -8, rim: 0.42, grn: 0.3, shd: 0.8, aC: 0.07, aL: 0.78, stC: 0.05, erC: 0.075, stL: 0.78, sty: 'b' };
+  const ST_DEF = { li: 0, lr: 0.9, lx: 50, ly: -5, rim: 0.12, stC: 0.05, erC: 0.075, stL: 0.78, sty: 'b' };
+  const SPEC = {
+    'g-smoke': [['sL', 'Lightness L', 0.08, 0.26, 0.005], ['sC', 'Chroma', 0, 0.03, 0.001], ['sH', 'Hue °', 0, 360, 1]],
+    'g-navy': [['nH', 'Hue °', 200, 300, 1], ['nC', 'Chroma', 0, 0.08, 0.001], ['n', 'Surface steps (3–4)', 3, 4, 1], ['st', 'First step lightness L', 0.14, 0.34, 0.005], ['gap', 'Lightness gap per step', 0.01, 0.07, 0.001]],
+    'g-line': [['top', 'Top-edge highlight alpha', 0, 0.3, 0.005], ['bor', 'Frame border alpha', 0, 0.4, 0.005], ['rul', 'Rule alpha (headers, titles)', 0, 0.3, 0.005], ['ctl', 'Control outline alpha (inputs, ghost button)', 0.1, 0.8, 0.01]],
+    'g-atm': [['li', 'Light intensity (core brightness)', 0, 1.5, 0.01], ['lr', 'Light radius / spread (× viewport width)', 0.4, 1.4, 0.01], ['lx', 'Light position x (% of viewport)', 20, 80, 1], ['ly', 'Light position y (% of viewport; negative = above the window)', -40, 40, 1], ['rim', 'Rim light: top-edge brightness of blocks', 0, 0.8, 0.01], ['grn', 'Grain strength', 0, 0.6, 0.01], ['shd', 'Cast-shadow strength (large blocks only; follows the light)', 0, 1, 0.01]],
+    'g-st': [['stC', 'Chroma: info, success, warning', 0, 0.16, 0.002], ['erC', 'Chroma: error (own slider)', 0, 0.2, 0.002], ['stL', 'Status lightness L (icon, rule, text)', 0.6, 0.9, 0.005]],
+    'g-acc': [['aL', 'Accent lightness L', 0.6, 0.88, 0.005], ['aC', 'Accent chroma (keep low)', 0, 0.14, 0.002]]
+  };
+  const PRESETS = {
+    "Owner's taste": DEF,
+    'GitHub dark': { sL: 0.104, sC: 0.019, sH: 248, nH: 256, nC: 0.018, n: 4, st: 0.176, gap: 0.046, top: 0.04, bor: 0.2, rul: 0.14, ctl: 0.46, vig: 0, grn: 0, shd: 0, aC: 0.09, aL: 0.76 },
+    'MDN dark': { sL: 0.213, sC: 0.004, sH: 264, nH: 250, nC: 0.006, n: 3, st: 0.258, gap: 0.025, top: 0, bor: 0.2, rul: 0.12, ctl: 0.45, vig: 0, grn: 0, shd: 0, aC: 0.09, aL: 0.76 },
+    'Microsoft Learn dark': { sL: 0.205, sC: 0, sH: 90, nH: 90, nC: 0, n: 4, st: 0.239, gap: 0.02, top: 0, bor: 0.16, rul: 0.1, ctl: 0.45, vig: 0, grn: 0, shd: 0.5, aC: 0.08, aL: 0.78 },
+    'Linear dark': { sL: 0.139, sC: 0.003, sH: 246, nH: 248, nC: 0.003, n: 3, st: 0.177, gap: 0.02, top: 0.05, bor: 0.08, rul: 0.05, ctl: 0.4, vig: 0.3, grn: 0, shd: 0.5, aC: 0.09, aL: 0.76 },
+    'Obsidian dark': { sL: 0.173, sC: 0, sH: 90, nH: 90, nC: 0, n: 3, st: 0.24, gap: 0.03, top: 0.09, bor: 0.1, rul: 0.08, ctl: 0.4, vig: 0, grn: 0, shd: 0.5, aC: 0.07, aL: 0.78 },
+    'VS Code docs dark': { sL: 0.172, sC: 0.01, sH: 256, nH: 256, nC: 0.01, n: 3, st: 0.2, gap: 0.03, top: 0.08, bor: 0.12, rul: 0.1, ctl: 0.4, vig: 0, grn: 0, shd: 0.6, aC: 0.09, aL: 0.76 }
+  };
+  let V = { ...DEF }, current = "Owner's taste";
+  const inputs = {};
+  for (const [gid, rows] of Object.entries(SPEC)) {
+    const box = document.getElementById(gid);
+    for (const [k, label, min, max, step] of rows) {
+      const d = document.createElement('div'); d.className = 'row';
+      d.innerHTML = `<label for="i-${k}">${label}</label><input type="range" id="i-${k}" min="${min}" max="${max}" step="${step}"><output id="o-${k}"></output>`;
+      box.appendChild(d); inputs[k] = d.querySelector('input');
+      inputs[k].addEventListener('input', () => { V[k] = parseFloat(inputs[k].value); current = ''; render(); });
+    }
+  }
+  const pbox = document.getElementById('presets');
+  for (const name of Object.keys(PRESETS)) { const b = document.createElement('button'); b.textContent = name; b.dataset.p = name; b.onclick = () => { V = { ...ST_DEF, ...PRESETS[name], sty: V.sty }; current = name; render(); }; pbox.appendChild(b); }
+
+  const STY = { a: '(a) tinted fill', b: '(b) card + left rule + icon', c: '(c) dot + icon only' };
+  const sbox = document.getElementById('sty');
+  for (const [k, label] of Object.entries(STY)) { const b = document.createElement('button'); b.textContent = label; b.dataset.sty = k; b.onclick = () => { V.sty = k; render(); }; sbox.appendChild(b); }
+  // ---------- derive tokens ----------
+  function derive(v) {
+    const page = oklchToRgb(v.sL, v.sC, v.sH);
+    const lad = []; const n = Math.round(v.n);
+    for (let i = 0; i < 4; i++) { const L = v.st + (i < n ? i : n - 1 + (i - n + 1) * 0.66) * v.gap; lad.push(oklchToRgb(Math.min(L, 0.6), v.nC, v.nH)); }
+    const [, frame, card, ctrl] = lad; const nav = oklchToRgb(v.st + 0.017, v.nC, v.nH); // sidebar lifted a little so it stays visibly separate from the smoke-black page
+    const text = IV.map(c => Math.round(c * 0.97 + 255 * 0.03)), strong = [255, 253, 246];
+    const muted = mix(card, text, 0.74), dim = mix(card, text, 0.58);
+    const accent = oklchToRgb(v.aL, v.aC, v.nH), acctext = oklchToRgb(Math.min(0.88, v.aL + 0.08), v.aC, v.nH), onacc = oklchToRgb(0.15, 0.01, v.nH);
+    const focus = mix(page, IV, 0.9);
+    const hi = mix(frame, IV, 0.03); // frame top tone
+    const coreRaw = oklchToRgb(v.sL + v.li * (v.st + 0.10 - v.sL), v.sC + v.li * (v.nC * 1.15 - v.sC), v.li > 0 ? v.nH : v.sH);
+    const lightCore = mix(coreRaw, IV, 0.05 * Math.min(1, v.li)), lightMid = mix(page, lightCore, 0.5);
+    const pageLo = page, pageHi = lightCore, hiWhere = 'light core';
+    const HUE = { info: v.nH, ok: 155, warn: 75, err: 25 };
+    const st = {};
+    for (const k of ['info', 'ok', 'warn', 'err']) { const C = k === 'err' ? v.erC : v.stC; st[k] = { fg: oklchToRgb(v.stL, C, HUE[k]), bg: oklchToRgb(v.st + 1 * v.gap, C * 0.55, HUE[k]) }; }
+    return { st, page, nav, frame, card, ctrl, text, strong, muted, dim, accent, acctext, onacc, focus, hi, navTop: mix(nav, IV, 0.02), lightCore, lightMid, pageLo, pageHi, hiWhere };
+  }
+  const F = { warn: [255, 176, 116], warnbg: [42, 31, 21], danger: [255, 163, 163], dangerbg: [61, 20, 20], ok: [95, 211, 154], okbg: [18, 48, 26] }; // existing status colours, unchanged
+  const rgba = (c, a) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
+
+  function render() {
+    for (const k in inputs) { inputs[k].value = V[k]; document.getElementById('o-' + k).textContent = Number(V[k]).toFixed(k === 'n' || k === 'sH' || k === 'nH' ? 0 : 3).replace(/\.?0+$/, m => m === '.' ? '' : m); }
+    document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.p === current));
+    const t = derive(V), pv = document.getElementById('pv'), s = pv.style;
+    const set = (k, val) => s.setProperty(k, val);
+    set('--c-page', hex(t.page)); set('--c-nav', hex(t.nav)); set('--c-nav-top', hex(t.navTop)); set('--c-frame', hex(t.frame)); set('--c-frame-hi', hex(t.hi));
+    set('--c-card', hex(t.card)); set('--c-ctrl', hex(t.ctrl)); set('--c-text', hex(t.text)); set('--c-strong', hex(t.strong)); set('--c-muted', hex(t.muted)); set('--c-dim', hex(t.dim));
+    set('--c-accent', hex(t.accent)); set('--c-acctext', hex(t.acctext)); set('--c-onaccent', hex(t.onacc)); set('--l-core', hex(t.lightCore)); set('--l-mid', hex(t.lightMid)); set('--l-x', V.lx + '%'); set('--l-y', V.ly + '%'); set('--l-rx', (V.lr * 100) + '%'); set('--l-ry', (V.lr * 115) + '%');
+    set('--c-warn', hex(t.st.warn.fg)); set('--c-warnbg', hex(t.st.warn.bg)); set('--c-danger', hex(t.st.err.fg)); set('--c-dangerbg', hex(t.st.err.bg)); set('--c-ok', hex(t.st.ok.fg)); set('--c-okbg', hex(t.st.ok.bg));
+    set('--line-top', rgba(IV, V.top)); set('--line-top-v', rgba(IV, V.top * 0.6)); set('--line-border', rgba(IV, V.bor)); set('--line-rule', rgba(IV, V.rul)); set('--line-control', rgba(IV, V.ctl)); set('--ctl-a', V.ctl);
+    set('--grain', V.grn);
+    const q = V.shd; set('--sh-a1', 0.35 * q);
+    set('--shadow-frame', `0 1px 1px rgb(0 0 0 / ${0.35 * q}), 0 4px 8px -2px rgb(0 0 0 / ${0.3 * q}), 0 14px 28px -8px rgb(0 0 0 / ${0.35 * q})`);
+    for (const k of ['info', 'ok', 'warn', 'err']) { set('--st-' + k, hex(t.st[k].fg)); set('--st-' + k + '-bg', hex(t.st[k].bg)); }
+    pv.dataset.sty = V.sty; document.querySelectorAll('#sty button').forEach(b => b.classList.toggle('on', b.dataset.sty === V.sty));
+    applyBlocks(); contrast(t); exportTokens(t);
+  }
+  // ---------- rim light and cast shadows follow the light ----------
+  // Each large block gets a rim whose brightness falls with its distance to the light core and a shadow cast away from the light.
+  // The values are set per element (a CSS-only product can approximate this per component: the nearer the top of the window, the brighter the rim).
+  function applyBlocks() {
+    const pv = document.getElementById('pv'), W = window.innerWidth, H = window.innerHeight;
+    const lx = V.lx / 100 * W, ly = V.ly / 100 * H, rx = V.lr * W, ry = V.lr * 1.15 * H, q = V.shd;
+    pv.querySelectorAll('.card, .panel, .disc, table.dt, .st.box').forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const cx = r.left + r.width / 2, d = Math.hypot((cx - lx) / rx, (r.top - ly) / ry), f = Math.max(0.25, Math.min(1, 1.05 - 0.8 * d));
+      const a = V.rim * f, dx = Math.max(-22, Math.min(22, (cx - lx) / W * 60));
+      el.style.setProperty('--rim', f.toFixed(3));
+      el.style.setProperty('--rim-grad', `linear-gradient(180deg, rgb(244 238 224 / ${a.toFixed(3)}) 0%, rgb(244 238 224 / ${(a * 0.32).toFixed(3)}) 45%, rgb(244 238 224 / ${(a * 0.05).toFixed(3)}) 100%)`);
+      el.style.setProperty('--shadow-frame', `${(dx * 0.25).toFixed(1)}px 4px 8px -2px rgb(0 0 0 / ${(0.30 * q).toFixed(3)}), ${(dx * 0.55).toFixed(1)}px 12px 24px -6px rgb(0 0 0 / ${(0.28 * q).toFixed(3)}), ${dx.toFixed(1)}px 26px 56px -12px rgb(0 0 0 / ${(0.32 * q).toFixed(3)})`);
+    });
+  }
+  window.addEventListener('resize', () => applyBlocks()); window.addEventListener('scroll', () => applyBlocks(), true);
+  // ---------- contrast ----------
+  function statusRows(t) {
+    const rows = [], N = { info: 'info', ok: 'success', warn: 'warning', err: 'error' };
+    for (const k of ['info', 'ok', 'warn', 'err']) {
+      const { fg, bg } = t.st[k], n = N[k];
+      if (V.sty === 'a') { rows.push([`${n}: label text on tinted fill`, fg, bg, 4.5], [`${n}: icon / outline vs tinted fill (UI)`, fg, bg, 3]); }
+      else if (V.sty === 'b') { rows.push([`${n}: label text (ivory) on card`, t.text, t.card, 4.5], [`${n}: icon / left rule vs card (UI)`, fg, t.card, 3]); }
+      else { rows.push([`${n}: label text (ivory) on page`, t.text, t.page, 4.5], [`${n}: dot / icon vs page (UI)`, fg, t.page, 3], [`${n}: dot / icon vs frame (UI)`, fg, t.frame, 3]); }
+    }
+    if (V.sty === 'a') rows.push(['Stop button: text on page', t.st.warn.fg, t.page, 4.5], ['Stop button: outline vs page (UI)', t.st.warn.fg, t.page, 3]);
+    return rows;
+  }
+  function contrast(t) {
+    const eff = (a, under) => mix(under, IV, a);
+    const rows = [
+      ['text on page', t.text, t.page, 4.5], ['text on sidebar', t.text, t.nav, 4.5], ['text on frame', t.text, t.frame, 4.5], ['text on card/input', t.text, t.card, 4.5],
+      ['strong on raised control', t.strong, t.ctrl, 4.5], ['muted on page', t.muted, t.page, 4.5], ['muted on sidebar', t.muted, t.nav, 4.5], ['muted on frame', t.muted, t.frame, 4.5], ['muted on card/input', t.muted, t.card, 4.5],
+      ['dim on sidebar', t.dim, t.nav, 4.5], ['dim on frame', t.dim, t.frame, 4.5], ['dim on card/input', t.dim, t.card, 4.5],
+      ['accent text on sidebar', t.acctext, t.nav, 4.5], ['accent text on frame', t.acctext, t.frame, 4.5], ['on-accent on accent (primary button)', t.onacc, t.accent, 4.5],
+      ['sidebar vs page at the darkest point (separation, not WCAG)', t.nav, t.pageLo, 1.1], ['sidebar vs page at the light core (separation, not WCAG)', t.nav, t.pageHi, 1.1],
+      ...statusRows(t),
+      ['table header text (muted on card)', t.muted, t.card, 4.5], ['switch off: knob vs track', t.muted, t.ctrl, 3], ['switch off: track outline vs frame', eff(V.ctl, t.ctrl), t.frame, 3], ['switch on: track vs frame', t.accent, t.frame, 3], ['switch on: knob vs track', t.onacc, t.accent, 3],
+      ['slider: filled part vs rail', t.accent, t.ctrl, 3], ['slider: thumb vs card', t.strong, t.card, 3], ['slider: rail outline vs card', eff(V.ctl, t.ctrl), t.card, 3], ['progress: fill vs track', t.st.info.fg, t.card, 3], ['progress: track outline vs page', eff(Math.min(1, V.ctl + 0.1), t.card), t.page, 3],
+      ['control outline vs card/input fill (UI, 3:1)', eff(V.ctl, t.card), t.card, 3], ['control outline vs frame behind it (UI, 3:1)', eff(V.ctl, t.card), t.frame, 3],
+      ['ghost-button outline vs its fill (UI, 3:1)', eff(V.ctl, t.ctrl), t.ctrl, 3], ['focus ring vs page (UI, 3:1)', t.focus, t.page, 3], ['focus ring vs card/input (UI, 3:1)', t.focus, t.card, 3], ['accent as UI vs frame (3:1)', t.accent, t.frame, 3]
+    ];
+    const rowsX = rows.flatMap(r => r[2] === t.page ? [[r[0] + ' [page: darkest point]', r[1], t.pageLo, r[3]], [r[0] + ' [page: brightest point = ' + t.hiWhere + ']', r[1], t.pageHi, r[3]]] : [r]);
+    const tb = document.getElementById('ct'); let fails = 0;
+    tb.innerHTML = '<tr><th>Pair</th><th>fg</th><th>bg</th><th>ratio</th><th>need</th><th></th></tr>' + rowsX.map(([n, a, b, need]) => {
+      const r = ratio(a, b), ok = r >= need; if (!ok) fails++;
+      return `<tr><td>${n}</td><td>${hex(a)}</td><td>${hex(b)}</td><td>${r.toFixed(2)}</td><td>${need}</td><td class="${ok ? 'good' : 'bad'}">${ok ? 'PASS' : 'FAIL'}</td></tr>`;
+    }).join('');
+    const stepNote = [['page→sidebar', t.page, t.nav], ['sidebar→frame', t.nav, t.frame], ['frame→card', t.frame, t.card], ['card→raised', t.card, t.ctrl]].map(([n, a, b]) => `${n} ${ratio(a, b).toFixed(2)}:1`).join(' · ');
+    document.getElementById('ctNote').innerHTML = `${fails ? `<b style="color:#ff8a8a">${fails} failing pair(s)</b>` : '<span class="good">all pairs pass</span>'}. Surface steps: ${stepNote} (baseline page→card 1.08:1). Fixed, unchanged: white subtitle body 17:1, language colours 6.8–8.0:1 on white.`;
+  }
+  // ---------- export ----------
+  function exportTokens(t) {
+    const L = (n, c) => `  ${n}: ${hex(c)};`, A = (n, a) => `  ${n}: rgb(244 238 224 / ${a});`;
+    const q = V.shd;
+    document.getElementById('out').value = `/* U-017 tuner export — role tokens (existing names kept, new roles marked NEW). Preset basis: ${current || 'custom'} */\n:root {\n` + [
+      L('--color-surface', t.page) + ' /* smoke black: page and gaps */', L('--color-surface-nav', t.nav), L('--color-surface-card', t.frame) + ' /* frame: cards, panel */', L('--color-surface-panel', t.frame), L('--color-surface-raised', t.frame),
+      L('--color-surface-list', t.frame), L('--color-surface-input', t.card), L('--color-surface-selected', t.card), L('--color-surface-control', t.ctrl), L('--color-surface-control-hover', mix(t.ctrl, IV, 0.04)),
+      L('--color-text', t.text), L('--color-text-strong', t.strong), L('--color-text-muted', t.muted), L('--color-text-dim', t.dim),
+      L('--color-accent', t.accent), L('--color-accent-text', t.acctext), L('--color-on-accent', t.onacc), L('--color-focus', t.focus), L('--color-segment-selected', t.ctrl),
+      A('--color-border', V.bor) + ' /* frame border: ivory alpha */', A('--color-border-strong', V.ctl) + ' /* control outline (UI >= 3:1) */',
+      A('--color-line-frame', V.bor) + ' /* NEW */', A('--color-line-rule', V.rul) + ' /* NEW */', A('--color-line-control', V.ctl) + ' /* NEW */', A('--color-edge-highlight', V.top) + ' /* NEW: top-edge inset highlight */',
+      `  --color-surface-frame-hi: ${hex(t.hi)}; /* NEW: top tone of the frame gradient */`, `  --color-light-core: ${hex(t.lightCore)}; /* NEW: core of the page light (intensity ${V.li}) */`, `  --color-light-mid: ${hex(t.lightMid)}; /* NEW: halfway tone of the page light */`, `  --light-position: ${V.lx}% ${V.ly}%; --light-radius: ${(V.lr * 100).toFixed(0)}% ${(V.lr * 115).toFixed(0)}%; /* NEW: ellipse position and radii (viewport), used with background-attachment: fixed */`, `  --rim-alpha: ${V.rim}; /* NEW: top-edge rim of large blocks; scaled 0.25-1 by distance to the light core; fades to 0.32x at 45% height and 0.05x at the bottom */`,
+      L('--color-text-info', t.st.info.fg) + ' /* NEW: status colours (chroma ' + V.stC + ', error ' + V.erC + ', L ' + V.stL + ') */', L('--color-text-ok', t.st.ok.fg), L('--color-text-warning', t.st.warn.fg), L('--color-text-danger', t.st.err.fg),
+      L('--color-surface-info', t.st.info.bg) + ' /* NEW: tinted fill, used by style (a) */', L('--color-surface-ok', t.st.ok.bg), L('--color-surface-warning', t.st.warn.bg), L('--color-surface-danger', t.st.err.bg),
+      `  /* status style chosen: ${STY[V.sty]} */`,
+      `  --opacity-grain: ${V.grn}; /* NEW: grain overlay, CSS/SVG noise */`,
+      `  --shadow-frame: 0 1px 1px rgb(0 0 0 / ${(0.35 * q).toFixed(3)}), 0 4px 8px -2px rgb(0 0 0 / ${(0.3 * q).toFixed(3)}), 0 14px 28px -8px rgb(0 0 0 / ${(0.35 * q).toFixed(3)}); /* NEW: strength ${V.shd} */`
+    ].join('\n') + '\n}\n\n/* raw parameters (paste back into the tuner link): */\n/* ' + JSON.stringify(V) + ' */\n';
+  }
+  // ---------- tabs, link, hash ----------
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.getElementById('pv').dataset.screen = b.dataset.s; applyBlocks(); document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); });
+  document.getElementById('copyLink').onclick = () => { document.getElementById('linkOut').textContent = location.href.split('#')[0] + '#v=' + encodeURIComponent(JSON.stringify(V)); };
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('shot')) document.body.classList.add('shot');
+  if (h.get('screen')) { document.getElementById('pv').dataset.screen = h.get('screen'); document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.s === h.get('screen'))); }
+  if (h.get('preset') && PRESETS[h.get('preset')]) { V = { ...ST_DEF, ...PRESETS[h.get('preset')] }; current = h.get('preset'); }
+  if (h.get('v')) { try { V = { ...DEF, ...JSON.parse(h.get('v')) }; current = ''; } catch (e) { } }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -8,13 +8,15 @@ export type DataTableProps = {
   caption: string
   columns: readonly string[]
   rows: readonly DataTableRow[]
+  // how near the table is to the light (the rim of its edge)
+  rim?: 'strong' | 'mid' | 'soft'
 }
 
 // A read-only table. The first cell of every row is its row header, so a screen reader announces which item a cell
 // belongs to. The scrolling region can take focus, so a narrow window can still be scrolled with the keyboard.
-export function DataTable({ caption, columns, rows }: DataTableProps) {
+export function DataTable({ caption, columns, rows, rim = 'mid' }: DataTableProps) {
   return (
-    <div className={styles.scroll} role="region" aria-label={caption} tabIndex={0}>
+    <div className={`${styles.scroll} ${rim === 'strong' ? styles.rimStrong : rim === 'soft' ? styles.rimSoft : ''}`} role="region" aria-label={caption} tabIndex={0}>
       <table className={styles.table}>
         <caption className={styles.caption}>{caption}</caption>
         <thead>

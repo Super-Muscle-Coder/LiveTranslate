@@ -1,0 +1,46 @@
+{
+ "variant": "e",
+ "label": "r2_2",
+ "window_s": 60.1,
+ "blend_in_page": "normal",
+ "grain_display": "inline",
+ "session_screen_at_start": {
+  "blend": "normal",
+  "bgLayers": 2,
+  "bgAttach": "fixed, fixed",
+  "display": "inline",
+  "opacity": "1",
+  "stop": true,
+  "dialog": false,
+  "lanes": true
+ },
+ "session_screen_at_end": {
+  "stop": true,
+  "dialog": false
+ },
+ "stream_frames_total": 748,
+ "cpu_percent_of_one_core": {
+  "renderer": 39.1,
+  "gpu": 35.6,
+  "browser": 46.6
+ },
+ "process_types": [
+  "browser",
+  "renderer",
+  "GPU",
+  "network.mojom.NetworkService",
+  "storage.mojom.StorageService",
+  "entity_extraction_service.mojom.Extractor",
+  "edge_search_indexer.mojom.SearchIndexerInterfaceBroker"
+ ],
+ "screencast_frames": 1557,
+ "raf_frames": 1565,
+ "raf_fps": 26,
+ "frames_over_32ms": 22,
+ "frames_over_50ms": 0,
+ "longest_gap_ms": 33.4,
+ "p99_gap_ms": 33.3,
+ "reconnect_dialogs": 0,
+ "dialog_visible_s": 0,
+ "polls": 116
+}

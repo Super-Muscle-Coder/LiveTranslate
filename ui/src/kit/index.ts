@@ -2,8 +2,8 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-08#U009
-// last_updated_at: 2026-10-25T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-19#U017
+// last_updated_at: 2026-11-19T18:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: kit-EXP-001
@@ -128,6 +128,20 @@
 //       error tied to its field, focus request once per token, focus back to the table after a removal, disabled), ProgressBar
 //       (values, unknown amount, clamping), Toggle, FilePicker (reset so the same file can be chosen again), DataTable, Disclosure,
 //       ScrollText. Bite: dialog focusing the destructive answer, no focus back after removing a row - caught.
+//   - id: kit-index-EXP-U017
+//     content: >
+//       2026-11-19 (U-017) visual theme. Colours, rims, shadows, gradients and the status look are tokens (tokens.css only; a test fails on any
+//       raw colour in another css file: src/tests/u017_no_raw_colors.test.ts). Page = smoke black lit by one fixed radial light (--page-light,
+//       background-attachment: fixed on body). Large blocks (Card, Panel, DataTable, Disclosure, Notice, Alert, FatalMessage) draw a rim as a
+//       gradient border-box behind a 1px transparent border (no size change) and a downward cast shadow (--shadow-frame); the rim strength is
+//       fixed per block by distance to the light: Card and DataTable take rim='strong'|'mid'|'soft' (default mid), Panel and banners are strong,
+//       Disclosure is soft. Inputs and buttons get only a faint top highlight (--color-edge-highlight-faint), no shadow. Status style (b):
+//       card fill, 3px left rule (inset shadow, --border-width-rule), icon in the status colour, ivory text (Notice has an icon: Icon names
+//       info, success, error). Control outlines use --color-line-control (0.40 alpha, >= 3:1); the progress track uses --color-line-progress
+//       (0.66). LESSONS: (1) contrast must be measured at the BRIGHTEST patch of the light (a 9x9 patch near x 25 %, y 36 px), not at a nearby
+//       point; (2) a grain layer over the page cost frames (a blend mode on a fixed layer: 44 frames > 32 ms in one run; a plain-opacity pseudo
+//       element and a grain image inside the body background stack both stayed above 1.5x the no-grain count), and will-change is forbidden by
+//       motion_budget, so the grain was removed; (3) the engine's CSP blocks injected <style>: tests that inject CSS use Page.setBypassCSP.
 //
 // NOTES:
 //   - U-004 components: ExternalLink (rel noopener noreferrer, no target), StepList (native ol), StatusLive (polite status

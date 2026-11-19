@@ -8,10 +8,13 @@
   color-scheme: dark;
 }
 
+/* The page: smoke black lit by one fixed light (the grain layer was tried and removed in U-017: it cost frames, see results/ui/u017_report.md). */
 body {
   margin: 0;
   min-height: var(--size-viewport-full);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
+  background-image: var(--page-light);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-family-system);
   font-size: var(--font-size-md);

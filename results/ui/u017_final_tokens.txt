@@ -1,0 +1,142 @@
+U-017 final tokens — owner preset "Owner's taste" with the A2 lighting system (light source, rim light, cast shadows, grain), status style (b).
+Generated 19/11/2026 from results/ui/u017_tuner/index.html (preset Owner's taste, default values). Hand-built mockup values; Phase B writes them into tokens.css and the component CSS.
+
+/* ---- role tokens (existing names kept, new roles marked NEW) ---- */
+:root {
+  --color-surface: #0d0b09; /* smoke black: page, gaps, lower corners and bottom edge of the light */
+  --color-surface-nav: #111b2b; /* sidebar: navy step 1, lifted +0.017 L so it stays visibly separate from the page */
+  --color-surface-card: #151f2f; /* frame: cards, panel */
+  --color-surface-panel: #151f2f;
+  --color-surface-raised: #151f2f;
+  --color-surface-list: #151f2f;
+  --color-surface-input: #1d2838;
+  --color-surface-selected: #1d2838;
+  --color-surface-control: #253041;
+  --color-surface-control-hover: #2d3847;
+  --color-text: #f4efe1;
+  --color-text-strong: #fffdf6;
+  --color-text-muted: #bcbbb5;
+  --color-text-dim: #9a9b9a;
+  --color-accent: #9cb9e5;
+  --color-accent-text: #b7d3fc;
+  --color-on-accent: #090b0f;
+  --color-focus: #ddd7cb;
+  --color-segment-selected: #253041;
+  --color-border: rgb(244 238 224 / 0.13); /* frame border: ivory alpha (replaced on large blocks by the rim gradient below) */
+  --color-border-strong: rgb(244 238 224 / 0.42); /* control outline (UI >= 3:1) */
+  --color-line-frame: rgb(244 238 224 / 0.13); /* NEW */
+  --color-line-rule: rgb(244 238 224 / 0.09); /* NEW */
+  --color-line-control: rgb(244 238 224 / 0.42); /* NEW */
+  --color-edge-highlight: rgb(244 238 224 / 0.1); /* NEW: top-edge inset highlight (inputs and buttons use 0.06) */
+  --color-surface-frame-hi: #1c2534; /* NEW: top tone of the frame gradient */
+  --color-light-core: #2d394b; /* NEW: core of the page light: clearly lighter navy with 5 % ivory (intensity 1) */
+  --color-light-mid: #1d222a; /* NEW: halfway tone of the page light (stop at 46 %) */
+  --light-position: 54% -8%; /* NEW: above the window, slightly right of centre */
+  --light-radius: 95% 109%; /* NEW: wide ellipse (x = 95 % of viewport width, y = 109 % of viewport height); covers well over two thirds of the viewport */
+  --rim-alpha: 0.42; /* NEW: top-edge rim of large blocks; scaled 0.25-1 by distance to the light core */
+  --color-text-info: #a4b9d8; /* NEW: status colours (chroma 0.05, error 0.075, L 0.78) */
+  --color-text-ok: #9fc1aa;
+  --color-text-warning: #cbb394;
+  --color-text-danger: #e4a59f;
+  --color-surface-info: #171f2c; /* NEW: tinted fill, used by style (a) only */
+  --color-surface-ok: #142319;
+  --color-surface-warning: #271d10;
+  --color-surface-danger: #301715;
+  /* status style chosen: (b) card + left rule (3 px, inset shadow) + icon in the status colour + ivory text */
+  --opacity-grain: 0.3; /* NEW: grain over the page light (SVG noise, overlay blend), prevents banding */
+  --shadow-strength: 0.8; /* NEW: black alpha factor of the cast shadows */
+}
+
+/* ---- page light (one coherent lighting system) ---- */
+body / .shell background:
+  background-color: var(--color-surface);
+  background-image: radial-gradient(ellipse 95% 109% at 54% -8%, var(--color-light-core) 0%, var(--color-light-mid) 46%, var(--color-surface) 100%);
+  background-attachment: fixed;
+  + grain overlay at --opacity-grain.
+
+/* ---- rim light on large blocks (cards, panel/subtitle frame, pack table, disclosure rows, status banners in style b) ----
+   Drawn as a gradient border: `border: 1px solid transparent` is already there, so sizes do not change.
+   background: <the block fill> padding-box, linear-gradient(180deg,
+       rgb(244 238 224 / A)         0%,
+       rgb(244 238 224 / A * 0.32) 45%,
+       rgb(244 238 224 / A * 0.05) 100%) border-box;
+   A = --rim-alpha * f, f = clamp(1.05 - 0.8 * d, 0.25, 1), d = distance from the block's top-centre to the light core,
+   normalised by the light ellipse (radii 0.95 W and 1.09 H). In the tuner f is set per element with JS.
+   Phase B must choose: JS-free approximation by component (subtitle frame and the top banners f = 1, cards lower on the page f = 0.55-0.7)
+   or a small layout-neutral script. Inputs and buttons: only `inset 0 1px 0 rgb(244 238 224 / 0.06)` (no rim, no drop shadow). */
+
+/* ---- cast shadows (large blocks only: subtitle frame, cards, pack table, disclosure rows, status banners; none on inputs, buttons, switches, sliders, sidebar) ----
+   Three black layers, thrown downward and away from the light (dx = clamp((blockCentreX - lightX) / W * 60, -22, 22) px):
+   box-shadow: <dx*0.25>px 4px 8px -2px rgb(0 0 0 / 0.30 * S),
+               <dx*0.55>px 12px 24px -6px rgb(0 0 0 / 0.28 * S),
+               <dx>px 26px 56px -12px rgb(0 0 0 / 0.32 * S);     S = --shadow-strength (0.8) */
+
+/* raw parameters (paste back into the tuner link as #v=<json>): */
+/* {"sL":0.15,"sC":0.006,"sH":70,"nH":258,"nC":0.034,"n":4,"st":0.205,"gap":0.034,"top":0.1,"bor":0.13,"rul":0.09,"ctl":0.42,"li":1,"lr":0.95,"lx":54,"ly":-8,"rim":0.42,"grn":0.3,"shd":0.8,"aC":0.07,"aL":0.78,"stC":0.05,"erC":0.075,"stL":0.78,"sty":"b"} */
+
+Differences from the previous export: the page gradient (160 deg, smoke to deep navy) and the glow are replaced by the light above; --color-surface-page-end and --color-glow-main are gone; shadows are longer and directional; the sidebar is a little lighter (#0d1727 -> #111b2b); the progress track outline uses the control line + 0.10 (so it stays >= 3:1 on the lit page); grain 0.22 -> 0.30; shadow strength 0.6 -> 0.8.
+
+CONTRAST (WCAG 2.1 AA). Every pair whose background is the page is listed at the darkest point (smoke black, bottom edge and lower corners) and at the brightest point (the light core). Grain is not included (it moves a pixel by a few levels either way).
+all pairs pass. Surface steps: page->sidebar 1.14:1, sidebar->frame 1.04:1, frame->card 1.11:1, card->raised 1.12:1 (baseline page->card 1.08:1). Fixed, unchanged: white subtitle body 17:1, language colours 6.8-8.0:1 on white.
+
+| Pair | fg | bg | ratio | need | result |
+|---|---|---|---|---|---|
+| text on page [darkest point] | #f4efe1 | #0d0b09 | 17.10 | 4.5 | PASS |
+| text on page [brightest point = light core] | #f4efe1 | #2d394b | 10.16 | 4.5 | PASS |
+| text on sidebar | #f4efe1 | #111b2b | 15.04 | 4.5 | PASS |
+| text on frame | #f4efe1 | #151f2f | 14.41 | 4.5 | PASS |
+| text on card/input | #f4efe1 | #1d2838 | 12.94 | 4.5 | PASS |
+| strong on raised control | #fffdf6 | #253041 | 13.08 | 4.5 | PASS |
+| muted on page [darkest point] | #bcbbb5 | #0d0b09 | 10.21 | 4.5 | PASS |
+| muted on page [brightest point = light core] | #bcbbb5 | #2d394b | 6.07 | 4.5 | PASS |
+| muted on sidebar | #bcbbb5 | #111b2b | 8.98 | 4.5 | PASS |
+| muted on frame | #bcbbb5 | #151f2f | 8.60 | 4.5 | PASS |
+| muted on card/input | #bcbbb5 | #1d2838 | 7.72 | 4.5 | PASS |
+| dim on sidebar | #9a9b9a | #111b2b | 6.19 | 4.5 | PASS |
+| dim on frame | #9a9b9a | #151f2f | 5.93 | 4.5 | PASS |
+| dim on card/input | #9a9b9a | #1d2838 | 5.33 | 4.5 | PASS |
+| accent text on sidebar | #b7d3fc | #111b2b | 11.30 | 4.5 | PASS |
+| accent text on frame | #b7d3fc | #151f2f | 10.83 | 4.5 | PASS |
+| on-accent on accent (primary button) | #090b0f | #9cb9e5 | 9.83 | 4.5 | PASS |
+| sidebar vs page, darkest point (separation, not WCAG) | #111b2b | #0d0b09 | 1.14 | 1.1 | PASS |
+| sidebar vs page, light core (separation, not WCAG) | #111b2b | #2d394b | 1.48 | 1.1 | PASS |
+| info: label text (ivory) on card | #f4efe1 | #1d2838 | 12.94 | 4.5 | PASS |
+| info: icon / left rule vs card (UI) | #a4b9d8 | #1d2838 | 7.44 | 3 | PASS |
+| success: label text (ivory) on card | #f4efe1 | #1d2838 | 12.94 | 4.5 | PASS |
+| success: icon / left rule vs card (UI) | #9fc1aa | #1d2838 | 7.56 | 3 | PASS |
+| warning: label text (ivory) on card | #f4efe1 | #1d2838 | 12.94 | 4.5 | PASS |
+| warning: icon / left rule vs card (UI) | #cbb394 | #1d2838 | 7.37 | 3 | PASS |
+| error: label text (ivory) on card | #f4efe1 | #1d2838 | 12.94 | 4.5 | PASS |
+| error: icon / left rule vs card (UI) | #e4a59f | #1d2838 | 7.21 | 3 | PASS |
+| table header text (muted on card) | #bcbbb5 | #1d2838 | 7.72 | 4.5 | PASS |
+| switch off: knob vs track | #bcbbb5 | #253041 | 6.92 | 3 | PASS |
+| switch off: track outline vs frame | #7c8084 | #151f2f | 4.16 | 3 | PASS |
+| switch on: track vs frame | #9cb9e5 | #151f2f | 8.26 | 3 | PASS |
+| switch on: knob vs track | #090b0f | #9cb9e5 | 9.83 | 3 | PASS |
+| slider: filled part vs rail | #9cb9e5 | #253041 | 6.65 | 3 | PASS |
+| slider: thumb vs card | #fffdf6 | #1d2838 | 14.60 | 3 | PASS |
+| slider: rail outline vs card | #7c8084 | #1d2838 | 3.74 | 3 | PASS |
+| progress: fill vs track | #a4b9d8 | #1d2838 | 7.44 | 3 | PASS |
+| progress: track outline (control line + 0.10) vs page [darkest point] | #8d8f8f | #0d0b09 | 6.04 | 3 | PASS |
+| progress: track outline (control line + 0.10) vs page [brightest point = light core] | #8d8f8f | #2d394b | 3.59 | 3 | PASS |
+| control outline vs card/input fill (UI) | #777b7f | #1d2838 | 3.49 | 3 | PASS |
+| control outline vs frame behind it (UI) | #777b7f | #151f2f | 3.88 | 3 | PASS |
+| ghost-button outline vs its fill (UI) | #7c8084 | #253041 | 3.35 | 3 | PASS |
+| focus ring vs page [darkest point] | #ddd7cb | #0d0b09 | 13.71 | 3 | PASS |
+| focus ring vs page [brightest point = light core] | #ddd7cb | #2d394b | 8.15 | 3 | PASS |
+| focus ring vs card/input (UI) | #ddd7cb | #1d2838 | 10.37 | 3 | PASS |
+| accent as UI vs frame (UI) | #9cb9e5 | #151f2f | 8.26 | 3 | PASS |
+
+----------------------------------------------------------------------------------------------------
+PHASE B ADDENDUM (what tokens.css actually holds; owner values used exactly, with the one mandatory AA correction)
+  --color-border-strong / --color-line-control : rgb(244 238 224 / 0.40)   (owner's tuner export said 0.30; corrected to 0.40 for 3:1 on fields)
+  --color-line-progress (track outline on the page) : rgb(244 238 224 / 0.56)   (owner said 0.50; 0.50 measured 2.71:1 against the light core, 0.56 gives 3.16:1)
+  --color-line-rule : rgb(244 238 224 / 0)  (no rules, as the owner set)
+  --color-edge-highlight : 0.30 (large blocks); --color-edge-highlight-faint : 0.18 (inputs, buttons: the tuner's 0.6 x 0.30)
+  --rim-strong 0.60, --rim-mid 0.36 (0.6 x 0.6), --rim-soft 0.18 (0.6 x 0.3); each fades to 0.32x at 45 % of the height and 0.05x at the bottom
+  --shadow-frame : one fixed direction (down and slightly right), three black layers 30 % / 28 % / 32 %
+  --color-accent-hover #b4d0fe and --color-accent-busy (= control navy) were not in the export; they are the only values added.
+
+FINAL STATE (after the grain rounds, 19/11):
+  --base-light-core #374f74 (was #324769; brightness compensation), --base-ivory-300 -> --color-text-muted #cccbc6 (was #bcbbb6),
+  --base-line-progress rgb(244 238 224 / 66%) (was 56%). Grain removed: no --page-grain, no --opacity-grain, no body::before.

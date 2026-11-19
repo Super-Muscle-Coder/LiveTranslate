@@ -4,9 +4,14 @@
   flex: 1 1 var(--size-panel-min);
   flex-direction: column;
   min-height: var(--size-panel-min);
-  border: var(--border-width-md) solid var(--color-border);
+  border: var(--border-width-md) solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-surface-panel);
+  background:
+    linear-gradient(var(--color-surface-panel), var(--color-surface-panel)) padding-box,
+    var(--rim-strong) border-box;
+  box-shadow:
+    inset 0 var(--border-width-md) 0 var(--color-edge-highlight),
+    var(--shadow-frame);
   overflow: hidden;
 }
 
@@ -17,7 +22,8 @@
   justify-content: space-between;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-card);
-  border-bottom: var(--border-width-md) solid var(--color-border);
+  border-bottom: var(--border-width-md) solid var(--color-line-rule);
+  background: linear-gradient(var(--color-surface-frame-hi), var(--color-surface-panel));
 }
 
 .heading {
@@ -48,7 +54,7 @@
 .toolbar {
   flex: 0 0 auto;
   padding: var(--space-sm) var(--space-card);
-  border-bottom: var(--border-width-md) solid var(--color-border);
+  border-bottom: var(--border-width-md) solid var(--color-line-rule);
 }
 
 .body {

@@ -66,6 +66,11 @@
   transition: transform var(--duration-base) var(--ease-out);
 }
 
+/* the knob of the switch that is on is dark on the light accent (3 : 1 and more) */
+.on .knob {
+  background: var(--color-on-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .knob {
     transition: none;

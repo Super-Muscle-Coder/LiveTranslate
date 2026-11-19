@@ -37,12 +37,13 @@ function integrityTone(tone: 'ok' | 'neutral' | 'danger'): Tone {
   }
 }
 
-function PackTable({ page, view }: { page: PacksPageState; view: PackListView }) {
+function PackTable({ page, view, rim }: { page: PacksPageState; view: PackListView; rim: 'strong' | 'soft' }) {
   const { t } = useText()
   if (view.emptyText !== null) return <Notice tone="info" message={view.emptyText} />
   const working = page.busy !== null
   return (
     <DataTable
+      rim={rim}
       caption={t('packs.table.caption')}
       columns={[t('packs.col.pack'), t('packs.col.kind'), t('packs.col.scope'), t('packs.col.size'), t('packs.col.status'), t('packs.col.license'), t('packs.col.origin'), t('packs.col.actions')]}
       rows={view.rows.map((row) => ({
@@ -84,13 +85,13 @@ function PlainResult<V>({ result, okMessage }: { result: ViewResult<V> | null; o
   }
 }
 
-function ListBlock({ page }: { page: PacksPageState }) {
+function ListBlock({ page, rim }: { page: PacksPageState; rim: 'strong' | 'soft' }) {
   const { t } = useText()
   const list = page.list
   if (list === null) return <ProgressNote text={t('packs.loading')} />
   switch (list.kind) {
     case 'ok':
-      return <PackTable page={page} view={list.view} />
+      return <PackTable page={page} view={list.view} rim={rim} />
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
@@ -183,7 +184,7 @@ export function PacksPage({ embedded = false }: { embedded?: boolean }) {
       <PlainResult result={page.uploadResult} okMessage={uploadOk} />
       <PlainResult result={page.removeResult} okMessage={removeOk} />
       <VerifyBlock result={page.verifyResult} retry={() => void page.verify()} />
-      <ListBlock page={page} />
+      <ListBlock page={page} rim={embedded ? 'soft' : 'strong'} />
       {page.pendingRemove === null ? null : (
         <ConfirmDialog
           title={t('packs.confirm.title')}

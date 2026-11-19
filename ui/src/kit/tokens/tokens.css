@@ -5,37 +5,42 @@
    A ThemeScope sets data-theme itself: light / dark force the role tokens inside that element, system follows
    prefers-color-scheme (subtitle_theme "Theo hệ thống" applies to the subtitle panel only). */
 :root {
-  /* base tier: colours */
-  --base-ink-950: #0f1115;
-  --base-ink-925: #12151a;
-  --base-ink-900: #14171c;
-  --base-ink-875: #171a20;
-  --base-ink-850: #1c2028;
-  --base-ink-825: #1f2530;
-  --base-ink-800: #232833;
-  --base-ink-750: #2a303b;
-  --base-ink-700: #3a404c;
-  --base-line-700: #262b34;
-  --base-line-600: #343a45;
+  /* base tier: colours (U-017). Smoke black page, navy steps (lighter = shallower), ivory at low opacity for lines. */
+  --base-smoke-950: #020202;
+  --base-navy-950: #081325;
+  --base-navy-900: #0f1b2d;
+  --base-navy-875: #162132;
+  --base-navy-850: #1b273a;
+  --base-navy-800: #273347;
+  --base-navy-775: #2f3a4d;
+  --base-light-core: #374f74;
+  --base-light-mid: #1a2536;
+  --base-ivory-0: #fffdf6;
+  --base-ivory-100: #f4efe1;
+  --base-ivory-300: #cccbc6;
+  --base-ivory-500: #999b9b;
+  --base-ivory-focus: #dcd6ca;
   --base-snow-0: #fff;
-  --base-snow-100: #f4f5f7;
-  --base-snow-300: #c9ced6;
-  --base-snow-400: #a9b0bc;
-  --base-snow-500: #8a92a0;
-  --base-blue-500: #5b9bff;
-  --base-blue-400: #7bb0ff;
-  --base-blue-300: #8db8ff;
-  --base-blue-900: #22304a;
-  --base-navy-950: #0b1324;
-  --base-green-400: #5fd39a;
-  --base-green-950: #12301a;
-  --base-amber-300: #ffb074;
-  --base-amber-100: #e3d3c4;
-  --base-amber-950: #2a1f15;
-  --base-amber-800: #5c3d22;
+  --base-ink-on-accent: #090b0f;
+  --base-blue-400: #b4d0fe;
+  --base-blue-500: #99bffd;
+  --base-blue-300: #c1d9ff;
+  --base-status-info: #98bffe;
+  --base-status-info-fill: #0a1a34;
+  --base-status-ok: #88d1a2;
+  --base-status-ok-fill: #00220f;
+  --base-status-warning: #e4b572;
+  --base-status-warning-fill: #271700;
+  --base-status-warning-line: rgb(228 181 114 / 50%);
+  --base-status-danger: #f8a49d;
+  --base-status-danger-fill: #300e0d;
   --base-amber-ink: #1e1408;
-  --base-red-300: #ffa3a3;
-  --base-red-950: #3d1414;
+  --base-line-frame: rgb(244 238 224 / 15%);
+  --base-line-rule: rgb(244 238 224 / 0%);
+  --base-line-control: rgb(244 238 224 / 40%);
+  --base-line-progress: rgb(244 238 224 / 66%);
+  --base-line-edge: rgb(244 238 224 / 30%);
+  --base-line-edge-faint: rgb(244 238 224 / 18%);
 
   /* base tier: the light palette (only inside a light subtitle scope) */
   --base-paper-50: #f4f6f8;
@@ -74,6 +79,7 @@
   --base-radius-pill: 1.25rem;
   --base-border-1: 1px;
   --base-border-2: 2px;
+  --base-border-3: 3px;
   --base-border-4: 4px;
   --base-width-content: 45rem;
   --base-width-wide: 80rem;
@@ -122,7 +128,6 @@
   --base-meter-height-max: 1.75rem;
   --base-scale-bar-rest: 0.18;
   --base-record-height: 2.75rem;
-  --base-switch-off-edge: #8a92a0;
   --base-record-ring: 0.125rem;
   --base-empty-icon: 3rem;
   --base-height-subtitle-line: 2;
@@ -154,6 +159,17 @@
   --base-shadow-dialog: 0 1.25rem 3rem rgb(0 0 0 / 50%);
   --base-shadow-list: 0 0.75rem 2rem rgb(0 0 0 / 45%);
   --base-shadow-pill: 0 0.375rem 1.25rem rgb(0 0 0 / 40%);
+
+  /* U-017: the page is lit by one wide light above the window (25 % across, 5 % down), fixed to the window; smoke black at the bottom and corners */
+  --base-page-light: radial-gradient(ellipse 70% 81% at 25% 5%, var(--base-light-core) 0%, var(--base-light-mid) 46%, var(--base-smoke-950) 100%);
+
+  /* the rim: bright on the top edge of a block, 0.32 x at 45 % of its height, 0.05 x at the bottom; three strengths by distance to the light (strong 0.6, mid 0.36, soft 0.18) */
+  --base-rim-strong: linear-gradient(180deg, rgb(244 238 224 / 60%) 0%, rgb(244 238 224 / 19.2%) 45%, rgb(244 238 224 / 3%) 100%);
+  --base-rim-mid: linear-gradient(180deg, rgb(244 238 224 / 36%) 0%, rgb(244 238 224 / 11.5%) 45%, rgb(244 238 224 / 1.8%) 100%);
+  --base-rim-soft: linear-gradient(180deg, rgb(244 238 224 / 18%) 0%, rgb(244 238 224 / 5.8%) 45%, rgb(244 238 224 / 0.9%) 100%);
+
+  /* three black layers, cast downward and slightly to the right (away from a light at the top left), large blocks only */
+  --base-shadow-frame: 0.22rem 0.25rem 0.5rem -0.125rem rgb(0 0 0 / 30%), 0.48rem 0.75rem 1.5rem -0.375rem rgb(0 0 0 / 28%), 0.875rem 1.625rem 3.5rem -0.75rem rgb(0 0 0 / 32%);
   --base-glow-nav: drop-shadow(0 0 0.375rem rgb(141 184 255 / 75%));
   --base-font-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
   --base-font-system: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
@@ -173,40 +189,56 @@
   --base-lang-light-5: #5c5300;
 
   /* role tier: dark (the application) */
-  --color-text: var(--base-snow-100);
-  --color-text-strong: var(--base-snow-0);
-  --color-text-muted: var(--base-snow-400);
-  --color-text-dim: var(--base-snow-500);
-  --color-surface: var(--base-ink-950);
-  --color-surface-nav: var(--base-ink-900);
-  --color-surface-card: var(--base-ink-875);
-  --color-surface-panel: var(--base-ink-925);
-  --color-surface-raised: var(--base-ink-875);
-  --color-surface-input: var(--base-ink-950);
-  --color-surface-control: var(--base-ink-850);
-  --color-surface-control-hover: var(--base-ink-800);
-  --color-surface-selected: var(--base-ink-825);
-  --color-surface-option-selected: var(--base-blue-900);
-  --color-surface-disabled: var(--base-ink-750);
-  --color-surface-list: var(--base-ink-875);
-  --color-border: var(--base-line-700);
-  --color-border-strong: var(--base-line-600);
+  --color-text: var(--base-ivory-100);
+  --color-text-strong: var(--base-ivory-0);
+  --color-text-muted: var(--base-ivory-300);
+  --color-text-dim: var(--base-ivory-500);
+  --color-surface: var(--base-smoke-950);
+  --color-surface-nav: var(--base-navy-950);
+  --color-surface-card: var(--base-navy-900);
+  --color-surface-panel: var(--base-navy-900);
+  --color-surface-raised: var(--base-navy-900);
+  --color-surface-input: var(--base-navy-850);
+  --color-surface-control: var(--base-navy-800);
+  --color-surface-control-hover: var(--base-navy-775);
+  --color-surface-selected: var(--base-navy-850);
+  --color-surface-option-selected: var(--base-navy-800);
+  --color-surface-disabled: var(--base-navy-800);
+  --color-surface-list: var(--base-navy-900);
+  --color-surface-frame-hi: var(--base-navy-875);
+  --color-border: var(--base-line-frame);
+  --color-border-strong: var(--base-line-control);
+  --color-line-frame: var(--base-line-frame);
+  --color-line-rule: var(--base-line-rule);
+  --color-line-control: var(--base-line-control);
+  --color-line-progress: var(--base-line-progress);
+  --color-edge-highlight: var(--base-line-edge);
+  --color-edge-highlight-faint: var(--base-line-edge-faint);
+  --color-light-core: var(--base-light-core);
+  --color-light-mid: var(--base-light-mid);
+  --page-light: var(--base-page-light);
+  --rim-strong: var(--base-rim-strong);
+  --rim-mid: var(--base-rim-mid);
+  --rim-soft: var(--base-rim-soft);
+  --shadow-frame: var(--base-shadow-frame);
   --color-accent: var(--base-blue-500);
   --color-accent-hover: var(--base-blue-400);
   --color-accent-text: var(--base-blue-300);
-  --color-accent-busy: var(--base-blue-900);
-  --color-on-accent: var(--base-navy-950);
-  --color-focus: var(--base-blue-300);
-  --color-surface-ok: var(--base-green-950);
-  --color-text-ok: var(--base-green-400);
-  --color-surface-warning: var(--base-amber-950);
-  --color-border-warning: var(--base-amber-800);
-  --color-text-warning: var(--base-amber-300);
-  --color-text-warning-body: var(--base-amber-100);
+  --color-accent-busy: var(--base-navy-800);
+  --color-on-accent: var(--base-ink-on-accent);
+  --color-focus: var(--base-ivory-focus);
+  --color-text-info: var(--base-status-info);
+  --color-surface-info: var(--base-status-info-fill);
+  --color-surface-ok: var(--base-status-ok-fill);
+  --color-text-ok: var(--base-status-ok);
+  --color-surface-warning: var(--base-status-warning-fill);
+  --color-border-warning: var(--base-status-warning-line);
+  --color-text-warning: var(--base-status-warning);
+  --color-text-warning-body: var(--base-ivory-100);
   --color-on-warning: var(--base-amber-ink);
-  --color-surface-danger: var(--base-red-950);
-  --color-text-danger: var(--base-red-300);
-  --color-meter-fill: var(--base-green-400);
+  --color-surface-danger: var(--base-status-danger-fill);
+  --color-text-danger: var(--base-status-danger);
+  --color-meter-fill: var(--base-status-ok);
   --color-lang-0: var(--base-lang-dark-0);
   --color-lang-1: var(--base-lang-dark-1);
   --color-lang-2: var(--base-lang-dark-2);
@@ -241,6 +273,7 @@
   --radius-pill: var(--base-radius-pill);
   --border-width-md: var(--base-border-1);
   --border-width-focus: var(--base-border-2);
+  --border-width-rule: var(--base-border-3);
   --border-width-marker: var(--base-border-4);
   --size-content-max: var(--base-width-content);
   --size-content-wide: var(--base-width-wide);
@@ -268,8 +301,8 @@
   --size-slider-height: var(--base-slider-height);
   --color-scrim: var(--base-scrim);
   --shadow-dialog: var(--base-shadow-dialog);
-  --color-switch-off: var(--base-ink-700);
-  --color-segment-selected: var(--base-blue-900);
+  --color-switch-off: var(--base-navy-800);
+  --color-segment-selected: var(--base-navy-800);
   --size-panel-min: var(--base-height-panel);
   --layer-overlay: var(--base-layer-overlay);
   --layer-list: var(--base-layer-list);
@@ -326,7 +359,7 @@
   --size-record-ring: var(--base-record-ring);
   --size-empty-icon: var(--base-empty-icon);
   --subtitle-min-lines: var(--base-height-subtitle-line);
-  --color-switch-edge: var(--base-switch-off-edge);
+  --color-switch-edge: var(--base-line-control);
   --color-record: var(--color-text-danger);
   --color-surface-record: var(--color-surface-danger);
 }
@@ -387,23 +420,23 @@
 }
 
 [data-theme='dark'] {
-  --color-text: var(--base-snow-100);
-  --color-text-strong: var(--base-snow-0);
-  --color-text-muted: var(--base-snow-400);
-  --color-text-dim: var(--base-snow-500);
-  --color-surface: var(--base-ink-950);
-  --color-surface-panel: var(--base-ink-925);
-  --color-surface-raised: var(--base-ink-875);
-  --color-border: var(--base-line-700);
+  --color-text: var(--base-ivory-100);
+  --color-text-strong: var(--base-ivory-0);
+  --color-text-muted: var(--base-ivory-300);
+  --color-text-dim: var(--base-ivory-500);
+  --color-surface: var(--base-smoke-950);
+  --color-surface-panel: var(--base-navy-900);
+  --color-surface-raised: var(--base-navy-900);
+  --color-border: var(--base-line-frame);
   --color-accent: var(--base-blue-500);
-  --color-on-accent: var(--base-navy-950);
-  --color-focus: var(--base-blue-300);
-  --color-surface-ok: var(--base-green-950);
-  --color-text-ok: var(--base-green-400);
-  --color-surface-warning: var(--base-amber-950);
-  --color-text-warning: var(--base-amber-300);
-  --color-surface-danger: var(--base-red-950);
-  --color-text-danger: var(--base-red-300);
+  --color-on-accent: var(--base-ink-on-accent);
+  --color-focus: var(--base-ivory-focus);
+  --color-surface-ok: var(--base-status-ok-fill);
+  --color-text-ok: var(--base-status-ok);
+  --color-surface-warning: var(--base-status-warning-fill);
+  --color-text-warning: var(--base-status-warning);
+  --color-surface-danger: var(--base-status-danger-fill);
+  --color-text-danger: var(--base-status-danger);
   --color-lang-0: var(--base-lang-dark-0);
   --color-lang-1: var(--base-lang-dark-1);
   --color-lang-2: var(--base-lang-dark-2);

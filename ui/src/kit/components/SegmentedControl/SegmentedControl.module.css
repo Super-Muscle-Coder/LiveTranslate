@@ -15,9 +15,10 @@
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
   padding: var(--space-xs);
-  border: var(--border-width-md) solid var(--color-border);
+  border: var(--border-width-md) solid var(--color-line-control);
   border-radius: var(--radius-md);
   background: var(--color-surface-input);
+  box-shadow: inset 0 var(--border-width-md) 0 var(--color-edge-highlight-faint);
 }
 
 /* The lit cell is as wide as one segment and slides by whole segments. */
@@ -28,6 +29,7 @@
   inline-size: calc((100% - 2 * var(--space-xs)) / var(--count));
   border-radius: var(--radius-sm);
   background: var(--color-segment-selected);
+  box-shadow: inset 0 var(--border-width-md) 0 var(--color-edge-highlight-faint);
   transform: translateX(calc(var(--index) * 100%));
   transition: transform var(--duration-base) var(--ease-out);
 }
