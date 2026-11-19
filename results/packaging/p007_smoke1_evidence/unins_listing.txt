@@ -1,0 +1,12 @@
+﻿
+FullName                                                                           Length CreationTime         
+--------                                                                           ------ ------------         
+E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử\Live Translate\unins000.dat       0 11/19/2026 2:43:41 PM
+E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử\Live Translate\unins000.exe 4485348 11/19/2026 2:43:41 PM
+E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử\Live Translate\unins001.dat       0 11/19/2026 2:44:10 PM
+E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử\Live Translate\unins001.exe 4485348 11/19/2026 2:44:10 PM
+E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử\Live Translate\unins002.dat  182329 11/19/2026 2:44:35 PM
+E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử\Live Translate\unins002.exe 4485348 11/19/2026 2:46:54 PM
+
+
+

@@ -1,0 +1,13 @@
+﻿py : STOP: test folders left over from an earlier run are not empty:
+At line:2 char:22
++ ... n in 1..3){ py -3.11 packaging\smoke_installer.py installer --install ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (STOP: test fold... are not empty::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  E:\LiveTranslate_build\p002\run_smoke\Thư mục cài thử: ['Live Translate']
+  E:\LiveTranslate_build\p002\run_smoke\dữ liệu thử: ['Live Translate dữ liệu']
+  E:\LiveTranslate_build\p002\run_smoke\c2: ['a.log', 'app b', 'b.log', 'c.log', 'data a có dấu', 'data b có dấu']
+  E:\LiveTranslate_build\p002\run_smoke\tmp: ['vi_smoke.wav', 'vi_smoke_request.json']
+Inspect them, then delete them yourself or rerun with --clean-work (deletes only under 
+E:\LiveTranslate_build\p002\run_smoke, which has .lt_smoke_root).

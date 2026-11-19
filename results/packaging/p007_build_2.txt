@@ -1,0 +1,31 @@
+﻿      pack asr-en-parakeet-1.0.0.zip  661.2 MB  sha256=4eb1210eaff53f7f649d31c1b45791f9cd500b25d4b30be42de0a80fe5c16c8e
+      pack asr-ru-vosk-1.0.0.zip  72.5 MB  sha256=99236127dcec4af0fdfd47e8425eb103274cfba6cabe2bb8f1300411fa53b500
+      pack asr-vi-zipformer-1.0.0.zip  77.1 MB  sha256=67ec3717e17ae7c44ff50d6e2a765e7d6ec7e0a5686c57aacacd223dd41dd245
+      pack mt-envit5-1.1.0.zip  277.7 MB  sha256=12016a8324d5cf992c2c2f8743c40de5e512ca95a6144b8a38ce2101ccfb7ce2
+      pack mt-opus-en-ru-1.0.0.zip  243.7 MB  sha256=cbfadad82d23ca70069f603e6a31b92e7bd510d1744b3fe54bc2bd24cd41381d
+      pack mt-opus-ru-en-1.0.0.zip  243.1 MB  sha256=c426a289774d8ba155e8662779bc9452a09aeca9c736417fdc30fe39d7ba72d9
+      pack vad-silero-1.0.0.zip  0.6 MB  sha256=7ce8f6f8314f903d9e72073c405f3dca9ef76566124f3a4095bc4934d3307e82
+[installer 1/5] app: source -> venv -> ui/dist -> PyInstaller (LiveTranslate.exe + engine.exe) -> post-build -> VC++ provenance -> clean check
+[1/8] source: engine/ from git ls-files (working-tree content)
+      105 files staged (+2 calibration wavs from E:\LiveTranslate\engine\calibration); dirty_tree=False
+[2/8] build venv + pip install (system pip -> venv, no --trusted-host)
+[3/8] ui: ui/dist (npm ci when node_modules != lock, npm run build when dist is missing or older than the sources)
+      npm run build (node_modules already matches package-lock.json: node_modules matches package-lock.json); node v24.14.1, npm 11.11.0; ui/dist 3 files
+[4/8] PyInstaller 6.22.3 onedir from packaging/engine.spec (minimal PATH)
+[5/8] post-build: ui/dist next to engine.exe, empty data/, portable kit, unused PortAudio files
+      removed 6 unused PortAudio files; GET /audio/devices still 200
+[6/8] VC++ DLL provenance: COLLECT-00.toc -> source of every msvcp/vcruntime DLL (System32 or the build Python only)
+      VC++ DLLs are mixed (VC++ DLLs come from 2 different folders: ['c:\\users\\a\\appdata\\local\\programs\\python\\python311', 'c:\\windows\\system32']; VC++ DLLs have different file versions: 14.38.33126.1, 14.52.37025.0) -> looking for one complete set in the allowed folders
+      unified: all VC++ DLLs now from C:\WINDOWS\System32 v14.52.37025.0
+      _internal/MSVCP140.dll  <-  C:\WINDOWS\System32\MSVCP140.dll  v14.52.37025.0  Valid
+      _internal/VCRUNTIME140.dll  <-  C:\WINDOWS\System32\VCRUNTIME140.dll  v14.52.37025.0  Valid
+      _internal/VCRUNTIME140_1.dll  <-  C:\WINDOWS\System32\VCRUNTIME140_1.dll  v14.52.37025.0  Valid
+[7/8] clean check: no torch/whisper/nvidia/cuda, one onnxruntime.dll, VC++ DLLs present
+      clean: 0 forbidden, onnxruntime.dll x1, VC++ DLLs x3, PYZ modules scanned
+[installer 2/5] stage install tree + THIRD_PARTY_NOTICES
+      THIRD_PARTY_NOTICES: 32 pip, 3 npm, 7 packs; unresolved: 0
+[installer 3/5] WebView2 Evergreen Bootstrapper (official Microsoft link, signature checked)
+      1888976 bytes sha256=00c6e5a7413c37753bb92e176539dbf691a101846a622e00a9faec3f23e2816b Valid (CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond)
+[installer 4/5] ISCC (C:\Program Files\Inno Setup 7\ISCC.exe, version 7; 'Inno Setup 7 Command-Line Compiler')
+[installer 5/5] BUILD_INFO + index.jsonl
+DONE: E:\LiveTranslate_build\p002\LiveTranslate-Setup-9f9f53e-20261119-2.exe  1629.0 MB  sha256=b9bf99e623c886dbc4478501612d4198a2c82bc2605942fd7083fcf4e365b361  (206.5 s)

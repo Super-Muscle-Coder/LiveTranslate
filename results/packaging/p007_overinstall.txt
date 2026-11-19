@@ -1,0 +1,29 @@
+﻿OK   no install present before
+OK   [old 4.0.0] installer exit code 0
+OK   4.0.0: one uninstall entry, DisplayVersion 4.0.0
+OK   [new 4.0.1] installer exit code 0
+OK   after over-install: ONE uninstall entry (registry keys)
+OK   after over-install: DisplayVersion 4.0.1
+OK   exactly one unins*.exe
+OK   LiveTranslate.exe and engine.exe present
+OK   BUILD_INFO app_version 4.0.1
+packs after 4.0.1: {'asr-en-parakeet': '1.0.0', 'asr-ru-vosk': '1.0.0', 'asr-vi-zipformer': '1.0.0', 'mt-envit5': '1.1.0', 'mt-opus-en-ru': '1.0.0', 'mt-opus-ru-en': '1.0.0', 'vad-silero': '1.0.0'}
+OK   all 7 packs present with expected versions
+OK   user file intact
+FAIL installed ui/dist tree == BUILD_INFO ui_dist_tree_sha256 == repo ui/dist -- ['157f08884c237197bb04ab0a6e0931f6a4ced6022fc5edb7ee7b4dc8cc062671', '4031b8cb0cded2ef1cdd8f110a68b07be819e2b23da0fd753a7f8bc2d64547b5']
+OK   installed CSS has U-017 tokens (smoke #020202, navy #0f1b2d, ivory #fffdf6)
+OK   vi->en translate-text rc 0
+  src: Năm hạng mục còn lại đều liên quan đến cổng thanh toán. 
+  dst: The other five categories are all related to payment gateway.
+  src: Vậy là kịp trước hạn đóng băng mã nguồn vào thứ Năm. 
+  dst: That's before code freeze on Thursday.
+OK   vi->en uses mt-envit5, non-empty Latin output
+OK   [over-installed app] window 'Live Translate' appears (own process 20940)
+OK   [over-installed app] process has a listening port
+OK   [over-installed app] GET / without token: 200
+OK   [over-installed app] GET /settings without token: 401
+OK   [over-installed app] WebView2 user data under data_root
+OK   [over-installed app] WM_CLOSE: exit code 0
+OK   [over-installed app] no process still mentions data_root
+OK   after uninstall: no entry
+TOTAL FAIL: 1
