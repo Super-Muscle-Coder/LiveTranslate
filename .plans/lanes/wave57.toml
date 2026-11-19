@@ -1,0 +1,18 @@
+# Wave 57 (local, one lane): U-017 visual theme refresh (tone/colour/line/border, no layout). Contract 2.3.0 unchanged. Written 19/11/2026.
+# Before opening: git status --short empty, then
+#   py -3.11 .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave57.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-017]
+title = "U-017: visual theme refresh - palette, surfaces, lines, borders, ornaments; no layout/animation change; subtitle panel stays white"
+allow = ["ui/src/**", "ui/public/**", "results/ui/u017_*", "results/ui/u017_*/**"]
