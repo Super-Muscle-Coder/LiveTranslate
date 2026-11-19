@@ -3,7 +3,7 @@
 [environment_config]
 log_max_total_mb = 100
 engine_version = "0.1.0"
-app_version = "4.0.0"
+app_version = "4.0.1"
 
 # Mặc định của data_root khi không có --data-root: <biến môi trường>\<thư mục con>.
 data_root_env_var = "LOCALAPPDATA"
