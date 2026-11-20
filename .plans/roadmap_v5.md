@@ -23,3 +23,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | Mã | Trạng thái |
 |---|---|
 | Phạm vi v5 | chốt 20/11 |
+| Khóa B0-de | khóa 20/11 (`.plans/v5/lock_b0_de.md`) |
+| S-020 ‖ S-021 (wave 60) | plan và prompt soạn 20/11 |

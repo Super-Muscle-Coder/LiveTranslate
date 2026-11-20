@@ -1,0 +1,22 @@
+# Wave 60 (local, two lanes): v5 first wave. S-020 (A0 data, long-form multi-voice sets) ‖ S-021 (B0-de German survey). Contract 2.3.0 unchanged. Written 20/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave60.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-020]
+title = "S-020: A0 data - long-form multi-voice dev/test sets (FLEURS vi/en/ru, L2-ARCTIC unused VN speakers dev only)"
+allow = ["scripts/a0_data/**", "results/survey/s020_*", "results/survey/s020_*/**", "results/survey/licenses/a0_*/**"]
+
+[lanes.S-021]
+title = "S-021: B0-de German survey - ASR, MT en<->de and vi<->de, punctuation, RAM, size; no conclusion"
+allow = ["scripts/de_survey/**", "results/survey/s021_*", "results/survey/s021_*/**", "results/survey/licenses/de_*/**"]
