@@ -1,0 +1,35 @@
+# Wave 59 (local, five lanes): codebase cleanup after v4, one lane per layer. Phase 1 read-only, Phase 2 deletions only after Orchestrator/owner approval. Contract 2.3.0 unchanged. Written 20/11/2026.
+# Deliberate exception to lanes.md "max two lanes": every lane writes only inside its own layer and its own results files; no shared file is written. Owner approved five lanes on 20/11.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave59.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.C-001]
+title = "C-001: engine cleanup review (WCA, protocols 07/08, contract match, dead code); deletions after approval"
+allow = ["engine/**", "results/cleanup/c001_*"]
+
+[lanes.C-002]
+title = "C-002: ui cleanup review (iWCA, protocols 07/08, contract match, dead code); deletions after approval"
+allow = ["ui/**", "results/cleanup/c002_*"]
+
+[lanes.C-003]
+title = "C-003: packaging cleanup review (WCA, protocols 07/08, contract match, dead code); deletions after approval"
+allow = ["packaging/**", "results/cleanup/c003_*"]
+
+[lanes.C-004]
+title = "C-004: bench cleanup review (WCA, protocols 07/08, contract match, dead code); deletions after approval"
+allow = ["bench/**", "results/cleanup/c004_*"]
+
+[lanes.C-005]
+title = "C-005: scripts cleanup review (WCA, protocols 07/08, dead code); deletions after approval"
+allow = ["scripts/**", "results/cleanup/c005_*"]
