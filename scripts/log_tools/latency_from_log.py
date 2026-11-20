@@ -28,12 +28,12 @@
 #       34/34 hàng khớp, hiệu lớn nhất 0,0 ms.
 #     recorded_at: 2026-10-31T00:00:00+07:00
 #   - claim: >
-#       18 test xanh 3 lần; bốn phép cắn (mốc engine thay mốc vẽ, bỏ xác nhận dồn, đổi phân vị, bản tin không xác nhận = 0 ms) đều đỏ.
+#       20 test xanh (31/10: 18 test x3; chạy lại 20/11/2026: 20 passed); bốn phép cắn (đo 31/10) (mốc engine thay mốc vẽ, bỏ xác nhận dồn, đổi phân vị, bản tin không xác nhận = 0 ms) đều đỏ.
 #     how: >
-#       py -3.11 -m unittest discover -s scripts\log_tools	ests (3 lần); phép cắn trên bản sao ngoài kho.
+#       py -3.11 -m unittest discover -s scripts\log_tools\tests (31/10: 3 lần; 20/11/2026: pytest scripts\log_tools\tests, 1 lần); phép cắn trên bản sao ngoài kho.
 #     result: >
-#       Ran 18 tests, OK x3; phép cắn đỏ 7, 1, 1, 1 test.
-#     recorded_at: 2026-10-31T00:00:00+07:00
+#       31/10: Ran 18 tests, OK x3; phép cắn đỏ 7, 1, 1, 1 test. 20/11/2026: 20 passed.
+#     recorded_at: 2026-11-20T00:00:00+07:00
 #
 # NOTES:
 #   - content: >

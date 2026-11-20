@@ -1,4 +1,4 @@
-// Entities of `native_dialogs_ui`: types only. Contract field names verbatim (api_contract.yaml v1.2.0 native_dialogs).
+// Entities of `native_dialogs_ui`: types only. Contract field names verbatim (api_contract.yaml v2.3.0 native_dialogs).
 
 // Realises the `200` type of pick_pack_archive and pick_save_path: "object { path: string|null }". null = the person closed
 // the dialog without choosing; that is an answer, not a failure.

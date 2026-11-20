@@ -1,0 +1,16 @@
+src/kit/index.ts:1 wf=kit clause=external comp=kit EXP=15 PROB=0 EVID=4 NOTES=2 WRONGID=kit-index-EXP-U007a,kit-index-EX
+src/logic/shared/i18n/translator.ts:1 wf=shared clause=external comp=i18n EXP=3 PROB=0 EVID=0 NOTES=1 WRONGID=shared-i18
+src/logic/workflows/check_machine_ui/services.ts:1 wf=check_machine_ui clause=external comp=services EXP=4 PROB=0 EVID=2
+src/logic/workflows/choose_session/services.ts:1 wf=choose_session clause=external comp=services EXP=14 PROB=0 EVID=3 NO
+src/logic/workflows/connect_engine/services.ts:1 wf=connect_engine clause=external comp=services EXP=8 PROB=2 EVID=2 NOT
+src/logic/workflows/export_diagnostics_ui/services.ts:1 wf=export_diagnostics_ui clause=external comp=services EXP=6 PRO
+src/logic/workflows/manage_packs_ui/services.ts:1 wf=manage_packs_ui clause=external comp=services EXP=6 PROB=0 EVID=4 N
+src/logic/workflows/manage_settings_ui/services.ts:1 wf=manage_settings_ui clause=external comp=services EXP=7 PROB=0 EV
+src/logic/workflows/native_dialogs_ui/services.ts:1 wf=native_dialogs_ui clause=external comp=services EXP=3 PROB=0 EVID
+src/logic/workflows/scaffold_ui/services.ts:1 wf=scaffold_ui clause=external comp=services EXP=4 PROB=0 EVID=2 NOTES=1
+src/logic/workflows/show_subtitles/services.ts:1 wf=show_subtitles clause=external comp=services EXP=11 PROB=0 EVID=2 NO
+src/main.tsx:1 wf=main clause=external comp=main EXP=7 PROB=0 EVID=11 NOTES=11 WRONGID=mainx-EXP-U007a,main-EXP-U007b no
+src/screens/navigation.ts:1 wf=screens clause=external comp=screens EXP=12 PROB=0 EVID=5 NOTES=5 WRONGID=screens-EXP-U00
+src/screens/pages/session/language_summary.ts:1 wf=session (screen helper) clause=external comp=screens EXP=1 PROB=0 EVI
+src/screens/pages/session/mic_access.ts:1 wf=undefined clause=undefined comp=mic_access (pure, no React) EXP=2 PROB=0 EV
+src/screens/pages/session/use_board_mode.ts:1 wf=session (screen hook) clause=external comp=screens EXP=2 PROB=0 EVID=0 

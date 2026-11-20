@@ -2,8 +2,8 @@
 // workflow: manage_settings_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-05#U007b
-// last_updated_at: 2026-10-26T11:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: manage_settings_ui-EXP-001
@@ -42,31 +42,56 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: manage_settings_ui-EV-005
-//     content: >
+//   - claim: >
+//       [manage_settings_ui-EV-005]
 //       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). setFontPercent: 5 logic tests in changes.test.ts (nine fields, same clamp, range in percent, NaN refused, 400 keeps old value); page.test.tsx 27 + support.test.tsx 11 on the screens.
-//   - id: manage_settings_ui-EV-001
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-11-01
+//   - claim: >
+//       [manage_settings_ui-EV-001]
 //       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: adapters 16, services/routers 17,
 //       contract conformance 6 (entities and both endpoints against the YAML). Bite: PUT /settings body with a missing
 //       field is caught.
-//   - id: manage_settings_ui-EV-003
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
+//   - claim: >
+//       [manage_settings_ui-EV-003]
 //       U-003, 2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. Settings: adapters 16, services/routers 17, changes 29 (nine keys for every operation, untouched fields
 //       written back, glossary_enabled never changed, stepping 1.0 -> 1.1 -> 1.21 -> 1.33, 400 keeps the old value, listeners,
 //       visible-again re-read), contract conformance 6.
-//   - id: manage_settings_ui-EV-004
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
+//   - claim: >
+//       [manage_settings_ui-EV-004]
 //       Real engine + built ui/dist: "Lớn hơn" three times: 100% -> 133%; theme "Tối"; source line off; each answered 200 and
 //       GET /settings returned subtitle_font_scale 1.33, subtitle_theme dark, show_source_line false, the other six unchanged. The
 //       Phụ đề page then had --subtitle-scale 1.33 and data-theme dark with no reload. After F5 the settings page showed 133%, dark,
 //       source line off; localStorage was empty.
-//   - id: manage_settings_ui-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [manage_settings_ui-EV-002]
 //       Real engine: page session_setup, step S6 (the choice is saved before the start request): settings.json appeared in
 //       the data root with direction vi->en and the nine fields after "Bắt đầu" (PUT /settings answered 200); the settings
 //       read on page open (GET /settings) fed the saved direction into the form. The settings read of subtitle_view /
 //       subtitles_only (font, theme) ran on the real engine too (page opened, no alert).
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===

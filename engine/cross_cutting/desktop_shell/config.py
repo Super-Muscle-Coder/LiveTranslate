@@ -1,21 +1,3 @@
-# ===WCA-CHECKPOINT-START===
-# workflow: cross_cutting.desktop_shell
-# clause: clause_b_engine
-# component: config
-# last_updated_by: coding-agent@2026-10-31#E010
-# last_updated_at: 2026-10-31T19:30:00+07:00
-#
-# EXPERIENCES: []
-# UNSOLVED_PROBLEMS: []
-# EVIDENCE: []
-#
-# NOTES:
-#   - content: >
-#       Giá trị bảng [desktop] của engine.toml, do Main đọc và trao xuống. Kích thước cửa sổ không lưu giữa các lần chạy (plan E-010 Việc 1.4).
-#       Mã thoát đặt tên: shell_failed (máy chủ nền chết/ngoại lệ sau khi cửa sổ đã hiện), instance_busy (đã có bản chạy cùng data_root);
-#       cả hai khác 0 và khác mã bind (1) và khác bảng cli_exit_codes.
-#     written_at: 2026-10-31
-# ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 from dataclasses import dataclass

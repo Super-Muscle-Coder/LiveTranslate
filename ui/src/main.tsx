@@ -2,8 +2,8 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-05#U007b
-// last_updated_at: 2026-10-25T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: main-EXP-001
@@ -45,12 +45,17 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: main-EV-001
-//     content: >
+//   - claim: >
+//       [main-EV-001]
 //       2026-10-24, `npm ci` then `npm run check` three times from an empty node_modules (Node 24.14.1, npm 11.11.0):
 //       tsc, eslint, check_deps, stylelint all clean; vitest 8 files, 166 tests passed, each run, exit 0.
-//   - id: main-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-24
+//   - claim: >
+//       [main-EV-002]
 //       Bite evidence for every rule R1-R14, a temp file with one deliberate violation each, removed afterwards,
 //       baseline clean again. Caught by: R1 (react, kit, main imports from logic) check_deps; R2 sibling workflow
 //       check_deps; R3 shared->workflows check_deps; R4 window / location / globalThis.window eslint
@@ -67,18 +72,33 @@
 //       "1:18 error Unexpected use of 'window'. forbidden global in this zone: window no-restricted-globals";
 //       "Unexpected hex color "#fff" color-no-hex"; "Switch is not exhaustive. Cases not matched:
 //       "contract_violation" | "declared_error" | "unreachable"".
-//   - id: main-EV-003
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-003]
 //       Contract conformance bite: renaming last_seq -> lastSeq in entities.ts, dropping a notice code, making
 //       stable_prefix_chars non-nullable, changing /clock/probe in Configs, and dropping the implicit 401 label each
 //       failed exactly one conformance test; restored, 21/21 pass.
-//   - id: main-EV-004
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-004]
 //       Behaviour mutations of connect_engine (last_seq reset on reconnect, 1000 treated as retry, stale-socket check
 //       removed (hangs tests), attempt not reset on open, 401 ignored in handshake diagnosis, timers kept on disconnect,
 //       safe-integer check removed, extra field in render_ack, back-off cap removed) were each caught by tests.
-//   - id: main-EV-005
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-005]
 //       Real engine (`engine\.venv\Scripts\python engine\main.py --mode web --no-browser`, data root in scratchpad) with
 //       the built ui/dist in the built-in browser: fragment gone from the address bar, sessionStorage holds lt.api,
 //       lt.token, lt.client_id, localStorage empty; "Da ket noi", clock offset -8 ms, round trip 15 ms; engine log has
@@ -87,12 +107,22 @@
 //       "Dang noi lai" then failed after about 2 minutes (Windows needs ~2 s per refused WebSocket); restarted on the
 //       same port with a new token: Retry shows the refusal; opening the new address recovers. Not observed: any frame
 //       or render_ack (POST /session/start is 503 until E-008), so ui_rendered was not seen.
-//   - id: main-EV-006
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-006]
 //       2026-10-25 (U-002), `npm ci` from an empty node_modules, then `npm run check` three times (Node 24.14.1, npm 11.11.0):
 //       tsc, eslint, check_deps, stylelint clean; vitest 22 files, 507 tests passed, each of the 3 runs, exit 0.
-//   - id: main-EV-007
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
+//   - claim: >
+//       [main-EV-007]
 //       Bite evidence U-002 (a temporary edit each, restored afterwards, whole suite green again): 18 of 18 caught.
 //       F1 localStorage in scaffold_ui/adapters.ts: eslint no-restricted-globals; acknowledging at receipt, and after one
 //       animation frame instead of two: subtitle_view page tests (3 tests fail); sub-window reusing the opener's client_id:
@@ -101,8 +131,13 @@
 //       missing: show_subtitles and choose_session tests (+ contract conformance); 503 retry removed; second assess
 //       allowed; sub-window assessing the machine; token in the query of the new window; unsettled line not aria-hidden;
 //       wrong session id in the acknowledgement; PUT /settings with a missing field.
-//   - id: main-EV-008
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-008]
 //       Real engine + built ui/dist in the built-in browser (Chromium, dark scheme), data root in scratchpad, four real
 //       packs imported with POST /packs/import: set-up page lists the real micros (MME, DirectSound, WASAPI, WDM-KS) and
 //       the four directions derived from the packs; "Thử micro" on the default micro answered -54,7 dBFS with
@@ -112,63 +147,101 @@
 //       session): header "Đang nối lại", "Thử micro" shows the unreachable sentence with "Thử micro lại"; the
 //       subtitles-only tab shows "Đang nối lại.". Engine log: 3 distinct client_ids (first main window, the same tab after it became the subtitles-only window, a second main tab), 0 ui_rendered. NOT
 //       observed: any subtitle frame, ui_rendered, a real session (see NOTES).
-//   - id: main-EV-009
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-009]
 //       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0.
-//   - id: main-EV-010
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
+//   - claim: >
+//       [main-EV-010]
 //       Bite evidence U-003, a temporary edit each, restored, whole suite run (runner in the report): 32 of 32 caught. Among them:
 //       PUT /settings without a key; glossary_enabled flipped on save; a 0.5 / 3.0 range written into Configs; XMLHttpRequest in
 //       the logic zone (eslint); remove without asking; changing glossary direction without asking; choose_session ignoring the
 //       packs-changed signal; D1 (no reload on a new fragment / reload on an empty one); D2 (force_recalibration true); D3 (guard
 //       removed); measurement mode without confirmation; the token in the upload URL; the app root ignoring the leave guard.
-//   - id: main-EV-011
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [main-EV-011]
 //       Real engine (--mode web, empty data root, started and stopped by this session) + built ui/dist in the built-in browser
 //       (Windows 11): the whole U-003 chain, see manage_packs_ui-EV-002, manage_settings_ui-EV-004, manage_glossary_ui-EV-002.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
 //
 // NOTES:
-//   - U-006e (02/11/2026): contract 1.3.0. The subtitles-only window is gone (no window opener, no `view` launch value; an unknown fragment key is ignored).
-//     Main wires two new one-line resources: transcripts (connectEngine.onTranscript -> show_subtitles) and the clipboard (createClipboard), and gives show_subtitles
-//     the tab's session store (the seq that "Xóa phụ đề" cleared). check_machine_ui lost its page: its Routers take no tier list any more.
-//   - U-006c (01/11/2026): Main also hands LAYER_CONFIGS.speechActivityHoldMs (how long the bars of the session page stay lit after the newest
-//     source text) to the app root; connectionLost lost its progressText and gained giveUpMessage. No new Router, no new contract point.
-//   - U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). Bite: 7 of 7 temporary edits caught (slider saves while dragging, export POSTed twice, dialog before the first open, dialog that stays, warning hidden when recording is on, cancelled dialog as error, a second font clamp).
-//   - U-006b (01/11/2026): Main also hands LAYER_CONFIGS.connectionLost (the words and the grace time of the lost-connection dialog) to
-//     the app root. Settings, support card and the dialog use only Routers that already existed or were added in their workflows.
-//   - U-006a (01/11/2026): Main reads LAYER_CONFIGS.enabledPages (the pages that are on: session, settings, subtitles_only) and
-//     LAYER_CONFIGS.subtitleFollowResumeMs and hands them to AppRoot. start() takes the list as an optional third argument, so a
-//     Main-level test of a hidden page (packs, glossary, machine_check, diagnostics) builds the app with the full list.
-//   - U-005 (31/10/2026): `npm run check` x3 exit 0 (57 files, 1027 tests; `npm ci` NOT re-run). New interface workflow
-//     native_dialogs_ui (the three js_bridge entries of cross_cutting.native_dialogs) and the platform resource createNativeChannel.
-//     Main builds its Routers for the screens (LogicContext.nativeDialogs) and a NativeDialogsPort for manage_packs_ui and
-//     export_diagnostics_ui (R2). One source, two paths: the bridge present -> Windows dialogs (add pack by path, save diagnostics
-//     to a chosen path, open the Windows microphone page); absent -> the old upload / download / ms-settings link. Not run
-//     (chưa kiểm): the real dialogs inside the pywebview window - tests use a fake `pywebview`; owner checks common_cases 14, 16, 17.
-//   - U-004 (27/10/2026): `npm run check` x3 exit 0 (48 files, 944 tests; `npm ci` NOT re-run this session). New: export_diagnostics_ui
-//     is wired with createFileDownloader; check_machine_ui gets the tier list; ResultMessages gained timedOut, errors (11 codes) and
-//     guides. Real run (web engine, 4 real packs, temp data root, Chromium pane): machine page (hardware table, no profile ->
-//     "Chưa đo máy", forced measure -> 404 sentence "Thiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy." + closed "Chi tiết kỹ
-//     thuật"; there are no calibration clips under engine\calibration), diagnostics (make, download 200, zip = 5 logs + settings.json).
-//     NOT run (chưa kiểm): manual tier on a real profile (needs the clips), turning the Windows microphone permission off (a system
-//     setting: left to the owner), steps 4-7 of Việc 6 (need a running session, which needs the clips; Edge "Nhân bản thẻ").
-//   - U-003 real run: the engine's CSP (connect-src 'self') blocks a page from fetching a local file, and the built-in browser has
-//     no native file chooser. So the four packs were handed to the page through a TEST-ONLY node proxy (same origin as the page, no
-//     CSP header, Host/Origin rewritten to the engine's, plus /__packs/<zip> straight from E:\LiveTranslate_models\packs): the page
-//     fetched the zip as a Blob, put it into the hidden file input and fired change; the real XMLHttpRequest upload, the real
-//     engine and the real pages did the rest. The WebSocket was not proxied (header said "Đang kết nối"); nothing in U-003 needs it.
-//     The Blob is browser-held, not a native-chooser file. Not done: step 7 (a session by microphone with the new glossary) -
-//     engine\calibration clips do not exist yet, and there was no one at the microphone.
-//   - Pages are switched by state, so a page is remounted when opened and reads fresh data; the packs-changed signal matters only
-//     while the set-up page is mounted.
-//   - Việc 4 steps 3-7 of plan U-002 (speak, partial -> final -> translation, ui_rendered per client_id, unplug the micro)
-//     need a session, and a session needs the machine profile, which needs engine\calibration\cal_vi.wav and cal_en.wav
-//     (recorded after E-009). They are NOT done: "chưa kiểm". The paint/acknowledge logic is proved in jsdom with a manual
-//     animation-frame clock and through the real Main (main_boot test), not in a real browser.
-//   - The built-in browser pane runs window.open in the SAME tab: the button turned the first tab into the subtitles-only
-//     window (fragment removed, lt.view=subtitles_only, new client_id, no menu, no buttons) instead of adding a tab. A
-//     second tab opened as a normal main window got another client_id and neither showed "replaced". How Edge or Chrome
-//     open the new tab is "chưa kiểm".
+//   - content: >
+//       U-006e (02/11/2026): contract 1.3.0. The subtitles-only window is gone (no window opener, no `view` launch value; an unknown fragment key is ignored).
+//       Main wires two new one-line resources: transcripts (connectEngine.onTranscript -> show_subtitles) and the clipboard (createClipboard), and gives show_subtitles
+//       the tab's session store (the seq that "Xóa phụ đề" cleared). check_machine_ui lost its page: its Routers take no tier list any more.
+//     written_at: 2026-11-02
+//   - content: >
+//       U-006c (01/11/2026): Main also hands LAYER_CONFIGS.speechActivityHoldMs (how long the bars of the session page stay lit after the newest
+//       source text) to the app root; connectionLost lost its progressText and gained giveUpMessage. No new Router, no new contract point.
+//     written_at: 2026-11-01
+//   - content: >
+//       U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). Bite: 7 of 7 temporary edits caught (slider saves while dragging, export POSTed twice, dialog before the first open, dialog that stays, warning hidden when recording is on, cancelled dialog as error, a second font clamp).
+//     written_at: 2026-11-01
+//   - content: >
+//       U-006b (01/11/2026): Main also hands LAYER_CONFIGS.connectionLost (the words and the grace time of the lost-connection dialog) to
+//       the app root. Settings, support card and the dialog use only Routers that already existed or were added in their workflows.
+//     written_at: 2026-11-01
+//   - content: >
+//       U-006a (01/11/2026): Main reads LAYER_CONFIGS.enabledPages (the pages that are on: session, settings, subtitles_only) and
+//       LAYER_CONFIGS.subtitleFollowResumeMs and hands them to AppRoot. start() takes the list as an optional third argument, so a
+//       Main-level test of a hidden page (packs, glossary, machine_check, diagnostics) builds the app with the full list.
+//     written_at: 2026-11-01
+//   - content: >
+//       U-005 (31/10/2026): `npm run check` x3 exit 0 (57 files, 1027 tests; `npm ci` NOT re-run). New interface workflow
+//       native_dialogs_ui (the three js_bridge entries of cross_cutting.native_dialogs) and the platform resource createNativeChannel.
+//       Main builds its Routers for the screens (LogicContext.nativeDialogs) and a NativeDialogsPort for manage_packs_ui and
+//       export_diagnostics_ui (R2). One source, two paths: the bridge present -> Windows dialogs (add pack by path, save diagnostics
+//       to a chosen path, open the Windows microphone page); absent -> the old upload / download / ms-settings link. Not run
+//       (chưa kiểm): the real dialogs inside the pywebview window - tests use a fake `pywebview`; owner checks common_cases 14, 16, 17.
+//     written_at: 2026-10-31
+//   - content: >
+//       U-004 (27/10/2026): `npm run check` x3 exit 0 (48 files, 944 tests; `npm ci` NOT re-run this session). New: export_diagnostics_ui
+//       is wired with createFileDownloader; check_machine_ui gets the tier list; ResultMessages gained timedOut, errors (11 codes) and
+//       guides. Real run (web engine, 4 real packs, temp data root, Chromium pane): machine page (hardware table, no profile ->
+//       "Chưa đo máy", forced measure -> 404 sentence "Thiếu gói ngôn ngữ hoặc đoạn mẫu dùng để đo máy." + closed "Chi tiết kỹ
+//       thuật"; there are no calibration clips under engine\calibration), diagnostics (make, download 200, zip = 5 logs + settings.json).
+//       NOT run (chưa kiểm): manual tier on a real profile (needs the clips), turning the Windows microphone permission off (a system
+//       setting: left to the owner), steps 4-7 of Việc 6 (need a running session, which needs the clips; Edge "Nhân bản thẻ").
+//     written_at: 2026-10-27
+//   - content: >
+//       U-003 real run: the engine's CSP (connect-src 'self') blocks a page from fetching a local file, and the built-in browser has
+//       no native file chooser. So the four packs were handed to the page through a TEST-ONLY node proxy (same origin as the page, no
+//       CSP header, Host/Origin rewritten to the engine's, plus /__packs/<zip> straight from E:\LiveTranslate_models\packs): the page
+//       fetched the zip as a Blob, put it into the hidden file input and fired change; the real XMLHttpRequest upload, the real
+//       engine and the real pages did the rest. The WebSocket was not proxied (header said "Đang kết nối"); nothing in U-003 needs it.
+//       The Blob is browser-held, not a native-chooser file. Not done: step 7 (a session by microphone with the new glossary) -
+//       engine\calibration clips do not exist yet, and there was no one at the microphone.
+//   - content: >
+//       Pages are switched by state, so a page is remounted when opened and reads fresh data; the packs-changed signal matters only
+//       while the set-up page is mounted.
+//   - content: >
+//       Việc 4 steps 3-7 of plan U-002 (speak, partial -> final -> translation, ui_rendered per client_id, unplug the micro)
+//       need a session, and a session needs the machine profile, which needs engine\calibration\cal_vi.wav and cal_en.wav
+//       (recorded after E-009). They are NOT done: "chưa kiểm". The paint/acknowledge logic is proved in jsdom with a manual
+//       animation-frame clock and through the real Main (main_boot test), not in a real browser.
+//   - content: >
+//       The built-in browser pane runs window.open in the SAME tab: the button turned the first tab into the subtitles-only
+//       window (fragment removed, lt.view=subtitles_only, new client_id, no menu, no buttons) instead of adding a tab. A
+//       second tab opened as a normal main window got another client_id and neither showed "replaced". How Edge or Chrome
+//       open the new tab is "chưa kiểm".
 // ===WCA-CHECKPOINT-END===
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'

@@ -2,8 +2,8 @@
 // workflow: check_machine_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
-// last_updated_at: 2026-10-27T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: check_machine_ui-EXP-001
@@ -30,18 +30,28 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: check_machine_ui-EV-001
-//     content: >
+//   - claim: >
+//       [check_machine_ui-EV-001]
 //       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: machine.test 24 (adapters for both
 //       endpoints incl. every declared label, 9 malformed bodies; every branch of Q4), contract conformance 9. Bite: a
 //       second assess not sharing the in-flight promise is caught.
-//   - id: check_machine_ui-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
+//   - claim: >
+//       [check_machine_ui-EV-002]
 //       Real engine, page session_setup, step S1 (variant without calibration clips): GET /machine/profile 404 ->
 //       "Đang đo máy (khoảng 20-60 giây)…" -> POST /machine/assess 404 ERR_PACK_MISSING -> the page showed "Chưa có gói
 //       ngôn ngữ hoặc đoạn hiệu chuẩn nên chưa đo được máy." with "Kiểm tra máy lại". Engine log: hardware_inspected 3
 //       times (two page opens and one reassess after a refused start). NOT observed: a successful assessment and its
 //       real duration (needs engine\calibration clips, recorded after E-009).
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
 //
 // NOTES: []
 // ===WCA-CHECKPOINT-END===

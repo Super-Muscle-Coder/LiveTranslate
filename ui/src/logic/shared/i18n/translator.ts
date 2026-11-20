@@ -2,8 +2,8 @@
 // workflow: shared
 // clause: external
 // component: i18n
-// last_updated_by: coding-agent@2026-11-07#U007c
-// last_updated_at: 2026-11-04T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: shared-i18n-EXP-001
@@ -29,7 +29,8 @@
 // EVIDENCE: []
 //
 // NOTES:
-//   - The engine's default for ui_language is "vi", so "never saved" and "saved vi" look the same in GET /settings (see the U-007a report).
+//   - content: >
+//       The engine's default for ui_language is "vi", so "never saved" and "saved vi" look the same in GET /settings (see the U-007a report).
 // ===WCA-CHECKPOINT-END===
 import { TEXTS_EN } from './texts_en'
 import { TEXTS_VI, type TextKey } from './texts_vi'

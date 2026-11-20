@@ -2,14 +2,21 @@
 # workflow: run_text_eval
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-11-10#B008
-# last_updated_at: 2026-11-10T00:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:35:00+07:00
 #
 # EXPERIENCES: []
 #
 # UNSOLVED_PROBLEMS: []
 #
-# EVIDENCE: []
+# EVIDENCE:
+#   - claim: >
+#       Test của run_text_eval xanh (đơn, đọc manifest, luồng dịch với engine giả, lỗi). Không gồm test e2e engine thật (cờ tắt).
+#     how: >
+#       bench\.venv\Scripts\python -m pytest bench\tests\run_text_eval -q  (Python 3.11.9, Windows, một lần chạy).
+#     result: >
+#       98 passed in 23.95s.
+#     recorded_at: 2026-11-20T11:30:00+07:00
 #
 # NOTES:
 #   - content: >

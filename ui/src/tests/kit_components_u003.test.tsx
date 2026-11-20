@@ -2,8 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ConfirmDialog, DataTable, Disclosure, EditableTable, FilePicker, ProgressBar, ScrollText } from '../kit'
-import type { EditableRow } from '../kit'
+import { ConfirmDialog, DataTable, Disclosure, FilePicker, ProgressBar, ScrollText } from '../kit'
 
 afterEach(cleanup)
 
@@ -72,95 +71,6 @@ describe('ConfirmDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'mở' }))
     fireEvent.click(screen.getByRole('button', { name: 'Chắc' }))
     expect(onConfirm).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('EditableTable', () => {
-  const rows = (n: number): EditableRow[] =>
-    Array.from({ length: n }, (_, i) => ({
-      key: String(i),
-      source: `s${i}`,
-      target: `t${i}`,
-      sourceLabel: `Gốc ${i + 1}`,
-      targetLabel: `Dịch ${i + 1}`,
-      removeLabel: `Xóa ${i + 1}`,
-      sourceError: null,
-      targetError: null,
-    }))
-  const table = (props: Partial<Parameters<typeof EditableTable>[0]> = {}) => (
-    <EditableTable
-      caption="Bảng"
-      sourceHeader="Gốc"
-      targetHeader="Dịch"
-      actionHeader="Xóa dòng"
-      removeText="Xóa"
-      emptyText="Trống"
-      rows={rows(2)}
-      onChange={() => undefined}
-      onRemove={() => undefined}
-      {...props}
-    />
-  )
-
-  it('every cell is a text field with its own name; the headers are column headers', () => {
-    render(table())
-    expect(screen.getAllByRole('textbox')).toHaveLength(4)
-    expect((screen.getByLabelText('Gốc 2') as HTMLInputElement).value).toBe('s1')
-    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Gốc', 'Dịch', 'Xóa dòng'])
-  })
-
-  it('edits and removals are reported with the row index', () => {
-    const onChange = vi.fn()
-    const onRemove = vi.fn()
-    render(table({ onChange, onRemove }))
-    fireEvent.change(screen.getByLabelText('Dịch 2'), { target: { value: 'mới' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Xóa 1' }))
-    expect(onChange).toHaveBeenCalledWith(1, 'target', 'mới')
-    expect(onRemove).toHaveBeenCalledWith(0)
-  })
-
-  it('no rows: the empty text instead of the body', () => {
-    render(table({ rows: [] }))
-    expect(screen.getByText('Trống')).toBeTruthy()
-    expect(screen.queryByRole('textbox')).toBeNull()
-  })
-
-  it('an error is tied to its field (aria-invalid + aria-describedby) and only that field', () => {
-    const withError = rows(2).map((r, i) => (i === 1 ? { ...r, sourceError: 'Sai rồi' } : r))
-    render(table({ rows: withError }))
-    const bad = screen.getByLabelText('Gốc 2')
-    expect(bad.getAttribute('aria-invalid')).toBe('true')
-    expect(document.getElementById(bad.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Sai rồi')
-    expect(screen.getByLabelText('Gốc 1').getAttribute('aria-invalid')).toBe('false')
-    expect(screen.getByLabelText('Dịch 2').getAttribute('aria-invalid')).toBe('false')
-  })
-
-  it('a focus request puts the focus in the source cell of that row, once per token', () => {
-    const { rerender } = render(table({ focusRequest: { row: 1, token: 1 } }))
-    expect(document.activeElement).toBe(screen.getByLabelText('Gốc 2'))
-    screen.getByLabelText('Gốc 1').focus()
-    rerender(table({ focusRequest: { row: 1, token: 1 } }))
-    expect(document.activeElement).toBe(screen.getByLabelText('Gốc 1')) // same token: not stolen back
-    rerender(table({ focusRequest: { row: 0, token: 2 } }))
-    expect(document.activeElement).toBe(screen.getByLabelText('Gốc 1'))
-  })
-
-  it('after a row is removed the focus goes to the table region', () => {
-    function Host() {
-      const [list, setList] = useState(rows(3))
-      return table({ rows: list, onRemove: (i) => setList((l) => l.filter((_, k) => k !== i)) })
-    }
-    render(<Host />)
-    screen.getByRole('button', { name: 'Xóa 2' }).focus()
-    fireEvent.click(screen.getByRole('button', { name: 'Xóa 2' }))
-    expect(screen.getAllByRole('textbox')).toHaveLength(4)
-    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Bảng' }))
-  })
-
-  it('disabled: every field and button is disabled', () => {
-    render(table({ disabled: true }))
-    for (const box of screen.getAllByRole('textbox')) expect((box as HTMLInputElement).disabled).toBe(true)
-    for (const b of screen.getAllByRole('button')) expect((b as HTMLButtonElement).disabled).toBe(true)
   })
 })
 

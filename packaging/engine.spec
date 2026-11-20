@@ -3,8 +3,8 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P002
-# last_updated_at: 2026-10-31T10:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C003
+# last_updated_at: 2026-11-20T12:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -15,8 +15,8 @@
 # NOTES:
 #   - content: >
 #       Spec PyInstaller onedir cho engine (P-001a). Nguồn engine do build_portable.py chép từ git ls-files vào LT_ENGINE_SRC.
-#       datas: configs/, calibration/ và configs.toml của MỌI workflow có tệp đó (quét thư mục). Không hidden-import, không
-#       collect-all, không UPX, không onefile (điều cấm 6). Console exe: đóng cmd là tắt engine (chủ ý với bản chạy thử).
+#       datas: configs/, calibration/ và configs.toml của MỌI workflow có tệp đó (quét thư mục). Không collect-all, không UPX,
+#       không onefile (điều cấm 6); hiddenimports chỉ có các tên nêu ở đoạn P-002 bên dưới. Console exe: đóng cmd là tắt engine (chủ ý với bản chạy thử).
 #       P-002: thêm LiveTranslate.exe (console=False, điểm vào packaging/launcher_desktop.py, mặc định --mode desktop) cùng một Analysis
 #       và một _internal với engine.exe. pywebview/pythonnet/clr_loader khai ở hiddenimports (desktop_shell import webview muộn nên
 #       Analysis không thấy); hook webview/__pyinstaller của pywebview lấy DLL WebView2. 'main' khai để launcher import được.

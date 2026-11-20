@@ -14,6 +14,8 @@
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE: []
+#
+# NOTES: []
 # ===WCA-CHECKPOINT-END===
 """S-006 Viec 2: share of Parakeet WER on D-1a `ds-clean` (selection) caused by contractions. Diagnostic only.
 

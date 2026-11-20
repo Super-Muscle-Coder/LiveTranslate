@@ -2,8 +2,8 @@
 // workflow: export_diagnostics_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-05#U007b
-// last_updated_at: 2026-10-31T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: export_diagnostics_ui-EXP-001
@@ -41,18 +41,30 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: export_diagnostics_ui-EV-002
-//     content: >
+//   - claim: >
+//       [export_diagnostics_ui-EV-002]
 //       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). export_and_save.test.ts 12: one POST per call in both paths (counted), cancel = ok null, a refusal is a sentence. Not run: the real dialog of Windows.
-//   - id: export_diagnostics_ui-EV-001
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-11-01
+//   - claim: >
+//       [export_diagnostics_ui-EV-001]
 //       2026-10-27: 20 logic tests (+ 8 downloader tests in scaffold_ui, 16 Main-level in src/tests/main_u004.test.tsx). Real
 //       engine (web mode, data root in a temp folder, Chromium pane): bundle made (diagnostics-...zip, 2,1 KB, 6 files: five
 //       logs and settings.json, no audio), GET /diagnostics/download answered 200 with the token only in the query, the page
 //       said "Đã tải ... về máy.". Bite: token in the call, a direct <a href> - caught.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-27
 //
 // NOTES:
-//   - U-005 evidence: 2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. save dialog: 7 logic tests, 4 screen tests, 2 through Main with a fake bridge.
+//   - content: >
+//       U-005 evidence: 2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. save dialog: 7 logic tests, 4 screen tests, 2 through Main with a fake bridge.
+//     written_at: 2026-10-31
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE, sentenceForErrorKey, systemRejection, unreachableMessage } from '../../shared/results'
 import type { CallResult, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'

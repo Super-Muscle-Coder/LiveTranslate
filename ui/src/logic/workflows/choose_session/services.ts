@@ -2,8 +2,8 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-08#U008
-// last_updated_at: 2026-10-25T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: choose_session-EXP-001
@@ -53,28 +53,6 @@
 //       U-008: readLanguageView (and ReadLanguageView) is removed with the choice of the reading language; nothing called it any more. The
 //       session view keeps sessionLanguages: the screen hands it to the board (setConversation) as the order of the colours.
 //
-// UNSOLVED_PROBLEMS: []
-//
-// EVIDENCE:
-//   - id: choose_session-EV-001
-//     content: >
-//       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: adapters 57 (every label of the six
-//       endpoints, implicit 401/500, bodies, what is sent), services 51, contract conformance 23. Bite: 503 retry removed.
-//   - id: choose_session-EV-002
-//     content: >
-//       Real engine, page session_setup: S1 prepare (GET /audio/devices -> 16 real devices, GET /packs -> four directions
-//       Tiếng Anh→Tiếng Việt, Tiếng Việt→Tiếng Anh, two "Chỉ phụ đề", GET /session/current, saved direction vi>en
-//       selected); S2 POST /audio/probe on the default micro -> -54,7 dBFS, "Micro thu được tiếng bình thường." with a
-//       meter; S6 "Bắt đầu" -> POST /session/start 503 ERR_NOT_READY -> machine reassess (404) -> no second start ->
-//       "Máy chưa được kiểm tra xong ..." with the choices kept; S9 engine stopped -> "Thử micro" -> unreachable sentence
-//       and "Thử micro lại". Screenshots: ui/docs/evidence/session_setup-*.jpg. NOT observed: a started session, stop,
-//       the 424 / 422 / 404 answers of start.
-//   - id: choose_session-EV-003
-//     content: >
-//       U-003, 2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. packs_changed 11 tests: directions rebuilt after an add / remove, a start accepts a rebuilt direction, no
-//       call when nobody listens, a failed re-read keeps the old directions, the machine is not measured again, recordsText for
-//       a started / found / stopped session. Real engine: after adding mt-envit5 through the packs page the set-up page offered four
-//       directions, after removing it two.
 //   - id: choose_session-EXP-007
 //     content: >
 //       U-006d: prepare() also gives `micBlocked` (the sentence of open_failed and the permission guide) so the screen can draw ONE
@@ -85,6 +63,7 @@
 //     content: >
 //       Texts are dictionary keys in Configs; the views are built with messages.text(), so they follow the interface language. The
 //       running text is rebuilt from the lanes of the session each time it is asked for (not cached as a sentence).
+//
 //   - id: choose_session-EXP-U007b
 //     content: >
 //       U-007b: the session view carries listenOptions (language name, ready, listening), listeningText and sessionLanguages; the person
@@ -93,8 +72,59 @@
 //       (readyEarly) and applied when the session is set. lane_switched takes its detail ('lane=2' / 'lane=none') at once; a detail that
 //       cannot be read, or names a language the session lacks, makes it read GET /session/current instead.
 //
+//   - id: choose_session-EXP-008
+//     content: >
+//       U-013 (17/11/2026): the most languages of a conversation is 3 (cfg.maxLanes = data_schema 2.3.0 shared_values.max_lanes, compared with the YAML by
+//       contract_conformance.test.ts). Services did not change: a full set locks the other languages, a fourth is refused as IN_violates, and every ordered
+//       pair of the chosen languages must be reachable (a path through English counts) before startable is true. Language names (e.g. ru) come from
+//       Intl.DisplayNames, not from strings. Proof: results/ui/u013_report.md.
+//
+//   - id: choose_session-EXP-009
+//     content: >
+//       U-015 (18/11/2026): SessionView gained sessionId (the code of the session that runs, null when none; entities.ts, services.ts). The page builds the
+//       clock of the session from it (screens/pages/session/session_clock.ts), so no call to the engine is needed and a page loaded in the middle of a session
+//       shows the right time.
+//
+// UNSOLVED_PROBLEMS: []
+//
+// EVIDENCE:
+//   - claim: >
+//       [choose_session-EV-001]
+//       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: adapters 57 (every label of the six
+//       endpoints, implicit 401/500, bodies, what is sent), services 51, contract conformance 23. Bite: 503 retry removed.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
+//   - claim: >
+//       [choose_session-EV-002]
+//       Real engine, page session_setup: S1 prepare (GET /audio/devices -> 16 real devices, GET /packs -> four directions
+//       Tiếng Anh→Tiếng Việt, Tiếng Việt→Tiếng Anh, two "Chỉ phụ đề", GET /session/current, saved direction vi>en
+//       selected); S2 POST /audio/probe on the default micro -> -54,7 dBFS, "Micro thu được tiếng bình thường." with a
+//       meter; S6 "Bắt đầu" -> POST /session/start 503 ERR_NOT_READY -> machine reassess (404) -> no second start ->
+//       "Máy chưa được kiểm tra xong ..." with the choices kept; S9 engine stopped -> "Thử micro" -> unreachable sentence
+//       and "Thử micro lại". Screenshots: ui/docs/evidence/session_setup-*.jpg. NOT observed: a started session, stop,
+//       the 424 / 422 / 404 answers of start.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [choose_session-EV-003]
+//       U-003, 2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. packs_changed 11 tests: directions rebuilt after an add / remove, a start accepts a rebuilt direction, no
+//       call when nobody listens, a failed re-read keeps the old directions, the machine is not measured again, recordsText for
+//       a started / found / stopped session. Real engine: after adding mt-envit5 through the packs page the set-up page offered four
+//       directions, after removing it two.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
 // NOTES:
-//   - GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
+//   - content: >
+//       GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE, isTimeoutReason, systemRejection } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'

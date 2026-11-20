@@ -12,7 +12,7 @@ const IMPLICIT = { '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as const
 
 export const CHOOSE_SESSION_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.inspect_audio_input.endpoints.list_devices
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.inspect_audio_input.endpoints.list_devices
     listDevices: {
       method: 'GET',
       path: '/audio/devices',
@@ -20,28 +20,28 @@ export const CHOOSE_SESSION_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.inspect_audio_input.endpoints.probe_device
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.inspect_audio_input.endpoints.probe_device
     probeDevice: {
       method: 'POST',
       path: '/audio/probe',
       timeoutMs: 10000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '424': 'ERR_DEVICE_UNAVAILABLE', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.manage_packs.endpoints.get_language_support
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.get_language_support
     getLanguageSupport: {
       method: 'GET',
       path: '/packs/languages',
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.get_session_state
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.translate_live.endpoints.get_session_state
     getSessionState: {
       method: 'GET',
       path: '/session/current',
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.start_session
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.translate_live.endpoints.start_session
     startSession: {
       method: 'POST',
       path: '/session/start',
@@ -58,14 +58,14 @@ export const CHOOSE_SESSION_CONFIGS = {
         ...IMPLICIT,
       } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.stop_session
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.translate_live.endpoints.stop_session
     stopSession: {
       method: 'POST',
       path: '/session/stop',
       timeoutMs: ENGINE_STOP_FLUSH_MS + STOP_WAIT_MARGIN_MS,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '404': 'ERR_NOT_FOUND', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.0.0 clause_b_engine.translate_live.endpoints.set_active_lane
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.translate_live.endpoints.set_active_lane
     setActiveLane: {
       method: 'POST',
       path: '/session/lane',
@@ -77,18 +77,18 @@ export const CHOOSE_SESSION_CONFIGS = {
   // [UI-ONLY] plan U-007b D8: the longest the engine takes to flush a stop, and how much longer than that the interface waits
   engineStopFlushMs: ENGINE_STOP_FLUSH_MS,
   stopWaitMarginMs: STOP_WAIT_MARGIN_MS,
-  // [CONTRACT] data_schema.yaml v2.0.0 formats.id / language_code / session_started
+  // [CONTRACT] data_schema.yaml v2.3.0 formats.id / language_code / session_started
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
   languageCodePattern: '^[a-z]{2}$',
   // [CONTRACT] data_schema.yaml v2.3.0 shared_values.max_lanes (compared with the YAML by a test): the most languages of a conversation
   maxLanes: 3,
   // [UI-ONLY] a conversation needs at least two languages
   minConversationLanguages: 2,
-  // [CONTRACT] data_schema.yaml v2.0.0 notice_code: the detail of 'lane_ready' is 'lane=<lane_id>', of 'lane_switched' 'lane=<lane_id>' or 'lane=none'
+  // [CONTRACT] data_schema.yaml v2.3.0 notice_code: the detail of 'lane_ready' is 'lane=<lane_id>', of 'lane_switched' 'lane=<lane_id>' or 'lane=none'
   laneDetailPattern: '^lane=([0-9]+|none)$',
-  // [CONTRACT] data_schema.yaml v2.0.0 audio_source: a microphone source always has realtime_factor 1.0
+  // [CONTRACT] data_schema.yaml v2.3.0 audio_source: a microphone source always has realtime_factor 1.0
   microphoneRealtimeFactor: 1.0,
-  // [CONTRACT] data_schema.yaml v2.0.0 probe_request: duration_ms is 1000 to 2000
+  // [CONTRACT] data_schema.yaml v2.3.0 probe_request: duration_ms is 1000 to 2000
   probeDurationMs: 1500,
 
   // [UI-ONLY] POST /session/start answers 503 until the machine profile is applied: apply it and try this many more times

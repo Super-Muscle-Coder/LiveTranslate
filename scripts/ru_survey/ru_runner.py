@@ -1,3 +1,83 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: ru_survey
+# clause: none
+# component: ru_runner
+# last_updated_by: coding-agent@2026-11-20#C-005
+# last_updated_at: 2026-11-20T00:00:00+07:00
+#
+# EXPERIENCES:
+#   - id: ru_survey-EXP-001
+#     content: >
+#       Chứng chỉ của CDN Golos đã hết hạn: bỏ G2.
+#   - id: ru_survey-EXP-002
+#     content: >
+#       GitHub chỉ khoảng 10 KB/s mỗi kết nối, nhưng tải song song theo đoạn thì nhanh (xem ru_fetch_ranges.py).
+#   - id: ru_survey-EXP-003
+#     content: >
+#       tc-big nhận ra tiếng Nga cả khi thiếu thẻ >>rus<<.
+#   - id: ru_survey-EXP-004
+#     content: >
+#       sherpa-onnx nạp được GigaAM (decoder/joiner fp32) và Vosk ru.
+#   - id: ru_survey-EXP-005
+#     content: >
+#       Hàm kiểm ngôn ngữ en phải loại chữ Kirin; không dùng is_non_cyrillic_output.
+#
+# UNSOLVED_PROBLEMS:
+#   - id: ru_survey-PROB-001
+#     description: >
+#       Golos chưa đo.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent-survey@2026-11-17#S-018
+#         tried: Ghi nhận trong phiên khảo sát; chưa thử cách khác.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Khối gốc không ghi đề xuất; Orchestrator quyết định có đo tiếp hay không.
+#   - id: ru_survey-PROB-002
+#     description: >
+#       Chưa có người đọc tiếng Nga.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent-survey@2026-11-17#S-018
+#         tried: Ghi nhận trong phiên khảo sát; chưa thử cách khác.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Khối gốc không ghi đề xuất; Orchestrator quyết định có đo tiếp hay không.
+#   - id: ru_survey-PROB-003
+#     description: >
+#       Chưa đo giải mã theo đoạn VAD; chưa đo thời gian dịch một lượt.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent-survey@2026-11-17#S-018
+#         tried: Ghi nhận trong phiên khảo sát; chưa thử cách khác.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Khối gốc không ghi đề xuất; Orchestrator quyết định có đo tiếp hay không.
+#
+# EVIDENCE:
+#   - claim: >
+#       Test của ru_survey qua hết (S-018: 6 passed x3, 3 phép cắn đỏ; chạy lại 20/11/2026: 6 passed).
+#     how: >
+#       scripts/survey/.venv/Scripts/python -m pytest scripts/ru_survey/tests -q
+#     result: >
+#       6 passed
+#     recorded_at: 2026-11-20T00:00:00+07:00
+#   - claim: >
+#       Số đo thô và hồ sơ mô hình của S-018 nằm ở results/survey (s018_asr_R1-R3, s018_mt, s018_ram, s018_tables, s018_models, s018_convert, licenses).
+#     how: >
+#       ls results/survey | grep s018_
+#     result: >
+#       Các tệp có mặt (kiểm 20/11/2026); số trong chúng không được kiểm lại ở C-005.
+#     recorded_at: 2026-11-20T00:00:00+07:00
+#
+# NOTES:
+#   - content: >
+#       Tóm tắt từ khối checkpoint S-018 ở results/survey/s018_report.md (phiên coding-agent-survey@2026-11-17#S-018); bản gốc trong results/ giữ nguyên, không sửa.
+#     written_at: 2026-11-20
+#   - content: >
+#       Từ khối gốc: Orchestrator đối chiếu lock_b0.md và kết luận; không đổi ngưỡng.
+#     written_at: 2026-11-20
+# ===WCA-CHECKPOINT-END===
 """S-018 runner (B0 Russian gate). Never imports torch in a measuring process (torch only in the converter child).
 
   python ru_runner.py convert                 # HF -> CTranslate2 int8 (converter exe of scripts\\survey\\.venv)

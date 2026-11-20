@@ -2,8 +2,8 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-19#U017
-// last_updated_at: 2026-11-19T18:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: kit-EXP-001
@@ -70,11 +70,6 @@
 //       segments and a lit cell that slides (--index/--count, translateX), Select `icon`, StatusLive `hidden`. SubtitleLine splits the
 //       text into a base chunk and one fresh chunk: only the fresh span animates and it is the same DOM node when the stable boundary
 //       moves; a corrected sentence is replaced without any animation; a burst longer than MAX_ANIMATED_CHARS appears at once.
-//   - id: kit-EV-004
-//     content: >
-//       2026-11-01 (U-006c), `npm run check` x3 exit 0 (72 files, 1274 tests; baseline 67 files, 1177). Build green, no external URL in dist.
-//       Bite: 9 of 9 temporary edits caught (bars lit without speech, stop count on screen, box-shadow in a keyframe, animated class missing
-//       from reduced motion, replayed words, no stable split, no dBFS clamp, nosound that never ends, log with tentative text).
 //
 //   - id: kit-index-EXP-U007a
 //     content: >
@@ -107,27 +102,6 @@
 //       over the page, hidden at first; Escape, the scrim and choosing a page close it. The old "navigation wraps on top of the
 //       page" is gone (it fought the slide). The toggle is outside the <nav> so the tests that count the buttons of the bar stay.
 //
-// UNSOLVED_PROBLEMS: []
-//
-// EVIDENCE:
-//   - id: kit-EV-003
-//     content: >
-//       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). src/tests/kit_components_u006b.test.tsx 20 (Slider, SegmentedControl, Switch, AlertDialog, AppShell inert). Real browser (vite dev, fake Routers): one drag of the slider = one save; the dialog sits over a frozen page.
-//   - id: kit-EV-002
-//     content: >
-//       2026-11-01 (U-006a): `npm run check` three times exit 0 (61 files, 1098 tests). src/tests/kit_components_u006a.test.tsx 35
-//       (Select: ARIA wiring, Enter / Space / arrows / Home / End / Escape / Tab / type-ahead, click, blur closes, disabled, one option,
-//       none, error, hideLabel; SideNav, Button variants, Alert, Card, Panel, Heading, Icon, EmptyNote, AppShell, ThemeScope) and
-//       src/tests/kit_follow_scroll.test.tsx 13 (cases a-h of the plan, plus: the user scrolling up while new text arrives is still seen).
-//       Bite: stylelint rejects `width: 123px` in a module css. Contrast (computed): text F4F5F7 on 0F1115 17.3, muted A9B0BC on
-//       card 171A20 8.0, dim 8A92A0 on panel 12151A 5.8, on-accent 0B1324 on 5B9BFF 6.7.
-//   - id: kit-EV-001
-//     content: >
-//       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. src/tests/kit_components_u003.test.tsx 22 tests: ConfirmDialog (name, description, focus on the safe answer, Tab
-//       wraps both ways, Escape, focus returns, confirm once), EditableTable (names, headers, change/remove with index, empty,
-//       error tied to its field, focus request once per token, focus back to the table after a removal, disabled), ProgressBar
-//       (values, unknown amount, clamping), Toggle, FilePicker (reset so the same file can be chosen again), DataTable, Disclosure,
-//       ScrollText. Bite: dialog focusing the destructive answer, no focus back after removing a row - caught.
 //   - id: kit-index-EXP-U017
 //     content: >
 //       2026-11-19 (U-017) visual theme. Colours, rims, shadows, gradients and the status look are tokens (tokens.css only; a test fails on any
@@ -143,9 +117,60 @@
 //       element and a grain image inside the body background stack both stayed above 1.5x the no-grain count), and will-change is forbidden by
 //       motion_budget, so the grain was removed; (3) the engine's CSP blocks injected <style>: tests that inject CSS use Page.setBypassCSP.
 //
+// UNSOLVED_PROBLEMS: []
+//
+// EVIDENCE:
+//   - claim: >
+//       [kit-EV-003]
+//       2026-11-01 (U-006b), `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). src/tests/kit_components_u006b.test.tsx 20 (Slider, SegmentedControl, Switch, AlertDialog, AppShell inert). Real browser (vite dev, fake Routers): one drag of the slider = one save; the dialog sits over a frozen page.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-11-01
+//   - claim: >
+//       [kit-EV-002]
+//       2026-11-01 (U-006a): `npm run check` three times exit 0 (61 files, 1098 tests). src/tests/kit_components_u006a.test.tsx 35
+//       (Select: ARIA wiring, Enter / Space / arrows / Home / End / Escape / Tab / type-ahead, click, blur closes, disabled, one option,
+//       none, error, hideLabel; SideNav, Button variants, Alert, Card, Panel, Heading, Icon, EmptyNote, AppShell, ThemeScope) and
+//       src/tests/kit_follow_scroll.test.tsx 13 (cases a-h of the plan, plus: the user scrolling up while new text arrives is still seen).
+//       Bite: stylelint rejects `width: 123px` in a module css. Contrast (computed): text F4F5F7 on 0F1115 17.3, muted A9B0BC on
+//       card 171A20 8.0, dim 8A92A0 on panel 12151A 5.8, on-accent 0B1324 on 5B9BFF 6.7.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-11-01
+//   - claim: >
+//       [kit-EV-001]
+//       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. src/tests/kit_components_u003.test.tsx 22 tests: ConfirmDialog (name, description, focus on the safe answer, Tab
+//       wraps both ways, Escape, focus returns, confirm once), EditableTable (names, headers, change/remove with index, empty,
+//       error tied to its field, focus request once per token, focus back to the table after a removal, disabled), ProgressBar
+//       (values, unknown amount, clamping), Toggle, FilePicker (reset so the same file can be chosen again), DataTable, Disclosure,
+//       ScrollText. Bite: dialog focusing the destructive answer, no focus back after removing a row - caught.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
+//   - claim: >
+//       [kit-EV-004]
+//       2026-11-01 (U-006c), `npm run check` x3 exit 0 (72 files, 1274 tests; baseline 67 files, 1177). Build green, no external URL in dist.
+//       Bite: 9 of 9 temporary edits caught (bars lit without speech, stop count on screen, box-shadow in a keyframe, animated class missing
+//       from reduced motion, replayed words, no stable split, no dBFS clamp, nosound that never ends, log with tentative text).
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-11-01
 // NOTES:
-//   - U-004 components: ExternalLink (rel noopener noreferrer, no target), StepList (native ol), StatusLive (polite status
-//     region that always exists). Tests: src/tests/kit_components_u004.test.tsx.
+//   - content: >
+//       U-004 components: ExternalLink (rel noopener noreferrer, no target), StepList (native ol), StatusLive (polite status
+//       region that always exists). Tests: src/tests/kit_components_u004.test.tsx.
+//   - content: >
+//       C-002 (20/11/2026): EditableTable (component, style, export, tests) was removed: no page used it since the glossary page went (U-006e). Earlier
+//       entries in this block that mention EditableTable are history.
+//     written_at: 2026-11-20
 // ===WCA-CHECKPOINT-END===
 export { Button } from './components/Button/Button'
 export type { ButtonProps, ButtonVariant } from './components/Button/Button'
@@ -199,8 +224,6 @@ export { DataTable } from './components/DataTable/DataTable'
 export type { DataTableProps, DataTableRow } from './components/DataTable/DataTable'
 export { Disclosure } from './components/Disclosure/Disclosure'
 export type { DisclosureProps } from './components/Disclosure/Disclosure'
-export { EditableTable } from './components/EditableTable/EditableTable'
-export type { EditableRow, EditableTableProps } from './components/EditableTable/EditableTable'
 export { FilePicker } from './components/FilePicker/FilePicker'
 export type { FilePickerProps } from './components/FilePicker/FilePicker'
 export { ProgressBar } from './components/ProgressBar/ProgressBar'

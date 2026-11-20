@@ -2,8 +2,8 @@
 # workflow: dataset_tools
 # clause: none
 # component: main
-# last_updated_by: coding-agent@2026-10-23#006
-# last_updated_at: 2026-10-23T01:22:07+00:00
+# last_updated_by: coding-agent@2026-11-20#C-005
+# last_updated_at: 2026-11-20T00:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: dataset_tools-EXP-001
@@ -54,18 +54,14 @@
 #       tắc micro của laptop và Cài đặt > Quyền riêng tư > Micro, rồi thử --device 12.
 #
 # EVIDENCE:
-#   - claim: Bộ test qua hết sau S-004 (27 test cũ + 16 test mới).
-#     how: python -m pytest scripts/dataset_tools/tests -q (3 lần liên tiếp)
-#     result: 43 passed mỗi lần
-#     recorded_at: 2026-10-23T01:22:07+00:00
+#   - claim: Bộ test qua hết (43 test, gồm 27 cũ và 16 mới của S-004).
+#     how: scripts\dataset_tools\.venv\Scripts\python -m pytest scripts\dataset_tools\tests -q
+#     result: 23/10/2026 (Linux, Python 3.13, 3 lần liên tiếp) 43 passed mỗi lần; 20/11/2026 (Windows, Python 3.11.9, venv dataset_tools) 43 passed.
+#     recorded_at: 2026-11-20T00:00:00+07:00
 #   - claim: split-sentences và pick-stress chạy thật trên d001_script.jsonl (seed 20261022), không thu âm thanh.
 #     how: dt.py split-sentences / pick-stress --per-language 20
 #     result: mỗi ngôn ngữ 60/40, mỗi thể loại 30/20; tập thử khó 20 vi + 20 en, 12/8 mỗi ngôn ngữ, 8 câu thuật ngữ mỗi ngôn ngữ.
 #     recorded_at: 2026-10-23T01:22:07+00:00
-#   - claim: Bộ test qua hết (27 test).
-#     how: scripts\dataset_tools\.venv\Scripts\python -m pytest scripts\dataset_tools\tests -q
-#     result: 27 passed
-#     recorded_at: 2026-10-22T15:10:00+07:00
 #   - claim: devices và level-check chạy thật, không ghi đĩa, tần số gốc 44100 Hz.
 #     how: dt.py devices; dt.py level-check --seconds 3
 #     result: Liệt kê 10 thiết bị thu; level-check ra seconds 3.01, sample_rate_hz 44100.
@@ -83,8 +79,8 @@
 #       Giới hạn: speakers trong tóm tắt không đếm "none"; terminology/calibration chép
 #       tệp sang bộ mới; không có chế độ nhiều micro (D-1b).
 #       S-004: lệnh split-sentences, pick-stress; build-manifest --split-file; record --condition.
-#       Môi trường phiên 006 là Linux, Python 3.13 (không có venv Windows của dự án): test chạy
-#       trong venv tạm; chủ dự án/Orchestrator cần chạy lại trên Python 3.11 của máy phát triển.
+#       [Lịch sử, 22/10] Môi trường phiên 006 là Linux, Python 3.13 (không có venv Windows của dự án): test chạy
+#       trong venv tạm; cần chạy lại trên Python 3.11 của máy phát triển. Đã chạy lại 20/11/2026: 43 passed (xem EVIDENCE).
 #     written_at: 2026-10-22
 # ===WCA-CHECKPOINT-END===
 """Công cụ thu bộ dữ liệu thử (S-003, S-004). Không thuộc layer WCA, không vào bộ cài.

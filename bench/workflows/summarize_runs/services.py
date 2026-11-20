@@ -2,8 +2,8 @@
 # workflow: summarize_runs
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-27#004
-# last_updated_at: 2026-10-27T11:45:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:40:00+07:00
 #
 # EXPERIENCES:
 #   - id: summarize_runs-EXP-001
@@ -23,12 +23,12 @@
 #
 # EVIDENCE:
 #   - claim: >
-#       Test của summarize_runs xanh, ổn định qua ba lần chạy liên tiếp cùng cả bộ test bench.
+#       Test của summarize_runs xanh, và cả bộ test bench xanh (cập nhật 20/11/2026, thay số 506/55 của 23/10).
 #     how: >
-#       bench\.venv\Scripts\python -m pytest bench\tests -q (ba lần liên tiếp).
+#       bench\.venv\Scripts\python -m pytest bench\tests\summarize_runs -q; rồi bench\.venv\Scripts\python -m pytest bench\tests -q (Python 3.11.9, Windows, mỗi lệnh một lần chạy).
 #     result: >
-#       506 passed, 8 skipped cả ba lần, 23/10/2026; riêng tests/summarize_runs: 55 passed.
-#     recorded_at: 2026-10-23T18:55:00+07:00
+#       tests/summarize_runs: 67 passed. Cả bộ bench: 861 passed, 11 skipped, 107,71 s.
+#     recorded_at: 2026-11-20T11:40:00+07:00
 #   - claim: >
 #       bench summarize chạy từ Main trên ba thư mục synthetic_run_* (DỮ LIỆU TEST do mã dựng, không phải số đo; một nền, hai cấu hình) với
 #       COMET thật, cho findings_report đúng khuôn và báo cáo đủ dòng cảnh báo.
@@ -58,6 +58,11 @@
 #   - content: >
 #       Y1-Y5 mở rộng theo plan B-004 Q12, làm đúng như plan. Chỗ plan để mở, đã chọn: (a) Bảng độ trễ thêm cột "Nguồn mốc" ở CUỐI (giữ nguyên thứ tự sáu cột cũ); tiêu đề "## Độ trễ (mốc engine|giao diện)" hoặc "(nguồn mốc theo từng cấu hình)" khi lẫn. (b) Mục mới "## Chốt câu: giải mã và chờ VAD": giải mã (trung vị / p95), chờ VAD dứt câu ≈ trung vị chốt câu − trung vị giải mã, ghi rõ là xấp xỉ. (c) unassigned_segments của cấu hình = giá trị lớn nhất các lần lặp (như chunks_dropped), vào khối cảnh báo khi > 0; dòng cũ "chỉ cảnh báo ở stderr" được thay. (d) RunMetaFiles đọc ui_client_id/ui_browser từ run_manifest.json và thiếu khóa là 422 (manifest trước 1.2.0). (e) latency_source trong configs.toml tách thành latency_source_engine / latency_source_ui.
 #     written_at: 2026-10-27
+#   - content: >
+#       ĐÃ BỊ THAY THẾ (đánh dấu 20/11/2026; note cũ giữ nguyên làm lịch sử). Note Y1-Y5 của B-003 mục (g) ("unassigned_segments KHÔNG có
+#       trong run_score nên không vào báo cáo; score_run chỉ cảnh báo stderr") bị thay bởi note B-004 Q12 mục (c) ngay trên: unassigned_segments
+#       của cấu hình là giá trị lớn nhất các lần lặp và vào khối cảnh báo khi > 0.
+#     written_at: 2026-11-20
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

@@ -2,8 +2,8 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P002
-# last_updated_at: 2026-10-31T20:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C003
+# last_updated_at: 2026-11-20T12:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -14,10 +14,11 @@
 # NOTES:
 #   - content: >
 #       Logic thuần của build_installer.py (P-002), tách ra để unittest: (1) quét thư mục gói --packs-dir, đọc manifest.json trong từng
-#       zip, kiểm bộ gói đủ (một vad, asr phủ vi+en, mt phủ hai chiều vi<->en) và tính SHA-256/cỡ giải nén, KHÔNG đoán tên gói;
+#       zip, kiểm bộ gói đủ (một vad, asr phủ mọi ngôn ngữ trong REQUIRED_LANGUAGES = vi, en, ru; mt phủ mọi cặp, trực tiếp hoặc qua
+#       tiếng Anh một lần) và tính SHA-256/cỡ giải nén, KHÔNG đoán tên gói;
 #       (2) sinh generated.inc cho Inno (ISPP) và tính dung lượng cần; (3) sinh THIRD_PARTY_NOTICES từ dữ liệu có cấu trúc (không đoán,
 #       mục không tra được ghi "không tra được"); (4) quy tắc chế độ phát hành. Chỉ thư viện chuẩn, không mạng, không chạy tiến trình.
-#       Plan P-002 nêu ba gói (asr-vi, asr-en, mt); thư mục thật còn gói vad-silero mà engine cần để chạy, nên bộ cần đủ BỐN loại.
+#       Bản 4.0.x kèm bảy gói (vad-silero, asr vi/en/ru, mt envit5, mt opus en-ru và ru-en); gói vad là bắt buộc vì engine cần để chạy.
 #     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 """Logic thuần của script dựng bộ cài."""

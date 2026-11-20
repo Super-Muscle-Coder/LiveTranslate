@@ -2,8 +2,8 @@
 # workflow: build_pack
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-11-17#D-2
-# last_updated_at: 2026-11-17T22:30:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:40:00+07:00
 #
 # EXPERIENCES:
 #   - id: build_pack-EXP-001
@@ -50,13 +50,14 @@
 #       model.bin e8a3d9be0fc077668972ed89c351cc4c911a09e9e3c6d8966478c113fc85ff8e cả hai nơi.
 #     recorded_at: 2026-10-23T13:47:00+07:00
 #   - claim: >
-#       Bộ test xanh 3 lần liên tiếp; năm phép cắn đều bị bắt.
+#       Test của build_pack xanh (cập nhật 20/11/2026, thay số 163 của 23/10); năm phép cắn của B-001 (23/10) đều bị bắt.
 #     how: >
-#       bench\.venv\Scripts\python -m pytest bench\tests -q (ba lần); sửa mã theo từng phép cắn trong báo cáo B-001.
+#       bench\.venv\Scripts\python -m pytest bench\tests\build_pack -q; bench\.venv\Scripts\python -m pytest bench\tests\contract bench\tests\build_pack -q;
+#       bench\.venv\Scripts\python -m pytest bench\tests -q (Python 3.11.9, Windows, mỗi lệnh một lần chạy). Phép cắn: sửa mã theo từng phép trong báo cáo B-001 (ghi 23/10, không chạy lại).
 #     result: >
-#       163 passed, 6 skipped (nhóm models) ba lần; M1 2 đỏ, M2 40 đỏ, M3 2 đỏ, M4 1 đỏ, M5 6 đỏ (5 là test chéo
-#       engine); khôi phục xong lại 163 passed.
-#     recorded_at: 2026-10-23T13:48:00+07:00
+#       tests/build_pack: 142 passed. contract + build_pack: 228 passed. Cả bộ bench: 861 passed, 11 skipped. Phép cắn (23/10): M1 2 đỏ, M2 40 đỏ,
+#       M3 2 đỏ, M4 1 đỏ, M5 6 đỏ (5 là test chéo engine); khôi phục xong lại xanh.
+#     recorded_at: 2026-11-20T11:40:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -123,7 +124,6 @@ from .entities import (
 KIND_VAD = "vad"
 KIND_ASR = "asr"
 KIND_MT = "mt"
-CONVERT_NONE = "none"
 CONVERT_CT2_FROM_HF = "ctranslate2_from_hf"
 QUANTIZATION_INT8 = "int8"
 CT2_DIR_NAME = "ct2"

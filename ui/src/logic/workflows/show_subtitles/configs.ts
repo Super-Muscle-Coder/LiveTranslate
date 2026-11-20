@@ -6,7 +6,7 @@ import type { NoticeEffect, NoticeSeverity, PhaseName } from './entities'
 type NoticeGuideKey = 'mic_permission' | null
 
 export const SHOW_SUBTITLES_CONFIGS = {
-  // [CONTRACT] data_schema.yaml v1.3.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
+  // [CONTRACT] data_schema.yaml v2.3.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
 
   // [UI-ONLY] plan U-006e Việc 3.1: every line of the session is kept in memory (and drawn; the panel scrolls). This limit only stops
@@ -32,7 +32,7 @@ export const SHOW_SUBTITLES_CONFIGS = {
   msPerSecond: 1000,
   secondsPerMinute: 60,
   minutesPerHour: 60,
-  // [CONTRACT] data_schema.yaml v2.0.0 formats.language_code
+  // [CONTRACT] data_schema.yaml v2.3.0 formats.language_code
   languageCodePattern: '^[a-z]{2}$',
   copyTexts: { done: 'copy.done', failed: 'copy.failed' } as Record<'done' | 'failed', TextKey>,
 

@@ -2,8 +2,8 @@
 # workflow: bench_configs
 # clause: clause_c_bench
 # component: main
-# last_updated_by: coding-agent@2026-11-05#B007
-# last_updated_at: 2026-11-05T00:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:45:00+07:00
 #
 # EXPERIENCES:
 #   - "Tệp này là bản sao nguyên văn shared_values; mỗi lần hợp đồng thêm khóa vào shared_values phải đồng bộ tệp (test contract/test_build_pack_contract.py đối chiếu)."
@@ -11,11 +11,11 @@
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE:
-#   - "B-007: thêm max_lanes = 2 và lane_switched vào log_event_names.session cho khớp hợp đồng 2.0.0; test đối chiếu xanh."
+#   - "B-007: thêm max_lanes = 2 và lane_switched vào log_event_names.session cho khớp hợp đồng 2.0.0; test đối chiếu xanh. Từ hợp đồng 2.3.0 (17/11/2026, B-014) max_lanes = 3 (giá trị thật ở dưới); test đối chiếu vẫn xanh (20/11/2026)."
 #
 # NOTES: []
 # ===WCA-CHECKPOINT-END===
-# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (2.0.0). Không thêm, không bớt.
+# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (2.3.0). Không thêm, không bớt.
 log_schema_version = 1
 max_lanes = 3
 

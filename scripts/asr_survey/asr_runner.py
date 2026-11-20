@@ -1,3 +1,77 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: asr_survey
+# clause: none
+# component: asr_runner
+# last_updated_by: coding-agent@2026-11-20#C-005
+# last_updated_at: 2026-11-20T00:00:00+07:00
+#
+# EXPERIENCES:
+#   - id: asr_survey-EXP-001
+#     content: >
+#       Mẫu check_scope `results/survey/s017_*` không khớp thư mục con; dùng tệp phẳng trong results/survey.
+#   - id: asr_survey-EXP-002
+#     content: >
+#       sherpa-onnx 1.13.8 nạp hotwords cho NeMo transducer mà không báo lỗi.
+#   - id: asr_survey-EXP-003
+#     content: >
+#       Mô hình E3 nạp bằng from_moonshine_v2 (.ort).
+#
+# UNSOLVED_PROBLEMS:
+#   - id: asr_survey-PROB-001
+#     description: >
+#       Hotwords: chưa rõ đơn vị mã hóa.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent-survey@2026-11-15#S-017
+#         tried: Ghi nhận trong phiên khảo sát; chưa thử cách khác.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Khối gốc không ghi đề xuất; Orchestrator quyết định có đo tiếp hay không.
+#   - id: asr_survey-PROB-002
+#     description: >
+#       Chưa có khoảng tin cậy cho số đo S-017.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent-survey@2026-11-15#S-017
+#         tried: Ghi nhận trong phiên khảo sát; chưa thử cách khác.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Khối gốc không ghi đề xuất; Orchestrator quyết định có đo tiếp hay không.
+#   - id: asr_survey-PROB-003
+#     description: >
+#       Máy đo chưa yên hoàn toàn trong lúc chạy S-017.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent-survey@2026-11-15#S-017
+#         tried: Ghi nhận trong phiên khảo sát; chưa thử cách khác.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Khối gốc không ghi đề xuất; Orchestrator quyết định có đo tiếp hay không.
+#
+# EVIDENCE:
+#   - claim: >
+#       Test của asr_survey qua hết (S-017: 25 passed x3; chạy lại 20/11/2026: 25 passed).
+#     how: >
+#       scripts/survey/.venv/Scripts/python -m pytest scripts/asr_survey/tests -q
+#     result: >
+#       25 passed
+#     recorded_at: 2026-11-20T00:00:00+07:00
+#   - claim: >
+#       Số đo thô và hồ sơ mô hình của S-017 nằm ở results/survey (summary, raw, models, env).
+#     how: >
+#       ls results/survey | grep s017_ (s017_summary.csv, s017_raw_*.json, s017_models.jsonl, s017_env.txt)
+#     result: >
+#       Các tệp có mặt (kiểm 20/11/2026); số trong chúng không được kiểm lại ở C-005.
+#     recorded_at: 2026-11-20T00:00:00+07:00
+#
+# NOTES:
+#   - content: >
+#       Tóm tắt từ khối checkpoint S-017 ở results/survey/s017_report.md (phiên coding-agent-survey@2026-11-15#S-017); bản gốc trong results/ giữ nguyên, không sửa.
+#     written_at: 2026-11-20
+#   - content: >
+#       Từ khối gốc: Orchestrator chạy lại một cấu hình trước khi khóa ngưỡng A.
+#     written_at: 2026-11-20
+# ===WCA-CHECKPOINT-END===
 """S-017 runner: Silero VAD (engine parameters) cuts each development clip, a sherpa-onnx offline recognizer decodes
 each segment (num_threads = 1, greedy), segment texts are joined per turn and scored against `reference_text`.
 

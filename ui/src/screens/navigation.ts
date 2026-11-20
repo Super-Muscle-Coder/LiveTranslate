@@ -2,8 +2,8 @@
 // workflow: screens
 // clause: external
 // component: screens
-// last_updated_by: coding-agent@2026-11-07#U007c
-// last_updated_at: 2026-10-25T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: screens-EXP-001
@@ -71,21 +71,41 @@
 //       from NavigationContext.requestedSection (null from the menu). The "Mở trang Gói ngôn ngữ" button of the Open session page
 //       now goes to Settings with Advanced open (the packs page is hidden); it shows when no recognition pack is installed.
 //
+//   - id: screens-EXP-009
+//     content: >
+//       U-013 to U-017 (17-19/11/2026), what changed in the screens zone: (U-013) three-lane conversation needed no screen code (Space, number keys and
+//       languageSummary are general over the lane count; ChoiceToggles wraps whole buttons). (U-014) the set-up block of the session page collapses while a
+//       session runs and opens again when it ends, and a packs button was added. (U-015) the block is ONE tree with two states (CompactBar, data-layout):
+//       microphone, level bar and Start/Stop are fixed DOM nodes; the expand arrow and use_config_peek.ts are gone; the Start/Stop motion lives in the kit
+//       (use_block_morph.ts); focus goes to Stop through use_stop_focus.ts; the session clock chip (SessionClockChip.tsx, session_clock.ts) was added.
+//       (U-017) theme only: tokens and kit CSS, with small edits to PacksPage and SettingsPage. U-016 touched a test only. The navigation table itself did
+//       not change: pages session, packs, settings, diagnostics, connection_status; enabledPages (layer_configs.ts) switches on session and settings.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: screens-EV-003
-//     content: >
+//   - claim: >
+//       [screens-EV-003]
 //       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. Page tests: packs 29, settings 19, glossary 25 (every ViewResult kind of every operation; contract_violation never
 //       shown as success), subtitle_view +4, Main-level 14 (src/tests/main_u003.test.tsx: upload with progress through a fake
 //       request, packs -> set-up page, settings -> Phụ đề page, measurement mode question, glossary, leave guard, D1, D2).
-//   - id: screens-EV-004
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
+//   - claim: >
+//       [screens-EV-004]
 //       Real run 2026-10-26, built-in browser + real engine (walkthrough packs S1-S6, S8; settings S1-S3; glossary S2-S4): see
 //       main-EV-010. NOT run in a real browser (page tests only): packs S7 (409 with a running session), packs S9 / settings S8 /
 //       glossary S9 (engine stopped), settings S4-S7, glossary S1, S5-S8.
-//   - id: screens-EV-005
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
+//   - claim: >
+//       [screens-EV-005]
 //       2026-11-01 (U-006a), baseline before the change `npm run check` 57 files / 1027 tests; after: `npm run check` three times exit
 //       0, 61 files / 1098 tests each. Page tests: session 84 (every ViewResult kind of prepare, probe, refresh, start, stop, the four
 //       states of the main button, machine warning only when it matters, the microphone-permission alert in browser and application
@@ -94,26 +114,50 @@
 //       Six deliberate bites caught (a-f of the report). Opened in the built-in browser with a TEMPORARY fake-router harness (deleted):
 //       1280x800 gives nav 220 px + main 1060 px, cards side by side, the panel fills the height left, the page does not scroll; the
 //       follow-scroll paused, counted and returned in a real DOM. NOT run: the real engine, the WebView2 window, Windows 10, text 150%.
-//   - id: screens-EV-001
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-11-01
+//   - claim: >
+//       [screens-EV-001]
 //       2026-10-25, `npm run check` x3 exit 0. Page tests: session_setup 35 (every ViewResult kind of prepare, probe,
 //       refresh, start, stop; machine states), subtitle_view + subtitles_only 29 (painting, acknowledge only after two
 //       animation frames, merged boards, settings kinds, window blocked, connection warning), connection_status 10,
 //       walkthrough format 20 (every page in NAVIGATION has a walkthrough.yaml in the I6 format). contract_violation is
 //       proved in these page tests for every operation (never shown as success).
-//   - id: screens-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
+//   - claim: >
+//       [screens-EV-002]
 //       Real run, 2026-10-25, built-in browser (Chromium pane) + real engine: session_setup S1 (variant), S2, S6, S9 and
 //       subtitles_only S1, S4 (the "Đang nối lại." warning), S5 not run. Screenshots in ui/docs/evidence/. Steps that need
 //       a session (subtitle_view S1-S7, subtitles_only S2-S3, session_setup S3-S5, S7, S8, S10) are NOT run: "chưa kiểm".
 //       Runner: coding agent U002, no human on the micro.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
 //
 // NOTES:
-//   - U-006a: session_setup and subtitle_view are replaced by session (their hooks live in pages/session/).
-//   - U-004: two menu pages added (machine_check "Kiểm tra máy", diagnostics "Chẩn đoán"), each with a walkthrough.yaml.
-//   - Pages listed in docs/i1_decomposition.md but not yet in this table are intentional.
-//   - FALLBACK_DISPLAY (shared/SubtitleBoard.tsx) is what the subtitles look like when GET /settings failed; the failure
-//     is shown beside them, never hidden.
+//   - content: >
+//       U-006a: session_setup and subtitle_view are replaced by session (their hooks live in pages/session/).
+//   - content: >
+//       U-004: two menu pages added (machine_check "Kiểm tra máy", diagnostics "Chẩn đoán"), each with a walkthrough.yaml.
+//   - content: >
+//       Pages listed in docs/i1_decomposition.md but not yet in this table are intentional.
+//   - content: >
+//       FALLBACK_DISPLAY (shared/SubtitleBoard.tsx) is what the subtitles look like when GET /settings failed; the failure
+//       is shown beside them, never hidden.
+//   - content: >
+//       C-002 review (20/11/2026), not fixed, for a v5 session: the screens zone holds rules that iWCA section 4/5 assigns to Services: pages/session/mic_access.ts
+//       (micFactsReducer, micIssueOf), session_clock.ts (parses the formats.id session code, formats hh:mm:ss), record_state.ts (recordStateOf),
+//       language_summary.ts, listen_keys.ts, use_board_mode.ts. They belong in choose_session / show_subtitles Services.
+//     written_at: 2026-11-20
 // ===WCA-CHECKPOINT-END===
 import type { ComponentType } from 'react'
 import { PAGE_KEYS } from './page_keys'

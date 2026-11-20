@@ -1,3 +1,44 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: l2arctic_t7
+# clause: none
+# component: build_t7
+# last_updated_by: coding-agent@2026-11-20#C-005
+# last_updated_at: 2026-11-20T00:00:00+07:00
+#
+# EXPERIENCES:
+#   - id: l2arctic_t7-EXP-001
+#     content: >
+#       Không in chữ tham chiếu của bộ t7; chỉ in số đếm (build_t7.py và báo cáo S-019 theo quy tắc này).
+#   - id: l2arctic_t7-EXP-002
+#     content: >
+#       validate-dataset không bắt buộc split selection: bộ t7 chỉ có split test, selection_per_speaker = 0 trong config.toml.
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE:
+#   - claim: >
+#       Test của l2arctic_t7 qua hết (S-019: 5 passed x3, 2 phép cắn bị bắt; chạy lại 20/11/2026: 5 passed).
+#     how: >
+#       scripts/survey/.venv/Scripts/python -m pytest scripts/l2arctic_t7/tests -q
+#     result: >
+#       5 passed
+#     recorded_at: 2026-11-20T00:00:00+07:00
+#   - claim: >
+#       Hai bộ dữ liệu t7 (read 400 đoạn, suitcase 4 đoạn) dựng xong, validate-dataset 0 vấn đề, theo báo cáo S-019.
+#     how: >
+#       Lệnh trong results/survey/s019_report.md (mục validate-dataset); băm ở results/survey/s019_t7_hashes.md
+#     result: >
+#       Theo báo cáo S-019; không chạy lại ở C-005 (dữ liệu ngoài kho).
+#     recorded_at: 2026-11-16T16:44:45+07:00
+#
+# NOTES:
+#   - content: >
+#       Khối này dựng ở C-005 từ báo cáo results/survey/s019_report.md: S-019 chỉ để lại một mục 'Checkpoint' dạng gạch đầu dòng, không có khối giao thức 07.
+#     written_at: 2026-11-20
+#   - content: >
+#       Chưa kiểm (theo báo cáo S-019): chưa nghe/so khớp âm thanh với chữ; chưa chạy bench run (việc của S5-A).
+#     written_at: 2026-11-20
+# ===WCA-CHECKPOINT-END===
 """S-019: dựng dataset_manifest cho bộ kiểm tra t7 (L2-ARCTIC). KHÔNG in chữ tham chiếu: chỉ số đếm."""
 from __future__ import annotations
 

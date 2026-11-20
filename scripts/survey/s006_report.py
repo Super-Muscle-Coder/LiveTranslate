@@ -14,6 +14,8 @@
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE: []
+#
+# NOTES: []
 # ===WCA-CHECKPOINT-END===
 """S-006 Viec 4: aggregate s006_asr.jsonl, bootstrap per utterance, write s006_report.md + s006_summary.json."""
 import json

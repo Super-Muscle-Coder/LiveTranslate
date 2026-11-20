@@ -2,8 +2,8 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P002
-# last_updated_at: 2026-10-31T14:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C003
+# last_updated_at: 2026-11-20T12:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -18,6 +18,8 @@
 #       onedir với PATH tối thiểu, sau dựng, nguồn DLL VC++ (đọc COLLECT-00.toc; nguồn ngoài System32/Python dựng thì dừng), kiểm sạch, zip.
 #       Logic thuần (an toàn --out, hàm xóa duy nhất, index.jsonl, phân tích .toc) ở build_guard.py có unittest (packaging\tests).
 #       engine\calibration\*.wav bị .gitignore nên được chép từ cây làm việc (bắt buộc có). Không git add/commit.
+#       build_installer.py dùng lại các bước step_* của tệp này; step_ui dùng lại ui/dist theo mtime (xem packaging-PROB-001 ở
+#       build_installer.py).
 #     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 """Dựng bản chạy di động của engine.

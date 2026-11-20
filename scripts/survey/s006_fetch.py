@@ -14,6 +14,8 @@
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE: []
+#
+# NOTES: []
 # ===WCA-CHECKPOINT-END===
 """S-006 Viec 1: download test-clean + md5sum.txt from OpenSLR SLR12, verify MD5, extract, count, write s006_data.json.
 

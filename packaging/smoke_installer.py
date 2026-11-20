@@ -2,8 +2,8 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P002
-# last_updated_at: 2026-10-31T20:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C003
+# last_updated_at: 2026-11-20T12:00:00+07:00
 #
 # EXPERIENCES: []
 #
@@ -16,7 +16,7 @@
 #       Kiểm khói của P-002. Hai chế độ. `app`: LiveTranslate.exe từ thư mục dựng (đường dẫn có dấu cách + tiếng Việt): cửa sổ "Live Translate"
 #       hiện, GET / 200 không token, GET /settings 401, WM_CLOSE thoát mã 0 và không tiến trình nào còn nhắc data_root (cách đo của E-010 Việc 8.3);
 #       engine.exe --mode cli import-pack chạy. `installer`: cài thử tự động với /DIR và /DataRoot trong thư mục tạm có dấu (KHÔNG BAO GIỜ chạy
-#       với tham số mặc định: sẽ ghi vào %LOCALAPPDATA%\LiveTranslate thật), kiểm tệp, bốn gói đã nạp, lối tắt mở được, cài đè giữ dữ liệu,
+#       với tham số mặc định: sẽ ghi vào %LOCALAPPDATA%\LiveTranslate thật), kiểm tệp, bảy gói (EXPECTED_PACKS) đã nạp, lối tắt mở được, cài đè giữ dữ liệu,
 #       gỡ giữ dữ liệu (/KEEPDATA) và gỡ xóa dữ liệu, liệt kê trước/sau. Từ chối chạy nếu máy đã có bản Live Translate cài thật
 #       (khóa gỡ cài đặt của AppId). Chỉ kết thúc tiến trình do chính script mở; mọi xóa nằm dưới --work có tệp đánh dấu.
 #     written_at: 2026-10-31

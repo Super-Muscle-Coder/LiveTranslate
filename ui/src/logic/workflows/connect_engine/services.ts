@@ -2,8 +2,8 @@
 // workflow: connect_engine
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-05#U007b
-// last_updated_at: 2026-10-27T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: connect_engine-EXP-001
@@ -43,6 +43,12 @@
 //       U-007b: every sentence of this workflow (phase labels, failure sentences, session text, error sentences) is a dictionary key in Configs and is read through
 //       messages.text() when the view is built, so the connection page follows the interface language; numbers follow it too.
 //
+//   - id: connect_engine-EXP-008
+//     content: >
+//       U-013 (17/11/2026): its copy of shared_values.max_lanes is 3 (CONNECT_ENGINE_CONFIGS.maxLanes; the lane count of a session_started frame is checked
+//       against it). contract_conformance.test.ts compares it with data_schema.yaml, which is pinned at 2.3.0. choose_session keeps a second copy of the same
+//       value; both are compared with the YAML by their own tests. Nothing else in this workflow changed after U-007b.
+//
 // UNSOLVED_PROBLEMS:
 //   - id: connect_engine-PROB-001
 //     content: >
@@ -55,23 +61,36 @@
 //     attempts: []
 //
 // EVIDENCE:
-//   - id: connect_engine-EV-002
-//     content: >
+//   - claim: >
+//       [connect_engine-EV-002]
 //       2026-10-27 (U-004): tests for replaced (new client_id, one reconnect; second within 10 s stops; after 10 s reconnects again),
 //       1001 (message, at most 5 reconnects, then the failure text), 1009 (violation counted, reconnect), 1013, session_stopped
 //       (immediate), close codes equal to the YAML. Bite: same client_id after replaced, endless 1001, session_stopped without
 //       effect - all caught (npm run check: see main-EV-011).
-//   - id: connect_engine-EV-001
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-27
+//   - claim: >
+//       [connect_engine-EV-001]
 //       2026-10-25 (U-002): `npm run check` x3 exit 0. New tests: fresh client_id for a tab opened with a fragment (adapters),
 //       notice effects on the session state and the periodic re-read of GET /session/current (services). Real run: the
 //       engine log had three different client_ids for three tabs and the page showed no "replaced" (see main-EV-008).
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
 //
 // NOTES:
-//   - U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). retry_now.test.ts 5 (wait skipped, no double attempt, failed connects again, still failing says so, open/connecting untouched).
-//   - U-002: acknowledgeOnReceipt is now false. Session state comes from the frame stream (notice effects in Configs)
-//     and from GET /session/current at connect and on every clock probe (F3 of U-001). The connection itself is kept by
-//     the app root (screens), not by the status page.
+//   - content: >
+//       U-006b evidence, 2026-11-01: `npm run check` x3 exit 0 (Node of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 67 files, 1177 tests each run (baseline at the start of U-006b: 61 files, 1098). retry_now.test.ts 5 (wait skipped, no double attempt, failed connects again, still failing says so, open/connecting untouched).
+//     written_at: 2026-11-01
+//   - content: >
+//       U-002: acknowledgeOnReceipt is now false. Session state comes from the frame stream (notice effects in Configs)
+//       and from GET /session/current at connect and on every clock probe (F3 of U-001). The connection itself is kept by
+//       the app root (screens), not by the status page.
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE, sentenceForErrorKey, systemRejection } from '../../shared/results'
 import type { ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'

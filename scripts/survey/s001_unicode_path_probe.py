@@ -1,3 +1,4 @@
+# Renamed from test_unicode_path.py (C-005): it runs at import and overwrites results/survey/s001_unicode_path.json, so pytest must not collect it.
 """Plan trap check: sherpa-onnx >= 1.13.7 must load a model from a path with non-ASCII characters.
 
 Copies the Zipformer-vi files into a temp dir named with Vietnamese diacritics (inside

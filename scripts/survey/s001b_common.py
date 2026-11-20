@@ -50,10 +50,6 @@ SETS, SET_DEVIATIONS = derive_extra_sets(_TOPO) if _TOPO else (EXPECTED_SETS, ["
 _CORE_OF = {t["logical"]: t["core"] for t in (_TOPO or [])}
 
 
-def extra_sets():
-    return SETS
-
-
 def apply_affinity(set_name):
     cpus = SETS[set_name]
     psutil.Process().cpu_affinity(cpus)

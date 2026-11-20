@@ -2,14 +2,21 @@
 # workflow: score_text_eval
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-11-10#B009
-# last_updated_at: 2026-11-10T00:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:35:00+07:00
 #
 # EXPERIENCES: []
 #
 # UNSOLVED_PROBLEMS: []
 #
-# EVIDENCE: []
+# EVIDENCE:
+#   - claim: >
+#       Test của score_text_eval xanh (adapters, lỗi, luồng chấm). Không gồm test COMET thật và e2e (cờ tắt).
+#     how: >
+#       bench\.venv\Scripts\python -m pytest bench\tests\score_text_eval -q  (Python 3.11.9, Windows, một lần chạy).
+#     result: >
+#       104 passed in 10.74s.
+#     recorded_at: 2026-11-20T11:30:00+07:00
 #
 # NOTES:
 #   - content: >

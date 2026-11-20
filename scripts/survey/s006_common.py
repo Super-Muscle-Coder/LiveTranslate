@@ -14,6 +14,8 @@
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE: []
+#
+# NOTES: []
 # ===WCA-CHECKPOINT-END===
 """S-006 shared code: configs (every number has a name), MD5 check, LibriSpeech reading, contraction expansion
 (diagnostic only), resumable bookkeeping. Torch-free."""

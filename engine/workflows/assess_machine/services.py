@@ -2,8 +2,8 @@
 # workflow: assess_machine
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-06#E015
-# last_updated_at: 2026-11-06T18:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C001
+# last_updated_at: 2026-11-20T11:29:28+07:00
 #
 # EXPERIENCES:
 #   - id: assess_machine-EXP-001
@@ -91,6 +91,9 @@
 #       (422), không đường dẫn đầy đủ. Test cũ đổi: test_assess_machine.py::test_other_port_labels_become_500 (bỏ 422 khỏi danh sách,
 #       thêm test 422 chuyển nguyên).
 #     written_at: 2026-10-27
+#   - content: >
+#       Header bumped 2026-11-20 (C-001, wave 59, text only): the body already recorded D-1 and D-3 (2026-11-18) and matches the code; only last_updated_by/at were stale.
+#     written_at: 2026-11-20
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

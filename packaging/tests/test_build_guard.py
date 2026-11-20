@@ -282,7 +282,7 @@ class IndexFile(TempCase):
         bg.append_index(out, {"zip": "new.zip"})
         data = (out / bg.INDEX_NAME).read_bytes()
         self.assertTrue(data.startswith(b'{"zip":"old.zip"}'))
-        recs, bad = bg.read_index(out)
+        recs, _ = bg.read_index(out)
         self.assertEqual([r["zip"] for r in recs], ["old.zip", "new.zip"])
 
     def test_bad_lines_are_reported_not_fatal(self) -> None:

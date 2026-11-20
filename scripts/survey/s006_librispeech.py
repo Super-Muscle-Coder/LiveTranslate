@@ -15,6 +15,8 @@
 # UNSOLVED_PROBLEMS: []
 #
 # EVIDENCE: []
+#
+# NOTES: []
 # ===WCA-CHECKPOINT-END===
 """S-006 Viec 3: decode LibriSpeech test-clean with Parakeet exactly as S-002 did, score with rule S3.
 

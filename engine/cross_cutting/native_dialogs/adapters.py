@@ -1,24 +1,3 @@
-# ===WCA-CHECKPOINT-START===
-# workflow: cross_cutting.native_dialogs
-# clause: clause_b_engine
-# component: adapters
-# last_updated_by: coding-agent@2026-10-31#E010
-# last_updated_at: 2026-10-31T19:30:00+07:00
-#
-# EXPERIENCES: []
-# UNSOLVED_PROBLEMS:
-#   - problem: >
-#       Hộp thoại thật (chọn tệp, Lưu thành, mở ms-settings) chỉ kiểm bằng tay: test dùng backend giả.
-#     status: open
-# EVIDENCE: []
-#
-# NOTES:
-#   - content: >
-#       DialogBackend là cổng duy nhất tới hệ điều hành. WebviewDialogBackend lấy cửa sổ pywebview qua window_getter (cửa sổ chỉ có sau
-#       khi tạo) và dùng window.create_file_dialog; kết quả của pywebview có thể là None, str hoặc tuple/list: lấy phần tử đầu, chuyển nguyên
-#       chuỗi (không biến đổi ký tự không ASCII). Mở ms-settings bằng os.startfile (API hệ điều hành, không qua shell).
-#     written_at: 2026-10-31
-# ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 import os

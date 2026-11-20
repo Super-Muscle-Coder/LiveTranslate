@@ -2,8 +2,8 @@
 ; workflow: packaging
 ; clause: clause_b_engine
 ; component: cross_cutting
-; last_updated_by: coding-agent@2026-10-31#P002
-; last_updated_at: 2026-10-31T20:00:00+07:00
+; last_updated_by: coding-agent@2026-11-20#C003
+; last_updated_at: 2026-11-20T12:00:00+07:00
 ;
 ; EXPERIENCES: []
 ;
@@ -21,6 +21,8 @@
 ;       P-002b: /DataRoot không rỗng chỉ nhận khi đã có tệp đánh dấu (thư mục mặc định luôn nhận). Tệp đánh dấu ghi created_by_installer=1
 ;       (bộ cài tự tạo thư mục mới/rỗng) hoặc =0 (thư mục đã có dữ liệu); cài đè không đổi giá trị. Gỡ chỉ xóa dữ liệu khi =1 (im lặng) hoặc
 ;       khi người dùng chọn Có (=0, hộp hỏi mặc định Không). Không có tệp đánh dấu: không xóa.
+;       Từ P-004 đến P-007 (bản 4.0.x): trình cài chỉ có tiếng Anh ([Languages] en, [Messages] WelcomeLabel2 nêu vi/en/ru), [InstallDelete]
+;       xóa đúng lối tắt giấy phép tên tiếng Việt của bản 1.0.0 (có test khóa), danh sách gói (PackList) lấy từ generated.inc (bảy gói).
 ;     written_at: 2026-10-31
 ; ===WCA-CHECKPOINT-END===
 
@@ -72,7 +74,6 @@ PackFailed=Could not load a language pack: %1%n%nYou can still use Live Translat
 WebView2Status=Installing the WebView2 display component...
 KeepOrDeleteData=Also delete your settings and language packs?
 KeepOrDeletePreexistingData=This data folder existed before Live Translate was installed and may contain your own files. Also delete the settings and language packs in it?%n%nChoosing No keeps everything and is recommended.
-LockedApp=Live Translate is running and could not be closed. Close Live Translate and run Setup again. Nothing has been installed.
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

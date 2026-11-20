@@ -2,8 +2,8 @@
 // workflow: manage_packs_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-05#U007b
-// last_updated_at: 2026-10-31T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: manage_packs_ui-EXP-001
@@ -41,16 +41,26 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: manage_packs_ui-EV-004
-//     content: >
+//   - claim: >
+//       [manage_packs_ui-EV-004]
 //       2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. importFromDialog: 11 tests; packs page with and without the bridge, and with the bridge appearing late: 6 tests;
 //       through Main with a fake `pywebview`: 8 tests (src/tests/main_u005.test.tsx).
-//   - id: manage_packs_ui-EV-001
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-31
+//   - claim: >
+//       [manage_packs_ui-EV-001]
 //       2026-10-26, `npm ci` then `npm run check` three times (Node 24.14.1, npm 11.11.0): tsc, eslint, check_deps, stylelint clean; vitest 36 files, 785 tests passed, each run, exit 0. This workflow: adapters 26, services/routers 24, contract conformance 15 (entities and five endpoints against
 //       the YAML, pack_upload parts); packs page 29.
-//   - id: manage_packs_ui-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-26
+//   - claim: >
+//       [manage_packs_ui-EV-002]
 //       Real engine (--mode web, empty data root) + built ui/dist in the built-in browser, through a test-only proxy (see main
 //       NOTES): the four real packs uploaded through the interface. Time from handing the file to the page to "Đã cài gói": vad-silero
 //       under 6 s polled (645 KB), asr-vi-zipformer 1.4 s (77 MB), mt-envit5 3.1 s (278 MB), asr-en-parakeet 11.0 s (661 MB); stages
@@ -58,16 +68,27 @@
 //       the question showed the focus on "Giữ lại", Escape closed it, "Gỡ gói" removed it and the set-up page then had two
 //       directions (both "Chỉ phụ đề"); uploaded again: four directions. Licences: four sections; mt-envit5 opened with attribution,
 //       "Nguồn: https://huggingface.co/..." as plain text (0 links) and a 3403-character focusable text box.
-//   - id: manage_packs_ui-EV-003
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [manage_packs_ui-EV-003]
 //       Bite evidence (a temporary edit each, restored; whole suite run): the upload without the busy guard, a successful upload
 //       or verify not announcing the change, the 404 on remove not reading the list again, remove without the question, the
 //       consequence sentence dropped from the question, licence text dropped, remove buttons enabled during an upload, the
 //       token in the upload URL, an XMLHttpRequest inside the logic zone (eslint) - all caught.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
 //
 // NOTES:
-//   - Not run for real: a 409 (pack in use by a running session) and a 422 (not a pack) from the real engine; both are proved
-//     against the contract shapes in tests only. Connection lost half-way through an upload: tests only.
+//   - content: >
+//       Not run for real: a 409 (pack in use by a running session) and a 422 (not a pack) from the real engine; both are proved
+//       against the contract shapes in tests only. Connection lost half-way through an upload: tests only.
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE, sentenceForError } from '../../shared/results'
 import type { CallResult, ErrorBody, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'

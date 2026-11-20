@@ -2,14 +2,21 @@
 # workflow: validate_dataset
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-23#002
-# last_updated_at: 2026-10-23T15:20:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:35:00+07:00
 #
 # EXPERIENCES: []
 #
 # UNSOLVED_PROBLEMS: []
 #
-# EVIDENCE: []
+# EVIDENCE:
+#   - claim: >
+#       Test của validate_dataset xanh (mã vấn đề E_/W_, hình dạng manifest, WAV, người nói, phần chia).
+#     how: >
+#       bench\.venv\Scripts\python -m pytest bench\tests\validate_dataset -q  (Python 3.11.9, Windows, một lần chạy).
+#     result: >
+#       60 passed in 1.58s.
+#     recorded_at: 2026-11-20T11:30:00+07:00
 #
 # NOTES:
 #   - content: >

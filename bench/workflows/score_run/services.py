@@ -2,8 +2,8 @@
 # workflow: score_run
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-10-27#004
-# last_updated_at: 2026-10-27T11:45:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C-004
+# last_updated_at: 2026-11-20T11:40:00+07:00
 #
 # EXPERIENCES:
 #   - id: score_run-EXP-001
@@ -28,12 +28,12 @@
 #
 # EVIDENCE:
 #   - claim: >
-#       Test của score_run (không cần mô hình) xanh, ổn định qua ba lần chạy liên tiếp cùng cả bộ test bench (gồm B-001, B-002).
+#       Test của score_run (không cần mô hình) xanh, và cả bộ test bench xanh (cập nhật 20/11/2026, thay số 506/93 của 23/10).
 #     how: >
-#       bench\.venv\Scripts\python -m pytest bench\tests -q (ba lần liên tiếp).
+#       bench\.venv\Scripts\python -m pytest bench\tests\score_run -q; rồi bench\.venv\Scripts\python -m pytest bench\tests -q (Python 3.11.9, Windows, mỗi lệnh một lần chạy).
 #     result: >
-#       506 passed, 8 skipped (1 e2e, 6 models, 1 comet) cả ba lần, 23/10/2026; riêng tests/score_run: 93 passed, 1 skipped.
-#     recorded_at: 2026-10-23T18:55:00+07:00
+#       tests/score_run: 125 passed, 1 skipped (cờ comet). Cả bộ bench: 861 passed, 11 skipped (3 e2e, 6 models, 1 comet, 1 browser), 107,71 s.
+#     recorded_at: 2026-11-20T11:40:00+07:00
 #   - claim: >
 #       COMET thật (wmt22-comet-da, commit 2760a223ac957f30acfb18c8aa649b01cf1d75f2; bộ tách từ xlm-roberta-large commit
 #       c23d21b0620b635a76227c604d44e43a9f0ee389) chạy được trên CPU qua tiến trình con của bench\comet\.venv, điểm trong [0, 1]
@@ -81,6 +81,12 @@
 #   - content: >
 #       Bảng U và Q9-Q11 của plan B-004 làm đúng như plan. Chỗ plan để mở, đã chọn: (a) unassigned_segments đếm các final_emitted mà assign_to_clip (cửa sổ [start, end + gap_assign_ms] như S1) không gán được; đoạn không có final_emitted không tính (Q11 nói final_emitted). Dùng cùng hàm gán với chất lượng từng đoạn để con số và việc bỏ câu khỏi clip_scores luôn khớp. (b) decode_ms: final_emitted có detail mà không khớp ^decode_ms=(\d+\.\d)$ thì 422 details "decode_ms"; final_emitted KHÔNG có detail (nhật ký log_text tắt hay fixture B-003) thì bỏ qua, không thêm mẫu. Vì vậy rtf cũng dùng khớp chặt (trước đây lỏng). (c) Độ lệch đồng hồ: lượt hỏi gần nhất cùng client_id ghi trước ui_rendered; chưa có lượt nào trước thì dùng lượt đầu tiên của client; không có lượt nào thì 422 "clock_offset". (d) "Số bản tin cần đo" của max_unacked_ratio đếm theo (câu, đại lượng): mỗi câu tối đa ba phép đo (chữ đầu tiên, chốt câu gốc, bản dịch) có bản tin và có mốc nền (t_start/t_ref); bản tin thông báo (segment_id null) không tính. (e) first_text_ms không có partial_emitted count 1 thì t_start := t_ref (đúng chữ plan), ghi ở đây. (f) ui_rendered khác session_id của run_manifest.session.session_id bị bỏ. (g) run_score: latency thêm finalize_decode_ms ở cuối, run_score thêm unassigned_segments ở cuối (đúng thứ tự hợp đồng 1.2.0).
 #     written_at: 2026-10-27
+#   - content: >
+#       ĐÃ BỊ THAY THẾ (đánh dấu 20/11/2026; hai note ở trên giữ nguyên làm lịch sử). Note B-003 mục (b) ("cảnh báo một dòng ra stderr",
+#       run_score không có trường mang con số) bị thay bởi B-004 (a): run_score.unassigned_segments đếm câu rơi ngoài mọi cửa sổ, và
+#       không còn cảnh báo stderr. Note B-003 mục (g) ("ui_rendered trong nhật ký -> ValueError, chặng 1 chưa hỗ trợ") bị thay bởi
+#       B-004 (EXP-003, EXP-004): ui_rendered được hỗ trợ khi run_manifest.ui_client_id khác null, và bị bỏ qua khi null.
+#     written_at: 2026-11-20
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

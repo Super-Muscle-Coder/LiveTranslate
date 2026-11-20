@@ -2,8 +2,8 @@
 # workflow: survey
 # clause: none
 # component: main
-# last_updated_by: coding-agent@2026-10-21#001
-# last_updated_at: 2026-10-21T20:24:36+07:00
+# last_updated_by: coding-agent@2026-11-20#C-005
+# last_updated_at: 2026-11-20T00:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: survey-EXP-001
@@ -30,9 +30,13 @@
 #         agent: coding-agent@2026-10-21#001
 #         tried: Đo RTF và cpu_over_wall theo số luồng trên 5 bộ nhân (Zipformer-vi 27, Parakeet 10 cấu hình).
 #         result: Có số đo (s001b_asr_threads.jsonl); không có cách tắt chờ bận phía sherpa để kiểm trực tiếp.
+#       - attempt: 2
+#         agent: coding-agent@2026-10-21#001
+#         tried: Phiên 003 đo dịch (phase mt, 33 cấu hình gồm biến thể OMP_WAIT_POLICY / KMP_BLOCKTIME theo kế hoạch).
+#         result: best_variant = default ở cả P2HT, P4, E4 (s001b_best_variant.json); không biến thể nào hơn mặc định, nguyên nhân chậm vẫn chưa chứng minh. (Ghi thêm 20/11/2026 từ NOTES phiên 003 cùng khối, C-005.)
 #     next_suggested: >
-#       Phiên 003 đo dịch với OMP_WAIT_POLICY=PASSIVE / KMP_BLOCKTIME=0; nếu có tác dụng thì chờ bận ở OpenMP
-#       là có thật. Với ORT cần onnxruntime riêng (ngoài phạm vi phiên này) hoặc quy tắc số luồng.
+#       Biến thể OpenMP đã đo ở phiên 003 (không hơn mặc định). Còn lại: với ORT (nhận dạng) cần onnxruntime riêng
+#       để kiểm trực tiếp, hoặc dùng quy tắc số luồng.
 #
 # EVIDENCE:
 #   - claim: >
@@ -46,6 +50,19 @@
 #     how: scripts\survey\.venv\Scripts\python scripts\survey\s001b_spin_check.py
 #     result: '{"sherpa_spin_option_reachable_from_python": false, "ort_has_allow_spinning_key": true, "ct2_openmp_runtime": ["libiomp5md.dll"], "ct2_env_variants_applicable": ["OMP_WAIT_POLICY", "KMP_BLOCKTIME"]}'
 #     recorded_at: 2026-10-21T15:35:00+07:00
+#   - claim: >
+#       Phiên 003: s001b_mt_threads.jsonl có 33 dòng, 33 ok, torch 0, noisy 0, không lỗi/rỗng, đủ trường;
+#       s001b_os_threads.json: luồng HĐH sherpa = 15+3(t-1) (t=1..4: 15, 18, 21, 24) cho cả hai mô hình.
+#     how: >
+#       scripts\survey\.venv\Scripts\python -c "import json;r=[json.loads(l) for l in open(r'results\survey\s001b_mt_threads.jsonl')];print(len(r),sum(x['status']=='ok' for x in r))"
+#     result: 33 33 (kiểm tay các mục còn lại như trong claim)
+#     recorded_at: 2026-10-21T18:59:22+07:00
+#   - claim: >
+#       Phiên 004: s001b_concurrent_threads.jsonl có 30 dòng, 30 ok, torch 0, noisy 0, low_sample 9.
+#     how: >
+#       scripts\survey\.venv\Scripts\python -c "import json;r=[json.loads(l) for l in open(r'results\survey\s001b_concurrent_threads.jsonl')];print(len(r),sum(x['status']=='ok' for x in r),sum(x['torch_imported'] for x in r),sum(x['noisy_baseline'] for x in r),sum(x['low_sample'] for x in r))"
+#     result: 30 30 0 0 9
+#     recorded_at: 2026-10-21T20:23:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -73,17 +90,6 @@
 #       Lưu ý: trường session của dòng conc ghi "S-001b-1" (s001b_common.py đặt cứng, không sửa); lượt thử smoke (P4 1+1,
 #       run_tag smoke) chỉ kiểm tay, không ghi vào JSONL.
 #     written_at: 2026-10-21
-#   - content: >
-#       EVIDENCE phiên 004: s001b_concurrent_threads.jsonl 30 dòng, 30 ok, torch 0, noisy 0, low_sample 9. Lệnh:
-#       scripts\survey\.venv\Scripts\python -c "import json;r=[json.loads(l) for l in open(r'results\survey\s001b_concurrent_threads.jsonl')];print(len(r),sum(x['status']=='ok' for x in r),sum(x['torch_imported'] for x in r),sum(x['noisy_baseline'] for x in r),sum(x['low_sample'] for x in r))"
-#       Kết quả: 30 30 0 0 9. Ghi nhận lúc 2026-10-21T20:23.
-#     written_at: 2026-10-21
-#   - content: >
-#       EVIDENCE phiên 003: kiểm tay 33 dòng mt (33 ok, torch 0, noisy 0, lỗi/rỗng 0, đủ trường). Lệnh:
-#       scripts\survey\.venv\Scripts\python -c "import json;r=[json.loads(l) for l in open(r'results\survey\s001b_mt_threads.jsonl')];print(len(r),sum(x['status']=='ok' for x in r))"
-#       s001b_os_threads.json: luồng HĐH sherpa = 15+3(t-1) (t=1..4: 15,18,21,24) cho cả hai mô hình.
-#     written_at: 2026-10-21
-#   - last_updated_by cập nhật: coding-agent@2026-10-21#001, last_updated_at 2026-10-21T18:59:22+07:00
 # ===WCA-CHECKPOINT-END===
 """Orchestrates S-001b survey scripts (not a product Main).
 

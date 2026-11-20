@@ -1,0 +1,72 @@
+=== npm run typecheck
+
+> live-translate-ui@0.1.0 typecheck
+> tsc --noEmit
+
+rc=0
+=== npm run lint
+
+> live-translate-ui@0.1.0 lint
+> eslint . --max-warnings 0
+
+rc=0
+=== npm run lint:style
+
+> live-translate-ui@0.1.0 lint:style
+> stylelint "src/**/*.css"
+
+rc=0
+=== npm run lint:deps
+
+> live-translate-ui@0.1.0 lint:deps
+> node scripts/check_deps.mjs
+
+check_deps: ok
+rc=0
+=== npm run test
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/read_language.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/source_rules.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/services_routers.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 159[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_packs_ui/tests/import_dialog.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32m✓[39m src/screens/tests/walkthrough_format.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/native_channel.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/scaffold_ui/tests/launch.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/routers.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/adapters.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/no_engine_ranges.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_packs_ui/tests/contract_conformance.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/connect_engine/tests/contract_conformance.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/check_machine_ui/tests/contract_conformance.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/choose_session/tests/contract_conformance.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/frames_conformance.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/manage_settings_ui/tests/contract_conformance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/screens/pages/session/tests/session_clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/label_u010.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/tests/kit_compact_bar_u015.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/show_subtitles/tests/mic_guide.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32m✓[39m src/logic/shared/tests/error_messages.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/export_diagnostics_ui/tests/contract_conformance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/native_dialogs_ui/tests/contract_conformance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/logic/workflows/show_subtitles/tests/contract_conformance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m98 passed[39m[22m[90m (98)[39m
+[2m      Tests [22m [1m[32m1620 passed[39m[22m[90m (1620)[39m
+[2m   Start at [22m 11:34:09
+[2m   Duration [22m 43.56s[2m (transform 21.33s, setup 17.87s, collect 106.21s, tests 80.81s, environment 89.01s, prepare 33.85s)[22m
+
+rc=0
+=== npm run build
+
+> live-translate-ui@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 210 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.45 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+[2mdist/[22m[35massets/index-B1Tr5c7G.css  [39m[1m[2m 57.11 kB[22m[1m[22m[2m │ gzip:   9.92 kB[22m
+[2mdist/[22m[36massets/index-Di5-OKOB.js   [39m[1m[2m439.63 kB[22m[1m[22m[2m │ gzip: 131.29 kB[22m
+[32m✓ built in 1.70s[39m
+rc=0

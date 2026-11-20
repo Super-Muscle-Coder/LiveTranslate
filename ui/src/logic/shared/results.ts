@@ -1,7 +1,7 @@
 import type { TextKey, TextParams, UiLanguage } from './i18n/translator'
 
 // Two result types of the iWCA interface tier (iwca_theory §6). Shape is fixed by the skill.
-// ErrorBody realises api_contract.yaml v1.2.0 clause_a_common.error_body.
+// ErrorBody realises api_contract.yaml v2.3.0 clause_a_common.error_body.
 export type ErrorBody = {
   code: string
   message: string

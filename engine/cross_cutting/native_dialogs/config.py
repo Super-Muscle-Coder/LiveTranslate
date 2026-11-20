@@ -1,20 +1,3 @@
-# ===WCA-CHECKPOINT-START===
-# workflow: cross_cutting.native_dialogs
-# clause: clause_b_engine
-# component: config
-# last_updated_by: coding-agent@2026-10-31#E010
-# last_updated_at: 2026-10-31T19:30:00+07:00
-#
-# EXPERIENCES: []
-# UNSOLVED_PROBLEMS: []
-# EVIDENCE: []
-#
-# NOTES:
-#   - content: >
-#       Giá trị bảng [native_dialogs] của engine.toml, do Main đọc và trao xuống. system_settings_targets là bảng giá trị `target` hợp đồng ->
-#       địa chỉ ms-settings (hiện chỉ microphone_privacy); khóa phải khớp đúng tập giá trị input của open_system_settings.
-#     written_at: 2026-10-31
-# ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 from dataclasses import dataclass

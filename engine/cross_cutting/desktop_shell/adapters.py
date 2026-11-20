@@ -1,26 +1,3 @@
-# ===WCA-CHECKPOINT-START===
-# workflow: cross_cutting.desktop_shell
-# clause: clause_b_engine
-# component: adapters
-# last_updated_by: coding-agent@2026-10-31#E010
-# last_updated_at: 2026-10-31T19:30:00+07:00
-#
-# EXPERIENCES: []
-# UNSOLVED_PROBLEMS:
-#   - problem: >
-#       pywebview 6.2.1 (WebView2) không có móc hủy điều hướng và nạp js_api vào mọi trang; PywebviewShell chỉ dùng cài đặt có sẵn
-#       (OPEN_EXTERNAL_LINKS_IN_BROWSER, debug tắt). Khóa nguồn chưa làm: dừng theo plan E-010 Việc 4.3.
-#     status: open
-# EVIDENCE: []
-#
-# NOTES:
-#   - content: >
-#       Mọi chạm hệ điều hành/pywebview nằm ở đây để test thay bằng cổng giả: WebView2Probe (chỉ đọc Registry), InstanceLock (mutex tên qua ctypes),
-#       message_box (MessageBoxW), PywebviewShell. pywebview import muộn: chế độ cli/web không nạp nó. Ép gui='edgechromium' để thiếu WebView2
-#       thì ném lỗi (nếu không pywebview tự lùi sang mshtml/IE, giao diện không chạy). private_mode giữ mặc định True nhưng storage_path đặt
-#       thì pywebview dùng đúng thư mục đó làm UserDataFolder (webview/platforms/winforms.py), nên mọi dữ liệu WebView2 nằm trong data_root.
-#     written_at: 2026-10-31
-# ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 import ctypes

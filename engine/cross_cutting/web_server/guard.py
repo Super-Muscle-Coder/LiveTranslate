@@ -33,10 +33,6 @@ class Guard:
         self.dev_ui_origin = dev_ui_origin
         self._download_paths = download_paths
 
-    @property
-    def own_origins(self) -> frozenset:
-        return frozenset(self._origins)
-
     def host_ok(self, headers: dict[str, str]) -> bool:
         host = headers.get("host")
         return host is not None and host.lower() in self._hosts

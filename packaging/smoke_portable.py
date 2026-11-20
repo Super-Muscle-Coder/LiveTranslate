@@ -22,7 +22,7 @@
 # ===WCA-CHECKPOINT-END===
 """Kiểm khói bản chạy di động.
 
-    py -3.11 packaging\\smoke_portable.py [--out E:\\LiveTranslate_build\\p001b] [--skip-engine-run]
+    py -3.11 packaging\\smoke_portable.py [--out E:\\LiveTranslate_build\\p001b] [--results FILE]
 """
 from __future__ import annotations
 

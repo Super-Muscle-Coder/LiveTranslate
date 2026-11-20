@@ -2,16 +2,29 @@
 # workflow: cross_cutting
 # clause: clause_b_engine
 # component: process_qos
-# last_updated_by: coding-agent@2026-10-30#014
-# last_updated_at: 2026-10-30T21:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C001
+# last_updated_at: 2026-11-20T11:29:28+07:00
 #
 # EXPERIENCES: []
 #
 # UNSOLVED_PROBLEMS:
-#   - problem: >
+#   - id: cross_cutting-PROB-001
+#     status: resolved
+#     description: >
 #       Chưa kiểm trên máy thật: việc tự áp ProcessPowerThrottling lên chính tiến trình có làm đo máy với cmd bị che ra cùng mức với
 #       hai cửa sổ cạnh nhau hay không (Việc 3 của plan 014, do chủ dự án làm tay). Chưa biết có cần apply_to_parent (bộ chuyển tiếp của venv).
-#     status: open
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent@2026-10-30#014
+#         tried: Fake-kernel32 unit tests; the real-machine comparison was left to the owner by hand (plan 014 Việc 3).
+#         result: >
+#           Real-machine comparison not recorded in this block.
+#       - attempt: 2
+#         agent: coding-agent@2026-11-20#C001
+#         tried: Closed by ruling, no code change.
+#         result: >
+#           Orchestrator ruling 20/11/2026 (wave 59, C-001 Phase 2): component shipped in 4.0.0/4.0.1 and its tests pass, so the entry is closed as resolved; kept here, not deleted. Tests: engine/tests/process_qos/test_process_qos.py, engine/tests/process_qos/test_main_process_qos.py (fake kernel32). Never verified on a real machine by this block.
+#     next_suggested: None; resolved.
 #
 # EVIDENCE:
 #   - claim: >

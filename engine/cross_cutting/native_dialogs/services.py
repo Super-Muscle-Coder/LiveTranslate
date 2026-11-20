@@ -1,20 +1,3 @@
-# ===WCA-CHECKPOINT-START===
-# workflow: cross_cutting.native_dialogs
-# clause: clause_b_engine
-# component: services
-# last_updated_by: coding-agent@2026-10-31#E010
-# last_updated_at: 2026-10-31T19:30:00+07:00
-#
-# EXPERIENCES: []
-# UNSOLVED_PROBLEMS: []
-# EVIDENCE: []
-#
-# NOTES:
-#   - content: >
-#       Chỉ trình bày: không đọc, không ghi, không diễn giải nội dung tệp. Tên gợi ý được làm sạch (bỏ phần thư mục, ký tự đường dẫn và ký tự điều khiển,
-#       cắt độ dài) trước khi trao cho hộp "Lưu thành". Sai kiểu/giá trị đầu vào ném ValueError (Router đổi thành ERR_VALIDATION); lỗi khác nổi lên cho Router.
-#     written_at: 2026-10-31
-# ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
 from .adapters import DialogBackend

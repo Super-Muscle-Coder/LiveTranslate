@@ -2,12 +2,34 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-10-31#P002
-# last_updated_at: 2026-10-31T20:00:00+07:00
+# last_updated_by: coding-agent@2026-11-20#C003
+# last_updated_at: 2026-11-20T12:00:00+07:00
 #
 # EXPERIENCES: []
 #
-# UNSOLVED_PROBLEMS: []
+# UNSOLVED_PROBLEMS:
+#   - id: packaging-PROB-001
+#     description: >
+#       build_portable.step_ui (build_installer gọi lại) dùng lại ui/dist khi index.html mới hơn các nguồn theo mtime, nên bản phát hành có
+#       thể mang giao diện cũ (P-007 phát hiện). Bản phát hành phải luôn chạy npm run build trước.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent@2026-11-20#C003
+#         tried: Chỉ ghi nhận; chưa sửa (chủ dự án hoãn sang v5 cùng việc làm lại build_installer.py).
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       v5: bỏ so sánh mtime, với --release luôn npm ci/npm run build, hoặc so băm cây nguồn với băm đã ghi trong BUILD_INFO.
+#   - id: packaging-PROB-002
+#     description: >
+#       Lần chạy đầu của bộ cài exe mới hỏng ở cả bốn bộ cài P-003, P-004, P-006, P-007; chạy lại thì sạch. Chưa rõ nguyên nhân.
+#     attempts:
+#       - attempt: 1
+#         agent: coding-agent@2026-11-20#C003
+#         tried: Chỉ ghi nhận từ mục Tồn đọng của CLAUDE.md; chưa điều tra.
+#         result: Chưa giải quyết.
+#     next_suggested: >
+#       Giữ nhật ký setup (/LOG) và kết quả smoke của lần chạy đầu hỏng để so với lần chạy lại; nghi ngờ quét của diệt virus lên exe mới
+#       hoặc tranh chấp tệp (chưa có bằng chứng).
 #
 # EVIDENCE: []
 #
@@ -17,7 +39,8 @@
 #       venv, ui/dist, PyInstaller (hai tệp chạy: LiveTranslate.exe và engine.exe), sau dựng, nguồn DLL VC++, kiểm sạch; rồi THIRD_PARTY_NOTICES,
 #       WebView2 bootstrapper (tải từ link chính thức của Microsoft, kiểm chữ ký, ghi SHA-256), generated.inc, ISCC.exe. Gói mô hình lấy từ
 #       --packs-dir (không vào kho), đọc manifest từng zip; thiếu bộ hay SHA-256 lệch lần dựng trước thì dừng. --release: chỉ cây git sạch,
-#       không --from-head. Mọi xóa đi qua build_guard.safe_remove (thư mục stage nằm trong CLEAN_DIRS).
+#       không --from-head. Mọi xóa đi qua build_guard.safe_remove (thư mục stage nằm trong CLEAN_DIRS). Có thêm --reuse-ui-dist (bản thử,
+#       cấm cùng --release). DEFAULT_PACKS là bộ gói phát hành 4.0.x (packs_release_v4, bảy gói).
 #     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 """Dựng bộ cài Live Translate.
@@ -41,7 +64,6 @@ import argparse
 import contextlib
 import datetime as dt
 import json
-import os
 import platform
 import shutil
 import subprocess

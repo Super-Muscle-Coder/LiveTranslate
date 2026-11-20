@@ -6,7 +6,7 @@ export const CONNECT_ENGINE_CONFIGS = {
   // [CONTRACT] data_schema.yaml v2.3.0 shared_values.max_lanes
   maxLanes: 3,
   endpoints: {
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.translate_live.endpoints.get_session_state
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.translate_live.endpoints.get_session_state
     // Used as the authenticated probe: it is a GET, has no input and mutates nothing.
     getSessionState: {
       method: 'GET',
@@ -16,7 +16,7 @@ export const CONNECT_ENGINE_CONFIGS = {
       // 401 and 500 are implicit for every HTTP endpoint (data_schema mandatory_rules, last rule of the section).
       labels: { '200': 'ok', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.probe_clock
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.publish_subtitles.endpoints.probe_clock
     probeClock: {
       method: 'POST',
       path: '/clock/probe',
@@ -26,7 +26,7 @@ export const CONNECT_ENGINE_CONFIGS = {
         string
       >,
     },
-    // [CONTRACT] api_contract.yaml v1.3.0 clause_b_engine.publish_subtitles.endpoints.get_transcript
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.publish_subtitles.endpoints.get_transcript
     // The settled sentences of the latest session, read before the stream is opened (on every connect and reconnect).
     getTranscript: {
       method: 'GET',
@@ -34,30 +34,30 @@ export const CONNECT_ENGINE_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.subtitle_stream
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.publish_subtitles.endpoints.subtitle_stream
     // Message label 200 = a stream_message frame. Label 400 is a handshake answer that browsers do not expose.
     subtitleStream: {
       path: '/ws/subtitles',
       labels: { '200': 'ok', '400': 'ERR_VALIDATION' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v1.2.0 clause_b_engine.publish_subtitles.endpoints.acknowledge_render
+    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.publish_subtitles.endpoints.acknowledge_render
     acknowledgeRender: {
       address: 'WS-MSG render_ack',
       labels: { '200': 'ok' } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v1.2.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
+  // [CONTRACT] data_schema.yaml v2.3.0 formats.id: 's' + yyyymmddThhmmss + '-' + 4 lowercase hex
   sessionIdPattern: '^s[0-9]{8}T[0-9]{6}-[0-9a-f]{4}$',
-  // [CONTRACT] data_schema.yaml v1.2.0 subscribe_request: client_id is 1..64 chars of a-z0-9-
+  // [CONTRACT] data_schema.yaml v2.3.0 subscribe_request: client_id is 1..64 chars of a-z0-9-
   clientIdPattern: '^[a-z0-9-]{1,64}$',
-  // [CONTRACT] data_schema.yaml v1.2.0 language_code: ISO 639-1, lowercase
+  // [CONTRACT] data_schema.yaml v2.3.0 language_code: ISO 639-1, lowercase
   languageCodePattern: '^[a-z]{2}$',
-  // [CONTRACT] data_schema.yaml v1.2.0 subscribe_request: last_seq 0 means "only new messages from now"
+  // [CONTRACT] data_schema.yaml v2.3.0 subscribe_request: last_seq 0 means "only new messages from now"
   initialLastSeq: 0,
   // [UI-ONLY] storage key of this tab's client_id (sessionStorage)
   clientIdStorageKey: 'lt.client_id',
 
-  // [CONTRACT] data_schema.yaml v1.2.0 shared_values.subtitle_stream_close_codes (compared with the YAML by a test).
+  // [CONTRACT] data_schema.yaml v2.3.0 shared_values.subtitle_stream_close_codes (compared with the YAML by a test).
   subtitleStreamCloseCodes: { replaced: 1000, engine_stopping: 1001, message_too_big: 1009, try_later: 1013 },
   // [UI-ONLY] the code of a close we ask for on purpose (RFC 6455 normal closure). Its close event is ignored as stale.
   ownCloseCode: 1000,

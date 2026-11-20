@@ -1,4 +1,4 @@
-// Entities of `check_machine_ui`: types only. Contract field names verbatim (data_schema.yaml v1.3.0).
+// Entities of `check_machine_ui`: types only. Contract field names verbatim (data_schema.yaml v2.3.0).
 
 // Realises data_schema `tier_name`.
 export type TierName = 'below_minimum' | 'minimum' | 'recommended'

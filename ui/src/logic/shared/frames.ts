@@ -1,4 +1,4 @@
-// Types only. Realises data_schema.yaml v2.0.0 `stream_message`, `display_item`, `session_notice`, `notice_code` for
+// Types only. Realises data_schema.yaml v2.3.0 `stream_message`, `display_item`, `session_notice`, `notice_code` for
 // the interface workflows that receive frames from the workflow that holds the socket (R2: they never import it).
 // shared/tests/frames_conformance.test.ts compares these with the YAML.
 
@@ -50,7 +50,7 @@ export interface FrameSource {
   subscribe(listener: (frame: StreamFrame) => void): () => void
 }
 
-// Realises data_schema.yaml v2.0.0 `session_transcript`: the final sentences and translations of the latest session from its
+// Realises data_schema.yaml v2.3.0 `session_transcript`: the final sentences and translations of the latest session from its
 // start (no tentative text, no notices), and the highest seq the engine had issued when it was taken. The workflow that holds the
 // socket reads it before it opens the stream and subscribes with last_seq = this last_seq.
 export type FrameTranscript = {

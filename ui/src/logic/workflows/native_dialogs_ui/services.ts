@@ -2,8 +2,8 @@
 // workflow: native_dialogs_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-04#U007a
-// last_updated_at: 2026-10-31T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: native_dialogs_ui-EXP-001
@@ -27,21 +27,37 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: native_dialogs_ui-EV-001
-//     content: >
+//   - claim: >
+//       [native_dialogs_ui-EV-001]
 //       2026-10-31, `npm run check` three times in a row (Node/npm of this machine): tsc, eslint (0 warnings), check_deps, stylelint clean; vitest 57 files, 1027 tests passed each run (944 before + 83 new), exit 0. This workflow: 23 logic tests + 7 contract conformance (addresses, labels, input literals against api_contract.yaml);
 //       createNativeChannel 10 tests in scaffold_ui (a fake global `pywebview`, the event pywebviewready).
-//   - id: native_dialogs_ui-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-31
+//   - claim: >
+//       [native_dialogs_ui-EV-002]
 //       Bite evidence (a temporary edit each, restored, whole suite run): 12 of 12 caught - a cancelled dialog treated as a failure, the dialog used without a bridge, availability read once (no subscription), an extra field in POST /packs/import, the bridge's own message shown, a cancelled save treated as saved, the dialog used by diagnostics without a bridge, the mic guide always a link, a thrown bridge treated as ok, a returned error object treated as ok, a wrong path sent on, a wrong settings target.
-//   - id: native_dialogs_ui-EV-003
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
+//   - claim: >
+//       [native_dialogs_ui-EV-003]
 //       NOT run for real: the dialogs of Windows in the application window (cua so pywebview). Everything above uses a fake bridge.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
 //
 // NOTES:
-//   - The bridge function is called with ONE positional argument (pick_save_path(suggested_name), open_system_settings(target)),
-//     as pywebview passes JS arguments. Whether the Python side declares exactly those parameters was not read (engine is
-//     outside this lane); the real application window decides.
+//   - content: >
+//       The bridge function is called with ONE positional argument (pick_save_path(suggested_name), open_system_settings(target)),
+//       as pywebview passes JS arguments. Whether the Python side declares exactly those parameters was not read (engine is
+//       outside this lane); the real application window decides.
 // ===WCA-CHECKPOINT-END===
 import { assertNever, INPUT_FORMAT_CODE } from '../../shared/results'
 import type { CallResult, InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'

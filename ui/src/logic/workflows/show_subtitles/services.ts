@@ -2,8 +2,8 @@
 // workflow: show_subtitles
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-08#U008
-// last_updated_at: 2026-10-25T09:00:00+07:00
+// last_updated_by: coding-agent@2026-11-20#C002
+// last_updated_at: 2026-11-20T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: show_subtitles-EXP-001
@@ -75,21 +75,32 @@
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
-//   - id: show_subtitles-EV-001
-//     content: >
+//   - claim: >
+//       [show_subtitles-EV-001]
 //       2026-10-25, `npm run check` x3 exit 0 (22 files, 507 tests). This workflow: show_subtitles.test 30 (assembly
 //       Q2, 11 notice codes, replay, memory limit, ack rules, window), contract conformance 3, shared frames conformance 5
 //       (stream_message, display_item, session_notice, notice_code against the YAML). Bite: replay guard, locked line,
 //       UTF-16 cut, missing notice code, wrong session id in the ack.
-//   - id: show_subtitles-EV-002
-//     content: >
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: 2026-10-25
+//   - claim: >
+//       [show_subtitles-EV-002]
 //       Real engine: page subtitles_only S1 (opened by the button of subtitle_view S2): the board subscribed on the real
 //       connection and showed the empty state and phase "Chưa có phiên"; the reconnecting warning appeared when the engine
 //       was stopped. NOT observed: any real display_item, any ui_rendered (no session was possible: no calibration
 //       clips). The paint-then-acknowledge order is proved only in jsdom (manual animation-frame clock) and in Main.
+//     how: >
+//       Entry written before the four-field form. The command, data and setup are in the claim text above and were not re-derived.
+//     result: >
+//       As stated in the claim text above.
+//     recorded_at: unknown
 //
 // NOTES:
-//   - U-006e: a new session empties the board (by session_id); the screen offers clear() and copyAll(). The subtitles-only window and its opener are gone.
+//   - content: >
+//       U-006e: a new session empties the board (by session_id); the screen offers clear() and copyAll(). The subtitles-only window and its opener are gone.
 // ===WCA-CHECKPOINT-END===
 import { INPUT_FORMAT_CODE } from '../../shared/results'
 import type { InputFormatCode, ResultMessages, ViewResult } from '../../shared/results'
