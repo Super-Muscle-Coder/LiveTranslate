@@ -1,0 +1,22 @@
+# Wave 61 (local, two lanes): S-021b (B0-de: small German zipformers, licences) ‖ B-015 (A0 baseline on v5dev long-form sets). Contract 2.3.0 unchanged. Written 20/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave61.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-021b]
+title = "S-021b: B0-de follow-up - small German zipformer/transducer assets, quiet re-time of D2, licences for G8; no conclusion"
+allow = ["scripts/de_survey/**", "results/survey/s021b_*", "results/survey/s021b_*/**", "results/survey/licenses/de_*/**"]
+
+[lanes.B-015]
+title = "B-015: A0 baseline - finalize length, boundary F1, punctuation F1, finalize latency on v5dev long-form sets; contract check first"
+allow = ["bench/**", "results/bench/b015_*", "results/bench/b015_*/**"]
