@@ -81,3 +81,14 @@ Kèm khối checkpoint theo giao thức 07.
 - FLEURS không có mã người nói.
 - Manifest không chứa được đáp án.
 - Một nguồn không tải được hoặc giấy phép không rõ.
+
+## Sửa plan ngày 20/11, sau khi phiên dừng: FLEURS không có mã người nói
+
+Orchestrator quyết định như sau, thay cho việc 2 và việc 3 đối với FLEURS:
+
+- **Nối câu FLEURS cùng giới tính** (`gender`), không đòi cùng một người nói.
+  - Mọi tệp và báo cáo gắn nhãn **"dữ liệu dựng từ âm thanh thật, nối khác người nói cùng giới tính"**.
+  - Lý do: A0 là số nền để so trước và sau A1, A2 trên **cùng một bộ**. Sự nhất quán của phép đo quan trọng hơn chuyện cùng người nói. FLEURS có dấu câu chuẩn trong `raw_transcription`, là đáp án cần cho F1 dấu câu; các nguồn có mã người nói khác không có dấu câu.
+- **Dev lấy từ `validation`, test lấy từ `test`.** Tách theo phần chính thức của FLEURS (không trùng câu). Không kiểm được trùng người nói, nên báo cáo ghi rõ là "không kiểm được trùng người nói".
+- **L2-ARCTIC dev giữ như plan cũ:** cùng người nói, vì có thư mục riêng cho từng người.
+- Không thêm nguồn nào khác. Không mở `golos_meta`.

@@ -25,3 +25,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | Phạm vi v5 | chốt 20/11 |
 | Khóa B0-de | khóa 20/11 (`.plans/v5/lock_b0_de.md`) |
 | S-020 ‖ S-021 (wave 60) | plan và prompt soạn 20/11 |
+| S-020 sửa plan 20/11 | FLEURS không có mã người nói → nối cùng giới tính, gắn nhãn; dev = validation, test = test |
+| S-020 ‖ S-021 | xong 20/11, audit đạt (`audit_scripts_s020_s021.md`); 7 bộ A0; B0-de chưa kết luận: G3 trượt ở hai ứng viên lớn, G8 thiếu → đề xuất S-021b (zipformer de nhỏ, giấy phép) |
