@@ -1,7 +1,7 @@
-# Phạm vi v5 (bản nháp)
+# Phạm vi v5
 
 Orchestrator soạn ngày 19/11/2026, theo các quyết định của chủ dự án cùng ngày. Đầu vào lấy từ `.plans/v5_inputs.md`.
-Trạng thái: **nháp**, chờ chủ dự án duyệt. Phạm vi chỉ chốt sau khi được duyệt, roadmap v5 soạn sau đó.
+Trạng thái: **đã chốt** (chủ dự án 20/11). Lộ trình: `.plans/roadmap_v5.md`.
 
 ## 1. Mục tiêu
 
@@ -13,6 +13,8 @@ Phụ đề phải dễ đọc khi người nói nói dài và nói liền: ng�
 - **Không mở 4 làn.** `max_lanes` giữ ở 3. Tiếng Đức chỉ là thêm một lựa chọn ngôn ngữ, nên **hợp đồng không phải đổi phá vỡ vì 4 làn**.
 - **Máy chuẩn:** i5-12450HX (8 nhân / 12 luồng, 32 GB) của chủ dự án. ThinkPad của ITM là máy đối chứng khi có kết quả, không phải máy đặt ngưỡng.
 - **Không ký số** (quyết định 18/11).
+- **Tiếng Đức kèm sẵn trong bộ cài** (20/11). Ngưỡng kích thước bộ cài nâng từ 1,8 GB lên **2,5 GB**. Số chính xác sẽ đo ở B0.
+- **Dữ liệu chỉ lấy từ nguồn công khai** (20/11). Không thu giọng người thật. Tận dụng dữ liệu có sẵn: FLEURS (vi/en/ru/de), L2-ARCTIC phần chưa dùng làm bộ kiểm tra, FLORES. Ghi giấy phép của từng bộ.
 
 ## 3. Trục A — Chốt câu và dấu câu
 
@@ -36,7 +38,7 @@ Ràng buộc:
 |---|---|
 | B0 | Khảo sát ASR tiếng Đức chạy CPU qua sherpa-onnx, cùng dịch en↔de (OPUS-MT, `build_pack` đã dựng thẳng được). vi↔de đi qua tiếng Anh. Đo trên FLEURS-de / FLORES: WER, BLEU/chrF, decode p95, RAM khi chạy 3 làn có tiếng Đức. Theo mẫu B0 tiếng Nga. |
 | B1 | Gói `asr-de`, `mt-opus-en-de`, `mt-opus-de-en`. Giao diện thêm nhãn ngôn ngữ de (bên cạnh vi/en/ru). Chủ dự án chạy thử 3 làn có tiếng Đức. |
-| B2 | Bộ cài: `REQUIRED_LANGUAGES` thêm de. Ngưỡng kích thước bộ cài cần chủ dự án duyệt lại, vì 1,8 GB có thể không đủ (xem câu hỏi mở). |
+| B2 | Bộ cài: `REQUIRED_LANGUAGES` thêm de. Ngưỡng kích thước bộ cài ≤ 2,5 GB. |
 
 Ngôn ngữ là dữ liệu gói (quy ước 5): **không ghi cứng "de" trong code**.
 
@@ -48,7 +50,9 @@ Chỉ mở khi có bằng chứng mô hình lõi đã **chạm trần**. Sau tr�
 
 - `build_installer.py` dùng lại `ui/dist` theo mtime. Bản phát hành phải luôn chạy `npm run build`.
 - Lần cài đầu của exe mới bị hỏng, 4 trên 4 bộ cài: điều tra nguyên nhân (Inno Setup, diệt virus, cách smoke gọi bộ cài).
-- 4 component chưa nhận theme U-017: `EditableTable`, `DropdownChecklist`, `ConfirmDialog`, `AlertDialog`.
+- 3 component chưa nhận theme U-017: `DropdownChecklist`, `ConfirmDialog`, `AlertDialog` (`EditableTable` đã xóa ở wave 59).
+- ui có logic nằm ở screens (`mic_access.ts`, `session_clock.ts`, `record_state.ts`); `bench/tests/models/test_installed_packs.py` còn cứng các gói v1.
+- Dịch hai chặng có lúc trả 422/RuntimeError khi máy tải nặng (wave 59). Tìm nguyên nhân gốc (D-6).
 - `v3_script_tool.py build` dò thuật ngữ sai ngôn ngữ ở lượt tiếng Anh (D-4).
 - Ngưỡng Bảng 7.2 trên máy tối thiểu thật: dùng kết quả ITM khi có.
 
@@ -63,7 +67,7 @@ Chỉ mở khi có bằng chứng mô hình lõi đã **chạm trần**. Sau tr�
 - Ký số.
 - Ngôn ngữ thứ năm.
 
-## 8. Câu hỏi mở cho chủ dự án
+## 8. Ghi chú về dữ liệu cho A0
 
-1. Gói tiếng Đức có **kèm trong bộ cài** như tiếng Nga không? Nếu có, bộ cài vượt khoảng 2 GB. Nếu không, người dùng nhập gói riêng.
-2. Bộ dữ liệu phát triển nhiều giọng cho A0: chỉ dùng dữ liệu công khai, hay chủ dự án thu thêm giọng người quen (cần phiếu đồng ý, như bộ D1)?
+- **Câu nói dài và liền.** FLEURS là các câu rời có dấu câu chuẩn. Để có lời nói dài, liền mạch, ta nối nhiều câu của **cùng một người nói** với khoảng nghỉ ngắn có kiểm soát. Cách nối được ghi rõ, và ranh giới câu gốc dùng làm đáp án. Đây là dữ liệu dựng lại từ âm thanh thật, không phải âm thanh mô phỏng (điều cấm 4). Mọi báo cáo phải ghi rõ là dữ liệu dựng.
+- **Tách bộ phát triển và bộ kiểm tra theo người nói.** Bộ kiểm tra chỉ dùng một lần. Bộ t7 của L2-ARCTIC đã dùng ở S5-A, nên không dùng lại làm bộ kiểm tra cho v5.

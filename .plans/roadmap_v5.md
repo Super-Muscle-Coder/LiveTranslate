@@ -1,0 +1,25 @@
+# Lộ trình v5
+
+Orchestrator soạn ngày 20/11/2026. Nền: 4.0.1 (`9f9f53e`), hợp đồng 2.3.0. Phạm vi: `.plans/v5_scope.md` (đã chốt 20/11).
+
+Mỗi phiên là một làn. Plan để ở `.plans/<layer>/`, prompt ở `.reviews/prompts/<layer>/`, audit ở `.reviews/audits/<layer>/`.
+
+Thứ tự: **(A0 ‖ B0) → khóa A và khóa B → (A1 ‖ B1) → A2 → (A3 nếu cần) → C (cổng LLM) → phát hành 5.0.0**. Các việc dọn nợ (D) chen vào những đợt còn chỗ trống.
+
+## Đợt đầu
+| Mã | Layer | Việc | Phụ thuộc |
+|---|---|---|---|
+| S-020 (A0 dữ liệu) | scripts | Dựng bộ phát triển và bộ kiểm tra nhiều giọng cho vi, en (giọng Việt) và ru. Nguồn: FLEURS và phần L2-ARCTIC chưa dùng, nối câu cùng người nói và ghi rõ cách nối. Ghi giấy phép. Không mở chữ của bộ kiểm tra | — |
+| B-015 (A0 đo) | bench | Chạy engine thật trên bộ phát triển. Đo độ dài câu phụ đề, F1 ranh giới câu, F1 dấu câu, độ trễ chốt câu | S-020 |
+| S-021 (B0 tiếng Đức) | scripts | Khảo sát ASR tiếng Đức qua sherpa-onnx và OPUS-MT en↔de. Đo trên FLEURS-de và FLORES. Đo RAM khi chạy 3 làn có tiếng Đức, kích thước gói, giấy phép. Kết luận theo khóa B0-de | khóa B0-de (Orchestrator, trước khi đo) |
+| Khóa A (A0 → A1) | Orchestrator + chủ dự án | Chốt ngưỡng của A1/A2 dựa trên số nền A0 | B-015 |
+| D-5 | packaging | Bản phát hành luôn chạy `npm run build`, kèm D-3 của C-003 | — |
+| D-6 | engine | Tìm nguyên nhân gốc của lỗi dịch hai chặng trả 422/RuntimeError khi máy tải nặng | — |
+
+## Sau đó
+A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diện), A2 (tách câu theo ngữ nghĩa), B2 (bộ cài ≤ 2,5 GB), A3 (nếu cần), cổng C, phát hành 5.0.0. Các việc D còn lại theo CLAUDE.md mục 7.
+
+## Trạng thái
+| Mã | Trạng thái |
+|---|---|
+| Phạm vi v5 | chốt 20/11 |
