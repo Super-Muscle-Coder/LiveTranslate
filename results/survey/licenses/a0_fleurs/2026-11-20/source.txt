@@ -1,0 +1,10 @@
+url: https://huggingface.co/datasets/google/fleurs (resolve/main/data/<cfg>/{dev,test}.tsv, audio/{dev,test}.tar.gz)
+date: 2026-11-20 (ru test: tải 2026-11-17, dùng lại)
+license: CC-BY-4.0 (README.md kèm theo là thẻ dữ liệu của FLEURS)
+files (cfg split tar.gz-sha256 tsv-sha256):
+vi_vn dev 8821a394c99069409b3ce7bb5cd14b10b709f2ee2fea16f42b4701e1cc9ef673 c9bc17cede9765b1c75cb7a608f7066cb6bb6f8245cc75d721a5217a5dffb414
+vi_vn test b359261216ef14b8eea159abce794e270c2a0be903218cf1e1e8f7c7c1565b5c eb744c2be5f677b49c35527d428a4f647294bd0f67abd790c296e91efaaffb93
+en_us dev 2658fda72f199e12676ecac9415094667a4e14e149b146e568ea00b2a2f0954c 9d57ee7e91e9d4c92edb39f6bbea668ef8dc2a3ff96eb510d5580b2ad05d17ec
+en_us test d9c2e37b41aacd41bc283554a0a82b5476b36887049774ecb2819dcaaa55a356 74c046239374deeb60fa63f258f907388093a32bcaa3140965f70ef05c79f7ca
+ru_ru dev 4dc533cd0f312f749bd6d0fe968f3183288d938e07ed97dc141d9f10570457f9 25d9dc88a7533fc0f303354a8e6d3c8186c557229c9a0024487090a11226171e
+ru_ru test 8a0d6a0d23c3421f50c575bcf65d875cd19dadae2f7cabb415024f81b65178b1 cd54f261220f49afbb4c128633a737eca4a22f6c0a8233d3cc891478d06676e6

@@ -1,0 +1,47 @@
+{
+ "session": "S-021",
+ "rule": "zipfile; .onnx and .bin stored, the rest deflated (as bench build_pack); manifest and licence files (a few KB) not included",
+ "sizes": {
+  "asr_D1": {
+   "files": 4,
+   "raw_bytes": 670576784,
+   "zip_bytes": 670528989,
+   "zip_mb": 639.5
+  },
+  "asr_D2": {
+   "files": 4,
+   "raw_bytes": 136488746,
+   "zip_bytes": 136483940,
+   "zip_mb": 130.2
+  },
+  "mt_en_de": {
+   "files": 5,
+   "raw_bytes": 78597131,
+   "zip_bytes": 77053820,
+   "zip_mb": 73.5
+  },
+  "mt_de_en": {
+   "files": 5,
+   "raw_bytes": 78597131,
+   "zip_bytes": 77053820,
+   "zip_mb": 73.5
+  },
+  "mt_vi_de": {
+   "files": 5,
+   "raw_bytes": 78753942,
+   "zip_bytes": 77113947,
+   "zip_mb": 73.5
+  },
+  "mt_de_vi": {
+   "files": 5,
+   "raw_bytes": 78753942,
+   "zip_bytes": 77113947,
+   "zip_mb": 73.5
+  },
+  "total_asr_plus_mt_en_de_and_de_en": {
+   "D1": 786.5,
+   "D2": 277.2
+  }
+ },
+ "recorded_at": "2026-11-20T16:19:42.559120+07:00"
+}

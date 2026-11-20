@@ -1,0 +1,3 @@
+url: https://huggingface.co/Helsinki-NLP/opus-mt-vi-de
+date: 2026-11-20
+sha256: 2fac0c76c46aed94fb6f906ca2eac14112edbbbcf90e5b763f09f6e644ef0f57

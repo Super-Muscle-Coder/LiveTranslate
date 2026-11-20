@@ -1,0 +1,4 @@
+url: https://psi.engr.tamu.edu/l2-arctic-corpus/ (đăng ký, tải 2026-11-16; dùng lại bản giải nén, không tải mới)
+date: 2026-11-20
+license: CC BY-NC 4.0 (LICENSE kèm theo)
+sha256 zip con: xem .plans/v4/test_set_l2arctic.md (HQTV 0ee16e0f..., PNV 71733b2e..., TLV 86a0bfee..., THV 0446325e...)

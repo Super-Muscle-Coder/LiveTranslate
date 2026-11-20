@@ -1,0 +1,37 @@
+# Giá trị của a0_build.py (S-020). Mọi con số có tên ở đây.
+seed = 20261120
+gap_choices_ms = [150, 250, 350, 600, 900]
+min_clip_s = 30
+max_clip_s = 90
+clips_per_set = 40
+sample_rate = 16000
+wav_subtype = "PCM_16"
+noise_window_ms = 150            # cửa sổ lặng cắt từ chính bản ghi
+noise_frame_ms = 20
+noise_silence_rms_max = 0.02     # cửa sổ có RMS (thang 1.0) thấp hơn mức này mới coi là lặng thật
+noise_fallback_rms = 0.002       # tạp âm tổng hợp khi bản ghi không có đoạn lặng
+noise_fade_ms = 10
+consent_ref_fleurs = "license:CC-BY-4.0;source:google/fleurs;built from real audio, spliced across different same-gender speakers"
+consent_ref_l2 = "license:CC-BY-NC-4.0;source:L2-ARCTIC v5.0;built from real audio, spliced from the same speaker"
+label_fleurs = "dữ liệu dựng từ âm thanh thật, nối khác người nói cùng giới tính (built from real audio, spliced across different same-gender speakers)"
+label_l2 = "dữ liệu dựng từ âm thanh thật, nối câu của cùng một người nói (built from real audio, same speaker)"
+kind = "natural_speech"
+manifest_name = "dataset_manifest.json"
+answer_name = "answer_key.json"
+clip_id_pattern = '^[a-z0-9._-]{1,64}$'
+public_root = 'E:\LiveTranslateData\public'
+datasets_root = 'E:\LiveTranslateData\datasets'
+l2_source_root = 'E:\LiveTranslateData\datasets\v4test-l2arctic-vi'
+t7_manifest = 'E:\LiveTranslateData\datasets\v4test-l2vi-read\dataset_manifest.json'
+l2_speakers = ["HQTV", "PNV", "THV", "TLV"]
+l2_clips_per_speaker = 10
+l2_dataset_id = "v5dev-en-l2vi-longform"
+l2_language = "en"
+fleurs_langs = [
+  { lang = "vi", cfg = "vi_vn", dir = "fleurs_vi_vn" },
+  { lang = "en", cfg = "en_us", dir = "fleurs_en_us" },
+  { lang = "ru", cfg = "ru_ru", dir = "fleurs_ru" },
+]
+# phần FLEURS: tên trong dự án -> tên tệp của FLEURS
+splits = { dev = "dev", test = "test" }
+split_in_manifest = { dev = "selection", test = "test" }
