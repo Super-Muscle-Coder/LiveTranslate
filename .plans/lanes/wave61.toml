@@ -20,3 +20,7 @@ allow = ["scripts/de_survey/**", "results/survey/s021b_*", "results/survey/s021b
 [lanes.B-015]
 title = "B-015: A0 baseline - finalize length, boundary F1, punctuation F1, finalize latency on v5dev long-form sets; contract check first"
 allow = ["bench/**", "results/bench/b015_*", "results/bench/b015_*/**"]
+
+[lanes.S-020b]
+title = "S-020b: make answer_key.json uniform with contract 2.4.0 longform_answer_key (L2-ARCTIC clips: speaker -> gender null); regenerate keys only, audio untouched"
+allow = ["scripts/a0_data/**", "results/survey/s020b_*"]

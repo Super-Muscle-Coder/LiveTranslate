@@ -63,9 +63,12 @@
 #            external ui không còn gọi (GET /machine/hardware, PUT /machine/tier, GET/PUT /glossary); ghi chú bộ cài (packaging, ngoài
 #            layer) gọi engine import-pack lúc cài như một bên gọi external. Đi kèm làm rõ data_schema cùng ngày.
 #   v2.3.0 — [Toàn tệp, SỬA] Đi kèm data_schema 2.3.0 (max_lanes 3). Không thêm/bớt điểm giao tiếp hay mã lỗi.
+#   v2.4.0 — [Clause C, THÊM] score_longform.score_cli (bench longform-score, bên gọi external). [Clause C, SỬA] run_replay.read_run
+#            thêm bên gọi score_longform và đầu vào longform_run_query (kiểu run_query). Mở rộng, không phá vỡ, chủ dự án duyệt 20/11/2026 (v5 A0). Đi kèm data_schema 2.4.0.
+#            Không mã lỗi mới.
 # =============================================================================
 
-api_version: 2.3.0
+api_version: 2.4.0
 contract_state: approved
 
 # =============================================================================
@@ -723,8 +726,9 @@ clause_c_bench:
       read_run:
         form: in_process
         address: "read_run_manifest"
-        called_by: [score_run]
-        input: [run_query]
+        called_by: [score_run, score_longform]
+        # score_run gửi run_query; score_longform gửi longform_run_query (cùng kiểu run_query).
+        input: [run_query, longform_run_query]
         output:
           200: { ref: run_manifest }
           404: { code: ERR_NOT_FOUND }
@@ -762,6 +766,20 @@ clause_c_bench:
         input: [text_score_order]
         output:
           200: { ref: text_score }
+          400: { code: ERR_VALIDATION }
+          404: { code: ERR_NOT_FOUND }
+          422: { code: ERR_DATASET_INVALID }
+
+  score_longform:
+    tag: "[Clause C]"
+    endpoints:
+      score_cli:
+        form: cli
+        address: "bench longform-score"
+        called_by: [external]
+        input: [longform_score_order]
+        output:
+          200: { ref: "list[longform_score]" }
           400: { code: ERR_VALIDATION }
           404: { code: ERR_NOT_FOUND }
           422: { code: ERR_DATASET_INVALID }
