@@ -143,6 +143,7 @@
 #            hay điểm giao tiếp; bản sao max_lanes ở engine, bench và ui phải cập nhật cùng (E-023, B-014, U-013).
 #   v2.3.0 — [Clause B, SỬA] mô tả translate_text: bộ thuật ngữ mặc định của gói áp theo từng chặng ở đường hai chặng (trước đây
 #            chỉ áp ở đường một chặng); cần cho vi↔ru đi qua tiếng Anh. Không đổi kiểu hay điểm giao tiếp.
+#   v2.4.0 (làm rõ 21/11/2026, KHÔNG đổi số phiên bản) — score_longform: punctuation null cả khi đáp án không có dấu câu.
 #   v2.4.0 — [Clause C, THÊM] Mở rộng, không phá vỡ (chủ dự án duyệt 20/11/2026, v5 A0): workflow score_longform (bench
 #            longform-score) chấm lời nói dài theo answer_key dựng sẵn (S-020): độ dài câu chốt, F1 ranh giới câu theo khoảng lặng,
 #            F1 dấu câu, độ trễ chốt câu, tỉ lệ câu cắt vụn. Kiểu mới: longform_score_order, longform_answer_key,
@@ -499,7 +500,7 @@ clause_a_common:
     punctuation_score: "object { mark: string, score: prf }"
     longform_segment_length: "object { seconds: length_distribution, words: length_distribution, over_long_seconds_ratio: number, over_long_words_ratio: number }"
     longform_boundary_score: "object { overall: prf, by_gap_ms: list[boundary_gap_score] }"
-    # punctuation null khi chữ chốt của ASR không có dấu câu.
+    # punctuation null khi chữ chốt của ASR hoặc đáp án không có dấu câu (làm rõ 21/11, không đổi hình dạng).
     longform_score: "object { run_id: string, dataset_id: string, label: string, segments_scored: integer, segment_length: longform_segment_length, boundary: longform_boundary_score, punctuation: list[punctuation_score]|null, finalize_ms: percentile_pair, fragmented_ratio: number }"
 
     # ---------------- Lệnh và tham số giữa các workflow của engine ----------------
@@ -1063,7 +1064,7 @@ clause_c_bench:
     tag: "[Clause C]"
     workflow_type: nghiệp_vụ
     status: đang_triển_khai
-    description: "Chấm lời nói dài (v5 A0): đọc run_manifest của từng lần chạy qua run_replay và answer_key dựng sẵn cạnh bộ dữ liệu; từ nhật ký phiên (final_emitted, chữ chỉ có khi chế độ đo bật log_text) tính phân bố độ dài câu đã chốt theo giây và số từ, tỉ lệ câu dài quá ngưỡng, F1 ranh giới câu so với ranh giới gốc trong dung sai và theo từng mức khoảng lặng, F1 dấu câu theo từng loại sau khi gióng hàng từ (null khi ASR không sinh dấu), độ trễ chốt câu, tỉ lệ câu bị cắt vụn. Ghi longform_score.json vào output_dir. Không gọi mạng; không đọc bộ kiểm tra trừ khi người gọi chỉ định."
+    description: "Chấm lời nói dài (v5 A0): đọc run_manifest của từng lần chạy qua run_replay và answer_key dựng sẵn cạnh bộ dữ liệu; từ nhật ký phiên (final_emitted, chữ chỉ có khi chế độ đo bật log_text) tính phân bố độ dài câu đã chốt theo giây và số từ, tỉ lệ câu dài quá ngưỡng, F1 ranh giới câu so với ranh giới gốc trong dung sai và theo từng mức khoảng lặng, F1 dấu câu theo từng loại sau khi gióng hàng từ (null khi chữ chốt của ASR hoặc reference_text của đáp án không có dấu câu), độ trễ chốt câu, tỉ lệ câu bị cắt vụn. Ghi longform_score.json vào output_dir. Không gọi mạng; không đọc bộ kiểm tra trừ khi người gọi chỉ định."
     input_expected:
       longform_score_order: { type: longform_score_order, from: end_user }
       run_manifest: { type: run_manifest, from: run_replay }

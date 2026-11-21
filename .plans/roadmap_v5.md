@@ -28,3 +28,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | S-020 sửa plan 20/11 | FLEURS không có mã người nói → nối cùng giới tính, gắn nhãn; dev = validation, test = test |
 | S-020 ‖ S-021 | xong 20/11, audit đạt (`audit_scripts_s020_s021.md`); 7 bộ A0; B0-de chưa kết luận: G3 trượt ở hai ứng viên lớn, G8 thiếu → đề xuất S-021b (zipformer de nhỏ, giấy phép) |
 | S-021b ‖ B-015 (wave 61) | plan và prompt soạn 20/11 |
+| Hợp đồng 2.4.0 | duyệt 20/11 (score_longform); làm rõ 21/11 (punctuation null khi đáp án không có dấu) |
+| S-020b ‖ S-021b ‖ B-015 (wave 61) | xong 21/11 (`audit_bench_b015.md`): B0-de theo khóa **Làm** (D2 fastconformer-de), chờ chủ dự án; số nền A0 **chưa dùng được** vì FLEURS có lặng cuối câu (ru trung vị 870 ms) → S-020c dựng lại, B-015 chạy lại |
