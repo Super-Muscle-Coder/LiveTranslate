@@ -1,0 +1,18 @@
+# Wave 65 (local, one lane): S-022 (A1 punctuation-restoration survey against lock_a1_v5; vi over-segmentation diagnosis). Contract 2.4.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave65.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-022]
+title = "S-022: A1 survey - CPU punctuation/segmentation models (text-level boundary F1, punctuation F1, latency, RAM, size, licence) + vi over-segmentation diagnosis; no conclusion"
+allow = ["scripts/punct_survey/**", "results/survey/s022_*", "results/survey/s022_*/**", "results/survey/licenses/punct_*/**"]

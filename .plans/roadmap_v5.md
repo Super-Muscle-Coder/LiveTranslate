@@ -37,3 +37,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | S-020d (wave 63) | xong 21/11, audit đạt (`audit_scripts_s020d.md`); bộ `-v3`, các bộ dev đạt 93,5–99,6 % |
 | B-015 chạy lại (wave 64) | plan và prompt soạn 21/11 |
 | B-015 chạy lại `-v3` (wave 64) | xong 21/11, audit đạt (`audit_bench_b015v3.md`). **Số nền A0 có:** lặng < 450 ms thì không ngắt (F1 0,08–0,23); cắt cưỡng bức khoảng 8 s; vi ngắt quá nhiều (716/215, chưa rõ nguyên nhân) |
+| Khóa A1 | khóa 21/11 (`.plans/v5/lock_a1_v5.md`), trước S-022 |
+| S-022 (wave 65) | plan và prompt soạn 21/11 |
