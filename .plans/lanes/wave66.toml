@@ -1,0 +1,22 @@
+# Wave 66 (local, two lanes): E-024 (D-6 two-hop 422 under load) ‖ S-023 (offline VAD parameter sweep for vi). Contract 2.4.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave66.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-024]
+title = "E-024: D-6 root cause - two-hop translate_text returns 422 ERR_PACK_INVALID (RuntimeError) under load; fix within contract 2.4.0"
+allow = ["engine/workflows/translate_text/**", "engine/tests/translate_text/**", "results/engine/e024_*", "results/engine/e024_*/**"]
+
+[lanes.S-023]
+title = "S-023: offline Silero VAD sweep (threshold x min_silence) on v5dev -v3 sets; vi over-segmentation"
+allow = ["scripts/punct_survey/**", "results/survey/s023_*", "results/survey/s023_*/**"]
