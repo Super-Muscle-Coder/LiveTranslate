@@ -77,7 +77,7 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
 def test_declared_labels_and_error_codes():
     endpoints = _endpoints()
     assert {k: set(e["output"]) for k, e in endpoints.items()} == {
-        "begin_translation": {200, 409, 422}, "translate_sentence": {200, 409}, "end_translation": {200, 404},
+        "begin_translation": {200, 409, 422, 500}, "translate_sentence": {200, 409}, "end_translation": {200, 404},
     }
     codes = {e["code"] for e in load_api_contract()["clause_a_common"]["error_codes"]}
     from workflows.translate_text import routers
@@ -85,6 +85,7 @@ def test_declared_labels_and_error_codes():
     assert {routers.ERR_CONFLICT, routers.ERR_NOT_FOUND, routers.ERR_PACK_INVALID, routers.ERR_INTERNAL} <= codes
     assert endpoints["begin_translation"]["output"][409]["code"] == routers.ERR_CONFLICT
     assert endpoints["begin_translation"]["output"][422]["code"] == routers.ERR_PACK_INVALID
+    assert endpoints["begin_translation"]["output"][500]["code"] == routers.ERR_INTERNAL
     assert endpoints["translate_sentence"]["output"][409]["code"] == routers.ERR_CONFLICT
     assert endpoints["end_translation"]["output"][404]["code"] == routers.ERR_NOT_FOUND
     assert endpoints["translate_sentence"]["output"][200] == {"ref": "list[translated_segment]"}
@@ -123,6 +124,10 @@ def test_every_returned_label_is_declared_and_outputs_have_contract_shape(tmp_pa
     assert code == 404 and code in declared["end_translation"] and set(body) == ERROR_KEYS
     code, body = h.begin([hop(VI_EN, h.pack(kind="asr"))])
     assert code == 422 and code in declared["begin_translation"] and set(body) == ERROR_KEYS
+    h500 = Harness(tmp_path / "e500")
+    h500.router._service._model_factory = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))
+    code, body = h500.begin([hop(VI_EN, h500.pack("ok"))])
+    assert code == 500 and code in declared["begin_translation"] and set(body) == ERROR_KEYS
     assert h.begin([hop(VI_EN, h.pack("ok"))]) == (200, None)
     code, body = h.begin([hop(VI_EN, h.pack("ok"))], session_id=OTHER_SESSION_ID)
     assert code == 409 and code in declared["begin_translation"] and set(body) == ERROR_KEYS

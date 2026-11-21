@@ -76,6 +76,8 @@ class TranslateTextConfig:
     translate_model_lock: str
     retry_beam_size: int
     retry_min_words: int
+    model_load_retries: int
+    load_detail_max_chars: int
     detokenise_rules: dict
 
     @classmethod
@@ -83,6 +85,8 @@ class TranslateTextConfig:
         config = cls(pack_file_layouts=layouts, **internal)
         if config.retry_beam_size < 1 or config.retry_min_words < 1:
             raise ValueError("retry_beam_size and retry_min_words must be positive")
+        if config.model_load_retries < 0 or config.load_detail_max_chars < 1:
+            raise ValueError("model_load_retries must be >= 0 and load_detail_max_chars positive")
         compile_detokenise_rules(config.detokenise_rules, config.language_code_pattern)
         if config.placeholder_template.count(PLACEHOLDER_NUMBER_FIELD) != 1:
             raise ValueError("placeholder_template must contain {n} exactly once")

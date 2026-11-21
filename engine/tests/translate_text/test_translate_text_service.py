@@ -16,6 +16,7 @@ from tt_support import (
     Harness,
     begin_payload,
     hop,
+    make_config,
     make_pack_dir,
     pack_payload,
     request_payload,
@@ -132,20 +133,23 @@ def test_begin_rejects_a_bad_ct2_options_file(h, tmp_path, raw):
     assert code == 422 and body["code"] == ERR_PACK_INVALID
 
 
-def test_begin_turns_a_model_load_failure_into_422_and_stays_free(tmp_path):
+def test_begin_turns_a_persistent_model_load_failure_into_500_and_stays_free(tmp_path):
     attempts = []
+    allow_load = False
 
     class Exploding(Harness):
         def model_factory(self, pack, required_files, threads, config):
             attempts.append(1)
-            if len(attempts) == 1:
-                raise RuntimeError("corrupt weights")
+            if not allow_load:
+                raise RuntimeError("corrupt weights")      # mọi lần thử đều lỗi
             return FakeModel()
 
     h = Exploding(tmp_path)
     code, body = h.begin([direct(h)])
-    assert code == 422 and body["code"] == ERR_PACK_INVALID and "corrupt" not in json.dumps(body)
+    assert code == 500 and body["code"] == "ERR_INTERNAL" and "corrupt" not in json.dumps(body)
+    assert len(attempts) == 1 + make_config().model_load_retries
     assert h.say("a")[0] == 409                       # không có phiên dịch nào
+    allow_load = True
     assert h.begin([direct(h)]) == (200, None)         # begin lại được ngay
 
 

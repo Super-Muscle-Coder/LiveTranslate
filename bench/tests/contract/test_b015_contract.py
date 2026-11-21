@@ -18,7 +18,7 @@ def toml() -> dict:
 
 
 def test_the_contract_is_2_4_0():
-    assert load_api_contract()["api_version"] == "2.4.0"
+    assert load_api_contract()["api_version"] == "2.5.0"
 
 
 def test_the_entity_keys_follow_the_contract_key_order():

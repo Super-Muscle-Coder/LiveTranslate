@@ -417,12 +417,7 @@ class TranslateTextService:
                 self._models.move_to_end(key)
                 return key, self._models[key]
             started = self._clock.now()
-            try:
-                model = self._model_factory(pack, required, threads, self._config)
-            except PackInvalid:
-                raise
-            except Exception as exc:
-                raise PackInvalid(f"cannot load model: {type(exc).__name__}") from exc
+            model = self._create_model(request, pack, required, threads)
             self._models[key] = model
             self._model_locks.setdefault(key, threading.Lock())
             self._evict(key)
@@ -431,6 +426,20 @@ class TranslateTextService:
             value_ms=(self._clock.now() - started) * MS_PER_SECOND,
         )
         return key, model
+
+    def _create_model(self, request: TranslationBegin, pack: PackRuntimeInfo, required: list[str], threads: int):
+        """Chỉ PackInvalid (lỗi toàn vẹn gói đã biết) là 422. Lỗi khác: thử lại có giới hạn, hết lượt thì đi thẳng ra (500 ERR_INTERNAL)."""
+        attempts = self._config.model_load_retries + 1
+        for attempt in range(1, attempts + 1):
+            try:
+                return self._model_factory(pack, required, threads, self._config)
+            except PackInvalid:
+                raise
+            except Exception as exc:
+                detail = f"load_failed;attempt={attempt}/{attempts};{type(exc).__name__}: {exc}"
+                self._event(request.session_id, STAGE_PACK, "pack_rejected", detail=detail[: self._config.load_detail_max_chars])
+                if attempt == attempts:
+                    raise
 
     def _evict(self, keep: tuple) -> None:
         """Vượt trần thì bỏ bản cũ nhất KHÔNG có lần chạy nào đang giữ (bỏ bản đang dùng rồi nạp lại sẽ thành hai bản sao, hai khóa)."""

@@ -1,0 +1,8 @@
+E         ?   ^
+
+bench\tests\contract\test_b015_contract.py:21: AssertionError
+=========================== short test summary info ===========================
+FAILED bench\tests\contract\test_b008_contract.py::test_the_contract_is_still_2_4_0
+FAILED bench\tests\contract\test_b009_contract.py::test_the_contract_is_still_2_4_0
+FAILED bench\tests\contract\test_b015_contract.py::test_the_contract_is_2_4_0
+3 failed, 90 passed in 2.35s
