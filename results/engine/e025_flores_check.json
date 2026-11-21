@@ -1,0 +1,53 @@
+{
+ "vi": {
+  "utterances_unique": 141,
+  "text_match": 141,
+  "text_match_rate": 1.0,
+  "id_equals_flores_line": {
+   "dev0": 0,
+   "dev1": 0,
+   "devtest0": 0,
+   "devtest1": 0
+  },
+  "id_non_numeric": 0,
+  "splits_hit": {
+   "dev": 0,
+   "devtest": 141
+  },
+  "unmatched_examples": []
+ },
+ "en": {
+  "utterances_unique": 148,
+  "text_match": 148,
+  "text_match_rate": 1.0,
+  "id_equals_flores_line": {
+   "dev0": 0,
+   "dev1": 0,
+   "devtest0": 0,
+   "devtest1": 0
+  },
+  "id_non_numeric": 0,
+  "splits_hit": {
+   "dev": 0,
+   "devtest": 148
+  },
+  "unmatched_examples": []
+ },
+ "ru": {
+  "utterances_unique": 141,
+  "text_match": 141,
+  "text_match_rate": 1.0,
+  "id_equals_flores_line": {
+   "dev0": 0,
+   "dev1": 0,
+   "devtest0": 0,
+   "devtest1": 0
+  },
+  "id_non_numeric": 0,
+  "splits_hit": {
+   "dev": 0,
+   "devtest": 141
+  },
+  "unmatched_examples": []
+ }
+}
