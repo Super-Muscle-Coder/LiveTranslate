@@ -1,0 +1,18 @@
+# Wave 63 (local, one lane): S-020d (A0 sets -v3: per-utterance loudness normalisation). Contract 2.4.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave63.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-020d]
+title = "S-020d: A0 sets -v3 with per-utterance loudness normalisation (-23 dBFS RMS), per-utterance boundary check >= 90 %"
+allow = ["scripts/a0_data/**", "results/survey/s020d_*", "results/survey/s020d_*/**"]
