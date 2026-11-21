@@ -151,9 +151,16 @@
 #            punctuation_score, longform_segment_length, longform_boundary_score, longform_score. [Clause C, SỬA] run_replay:
 #            run_manifest thêm bên dùng score_longform, thêm đầu vào longform_run_query (kiểu run_query) từ score_longform. Không đổi kiểu cũ, không mã lỗi mới.
 #   v2.5.0 — [Toàn tệp] Đi kèm api_contract 2.5.0 (begin_translation thêm 500 ERR_INTERNAL). Không đổi kiểu.
+#   v2.6.0 — [Clause A, THÊM; Clause B, SỬA] Mở rộng (chủ dự án duyệt 22/11/2026, v5 A2, phương án A của E-025): ghép câu theo
+#            nghĩa khi chạy trực tiếp trong recognize_speech. pack_kind thêm 'punct'; engine_type thêm 'onnx_token_classifier';
+#            pack_file_layouts thêm onnx_token_classifier; log_event_names thêm commit.sentence_committed, commit.punct_applied,
+#            pack.pack_load_failed (thay cách mượn pack_rejected của E-024). pack_route và recognition_begin thêm punct_pack
+#            (pack_runtime_info|null): ĐỔI CÓ PHỐI HỢP TRONG ENGINE (bên gửi duy nhất cùng layer, cùng lần phát hành; chủ dự án duyệt).
+#            translate_live nhận cờ sentence_assembly (environment_config, mặc định false). Không đổi khung WebSocket, display_item,
+#            final_segment, partial_segment, session_request, user_settings. ui phải nhận hai giá trị enum mới TRƯỚC khi bộ cài mang gói punct.
 # =============================================================================
 
-schema_version: 2.5.0
+schema_version: 2.6.0
 contract_state: approved
 
 # =============================================================================
@@ -211,9 +218,10 @@ clause_a_common:
     # Trạng thái một làn của phiên đang chạy. pivot_used: có đích phải dịch qua tiếng Anh. ready: mô hình của làn đã nạp xong, chọn được làn này.
     lane_info: "object { lane_id: lane_id, source_lang: language_code, target_langs: list[language_code], pivot_used: boolean, ready: boolean }"
     tier_name: "'below_minimum' | 'minimum' | 'recommended'"
-    pack_kind: "'vad' | 'asr' | 'mt'"
+    # punct (v2.6.0): gói khôi phục dấu câu nhiều ngôn ngữ; languages = các ngôn ngữ đã kiểm; directions rỗng; commit_mode null; needs_punctuation false.
+    pack_kind: "'vad' | 'asr' | 'mt' | 'punct'"
     # Loại mô hình = adapter nào chạy gói. Thêm một giá trị mới tương ứng với viết thêm một adapter.
-    engine_type: "'silero_vad' | 'sherpa_offline_transducer' | 'sherpa_streaming' | 'ct2_seq2seq'"
+    engine_type: "'silero_vad' | 'sherpa_offline_transducer' | 'sherpa_streaming' | 'ct2_seq2seq' | 'onnx_token_classifier'"
     # Ba chế độ chốt kết quả của một gói nhận dạng (tài liệu Kỹ thuật, mục 4.4).
     commit_mode: "'streaming' | 'segment_redecode' | 'final_only'"
     session_id: "string (xem formats.id)"
@@ -298,7 +306,7 @@ clause_a_common:
     pack_runtime_info: "object { pack_id: string, version: string, kind: pack_kind, engine_type: engine_type, directions: list[direction], languages: list[language_code], commit_mode: commit_mode|null, needs_punctuation: boolean, recommended_threads: integer, files_dir: string, glossary_file: string|null }"
     route_hop: "object { hop_direction: direction, pack: pack_runtime_info }"
     # mt_hops: rỗng ở chế độ chỉ phụ đề; một phần tử nếu có gói dịch trực tiếp; hai phần tử nếu phải dịch qua tiếng Anh (tối đa một lần trung gian).
-    pack_route: "object { direction: direction, pivot_used: boolean, vad_pack: pack_runtime_info, asr_pack: pack_runtime_info, mt_hops: list[route_hop] }"
+    pack_route: "object { direction: direction, pivot_used: boolean, vad_pack: pack_runtime_info, asr_pack: pack_runtime_info, punct_pack: pack_runtime_info|null, mt_hops: list[route_hop] }"
     pack_check_report: "object { pack_id: string, ok: boolean, files_checked: integer, files_failed: list[string], reason: string|null }"
     pack_import_result: "object { pack_id: string, version: string, replaced_version: string|null, files_verified: integer }"
     # Gói mà phiên đang chạy (kể cả phiên đang giữ chỗ của engine replay-web) hoặc lần hiệu chuẩn đang chạy đã nhận qua pack_route; rỗng khi không có.
@@ -521,7 +529,8 @@ clause_a_common:
     diagnostic_bundle: "object { zip_path: string, size_bytes: integer, files_included: integer }"
     capture_start: "object { session_id: session_id, source: audio_source }"
     capture_stop: "object { session_id: session_id }"
-    recognition_begin: "object { session_id: session_id, lane_id: lane_id, language: language_code, vad_pack: pack_runtime_info, asr_pack: pack_runtime_info, tuning: session_tuning, log_text: boolean }"
+    recognition_begin: "object { session_id: session_id, lane_id: lane_id, language: language_code, vad_pack: pack_runtime_info, asr_pack: pack_runtime_info, punct_pack: pack_runtime_info|null, tuning: session_tuning, log_text: boolean }"
+    # punct_pack (v2.6.0) null = không ghép câu theo nghĩa cho làn này, chạy như 4.0.x: không có gói punct cho ngôn ngữ, hoặc cờ sentence_assembly tắt.
     recognition_end: "object { session_id: session_id, lane_id: lane_id }"
     translation_begin: "object { session_id: session_id, lane_id: lane_id, targets: list[translation_target], tuning: session_tuning, log_text: boolean }"
     translation_request: "object { session_id: session_id, lane_id: lane_id, segment_id: segment_id, text: string }"
@@ -556,6 +565,7 @@ clause_a_common:
         sherpa_offline_transducer: { required_files: [encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt] }
         sherpa_streaming: { required_files: [encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt] }
         ct2_seq2seq: { required_files: [model.bin, config.json, source.spm, target.spm, ct2_options.json] }
+        onnx_token_classifier: { required_files: [model.onnx, tokenizer.json, config.json] }
       used_by: [clause_b_engine, clause_c_bench]
     # Số làn tối đa của một phiên. Bản 2.0 kiểm thật với 2; từ 2.3.0 là 3 (vi, en, ru), phải đo lại với 3 làn (E-023). Nâng giá trị này là thay Config, không đổi hình dạng hợp đồng.
     # ui (bên gọi external, ngoài Clause) giữ bản sao của max_lanes, subtitle_font_scale_range và subtitle_stream_close_codes trong ui/src/configs, đối chiếu bằng test của ui (làm rõ 16/11/2026).
@@ -590,11 +600,11 @@ clause_a_common:
       value:
         session: [session_start, session_end, session_error, clock_offset_estimated, lane_switched]
         machine: [hardware_inspected, calibration_run, tier_chosen, diagnostics_exported]
-        pack: [pack_verified, pack_imported, pack_rejected, pack_removed, pack_loaded]
+        pack: [pack_verified, pack_imported, pack_rejected, pack_removed, pack_loaded, pack_load_failed]
         capture: [device_opened, device_lost, device_recovered, chunk_dropped, source_ended]
         vad: [speech_start, speech_end, forced_cut]
         asr: [partial_emitted, final_emitted]
-        commit: [partial_revised]
+        commit: [partial_revised, sentence_committed, punct_applied]
         mt: [translate_done, placeholder_broken, fallback_model_switched]
         publish: [message_sent, queue_replaced]
         ui: [ui_rendered]
@@ -779,7 +789,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đã_hoàn_thiện
-    description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live. Từ v2.0.0 có thể có nhiều lần chạy cùng lúc, mỗi làn một lần (lane_id), dùng chung mô hình đã nạp; chỉ lần chạy của làn đang nghe (lane_gate) nhận âm thanh mới, lần chạy của làn khác chốt nốt câu dở rồi yên. Mỗi lần chạy trừ gốc stream_ms của riêng nó khi bắt đầu giữa dòng âm thanh, không đệm số 0 cả quãng đã trôi qua."
+    description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live. Từ v2.0.0 có thể có nhiều lần chạy cùng lúc, mỗi làn một lần (lane_id), dùng chung mô hình đã nạp; chỉ lần chạy của làn đang nghe (lane_gate) nhận âm thanh mới, lần chạy của làn khác chốt nốt câu dở rồi yên. Mỗi lần chạy trừ gốc stream_ms của riêng nó khi bắt đầu giữa dòng âm thanh, không đệm số 0 cả quãng đã trôi qua. Từ v2.6.0, khi recognition_begin.punct_pack khác null: bỏ dấu và chữ hoa của chữ ASR, dồn từ đã ổn định vào sổ từ của làn, chạy mô hình dấu câu trên cửa sổ trượt và chốt câu theo nghĩa (dấu kết câu đã có đủ số từ phía sau), theo lặng có mô hình xác nhận, theo độ dài hoặc khi xả; một câu chốt có thể gồm nhiều đoạn VAD hoặc một phần đoạn; start/end_stream_ms của câu là mốc ước lượng. Khi punct_pack null thì chạy y như 4.0.x."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       recognition_begin: { type: recognition_begin, from: translate_live }
@@ -826,6 +836,7 @@ clause_b_engine:
       event_log: { type: resource, from: prepare_runtime }
       app_version: { type: string, from: environment_config }
       calibration_clips_dir: { type: string, from: environment_config }
+      sentence_assembly: { type: boolean, from: environment_config }
       session_request: { type: session_request, from: end_user }
       session_ref: { type: session_ref, from: end_user }
       file_session_request: { type: file_session_request, from: run_replay }

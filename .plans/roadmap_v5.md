@@ -50,3 +50,8 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | E-025 thiết kế A2 | xong 21/11, audit đạt (`audit_engine_e025.md`): phương án A được đề xuất; lợi ích khi chạy trực tiếp, độ trễ và thời gian mô hình **chưa đo** → đo rẻ trước |
 | S-024 ‖ P-008 (wave 68) | plan và prompt soạn 21/11 (`.plans/scripts/session024_plan.md`, `.plans/packaging/p008_plan.md`) |
 | S-024 ‖ P-008 (wave 68) | xong 21/11, audit đạt (`audit_wave68.md`): hai DLL chạy được trong bản dựng; F1 chạy trực tiếp khoảng 0,58 vì quy tắc lặng chốt ở mọi chỗ cắt; mô hình chậm 2,6× trên lõi E → S-024b (lặng có mô hình xác nhận) |
+| S-024b (wave 69) | xong 22/11, audit đạt; bảng đánh đổi; **chủ dự án chọn "Cân bằng"** (K=2, θ=0,7, Y_max=3 s, nguồn chữ tạm ổn định); bỏ giai đoạn A.1 |
+| Hợp đồng 2.6.0 | soạn 22/11 (phương án A: gói punct, onnx_token_classifier, punct_pack, sự kiện mới, cờ sentence_assembly, begin_recognition 500); chờ chủ dự án duyệt |
+| Khóa A2 | khóa 22/11 (`.plans/v5/lock_a2_v5.md`) |
+| D-7 (mới) | engine có thể bị đẩy sang lõi E trên CPU lai, mô hình chậm 2,6×: kiểm `process_qos` trước 5.0.0 |
+| Thứ tự tiếp | U-019 (ui nhận enum mới) ‖ B-018 (build_pack gói punct `horizon_small`) → E-026 (gói punct trong manage_packs + nạp onnxruntime, thêm `requirements`) → E-027 (sổ từ + ghép câu trong recognize_speech) → E-028 (translate_live, cờ, sự kiện) → B-019/S-025 đo A2 → bộ test → bộ cài 5.0.0 |

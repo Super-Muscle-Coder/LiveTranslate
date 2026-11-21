@@ -69,9 +69,11 @@
 #   v2.5.0 — [Clause B, THÊM] translate_text.begin_translation thêm 500 ERR_INTERNAL: lỗi nạp mô hình không phải do gói hỏng
 #            (lỗi tạm thời của thư viện, tài nguyên) không còn bị báo là 422 ERR_PACK_INVALID (D-6, E-024). Mã ERR_INTERNAL đã có.
 #            Mở rộng, không phá vỡ, chủ dự án duyệt 21/11/2026. Đi kèm data_schema 2.5.0 (chỉ đổi số phiên bản).
+#   v2.6.0 — [Clause B, SỬA] recognize_speech.begin_recognition thêm 500 ERR_INTERNAL (lỗi nạp mô hình không do gói hỏng, như
+#            begin_translation ở 2.5.0). Đi kèm data_schema 2.6.0 (ghép câu theo nghĩa, gói punct). Mở rộng, chủ dự án duyệt 22/11/2026.
 # =============================================================================
 
-api_version: 2.5.0
+api_version: 2.6.0
 contract_state: approved
 
 # =============================================================================
@@ -425,6 +427,7 @@ clause_b_engine:
           200: { ref: none }
           409: { code: ERR_CONFLICT }
           422: { code: ERR_PACK_INVALID }
+          500: { code: ERR_INTERNAL }
       accept_audio:
         form: in_process
         address: "accept_audio_chunk"
