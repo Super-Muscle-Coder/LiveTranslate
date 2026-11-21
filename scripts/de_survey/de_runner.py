@@ -133,7 +133,17 @@ def load_sherpa(directory: Path, files: dict, model_type: str):
     return so.OfflineRecognizer.from_transducer(found["encoder"], found["decoder"], found["joiner"], found["tokens"], **kwargs)
 
 
+def load_sherpa_online(directory: Path, files: dict):
+    import sherpa_onnx as so
+    found = {k: str(directory / v) for k, v in files.items()}
+    return so.OnlineRecognizer.from_transducer(found["encoder"], found["decoder"], found["joiner"], found["tokens"],
+                                               num_threads=CFG["asr"]["threads"], sample_rate=SR,
+                                               decoding_method=CFG["asr"]["decoding_method"])
+
+
 def build_recognizer(spec: dict):
+    if spec.get("streaming"):
+        return load_sherpa_online(MODELS / spec["dir"], spec["files"])
     return load_sherpa(MODELS / spec["dir"], spec["files"], spec["model_type"])
 
 
@@ -145,11 +155,37 @@ def decode(recognizer, samples: np.ndarray) -> tuple:
     return stream.result.text, (time.perf_counter() - started) * 1000
 
 
-def asr_child(key: str) -> int:
+def decode_streaming(recognizer, samples: np.ndarray, chunk_s: float) -> tuple:
+    """Streaming decode. Audio is fed in chunks without real-time pacing (decoding kept up after each chunk);
+    the time returned is the S-021b measure: from the end of the audio (last chunk fed) to the final result."""
+    stream = recognizer.create_stream()
+    step = int(chunk_s * SR)
+    body, offset = K.split_for_streaming(len(samples), step)
+    for start in body:
+        stream.accept_waveform(SR, samples[start:start + step])
+        while recognizer.is_ready(stream):
+            recognizer.decode_stream(stream)
+    started = time.perf_counter()
+    stream.accept_waveform(SR, samples[offset:])
+    stream.accept_waveform(SR, np.zeros(int(0.66 * SR), dtype=np.float32))   # tail padding as sherpa examples do
+    stream.input_finished()
+    while recognizer.is_ready(stream):
+        recognizer.decode_stream(stream)
+    return recognizer.get_result(stream), (time.perf_counter() - started) * 1000
+
+
+def make_decoder(spec: dict):
+    if spec.get("streaming"):
+        return lambda rec, samples: decode_streaming(rec, samples, spec["chunk_s"])
+    return decode
+
+
+def asr_child(key: str, tag: str = "") -> int:
     spec = CFG["asr_models"][key]
-    out_path = RESULTS / f"s021_asr_{key}.json"
+    out_path = RESULTS / (f"s021b_asr_{key}{'_' + tag if tag else ''}.json")
     refuse_overwrite(out_path)
-    record = {"session": "S-021", "model_key": key, "model_name": spec["name"], "recorded_at": now_iso(),
+    decode_fn = make_decoder(spec)
+    record = {"session": "S-021b", "model_key": key, "model_name": spec["name"], "recorded_at": now_iso(),
               "num_threads": CFG["asr"]["threads"], "decoding_method": CFG["asr"]["decoding_method"],
               "env": environment(), "quiet_check": wait_for_quiet_machine(), "datasets": {}}
     started = time.perf_counter()
@@ -162,14 +198,14 @@ def asr_child(key: str) -> int:
         return EXIT_FAILED
     record["load_s"] = round(time.perf_counter() - started, 3)
     record["ram_after_load_mb"] = K.to_mb(psutil.Process().memory_info().rss)
-    decode(recognizer, np.zeros(SR, dtype=np.float32))            # warm-up on silence (not scored)
+    decode_fn(recognizer, np.zeros(SR, dtype=np.float32))         # warm-up on silence (not scored)
     items = fleurs_items()
     utts = []
     for index, (uid, path, reference) in enumerate(items):
         samples = read_audio(path)
         times, text = [], ""
         for repeat in range(CFG["asr"]["repeats"]):
-            text_r, ms = decode(recognizer, samples)
+            text_r, ms = decode_fn(recognizer, samples)
             times.append(ms)
             if repeat == 0:
                 text = text_r
@@ -334,7 +370,7 @@ def mt_main() -> int:
 def ram_child(case: str, de_key: str) -> int:
     import sherpa_onnx as so
     cfg = CFG["ram"]
-    out_path = RESULTS / f"s021_ram_{case}.json"
+    out_path = RESULTS / f"s021b_ram_{case}_{de_key}.json"
     refuse_overwrite(out_path)
     proc = psutil.Process()
     steps = []
@@ -402,7 +438,7 @@ def ram_child(case: str, de_key: str) -> int:
             for sentence in text[sources[key]]:
                 model.translate(sentence)
             mark(f"opus {key} after {n} sentences")
-    out = {"session": "S-021", "case": case, "asr_de": de_key, "mt_models": mts, "steps": steps,
+    out = {"session": "S-021b", "case": case, "asr_de": de_key, "mt_models": mts, "steps": steps,
            "peak_wset_mb": K.to_mb(peak_wset_bytes()), "limit_mb": cfg["limit_mb"], "torch_imported": "torch" in sys.modules,
            "note": "de<->ru has no direct model: via English, so no extra model; envit5 is one model for both vi<->en directions",
            "recorded_at": now_iso()}
@@ -456,7 +492,7 @@ def main(argv: list) -> int:
     if command == "convert":
         return convert()
     if command == "asr":
-        return asr_child(argv[1])
+        return asr_child(argv[1], argv[2] if len(argv) > 2 else "")
     if command == "mt":
         return mt_main()
     if command == "ram":

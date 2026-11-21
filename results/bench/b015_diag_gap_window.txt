@@ -1,0 +1,4 @@
+vi: window-F1 0.341 P 0.25 R 0.52 tp 93 fp 273 fn 87; median(end - position_ms) of hits -110 ms
+en: window-F1 0.313 P 0.27 R 0.37 tp 79 fp 211 fn 135; median(end - position_ms) of hits -52 ms
+ru: window-F1 0.139 P 0.11 R 0.19 tp 34 fp 274 fn 148; median(end - position_ms) of hits 90 ms
+en-l2vi: window-F1 0.668 P 0.67 R 0.67 tp 370 fp 184 fn 184; median(end - position_ms) of hits -62 ms

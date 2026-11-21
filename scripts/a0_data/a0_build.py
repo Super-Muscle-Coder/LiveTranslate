@@ -160,6 +160,39 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+CLIP_FIELDS = ("clip_id", "speaker_id", "gender", "utterances", "boundaries")  # longform_answer_clip, contract 2.4.0
+
+
+def contract_clip(clip_id: str, speaker_id: str, detail: dict) -> dict:
+    """Đúng năm trường của longform_answer_clip. gender null khi nguồn không nêu (L2-ARCTIC). Trường `speaker` chỉ bỏ khi
+    đã nằm trong speaker_id (so không phân biệt hoa thường); khác thì dừng."""
+    extra = set(detail) - {"gender", "speaker", "utterances", "boundaries"}
+    if extra:
+        raise SystemExit(f"STOP: unexpected clip fields {sorted(extra)}")
+    spk = detail.get("speaker")
+    if spk is not None and spk.lower() != speaker_id.lower():
+        raise SystemExit("STOP: speaker not carried by speaker_id")
+    return {"clip_id": clip_id, "speaker_id": speaker_id, "gender": detail.get("gender"),
+            "utterances": detail["utterances"], "boundaries": detail["boundaries"]}
+
+
+def normalize_answer_key(key: dict) -> dict:
+    out = dict(key)
+    out["clips"] = [contract_clip(c["clip_id"], c["speaker_id"], {k: v for k, v in c.items() if k not in ("clip_id", "speaker_id")})
+                    for c in key["clips"]]
+    return out
+
+
+def normalize_answer_key_file(cfg: dict, dataset_id: str) -> int:
+    """Ghi lại chỉ answer_key.json của một bộ dev. Bộ v5test không bao giờ được mở."""
+    if not re.fullmatch(r"v5dev-[a-z0-9-]+", dataset_id):
+        raise SystemExit("STOP: only v5dev-* sets are allowed")
+    p = Path(cfg["datasets_root"]) / dataset_id / cfg["answer_name"]
+    key = normalize_answer_key(json.loads(p.read_text(encoding="utf-8")))
+    p.write_text(json.dumps(key, ensure_ascii=False, indent=1), encoding="utf-8")
+    return len(key["clips"])
+
+
 def write_dataset(out: Path, dataset_id: str, cfg: dict, consent: str, label: str, clip_specs: list[dict], seed_note: dict) -> dict:
     """clip_specs: {clip_id, speaker_id, split, language, samples(float), detail}. Ghi wav, manifest, answer_key, README."""
     (out / "audio").mkdir(parents=True, exist_ok=True)
@@ -174,7 +207,7 @@ def write_dataset(out: Path, dataset_id: str, cfg: dict, consent: str, label: st
                       "audio_file": rel, "duration_ms": round(len(s["samples"]) * 1000 / cfg["sample_rate"]),
                       "reference_text": text, "reference_translation": None, "translation_target_lang": None,
                       "terms": [], "expect_silence": False, "mic_label": None})
-        key_clips.append({"clip_id": s["clip_id"], "speaker_id": s["speaker_id"], **s["detail"]})
+        key_clips.append(contract_clip(s["clip_id"], s["speaker_id"], s["detail"]))
     manifest = {"dataset_id": dataset_id, "kind": cfg["kind"], "consent_ref": consent, "clips": clips}
     (out / cfg["manifest_name"]).write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     key = {"dataset_id": dataset_id, "label": label, "answer_key_note": "reference_text = raw_transcription (có dấu câu) hoặc bản chữ L2-ARCTIC; ranh giới câu gốc = boundaries",
@@ -270,8 +303,13 @@ def main(argv=None) -> int:
     ap.add_argument("--config", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", help="fleurs:<lang>:<dev|test> hoặc l2")
+    ap.add_argument("--normalize-keys", nargs="+", metavar="DATASET_ID", help="ghi lại answer_key.json của bộ v5dev-* theo hợp đồng; không đụng âm thanh")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
+    if a.normalize_keys:
+        for did in a.normalize_keys:
+            print(did, "clips", normalize_answer_key_file(cfg, did))
+        return 0
     jobs = [("fleurs", lc, s) for lc in cfg["fleurs_langs"] for s in ("dev", "test")] + [("l2", None, None)]
     for kind, lc, s in jobs:
         tag = "l2" if kind == "l2" else f"fleurs:{lc['lang']}:{s}"

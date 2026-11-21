@@ -1,0 +1,4 @@
+url: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+revision: 541d1f99c6b0c3cd0b11a95167540bb8edefd82b
+date: 2026-11-20
+files: ['README.md']

@@ -1,0 +1,2 @@
+assets: sherpa-onnx-nemo-fast-conformer-transducer-en-de-es-fr-14288-int8 (sha256 69416bd0...), ...be-de-en-es-fr-hr-it-pl-ru-uk-20k-int8 (sha256 06072bad...)
+No licence file in the archives. No originating nvidia model card found on Hugging Face (searched author nvidia). Licence: UNKNOWN.

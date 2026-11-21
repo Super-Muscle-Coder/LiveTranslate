@@ -71,6 +71,11 @@
 #       ManifestSource, như score_run nhận read_run của run_replay; hai workflow không import nhau. COMET như score_run
 #       (comet_python, comet_model_dir). Sửa F2: SCORE_RUN_TOML thiếu một dấu cách.
 #     written_at: 2026-11-10
+#   - content: >
+#       B-015 thêm lệnh con longform-score (--input <longform_score_order.json> -> list[longform_score], một dòng JSON, ghi
+#       longform_score.json vào <output_dir>/<run_id>/). score_longform_router(context) trao run_replay_router(context).read_run cho
+#       RunSource (như score_run); đọc workflows/score_longform/configs.toml (kể cả bảng [shapes] của answer_key). Hai workflow không import nhau.
+#     written_at: 2026-11-20
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -95,6 +100,7 @@ SCORE_TEXT_EVAL_TOML = BENCH_DIR / "workflows" / "score_text_eval" / "configs.to
 SCORE_RUN_TOML = BENCH_DIR / "workflows" / "score_run" / "configs.toml"
 SCORE_RUN_NUMBER_WORDS_DIR = BENCH_DIR / "workflows" / "score_run" / "number_words"
 SUMMARIZE_RUNS_TOML = BENCH_DIR / "workflows" / "summarize_runs" / "configs.toml"
+SCORE_LONGFORM_TOML = BENCH_DIR / "workflows" / "score_longform" / "configs.toml"
 REPO_ROOT = BENCH_DIR.parent
 
 LABEL_OK = 200
@@ -375,6 +381,31 @@ def text_score_command(args: list[str], context: BenchContext) -> tuple[int, dic
 
 
 CLI_COMMANDS["text-score"] = text_score_command
+
+
+def score_longform_router(context: BenchContext):
+    """score_longform chỉ lấy run_manifest qua `read_run_manifest` của run_replay (callable do Main trao, quy ước 3)."""
+    from workflows.score_longform.adapters import AnswerKeyFiles, DatasetFiles, RunLogFiles, RunSource, ScoreFiles
+    from workflows.score_longform.entities import LongformConfig
+    from workflows.score_longform.routers import ScoreLongformRouter
+    from workflows.score_longform.services import ScoreLongformService
+
+    raw = read_toml(SCORE_LONGFORM_TOML)
+    config = LongformConfig.from_toml(raw)
+    read_run = run_replay_router(context).read_run
+    return ScoreLongformRouter(ScoreLongformService(
+        config, RunSource(read_run), DatasetFiles(config), RunLogFiles(config), AnswerKeyFiles(raw["shapes"]), ScoreFiles(config)))
+
+
+def longform_score_command(args: list[str], context: BenchContext) -> tuple[int, dict]:
+    try:
+        order = parse_input_order(args, "bench longform-score")
+    except UsageError as exc:
+        return LABEL_VALIDATION, error_body(ERR_VALIDATION, str(exc))
+    return score_longform_router(context).score_cli(order)
+
+
+CLI_COMMANDS["longform-score"] = longform_score_command
 
 
 

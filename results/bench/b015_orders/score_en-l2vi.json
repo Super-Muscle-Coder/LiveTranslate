@@ -1,0 +1,13 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b015_en-l2vi/b015-en-l2vi-r0-20261121t024506",
+  "E:/LiveTranslate_work/out_b015_en-l2vi/b015-en-l2vi-r1-20261121t032820"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v5dev-en-l2vi-longform",
+ "answer_key_path": "E:/LiveTranslateData/datasets/v5dev-en-l2vi-longform/answer_key.json",
+ "boundary_tolerance_ms": 500,
+ "long_segment_seconds": 15,
+ "long_segment_words": 30,
+ "short_segment_ms": 1500,
+ "output_dir": "E:/LiveTranslate/results/bench/b015_scores/en-l2vi"
+}

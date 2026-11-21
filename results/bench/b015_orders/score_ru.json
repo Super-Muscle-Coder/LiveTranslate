@@ -1,0 +1,13 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b015_ru/b015-ru-r0-20261121t011912",
+  "E:/LiveTranslate_work/out_b015_ru/b015-ru-r1-20261121t020210"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v5dev-ru-longform",
+ "answer_key_path": "E:/LiveTranslateData/datasets/v5dev-ru-longform/answer_key.json",
+ "boundary_tolerance_ms": 500,
+ "long_segment_seconds": 15,
+ "long_segment_words": 30,
+ "short_segment_ms": 1500,
+ "output_dir": "E:/LiveTranslate/results/bench/b015_scores/ru"
+}

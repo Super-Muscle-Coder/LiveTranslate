@@ -1,0 +1,16 @@
+M1 tolerance <= -> <
+=========================== short test summary info =========================== FAILED bench\tests\score_longform\test_sl_flow.py::test_the_tolerance_is_inclusive_at_500_and_exclusive_at_501 1 failed, 30 passed in 0.67s 
+M2 count last segment end as boundary
+FAILED bench\tests\score_longform\test_sl_flow.py::test_an_extra_cut_inside_an_utterance_is_a_false_positive_charged_to_the_nearest_gap_level FAILED bench\tests\score_longform\test_sl_flow.py::test_a_missed_boundary_is_a_false_negative_at_its_gap_level 4 failed, 27 passed in 0.66s 
+M3 test-set guard removed
+=========================== short test summary info =========================== FAILED bench\tests\score_longform\test_sl_flow.py::test_the_one_time_test_set_is_refused_and_never_read 1 failed, 30 passed in 0.73s 
+M4 punctuation fp and fn swapped
+FAILED bench\tests\score_longform\test_sl_flow.py::test_punctuation_is_aligned_by_word_and_counted_per_mark FAILED bench\tests\score_longform\test_sl_flow.py::test_punctuation_counts_ignore_unaligned_words_case_and_quotes 2 failed, 29 passed in 0.71s 
+M5 no word alignment (positional)
+=========================== short test summary info =========================== FAILED bench\tests\score_longform\test_sl_flow.py::test_fragmented_counts_short_segments_off_the_reference_boundaries 1 failed, 30 passed in 0.69s 
+M6 over-long uses >= 
+=========================== short test summary info =========================== FAILED bench\tests\score_longform\test_sl_flow.py::test_segment_length_distribution_and_the_over_long_ratios 1 failed, 30 passed in 0.70s 
+M5b no word alignment (equal-only removed)
+=========================== short test summary info =========================== FAILED bench\tests\score_longform\test_sl_flow.py::test_fragmented_counts_short_segments_off_the_reference_boundaries FAILED bench\tests\score_longform\test_sl_flow.py::test_marks_on_misrecognised_words_are_not_counted_and_do_not_shift_the_alignment 2 failed, 30 passed in 0.70s 
+M7 forced cuts not used as segment starts
+=========================== short test summary info =========================== FAILED bench\tests\score_longform\test_sl_flow.py::test_a_segment_after_a_forced_cut_starts_at_the_cut_not_at_the_old_speech_start 1 failed, 25 passed in 0.69s 

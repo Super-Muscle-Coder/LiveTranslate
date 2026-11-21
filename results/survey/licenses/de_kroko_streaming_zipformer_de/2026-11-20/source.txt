@@ -1,0 +1,4 @@
+url: https://huggingface.co/Banafo/Kroko-ASR
+revision: d45212aeb212dd66083dd22710c9954f40ff8cc1
+date: 2026-11-20
+files: ['README.md', 'LICENSE']

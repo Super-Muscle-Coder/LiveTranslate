@@ -1,4 +1,4 @@
-"""Đối chiếu B-008 với .contracts 2.3.0 (chỉ đọc): `bench text-eval`, text_eval_*, text_translation_*."""
+"""Đối chiếu B-008 với .contracts 2.4.0 (chỉ đọc): `bench text-eval`, text_eval_*, text_translation_*."""
 from __future__ import annotations
 
 import re
@@ -11,7 +11,7 @@ from workflows.run_text_eval import entities as te
 from workflows.run_text_eval import routers as te_routers
 
 BENCH_DIR = Path(__file__).resolve().parents[2]
-CONTRACT_VERSION = "2.3.0"
+CONTRACT_VERSION = "2.4.0"
 
 
 def toml() -> dict:
@@ -23,7 +23,7 @@ def endpoint() -> dict:
     return load_api_contract()["clause_c_bench"]["run_text_eval"]["endpoints"]["run_cli"]
 
 
-def test_the_contract_is_still_2_3_0():
+def test_the_contract_is_still_2_4_0():
     assert load_api_contract()["api_version"] == CONTRACT_VERSION
 
 

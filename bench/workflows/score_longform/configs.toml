@@ -1,0 +1,32 @@
+# Giá trị nội bộ của score_longform (B-015, v5 A0; không có trong hợp đồng, trừ hình dạng các kiểu chép từ data_schema.yaml 2.4.0).
+# Main đọc tệp này và trao vào LongformConfig.
+
+output_name = "longform_score.json"    # ghi vào <output_dir>/<run_id>/ (chấm lại cùng lần chạy ghi đè được)
+manifest_name = "dataset_manifest.json"
+details_max_chars = 200
+
+# Câu chốt (final_emitted) quy về đoạn nếu stream_ms trong [start, end + gap_assign_ms] của đoạn (như score_run).
+gap_assign_ms = 1500
+# p95 và p99 theo thứ hạng gần nhất = phần tử thứ ceil(p*n/100) của dãy sắp tăng (như score_run). n = 0 -> toàn 0.
+p90_percent = 90
+p95_percent = 95
+p99_percent = 99
+
+# Dấu câu chấm F1 (thứ tự xuất ra). Ký tự khác không tính.
+punctuation_marks = [".", ",", "?", "!"]
+
+# Bộ kiểm tra chỉ dùng một lần: dataset_id bắt đầu bằng tiền tố này thì từ chối (ERR_VALIDATION). Mở khi chạy kiểm tra chính thức.
+forbidden_dataset_id_prefixes = ["v5test-"]
+
+[events]
+final = "final_emitted"
+speech_start = "speech_start"
+speech_end = "speech_end"
+forced_cut = "forced_cut"
+
+[shapes]
+order_keys = ["run_dirs", "dataset_dir", "answer_key_path", "boundary_tolerance_ms", "long_segment_seconds", "long_segment_words", "short_segment_ms", "output_dir"]
+answer_key_keys = ["dataset_id", "label", "answer_key_note", "seed", "source", "speaker_overlap", "clips"]
+clip_keys = ["clip_id", "speaker_id", "gender", "utterances", "boundaries"]
+utterance_keys = ["index", "source_id", "source_key", "start_ms", "end_ms", "gap_before_ms", "noise_source", "reference_text"]
+boundary_keys = ["after_utterance", "position_ms", "gap_ms", "next_start_ms", "from_source_id", "to_source_id"]

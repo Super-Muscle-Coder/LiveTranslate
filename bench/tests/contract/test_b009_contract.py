@@ -1,4 +1,4 @@
-"""Đối chiếu B-009 với .contracts 2.3.0 (chỉ đọc): `bench text-score`, `read_text_eval_manifest`, các kiểu text_score_*."""
+"""Đối chiếu B-009 với .contracts 2.4.0 (chỉ đọc): `bench text-score`, `read_text_eval_manifest`, các kiểu text_score_*."""
 from __future__ import annotations
 
 import dataclasses
@@ -13,7 +13,7 @@ from workflows.score_text_eval import entities as ts
 from workflows.score_text_eval import routers as ts_routers
 
 BENCH_DIR = Path(__file__).resolve().parents[2]
-CONTRACT_VERSION = "2.3.0"
+CONTRACT_VERSION = "2.4.0"
 
 
 def toml() -> dict:
@@ -29,7 +29,7 @@ def read_endpoint() -> dict:
     return load_api_contract()["clause_c_bench"]["run_text_eval"]["endpoints"]["read_manifest"]
 
 
-def test_the_contract_is_still_2_3_0():
+def test_the_contract_is_still_2_4_0():
     assert load_api_contract()["api_version"] == CONTRACT_VERSION
 
 

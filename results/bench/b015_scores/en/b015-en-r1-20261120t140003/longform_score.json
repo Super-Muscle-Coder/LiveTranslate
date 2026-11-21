@@ -1,0 +1,143 @@
+{
+ "run_id": "b015-en-r1-20261120t140003",
+ "dataset_id": "v5dev-en-longform",
+ "label": "b015-en",
+ "segments_scored": 330,
+ "segment_length": {
+  "seconds": {
+   "median": 5.8,
+   "p90": 8.58,
+   "p99": 8.974,
+   "max": 8.986,
+   "sample_count": 330
+  },
+  "words": {
+   "median": 14.0,
+   "p90": 24.0,
+   "p99": 31.0,
+   "max": 33.0,
+   "sample_count": 330
+  },
+  "over_long_seconds_ratio": 0.0,
+  "over_long_words_ratio": 0.012121212121212121
+ },
+ "boundary": {
+  "overall": {
+   "precision": 0.2482758620689655,
+   "recall": 0.3364485981308411,
+   "f1": 0.2857142857142857,
+   "true_positive": 72,
+   "false_positive": 218,
+   "false_negative": 142
+  },
+  "by_gap_ms": [
+   {
+    "gap_ms": 150,
+    "score": {
+     "precision": 0.1643835616438356,
+     "recall": 0.25,
+     "f1": 0.19834710743801653,
+     "true_positive": 12,
+     "false_positive": 61,
+     "false_negative": 36
+    }
+   },
+   {
+    "gap_ms": 250,
+    "score": {
+     "precision": 0.3111111111111111,
+     "recall": 0.4117647058823529,
+     "f1": 0.35443037974683544,
+     "true_positive": 14,
+     "false_positive": 31,
+     "false_negative": 20
+    }
+   },
+   {
+    "gap_ms": 350,
+    "score": {
+     "precision": 0.21875,
+     "recall": 0.30434782608695654,
+     "f1": 0.2545454545454546,
+     "true_positive": 14,
+     "false_positive": 50,
+     "false_negative": 32
+    }
+   },
+   {
+    "gap_ms": 600,
+    "score": {
+     "precision": 0.3888888888888889,
+     "recall": 0.525,
+     "f1": 0.4468085106382979,
+     "true_positive": 21,
+     "false_positive": 33,
+     "false_negative": 19
+    }
+   },
+   {
+    "gap_ms": 900,
+    "score": {
+     "precision": 0.2037037037037037,
+     "recall": 0.2391304347826087,
+     "f1": 0.22000000000000003,
+     "true_positive": 11,
+     "false_positive": 43,
+     "false_negative": 35
+    }
+   }
+  ]
+ },
+ "punctuation": [
+  {
+   "mark": ".",
+   "score": {
+    "precision": 0.7605633802816901,
+    "recall": 0.9863013698630136,
+    "f1": 0.8588469184890657,
+    "true_positive": 216,
+    "false_positive": 68,
+    "false_negative": 3
+   }
+  },
+  {
+   "mark": ",",
+   "score": {
+    "precision": 0.7566137566137566,
+    "recall": 0.7185929648241206,
+    "f1": 0.7371134020618556,
+    "true_positive": 143,
+    "false_positive": 46,
+    "false_negative": 56
+   }
+  },
+  {
+   "mark": "?",
+   "score": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0
+   }
+  },
+  {
+   "mark": "!",
+   "score": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "true_positive": 0,
+    "false_positive": 1,
+    "false_negative": 1
+   }
+  }
+ ],
+ "finalize_ms": {
+  "median": 1421.9999999986612,
+  "p95": 2594.0000000009604,
+  "sample_count": 330
+ },
+ "fragmented_ratio": 0.07272727272727272
+}

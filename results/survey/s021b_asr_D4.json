@@ -1,0 +1,11 @@
+{
+ "session": "S-021b",
+ "model_key": "D4",
+ "model_name": "streaming_zipformer_de_kroko_2025_08_06",
+ "status": "load_failed",
+ "sherpa_onnx": "1.13.8",
+ "api": "OnlineRecognizer.from_transducer (num_threads 1, greedy_search)",
+ "stderr_verbatim": "D:\\a\\sherpa-onnx\\sherpa-onnx\\sherpa-onnx\\csrc\\online-transducer-model.cc:GetModelType:76 No model_type in the metadata!\nPlease make sure you are using the latest export-onnx.py from icefall to export your transducer models\nD:\\a\\sherpa-onnx\\sherpa-onnx\\sherpa-onnx\\csrc\\online-transducer-model.cc:Create:182 Unknown model type in online transducer!\nD:\\a\\sherpa-onnx\\sherpa-onnx\\sherpa-onnx\\csrc\\symbol-table.cc:ReadTokens:132 Error: \b\u0007\u0012\nonnx.quantize\n",
+ "note": "sherpa-onnx C++ exits the process on this error (no Python exception); no model_type metadata in encoder.onnx; no pip install allowed, so no different sherpa-onnx tried",
+ "recorded_at": "2026-11-20T18:50:49.473945+07:00"
+}

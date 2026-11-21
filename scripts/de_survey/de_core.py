@@ -123,3 +123,12 @@ def pooled_error_rates(pairs: list) -> dict:
     return {"wer": sum(c["errors"] for c in counts) / words if words else None,
             "cer": sum(c["char_errors"] for c in counts) / chars if chars else None,
             "ref_words": words, "ref_chars": chars}
+
+
+def split_for_streaming(n_samples: int, step: int) -> tuple:
+    """S-021b: starts of the chunks fed before the timer, and the start of the final piece (fed inside the timer).
+    The final piece always holds at least one sample (never empty), body chunks are exactly `step` long."""
+    if n_samples <= 0 or step <= 0:
+        raise ValueError("n_samples and step must be positive")
+    last = ((n_samples - 1) // step) * step
+    return list(range(0, last, step)), last

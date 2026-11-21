@@ -47,3 +47,12 @@ def test_language_guess():
     assert K.guess_language("Berlin") == "undetermined"
     c = K.language_check(["Das ist der Hund", "This is the dog", "Berlin"], "de")
     assert (c["n_ok"], c["n_wrong"], c["n_undetermined"]) == (1, 1, 1)
+
+
+def test_split_for_streaming_covers_audio_and_last_piece_nonempty():
+    import de_core as K
+    for n, step in [(1600, 1600), (1601, 1600), (4800, 1600), (5000, 1600), (1, 1600)]:
+        body, last = K.split_for_streaming(n, step)
+        assert body == list(range(0, last, step))
+        assert 0 < n - last <= step                       # final piece: 1..step samples
+        assert all(b + step <= last for b in body)        # body chunks are full-length and end before the final piece
