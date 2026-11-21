@@ -24,3 +24,14 @@
 
 ## Hệ quả
 Quy tắc lặng của E-025 phải sửa thành **lặng có mô hình xác nhận**: ở chỗ lặng, chỉ chốt khi mô hình đặt dấu kết câu ở cuối sổ; nếu không thì đợi thêm từ, có giới hạn trên. Mô phỏng lại rất rẻ (S-024b) **trước khi** khóa A2.
+
+## S-024b: PASS, 22/11/2026
+- Quy tắc "lặng có mô hình xác nhận" nâng precision lên. Kết quả tốt nhất với nguồn S: F1 gộp **0,72** (vi 0,667) ở K = 3, θ = 0,9, Y_max = 5000. Trần ngoại tuyến là 0,785.
+- **Nguồn S tốt hơn F rõ rệt** về độ trễ khi nói liền (p50 khoảng 2–2,8 s, so với 4,3–4,9 s của F). Vì vậy **bỏ giai đoạn A.1 (nguồn F)**; A2 làm thẳng với nguồn chữ tạm ổn định.
+- **Đuôi độ trễ khi nói liền vẫn còn: p95 khoảng 5,4–6,4 s** ở mọi cấu hình. Đuôi này do chữ tạm ổn định đến muộn, không phải do mô hình.
+- **Lưu ý:**
+  - độ trễ chưa tính thời gian chạy mô hình (+70–110 ms);
+  - xác suất của mô hình chưa hiệu chỉnh;
+  - dữ liệu là âm thanh dựng lại;
+  - `max_segment_ms` chưa được hạ.
+- Bản báo cáo đã sinh còn một chuỗi chữ cũ có cụm `v5test`. Agent đã sửa trong mã nhưng không sinh lại báo cáo. Không có dữ liệu `v5test` nào bị đọc. Chấp nhận.
