@@ -49,3 +49,4 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | E-025 thiết kế A2 (wave 67) | plan `.plans/engine/session035_plan.md`, prompt `.reviews/prompts/engine/session035_opening_prompt.md`, soạn 21/11 |
 | E-025 thiết kế A2 | xong 21/11, audit đạt (`audit_engine_e025.md`): phương án A được đề xuất; lợi ích khi chạy trực tiếp, độ trễ và thời gian mô hình **chưa đo** → đo rẻ trước |
 | S-024 ‖ P-008 (wave 68) | plan và prompt soạn 21/11 (`.plans/scripts/session024_plan.md`, `.plans/packaging/p008_plan.md`) |
+| S-024 ‖ P-008 (wave 68) | xong 21/11, audit đạt (`audit_wave68.md`): hai DLL chạy được trong bản dựng; F1 chạy trực tiếp khoảng 0,58 vì quy tắc lặng chốt ở mọi chỗ cắt; mô hình chậm 2,6× trên lõi E → S-024b (lặng có mô hình xác nhận) |

@@ -1,0 +1,18 @@
+# Wave 69 (local, one lane): S-024b (model-confirmed pause rule simulation). Contract 2.5.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave69.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-024b]
+title = "S-024b: model-confirmed pause rule (theta, Y_max) simulation on B-015 -v3 logs; no conclusion"
+allow = ["scripts/punct_survey/**", "results/survey/s024b_*", "results/survey/s024b_*/**"]

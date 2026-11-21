@@ -81,3 +81,31 @@ Trả lời bằng số, trước khi viết dòng mã engine nào:
 
 - Nhật ký B-015 không có `partial_emitted.text` hoặc `stable_prefix_chars`. Khi đó chỉ làm nguồn F, rồi báo.
 - Không quy được thời điểm câu gốc về dòng phát lại.
+
+## Bổ sung 21/11: S-024b, quy tắc "lặng có mô hình xác nhận" (sau audit `audit_wave68.md`)
+
+Kết quả S-024: quy tắc lặng chốt câu ở mọi chỗ VAD cắt (precision 0,42), vì từ đầu đoạn sau vào sổ muộn hơn 1,2 s. S-024b thử quy tắc thay thế trên **cùng dữ liệu và cùng mã**.
+
+**Quy tắc mới**, thay quy tắc 2:
+- Khi VAD báo hết tiếng, chạy mô hình trên cuối sổ, không có từ nào phía sau.
+- Nếu từ cuối mang `. ? !` với xác suất ≥ θ thì **chốt ngay**.
+- Nếu không, đợi từ mới. Có từ mới thì quay về quy tắc nghĩa với K.
+- Nếu lặng kéo dài tới `Y_max` mà vẫn không có từ mới thì chốt hết sổ, vì người nói đã dừng hẳn.
+
+**Lưới:**
+- θ ∈ {0,5; 0,7; 0,9};
+- `Y_max` ∈ {2000, 3000, 5000} ms;
+- K ∈ {2, 3, 4};
+- N = 60;
+- nguồn ∈ {F, S}.
+
+Đọc xác suất từ đầu ra softmax của mô hình. Nếu mô hình chỉ trả nhãn thì dừng và báo.
+
+**Báo cáo bổ sung** vào `results/survey/s024b_report.md`, gồm:
+- bảng như bảng chính của S-024, thêm cột θ, `Y_max`, và **F1 riêng tiếng Việt**;
+- p50 và p95 độ trễ của hai nhóm lặng;
+- tỉ lệ câu có lặng phải đợi tới `Y_max`.
+
+Test ×3, có phép cắn cho quy tắc mới.
+
+Không kết luận, không chọn tham số. Phạm vi ghi như S-024, đổi tiền tố thành `s024b_*`.
