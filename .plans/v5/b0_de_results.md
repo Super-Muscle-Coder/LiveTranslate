@@ -36,3 +36,5 @@ Orchestrator, 20/11/2026. Mọi số đo ở đây là tự động, sơ bộ.
 - D5 và D6 chưa rõ giấy phép, nhưng không phải ứng viên chọn.
 - D4 Kroko không nạp được trên sherpa-onnx 1.13.8.
 - Không có người đọc tiếng Đức, nên mọi số đều là tự động, sơ bộ.
+
+**Chủ dự án xác nhận Làm (21/11).**

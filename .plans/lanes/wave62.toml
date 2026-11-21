@@ -1,0 +1,22 @@
+# Wave 62 (local, two lanes): S-020c (A0 sets rebuilt with leading/trailing silence trimmed, -v2) ‖ B-016 (German packs B1). Contract 2.4.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave62.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-020c]
+title = "S-020c: rebuild the 7 A0 long-form sets as -v2 with leading/trailing silence trimmed by VAD; old sets kept"
+allow = ["scripts/a0_data/**", "results/survey/s020c_*", "results/survey/s020c_*/**"]
+
+[lanes.B-016]
+title = "B-016: build German packs asr-de-fastconformer, mt-opus-en-de, mt-opus-de-en into packs_v5; engine checks; installer size estimate"
+allow = ["bench/**", "results/bench/b016_*", "results/bench/b016_*/**"]

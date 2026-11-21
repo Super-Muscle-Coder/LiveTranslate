@@ -30,3 +30,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | S-021b ‖ B-015 (wave 61) | plan và prompt soạn 20/11 |
 | Hợp đồng 2.4.0 | duyệt 20/11 (score_longform); làm rõ 21/11 (punctuation null khi đáp án không có dấu) |
 | S-020b ‖ S-021b ‖ B-015 (wave 61) | xong 21/11 (`audit_bench_b015.md`): B0-de theo khóa **Làm** (D2 fastconformer-de), chờ chủ dự án; số nền A0 **chưa dùng được** vì FLEURS có lặng cuối câu (ru trung vị 870 ms) → S-020c dựng lại, B-015 chạy lại |
+| Quyết định chủ dự án 21/11 | B0-de **Làm** (D2 fastconformer-de); A2 ưu tiên tách câu theo nghĩa |
+| S-020c ‖ B-016 (wave 62) | plan và prompt soạn 21/11; sau đó B-015 chạy lại trên bộ `-v2`, 1 lượt mỗi bộ dev |
