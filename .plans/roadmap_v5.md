@@ -42,3 +42,6 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | S-022 (wave 65) | xong 21/11, audit đạt (`audit_scripts_s022.md`). A1: **Chọn horizon_small** (`.plans/v5/a1_results.md`), cần onnxruntime trong engine (chờ duyệt); vi ngắt quá nhiều do Silero coi đoạn chưa im là lặng |
 | Rà lại kế hoạch A2 (21/11) | trình tự mới: (1) E-024 D-6 ‖ S-023 ngưỡng VAD vi → (2) E-025 thiết kế A2 (chưa viết mã; lắp câu chạy trực tiếp, độ trễ chờ thêm từ, chữ tạm trên ui, dấu sẵn có của en, hợp đồng 2.5.0) → (3) Khóa A2 (mức thời gian + chất lượng dịch + nhấp nháy + CPU/RAM) → (4) triển khai sau cờ bật/tắt → (5) B2 bộ cài gộp. horizon_small và onnxruntime: chủ dự án đồng ý về hướng, áp dụng ở bước 2–4 |
 | E-024 ‖ S-023 (wave 66) | plan và prompt soạn 21/11 |
+| S-023 | xong 21/11, audit đạt (`audit_wave66.md`): giữ VAD 0,50/450 cho mọi ngôn ngữ; A2 phải gánh phần sửa |
+| Hợp đồng 2.5.0 | 21/11: begin_translation thêm 500 ERR_INTERNAL (D-6); A2 sẽ là 2.6.0 |
+| E-024 | dừng đúng luật (không tái hiện); làm tiếp theo quyết định ở `audit_wave66.md`; B-017 đổi ghim phiên bản hợp đồng ở bench |

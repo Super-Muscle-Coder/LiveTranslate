@@ -15,8 +15,12 @@ orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "C
 
 [lanes.E-024]
 title = "E-024: D-6 root cause - two-hop translate_text returns 422 ERR_PACK_INVALID (RuntimeError) under load; fix within contract 2.4.0"
-allow = ["engine/workflows/translate_text/**", "engine/tests/translate_text/**", "results/engine/e024_*", "results/engine/e024_*/**"]
+allow = ["engine/workflows/translate_text/**", "engine/tests/translate_text/**", "engine/tests/contract/**", "results/engine/e024_*", "results/engine/e024_*/**"]
 
 [lanes.S-023]
 title = "S-023: offline Silero VAD sweep (threshold x min_silence) on v5dev -v3 sets; vi over-segmentation"
 allow = ["scripts/punct_survey/**", "results/survey/s023_*", "results/survey/s023_*/**"]
+
+[lanes.B-017]
+title = "B-017: bump the three bench contract-version pins 2.4.0 -> 2.5.0 (contract 2.5.0: begin_translation 500 ERR_INTERNAL); nothing else"
+allow = ["bench/tests/contract/**", "results/bench/b017_*"]

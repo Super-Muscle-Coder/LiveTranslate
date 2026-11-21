@@ -150,9 +150,10 @@
 #            longform_answer_clip, longform_utterance, longform_boundary, length_distribution, prf, boundary_gap_score,
 #            punctuation_score, longform_segment_length, longform_boundary_score, longform_score. [Clause C, SỬA] run_replay:
 #            run_manifest thêm bên dùng score_longform, thêm đầu vào longform_run_query (kiểu run_query) từ score_longform. Không đổi kiểu cũ, không mã lỗi mới.
+#   v2.5.0 — [Toàn tệp] Đi kèm api_contract 2.5.0 (begin_translation thêm 500 ERR_INTERNAL). Không đổi kiểu.
 # =============================================================================
 
-schema_version: 2.4.0
+schema_version: 2.5.0
 contract_state: approved
 
 # =============================================================================
