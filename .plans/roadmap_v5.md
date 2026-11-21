@@ -47,3 +47,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | E-024 | dừng đúng luật (không tái hiện); làm tiếp theo quyết định ở `audit_wave66.md`; B-017 đổi ghim phiên bản hợp đồng ở bench |
 | Wave 66 (E-024 ‖ S-023 ‖ B-017) | xong 21/11, audit đạt (`audit_wave66.md`); engine 2605 + 3 skipped, 0 failed |
 | E-025 thiết kế A2 (wave 67) | plan `.plans/engine/session035_plan.md`, prompt `.reviews/prompts/engine/session035_opening_prompt.md`, soạn 21/11 |
+| E-025 thiết kế A2 | xong 21/11, audit đạt (`audit_engine_e025.md`): phương án A được đề xuất; lợi ích khi chạy trực tiếp, độ trễ và thời gian mô hình **chưa đo** → đo rẻ trước |
+| S-024 ‖ P-008 (wave 68) | plan và prompt soạn 21/11 (`.plans/scripts/session024_plan.md`, `.plans/packaging/p008_plan.md`) |

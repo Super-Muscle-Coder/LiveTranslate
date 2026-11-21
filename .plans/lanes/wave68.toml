@@ -1,0 +1,22 @@
+# Wave 68 (local, two lanes): S-024 (offline live-segmentation simulation, model timing) ‖ P-008 (PyInstaller spike: onnxruntime + sherpa-onnx). Contract 2.5.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave68.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-024]
+title = "S-024: offline live segmentation simulation (K/Y/N, sources F/S) on B-015 -v3 logs; horizon_small timing re-measure; no conclusion"
+allow = ["scripts/punct_survey/**", "results/survey/s024_*", "results/survey/s024_*/**"]
+
+[lanes.P-008]
+title = "P-008: PyInstaller spike - sherpa-onnx + pip onnxruntime/tokenizers in one onedir build; DLL bundling; size"
+allow = ["packaging/spikes/p008/**", "results/packaging/p008_*", "results/packaging/p008_*/**"]
