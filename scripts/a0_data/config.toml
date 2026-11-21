@@ -35,3 +35,19 @@ fleurs_langs = [
 # phần FLEURS: tên trong dự án -> tên tệp của FLEURS
 splits = { dev = "dev", test = "test" }
 split_in_manifest = { dev = "selection", test = "test" }
+
+# --- S-020c: cat lang dau/cuoi cau bang Silero VAD truoc khi noi (bo -v2)
+v2_suffix = "-v2"
+vad_model = 'E:\LiveTranslate_models\silero_vad\silero_vad.onnx'
+vad_threshold = 0.5
+vad_min_silence_s = 0.25         # chi de VAD gop doan; lay dau doan dau va cuoi doan cuoi
+vad_min_speech_s = 0.10
+vad_window = 512
+pad_ms = 50                      # dem giu lai o moi dau sau khi cat
+min_sentence_ms = 1000           # cau ngan hon sau khi cat thi bo
+max_drop_frac = 0.10             # vuot muc nay o mot bo thi dung va bao
+measure_threshold_frac = 0.05    # phep do cua audit: nguong 5 % dinh
+measure_frame_ms = 20
+measure_tol_ms = 100
+measure_min_ok = 0.90
+noise_cap_frac = 0.5             # RMS tap am nen toi da = 0.5 x nguong do (5 % dinh khung) cua hai cau ke

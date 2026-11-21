@@ -1,0 +1,7 @@
+WER 5.60 CER 3.85 finals 10 unassigned 0 empty_clips 0
+finalize_ms median 813 p95 1812 max 1812 n=10; decode_ms median 266; finals_with_punct 9/10
+de000 | Die am leichtesten zugänglichen Pflanzenressourcen wären die Proteine in Blättern und Hüls | Die am leichtesten zugänglichen Pflanzenressourcen wären die Proteine in Blättern und Hüls
+de001 | Während der Revolutionskämpfe formten die 13 Bundesstaaten auf Basis des Bundesvertrages z | Während der Revolutionskämpfe formten die dreizehn Bundesstaaten auf Basis des Bundesvertr
+de002 | Die derzeitige Senatorin und argentinische First Lady Cristina Fernandez de Kirchner gab g | Die derzeitige Senatorin und argentinische Fürst Lady Cristina Fernandes de Kirchner gab g
+de003 | Weitere Nominierungen gibt es zum Beispiel für den besten Film, die Regie, die Kameraführu | weitere Nominierungen gibt es z. B. für den besten Film, die Regie, die Kameraführung, das
+de004 | Ein Curry ist ein Gericht, das auf Kräutern und Gewürzen basiert, zusammen mit entweder Fl | Ein Curry ist ein Gericht, das auf Kräutern und Gewürzen basiert, zusammen mit entweder Fl

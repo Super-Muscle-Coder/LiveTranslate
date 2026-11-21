@@ -1,0 +1,110 @@
+{
+ "en_de": {
+  "overall": {
+   "sentences": 20,
+   "chrf_plus_plus_mean": 58.69018078205697,
+   "comet_mean": 0.8059433281421662,
+   "terms_total": 0,
+   "terms_correct": 0,
+   "translate_ms": {
+    "median": 94.0,
+    "p95": 109.0,
+    "sample_count": 20
+   },
+   "translate_ms_without_first": {
+    "median": 94.0,
+    "p95": 219.0,
+    "sample_count": 19
+   }
+  },
+  "latin": 20,
+  "umlaut": 20,
+  "garbage": 0,
+  "n": 20,
+  "sample": [
+   "Die abrupte Außenwelt der Pariser wird schnell verdunsten, wenn man einige grundlegende Höflichkeiten zeigt.",
+   "Jeder kann Erleuchtung erlangen. Das Einzige, was diesem Ziel im Weg steht, ist unsere eigene Spannung und Negativität."
+  ]
+ },
+ "de_en": {
+  "overall": {
+   "sentences": 20,
+   "chrf_plus_plus_mean": 58.30938844333781,
+   "comet_mean": 0.8673772096633912,
+   "terms_total": 0,
+   "terms_correct": 0,
+   "translate_ms": {
+    "median": 78.5,
+    "p95": 109.0,
+    "sample_count": 20
+   },
+   "translate_ms_without_first": {
+    "median": 79.0,
+    "p95": 156.0,
+    "sample_count": 19
+   }
+  },
+  "latin": 20,
+  "umlaut": 0,
+  "garbage": 0,
+  "n": 20,
+  "sample": [
+   "The harsh exterior of Paris disappears very quickly when you show basic manners.",
+   "Everyone can attain enlightenment. The only thing that stands in the way of this goal is our own tension and negativity."
+  ]
+ },
+ "vi_de": {
+  "overall": {
+   "sentences": 20,
+   "chrf_plus_plus_mean": 47.039925352743786,
+   "comet_mean": 0.7886535376310349,
+   "terms_total": 0,
+   "terms_correct": 0,
+   "translate_ms": {
+    "median": 281.0,
+    "p95": 422.0,
+    "sample_count": 20
+   },
+   "translate_ms_without_first": {
+    "median": 281.0,
+    "p95": 610.0,
+    "sample_count": 19
+   }
+  },
+  "latin": 20,
+  "umlaut": 19,
+  "garbage": 0,
+  "n": 20,
+  "sample": [
+   "Der unhöfliche Blick der Pariser wird schnell verschwinden, wenn Sie einige grundlegende Höflichkeit üben.",
+   "Jeder kann Erleuchtung erlangen. Das Einzige, was uns im Weg steht, ist unsere eigene Streß und Negativität."
+  ]
+ },
+ "de_vi": {
+  "overall": {
+   "sentences": 20,
+   "chrf_plus_plus_mean": 50.25868711309887,
+   "comet_mean": 0.8557323426008224,
+   "terms_total": 0,
+   "terms_correct": 0,
+   "translate_ms": {
+    "median": 304.5,
+    "p95": 391.0,
+    "sample_count": 20
+   },
+   "translate_ms_without_first": {
+    "median": 312.0,
+    "p95": 641.0,
+    "sample_count": 19
+   }
+  },
+  "latin": 20,
+  "umlaut": 0,
+  "garbage": 0,
+  "n": 20,
+  "sample": [
+   "Vẻ bề ngoài khắc nghiệt của Paris sẽ biến mất rất nhanh khi bạn thể hiện những cử chỉ cơ bản.",
+   "Ai cũng có thể đạt được giác ngộ. Điều duy nhất cản trở mục đích này chính là sự căng thẳng và tiêu cực của chính chúng ta."
+  ]
+ }
+}

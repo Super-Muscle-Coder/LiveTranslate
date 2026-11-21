@@ -1,0 +1,33 @@
+{
+  "source_dir": "E:\\LiveTranslate_work\\b016\\en-de",
+  "output_dir": "E:\\LiveTranslate_models\\packs_v5",
+  "pack_id": "mt-opus-en-de",
+  "version": "1.0.0",
+  "kind": "mt",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "directions": [
+    {
+      "source_lang": "en",
+      "target_lang": "de"
+    }
+  ],
+  "engine_type": "ct2_seq2seq",
+  "commit_mode": null,
+  "needs_punctuation": false,
+  "min_tier": "below_minimum",
+  "recommended_threads": 2,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "CC-BY-4.0",
+    "attribution_text": "Helsinki-NLP opus-mt-en-de (OPUS-MT), licensed under CC-BY-4.0 (model card included as the license text). Converted to CTranslate2 int8.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\de_opus_mt_en_de\\2026-11-20\\README.md",
+    "upstream_url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-de",
+    "upstream_revision": "6183067f769a302e3861815543b9f312c71b0ca4"
+  },
+  "glossary_source_file": null,
+  "convert_from": "ctranslate2_from_hf",
+  "quantization": "int8"
+}

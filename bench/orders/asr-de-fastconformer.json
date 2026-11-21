@@ -1,0 +1,27 @@
+{
+  "source_dir": "E:\\LiveTranslate_models\\de_fastconformer_transducer_int8\\sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8",
+  "output_dir": "E:\\LiveTranslate_models\\packs_v5",
+  "pack_id": "asr-de-fastconformer",
+  "version": "1.0.0",
+  "kind": "asr",
+  "languages": [
+    "de"
+  ],
+  "directions": [],
+  "engine_type": "sherpa_offline_transducer",
+  "commit_mode": "segment_redecode",
+  "needs_punctuation": false,
+  "min_tier": "below_minimum",
+  "recommended_threads": 1,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "CC-BY-4.0",
+    "attribution_text": "NVIDIA NeMo stt_de_fastconformer_hybrid_large_pc (FastConformer hybrid transducer), licensed under CC-BY-4.0 (model card included as the license text). int8 ONNX via sherpa-onnx.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\de_nemo_stt_de_fastconformer_hybrid_large_pc\\2026-11-20\\README.md",
+    "upstream_url": "https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc",
+    "upstream_revision": "f4df00ef37d9b044cb19d824dde17cc65f68630e"
+  },
+  "glossary_source_file": null,
+  "convert_from": "none",
+  "quantization": "int8"
+}
