@@ -48,7 +48,23 @@ def refine_edges(x: np.ndarray, s: int, e: int, cfg: dict) -> tuple[int, int]:
         return s, e
     rms = np.sqrt(np.mean(x[s:s + n * fr].reshape(n, fr) ** 2, axis=1))
     idx = np.flatnonzero(rms >= cfg["measure_threshold_frac"] * rms.max())
-    return s + int(idx[0]) * fr, s + (int(idx[-1]) + 1) * fr
+    s2, e2 = s + int(idx[0]) * fr, s + (int(idx[-1]) + 1) * fr
+    ext = int(cfg.get("edge_extend_ms", 0) * cfg["sample_rate"] / 1000)
+    if ext:  # S-020d: VAD hay cắt sớm hơn chỗ năng lượng thật sự tắt; mở rộng ra ngoài chừng nào khung còn >= ngưỡng (tối đa ext)
+        thr = cfg["measure_threshold_frac"] * rms.max()
+
+        def active(a: int) -> bool:
+            return 0 <= a and a + fr <= len(x) and float(np.sqrt(np.mean(x[a:a + fr] ** 2))) >= thr
+
+        lim = ext
+        while lim > 0 and active(e2):
+            e2 += fr
+            lim -= fr
+        lim = ext
+        while lim > 0 and active(s2 - fr):
+            s2 -= fr
+            lim -= fr
+    return s2, e2
 
 
 def trim_speech(x: np.ndarray, cfg: dict, spans_fn=vad_spans) -> dict | None:
@@ -63,10 +79,41 @@ def trim_speech(x: np.ndarray, cfg: dict, spans_fn=vad_spans) -> dict | None:
     a, z = max(0, s - pad), min(len(x), e + pad)
     fr = int(cfg["sample_rate"] * cfg["measure_frame_ms"] / 1000)
     core = x[a:z]
+    cut = np.concatenate([x[:a], x[z:]])
+    gain = None
+    if cfg.get("norm_target_dbfs") is not None:  # S-020d: chuẩn hóa mức từng câu sau khi cắt lặng
+        core, cut, gain = normalise_level(core, cut, cfg)
     m = len(core) // fr
     peak = float(np.sqrt(np.mean(core[:m * fr].reshape(m, fr) ** 2, axis=1)).max()) if m else 0.0
-    return {"core": core, "cut": np.concatenate([x[:a], x[z:]]), "lead": s - a, "tail": z - e, "peak_rms": peak,
-            "speech_ms": round((e - s) * 1000 / cfg["sample_rate"])}
+    out = {"core": core, "cut": cut, "lead": s - a, "tail": z - e, "peak_rms": peak,
+           "speech_ms": round((e - s) * 1000 / cfg["sample_rate"])}
+    if gain is not None:
+        out["gain"] = gain
+        out["speech_rms"] = speech_rms(core, cfg)
+    return out
+
+
+def speech_rms(core: np.ndarray, cfg: dict) -> float:
+    """RMS của phần có tiếng: các khung 20 ms có RMS >= measure_threshold_frac * đỉnh khung của câu."""
+    fr = int(cfg["sample_rate"] * cfg["measure_frame_ms"] / 1000)
+    m = len(core) // fr
+    if not m:
+        return 0.0
+    f = core[:m * fr].reshape(m, fr).astype(np.float64)
+    rms = np.sqrt(np.mean(f ** 2, axis=1))
+    act = rms >= cfg["measure_threshold_frac"] * rms.max()
+    return float(np.sqrt(np.mean(f[act] ** 2))) if act.any() else 0.0
+
+
+def normalise_level(core: np.ndarray, cut: np.ndarray, cfg: dict) -> tuple[np.ndarray, np.ndarray, float]:
+    """Đưa RMS phần có tiếng về norm_target_dbfs; đỉnh mẫu <= norm_peak_limit_dbfs (chạm giới hạn thì hạ cả câu, không cắt méo).
+    Phần lặng đã cắt (nguồn tạp âm) nhân cùng hệ số để giữ tỉ lệ tiếng/nền gốc."""
+    r = speech_rms(core, cfg)
+    pk = float(np.abs(core).max()) if len(core) else 0.0
+    if r <= 0 or pk <= 0:
+        return core, cut, 1.0
+    gain = min(10 ** (cfg["norm_target_dbfs"] / 20) / r, 10 ** (cfg["norm_peak_limit_dbfs"] / 20) / pk)
+    return (core * gain).astype(np.float32), (cut * gain).astype(np.float32), float(gain)
 
 
 def make_noise_v2(cut: np.ndarray, n: int, cfg: dict, rng: np.random.Generator) -> tuple[np.ndarray, str]:
@@ -97,6 +144,8 @@ def render_clip_v2(plan: dict, trimmed: dict[str, dict], cfg: dict, np_rng: np.r
             noise, src = make_noise_v2(prev["cut"], n, cfg, np_rng)
             cap = cfg["noise_cap_frac"] * cfg["measure_threshold_frac"] * min(prev["peak_rms"], t["peak_rms"])
             r = float(np.sqrt(np.mean(noise ** 2))) if len(noise) else 0.0
+            if cfg.get("noise_below_speech_db") is not None and "speech_rms" in prev:  # S-020d: nền thấp hơn tiếng nói >= N dB
+                cap = min(cap if cap > 0 else 1e9, 10 ** (-cfg["noise_below_speech_db"] / 20) * min(prev["speech_rms"], t["speech_rms"]))
             if r > cap > 0:  # tạp âm nền nhẹ: dưới ngưỡng "có tiếng" của phép đo, vẫn nghe được là nền
                 noise = noise * (cap / r)
             f = min(fade, n // 2)
@@ -119,7 +168,10 @@ def render_clip_v2(plan: dict, trimmed: dict[str, dict], cfg: dict, np_rng: np.r
     bounds = [{"after_utterance": i, "position_ms": ms(speech[i][1]), "gap_ms": ms(speech[i + 1][0]) - ms(speech[i][1]),
                "next_start_ms": ms(speech[i + 1][0]), "from_source_id": utts[i]["source_id"],
                "to_source_id": utts[i + 1]["source_id"]} for i in range(len(utts) - 1)]
-    return np.concatenate(out), {"utterances": utts, "boundaries": bounds}
+    detail = {"utterances": utts, "boundaries": bounds}
+    if all("gain" in trimmed[it["key"]] for it in plan["items"]):  # S-020d: hệ số khuếch đại từng câu (tuyến tính), ghi ra tệp riêng
+        detail["_gains"] = [{"source_key": it["key"], "gain": trimmed[it["key"]]["gain"]} for it in plan["items"]]
+    return np.concatenate(out), detail
 
 
 def trim_all(audio: dict[str, np.ndarray], cfg: dict) -> tuple[dict[str, dict], dict]:
@@ -148,9 +200,16 @@ def _specs(plans, trimmed, cfg, np_rng, name_fn, speaker_fn, split, lang, extra_
     specs = []
     for i, p in enumerate(plans, 1):
         x, detail = render_clip_v2(p, trimmed, cfg, np_rng)
+        gains = detail.pop("_gains", None)
         specs.append({"clip_id": name_fn(i, p), "speaker_id": speaker_fn(p), "split": split, "language": lang, "samples": x,
-                      "detail": {**extra_fn(p), **detail}})
+                      "gains": gains, "detail": {**extra_fn(p), **detail}})
     return specs
+
+
+def write_gains(out: Path, specs) -> None:
+    if any(s.get("gains") for s in specs):
+        import json
+        (out / "gains.json").write_text(json.dumps({s["clip_id"]: s["gains"] for s in specs}, indent=1), encoding="utf-8")
 
 
 def _noise_counts(specs) -> dict:
@@ -182,6 +241,7 @@ def build_fleurs_v2(cfg: dict, lang_cfg: dict, split: str) -> dict:
                    cfg["split_in_manifest"][split], lang_cfg["lang"], lambda p: {"gender": p["group"]})
     b.write_dataset(out, did, cfg, cfg["consent_ref_fleurs"], cfg["label_fleurs"] + "; đã cắt lặng đầu/cuối từng câu bằng VAD, đệm 50 ms", specs,
                     {"seed": cfg["seed"], "source": f"google/fleurs {lang_cfg['cfg']} {fsplit}", "speaker_overlap": "không kiểm được (FLEURS không có mã người nói)"})
+    write_gains(out, specs)
     return {"dataset": did, **tstats, "clips": len(plans), "short_of": cfg["clips_per_set"] - len(plans), "noise_sources": _noise_counts(specs)}
 
 
@@ -205,6 +265,7 @@ def build_l2_v2(cfg: dict) -> dict:
     b.write_dataset(out, did, cfg, cfg["consent_ref_l2"], cfg["label_l2"] + "; đã cắt lặng đầu/cuối từng câu bằng VAD, đệm 50 ms", specs,
                     {"seed": cfg["seed"], "source": "L2-ARCTIC v5.0 (4 người nói tiếng Việt, câu ngoài t7)",
                      "speaker_overlap": "cùng người nói trong mỗi đoạn; 4 người đều có trong t7 test nên không có test mới"})
+    write_gains(out, specs)
     stats["clips"] = len(specs)
     stats["noise_sources"] = _noise_counts(specs)
     return stats

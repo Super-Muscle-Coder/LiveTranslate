@@ -51,3 +51,10 @@ measure_frame_ms = 20
 measure_tol_ms = 100
 measure_min_ok = 0.90
 noise_cap_frac = 0.5             # RMS tap am nen toi da = 0.5 x nguong do (5 % dinh khung) cua hai cau ke
+
+# --- S-020d: chuan hoa muc am luong tung cau sau khi cat lang (bo -v3)
+v3_suffix = "-v3"
+v3_norm_target_dbfs = -23.0         # RMS phan co tieng cua moi cau
+v3_norm_peak_limit_dbfs = -1.0      # dinh mau toi da; cham thi ha ca cau
+v3_noise_below_speech_db = 40.0     # tap am nen thap hon tieng noi it nhat 40 dB
+v3_edge_extend_ms = 300        # mo rong mep tieng noi ra ngoai chung nao khung con >= 5 % dinh (toi da)
