@@ -45,3 +45,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | S-023 | xong 21/11, audit đạt (`audit_wave66.md`): giữ VAD 0,50/450 cho mọi ngôn ngữ; A2 phải gánh phần sửa |
 | Hợp đồng 2.5.0 | 21/11: begin_translation thêm 500 ERR_INTERNAL (D-6); A2 sẽ là 2.6.0 |
 | E-024 | dừng đúng luật (không tái hiện); làm tiếp theo quyết định ở `audit_wave66.md`; B-017 đổi ghim phiên bản hợp đồng ở bench |
+| Wave 66 (E-024 ‖ S-023 ‖ B-017) | xong 21/11, audit đạt (`audit_wave66.md`); engine 2605 + 3 skipped, 0 failed |
+| E-025 thiết kế A2 (wave 67) | plan `.plans/engine/session035_plan.md`, prompt `.reviews/prompts/engine/session035_opening_prompt.md`, soạn 21/11 |

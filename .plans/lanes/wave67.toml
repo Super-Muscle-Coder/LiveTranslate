@@ -1,0 +1,18 @@
+# Wave 67 (local, one lane): E-025 design-only for A2 (live meaning-based sentence segmentation). Contract 2.5.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave67.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-025]
+title = "E-025: A2 design only - integration options for live punctuation-based segmentation, contract 2.6.0 draft, onnxruntime size, FLEURS-FLORES id check; no product code"
+allow = ["results/engine/e025_*", "results/engine/e025_*/**"]
