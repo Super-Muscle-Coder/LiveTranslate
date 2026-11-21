@@ -1,0 +1,104 @@
+{
+ "vad": {
+  "threshold": 0.5,
+  "min_speech_duration": 0.25,
+  "min_silence_duration": 0.45,
+  "window_size": 512
+ },
+ "edge_ms": 300,
+ "by_lang": {
+  "vi": {
+   "dataset": "v5dev-vi-longform-v3",
+   "sentences": 255,
+   "speech_minutes": 41.97,
+   "normalised": {
+    "vad_segments": 697,
+    "internal_cuts": 586,
+    "internal_cuts_per_min": 13.96,
+    "segments_per_reference_sentence": 2.733,
+    "internal_vad_gaps": {
+     "n": 641,
+     "len_ms_median": 3072.0,
+     "rel_db_median": -0.3,
+     "share_rel_db_above_minus30": 1.0,
+     "share_mostly_quiet_by_5pct_peak": 0.002
+    }
+   },
+   "gain_removed": {
+    "vad_segments": 461,
+    "internal_cuts": 355,
+    "internal_cuts_per_min": 8.46,
+    "segments_per_reference_sentence": 1.808,
+    "internal_vad_gaps": {
+     "n": 399,
+     "len_ms_median": 3552.0,
+     "rel_db_median": -0.3,
+     "share_rel_db_above_minus30": 1.0,
+     "share_mostly_quiet_by_5pct_peak": 0.0
+    }
+   }
+  },
+  "en": {
+   "dataset": "v5dev-en-longform-v3",
+   "sentences": 313,
+   "speech_minutes": 41.61,
+   "normalised": {
+    "vad_segments": 315,
+    "internal_cuts": 180,
+    "internal_cuts_per_min": 4.33,
+    "segments_per_reference_sentence": 1.006,
+    "internal_vad_gaps": {
+     "n": 263,
+     "len_ms_median": 6368.0,
+     "rel_db_median": -0.3,
+     "share_rel_db_above_minus30": 1.0,
+     "share_mostly_quiet_by_5pct_peak": 0.0
+    }
+   },
+   "gain_removed": {
+    "vad_segments": 196,
+    "internal_cuts": 109,
+    "internal_cuts_per_min": 2.62,
+    "segments_per_reference_sentence": 0.626,
+    "internal_vad_gaps": {
+     "n": 147,
+     "len_ms_median": 8064.0,
+     "rel_db_median": -0.4,
+     "share_rel_db_above_minus30": 1.0,
+     "share_mostly_quiet_by_5pct_peak": 0.0
+    }
+   }
+  },
+  "ru": {
+   "dataset": "v5dev-ru-longform-v3",
+   "sentences": 279,
+   "speech_minutes": 40.09,
+   "normalised": {
+    "vad_segments": 265,
+    "internal_cuts": 143,
+    "internal_cuts_per_min": 3.57,
+    "segments_per_reference_sentence": 0.95,
+    "internal_vad_gaps": {
+     "n": 216,
+     "len_ms_median": 8000.0,
+     "rel_db_median": -0.2,
+     "share_rel_db_above_minus30": 1.0,
+     "share_mostly_quiet_by_5pct_peak": 0.0
+    }
+   },
+   "gain_removed": {
+    "vad_segments": 234,
+    "internal_cuts": 132,
+    "internal_cuts_per_min": 3.29,
+    "segments_per_reference_sentence": 0.839,
+    "internal_vad_gaps": {
+     "n": 179,
+     "len_ms_median": 9280.0,
+     "rel_db_median": -0.3,
+     "share_rel_db_above_minus30": 1.0,
+     "share_mostly_quiet_by_5pct_peak": 0.0
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,226 @@
+{
+ "frame_ms": 20,
+ "threshold_frac": 0.05,
+ "engine_min_silence_ms": 450,
+ "by_lang": {
+  "vi": {
+   "dataset": "v5dev-vi-longform-v3",
+   "n_sentences": 255,
+   "speech_minutes": 41.97,
+   "internal_quiet_runs": {
+    "total": 3667,
+    "per_min": 87.38,
+    "share_ge_200ms": 0.1503,
+    "share_ge_300ms": 0.1107,
+    "share_ge_450ms": 0.0714,
+    "share_ge_600ms": 0.0409,
+    "n_ge_450ms": 262,
+    "ge_450ms_per_min": 6.243,
+    "sentences_with_ge_450ms": 112,
+    "max_ms": 2260
+   },
+   "engine_internal_cuts": {
+    "total": 535,
+    "per_sentence_mean": 2.098,
+    "sentences_with_cut": 211,
+    "per_min": 12.75,
+    "cuts_per_ge450_run": 2.042
+   },
+   "cuts_in_sentences_without_ge450_run": 283,
+   "share_cuts_in_sentences_without_ge450_run": 0.529,
+   "spearman_cuts_vs_runs_ge450": 0.2762,
+   "spearman_cuts_vs_gain_db": -0.0883,
+   "spearman_cuts_vs_noise_floor_after_db": 0.1226,
+   "gain_db": {
+    "min": 0.8,
+    "median": 9.1,
+    "max": 33.8
+   },
+   "noise_floor_dbfs_after_gain": {
+    "median": -44.6,
+    "p90": -40.8
+   },
+   "noise_floor_dbfs_before_gain": {
+    "median": -54.2
+   },
+   "cuts_by_gain_tercile": {
+    "low": {
+     "sentences": 70,
+     "gain_db_range": [
+      0.8,
+      6.4
+     ],
+     "cuts_per_sentence": 1.971,
+     "cuts_per_min": 13.24,
+     "runs_ge450_per_min": 9.881
+    },
+    "mid": {
+     "sentences": 70,
+     "gain_db_range": [
+      6.4,
+      22.2
+     ],
+     "cuts_per_sentence": 2.457,
+     "cuts_per_min": 13.78,
+     "runs_ge450_per_min": 4.086
+    },
+    "high": {
+     "sentences": 72,
+     "gain_db_range": [
+      22.3,
+      33.8
+     ],
+     "cuts_per_sentence": 1.639,
+     "cuts_per_min": 10.5,
+     "runs_ge450_per_min": 9.606
+    }
+   }
+  },
+  "en": {
+   "dataset": "v5dev-en-longform-v3",
+   "n_sentences": 313,
+   "speech_minutes": 41.61,
+   "internal_quiet_runs": {
+    "total": 4968,
+    "per_min": 119.4,
+    "share_ge_200ms": 0.0974,
+    "share_ge_300ms": 0.0709,
+    "share_ge_450ms": 0.0294,
+    "share_ge_600ms": 0.0095,
+    "n_ge_450ms": 146,
+    "ge_450ms_per_min": 3.509,
+    "sentences_with_ge_450ms": 86,
+    "max_ms": 1000
+   },
+   "engine_internal_cuts": {
+    "total": 232,
+    "per_sentence_mean": 0.741,
+    "sentences_with_cut": 166,
+    "per_min": 5.58,
+    "cuts_per_ge450_run": 1.589
+   },
+   "cuts_in_sentences_without_ge450_run": 104,
+   "share_cuts_in_sentences_without_ge450_run": 0.4483,
+   "spearman_cuts_vs_runs_ge450": 0.5448,
+   "spearman_cuts_vs_gain_db": -0.2867,
+   "spearman_cuts_vs_noise_floor_after_db": -0.2419,
+   "gain_db": {
+    "min": -5.7,
+    "median": 33.0,
+    "max": 45.1
+   },
+   "noise_floor_dbfs_after_gain": {
+    "median": -44.5,
+    "p90": -41.2
+   },
+   "noise_floor_dbfs_before_gain": {
+    "median": -77.2
+   },
+   "cuts_by_gain_tercile": {
+    "low": {
+     "sentences": 102,
+     "gain_db_range": [
+      -5.7,
+      21.5
+     ],
+     "cuts_per_sentence": 1.176,
+     "cuts_per_min": 7.28,
+     "runs_ge450_per_min": 7.094
+    },
+    "mid": {
+     "sentences": 102,
+     "gain_db_range": [
+      21.8,
+      36.2
+     ],
+     "cuts_per_sentence": 0.569,
+     "cuts_per_min": 4.62,
+     "runs_ge450_per_min": 1.672
+    },
+    "high": {
+     "sentences": 104,
+     "gain_db_range": [
+      36.2,
+      45.1
+     ],
+     "cuts_per_sentence": 0.49,
+     "cuts_per_min": 4.21,
+     "runs_ge450_per_min": 0.661
+    }
+   }
+  },
+  "ru": {
+   "dataset": "v5dev-ru-longform-v3",
+   "n_sentences": 279,
+   "speech_minutes": 40.09,
+   "internal_quiet_runs": {
+    "total": 6901,
+    "per_min": 172.15,
+    "share_ge_200ms": 0.0985,
+    "share_ge_300ms": 0.0625,
+    "share_ge_450ms": 0.028,
+    "share_ge_600ms": 0.0123,
+    "n_ge_450ms": 193,
+    "ge_450ms_per_min": 4.815,
+    "sentences_with_ge_450ms": 131,
+    "max_ms": 1920
+   },
+   "engine_internal_cuts": {
+    "total": 258,
+    "per_sentence_mean": 0.925,
+    "sentences_with_cut": 192,
+    "per_min": 6.44,
+    "cuts_per_ge450_run": 1.337
+   },
+   "cuts_in_sentences_without_ge450_run": 77,
+   "share_cuts_in_sentences_without_ge450_run": 0.2984,
+   "spearman_cuts_vs_runs_ge450": 0.6037,
+   "spearman_cuts_vs_gain_db": 0.0656,
+   "spearman_cuts_vs_noise_floor_after_db": -0.1334,
+   "gain_db": {
+    "min": -1.8,
+    "median": 13.0,
+    "max": 32.3
+   },
+   "noise_floor_dbfs_after_gain": {
+    "median": -48.1,
+    "p90": -44.9
+   },
+   "noise_floor_dbfs_before_gain": {
+    "median": -61.2
+   },
+   "cuts_by_gain_tercile": {
+    "low": {
+     "sentences": 93,
+     "gain_db_range": [
+      -1.8,
+      8.6
+     ],
+     "cuts_per_sentence": 0.839,
+     "cuts_per_min": 6.48,
+     "runs_ge450_per_min": 5.565
+    },
+    "mid": {
+     "sentences": 93,
+     "gain_db_range": [
+      8.6,
+      14.4
+     ],
+     "cuts_per_sentence": 0.968,
+     "cuts_per_min": 6.45,
+     "runs_ge450_per_min": 5.228
+    },
+    "high": {
+     "sentences": 93,
+     "gain_db_range": [
+      14.5,
+      32.3
+     ],
+     "cuts_per_sentence": 0.968,
+     "cuts_per_min": 6.39,
+     "runs_ge450_per_min": 3.763
+    }
+   }
+  }
+ }
+}

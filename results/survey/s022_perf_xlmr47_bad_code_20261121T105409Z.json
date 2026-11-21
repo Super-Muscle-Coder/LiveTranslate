@@ -1,0 +1,69 @@
+{
+ "runner": "xlmr47_bad_code",
+ "languages_measured": [
+  "en",
+  "ru"
+ ],
+ "threads": 1,
+ "window_words": 64,
+ "n_windows": 30,
+ "repeats": 3,
+ "discarded_first_repeats": 1,
+ "latency_ms": {
+  "p50": 144.3,
+  "p95": 186.4,
+  "max": 197.7,
+  "mean": 147.2,
+  "n": 60,
+  "by_lang_p95": {
+   "en": 154.7,
+   "ru": 195.7
+  }
+ },
+ "bg_cpu_pct_before": [
+  16.4,
+  11.2,
+  11.0,
+  8.8,
+  8.6
+ ],
+ "bg_cpu_pct_after": [
+  9.1,
+  14.9,
+  11.0,
+  22.9,
+  24.3
+ ],
+ "ram": {
+  "rss_baseline_mb": 53.078125,
+  "rss_after_load_mb": 1166.45703125,
+  "rss_after_first_run_mb": 1169.5234375,
+  "peak_wset_mb": 1894.87109375,
+  "extra_after_load_mb": 1113.37890625,
+  "extra_after_run_mb": 1116.4453125
+ },
+ "zip_bytes": 973151523,
+ "zip_mb": 928.1,
+ "files": [
+  {
+   "name": "model.onnx",
+   "bytes": 1112481438
+  },
+  {
+   "name": "sp.model",
+   "bytes": 5069059
+  },
+  {
+   "name": "config.yaml",
+   "bytes": 531
+  }
+ ],
+ "env": {
+  "cpu": "i5-12450HX",
+  "logical_cpus": 12,
+  "physical_cpus": 8,
+  "total_ram_gb": 31.7,
+  "python": "3.11.9",
+  "onnxruntime": "1.32.0"
+ }
+}

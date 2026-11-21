@@ -1,0 +1,63 @@
+{
+ "runner": "sherpa_online_punct_en",
+ "languages_measured": [
+  "en"
+ ],
+ "threads": 1,
+ "window_words": 64,
+ "n_windows": 30,
+ "repeats": 3,
+ "discarded_first_repeats": 1,
+ "latency_ms": {
+  "p50": 7.3,
+  "p95": 11.0,
+  "max": 14.7,
+  "mean": 8.0,
+  "n": 60,
+  "by_lang_p95": {
+   "en": 11.0
+  }
+ },
+ "bg_cpu_pct_before": [
+  11.0,
+  9.6,
+  11.6,
+  12.2,
+  15.3
+ ],
+ "bg_cpu_pct_after": [
+  31.4,
+  12.3,
+  27.6,
+  32.7,
+  28.8
+ ],
+ "ram": {
+  "rss_baseline_mb": 53.39453125,
+  "rss_after_load_mb": 83.13671875,
+  "rss_after_first_run_mb": 87.90234375,
+  "peak_wset_mb": 87.90234375,
+  "extra_after_load_mb": 29.7421875,
+  "extra_after_run_mb": 34.5078125
+ },
+ "zip_bytes": 2023011,
+ "zip_mb": 1.9,
+ "files": [
+  {
+   "name": "model.int8.onnx",
+   "bytes": 7490500
+  },
+  {
+   "name": "bpe.vocab",
+   "bytes": 149430
+  }
+ ],
+ "env": {
+  "cpu": "i5-12450HX",
+  "logical_cpus": 12,
+  "physical_cpus": 8,
+  "total_ram_gb": 31.7,
+  "python": "3.11.9",
+  "onnxruntime": "1.32.0"
+ }
+}

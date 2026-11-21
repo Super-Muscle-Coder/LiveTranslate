@@ -1,0 +1,63 @@
+{
+ "runner": "sherpa_ct_transformer_zh_en_int8",
+ "languages_measured": [
+  "en"
+ ],
+ "threads": 1,
+ "window_words": 64,
+ "n_windows": 30,
+ "repeats": 3,
+ "discarded_first_repeats": 1,
+ "latency_ms": {
+  "p50": 14.1,
+  "p95": 20.0,
+  "max": 21.4,
+  "mean": 14.9,
+  "n": 60,
+  "by_lang_p95": {
+   "en": 20.0
+  }
+ },
+ "bg_cpu_pct_before": [
+  12.5,
+  5.7,
+  4.3,
+  5.6,
+  12.2
+ ],
+ "bg_cpu_pct_after": [
+  3.4,
+  9.4,
+  12.4,
+  2.7,
+  12.2
+ ],
+ "ram": {
+  "rss_baseline_mb": 53.3671875,
+  "rss_after_load_mb": 177.078125,
+  "rss_after_first_run_mb": 178.51953125,
+  "peak_wset_mb": 217.0625,
+  "extra_after_load_mb": 123.7109375,
+  "extra_after_run_mb": 125.15234375
+ },
+ "zip_bytes": 62026892,
+ "zip_mb": 59.2,
+ "files": [
+  {
+   "name": "model.int8.onnx",
+   "bytes": 75519198
+  },
+  {
+   "name": "tokens.json",
+   "bytes": 4207480
+  }
+ ],
+ "env": {
+  "cpu": "i5-12450HX",
+  "logical_cpus": 12,
+  "physical_cpus": 8,
+  "total_ram_gb": 31.7,
+  "python": "3.11.9",
+  "onnxruntime": "1.32.0"
+ }
+}

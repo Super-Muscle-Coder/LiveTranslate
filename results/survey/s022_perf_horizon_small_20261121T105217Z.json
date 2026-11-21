@@ -1,0 +1,79 @@
+{
+ "runner": "horizon_small",
+ "languages_measured": [
+  "vi",
+  "en",
+  "ru"
+ ],
+ "threads": 1,
+ "window_words": 64,
+ "n_windows": 30,
+ "repeats": 3,
+ "discarded_first_repeats": 1,
+ "latency_ms": {
+  "p50": 70.8,
+  "p95": 106.9,
+  "max": 125.3,
+  "mean": 77.8,
+  "n": 60,
+  "by_lang_p95": {
+   "vi": 88.6,
+   "en": 89.0,
+   "ru": 107.2
+  }
+ },
+ "bg_cpu_pct_before": [
+  11.6,
+  6.2,
+  6.9,
+  3.1,
+  12.1
+ ],
+ "bg_cpu_pct_after": [
+  13.2,
+  34.1,
+  35.9,
+  20.1,
+  19.8
+ ],
+ "ram": {
+  "rss_baseline_mb": 53.53125,
+  "rss_after_load_mb": 403.6640625,
+  "rss_after_first_run_mb": 406.5,
+  "peak_wset_mb": 494.1484375,
+  "extra_after_load_mb": 350.1328125,
+  "extra_after_run_mb": 352.96875
+ },
+ "zip_bytes": 242849127,
+ "zip_mb": 231.6,
+ "files": [
+  {
+   "name": "model_quantized.onnx",
+   "bytes": 268432863
+  },
+  {
+   "name": "tokenizer.json",
+   "bytes": 34363286
+  },
+  {
+   "name": "config.json",
+   "bytes": 2630
+  },
+  {
+   "name": "special_tokens_map.json",
+   "bytes": 636
+  },
+  {
+   "name": "tokenizer_config.json",
+   "bytes": 46440
+  }
+ ],
+ "env": {
+  "cpu": "i5-12450HX",
+  "logical_cpus": 12,
+  "physical_cpus": 8,
+  "total_ram_gb": 31.7,
+  "python": "3.11.9",
+  "onnxruntime": "1.32.0"
+ }
+}
