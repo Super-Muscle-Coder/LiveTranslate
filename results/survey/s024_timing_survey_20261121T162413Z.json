@@ -1,0 +1,373 @@
+{
+ "tag": "survey",
+ "python": "3.11.9",
+ "numpy": "2.4.6",
+ "onnxruntime": "1.32.0",
+ "tokenizers": "0.23.3",
+ "cpu": "i5-12450HX",
+ "logical_cpus": 12,
+ "calls": 200,
+ "drop_first": 20,
+ "configs": [
+  {
+   "W": 32,
+   "threads": 1,
+   "protocol": "repeat",
+   "n": 180,
+   "p50": 40.0,
+   "p95": 55.6,
+   "mean": 42.3,
+   "max": 59.9,
+   "bg_cpu_before": [
+    22.4,
+    20.4,
+    18.2,
+    7.3,
+    3.2
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    6.6,
+    11.0,
+    12.6
+   ]
+  },
+  {
+   "W": 32,
+   "threads": 1,
+   "protocol": "fresh",
+   "n": 180,
+   "p50": 39.2,
+   "p95": 61.8,
+   "mean": 42.8,
+   "max": 69.2,
+   "bg_cpu_before": [
+    12.4,
+    6.0,
+    7.8,
+    3.1,
+    2.2
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    5.3,
+    4.7,
+    4.0
+   ]
+  },
+  {
+   "W": 32,
+   "threads": 2,
+   "protocol": "repeat",
+   "n": 180,
+   "p50": 25.0,
+   "p95": 33.5,
+   "mean": 25.8,
+   "max": 36.6,
+   "bg_cpu_before": [
+    8.4,
+    4.8,
+    4.7,
+    4.3,
+    6.6
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    25.5,
+    11.5,
+    10.0
+   ]
+  },
+  {
+   "W": 32,
+   "threads": 2,
+   "protocol": "fresh",
+   "n": 180,
+   "p50": 23.7,
+   "p95": 37.9,
+   "mean": 26.0,
+   "max": 42.1,
+   "bg_cpu_before": [
+    9.4,
+    4.7,
+    2.3,
+    2.2,
+    2.7
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    8.1,
+    3.1,
+    2.0
+   ]
+  },
+  {
+   "W": 64,
+   "threads": 1,
+   "protocol": "repeat",
+   "n": 180,
+   "p50": 69.6,
+   "p95": 110.3,
+   "mean": 77.8,
+   "max": 118.5,
+   "bg_cpu_before": [
+    12.1,
+    3.8,
+    2.8,
+    2.5,
+    5.0
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    4.6,
+    11.7,
+    6.9
+   ]
+  },
+  {
+   "W": 64,
+   "threads": 1,
+   "protocol": "fresh",
+   "n": 180,
+   "p50": 69.5,
+   "p95": 114.7,
+   "mean": 78.1,
+   "max": 141.7,
+   "bg_cpu_before": [
+    10.9,
+    4.0,
+    7.2,
+    7.3,
+    9.1
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    20.4,
+    21.4,
+    24.5
+   ]
+  },
+  {
+   "W": 64,
+   "threads": 2,
+   "protocol": "repeat",
+   "n": 180,
+   "p50": 40.7,
+   "p95": 63.5,
+   "mean": 45.3,
+   "max": 75.6,
+   "bg_cpu_before": [
+    14.4,
+    16.3,
+    15.4,
+    6.5,
+    8.6
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    6.1,
+    4.6,
+    4.3
+   ]
+  },
+  {
+   "W": 64,
+   "threads": 2,
+   "protocol": "fresh",
+   "n": 180,
+   "p50": 41.8,
+   "p95": 66.9,
+   "mean": 46.6,
+   "max": 93.7,
+   "bg_cpu_before": [
+    7.2,
+    8.2,
+    5.3,
+    18.8,
+    5.7
+   ],
+   "quiet_before": true,
+   "bg_cpu_after": [
+    12.0,
+    23.2,
+    24.4
+   ]
+  }
+ ],
+ "lanes": [
+  {
+   "sessions": "1 shared",
+   "W": 64,
+   "intra_op_threads_each": 1,
+   "n": 540,
+   "p50": 78.0,
+   "p95": 129.1,
+   "mean": 87.5,
+   "max": 151.2,
+   "cpu_cores_used": 2.96,
+   "wall_s": 17.4,
+   "by_lane_p95": [
+    127.4,
+    126.7,
+    131.0
+   ],
+   "bg_cpu_before": [
+    8.4,
+    7.8,
+    4.0,
+    3.5,
+    7.1
+   ],
+   "quiet_before": true
+  },
+  {
+   "sessions": "3 separate",
+   "W": 64,
+   "intra_op_threads_each": 1,
+   "n": 540,
+   "p50": 82.3,
+   "p95": 135.8,
+   "mean": 91.1,
+   "max": 183.2,
+   "cpu_cores_used": 2.92,
+   "wall_s": 18.1,
+   "by_lane_p95": [
+    136.2,
+    136.9,
+    131.2
+   ],
+   "bg_cpu_before": [
+    8.7,
+    4.1,
+    12.0,
+    10.3,
+    7.6
+   ],
+   "quiet_before": true
+  }
+ ],
+ "diagnostics": {
+  "w64_t1": {
+   "bg_cpu_before": [
+    6.0,
+    1.7,
+    6.1,
+    13.9,
+    2.4
+   ],
+   "quiet_before": true,
+   "fresh_split_ms": {
+    "tokenize": {
+     "n": 180,
+     "p50": 0.2,
+     "p95": 0.3,
+     "mean": 0.2,
+     "max": 0.5
+    },
+    "session_run": {
+     "n": 180,
+     "p50": 68.8,
+     "p95": 110.8,
+     "mean": 77.1,
+     "max": 121.5
+    }
+   },
+   "fresh_tokens_per_window": {
+    "mean": 85.5,
+    "p50": 74.0,
+    "max": 137
+   },
+   "by_language_fresh_64": {
+    "vi": {
+     "session_run": {
+      "n": 180,
+      "p50": 64.6,
+      "p95": 73.1,
+      "mean": 65.9,
+      "max": 110.8
+     },
+     "tokens_mean": 72.2
+    },
+    "en": {
+     "session_run": {
+      "n": 180,
+      "p50": 64.0,
+      "p95": 74.3,
+      "mean": 65.7,
+      "max": 81.2
+     },
+     "tokens_mean": 72.1
+    },
+    "ru": {
+     "session_run": {
+      "n": 180,
+      "p50": 96.7,
+      "p95": 113.3,
+      "mean": 97.5,
+      "max": 126.0
+     },
+     "tokens_mean": 109.5
+    }
+   },
+   "repeat_split_ms": {
+    "tokenize": {
+     "n": 180,
+     "p50": 0.2,
+     "p95": 0.3,
+     "mean": 0.2,
+     "max": 0.5
+    },
+    "session_run": {
+     "n": 180,
+     "p50": 69.0,
+     "p95": 109.5,
+     "mean": 77.3,
+     "max": 141.3
+    }
+   },
+   "repeat_tokens_per_window": {
+    "mean": 83.6
+   },
+   "one_window_repeated": {
+    "n": 180,
+    "p50": 63.1,
+    "p95": 66.6,
+    "mean": 63.5,
+    "max": 89.7
+   },
+   "fresh_from_asr_words": {
+    "n": 180,
+    "p50": 68.3,
+    "p95": 112.1,
+    "mean": 77.3,
+    "max": 146.3
+   }
+  },
+  "mem_pattern_off_fresh_64": {
+   "n": 180,
+   "p50": 69.0,
+   "p95": 109.6,
+   "mean": 77.4,
+   "max": 126.6,
+   "bg_cpu_before": [
+    14.4,
+    10.8,
+    6.5,
+    3.7,
+    11.5
+   ]
+  }
+ },
+ "options_in_force_threads1": {
+  "intra_op_num_threads": 1,
+  "inter_op_num_threads": 1,
+  "execution_mode": "ExecutionMode.ORT_SEQUENTIAL",
+  "enable_mem_pattern": true,
+  "enable_cpu_mem_arena": true,
+  "graph_optimization_level": "GraphOptimizationLevel.ORT_ENABLE_ALL",
+  "log_severity_level": 3,
+  "providers": [
+   "CPUExecutionProvider"
+  ]
+ }
+}
