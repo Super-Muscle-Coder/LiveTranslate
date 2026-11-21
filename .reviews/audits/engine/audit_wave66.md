@@ -18,3 +18,31 @@
   - chỉ lỗi gói thật mới thành `PackInvalid`;
   - ngoại lệ lạ thì thử lại có giới hạn rồi trả 500;
   - ghi **nguyên văn ngoại lệ** vào nhật ký, để lần sau gặp lại thì biết là lỗi gì.
+
+## B-017: PASS (21/11)
+- Đổi đúng 3 chỗ ghim phiên bản hợp đồng, 2.4.0 → 2.5.0.
+- Trước khi đổi, test contract có 3 test hỏng, đúng 3 test ghim phiên bản.
+- Sau khi đổi: contract + build_pack 235 ×3; toàn bộ bench 894 + 11 skipped ×3.
+- Docstring và tên hàm test vẫn ghi 2.4.0, vì plan chỉ giao đổi phần ghim. Để nguyên, không ảnh hưởng.
+- Agent thấy `.plans` và prompt bị xóa trong `git diff`: đó là việc Orchestrator đổi tên prompt B-017 thành `session018_opening_prompt.md`, không phải việc của agent.
+
+## E-024: PASS (chờ chủ dự án chạy toàn bộ test engine)
+
+**Sửa gì:** `_load_model` giờ chỉ biến `PackInvalid` thành 422. Mọi lỗi khác được thử lại tối đa `model_load_retries` (mặc định 1, đặt trong `configs.toml`), hết lượt vẫn lỗi thì trả 500 `ERR_INTERNAL`. Mỗi lần lỗi, nhật ký ghi sự kiện `pack_rejected` với detail `load_failed;attempt=N/M;<loại>: <thông điệp>`, cắt ở 200 ký tự. Lần lỗi thật tiếp theo sẽ cho biết nguyên nhân.
+
+**Test:**
+- 5 test mới, thêm một ca 500 vào test hợp đồng.
+- Phép cắn: khôi phục khối catch-all cũ thì 4 test đỏ.
+- Test cũ chuyển từ kỳ vọng 422 sang 500, đã được duyệt (hành vi thay đổi theo hợp đồng 2.5.0).
+- `translate_text` + `contract` chạy 3 lượt với gói thật: mỗi lượt 335 passed, 0 failed.
+- Log 3 lượt chạy cũ giữ nguyên; log 3 lượt sau khi sửa ghi ra tệp mới.
+
+**Ghi chú:**
+1. Nguyên văn `RuntimeError` ngày 20/11 vẫn chưa biết. Từ nay lỗi được ghi đủ vào nhật ký.
+2. **Đánh đổi được chấp nhận:** tệp `model.bin` hỏng thật giờ trả 500 thay vì 422, vì CTranslate2 ném cùng loại `RuntimeError` cho lỗi tạm thời và lỗi tệp hỏng. Chấp nhận vì lúc nhập gói, `manage_packs` đã kiểm SHA-256 từng tệp, nên gói hỏng hầu như bị chặn từ bước đó.
+3. **Nợ v5:** mượn tên sự kiện `pack_rejected` cho lỗi nạp tạm thời là lệch nghĩa. Thêm tên sự kiện riêng ở lần đổi hợp đồng của A2.
+
+## Chủ dự án chạy toàn bộ test engine (21/11)
+- **Kết quả:** 2605 passed, 3 skipped, 0 failed, chạy 33 phút.
+- **Đối chiếu số học:** 2600 + 5 test mới trong `test_translate_text_load_errors.py` = 2605. Ca kiểm 500 được thêm vào bên trong các test hợp đồng đã có, không tạo hàm test mới. Test 422 cũ chỉ đổi tên, không đổi số lượng.
+- **`load_repro_e024.py`:** công cụ chạy tay, tên không bắt đầu bằng `test_` nên pytest không thu thập. Giữ lại để tái hiện lỗi về sau.
