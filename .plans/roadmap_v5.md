@@ -39,3 +39,4 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | B-015 chạy lại `-v3` (wave 64) | xong 21/11, audit đạt (`audit_bench_b015v3.md`). **Số nền A0 có:** lặng < 450 ms thì không ngắt (F1 0,08–0,23); cắt cưỡng bức khoảng 8 s; vi ngắt quá nhiều (716/215, chưa rõ nguyên nhân) |
 | Khóa A1 | khóa 21/11 (`.plans/v5/lock_a1_v5.md`), trước S-022 |
 | S-022 (wave 65) | plan và prompt soạn 21/11 |
+| S-022 (wave 65) | xong 21/11, audit đạt (`audit_scripts_s022.md`). A1: **Chọn horizon_small** (`.plans/v5/a1_results.md`), cần onnxruntime trong engine (chờ duyệt); vi ngắt quá nhiều do Silero coi đoạn chưa im là lặng |
