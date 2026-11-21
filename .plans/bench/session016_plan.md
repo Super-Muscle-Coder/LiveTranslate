@@ -73,3 +73,20 @@ Số đo thô để ở `results/bench/b015_*`. Kèm khối checkpoint.
 
 - Cần đổi hợp đồng (Phase 1).
 - Engine trả lỗi trên lời nói dài, ví dụ lỗi 422 hai chặng hoặc crash. Ghi lại log, không tự sửa engine.
+
+## Chạy lại ngày 21/11 trên bộ `-v3` (sau S-020c và S-020d)
+
+Lần chạy đầu dùng bộ dữ liệu còn lặng sẵn ở cuối câu FLEURS và chênh âm lượng giữa các câu (`audit_bench_b015.md`, `audit_scripts_s020d.md`), nên số nền chưa dùng được.
+
+Việc cần làm:
+
+- **Chạy lại `run_replay`** trên 4 bộ dev `-v3`: `v5dev-vi-longform-v3`, `v5dev-en-longform-v3`, `v5dev-ru-longform-v3`, `v5dev-en-l2vi-longform-v3`.
+  - Mỗi bộ **1 lượt**: lần trước hai lượt gần như trùng nhau.
+  - Bật chế độ đo `log_text`.
+- **Ghi tải nền CPU trước mỗi lượt.**
+- **Chấm bằng `bench longform-score`** với cùng tham số: dung sai ±500 ms, 15 s, 30 từ, 1,5 s.
+- **Viết báo cáo mới** `results/bench/b015v3_report.md`. Không ghi đè báo cáo cũ.
+- Báo cáo đặt **bảng so sánh số cũ và số mới** cho từng bộ, và ghi rõ hệ số khuếch đại tới +46 dB ở FLEURS en.
+- Chạy bộ test bench 3 lần.
+- **Không chạy bộ `v5test-*`.**
+- Không hẹn giờ báo tiến độ.

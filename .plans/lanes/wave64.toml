@@ -1,0 +1,18 @@
+# Wave 64 (local, one lane): B-015 re-run on the -v3 A0 dev sets (1 run each), longform-score. Contract 2.4.0 unchanged. Written 21/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave64.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-015v3]
+title = "B-015 re-run: v5dev-*-v3 sets, 1 run each, longform-score, old-vs-new report; no v5test"
+allow = ["bench/**", "results/bench/b015v3_*", "results/bench/b015v3_*/**"]

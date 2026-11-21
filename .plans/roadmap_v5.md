@@ -34,3 +34,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | S-020c ‖ B-016 (wave 62) | plan và prompt soạn 21/11; sau đó B-015 chạy lại trên bộ `-v2`, 1 lượt mỗi bộ dev |
 | S-020c ‖ B-016 (wave 62) | xong 21/11 (`audit_scripts_s020c_b016.md`): 3 gói tiếng Đức ở `packs_v5` (bộ cài ước 1,92 GB); bộ A0 `-v2` chưa đạt phép kiểm vì các câu nối chênh âm lượng 20–30 dB → S-020d (`-v3`, chuẩn hóa âm lượng) |
 | Chạy thử tiếng Đức | chủ dự án nhập 3 gói `packs_v5` vào app, chạy 3 làn có de |
+| S-020d (wave 63) | xong 21/11, audit đạt (`audit_scripts_s020d.md`); bộ `-v3`, các bộ dev đạt 93,5–99,6 % |
+| B-015 chạy lại (wave 64) | plan và prompt soạn 21/11 |
