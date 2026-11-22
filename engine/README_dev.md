@@ -486,3 +486,12 @@ engine\.venv\Scripts\python engine\tests\memprobe\memprobe_report.py results\eng
 ```
 
 Mốc m0-m7 (listening, nạp nhận dạng vi + dịch, giữa phiên vi→en, nạp nhận dạng en, giữa phiên en→vi, nghỉ 30 s, sau đo máy). JSONL: `sample` mỗi giây (tổng cây tiến trình), `milestone` (kèm quét vùng nhớ bằng `VirtualQueryEx`/`QueryWorkingSetEx`), `peaks`. Hồ sơ máy được ghim lại trước mỗi lượt (m7 hiệu chuẩn lại và ghi đè). "Ngoài working set" = chưa chạm HOẶC đã bị cắt; API không phân biệt.
+
+## Ghép câu theo nghĩa (E-027, hợp đồng 2.6.0, cờ `sentence_assembly`)
+
+Chỉ chạy khi `recognition_begin.punct_pack` khác null (tức cờ `sentence_assembly` bật và có gói `punct` cho ngôn ngữ của làn). Cờ tắt: đường cũ, y hệt 4.0.x (`tests/recognize_speech/test_flag_off_equivalence.py`, golden sinh trên cây 4.0.x).
+
+- Logic thuần ở `recognize_speech/entities.py`: `SentenceAssembler` (sổ từ + bốn quy tắc nghĩa / lặng có mô hình xác nhận / độ dài / xả của S-024b), `ledger_words` (bỏ dấu, chữ hoa), `render_sentence`, `interpolate_position`. Mô hình dấu câu ONNX ở `adapters.OnnxPunctuator.predict`.
+- Điều phối ở `services._Run`: chữ tạm ổn định + câu ASR đã chốt vào sổ; mỗi **câu** nhận một `segment_id` (bộ đếm sẵn có của phiên) ở lần chữ tạm đầu tiên và giữ qua nhiều đoạn ASR; khung ra vẫn là `partial_segment`/`final_segment`.
+- Tham số (`recognize_speech/configs.toml`): K = 2, θ = 0,7, `Y_max` = 3000 ms, N = 60, W = 64. Sự kiện mới: `commit.sentence_committed`, `commit.punct_applied`.
+- Bật khi chạy: `LT_SENTENCE_ASSEMBLY=1` (hoặc `environment_config.sentence_assembly = true`). Đối chiếu với mô phỏng: `tests/recognize_speech/test_assembler_vs_simulation.py` (`-m models`); `engine replay` thật: `tests/e2e/test_replay_sentence_assembly.py` (`-m e2e`). Chi tiết ở `results/engine/e027_report.md`.

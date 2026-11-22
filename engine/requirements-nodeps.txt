@@ -1,0 +1,2 @@
+# Cài SAU requirements.txt, thêm cờ --no-deps (CLAUDE.md quy ước 16): gói tokenizers khai phụ thuộc huggingface-hub mà engine không dùng.
+tokenizers==0.23.3

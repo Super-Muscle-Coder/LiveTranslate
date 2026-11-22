@@ -1,5 +1,5 @@
-"""E-026 (hợp đồng 2.6.0): recognize_speech nhận recognition_begin.punct_pack: kiểm hình dạng, nạp mô hình dấu câu qua adapter (có bộ nhớ đệm),
-KHÔNG dùng để ghép câu (E-027): đầu ra y hệt khi punct_pack null. Gói và mô hình giả."""
+"""E-026 (hợp đồng 2.6.0): recognize_speech nhận recognition_begin.punct_pack: kiểm hình dạng, nạp mô hình dấu câu qua adapter (có bộ nhớ đệm).
+E-027: có punct_pack thì ghép câu (test_sentence_assembly*.py); không có thì y hệt 4.0.x (test_flag_off_equivalence.py). Gói và mô hình giả."""
 from __future__ import annotations
 
 import copy
@@ -52,19 +52,6 @@ def test_threads_follow_recommended_threads_of_the_pack(make_harness):
     assert h.punct_loads[0][2] == 5
 
 
-def test_punct_pack_does_not_change_recognition_output(make_harness, tmp_path):
-    outputs = []
-    for with_punct in (False, True):
-        h = make_harness(script=[(300, 2000)], model=FakeModel(text_fn=length_text))
-        payload = begin_payload(h.tmp_path, partials=False, punct={} if with_punct else None)
-        assert h.router.begin_recognition(payload) == (200, None)
-        h.feed(audio(4000, [(300, 2000)]))
-        assert h.end() == (200, None)
-        outputs.append((list(h.finals), list(h.partials)))
-        h.model_loads.clear()
-    assert outputs[0] == outputs[1] and outputs[0][0]
-
-
 @pytest.mark.parametrize("override", [
     {"kind": "asr"}, {"kind": "mt"},                              # không phải gói punct
     {"engine_type": "sherpa_offline_transducer"},                 # engine_type lạ với kind
@@ -109,11 +96,19 @@ def test_load_error_is_500_and_logs_pack_load_failed(make_harness):
     code, body = begin(h)
     assert code == 500 and body["code"] == "ERR_INTERNAL"
     (event,) = h.log.of("pack_load_failed")
-    assert event["stage"] == "pack" and event["detail"] == "punct@1;RuntimeError" and event["session_id"] == SESSION_ID
+    assert event["stage"] == "pack" and event["detail"] == "punct@1;attempt=1/1;RuntimeError: onnxruntime ran out of memory" and event["session_id"] == SESSION_ID
     assert [e["detail"] for e in h.log.of("pack_loaded")] == ["pack@1"]
     # lần chạy không để lại gì: begin lại được sau khi hết lỗi
     h.punct_error = None
     assert begin(h) == (200, None)
+
+
+def test_long_load_error_message_is_cut_to_the_detail_limit(make_harness):
+    h = make_harness()
+    h.punct_error = RuntimeError("x" * 5000)
+    assert begin(h)[0] == 500
+    (event,) = h.log.of("pack_load_failed")
+    assert len(event["detail"]) == 200 and event["detail"].startswith("punct@1;attempt=1/1;RuntimeError: xxx")
 
 
 def test_pack_invalid_from_the_punct_factory_is_422_without_pack_load_failed(make_harness):
@@ -138,11 +133,13 @@ def test_adapter_picks_files_by_role_and_sets_intra_op_threads(tmp_path, monkeyp
             seen.update(path=path, threads=sess_options.intra_op_num_threads, providers=providers)
 
     fake_ort = types.SimpleNamespace(SessionOptions=Options, InferenceSession=Session)
+    Session.get_inputs = lambda self: []
     fake_tok = types.SimpleNamespace(Tokenizer=types.SimpleNamespace(from_file=lambda p: ("tok", p)))
     monkeypatch.setitem(__import__("sys").modules, "onnxruntime", fake_ort)
     monkeypatch.setitem(__import__("sys").modules, "tokenizers", fake_tok)
     from rs_support import make_config, pack_info
 
+    (tmp_path / "config.json").write_text('{"id2label": {"0": "0|lower", "1": ".|Cap"}, "cls_token_id": 1, "sep_token_id": 2}', encoding="utf-8")
     pack = pack_info(tmp_path, kind="punct", engine_type="onnx_token_classifier")
     from workflows.recognize_speech.entities import PackRuntimeInfo
 

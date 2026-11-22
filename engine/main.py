@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-11-22#E026
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E027
+# last_updated_at: 2026-11-22T12:40:00+07:00
 #
 # EXPERIENCES:
 #   - id: main-EXP-E014b
@@ -91,6 +91,13 @@
 #       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
 #       results/engine/e026_pytest_20261122_090424.log
 #     recorded_at: 2026-11-22T12:00:00+07:00
+#   - claim: >
+#       E-027: Main KHÔNG đổi mã; cờ sentence_assembly (E-026) vẫn là công tắc duy nhất: bật thì translate_live trao punct_pack và recognize_speech ghép câu, tắt thì y hệt 4.0.x.
+#     how: >
+#       engine replay thật vi->en trên vi-dev-001 với LT_SENTENCE_ASSEMBLY=0 và =1 (tests/e2e/test_replay_sentence_assembly.py, -m e2e).
+#     result: >
+#       Cờ tắt: không có sentence_committed/punct_applied, 24 câu chốt ASR; cờ bật: 14 câu chốt, mọi câu dịch xong (final_segment_count = translated_segment_count), chunks_dropped 0. 22/11/2026.
+#     recorded_at: 2026-11-22T12:40:00+07:00
 #
 # NOTES:
 #   - content: >

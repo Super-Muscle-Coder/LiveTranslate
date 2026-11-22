@@ -451,8 +451,8 @@ class TranslateTextService:
             except PackInvalid:
                 raise
             except Exception as exc:
-                # 2.6.0: sự kiện pack_load_failed (không mượn pack_rejected nữa); detail = '<pack_id>@<version>;<tên lỗi>' (không kèm nội dung lỗi).
-                detail = f"{pack.pack_id}@{pack.version};{type(exc).__name__}"
+                # 2.6.0 (làm rõ 22/11): detail = '<pack_id>@<version>;attempt=<n>/<m>;<Loại lỗi>: <thông điệp>', cắt ở load_detail_max_chars.
+                detail = f"{pack.pack_id}@{pack.version};attempt={attempt}/{attempts};{type(exc).__name__}: {exc}"
                 self._event(request.session_id, STAGE_PACK, "pack_load_failed", detail=detail[: self._config.load_detail_max_chars])
                 if attempt == attempts:
                     raise

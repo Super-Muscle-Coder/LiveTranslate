@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E026
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E027
+# last_updated_at: 2026-11-22T12:40:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -50,6 +50,19 @@
 #   - id: recognize_speech-EXP-E014b
 #     content: >
 #       E-014b: bỏ segment_id_source: bộ đếm segment_id MỘT cho cả phiên, mọi làn, do chính workflow giữ (_own_ids, dọn khi lần chạy cuối của phiên end). C4/R1-03: lần chạy đã end mà luồng nền còn sống sau end_join_timeout_ms được xếp vào _lingering; _evict coi mô hình của nó là đang dùng tới khi luồng thật sự dừng. Phiên sau có thể dùng chung mô hình đó vì mọi mô hình trong bộ nhớ đệm là _GuardedModel (khóa giải mã riêng).
+#   - id: recognize_speech-EXP-E027
+#     content: >
+#       E-027 (ghép câu theo nghĩa, chỉ khi recognition_begin.punct_pack khác null): logic thuần ở entities (SentenceAssembler: sổ từ, bốn quy tắc S-024b nghĩa/lặng có mô hình xác nhận/độ dài/xả;
+#       ledger_words bỏ dấu và chữ hoa như nhau cho mọi ngôn ngữ), điều phối ở _Run, mô hình ở adapters.OnnxPunctuator.predict (bọc _GuardedPunct, một khóa mỗi mô hình). Nguồn chữ S: từ nằm trong
+#       tiền tố ổn định (stable_prefix_length của hai chữ tạm liên tiếp) + chữ chốt của đoạn ASR (thay các từ của đoạn trong sổ theo chỉ số). Đồng hồ của sổ là ms âm thanh đã nhận (mẫu cục bộ),
+#       Y_max và phép kiểm lặng chạy theo đồng hồ dòng ở mỗi khối (_advance), không theo đồng hồ tường. Cờ tắt: _asm là None, mọi nhánh mới bị bỏ qua (golden 4.0.x).
+#   - id: recognize_speech-EXP-E027-ids
+#     content: >
+#       Khung ra không đổi hình dạng. MỖI CÂU (không phải mỗi đoạn ASR) nhận một segment_id từ bộ đếm sẵn có ở lần chữ tạm đầu tiên của câu và giữ qua nhiều đoạn ASR; câu chốt dùng đúng id đó, câu chưa
+#       từng hiện chữ tạm (final_only, partials tắt) nhận id lúc chốt. update_index đếm liên tục trong đời câu (không đặt lại khi sang đoạn ASR mới); stable_prefix_chars = stable_prefix_length của HAI CHỮ HIỂN THỊ
+#       liên tiếp của câu (chữ hiển thị = từ trong sổ chưa chốt + đuôi chưa ổn định của đoạn ASR đang mở; hoa chữ đầu, không dấu). Sau một lần chốt, phần còn lại của sổ mở câu mới (id mới) ngay trong cùng bước.
+#       Mốc thời gian câu là ƯỚC LƯỢNG nội suy theo số ký tự trong đoạn ASR; đầu câu giữ đúng giá trị đã báo ở chữ tạm đầu tiên, không lùi trước cuối câu trước; trong _settle mốc không vượt âm thanh thật (E-016).
+#       final_emitted của câu: stream_ms = end_stream_ms, value_ms = từ từ cuối tới lúc chốt, detail 'decode_ms=<tổng giải mã ASR kể từ câu trước>;lane=<n>' (đúng định dạng bench).
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -116,6 +129,24 @@
 #       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
 #       results/engine/e026_pytest_20261122_090424.log
 #     recorded_at: 2026-11-22T12:00:00+07:00
+#   - claim: >
+#       E-027: cờ tắt (punct_pack null) cho đầu ra và nhật ký y hệt 4.0.x; sổ từ và dịch vụ ghép câu đúng các quy tắc S-024b; bốn quy tắc của sổ trùng mô phỏng S-024b trên dữ liệu thật.
+#     how: >
+#       tests\recognize_speech\test_flag_off_equivalence.py (golden sinh bằng capture_flag_off_golden.py trên git archive của commit trước E-027, 5 kịch bản giả, so từng khung partial/final và từng sự kiện nhật ký);
+#       test_assembler.py (29), test_sentence_assembly.py (24); test_assembler_vs_simulation.py (-m models, mô hình dấu câu thật, clip vi-dev-001 và en clip đầu của v5dev-*-longform-v3 qua s024_data.load_set);
+#       tests\e2e\test_replay_sentence_assembly.py (-m e2e): engine replay thật vi->en trên vi-dev-001 (88 s), LT_SENTENCE_ASSEMBLY=0 rồi 1.
+#     result: >
+#       Cờ tắt: 6 test xanh. Đối chiếu mô phỏng: vi clip 0 14/14 và en clip 0 9/9 ranh giới trùng (từ cuối, số từ, lý do, thời điểm), độ lệch 0; OnnxPunctuator.predict khớp HorizonProbRunner (dấu và p_end, abs 1e-6).
+#       Replay thật: cờ tắt 24 câu chốt ASR, cờ bật 14 câu (4 model, 10 pause), từ mỗi câu trung vị 17 (10-42), punct_applied n=118 p50 16 ms p95 46 ms. Chi tiết và số kiểm thử toàn bộ: results/engine/e027_report.md.
+#     recorded_at: 2026-11-22T12:40:00+07:00
+#   - claim: >
+#       E-027: 13 phép cắn của sổ từ và ghép câu đều bị test bắt.
+#     how: >
+#       Sửa tạm một dòng, chạy test_assembler.py và test_sentence_assembly.py với -x, khôi phục tệp (script bite.py của phiên).
+#     result: >
+#       M1 tin ngay từ cuối không cần K đỏ; M2 bỏ điều kiện theta đỏ; M3a không xả khi đóng làn đỏ; M3b không xả khi end đỏ; M4 quên bỏ dấu ASR đỏ; M5 từ mới không huỷ phép kiểm lặng đỏ; M6 không kẹp end vào _real_end đỏ;
+#       M7 forced_cut luôn false đỏ; M8 kết quả mô hình cũ khi cửa sổ đổi đỏ; M9 không lùi chỉ số cửa sổ sau mỗi lần chốt đỏ; M10 mỗi đoạn ASR một segment_id đỏ; M11 stable_prefix_chars luôn 0 đỏ; M12 không thêm dấu kết câu khi mô hình xác nhận đỏ.
+#     recorded_at: 2026-11-22T12:40:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -174,6 +205,15 @@
 #       Router nhận punct_factory (mặc định OnnxPunctuator.load). Chưa kiểm: RAM và thời gian nạp trong một phiên thật với ba làn; hai onnxruntime.dll
 #       (sherpa-onnx-core và wheel onnxruntime) trong gói PyInstaller (việc của đóng gói).
 #     written_at: 2026-11-22
+#   - content: >
+#       E-027: pack_load_failed của recognize_speech đúng định dạng đã làm rõ '<pack_id>@<version>;attempt=1/1;<Loại lỗi>: <thông điệp>' cắt ở load_detail_max_chars (200, configs.toml); recognize_speech không thử lại nên luôn 1/1.
+#       Tham số ghép câu ở configs.toml (assembly_*): K 2, theta 0,7, Y_max 3000 ms, N 60, W 64 (khóa A2 22/11/2026). Chưa làm: cộng thời gian chạy mô hình vào next_due của chữ tạm (E-025 mục A) và biến thể A' (luồng riêng cho mô hình):
+#       p95 punct_applied 46 ms trong replay thật, chưa thấy chặn luồng làn.
+#     written_at: 2026-11-22
+#   - content: >
+#       E-027 chưa kiểm: số đo cổng A2 (G1-G10, việc của B-019); phiên nhiều làn với gói punct thật (khóa _GuardedPunct giữa các làn chỉ kiểm bằng mô hình giả); RAM đỉnh ba làn; thời gian chạy mô hình khi engine bị đẩy sang lõi E (D-7);
+#       hai onnxruntime.dll trong bản dựng PyInstaller; ngôn ngữ ru, en, en-l2vi với engine thật (chỉ vi thật; en qua mô phỏng); độ chính xác của mốc thời gian nội suy (chưa so với mốc đáp án).
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -196,6 +236,7 @@ from .entities import (
     MODE_FINAL_ONLY,
     MODE_SEGMENT_REDECODE,
     SUPPORTED_ASR_ENGINES,
+    AssemblyParams,
     LaneGate,
     PackInvalid,
     PackRuntimeInfo,
@@ -204,13 +245,17 @@ from .entities import (
     RecognitionNotFound,
     RecognizeSpeechConfig,
     SampleBuffer,
+    SentenceAssembler,
     clamp,
     common_prefix_length,
     find_cut_point,
+    interpolate_position,
+    ledger_words,
     make_failure,
     make_final,
     make_partial,
     normalize_text,
+    render_sentence,
     stable_prefix_length,
 )
 
@@ -254,6 +299,18 @@ class _GuardedModel:
     def decode(self, samples: np.ndarray) -> str:
         with self._lock:
             return self._model.decode(samples)
+
+
+class _GuardedPunct:
+    """Mô hình dấu câu dùng chung mọi làn: lần chạy của các làn dùng chung một bản được tuần tự hóa (một khóa cho mỗi mô hình)."""
+
+    def __init__(self, model):
+        self._model = model
+        self._lock = threading.Lock()
+
+    def predict(self, words):
+        with self._lock:
+            return self._model.predict(words)
 
 
 @dataclass
@@ -300,13 +357,14 @@ class RecognizeSpeechService:
             self._check_packs(request)
             asr_files = self._config.pack_file_layouts[request.asr_pack.engine_type]["required_files"]
             model_key, model = self._load_model(request, asr_files)
+            punct_model = None
             if request.punct_pack is not None:
-                # E-026: chỉ nạp và báo pack_loaded; chưa dùng để ghép câu (E-027). Lỗi nạp không do gói hỏng -> 500 (không bọc PackInvalid).
-                self._load_punct(request)
+                # E-026/E-027: nạp (pack_loaded) rồi dùng để ghép câu theo nghĩa. Lỗi nạp không do gói hỏng -> 500 (không bọc PackInvalid).
+                punct_model = self._load_punct(request)
             vad_files = self._config.pack_file_layouts[ENGINE_SILERO_VAD]["required_files"]
             vad = self._new_vad(request.vad_pack, vad_files)
             run = _Run(self, request, model, model_key, vad,
-                       lambda: self._new_vad(request.vad_pack, vad_files))
+                       lambda: self._new_vad(request.vad_pack, vad_files), punct_model)
             with self._lock:
                 state = self._sessions.get(request.session_id)
                 if state is None:
@@ -468,11 +526,12 @@ class RecognizeSpeechService:
             started = self._clock.now()
             required = self._config.pack_file_layouts[pack.engine_type]["required_files"]
             try:
-                model = self._punct_factory(pack, required, threads, self._config)
+                model = _GuardedPunct(self._punct_factory(pack, required, threads, self._config))
             except PackInvalid:
                 raise
             except Exception as exc:
-                self.log(request.session_id, STAGE_PACK, "pack_load_failed", detail=f"{pack.pack_id}@{pack.version};{type(exc).__name__}")
+                detail = f"{pack.pack_id}@{pack.version};attempt=1/1;{type(exc).__name__}: {exc}"
+                self.log(request.session_id, STAGE_PACK, "pack_load_failed", detail=detail[: self._config.load_detail_max_chars])
                 raise
             self._punct_models[key] = model
             while len(self._punct_models) > self._config.punct_model_cache_max:
@@ -543,12 +602,32 @@ class RecognizeSpeechService:
 class _Open:
     """Đoạn nói đang mở: vị trí đầu (mẫu cục bộ của lần chạy) và trạng thái chữ tạm."""
 
-    def __init__(self, start: int, next_due: int):
+    def __init__(self, start: int, next_due: int, key: int = 0):
         self.start = start
         self.next_due = next_due
         self.segment_id: int | None = None
         self.update_index = 0
         self.last_text: str | None = None
+        # E-027 (chỉ khi ghép câu): khóa đoạn ASR trong sổ từ, độ dài các từ của chữ mới nhất và mẫu cuối mà chữ đó phủ (để ước lượng mốc thời gian từ).
+        self.key = key
+        self.words: list[str] = []
+        self.word_lengths: list[int] = []
+        self.known_end: int | None = None
+
+    def set_words(self, words: list[str], known_end: int) -> None:
+        self.words = words
+        self.word_lengths = [len(w) for w in words]
+        self.known_end = known_end
+
+
+class _Sentence:
+    """Câu đang mở của làn (ghép câu): id cấp ở lần chữ tạm đầu tiên, giữ qua nhiều đoạn ASR; update_index đếm liên tục trong đời câu."""
+
+    def __init__(self, segment_id: int, start_ms: int):
+        self.segment_id = segment_id
+        self.start_ms = start_ms
+        self.update_index = 0
+        self.last_display: str | None = None
 
 
 class _Run:
@@ -558,7 +637,7 @@ class _Run:
     `self._origin` là vị trí mẫu trong dòng của phiên ứng với mẫu cục bộ 0. Mọi đầu ra đổi về stream_ms của phiên qua `_stream_ms`.
     """
 
-    def __init__(self, service: RecognizeSpeechService, request: RecognitionBegin, model, model_key, vad, new_vad):
+    def __init__(self, service: RecognizeSpeechService, request: RecognitionBegin, model, model_key, vad, new_vad, punct=None):
         self._svc = service
         self._cfg = service.config
         self._clock = service.clock
@@ -583,6 +662,18 @@ class _Run:
         self._open: _Open | None = None
         self._last_end_ms: int | None = None
         self._real_end: int | None = None  # chỉ khác None trong _settle: mẫu cục bộ cuối cùng của âm thanh THẬT (trước im lặng nội bộ)
+        # E-027: ghép câu theo nghĩa chỉ khi có mô hình dấu câu (punct_pack khác null). None = đường cũ, y hệt 4.0.x.
+        self._punct = punct
+        self._asm: SentenceAssembler | None = None
+        self._sentence: _Sentence | None = None
+        self._open_keys = 0
+        self._decode_ms_acc = 0.0
+        self._prev_end_ms: int | None = None  # end_stream_ms của câu vừa chốt (đầu câu sau không lùi trước nó)
+        if punct is not None:
+            self._asm = SentenceAssembler(
+                AssemblyParams(self._cfg.assembly_min_lookahead_words, self._cfg.assembly_pause_confirm_prob,
+                               self._cfg.assembly_pause_max_ms, self._cfg.assembly_max_ledger_words, self._cfg.assembly_window_words),
+                self._predict_punct)
         self._thread = threading.Thread(target=self._work, name=f"recognize-speech-{self.session_id}-{self.lane_id}", daemon=True)
 
     def init_gate(self, value: bool) -> None:
@@ -662,6 +753,7 @@ class _Run:
                 self._advance(settling=True)
             if self._open is not None or self._vad.is_speech():
                 self._flush()
+            self._assembly_flush()  # rule 4: làn tạm dừng chốt nốt câu dở; còn _real_end nên mốc không vượt âm thanh thật
             self._real_end = None
         self._open = None
         self._vad = self._new_vad()
@@ -693,6 +785,8 @@ class _Run:
         self._vad.accept(samples)
 
     def _advance(self, settling: bool = False) -> None:
+        if self._asm is not None:
+            self._emit_commits(self._asm.advance(self._now_ms()))  # phép kiểm lặng / Y_max đến hạn theo đồng hồ dòng
         for start, end in self._vad.pop_completed():
             self._on_vad_complete(start, end)
         speaking = self._vad.is_speech()
@@ -713,15 +807,20 @@ class _Run:
         for start, end in self._vad.pop_completed():
             self._on_vad_complete(start, end)
         if self._open is not None:
-            self._close_open(self._buffer.total)
+            self._close_open(self._buffer.total, by_vad=False)
+        self._assembly_flush()
 
     # ---- đoạn nói ----
 
     def _first_due(self, start: int) -> int:
         return start + self._cfg.ms_to_samples(self._tuning.partial_interval_min_ms)
 
+    def _new_open(self, start: int) -> _Open:
+        self._open_keys += 1
+        return _Open(start, self._first_due(start), self._open_keys)
+
     def _open_segment(self, start: int) -> _Open:
-        self._open = _Open(start, self._first_due(start))
+        self._open = self._new_open(start)
         self._svc.log(self.session_id, STAGE_VAD, "speech_start", stream_ms=self._stream_ms(start))
         return self._open
 
@@ -730,13 +829,13 @@ class _Run:
             self._open_segment(start)
         self._close_open(end)
 
-    def _close_open(self, end: int) -> None:
+    def _close_open(self, end: int, by_vad: bool = True) -> None:
         segment = self._open
         end = max(end, segment.start)
         cfg = self._cfg
         self._svc.log(self.session_id, STAGE_VAD, "speech_end", stream_ms=self._stream_ms(end),
                       value_ms=float(cfg.samples_to_ms(end - segment.start)))
-        self._commit(segment, end, forced=False)
+        self._commit(segment, end, forced=False, by_vad=by_vad)
         self._open = None
 
     def _maybe_force_cut(self) -> None:
@@ -751,7 +850,7 @@ class _Run:
             return
         self._svc.log(self.session_id, STAGE_VAD, "forced_cut", stream_ms=self._stream_ms(cut))
         self._commit(segment, cut, forced=True)
-        self._open = _Open(cut, self._first_due(cut))
+        self._open = self._new_open(cut)
 
     # ---- chữ tạm (R7) ----
 
@@ -771,6 +870,9 @@ class _Run:
         segment.next_due = total + cfg.ms_to_samples(interval_ms)
         text = normalize_text(raw, self._needs_punctuation, cfg.sentence_final_marks, close_sentence=False)
         if not text:
+            return
+        if self._asm is not None:
+            self._assembled_partial(segment, text, total)
             return
         if segment.segment_id is None:
             segment.segment_id = self._allocate_segment_id()
@@ -792,7 +894,10 @@ class _Run:
 
     # ---- câu chốt (R8) ----
 
-    def _commit(self, segment: _Open, end: int, *, forced: bool) -> None:
+    def _commit(self, segment: _Open, end: int, *, forced: bool, by_vad: bool = False) -> None:
+        if self._asm is not None:
+            self._assembled_final(segment, end, by_vad=by_vad)
+            return
         cfg = self._cfg
         raw = ""
         started = self._clock.now()
@@ -822,3 +927,118 @@ class _Run:
         if arrival is None:
             return None
         return max((self._clock.now() - arrival) * MS_PER_SECOND, 0.0)
+
+    # ---- ghép câu theo nghĩa (E-027) ----
+
+    def _now_ms(self) -> int:
+        """Đồng hồ của sổ từ: ms của âm thanh đã nhận (mẫu cục bộ), không phụ thuộc gốc dòng."""
+        return self._cfg.samples_to_ms(self._buffer.total)
+
+    def _predict_punct(self, words: tuple):
+        started = self._clock.now()
+        result = self._punct.predict(words)
+        self._svc.log(self.session_id, STAGE_COMMIT, "punct_applied", value_ms=(self._clock.now() - started) * MS_PER_SECOND,
+                      count=len(words), detail=f"lane={self.lane_id}")
+        return result
+
+    def _assembled_partial(self, segment: _Open, text: str, total: int) -> None:
+        """Chữ tạm khi ghép câu: từ đã ổn định (tiền tố chung của hai chữ tạm liên tiếp) vào sổ; hiển thị = sổ chưa chốt + đuôi chưa ổn định."""
+        stable = stable_prefix_length(segment.last_text, text)
+        segment.last_text = text
+        segment.set_words(ledger_words(text), total)
+        self._emit_commits(self._asm.add_partial(self._now_ms(), segment.key, ledger_words(text[:stable]), ref=segment))
+        self._emit_sentence_partial(segment)
+
+    def _assembled_final(self, segment: _Open, end: int, *, by_vad: bool) -> None:
+        """Đoạn ASR chốt: chữ chốt thay các từ của đoạn trong sổ; KHÔNG phát final_segment cho đoạn mà cho từng câu do sổ chốt."""
+        cfg = self._cfg
+        raw = ""
+        started = self._clock.now()
+        if end - segment.start >= cfg.ms_to_samples(cfg.min_decode_ms):
+            raw = self._model.decode(self._buffer.get(segment.start, end))
+        if self._real_end is not None:
+            end = max(min(end, self._real_end), segment.start)
+        self._decode_ms_acc += (self._clock.now() - started) * MS_PER_SECOND
+        words = ledger_words(raw)
+        segment.set_words(words, end)
+        now = self._now_ms()
+        commits = self._asm.add_final(now, segment.key, words, ref=segment, closed_by_vad=by_vad,
+                                      silence_start_t=cfg.samples_to_ms(end), check_t=now)
+        self._emit_commits(commits)
+        self._emit_sentence_partial(None)
+
+    def _assembly_flush(self) -> None:
+        if self._asm is not None:
+            self._emit_commits(self._asm.flush(self._now_ms()))
+
+    def _word_position(self, entry, *, upper: bool) -> int:
+        """ƯỚC LƯỢNG (nội suy theo số ký tự trong đoạn ASR) vị trí mẫu cục bộ của đầu/cuối một từ trong sổ."""
+        segment = entry.ref
+        end = segment.known_end if segment.known_end is not None else self._buffer.total
+        return interpolate_position(segment.start, end, segment.word_lengths, entry.local, upper=upper)
+
+    def _emit_commits(self, commits: list) -> None:
+        for commit in commits:
+            self._emit_sentence_final(commit)
+
+    def _emit_sentence_final(self, commit) -> None:
+        cfg = self._cfg
+        sentence, self._sentence = self._sentence, None
+        segment_id = sentence.segment_id if sentence is not None else self._allocate_segment_id()
+        start = self._word_position(commit.entries[0], upper=False)
+        end = max(self._word_position(commit.entries[-1], upper=True), start)
+        text = commit.text()
+        # Mốc là ƯỚC LƯỢNG (nội suy theo ký tự). Đầu câu giữ đúng giá trị đã báo ở chữ tạm (dòng không nhảy chỗ); không chồng lên câu trước.
+        start_ms = sentence.start_ms if sentence is not None else self._stream_ms(start)
+        end_ms = self._stream_ms(end)
+        if self._prev_end_ms is not None:
+            start_ms = max(start_ms, min(self._prev_end_ms, end_ms))
+        end_ms = max(end_ms, start_ms)
+        self._prev_end_ms = end_ms
+        latency = self._latency_ms(min(end, self._buffer.total - 1))
+        self._svc.deliver("final", self._svc.final_sink, make_final(
+            self.session_id, self.lane_id, segment_id, self._language, text, start_ms, end_ms, commit.forced_cut))
+        mark = commit.final_mark or "none"
+        self._svc.log(self.session_id, STAGE_COMMIT, "sentence_committed", segment_id=segment_id, stream_ms=end_ms, value_ms=latency,
+                      detail=f"reason={commit.reason};words={len(commit.entries)};segments={commit.segments};lookahead={commit.lookahead};mark={mark}")
+        self._svc.log(self.session_id, STAGE_ASR, "final_emitted", segment_id=segment_id, stream_ms=end_ms, value_ms=latency,
+                      detail=f"decode_ms={self._decode_ms_acc:.1f};lane={self.lane_id}", text=text if self._log_text else None)
+        self._decode_ms_acc = 0.0
+
+    def _emit_sentence_partial(self, segment: _Open | None) -> None:
+        """Chữ tạm của câu đang mở = từ trong sổ chưa chốt + đuôi chưa ổn định của đoạn ASR đang mở (nếu có); hoa chữ đầu, không dấu.
+
+        stable_prefix_chars = tiền tố chung (lùi về ranh giới từ) của hai chữ hiển thị liên tiếp của CÂU; update_index đếm liên tục qua mọi đoạn ASR của câu."""
+        if not self._partials:
+            return
+        words = [e.word for e in self._asm.ledger]
+        if segment is not None:
+            words += segment.words[self._asm_known(segment):]
+        display = render_sentence(words, (), (), "")
+        if not words:
+            return
+        if self._sentence is None:
+            if self._asm.ledger:
+                start = self._word_position(self._asm.ledger[0], upper=False)
+            else:
+                start = segment.start
+            self._sentence = _Sentence(self._allocate_segment_id(), self._stream_ms(start))
+        sentence = self._sentence
+        sentence.update_index += 1
+        previous = sentence.last_display
+        stable = stable_prefix_length(previous, display)
+        self._svc.deliver("partial", self._svc.partial_sink, make_partial(
+            self.session_id, self.lane_id, sentence.segment_id, self._language, display, stable, sentence.start_ms, sentence.update_index))
+        self._svc.log(self.session_id, STAGE_ASR, "partial_emitted", segment_id=sentence.segment_id, stream_ms=sentence.start_ms,
+                      count=sentence.update_index, value_ms=self._latency_ms(segment.start) if segment is not None else None,
+                      text=display if self._log_text else None)
+        if previous:
+            lost = len(previous) - common_prefix_length(previous, display)
+            if lost > 0:
+                self._svc.log(self.session_id, STAGE_COMMIT, "partial_revised", segment_id=sentence.segment_id,
+                              stream_ms=sentence.start_ms, count=lost)
+        sentence.last_display = display
+
+    def _asm_known(self, segment: _Open) -> int:
+        """Số từ của đoạn ASR đang mở đã nằm trong sổ hoặc đã chốt (phần còn lại là đuôi chưa ổn định)."""
+        return self._asm.known(segment.key)

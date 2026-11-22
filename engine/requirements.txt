@@ -34,9 +34,8 @@ pythonnet==3.2.1
 clr_loader==0.3.1
 proxy_tools==0.1.0
 bottle==0.13.4
-# Dấu câu (E-026, hợp đồng 2.6.0): onnxruntime và phụ thuộc bắt buộc của nó, ghim tay. tokenizers KHÔNG kéo huggingface_hub (cài --no-deps; không thêm huggingface_hub, hf_xet, httpx...).
+# Dấu câu (E-026, hợp đồng 2.6.0): onnxruntime và phụ thuộc bắt buộc của nó, ghim tay. tokenizers nằm ở requirements-nodeps.txt (cài --no-deps, không kéo huggingface_hub).
 onnxruntime==1.32.0
 flatbuffers==25.12.19
 packaging==26.3
 protobuf==7.36.2
-tokenizers==0.23.3

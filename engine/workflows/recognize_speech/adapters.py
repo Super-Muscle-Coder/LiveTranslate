@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import time
 import tomllib
@@ -9,8 +10,10 @@ import numpy as np
 
 from .entities import (
     ENGINE_SILERO_VAD,
+    SENTENCE_MARKS,
     PackInvalid,
     PackRuntimeInfo,
+    PunctResult,
     RecognizeSpeechConfig,
 )
 
@@ -127,20 +130,30 @@ class SileroVad:
 
 
 class OnnxPunctuator:
-    """Mô hình dấu câu (engine_type onnx_token_classifier): phiên onnxruntime (CPU) + tokenizers. E-026: chỉ NẠP; chưa có phép chạy (ghép câu là E-027).
+    """Mô hình dấu câu và chữ hoa (engine_type onnx_token_classifier): phiên onnxruntime (CPU) + tokenizers.
 
+    Nhãn của một từ là nhãn của token cuối từ, dạng '<dấu>|<kiểu chữ>' (config.json của gói). Đầu vào viết thường, token đặc biệt thêm tay.
     Không import torch hay huggingface_hub; tokenizers đọc thẳng tokenizer.json của gói."""
 
-    def __init__(self, session, tokenizer, num_threads: int):
+    def __init__(self, session, tokenizer, num_threads: int, id2label: dict | None = None, cls_id: int = 1, sep_id: int = 1):
         self.session = session
         self.tokenizer = tokenizer
         self.num_threads = num_threads
+        self._id2label = id2label or {}
+        self._cls_id = cls_id
+        self._sep_id = sep_id
+        self._input_names = [i.name for i in session.get_inputs()] if hasattr(session, "get_inputs") else []
+        marks = [self._id2label[i].split("|")[0] for i in range(len(self._id2label))]
+        self._cases = [self._id2label[i].split("|")[1] if "|" in self._id2label[i] else "lower" for i in range(len(self._id2label))]
+        self._marks = ["" if m == "0" else m for m in marks]
+        self._sent_mask = np.array([m in tuple(SENTENCE_MARKS) for m in self._marks], dtype=bool)
+        self._sent_columns = {mark: np.array([m == mark for m in self._marks], dtype=bool) for mark in SENTENCE_MARKS}
 
     @classmethod
     def load(cls, pack: PackRuntimeInfo, required_files: list[str], num_threads: int,
              config: RecognizeSpeechConfig) -> "OnnxPunctuator":
         paths = {}
-        for role in ("model", "tokenizer"):
+        for role in ("model", "tokenizer", "config"):
             match = next((name for name in required_files if Path(name).stem == role), None)
             if match is None:
                 raise PackInvalid(f"layout has no {role} file")
@@ -148,11 +161,49 @@ class OnnxPunctuator:
         import onnxruntime
         import tokenizers
 
+        with open(paths["config"], "rb") as f:
+            model_config = json.load(f)
+        id2label = {int(k): v for k, v in model_config["id2label"].items()}
         options = onnxruntime.SessionOptions()
         options.intra_op_num_threads = num_threads
         options.inter_op_num_threads = 1
         session = onnxruntime.InferenceSession(paths["model"], sess_options=options, providers=["CPUExecutionProvider"])
-        return cls(session, tokenizers.Tokenizer.from_file(paths["tokenizer"]), num_threads)
+        cls_id = model_config["cls_token_id"]
+        return cls(session, tokenizers.Tokenizer.from_file(paths["tokenizer"]), num_threads, id2label, cls_id,
+                   model_config.get("sep_token_id", model_config.get("eos_token_id", cls_id)))
+
+    def predict(self, words: tuple) -> PunctResult:
+        """Dấu, xác suất kết câu và kiểu chữ sau mỗi từ của `words` (từ không có token cuối: không dấu, chữ thường, p = 0)."""
+        text = " ".join(words)
+        encoding = self.tokenizer.encode(text, add_special_tokens=False)
+        ids = [self._cls_id] + list(encoding.ids) + [self._sep_id]
+        feeds = {"input_ids": np.array([ids], dtype=np.int64)}
+        if "attention_mask" in self._input_names:
+            feeds["attention_mask"] = np.ones((1, len(ids)), dtype=np.int64)
+        logits = self.session.run(None, feeds)[0][0, 1:-1].astype(np.float64)
+        shifted = logits - logits.max(-1, keepdims=True)
+        prob = np.exp(shifted)
+        prob /= prob.sum(-1, keepdims=True)
+        predicted = logits.argmax(-1)
+        p_sent = prob[:, self._sent_mask].sum(-1)
+        best_sent = [max(SENTENCE_MARKS, key=lambda m: float(prob[i, self._sent_columns[m]].sum())) for i in range(len(prob))]
+        ends, position = [], 0
+        for word in words:
+            position += len(word)
+            ends.append(position)
+            position += 1
+        at_end = {}
+        for (begin, finish), label, p, best in zip(encoding.offsets, predicted, p_sent, best_sent):
+            if finish > begin:
+                at_end[finish] = (self._marks[int(label)], self._cases[int(label)], float(p), best)
+        marks, p_end, cases, sent_marks = [], [], [], []
+        for finish in ends:
+            mark, case, p, best = at_end.get(finish, ("", "lower", 0.0, "."))
+            marks.append(mark)
+            cases.append(case)
+            p_end.append(p)
+            sent_marks.append(best)
+        return PunctResult(tuple(marks), tuple(p_end), tuple(cases), tuple(sent_marks))
 
 
 def missing_files(files_dir: str, required_files: list[str]) -> list[str]:

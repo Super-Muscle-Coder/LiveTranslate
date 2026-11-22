@@ -27,7 +27,9 @@ def test_runtime_error_on_load_is_retried_then_returns_500(tmp_path):
     assert state["calls"] == 2                                   # model_load_retries = 1: lần đầu + một lần thử lại
     events = h.log.of("pack_load_failed")
     assert len(events) == 2
-    assert events[0]["detail"].endswith(";RuntimeError") and "@" in events[0]["detail"]
+    pack_version, attempt, error = events[0]["detail"].split(";")
+    assert "@" in pack_version and attempt == "attempt=1/2" and error == "RuntimeError: out of memory while mapping model.bin"   # 2.6.0 (làm rõ 22/11)
+    assert events[1]["detail"].split(";")[1] == "attempt=2/2"
     assert h.log.of("pack_rejected") == []                          # tên cũ không còn dùng (2.6.0)
 
 
@@ -51,6 +53,7 @@ def test_zero_retries_means_one_attempt(tmp_path):
     h = Harness(tmp_path, config={"model_load_retries": 0})
     state = _fail_with(h, lambda: RuntimeError("x"), fail_times=99)
     assert h.begin([hop(VI_EN, h.pack("ok"))])[0] == 500 and state["calls"] == 1
+    assert h.log.of("pack_load_failed")[0]["detail"].split(";")[1] == "attempt=1/1"
 
 
 def test_long_error_message_is_cut_to_the_detail_limit(tmp_path):

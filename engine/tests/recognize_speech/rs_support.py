@@ -84,6 +84,35 @@ class FakeModel:
         return self.text_fn(len(samples) / 16000, n)
 
 
+class FakePunct:
+    """Mô hình dấu câu giả, tất định: `ends` = {từ: (dấu, p_end)} (từ không có trong bảng: không dấu, p_end 0); `upper` = tập từ có chữ hoa; ghi lại mọi lần gọi."""
+
+    def __init__(self, ends: dict | None = None, upper=(), delay_s: float = 0.0, clock=None, fail_on_call: int | None = None):
+        self.ends = dict(ends or {})
+        self.upper = set(upper)
+        self.delay_s = delay_s
+        self.clock = clock
+        self.fail_on_call = fail_on_call
+        self.calls: list[tuple] = []
+        self._lock = threading.Lock()
+
+    def predict(self, words):
+        with self._lock:
+            self.calls.append(tuple(words))
+            n = len(self.calls)
+        if self.clock is not None and self.delay_s:
+            self.clock.advance(self.delay_s)
+        if self.fail_on_call is not None and n == self.fail_on_call:
+            raise RuntimeError("punct exploded")
+        from workflows.recognize_speech.entities import PunctResult  # import lười: giữ rs_support chạy được trên cây 4.0.x (tạo golden)
+
+        marks = tuple(self.ends.get(w, ("", 0.0))[0] for w in words)
+        p_end = tuple(self.ends.get(w, ("", 0.0))[1] for w in words)
+        cases = tuple("Cap" if w in self.upper else "lower" for w in words)
+        sent = tuple(m if m and m in ".?!" else "." for m in marks)
+        return PunctResult(marks, p_end, cases, sent)
+
+
 class FakeVad:
     """VAD giả theo kịch bản: nói từ a đến b (ms). Báo 'đang nói' sau onset_ms, báo xong sau silence_ms im lặng."""
 
@@ -205,6 +234,7 @@ class Harness:
     cfg: dict = field(default_factory=dict)
     onset_ms: int = 300
     silence_ms: int = 450
+    punct_model: object = None
 
     def __post_init__(self):
         self.clock = FakeClock()
@@ -220,6 +250,7 @@ class Harness:
         self.vad_creations: list[tuple] = []
         self.punct_loads: list[tuple] = []
         self.punct_error: Exception | None = None
+        self.punct_model = self.punct_model or FakePunct()
         self.config = make_config(**{"accept_block_timeout_ms": 5000, **self.cfg})
         self.router = RecognizeSpeechRouter(
             self.config, self.log, self.partials.append, self.finals.append, self.failures.append,
@@ -235,7 +266,7 @@ class Harness:
         self.punct_loads.append((pack.pack_id, list(required_files), num_threads))
         if self.punct_error is not None:
             raise self.punct_error
-        return object()
+        return self.punct_model
 
     def _vad_factory(self, pack, required_files, config):
         self.vad_creations.append((pack.pack_id, list(required_files)))
