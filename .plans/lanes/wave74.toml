@@ -1,0 +1,19 @@
+# Wave 74 (local, one lane): B-019 (A2 gate runs on the real engine, dev sets, flag on; flag-off baseline = B-015v3; bench pins 2.7.0). Contract 2.7.0. Written 22/11/2026.
+# Open only after E-028 is audited and committed; needs a quiet machine for about 3 hours.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave74.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-019]
+title = "B-019: bench pins 2.7.0; replay 4 v5dev-*-longform-v3 sets with sentence_assembly off/on; longform-score; RAM, background CPU, log paths"
+allow = ["bench/**", "results/bench/b019_*", "results/bench/b019_*/**"]

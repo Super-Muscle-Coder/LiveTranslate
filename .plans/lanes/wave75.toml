@@ -1,0 +1,19 @@
+# Wave 75 (local, one lane): S-025 (A2 gate metrics from B-019 logs). Contract 2.7.0. Written 22/11/2026.
+# Open after B-019 is audited and committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave75.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-025]
+title = "S-025: text-level boundary F1, latency groups, fragmentation, clip chrF++ vs FLORES, flicker, punct p95; G1-G11 gate table"
+allow = ["scripts/punct_survey/**", "results/survey/s025_*", "results/survey/s025_*/**"]
