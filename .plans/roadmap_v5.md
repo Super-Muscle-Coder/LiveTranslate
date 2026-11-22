@@ -59,3 +59,7 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | U-018 ‖ B-018 (wave 70) | plan `.plans/ui/session024_plan.md`, `.plans/bench/session019_plan.md`; prompt `.reviews/prompts/ui/session024_opening_prompt.md`, `.reviews/prompts/bench/session019_opening_prompt.md`; soạn 22/11 |
 | U-018 ‖ B-018 (wave 70) | xong 22/11, audit đạt (`.reviews/audits/ui/audit_wave70.md`); gói `punct-horizon-small-1.0.0` ở `packs_v5`; ui 1623, bench 906 + 11; cần bổ sung khối checkpoint |
 | E-026 (wave 71) | plan `.plans/engine/session036_plan.md`, prompt `.reviews/prompts/engine/session036_opening_prompt.md`, soạn 22/11 |
+| E-026 (wave 71) | xong 22/11, audit đạt (`audit_engine_e026.md`); làm rõ hợp đồng 2.6.0 (detail sự kiện, bỏ khóa `punct=`); `requirements-nodeps.txt` (quy ước 16) |
+| E-027 (wave 72) | plan `.plans/engine/session037_plan.md`, prompt `.reviews/prompts/engine/session037_opening_prompt.md`, soạn 22/11. E-028 cũ (nối `translate_live`) đã gộp vào E-026 |
+| Chủ dự án chạy toàn bộ test engine sau E-026 | 22/11: 2659 passed + 6 skipped, 0 failed |
+| Giao diện 5.0 (quyết định 22/11) | hai chế độ sáng/tối cho toàn app; **4 màu thương hiệu**: đen (đen khói), trắng ngà, navy, lapis; không dùng vàng kim (chỉ thử trong tuner); khung phụ đề theo chế độ app (bỏ `subtitle_theme`, thêm `ui_theme` → hợp đồng 2.7.0); làm trong 5.0. Bản phác: https://claude.ai/artifact/NEvqvsDi9CWtKUpE1z8tug. Thiết kế chi tiết do phiên ui làm (tuner + kiểm tương phản) |

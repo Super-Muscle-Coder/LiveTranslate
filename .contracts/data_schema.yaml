@@ -151,6 +151,8 @@
 #            punctuation_score, longform_segment_length, longform_boundary_score, longform_score. [Clause C, SỬA] run_replay:
 #            run_manifest thêm bên dùng score_longform, thêm đầu vào longform_run_query (kiểu run_query) từ score_longform. Không đổi kiểu cũ, không mã lỗi mới.
 #   v2.5.0 — [Toàn tệp] Đi kèm api_contract 2.5.0 (begin_translation thêm 500 ERR_INTERNAL). Không đổi kiểu.
+#   v2.6.0 (làm rõ 22/11/2026, KHÔNG đổi số phiên bản) — định dạng detail của pack_load_failed, sentence_committed, punct_applied;
+#            session_start không thêm khóa punct.
 #   v2.6.0 — [Clause A, THÊM; Clause B, SỬA] Mở rộng (chủ dự án duyệt 22/11/2026, v5 A2, phương án A của E-025): ghép câu theo
 #            nghĩa khi chạy trực tiếp trong recognize_speech. pack_kind thêm 'punct'; engine_type thêm 'onnx_token_classifier';
 #            pack_file_layouts thêm onnx_token_classifier; log_event_names thêm commit.sentence_committed, commit.punct_applied,
@@ -596,6 +598,13 @@ clause_a_common:
     #     detail = kind của display_item ('source_partial' | 'source_final' | 'translation'), hoặc 'notice:<notice_code>' với thông báo.
     #   ui.ui_rendered: count = seq trong render_ack (xác nhận dồn); peer_wall_ms = rendered_wall_ms; client_id của giao diện; session_id của render_ack.
     #   machine.diagnostics_exported: count = files_included; detail = 'bytes=<size_bytes>'. Không có tên tệp hay đường dẫn.
+    # Làm rõ 22/11/2026 (KHÔNG đổi số phiên bản) cho ba sự kiện mới của 2.6.0:
+    #   pack.pack_load_failed: lỗi nạp mô hình KHÔNG do gói hỏng (translate_text, recognize_speech); detail =
+    #     '<pack_id>@<version>;attempt=<n>/<m>;<Loại lỗi>: <thông điệp>' cắt theo giới hạn độ dài detail của event_log.
+    #   commit.sentence_committed: segment_id; stream_ms = end_stream_ms của câu; value_ms = từ từ cuối của câu tới lúc chốt
+    #     (đồng hồ đơn điệu); detail = 'reason=<model|pause|cap|flush>;words=<n>;segments=<m>;lookahead=<k>;mark=<. ? ! ,|none>'.
+    #   commit.punct_applied: mỗi lần chạy mô hình dấu câu; value_ms = thời gian chạy; count = số từ trong cửa sổ; detail = 'lane=<lane_id>'.
+    #   session_start KHÔNG thêm khóa mới; gói punct đang dùng được ghi bằng sự kiện pack_loaded của recognize_speech.
     log_event_names:
       value:
         session: [session_start, session_end, session_error, clock_offset_estimated, lane_switched]

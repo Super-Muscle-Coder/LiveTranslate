@@ -1,0 +1,18 @@
+# Wave 72 (local, one lane): E-027 (sentence assembly in recognize_speech behind sentence_assembly flag; E-026 leftovers). Contract 2.6.0 (+ clarification 22/11). Written 22/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave72.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-027]
+title = "E-027: word ledger + meaning-based sentence assembly in recognize_speech (flag); requirements-nodeps.txt; pack_load_failed detail"
+allow = ["engine/**", "results/engine/e027_*", "results/engine/e027_*/**"]
