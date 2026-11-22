@@ -1,0 +1,30 @@
+{
+  "source_dir": "E:\\LiveTranslate_models\\punct_horizon_small",
+  "output_dir": "E:\\LiveTranslate_models\\packs_v5",
+  "pack_id": "punct-horizon-small",
+  "version": "1.0.0",
+  "kind": "punct",
+  "languages": [
+    "vi",
+    "en",
+    "ru",
+    "de"
+  ],
+  "directions": [],
+  "engine_type": "onnx_token_classifier",
+  "commit_mode": null,
+  "needs_punctuation": false,
+  "min_tier": "below_minimum",
+  "recommended_threads": 1,
+  "min_engine_version": "0.1.0",
+  "license": {
+    "name": "Apache-2.0",
+    "attribution_text": "Horizon-Labs/multilingual-punctuation-truecase-small (Apache-2.0), fine-tuned from mmBERT-small (MIT, Johns Hopkins University CLSP). int8 ONNX. See NOTICE.",
+    "license_text_file": "E:\\LiveTranslate\\results\\survey\\licenses\\punct_horizon_small\\2026-11-21\\LICENSE",
+    "upstream_url": "https://huggingface.co/Horizon-Labs/multilingual-punctuation-truecase-small",
+    "upstream_revision": "main (sha256 model_quantized.onnx a732af171c17413f709d2a37550353cb92d0f07412fc5b7ed0cf7e34efa1ec57)"
+  },
+  "glossary_source_file": null,
+  "convert_from": "none",
+  "quantization": "int8"
+}

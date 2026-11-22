@@ -79,8 +79,8 @@ export const MANAGE_PACKS_UI_CONFIGS = {
   sizeFractionDigits: 1,
   arrow: '→',
   separator: ', ',
-  kindOrder: ['vad', 'asr', 'mt'] as readonly string[],
-  kindTexts: { vad: 'packs.kind.vad', asr: 'packs.kind.asr', mt: 'packs.kind.mt' } as Record<string, TextKey>,
+  kindOrder: ['vad', 'asr', 'mt', 'punct'] as readonly string[],
+  kindTexts: { vad: 'packs.kind.vad', asr: 'packs.kind.asr', mt: 'packs.kind.mt', punct: 'packs.kind.punct' } as Record<string, TextKey>,
   integrityTexts: {
     ok: { text: 'packs.integrity.ok', tone: 'ok' },
     not_verified: { text: 'packs.integrity.not_verified', tone: 'neutral' },

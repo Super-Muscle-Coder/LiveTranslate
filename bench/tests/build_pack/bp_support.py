@@ -174,3 +174,24 @@ def sub(tmp: Path, name: str) -> Path:
     path = tmp / name
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def make_punct_source(tmp: Path, *, notice: bool = True) -> Path:
+    """Nguồn punct giả: bố cục kho HF (onnx/model_quantized.onnx + onnx/model.onnx, tokenizer.json, config.json)."""
+    src = tmp / "src_punct"
+    (src / "onnx").mkdir(parents=True, exist_ok=True)
+    (src / "onnx" / "model_quantized.onnx").write_bytes(b"punct-int8" * 40)
+    (src / "onnx" / "model.onnx").write_bytes(b"punct-fp32" * 40)
+    (src / "tokenizer.json").write_bytes(b"{}")
+    (src / "config.json").write_bytes(b'{"id2label": {}}')
+    (src / "tokenizer_config.json").write_bytes(b"{}")
+    if notice:
+        (src / "NOTICE").write_bytes(b"notice")
+    return src
+
+
+def punct_order(tmp: Path, **over) -> dict:
+    fields = dict(source_dir=str(make_punct_source(tmp)), kind="punct", languages=["vi", "en"],
+                  engine_type="onnx_token_classifier")
+    fields.update(over)
+    return base_order(tmp, **fields)

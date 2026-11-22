@@ -128,6 +128,7 @@ class EngineTypeSpec:
     role_files: tuple[RoleFile, ...]
     ct2: Ct2Layout | None
     required_files: tuple[str, ...]
+    extra_files: tuple[str, ...] = ()  # tệp nguồn phải có và đi kèm gói, ngoài bố cục bắt buộc (vd. NOTICE)
 
 
 @dataclass(frozen=True)
@@ -178,6 +179,7 @@ class BuildPackConfig:
                     options_file=ct2["options_file"],
                 ),
                 required_files=tuple(layouts[name]["required_files"]),
+                extra_files=tuple(spec.get("extra_files", ())),
             )
         return cls(
             manifest_version=raw["manifest_version"],

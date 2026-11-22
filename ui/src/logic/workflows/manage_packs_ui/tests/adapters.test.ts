@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
 import { MANAGE_PACKS_UI_CONFIGS as CFG } from '../configs'
-import { MT, build, checkReport, importResult, installedPack, licenseEntry } from './support'
+import { MT, PUNCT, build, checkReport, importResult, installedPack, licenseEntry } from './support'
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -16,10 +16,16 @@ describe('listPacks', () => {
     expect(t.http.calls[0]).toMatchObject({ method: 'GET', path: '/packs', query: null, body: null, timeoutMs: 10000 })
   })
 
+  it('a punct pack (engine onnx_token_classifier, no directions) is accepted as it is', async () => {
+    const r = await build(() => ok([PUNCT])).adapters.listPacks()
+    expect(r).toEqual({ kind: 'ok', label: 200, data: [PUNCT] })
+  })
+
   it.each([
     ['missing field', (p: Record<string, unknown>) => delete p.integrity],
     ['integrity outside the list', (p: Record<string, unknown>) => (p.integrity = 'fine')],
     ['kind outside the list', (p: Record<string, unknown>) => (p.kind = 'tts')],
+    ['engine_type outside the list', (p: Record<string, unknown>) => (p.engine_type = 'onnx_other')],
     ['size not an integer', (p: Record<string, unknown>) => (p.size_bytes = 1.5)],
     ['language not ISO 639-1', (p: Record<string, unknown>) => (p.languages = ['vie'])],
     ['bundled null', (p: Record<string, unknown>) => (p.bundled = null)],

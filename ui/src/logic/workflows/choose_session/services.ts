@@ -2,8 +2,8 @@
 // workflow: choose_session
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-20#C002
-// last_updated_at: 2026-11-20T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-22#U018
+// last_updated_at: 2026-11-22T08:27:40+07:00
 //
 // EXPERIENCES:
 //   - id: choose_session-EXP-001
@@ -38,6 +38,13 @@
 //       Whether a session is running is read from GET /session/current at prepare(), from POST /session/start and /stop,
 //       and from the frame stream (session_ready, source_ended, recognition_failed, translation_failed); a session ended
 //       by the engine therefore turns the set-up page back to "can start" without a reload.
+//   - id: choose_session-EXP-U018
+//     content: >
+//       U-018 (22/11/2026, contract 2.6.0): PackKind gained 'punct' and EngineType 'onnx_token_classifier' in entities.ts (conformance test
+//       against the YAML). Services and adapters did not change: languages still come only from GET /packs/languages, never computed
+//       from the pack list here. Keeping punct packs out of speech_languages / reachable is the engine's job (E-026); this workflow
+//       would show whatever the engine answers. Proof: results/ui/u018_report.md.
+//
 //   - id: choose_session-EXP-U006b
 //     content: >
 //       U-006b A3: the subtitles-only direction label keeps the capital of the language name ("Chỉ phụ đề: Tiếng Anh"), as every other sentence does. The ERR_PACK_MISSING sentence no longer sends the person to import a pack (that page is hidden).
@@ -122,6 +129,14 @@
 //     result: >
 //       As stated in the claim text above.
 //     recorded_at: 2026-10-26
+//   - claim: >
+//       [choose_session-EV-U018]
+//       U-018: the enum extension keeps contract_conformance green against the 2.6.0 YAML (pack_kind, engine_type); no change of behaviour.
+//     how: >
+//       `npm test` in ui/ (whole suite, once), then a bite: 'punct' removed from PACK_KINDS in manage_packs_ui/adapters.ts, restored after.
+//     result: >
+//       98 files, 1623 tests passed (1620 before U-018 + 3 new), exit 0. With the bite the 2 new punct tests (adapter, services) failed.
+//     recorded_at: 2026-11-22T08:27:40+07:00
 // NOTES:
 //   - content: >
 //       GET /session/current is also called by connect_engine (U-001); the I1 table listed it only there.

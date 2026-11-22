@@ -33,6 +33,7 @@ export const MT = installedPack({
   size_bytes: 1500,
 })
 export const VAD = installedPack({ pack_id: 'vad-silero', kind: 'vad', languages: [], engine_type: 'silero_vad', size_bytes: 2_000_000 })
+export const PUNCT = installedPack({ pack_id: 'punct-en', kind: 'punct', languages: ['en'], directions: [], engine_type: 'onnx_token_classifier', size_bytes: 3_000_000 })
 
 export const importResult = (over: Record<string, unknown> = {}) => ({
   pack_id: 'asr-vi',

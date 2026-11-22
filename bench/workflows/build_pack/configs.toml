@@ -30,7 +30,7 @@ windows_reserved_names = [
 ]
 
 # Tập giá trị enum của hợp đồng (data_schema: pack_kind, commit_mode, tier_name, pack_build_order).
-pack_kinds = ["vad", "asr", "mt"]
+pack_kinds = ["vad", "asr", "mt", "punct"]
 commit_modes = ["streaming", "segment_redecode", "final_only"]
 tier_names = ["below_minimum", "minimum", "recommended"]
 convert_from_values = ["none", "ctranslate2_from_hf"]
@@ -47,6 +47,7 @@ quantized_marker = ".int8."
 vad = ["silero_vad"]
 asr = ["sherpa_offline_transducer", "sherpa_streaming"]
 mt = ["ct2_seq2seq"]
+punct = ["onnx_token_classifier"]
 
 # Cách chọn tệp nguồn cho bố cục của từng engine_type (tên đích theo shared_values.pack_file_layouts).
 # role_files: mỗi vai tìm tệp khớp `pattern` trong source_dir, đổi tên thành `target`.
@@ -86,3 +87,10 @@ pair_vocabulary_patterns = ["source_vocabulary.*", "target_vocabulary.*"]
 sentencepiece_pair = ["source.spm", "target.spm"]
 sentencepiece_single = "spiece.model"
 options_file = "ct2_options.json"
+
+# onnx_token_classifier (gói punct, hợp đồng 2.6.0): model.onnx lấy từ onnx/model_quantized.onnx của kho nguồn (pattern có thư mục con,
+# tên đích theo luật tên chuẩn); tokenizer.json và config.json giữ nguyên tên; NOTICE (thông báo bản quyền mô hình gốc) đi kèm gói.
+[engine_types.onnx_token_classifier]
+plain_files = ["tokenizer.json", "config.json"]
+extra_files = ["NOTICE"]
+role_files = [{ target = "model.onnx", pattern = "onnx/model_quantized.onnx" }]

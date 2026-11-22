@@ -15,7 +15,7 @@
 #
 # NOTES: []
 # ===WCA-CHECKPOINT-END===
-# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (2.3.0). Không thêm, không bớt.
+# Bản sao nguyên văn clause_a_common.shared_values của .contracts/data_schema.yaml (2.6.0). Không thêm, không bớt.
 log_schema_version = 1
 max_lanes = 3
 
@@ -37,14 +37,17 @@ required_files = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
 [pack_file_layouts.ct2_seq2seq]
 required_files = ["model.bin", "config.json", "source.spm", "target.spm", "ct2_options.json"]
 
+[pack_file_layouts.onnx_token_classifier]
+required_files = ["model.onnx", "tokenizer.json", "config.json"]
+
 [log_event_names]
 session = ["session_start", "session_end", "session_error", "clock_offset_estimated", "lane_switched"]
 machine = ["hardware_inspected", "calibration_run", "tier_chosen", "diagnostics_exported"]
-pack = ["pack_verified", "pack_imported", "pack_rejected", "pack_removed", "pack_loaded"]
+pack = ["pack_verified", "pack_imported", "pack_rejected", "pack_removed", "pack_loaded", "pack_load_failed"]
 capture = ["device_opened", "device_lost", "device_recovered", "chunk_dropped", "source_ended"]
 vad = ["speech_start", "speech_end", "forced_cut"]
 asr = ["partial_emitted", "final_emitted"]
-commit = ["partial_revised"]
+commit = ["partial_revised", "sentence_committed", "punct_applied"]
 mt = ["translate_done", "placeholder_broken", "fallback_model_switched"]
 publish = ["message_sent", "queue_replaced"]
 ui = ["ui_rendered"]

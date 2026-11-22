@@ -2,8 +2,8 @@
 // workflow: manage_packs_ui
 // clause: external
 // component: services
-// last_updated_by: coding-agent@2026-11-20#C002
-// last_updated_at: 2026-11-20T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-22#U018
+// last_updated_at: 2026-11-22T08:27:40+07:00
 //
 // EXPERIENCES:
 //   - id: manage_packs_ui-EXP-001
@@ -33,6 +33,12 @@
 //       port (NativeDialogsPort) that Main wires (R2). Closing the dialog is an ok result with view null: the screen goes
 //       back quietly (no alert, no list re-read). The busy guard covers the dialog too. Result text and errors are the
 //       upload's (the `import` table in Configs repeats the upload sentences and adds 404 for a path that is gone).
+//   - id: manage_packs_ui-EXP-U018
+//     content: >
+//       U-018 (22/11/2026, contract 2.6.0): PackKind gained 'punct' and EngineType 'onnx_token_classifier' (entities.ts; the adapter
+//       lists PACK_KINDS / ENGINE_TYPES; Configs kindOrder puts punct last and kindTexts maps it to packs.kind.punct, "Dấu câu" /
+//       "Punctuation"). Services did not change: a punct pack has empty directions and shows like any other row. An unknown kind or
+//       engine_type is still a contract violation. Proof: results/ui/u018_report.md.
 //   - id: manage_packs_ui-EXP-U007b
 //     content: >
 //       U-007b: every sentence is a dictionary key (packs.*) read through messages.text() with {placeholders}; language names come from the translator;
@@ -84,6 +90,14 @@
 //     result: >
 //       As stated in the claim text above.
 //     recorded_at: unknown
+//   - claim: >
+//       [manage_packs_ui-EV-U018]
+//       U-018: a punct pack (engine onnx_token_classifier, no directions) is read by listPacks, shown with its kind label, sorted after mt; an engine_type outside the list is a contract violation.
+//     how: >
+//       `npm test` in ui/ (whole suite, once), then a bite: 'punct' removed from PACK_KINDS in manage_packs_ui/adapters.ts, restored after.
+//     result: >
+//       98 files, 1623 tests passed (1620 before U-018 + 3 new), exit 0. With the bite the 2 new punct tests (adapter, services) failed.
+//     recorded_at: 2026-11-22T08:27:40+07:00
 //
 // NOTES:
 //   - content: >

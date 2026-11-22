@@ -227,6 +227,7 @@ export const TEXTS_EN: Record<TextKey, string> = {
   "packs.kind.vad": "Speech detection",
   "packs.kind.asr": "Speech recognition",
   "packs.kind.mt": "Translation",
+  "packs.kind.punct": "Punctuation",
   "packs.integrity.ok": "Intact",
   "packs.integrity.not_verified": "Not checked",
   "packs.integrity.failed": "Damaged",

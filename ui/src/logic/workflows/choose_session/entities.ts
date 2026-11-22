@@ -10,8 +10,8 @@ export type Direction = {
 
 // Realises data_schema `tier_name`, `pack_kind`, `engine_type`.
 export type TierName = 'below_minimum' | 'minimum' | 'recommended'
-export type PackKind = 'vad' | 'asr' | 'mt'
-export type EngineType = 'silero_vad' | 'sherpa_offline_transducer' | 'sherpa_streaming' | 'ct2_seq2seq'
+export type PackKind = 'vad' | 'asr' | 'mt' | 'punct'
+export type EngineType = 'silero_vad' | 'sherpa_offline_transducer' | 'sherpa_streaming' | 'ct2_seq2seq' | 'onnx_token_classifier'
 
 // Realises data_schema `audio_device`.
 export type AudioDevice = {

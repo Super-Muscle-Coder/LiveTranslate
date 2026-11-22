@@ -2,8 +2,8 @@
 # workflow: build_pack
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-11-20#C-004
-# last_updated_at: 2026-11-20T11:40:00+07:00
+# last_updated_by: coding-agent@2026-11-22#B-018
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: build_pack-EXP-001
@@ -26,6 +26,15 @@
 #       SentencePiece khác nhau); loại khác giữ shim một tệp SentencePiece. Dựng lại từ nguồn cho zip trùng byte
 #       với gói B-014 (mt-opus-en-ru, mt-opus-ru-en) và mt-envit5-1.0.0. Nguồn Marian cần thêm ct2_options.json vào
 #       bản sao nguồn (repo HF không có).
+#
+#   - id: build_pack-EXP-004
+#     content: >
+#       Gói punct (hợp đồng 2.6.0, B-018): kind 'punct' + engine_type 'onnx_token_classifier'. Ràng buộc ở _check_order: languages không rỗng,
+#       directions rỗng, commit_mode null, needs_punctuation false, convert_from 'none' (glossary đã bị chặn cho kind khác mt); sai thì 400
+#       ERR_VALIDATION. role_files.pattern nay có thể chứa thư mục con (onnx/model_quantized.onnx -> model.onnx). Khóa cấu hình mới tùy chọn
+#       extra_files (EngineTypeSpec.extra_files): tệp nguồn phải có và đi kèm gói ngoài bố cục bắt buộc (NOTICE); không đặt vào plain_files vì test hợp đồng
+#       đòi role+plain == required_files. Hợp đồng 2.6.0 cũng đổi shared_values.log_event_names (pack_load_failed, sentence_committed, punct_applied):
+#       bản sao ở bench/configs/shared_values.toml phải đồng bộ, test nguyên văn bắt lệch.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -58,6 +67,15 @@
 #       tests/build_pack: 142 passed. contract + build_pack: 228 passed. Cả bộ bench: 861 passed, 11 skipped. Phép cắn (23/10): M1 2 đỏ, M2 40 đỏ,
 #       M3 2 đỏ, M4 1 đỏ, M5 6 đỏ (5 là test chéo engine); khôi phục xong lại xanh.
 #     recorded_at: 2026-11-20T11:40:00+07:00
+#   - claim: >
+#       B-018: build-pack dựng gói punct-horizon-small-1.0.0; test xanh (cập nhật 22/11/2026, thay số 228 của 20/11).
+#     how: >
+#       bench\.venv\Scripts\python bench\main.py build-pack --input bench\orders\punct-horizon-small.json (hai lần); kiểm ngoài engine bằng onnxruntime ở scripts\survey\.venv
+#       (logits model.onnx của gói so với onnx/model_quantized.onnx nguồn, 3 câu vi/en/ru); pytest bench\tests\contract bench\tests\build_pack; pytest bench\tests.
+#     result: >
+#       sha256 zip b13657af5d95294a6657ba8a12995b78368188d64656fbb5f54ebfe1e5a55caf (273897506 B, hai lần trùng); logits trùng từng bit; contract + build_pack:
+#       247 passed (x3); cả bộ bench 906 passed, 11 skipped (x3). Phép cắn: bỏ ràng buộc directions rỗng -> 1 test đỏ.
+#     recorded_at: 2026-11-22T12:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -124,6 +142,7 @@ from .entities import (
 KIND_VAD = "vad"
 KIND_ASR = "asr"
 KIND_MT = "mt"
+KIND_PUNCT = "punct"
 CONVERT_CT2_FROM_HF = "ctranslate2_from_hf"
 QUANTIZATION_INT8 = "int8"
 CT2_DIR_NAME = "ct2"
@@ -187,6 +206,11 @@ class BuildPackService:
         if order.kind == KIND_VAD:
             if languages or directions or order.commit_mode is not None:
                 raise OrderInvalid("vad pack must have no languages, directions or commit_mode", "kind")
+        elif order.kind == KIND_PUNCT:
+            if (not languages or directions or order.commit_mode is not None or order.needs_punctuation
+                    or order.convert_from != "none"):
+                raise OrderInvalid("punct pack needs languages, no directions, no commit_mode, needs_punctuation false "
+                                   "and convert_from none", "kind")
         elif order.kind == KIND_ASR:
             if not languages or directions or order.commit_mode is None:
                 raise OrderInvalid("asr pack needs languages and commit_mode and no directions", "kind")
@@ -249,9 +273,11 @@ class BuildPackService:
                            placed: set[str]) -> None:
         spec = self._c.engine_types[order.engine_type]
         for role in spec.role_files:
-            chosen = self._pick(role, self._files.list_matching(source, role.pattern), order.quantization)
-            self._put(pack_dir, role.target, placed, source=os.path.join(source, chosen))
-        for name in spec.plain_files:
+            sub, _, pattern = role.pattern.rpartition("/")  # pattern có thể nằm trong thư mục con của nguồn
+            folder = os.path.join(source, *sub.split("/")) if sub else source
+            chosen = self._pick(role, self._files.list_matching(folder, pattern), order.quantization)
+            self._put(pack_dir, role.target, placed, source=os.path.join(folder, chosen))
+        for name in (*spec.plain_files, *spec.extra_files):
             self._put(pack_dir, name, placed, source=self._require_file(os.path.join(source, name), name))
         if spec.ct2 is not None:
             self._place_ct2(order, spec, source, pack_dir, work, placed)

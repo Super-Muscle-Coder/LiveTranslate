@@ -225,6 +225,7 @@ export const TEXTS_VI = {
   "packs.kind.vad": "Phát hiện giọng nói",
   "packs.kind.asr": "Nhận dạng giọng nói",
   "packs.kind.mt": "Dịch",
+  "packs.kind.punct": "Dấu câu",
   "packs.integrity.ok": "Toàn vẹn",
   "packs.integrity.not_verified": "Chưa kiểm",
   "packs.integrity.failed": "Hỏng",

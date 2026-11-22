@@ -29,8 +29,8 @@ import type {
 } from './entities'
 
 const TIERS: readonly TierName[] = ['below_minimum', 'minimum', 'recommended']
-const PACK_KINDS: readonly PackKind[] = ['vad', 'asr', 'mt']
-const ENGINE_TYPES: readonly EngineType[] = ['silero_vad', 'sherpa_offline_transducer', 'sherpa_streaming', 'ct2_seq2seq']
+const PACK_KINDS: readonly PackKind[] = ['vad', 'asr', 'mt', 'punct']
+const ENGINE_TYPES: readonly EngineType[] = ['silero_vad', 'sherpa_offline_transducer', 'sherpa_streaming', 'ct2_seq2seq', 'onnx_token_classifier']
 const INTEGRITY = ['ok', 'not_verified', 'failed'] as const
 
 const TAG = 'manage_packs_ui'

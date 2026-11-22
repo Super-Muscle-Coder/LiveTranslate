@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MESSAGES, errorBody, labelled, ok, unreachable } from '../../../shared/tests/fakes'
 import type { UploadProgressView } from '../entities'
 import { MANAGE_PACKS_UI_CONFIGS as CFG } from '../configs'
-import { MT, VAD, build, checkReport, file, importResult, installedPack, licenseEntry } from './support'
+import { MT, PUNCT, VAD, build, checkReport, file, importResult, installedPack, licenseEntry } from './support'
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -36,6 +36,15 @@ describe('list', () => {
   it('a damaged pack and a pack not checked yet are worded differently', async () => {
     const r = await build(() => ok([installedPack({ integrity: 'failed' }), installedPack({ pack_id: 'b', integrity: 'not_verified' })])).routers.list()
     expect(r.kind === 'ok' && r.view.rows.map((x) => x.integrityTone)).toEqual(['danger', 'neutral'])
+  })
+
+  it('a punct pack gets its kind label, comes after mt, and shows with no directions', async () => {
+    const r = await build(() => ok([PUNCT, MT, VAD])).routers.list()
+    expect(r.kind).toBe('ok')
+    if (r.kind !== 'ok') return
+    expect(r.view.rows.map((x) => x.packId)).toEqual(['vad-silero', 'mt-envit5', 'punct-en'])
+    expect(r.view.rows[2]?.kindText).toBe(MESSAGES.text('packs.kind.punct'))
+    expect(CFG.kindTexts.punct).toBe('packs.kind.punct')
   })
 
   it('every kind of CallResult maps to its ViewResult', async () => {
