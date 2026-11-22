@@ -16,3 +16,7 @@ orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "C
 [lanes.E-027]
 title = "E-027: word ledger + meaning-based sentence assembly in recognize_speech (flag); requirements-nodeps.txt; pack_load_failed detail"
 allow = ["engine/**", "results/engine/e027_*", "results/engine/e027_*/**"]
+
+[lanes.U-019]
+title = "U-019 phase A: two-mode (light/dark) tuner with 4 brand colours, references, contrast, language colours; no ui/src change"
+allow = ["results/ui/u019_*", "results/ui/u019_*/**", "results/ui/u019a_*"]
