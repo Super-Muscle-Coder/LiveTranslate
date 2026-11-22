@@ -54,4 +54,6 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | Hợp đồng 2.6.0 | soạn 22/11 (phương án A: gói punct, onnx_token_classifier, punct_pack, sự kiện mới, cờ sentence_assembly, begin_recognition 500); chờ chủ dự án duyệt |
 | Khóa A2 | khóa 22/11 (`.plans/v5/lock_a2_v5.md`) |
 | D-7 (mới) | engine có thể bị đẩy sang lõi E trên CPU lai, mô hình chậm 2,6×: kiểm `process_qos` trước 5.0.0 |
-| Thứ tự tiếp | U-019 (ui nhận enum mới) ‖ B-018 (build_pack gói punct `horizon_small`) → E-026 (gói punct trong manage_packs + nạp onnxruntime, thêm `requirements`) → E-027 (sổ từ + ghép câu trong recognize_speech) → E-028 (translate_live, cờ, sự kiện) → B-019/S-025 đo A2 → bộ test → bộ cài 5.0.0 |
+| Thứ tự tiếp | U-018 (ui nhận enum mới) ‖ B-018 (build_pack gói punct `horizon_small`) → E-026 (gói punct trong manage_packs + nạp onnxruntime, thêm `requirements`) → E-027 (sổ từ + ghép câu trong recognize_speech) → E-028 (translate_live, cờ, sự kiện) → B-019/S-025 đo A2 → bộ test → bộ cài 5.0.0 |
+| Hợp đồng 2.6.0 + thư viện onnxruntime/tokenizers | chủ dự án duyệt 22/11 |
+| U-018 ‖ B-018 (wave 70) | plan `.plans/ui/session024_plan.md`, `.plans/bench/session019_plan.md`; prompt `.reviews/prompts/ui/session024_opening_prompt.md`, `.reviews/prompts/bench/session019_opening_prompt.md`; soạn 22/11 |

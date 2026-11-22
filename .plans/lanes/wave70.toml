@@ -1,0 +1,22 @@
+# Wave 70 (local, two lanes): U-018 (ui accepts punct / onnx_token_classifier) ‖ B-018 (build_pack punct, punct-horizon-small pack). Contract 2.6.0. Written 22/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave70.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-018]
+title = "U-018: ui accepts pack_kind punct / engine_type onnx_token_classifier; kind label; punct never adds session languages"
+allow = ["ui/**", "results/ui/u018_*", "results/ui/u018_*/**"]
+
+[lanes.B-018]
+title = "B-018: build_pack punct kind + onnx_token_classifier layout; shared_values copy; contract pins 2.6.0; build punct-horizon-small-1.0.0"
+allow = ["bench/**", "results/bench/b018_*", "results/bench/b018_*/**"]
