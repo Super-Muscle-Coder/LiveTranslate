@@ -158,8 +158,19 @@ def pack_info(files_dir, *, kind, engine_type, commit_mode=None, needs_punctuati
     }
 
 
+def make_punct_dir(root: Path, files: tuple[str, ...] | None = None) -> Path:
+    """Thư mục gói dấu câu với đủ tệp bắt buộc của onnx_token_classifier (nội dung giả); files để bớt/thêm tệp."""
+    directory = root / "punct_pack"
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in files if files is not None else shared_toml()["pack_file_layouts"]["onnx_token_classifier"]["required_files"]:
+        (directory / name).write_bytes(b"x")
+    return directory
+
+
 def begin_payload(root: Path, *, language="vi", needs_punctuation=False, commit_mode="segment_redecode",
-                  partials=True, pmin=300, pmax=800, log_text=False, asr_threads=2, session_id=SESSION_ID, lane_id=1) -> dict:
+                  partials=True, pmin=300, pmax=800, log_text=False, asr_threads=2, session_id=SESSION_ID, lane_id=1,
+                  punct=None) -> dict:
+    """punct: None -> punct_pack null; dict -> ghi đè trường của pack_runtime_info của gói punct (languages mặc định (language,))."""
     vad_dir, asr_dir = make_pack_dirs(root)
     return {
         "session_id": session_id,
@@ -168,6 +179,8 @@ def begin_payload(root: Path, *, language="vi", needs_punctuation=False, commit_
         "vad_pack": pack_info(vad_dir, kind="vad", engine_type="silero_vad", pack_id="vad"),
         "asr_pack": pack_info(asr_dir, kind="asr", engine_type="sherpa_offline_transducer", commit_mode=commit_mode,
                               needs_punctuation=needs_punctuation, languages=(language, "xx")),
+        "punct_pack": None if punct is None else {**pack_info(make_punct_dir(root), kind="punct", engine_type="onnx_token_classifier",
+                                                              languages=(language,), pack_id="punct"), **punct},
         "tuning": {"asr_threads": asr_threads, "mt_threads": 1, "partials_enabled": partials,
                    "partial_interval_min_ms": pmin, "partial_interval_max_ms": pmax},
         "log_text": log_text,
@@ -205,15 +218,24 @@ class Harness:
         self.vad = FakeVad(self.script, self.onset_ms, self.silence_ms)
         self.model_loads: list[tuple] = []
         self.vad_creations: list[tuple] = []
+        self.punct_loads: list[tuple] = []
+        self.punct_error: Exception | None = None
         self.config = make_config(**{"accept_block_timeout_ms": 5000, **self.cfg})
         self.router = RecognizeSpeechRouter(
             self.config, self.log, self.partials.append, self.finals.append, self.failures.append,
             model_factory=self._model_factory, vad_factory=self._vad_factory, clock=self.clock,
+            punct_factory=self._punct_factory,
         )
 
     def _model_factory(self, pack, required_files, num_threads, config):
         self.model_loads.append((pack.pack_id, list(required_files), num_threads))
         return self.model
+
+    def _punct_factory(self, pack, required_files, num_threads, config):
+        self.punct_loads.append((pack.pack_id, list(required_files), num_threads))
+        if self.punct_error is not None:
+            raise self.punct_error
+        return object()
 
     def _vad_factory(self, pack, required_files, config):
         self.vad_creations.append((pack.pack_id, list(required_files)))

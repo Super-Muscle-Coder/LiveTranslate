@@ -10,7 +10,7 @@ BYTES_PER_SAMPLE = {"int16_le": 2}
 
 # Khóa đúng như object_keys của hợp đồng (data_schema).
 AUDIO_CHUNK_KEYS = ("session_id", "seq", "stream_ms", "pcm")
-RECOGNITION_BEGIN_KEYS = ("session_id", "lane_id", "language", "vad_pack", "asr_pack", "tuning", "log_text")
+RECOGNITION_BEGIN_KEYS = ("session_id", "lane_id", "language", "vad_pack", "asr_pack", "punct_pack", "tuning", "log_text")
 RECOGNITION_END_KEYS = ("session_id", "lane_id")
 LANE_GATE_KEYS = ("session_id", "active_lane_id")
 PACK_RUNTIME_INFO_KEYS = (
@@ -29,12 +29,14 @@ FINAL_SEGMENT_KEYS = (
 )
 RECOGNITION_FAILURE_KEYS = ("session_id", "detail", "stream_ms")
 
-PACK_KINDS = ("vad", "asr", "mt")
-ENGINE_TYPES = ("silero_vad", "sherpa_offline_transducer", "sherpa_streaming", "ct2_seq2seq")
+PACK_KINDS = ("vad", "asr", "mt", "punct")
+ENGINE_TYPES = ("silero_vad", "sherpa_offline_transducer", "sherpa_streaming", "ct2_seq2seq", "onnx_token_classifier")
 COMMIT_MODES = ("streaming", "segment_redecode", "final_only")
 
 KIND_VAD = "vad"
 KIND_ASR = "asr"
+KIND_PUNCT = "punct"
+ENGINE_ONNX_TOKEN_CLASSIFIER = "onnx_token_classifier"
 ENGINE_SILERO_VAD = "silero_vad"
 # Loại mô hình nhận dạng mà engine này có adapter (thêm loại mới = thêm adapter).
 SUPPORTED_ASR_ENGINES = ("sherpa_offline_transducer",)
@@ -70,6 +72,7 @@ class RecognizeSpeechConfig:
     # Giá trị nội bộ (configs.toml).
     session_id_pattern: str
     model_cache_max: int
+    punct_model_cache_max: int
     audio_queue_max_chunks: int
     accept_block_timeout_ms: int
     queue_poll_ms: int
@@ -161,6 +164,7 @@ class RecognitionBegin:
     language: str
     vad_pack: PackRuntimeInfo
     asr_pack: PackRuntimeInfo
+    punct_pack: PackRuntimeInfo | None
     tuning: SessionTuning
     log_text: bool
 

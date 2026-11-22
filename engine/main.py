@@ -2,8 +2,8 @@
 # workflow: main
 # clause: clause_b_engine
 # component: main
-# last_updated_by: coding-agent@2026-11-09#E018
-# last_updated_at: 2026-11-09T21:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E026
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: main-EXP-E014b
@@ -80,6 +80,17 @@
 #       Mốc đầu (trước khi sửa): 24 failed, 2163 passed, 48 skipped. Sau: 17 failed, 2224 passed, 48 skipped, ba lần như nhau. 17 đỏ = test hợp đồng của
 #       translate_live (6), publish_subtitles (3), manage_packs (3), manage_settings (2), export_diagnostics (1), contract_config (1), web/contract_coverage (1).
 #     recorded_at: 2026-11-04T18:00:00+07:00
+#
+#   - claim: >
+#       E-026: Main đọc environment_config.sentence_assembly (+ biến môi trường ghi đè) qua resolve_sentence_assembly và trao cho TranslateLiveConfig
+#       ở cả ba chỗ dựng (build_pipeline_routers, build_text_translation_router, replay-web).
+#     how: >
+#       tests\main est_main_sentence_assembly.py (14 test).
+#     result: >
+#       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
+#       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
+#       results/engine/e026_pytest_20261122_090424.log
+#     recorded_at: 2026-11-22T12:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -208,6 +219,11 @@
 #   - content: >
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
 #     written_at: 2026-11-05
+#   - content: >
+#       E-026: engine.toml thêm sentence_assembly = false và sentence_assembly_env_var = "LT_SENTENCE_ASSEMBLY"; giá trị biến: 1/true/yes/on hoặc
+#       0/false/no/off/rỗng, giá trị khác ném ValueError (không đoán). Khóa mới nằm trong tệp engine.toml, KHÔNG thêm vào EngineConfig của
+#       prepare_runtime (Main đọc thẳng tệp). shared_values.toml đã đồng bộ nguyên văn 2.6.0.
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -374,6 +390,28 @@ def find_forbidden_modules(names: list[str]) -> list[str]:
     return found
 
 
+SENTENCE_ASSEMBLY_TRUE = ("1", "true", "yes", "on")
+SENTENCE_ASSEMBLY_FALSE = ("0", "false", "no", "off", "")
+
+
+def resolve_sentence_assembly(engine_toml: dict | None = None) -> bool:
+    """Cờ ghép câu theo nghĩa (hợp đồng 2.6.0): environment_config.sentence_assembly (mặc định false) do biến môi trường
+    environment_config.sentence_assembly_env_var ghi đè khi biến có mặt (bench chạy hai nhánh bằng LT_SENTENCE_ASSEMBLY=0/1 mà không đổi tệp)."""
+    env = (engine_toml if engine_toml is not None else read_toml(ENGINE_TOML))["environment_config"]
+    value = env["sentence_assembly"]
+    if not isinstance(value, bool):
+        raise ValueError("environment_config.sentence_assembly must be a boolean")
+    raw = os.environ.get(env["sentence_assembly_env_var"])
+    if raw is not None:
+        text = raw.strip().lower()
+        if text in SENTENCE_ASSEMBLY_TRUE:
+            return True
+        if text in SENTENCE_ASSEMBLY_FALSE:
+            return False
+        raise ValueError(f"{env['sentence_assembly_env_var']} must be one of {SENTENCE_ASSEMBLY_TRUE + SENTENCE_ASSEMBLY_FALSE}")
+    return value
+
+
 def build_config(engine_toml: dict, data_root_override: str | None) -> EngineConfig:
     env = engine_toml["environment_config"]
     paths = env["paths"]
@@ -535,7 +573,7 @@ def build_pipeline_routers(context: EngineContext) -> dict:
     live.target = TranslateLiveRouter(
         TranslateLiveConfig.from_values(
             pcm, env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
-            max_lanes=shared["max_lanes"],
+            max_lanes=shared["max_lanes"], sentence_assembly=resolve_sentence_assembly(),
         ),
         log, ports,
     )
@@ -747,7 +785,7 @@ def build_text_translation_router(context: EngineContext):
     return TranslateLiveRouter(
         TranslateLiveConfig.from_values(
             shared["audio_pcm_format"], env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
-            max_lanes=shared["max_lanes"],
+            max_lanes=shared["max_lanes"], sentence_assembly=resolve_sentence_assembly(),
         ),
         log, ports,
     )
@@ -830,7 +868,7 @@ def replay_web_command(args: list[str], context: EngineContext, routers_factory=
     env = context.config
     live_config = TranslateLiveConfig.from_values(
         shared["audio_pcm_format"], env.engine_version, env.app_version, live_adapters.read_workflow_configs(), env.calibration_clips_dir,
-        max_lanes=shared["max_lanes"],
+        max_lanes=shared["max_lanes"], sentence_assembly=resolve_sentence_assembly(engine_toml),
     )
     try:
         parse_web_replay_order(live_config, order)

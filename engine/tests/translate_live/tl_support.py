@@ -23,10 +23,10 @@ def shared_toml() -> dict:
         return tomllib.load(f)
 
 
-def make_config(*, max_lanes: int | None = None, **overrides) -> TranslateLiveConfig:
+def make_config(*, max_lanes: int | None = None, sentence_assembly: bool = False, **overrides) -> TranslateLiveConfig:
     return TranslateLiveConfig.from_values(
         shared_toml()["audio_pcm_format"], "9.9.9-test", "8.8.8-test", {**read_workflow_configs(), **overrides},
-        max_lanes=max_lanes if max_lanes is not None else shared_toml()["max_lanes"],
+        max_lanes=max_lanes if max_lanes is not None else shared_toml()["max_lanes"], sentence_assembly=sentence_assembly,
     )
 
 
@@ -38,13 +38,13 @@ def pack_dict(pack_id: str, kind: str, engine_type: str, directions=()) -> dict:
     }
 
 
-def route_dict(direction=VI_EN, mt: bool = True, pivot: bool = False) -> dict:
+def route_dict(direction=VI_EN, mt: bool = True, pivot: bool = False, punct: bool = False) -> dict:
     hops = []
     if mt:
         hops = [{"hop_direction": dict(direction), "pack": pack_dict("mt-test", "mt", "ct2_seq2seq", [dict(direction)])}]
     return {
         "direction": dict(direction), "pivot_used": pivot, "vad_pack": pack_dict("vad-test", "vad", "silero_vad"),
-        "asr_pack": pack_dict("asr-test", "asr", "sherpa_offline_transducer"), "mt_hops": hops,
+        "asr_pack": pack_dict("asr-test", "asr", "sherpa_offline_transducer"), "punct_pack": pack_dict("punct-test", "punct", "onnx_token_classifier") if punct else None, "mt_hops": hops,
     }
 
 

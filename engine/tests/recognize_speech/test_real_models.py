@@ -102,6 +102,7 @@ def begin_payload_real(packs, which: str, *, language, needs_punctuation, partia
         "asr_pack": pack_info(packs[which], kind="asr", engine_type="sherpa_offline_transducer",
                               commit_mode="segment_redecode", needs_punctuation=needs_punctuation,
                               languages=(language,), pack_id=which),
+        "punct_pack": None,
         "tuning": {"asr_threads": threads, "mt_threads": 1, "partials_enabled": partials,
                    "partial_interval_min_ms": pmin, "partial_interval_max_ms": pmax},
         "log_text": False,

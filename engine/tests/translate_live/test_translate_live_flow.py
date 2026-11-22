@@ -54,7 +54,7 @@ def test_payloads_given_to_the_other_workflows():
     assert begin_t["lane_id"] == 1 and begin_t["tuning"]["mt_threads"] == 2
     assert begin_t["targets"] == [{"target_lang": "en", "hops": ports.route["mt_hops"]}]
     begin_r = ports.payloads["begin_recognition"][0]
-    assert set(begin_r) == {"session_id", "lane_id", "language", "vad_pack", "asr_pack", "tuning", "log_text"}
+    assert set(begin_r) == {"session_id", "lane_id", "language", "vad_pack", "asr_pack", "punct_pack", "tuning", "log_text"}
     assert begin_r["lane_id"] == 1 and begin_r["language"] == "vi" and begin_r["vad_pack"]["pack_id"] == "vad-test"
     assert ports.payloads["start_capture"][0] == {"session_id": SESSION_ID, "source": {
         "kind": "microphone", "device_name": None, "host_api": None, "file_path": None, "realtime_factor": 1.0}}

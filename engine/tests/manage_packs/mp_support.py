@@ -84,7 +84,7 @@ def make_pack(tmp: Path, pack_id: str = "pk-one", version: str = "1.0.0", kind: 
               root: str | None = None, tamper: dict | None = None, omit=(), extra=(), mutate=None,
               zip_name: str | None = None, dir_entries: bool = False, **over) -> PackZip:
     contents = dict(contents) if contents is not None else default_contents(glossary)
-    engine_types = {"vad": "silero_vad", "asr": "sherpa_offline_transducer", "mt": "ct2_seq2seq"}
+    engine_types = {"vad": "silero_vad", "asr": "sherpa_offline_transducer", "mt": "ct2_seq2seq", "punct": "onnx_token_classifier"}
     dirs = [{"source_lang": a, "target_lang": b} for a, b in directions]
     langs = list(languages)
     if kind == "mt" and not langs:

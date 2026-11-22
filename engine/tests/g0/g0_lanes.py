@@ -102,7 +102,7 @@ class Session:
                                                     "targets": [{"target_lang": se.OTHER[lang], "hops": list(route.mt_hops)}], "tuning": tuning, "log_text": False})
             assert code == 200, ("begin_translation", code, body)
             code, body = self.rec.begin_recognition({"session_id": self.sid, "lane_id": self.lane[lang], "language": lang, "vad_pack": route.vad_pack,
-                                                     "asr_pack": route.asr_pack, "tuning": tuning, "log_text": False})
+                                                     "asr_pack": route.asr_pack, "punct_pack": None, "tuning": tuning, "log_text": False})
             assert code == 200, ("begin_recognition", code, body)
             thread = threading.Thread(target=self._worker, args=(lang,), name=f"g0-mt-{lang}", daemon=True)
             thread.start()

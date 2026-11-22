@@ -2,8 +2,8 @@
 # workflow: translate_text
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-17#E023
-# last_updated_at: 2026-11-17T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E026
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_text-EXP-001
@@ -131,6 +131,16 @@
 #       639 passed, 8 skipped, ba lần như nhau. Phép cắn: bỏ áp theo chặng 7 đỏ; max_lanes 2 là 6 đỏ; bộ mặc định thắng người dùng (đảo thứ tự) 3 đỏ.
 #     recorded_at: 2026-11-17T12:00:00+07:00
 #
+#   - claim: >
+#       E-026: lỗi nạp mô hình (không phải PackInvalid) ghi pack.pack_load_failed, không còn pack_rejected.
+#     how: >
+#       tests ranslate_text est_translate_text_load_errors.py (sửa theo tên sự kiện mới); phép cắn: đổi lại tên pack_rejected làm test đỏ.
+#     result: >
+#       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
+#       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
+#       results/engine/e026_pytest_20261122_090424.log
+#     recorded_at: 2026-11-22T12:00:00+07:00
+#
 # NOTES:
 #   - content: >
 #       T1-T8 của plan hiện thực nguyên văn. Điểm chọn thêm: (a) hops dài hơn 2 hoặc rỗng hoặc không nối nhau là ValueError ở
@@ -165,6 +175,11 @@
 #       giá trị hợp lệ là ValueError lúc dựng cấu hình. begin_translation: targets rỗng, đích trùng target_lang, nguồn khác nhau giữa các đích, chặng cuối không tới target_lang,
 #       lane_id < 1 đều là ValueError ở Routers. glossary_enabled vẫn đọc đúng một lần mỗi begin_translation (mỗi làn một lần). Log translate_done: mỗi đích một sự kiện.
 #     written_at: 2026-11-04
+#   - content: >
+#       E-026 (hợp đồng 2.6.0): _create_model ghi pack_load_failed với detail "<pack_id>@<version>;<tên lỗi>" (không còn kèm attempt và nội dung lỗi;
+#       hợp đồng không nêu định dạng, lấy theo bản nháp results/engine/e025_design.md). Test cũ kiểm "attempt=1/2" và chuỗi lỗi đã đổi theo thay đổi
+#       tên sự kiện của hợp đồng. PACK_KINDS và ENGINE_TYPES của entities thêm punct và onnx_token_classifier để khớp test hợp đồng enum.
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -436,8 +451,9 @@ class TranslateTextService:
             except PackInvalid:
                 raise
             except Exception as exc:
-                detail = f"load_failed;attempt={attempt}/{attempts};{type(exc).__name__}: {exc}"
-                self._event(request.session_id, STAGE_PACK, "pack_rejected", detail=detail[: self._config.load_detail_max_chars])
+                # 2.6.0: sự kiện pack_load_failed (không mượn pack_rejected nữa); detail = '<pack_id>@<version>;<tên lỗi>' (không kèm nội dung lỗi).
+                detail = f"{pack.pack_id}@{pack.version};{type(exc).__name__}"
+                self._event(request.session_id, STAGE_PACK, "pack_load_failed", detail=detail[: self._config.load_detail_max_chars])
                 if attempt == attempts:
                     raise
 

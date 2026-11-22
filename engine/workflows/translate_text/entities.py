@@ -24,8 +24,8 @@ CT2_OPTIONS_KEYS = ("source_prefix_template", "strip_output_prefix_templates")
 GLOSSARY_TABLE_KEYS = ("direction", "entries")
 GLOSSARY_ENTRY_KEYS = ("source_term", "target_term")
 
-PACK_KINDS = ("vad", "asr", "mt")
-ENGINE_TYPES = ("silero_vad", "sherpa_offline_transducer", "sherpa_streaming", "ct2_seq2seq")
+PACK_KINDS = ("vad", "asr", "mt", "punct")
+ENGINE_TYPES = ("silero_vad", "sherpa_offline_transducer", "sherpa_streaming", "ct2_seq2seq", "onnx_token_classifier")
 COMMIT_MODES = ("streaming", "segment_redecode", "final_only")
 
 KIND_MT = "mt"

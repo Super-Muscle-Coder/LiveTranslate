@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-06#E016
-# last_updated_at: 2026-11-06T20:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E026
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -105,6 +105,18 @@
 #       (h) trung gian dịch hai lần: 1 đỏ; (i) bỏ đích: 3 đỏ; (j) bộ đếm segment_id ở recognize_speech: 1 đỏ; (k) translate_model_lock mặc định none: 2 đỏ.
 #     recorded_at: 2026-11-04T18:00:00+07:00
 #
+#   - claim: >
+#       E-026: recognition_begin.punct_pack được kiểm hình dạng, nạp bằng OnnxPunctuator (onnxruntime + tokenizers, bộ nhớ đệm punct_model_cache_max,
+#       intra_op_num_threads = recommended_threads), ghi pack_loaded; đầu ra nhận dạng không đổi; lỗi nạp không do gói hỏng -> 500 + pack_load_failed.
+#     how: >
+#       tests ecognize_speech est_punct_pack.py (15 test, mô hình giả) và test_real_punct_pack.py (3 test, gói và onnxruntime thật); phép cắn: bọc lỗi
+#       nạp thành PackInvalid làm test đỏ.
+#     result: >
+#       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
+#       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
+#       results/engine/e026_pytest_20261122_090424.log
+#     recorded_at: 2026-11-22T12:00:00+07:00
+#
 # NOTES:
 #   - content: >
 #       Quyết định R1-R15 của plan đã hiện thực nguyên văn. Điểm chọn thêm: R7 "common prefix" của partial_revised.count
@@ -155,6 +167,13 @@
 #   - content: >
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
 #     written_at: 2026-11-05
+#   - content: >
+#       E-026: CHƯA ghép câu (E-027). _load_punct nạp dưới _load_lock, khóa bộ nhớ đệm = (pack_id, version, files_dir, threads), tối đa
+#       punct_model_cache_max (configs.toml, 2) bản, một bản dùng chung mọi làn. PackInvalid đi thẳng (422); lỗi khác ghi pack_load_failed detail
+#       "<pack_id>@<version>;<tên lỗi>" rồi ném tiếp (router trả 500). Thiếu tệp bắt buộc của layout onnx_token_classifier -> 422 trước khi nạp.
+#       Router nhận punct_factory (mặc định OnnxPunctuator.load). Chưa kiểm: RAM và thời gian nạp trong một phiên thật với ba làn; hai onnxruntime.dll
+#       (sherpa-onnx-core và wheel onnxruntime) trong gói PyInstaller (việc của đóng gói).
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -169,8 +188,10 @@ import numpy as np
 
 from .adapters import missing_files
 from .entities import (
+    ENGINE_ONNX_TOKEN_CLASSIFIER,
     ENGINE_SILERO_VAD,
     KIND_ASR,
+    KIND_PUNCT,
     KIND_VAD,
     MODE_FINAL_ONLY,
     MODE_SEGMENT_REDECODE,
@@ -248,7 +269,7 @@ class _SessionRuns:
 
 class RecognizeSpeechService:
     def __init__(self, config: RecognizeSpeechConfig, event_log, partial_sink, final_sink, failure_sink,
-                 model_factory, vad_factory, clock):
+                 model_factory, vad_factory, clock, punct_factory=None):
         self._config = config
         self._event_log = event_log
         self._partial_sink = partial_sink
@@ -256,6 +277,7 @@ class RecognizeSpeechService:
         self._failure_sink = failure_sink
         self._model_factory = model_factory
         self._vad_factory = vad_factory
+        self._punct_factory = punct_factory
         self._clock = clock
         # _lock chỉ giữ rất ngắn (bảng lần chạy); nạp mô hình chạy dưới _load_lock để không chặn accept của làn khác.
         self._lock = threading.Lock()
@@ -263,6 +285,7 @@ class RecognizeSpeechService:
         self._sessions: dict[str, _SessionRuns] = {}
         self._pending: set[tuple[str, int]] = set()
         self._models: OrderedDict = OrderedDict()
+        self._punct_models: OrderedDict = OrderedDict()
         self._own_ids: dict[str, int] = {}
         # E-014b (C4, R1-03): lần chạy đã end nhưng luồng nền chưa dừng sau end_join_timeout_ms. Mô hình của nó vẫn "đang dùng" tới khi luồng thực sự dừng.
         self._lingering: list = []
@@ -277,6 +300,9 @@ class RecognizeSpeechService:
             self._check_packs(request)
             asr_files = self._config.pack_file_layouts[request.asr_pack.engine_type]["required_files"]
             model_key, model = self._load_model(request, asr_files)
+            if request.punct_pack is not None:
+                # E-026: chỉ nạp và báo pack_loaded; chưa dùng để ghép câu (E-027). Lỗi nạp không do gói hỏng -> 500 (không bọc PackInvalid).
+                self._load_punct(request)
             vad_files = self._config.pack_file_layouts[ENGINE_SILERO_VAD]["required_files"]
             vad = self._new_vad(request.vad_pack, vad_files)
             run = _Run(self, request, model, model_key, vad,
@@ -380,6 +406,18 @@ class RecognizeSpeechService:
             raise PackInvalid("commit_mode not supported by this engine")
         if request.language not in asr.languages:
             raise PackInvalid("language is not offered by the asr pack")
+        punct = request.punct_pack
+        if punct is not None:
+            if punct.kind != KIND_PUNCT or punct.engine_type != ENGINE_ONNX_TOKEN_CLASSIFIER:
+                raise PackInvalid("punct_pack must be a punct pack of a supported engine_type")
+            if request.language not in punct.languages:
+                raise PackInvalid("language is not offered by the punct pack")
+            layout = self._config.pack_file_layouts.get(punct.engine_type)
+            if layout is None:
+                raise PackInvalid("no file layout for engine_type")
+            missing = missing_files(punct.files_dir, layout["required_files"])
+            if missing:
+                raise PackInvalid(f"missing file: {missing[0]}")
         for pack, engine_type in ((vad, vad.engine_type), (asr, asr.engine_type)):
             layout = self._config.pack_file_layouts.get(engine_type)
             if layout is None:
@@ -417,6 +455,31 @@ class RecognizeSpeechService:
         self.log(request.session_id, STAGE_PACK, "pack_loaded", detail=f"{pack.pack_id}@{pack.version}",
                  value_ms=(self._clock.now() - started) * MS_PER_SECOND)
         return key, model
+
+    def _load_punct(self, request: RecognitionBegin):
+        """Nạp (có bộ nhớ đệm) mô hình dấu câu: một bản dùng chung mọi làn, khóa theo gói và số luồng (recommended_threads của gói)."""
+        pack = request.punct_pack
+        threads = max(1, pack.recommended_threads)
+        key = (pack.pack_id, pack.version, pack.files_dir, threads)
+        with self._load_lock:
+            if key in self._punct_models:
+                self._punct_models.move_to_end(key)
+                return self._punct_models[key]
+            started = self._clock.now()
+            required = self._config.pack_file_layouts[pack.engine_type]["required_files"]
+            try:
+                model = self._punct_factory(pack, required, threads, self._config)
+            except PackInvalid:
+                raise
+            except Exception as exc:
+                self.log(request.session_id, STAGE_PACK, "pack_load_failed", detail=f"{pack.pack_id}@{pack.version};{type(exc).__name__}")
+                raise
+            self._punct_models[key] = model
+            while len(self._punct_models) > self._config.punct_model_cache_max:
+                self._punct_models.popitem(last=False)
+        self.log(request.session_id, STAGE_PACK, "pack_loaded", detail=f"{pack.pack_id}@{pack.version}",
+                 value_ms=(self._clock.now() - started) * MS_PER_SECOND)
+        return model
 
     def _evict(self, keep) -> None:
         """Vượt trần thì bỏ bản cũ nhất KHÔNG có lần chạy nào đang giữ (bỏ bản đang dùng rồi nạp lại sẽ thành hai bản sao).

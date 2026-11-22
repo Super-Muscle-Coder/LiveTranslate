@@ -25,17 +25,17 @@ def test_runtime_error_on_load_is_retried_then_returns_500(tmp_path):
     code, body = h.begin([hop(VI_EN, h.pack("ok"))])
     assert code == 500 and body["code"] == "ERR_INTERNAL"
     assert state["calls"] == 2                                   # model_load_retries = 1: lần đầu + một lần thử lại
-    events = h.log.of("pack_rejected")
+    events = h.log.of("pack_load_failed")
     assert len(events) == 2
-    assert "RuntimeError: out of memory while mapping model.bin" in events[0]["detail"]
-    assert "attempt=1/2" in events[0]["detail"] and "attempt=2/2" in events[1]["detail"]
+    assert events[0]["detail"].endswith(";RuntimeError") and "@" in events[0]["detail"]
+    assert h.log.of("pack_rejected") == []                          # tên cũ không còn dùng (2.6.0)
 
 
 def test_transient_runtime_error_recovers_on_retry(tmp_path):
     h = Harness(tmp_path)
     state = _fail_with(h, lambda: RuntimeError("transient"), fail_times=1)
     assert h.begin([hop(VI_EN, h.pack("ok"))]) == (200, None)
-    assert state["calls"] == 2 and len(h.log.of("pack_rejected")) == 1
+    assert state["calls"] == 2 and len(h.log.of("pack_load_failed")) == 1
     assert h.say("xin chào")[0] == 200
 
 
@@ -44,7 +44,7 @@ def test_pack_invalid_from_factory_is_422_without_retry(tmp_path):
     state = _fail_with(h, lambda: PackInvalid("cannot load source sentencepiece model"), fail_times=99)
     code, body = h.begin([hop(VI_EN, h.pack("ok"))])
     assert code == 422 and body["code"] == "ERR_PACK_INVALID"
-    assert state["calls"] == 1 and h.log.of("pack_rejected") == []
+    assert state["calls"] == 1 and h.log.of("pack_load_failed") == []
 
 
 def test_zero_retries_means_one_attempt(tmp_path):
@@ -57,4 +57,4 @@ def test_long_error_message_is_cut_to_the_detail_limit(tmp_path):
     h = Harness(tmp_path)
     _fail_with(h, lambda: RuntimeError("x" * 5000), fail_times=99)
     h.begin([hop(VI_EN, h.pack("ok"))])
-    assert all(len(e["detail"]) <= 200 for e in h.log.of("pack_rejected"))
+    assert all(len(e["detail"]) <= 200 for e in h.log.of("pack_load_failed"))

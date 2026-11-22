@@ -4,7 +4,7 @@ import re
 import sys
 import traceback
 
-from .adapters import SileroVad, SherpaOfflineTransducer, SystemClock
+from .adapters import OnnxPunctuator, SileroVad, SherpaOfflineTransducer, SystemClock
 from .entities import (
     AUDIO_CHUNK_KEYS,
     COMMIT_MODES,
@@ -55,12 +55,13 @@ class RecognizeSpeechRouter:
     """Khuôn Routers của plan E-004: mỗi điểm giao tiếp là một phương thức, nhận dict, trả (nhãn, thân)."""
 
     def __init__(self, config: RecognizeSpeechConfig, event_log, partial_sink, final_sink, failure_sink, *,
-                 model_factory=None, vad_factory=None, clock=None):
+                 model_factory=None, vad_factory=None, clock=None, punct_factory=None):
         self._config = config
         self._session_pattern = re.compile(config.session_id_pattern)
         self._service = RecognizeSpeechService(
             config, event_log, partial_sink, final_sink, failure_sink,
             model_factory or SherpaOfflineTransducer.load, vad_factory or SileroVad.create, clock or SystemClock(),
+            punct_factory or OnnxPunctuator.load,
         )
 
     # segment_id (hợp đồng 2.0.0, làm rõ 05/11): duy nhất trong cả phiên, mọi làn chung MỘT bộ đếm do workflow này giữ cho cả phiên.
@@ -161,6 +162,7 @@ class RecognizeSpeechRouter:
             language=payload["language"],
             vad_pack=self._parse_pack(payload["vad_pack"], "vad_pack"),
             asr_pack=self._parse_pack(payload["asr_pack"], "asr_pack"),
+            punct_pack=None if payload["punct_pack"] is None else self._parse_pack(payload["punct_pack"], "punct_pack"),
             tuning=self._parse_tuning(payload["tuning"]),
             log_text=payload["log_text"],
         )

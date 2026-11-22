@@ -69,6 +69,7 @@ class Lanes:
             "vad_pack": pack_info(vad_dir, kind="vad", engine_type="silero_vad", pack_id=f"vad{lane}"),
             "asr_pack": pack_info(asr_dir, kind="asr", engine_type="sherpa_offline_transducer", commit_mode="segment_redecode",
                                   languages=(language,), pack_id=asr_id),
+            "punct_pack": None,
             "tuning": {"asr_threads": asr_threads, "mt_threads": 1, "partials_enabled": partials,
                        "partial_interval_min_ms": 300, "partial_interval_max_ms": 800},
             "log_text": False,

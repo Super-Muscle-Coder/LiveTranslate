@@ -6,6 +6,7 @@ from typing import Mapping
 KIND_VAD = "vad"
 KIND_ASR = "asr"
 KIND_MT = "mt"
+KIND_PUNCT = "punct"
 
 INTEGRITY_OK = "ok"
 INTEGRITY_NOT_VERIFIED = "not_verified"
@@ -188,6 +189,7 @@ class PackRoute:
     pivot_used: bool
     vad_pack: PackRuntimeInfo
     asr_pack: PackRuntimeInfo
+    punct_pack: PackRuntimeInfo | None
     mt_hops: tuple[RouteHop, ...]
 
 

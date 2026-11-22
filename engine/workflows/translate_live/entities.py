@@ -37,7 +37,7 @@ CAPTURE_REPORT_KEYS = ("session_id", "chunks_total", "chunks_dropped", "native_s
 TRANSLATED_SEGMENT_KEYS = ("session_id", "lane_id", "segment_id", "target_lang", "text")
 # Làn của hiệu chuẩn (không phải phiên) và của phiên tệp dựng từ direction; phiên thật đánh lane_id theo thứ tự lanes (1, 2, ...).
 SINGLE_LANE_ID = 1
-PACK_ROUTE_KEYS = ("direction", "pivot_used", "vad_pack", "asr_pack", "mt_hops")
+PACK_ROUTE_KEYS = ("direction", "pivot_used", "vad_pack", "asr_pack", "punct_pack", "mt_hops")
 ROUTE_HOP_KEYS = ("hop_direction", "pack")
 PACK_RUNTIME_INFO_KEYS = (
     "pack_id", "version", "kind", "engine_type", "directions", "languages", "commit_mode", "needs_punctuation",
@@ -144,6 +144,8 @@ class TranslateLiveConfig:
     engine_version: str
     app_version: str
     calibration_clips_dir: str
+    # Cờ ghép câu theo nghĩa (environment_config.sentence_assembly, 2.6.0): tắt thì punct_pack gửi xuống recognize_speech luôn là null.
+    sentence_assembly: bool
     # Giá trị nội bộ (configs.toml).
     session_id_pattern: str
     language_code_pattern: str
@@ -166,17 +168,19 @@ class TranslateLiveConfig:
     @classmethod
     def from_values(
         cls, audio_pcm_format: dict, engine_version: str, app_version: str, internal: dict, calibration_clips_dir: str = "",
-        *, max_lanes: int,
+        *, max_lanes: int, sentence_assembly: bool = False,
     ) -> "TranslateLiveConfig":
         values = dict(internal)
         clips = tuple(CalibrationClip(file=c["file"], language=c["language"]) for c in values.pop("calibration_clips"))
         config = cls(
             chunk_ms=audio_pcm_format["chunk_ms"], sample_rate_hz=audio_pcm_format["sample_rate_hz"],
-            channels=audio_pcm_format["channels"], max_lanes=max_lanes, engine_version=engine_version, app_version=app_version,
+            channels=audio_pcm_format["channels"], max_lanes=max_lanes, sentence_assembly=sentence_assembly, engine_version=engine_version, app_version=app_version,
             calibration_clips_dir=calibration_clips_dir, calibration_clips=clips, **values,
         )
         if config.chunk_ms <= 0 or config.drain_timeout_ms <= 0 or config.wait_poll_ms <= 0:
             raise ValueError("chunk_ms, drain_timeout_ms and wait_poll_ms must be positive")
+        if not isinstance(sentence_assembly, bool):
+            raise ValueError("sentence_assembly must be a boolean")
         if not isinstance(max_lanes, int) or isinstance(max_lanes, bool) or max_lanes < 1:
             raise ValueError("max_lanes must be a positive integer")
         if config.calibration_realtime_factor <= 0 or config.calibration_wait_margin_s <= 0:
@@ -273,6 +277,7 @@ class PackRoute:
     pivot_used: bool
     vad_pack: dict
     asr_pack: dict
+    punct_pack: dict | None
     mt_hops: tuple
 
 
@@ -303,7 +308,7 @@ def parse_pack_route(raw) -> PackRoute:
     return PackRoute(
         direction=Direction(d["source_lang"], d["target_lang"]), pivot_used=bool(raw["pivot_used"]),
         vad_pack=_pack_dict(raw["vad_pack"], "vad_pack"), asr_pack=_pack_dict(raw["asr_pack"], "asr_pack"),
-        mt_hops=tuple(hops),
+        punct_pack=None if raw["punct_pack"] is None else _pack_dict(raw["punct_pack"], "punct_pack"), mt_hops=tuple(hops),
     )
 
 

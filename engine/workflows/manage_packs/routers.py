@@ -71,6 +71,7 @@ def pack_route_dict(r: PackRoute) -> dict:
     return {
         "direction": direction_dict(r.direction), "pivot_used": r.pivot_used,
         "vad_pack": runtime_info_dict(r.vad_pack), "asr_pack": runtime_info_dict(r.asr_pack),
+        "punct_pack": runtime_info_dict(r.punct_pack) if r.punct_pack is not None else None,
         "mt_hops": [route_hop_dict(h) for h in r.mt_hops],
     }
 

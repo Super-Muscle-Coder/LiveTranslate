@@ -28,7 +28,7 @@ def test_direct_route_and_every_field(router, packs_dir, tmp_path):
     install(router, mt_pack(tmp_path, "mt-a", [("aa", "bb"), ("bb", "aa")]))
     label, route = router.resolve_route(query("aa", "bb"))
     assert label == 200
-    assert list(route) == ["direction", "pivot_used", "vad_pack", "asr_pack", "mt_hops"]
+    assert list(route) == ["direction", "pivot_used", "vad_pack", "asr_pack", "punct_pack", "mt_hops"]
     assert route["direction"] == query("aa", "bb") and route["pivot_used"] is False
     assert route["vad_pack"]["pack_id"] == "vad-one" and route["asr_pack"]["pack_id"] == "asr-aa"
     (hop,) = route["mt_hops"]

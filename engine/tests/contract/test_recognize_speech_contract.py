@@ -67,7 +67,7 @@ def test_endpoint_keys_are_router_methods_and_addresses_match():
 def test_declared_labels_and_error_codes():
     endpoints = _endpoints()
     assert {k: set(e["output"]) for k, e in endpoints.items()} == {
-        "begin_recognition": {200, 409, 422}, "accept_audio": {200, 409}, "end_recognition": {200, 404},
+        "begin_recognition": {200, 409, 422, 500}, "accept_audio": {200, 409}, "end_recognition": {200, 404},
         "set_lane_gate": {200, 404, 409},
     }
     codes = {e["code"] for e in load_api_contract()["clause_a_common"]["error_codes"]}

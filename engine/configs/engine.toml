@@ -5,6 +5,11 @@ log_max_total_mb = 100
 engine_version = "0.1.0"
 app_version = "4.0.1"
 
+# Ghép câu theo nghĩa (hợp đồng 2.6.0, v5 A2). false = translate_live gửi punct_pack = null (chạy như 4.0.x).
+# Biến môi trường (nếu có) ghi đè: 1/true/yes/on hoặc 0/false/no/off.
+sentence_assembly = false
+sentence_assembly_env_var = "LT_SENTENCE_ASSEMBLY"
+
 # Mặc định của data_root khi không có --data-root: <biến môi trường>\<thư mục con>.
 data_root_env_var = "LOCALAPPDATA"
 data_root_subdir = "LiveTranslate"

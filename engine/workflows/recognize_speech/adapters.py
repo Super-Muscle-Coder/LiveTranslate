@@ -126,6 +126,35 @@ class SileroVad:
         self._detector.flush()
 
 
+class OnnxPunctuator:
+    """Mô hình dấu câu (engine_type onnx_token_classifier): phiên onnxruntime (CPU) + tokenizers. E-026: chỉ NẠP; chưa có phép chạy (ghép câu là E-027).
+
+    Không import torch hay huggingface_hub; tokenizers đọc thẳng tokenizer.json của gói."""
+
+    def __init__(self, session, tokenizer, num_threads: int):
+        self.session = session
+        self.tokenizer = tokenizer
+        self.num_threads = num_threads
+
+    @classmethod
+    def load(cls, pack: PackRuntimeInfo, required_files: list[str], num_threads: int,
+             config: RecognizeSpeechConfig) -> "OnnxPunctuator":
+        paths = {}
+        for role in ("model", "tokenizer"):
+            match = next((name for name in required_files if Path(name).stem == role), None)
+            if match is None:
+                raise PackInvalid(f"layout has no {role} file")
+            paths[role] = os.path.join(pack.files_dir, match)
+        import onnxruntime
+        import tokenizers
+
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = num_threads
+        options.inter_op_num_threads = 1
+        session = onnxruntime.InferenceSession(paths["model"], sess_options=options, providers=["CPUExecutionProvider"])
+        return cls(session, tokenizers.Tokenizer.from_file(paths["tokenizer"]), num_threads)
+
+
 def missing_files(files_dir: str, required_files: list[str]) -> list[str]:
     """Tên các tệp bắt buộc chưa có trong thư mục gói (chỉ tên tệp, không đường dẫn đầy đủ)."""
     return [name for name in required_files if not os.path.isfile(os.path.join(files_dir, name))]

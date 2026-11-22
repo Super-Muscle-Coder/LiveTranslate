@@ -2,8 +2,8 @@
 # workflow: manage_packs
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-05#E014b
-# last_updated_at: 2026-11-05T11:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E026
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_packs-EXP-E014b
@@ -22,6 +22,18 @@
 #       {"pack_id":"demo-vad","version":"1.0.0","replaced_version":null,"files_verified":3} exit 0; lần hai
 #       replaced_version "1.0.0" exit 0; ERR_NOT_FOUND exit 3; ERR_VALIDATION exit 2.
 #     recorded_at: 2026-10-23T10:15:00+07:00
+#
+#   - claim: >
+#       E-026: gói kind=punct (languages không rỗng, directions rỗng, commit_mode null, needs_punctuation false, engine_type onnx_token_classifier)
+#       nhập/gỡ được; resolve_route trả punct_pack; get_language_support không thêm ngôn ngữ vì gói punct.
+#     how: >
+#       tests\manage_packs est_manage_packs_punct.py (15 test) và gói thật punct-horizon-small-1.0.0.zip qua tests ecognize_speech
+#       est_real_punct_pack.py; ba phép cắn (bỏ luật loại trừ ngôn ngữ, route bỏ lọc source_lang) làm test đỏ.
+#     result: >
+#       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
+#       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
+#       results/engine/e026_pytest_20261122_090424.log
+#     recorded_at: 2026-11-22T12:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -69,6 +81,13 @@
 #   - content: >
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
 #     written_at: 2026-11-05
+#   - content: >
+#       E-026: KIND_PUNCT thêm vào KINDS và _kind_rules; kind_engine_types.punct = onnx_token_classifier (configs.toml). Luật chọn punct_pack: các gói
+#       punct dùng được có source_lang trong languages, sắp theo _order chung (min_tier thấp hơn, rồi pack_id, rồi version cao hơn), lấy đầu; không có
+#       hoặc bị loại (hỏng băm, engine cũ) thì null, KHÔNG báo lỗi (gói punct tùy chọn, khác vad/asr/mt). get_language_support chỉ lấy ngôn ngữ từ gói
+#       asr nên không đổi. PackRoute có thêm punct_pack (entities), routers.pack_route_dict luôn có khóa punct_pack. Chưa kiểm: gói punct do
+#       build_pack của bench dựng (B-018) ngoài punct-horizon-small-1.0.0.zip.
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -90,6 +109,7 @@ from .entities import (
     INTEGRITY_OK,
     KIND_ASR,
     KIND_MT,
+    KIND_PUNCT,
     KIND_VAD,
     LanguageSupport,
     LicenseEntry,
@@ -118,7 +138,7 @@ MANIFEST_KEYS = (
 LICENSE_KEYS = ("name", "attribution_text", "license_text_file", "upstream_url", "upstream_revision")
 FILE_KEYS = ("path", "sha256", "size_bytes")
 DIRECTION_KEYS = ("source_lang", "target_lang")
-KINDS = (KIND_VAD, KIND_ASR, KIND_MT)
+KINDS = (KIND_VAD, KIND_ASR, KIND_MT, KIND_PUNCT)
 
 
 def _is_int(value: object) -> bool:
@@ -232,6 +252,8 @@ class ManifestValidator:
         if not isinstance(min_engine, str) or not self._engine_version_re.match(min_engine):
             raise PackInvalidError("min_engine_version cannot be parsed", "min_engine_version")
         self._kind_rules(kind, languages, directions, commit_mode)
+        if kind == KIND_PUNCT and data["needs_punctuation"]:
+            raise PackInvalidError("punct pack must have needs_punctuation false", "needs_punctuation")
         files = self._files(data["files"])
         licence = self._license(data["license"])
         glossary = data["glossary_file"]
@@ -273,6 +295,9 @@ class ManifestValidator:
         elif kind == KIND_ASR:
             if not languages or directions or commit_mode is None:
                 raise PackInvalidError("asr pack needs languages and commit_mode and no directions", "kind")
+        elif kind == KIND_PUNCT:
+            if not languages or directions or commit_mode is not None:
+                raise PackInvalidError("punct pack needs languages and no directions or commit_mode", "kind")
         else:
             if not directions or commit_mode is not None:
                 raise PackInvalidError("mt pack needs directions and no commit_mode", "kind")
@@ -727,8 +752,11 @@ class ManagePacksService:
             asr = self._pick(usable, excluded, KIND_ASR, lambda m: source_lang in m.languages,
                              f"asr pack for {source_lang}")
             hops, pivot_used = self._mt_hops(usable, excluded, source_lang, target_lang)
+            # punct_pack (2.6.0): gói punct dùng được có source_lang trong languages, chọn theo cùng luật _order như mọi vai
+            # (min_tier thấp hơn, rồi pack_id, rồi version cao hơn). Không có (hoặc bị loại) thì null: gói punct là tùy chọn, không bao giờ làm route lỗi.
+            punct = self._order([m for m in usable if m.kind == KIND_PUNCT and source_lang in m.languages])
             return PackRoute(Direction(source_lang, target_lang), pivot_used, self._runtime(vad),
-                             self._runtime(asr), tuple(hops))
+                             self._runtime(asr), self._runtime(punct[0]) if punct else None, tuple(hops))
 
     def _candidates(self):
         usable: list[PackManifest] = []

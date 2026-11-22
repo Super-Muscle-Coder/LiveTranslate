@@ -23,7 +23,7 @@ retry_beam_size = 4
 retry_min_words = 2
 
 # E-024 (D-6): lỗi nạp mô hình KHÔNG phải PackInvalid (vd. RuntimeError của CTranslate2 lúc máy tải nặng) được thử lại tối đa chừng này lần
-# (0 = không thử lại); hết lượt thì lỗi đi thẳng ra (router trả 500 ERR_INTERNAL). Mỗi lần lỗi ghi pack_rejected kèm detail cắt ở load_detail_max_chars
+# (0 = không thử lại); hết lượt thì lỗi đi thẳng ra (router trả 500 ERR_INTERNAL). Mỗi lần lỗi ghi pack_load_failed kèm detail cắt ở load_detail_max_chars
 # (khớp max_detail_chars của event_log).
 model_load_retries = 1
 load_detail_max_chars = 200

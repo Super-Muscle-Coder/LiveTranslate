@@ -3,6 +3,8 @@
 session_id_pattern = '^s\d{8}T\d{6}-[0-9a-f]{4}$'
 # R3: số bộ nhận dạng đã nạp được giữ lại giữa các phiên.
 model_cache_max = 2
+# E-026: số mô hình dấu câu (onnx_token_classifier) giữ lại; một mô hình dùng chung mọi làn (ngôn ngữ là dữ liệu của gói).
+punct_model_cache_max = 2
 # R4: hàng đợi khối âm thanh giữa bên gọi và luồng nền (256 khối x 30 ms ~ 7,7 s).
 audio_queue_max_chunks = 256
 accept_block_timeout_ms = 200

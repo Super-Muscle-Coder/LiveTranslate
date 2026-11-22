@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-09#E018
-# last_updated_at: 2026-11-09T21:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E026
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -151,6 +151,17 @@
 #       translate_live (6), publish_subtitles (3), manage_packs (3), manage_settings (2), export_diagnostics (1), contract_config (1), web/contract_coverage (1).
 #     recorded_at: 2026-11-04T18:00:00+07:00
 #
+#   - claim: >
+#       E-026: cờ sentence_assembly (mặc định false): tắt thì begin_recognition.punct_pack luôn null (cả đường hiệu chuẩn); bật thì chuyển punct_pack
+#       của pack_route của từng làn.
+#     how: >
+#       tests ranslate_live est_translate_live_sentence_assembly.py (8 test); phép cắn: gửi punct_pack khi cờ tắt làm test đỏ.
+#     result: >
+#       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
+#       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
+#       results/engine/e026_pytest_20261122_090424.log
+#     recorded_at: 2026-11-22T12:00:00+07:00
+#
 # NOTES:
 #   - content: >
 #       L1-L11 của plan hiện thực. Điểm lệch/chọn thêm: (a) plan nói file_session_request 5 khóa và machine_profile 8 khóa;
@@ -220,6 +231,14 @@
 #   - content: >
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
 #     written_at: 2026-11-05
+#   - content: >
+#       E-026: TranslateLiveConfig.from_values nhận sentence_assembly (keyword, mặc định False, phải bool); Main đọc
+#       environment_config.sentence_assembly và biến môi trường ghi đè rồi trao. parse_pack_route đòi khóa punct_pack (hợp đồng 2.6.0).
+#       _Lane.punct_pack = route đầu của làn nếu cờ bật, session.pack_ids gồm cả gói punct đang dùng (để remove_pack trả 409). QUYẾT ĐỊNH CHO
+#       ORCHESTRATOR: plan đòi khóa punct=<pack_id|none> ở cuối detail session_start, nhưng hợp đồng 2.6.0 (data_schema, chú thích
+#       session.session_start) KHÔNG khai khóa này và test hợp đồng khóa thứ tự khóa theo chú thích; vì hợp đồng đứng trên plan nên KHÔNG ghi khóa.
+#       Cần mở lại Điều khoản nếu muốn có.
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -318,6 +337,7 @@ class _Lane:
         self.routes: list = []
         self.vad_pack: dict = {}
         self.asr_pack: dict = {}
+        self.punct_pack: dict | None = None  # chỉ khác null khi cờ sentence_assembly bật và có gói punct cho ngôn ngữ nghe
         self.targets: list = []  # translation_target của các đích có chặng dịch (đích trùng nguồn chỉ phụ đề nên không có)
         self.pivot_used = False
         self.ready = False
@@ -714,7 +734,7 @@ class TranslateLiveService:
             undo.append(lambda: self._pipe.end_translation({"session_id": sid, "lane_id": SINGLE_LANE_ID}))
             self._pipe.begin_recognition({
                 "session_id": sid, "lane_id": SINGLE_LANE_ID, "language": clip.language, "vad_pack": route.vad_pack,
-                "asr_pack": route.asr_pack, "tuning": tuning.as_dict(), "log_text": False,
+                "asr_pack": route.asr_pack, "punct_pack": None, "tuning": tuning.as_dict(), "log_text": False,
             })
             undo.append(lambda: self._pipe.end_recognition({"session_id": sid, "lane_id": SINGLE_LANE_ID}))
             self._pipe.set_lane_gate({"session_id": sid, "active_lane_id": SINGLE_LANE_ID})
@@ -850,6 +870,7 @@ class TranslateLiveService:
                 lane.routes.append(route)
             first = lane.routes[0]
             lane.vad_pack, lane.asr_pack = first.vad_pack, first.asr_pack
+            lane.punct_pack = first.punct_pack if self._config.sentence_assembly else None
             lane.targets = [self._target(route.mt_hops) for route in lane.routes if route.mt_hops]
             lane.pivot_used = any(route.pivot_used for route in lane.routes)
             session.lanes.append(lane)
@@ -857,7 +878,7 @@ class TranslateLiveService:
         session.pack_ids = tuple(sorted({
             pack["pack_id"] for lane in session.lanes for route in lane.routes
             for pack in (route.vad_pack, route.asr_pack, *(hop["pack"] for hop in route.mt_hops))
-        }))
+        } | {lane.punct_pack["pack_id"] for lane in session.lanes if lane.punct_pack is not None}))
         session.mt_enabled = any(lane.targets for lane in session.lanes)
 
     def _begin_lane(self, session: _Session, lane: _Lane, undo: list) -> None:
@@ -872,7 +893,7 @@ class TranslateLiveService:
             undo.append(lambda: self._close_translation(session, lane))
         self._pipe.begin_recognition({
             "session_id": sid, "lane_id": lane.lane_id, "language": lane.source_lang,
-            "vad_pack": lane.vad_pack, "asr_pack": lane.asr_pack, "tuning": tuning.as_dict(), "log_text": request.log_text,
+            "vad_pack": lane.vad_pack, "asr_pack": lane.asr_pack, "punct_pack": lane.punct_pack, "tuning": tuning.as_dict(), "log_text": request.log_text,
         })
         lane.recognition_open = True
         undo.append(lambda: self._close_recognition(session, lane))
