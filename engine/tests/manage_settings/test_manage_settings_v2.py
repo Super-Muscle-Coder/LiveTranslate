@@ -40,7 +40,7 @@ def test_a_file_with_an_unknown_key_is_still_rejected_and_falls_back_to_defaults
     assert router.get_settings()[1]["input_device_name"] is None  # mặc định
 
 
-def test_put_requires_all_twelve_keys_and_refuses_extra(tmp_path):
+def test_put_requires_all_thirteen_keys_and_refuses_extra(tmp_path):
     router, _ = make_router(tmp_path)
     assert router.save_settings(old_file_content())[0] == 400
     assert router.save_settings({**valid(), "extra": 1})[0] == 400

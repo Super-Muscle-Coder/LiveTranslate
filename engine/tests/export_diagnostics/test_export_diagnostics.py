@@ -348,3 +348,10 @@ def test_event_is_a_helper_matching_the_contract_keys():
     from contract_types import object_keys
 
     assert list(event()) == object_keys("log_event")
+
+
+def test_settings_json_in_the_bundle_has_the_13_keys_including_ui_theme(rig):
+    rig.settings.save_settings({**rig.settings.get_settings_local()[1], "ui_theme": "dark"})
+    with zipfile.ZipFile(rig.export_ok()["zip_path"]) as z:
+        saved = json.loads(z.read("settings.json"))
+    assert len(saved) == 13 and saved["ui_theme"] == "dark"

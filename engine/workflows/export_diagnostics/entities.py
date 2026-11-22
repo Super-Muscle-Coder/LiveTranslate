@@ -11,7 +11,7 @@ DIAGNOSTIC_BUNDLE_KEYS = ("zip_path", "size_bytes", "files_included")
 DIAGNOSTIC_FILE_KEYS = ("file_name", "content")
 USER_SETTINGS_KEYS = (
     "ui_language", "direction", "session_mode", "conversation_languages", "read_language", "input_device_name",
-    "input_host_api", "subtitle_font_scale", "subtitle_theme", "show_source_line", "measurement_mode", "glossary_enabled",
+    "input_host_api", "subtitle_font_scale", "subtitle_theme", "ui_theme", "show_source_line", "measurement_mode", "glossary_enabled",
 )
 
 

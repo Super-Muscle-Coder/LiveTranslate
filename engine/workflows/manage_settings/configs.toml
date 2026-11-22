@@ -14,6 +14,8 @@ default_target_lang = "en"
 default_session_mode = "one_way"
 default_subtitle_font_scale = 1.0
 default_subtitle_theme = "system"
+# v5 (hợp đồng 2.7.0): chế độ sáng/tối của toàn app; tệp cũ thiếu khóa này nhận giá trị này.
+default_ui_theme = "system"
 default_show_source_line = true
 default_measurement_mode = false
 default_glossary_enabled = true

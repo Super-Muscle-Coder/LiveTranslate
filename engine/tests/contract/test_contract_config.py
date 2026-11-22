@@ -54,10 +54,10 @@ def test_session_id_pattern_matches_contract_example():
     assert not re.match(pattern, "S20261020T095300-a1b2")
 
 
-CONTRACT_VERSION = "2.6.0"
+CONTRACT_VERSION = "2.7.0"
 
 
-def test_contract_version_pin_is_2_6_0_in_both_contract_files_and_the_shared_values_copy():
+def test_contract_version_pin_is_2_7_0_in_both_contract_files_and_the_shared_values_copy():
     from contract_types import CONTRACTS_DIR
 
     for name, key in (("api_contract.yaml", "api_version"), ("data_schema.yaml", "schema_version")):

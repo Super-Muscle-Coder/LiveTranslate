@@ -7,10 +7,12 @@ from dataclasses import dataclass
 # Khóa đúng như object_keys của hợp đồng (data_schema).
 SETTINGS_KEYS = (
     "ui_language", "direction", "session_mode", "conversation_languages", "read_language", "input_device_name",
-    "input_host_api", "subtitle_font_scale", "subtitle_theme", "show_source_line", "measurement_mode", "glossary_enabled",
+    "input_host_api", "subtitle_font_scale", "subtitle_theme", "ui_theme", "show_source_line", "measurement_mode", "glossary_enabled",
 )
 # Ba trường thêm ở hợp đồng 2.0.0: tệp cài đặt do bản cũ ghi có thể thiếu chúng và vẫn hợp lệ (nhận mặc định).
 SETTINGS_KEYS_ADDED_IN_V2 = ("session_mode", "conversation_languages", "read_language")
+# Khóa thêm ở hợp đồng 2.7.0: tệp cũ thiếu nó vẫn hợp lệ (nhận mặc định, không suy từ subtitle_theme, không ghi đè tệp).
+SETTINGS_KEYS_ADDED_IN_V2_7 = ("ui_theme",)
 SESSION_MODES = ("one_way", "conversation")
 DIRECTION_KEYS = ("source_lang", "target_lang")
 THEMES = ("light", "dark", "system")
@@ -34,6 +36,7 @@ class ManageSettingsConfig:
     default_target_lang: str
     default_subtitle_font_scale: float
     default_subtitle_theme: str
+    default_ui_theme: str
     default_show_source_line: bool
     default_measurement_mode: bool
     default_glossary_enabled: bool
@@ -70,6 +73,7 @@ class UserSettings:
     input_host_api: str | None
     subtitle_font_scale: float
     subtitle_theme: str
+    ui_theme: str
     show_source_line: bool
     measurement_mode: bool
     glossary_enabled: bool
@@ -85,6 +89,7 @@ class UserSettings:
             "input_host_api": self.input_host_api,
             "subtitle_font_scale": self.subtitle_font_scale,
             "subtitle_theme": self.subtitle_theme,
+            "ui_theme": self.ui_theme,
             "show_source_line": self.show_source_line,
             "measurement_mode": self.measurement_mode,
             "glossary_enabled": self.glossary_enabled,
@@ -114,6 +119,7 @@ def default_settings(config: ManageSettingsConfig) -> UserSettings:
         input_host_api=None,
         subtitle_font_scale=float(config.default_subtitle_font_scale),
         subtitle_theme=config.default_subtitle_theme,
+        ui_theme=config.default_ui_theme,
         show_source_line=config.default_show_source_line,
         measurement_mode=config.default_measurement_mode,
         glossary_enabled=config.default_glossary_enabled,
@@ -122,6 +128,10 @@ def default_settings(config: ManageSettingsConfig) -> UserSettings:
 
 def _v2_defaults(config: ManageSettingsConfig) -> dict:
     return {"session_mode": config.default_session_mode, "conversation_languages": [], "read_language": None}
+
+
+def _v2_7_defaults(config: ManageSettingsConfig) -> dict:
+    return {"ui_theme": config.default_ui_theme}
 
 
 def _is_number(value) -> bool:
@@ -140,12 +150,12 @@ def _device_text(value, key: str, limit: int) -> str | None:
 
 
 def settings_from_dict(value, config: ManageSettingsConfig, *, from_file: bool = False) -> UserSettings:
-    """Dựng cài đặt từ dữ liệu thô, chặt: đúng 12 khóa, đúng kiểu, đúng ràng buộc. Ném SettingsInvalid.
+    """Dựng cài đặt từ dữ liệu thô, chặt: đúng 13 khóa, đúng kiểu, đúng ràng buộc. Ném SettingsInvalid.
 
-    from_file=True (tệp do bản cũ ghi): thiếu ba khóa của 2.0.0 thì nhận mặc định, KHÔNG báo lỗi (hợp đồng, "Tương thích cài đặt"); khóa lạ vẫn bị từ chối.
-    Dữ liệu người dùng gửi lên (PUT /settings) luôn phải đủ 12 khóa."""
+    from_file=True (tệp do bản cũ ghi): thiếu ba khóa của 2.0.0 và ui_theme của 2.7.0 thì nhận mặc định, KHÔNG báo lỗi (hợp đồng, "Tương thích cài đặt"); khóa lạ vẫn bị từ chối.
+    Dữ liệu người dùng gửi lên (PUT /settings) luôn phải đủ 13 khóa."""
     if from_file and isinstance(value, dict):
-        value = {**_v2_defaults(config), **value}
+        value = {**_v2_defaults(config), **_v2_7_defaults(config), **value}
     if not isinstance(value, dict) or set(value) != set(SETTINGS_KEYS):
         raise SettingsInvalid(f"user_settings must be an object with exactly the keys {', '.join(SETTINGS_KEYS)}")
     pattern = re.compile(config.language_code_pattern)
@@ -166,6 +176,9 @@ def settings_from_dict(value, config: ManageSettingsConfig, *, from_file: bool =
     theme = value["subtitle_theme"]
     if not isinstance(theme, str) or theme not in THEMES:
         raise SettingsInvalid(f"subtitle_theme must be one of {', '.join(THEMES)}")
+    ui_theme = value["ui_theme"]
+    if not isinstance(ui_theme, str) or ui_theme not in THEMES:
+        raise SettingsInvalid(f"ui_theme must be one of {', '.join(THEMES)}")
     for key in ("show_source_line", "measurement_mode", "glossary_enabled"):
         if not isinstance(value[key], bool):
             raise SettingsInvalid(f"{key} must be a boolean")
@@ -193,6 +206,7 @@ def settings_from_dict(value, config: ManageSettingsConfig, *, from_file: bool =
         input_host_api=host_api,
         subtitle_font_scale=float(scale),
         subtitle_theme=theme,
+        ui_theme=ui_theme,
         show_source_line=value["show_source_line"],
         measurement_mode=value["measurement_mode"],
         glossary_enabled=value["glossary_enabled"],

@@ -99,3 +99,11 @@ def test_workflow_imports_no_other_workflow_and_python_names_no_language_or_mode
         assert not forbidden_imports.search(text), path.name
         assert not forbidden_names.search(text), path.name
         assert not re.search(r"from \.\.", text), path.name
+
+
+def test_user_settings_shape_returned_by_engine_matches_contract_2_7_0_keys(tmp_path):
+    from ms_support import make_router
+
+    router, _ = make_router(tmp_path)
+    body = router.get_settings()[1]
+    assert list(body) == object_keys("user_settings") and "ui_theme" in body and len(body) == 13

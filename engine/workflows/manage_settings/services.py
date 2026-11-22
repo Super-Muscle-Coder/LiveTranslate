@@ -2,8 +2,8 @@
 # workflow: manage_settings
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-05#E014b
-# last_updated_at: 2026-11-05T11:00:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E028
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_settings-EXP-001
@@ -47,6 +47,11 @@
 #   - content: >
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
 #     written_at: 2026-11-05
+#   - content: >
+#       E-028 (hợp đồng 2.7.0): user_settings 13 khóa, thêm ui_theme (light|dark|system, dùng chung tập THEMES với subtitle_theme). Mặc định default_ui_theme trong configs.toml.
+#       Tệp cũ thiếu ui_theme (kể cả tệp 1.x thiếu cả bốn khóa) vẫn hợp lệ: from_file điền mặc định qua SETTINGS_KEYS_ADDED_IN_V2_7, KHÔNG suy từ subtitle_theme, không ghi đè tệp.
+#       PUT đòi đủ 13 khóa (thiếu -> 400 ERR_VALIDATION; router trả 400, không phải 422). subtitle_theme giữ nguyên, độc lập.
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

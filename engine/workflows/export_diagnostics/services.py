@@ -2,8 +2,8 @@
 # workflow: export_diagnostics
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-11-22#E028
+# last_updated_at: 2026-11-22T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: export_diagnostics-EXP-001
@@ -54,6 +54,9 @@
 #       một lần, không hỏng việc xuất. Bỏ dòng stderr 'bundle exported' (D5 của E-009). Sự kiện nằm sau gói (không có trong gói vừa
 #       tạo).
 #     written_at: 2026-10-27
+#   - content: >
+#       E-028 (hợp đồng 2.7.0): USER_SETTINGS_KEYS thêm ui_theme (13 khóa, thứ tự theo hợp đồng); settings.json trong gói có 13 khóa, gói vẫn không chứa chữ.
+#     written_at: 2026-11-22
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

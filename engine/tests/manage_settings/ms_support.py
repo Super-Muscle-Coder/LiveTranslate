@@ -24,6 +24,7 @@ VALID = {
     "input_host_api": "MME",
     "subtitle_font_scale": 1.5,
     "subtitle_theme": "dark",
+    "ui_theme": "light",
     "show_source_line": False,
     "measurement_mode": True,
     "glossary_enabled": False,
