@@ -71,9 +71,10 @@
 #            Mở rộng, không phá vỡ, chủ dự án duyệt 21/11/2026. Đi kèm data_schema 2.5.0 (chỉ đổi số phiên bản).
 #   v2.6.0 — [Clause B, SỬA] recognize_speech.begin_recognition thêm 500 ERR_INTERNAL (lỗi nạp mô hình không do gói hỏng, như
 #            begin_translation ở 2.5.0). Đi kèm data_schema 2.6.0 (ghép câu theo nghĩa, gói punct). Mở rộng, chủ dự án duyệt 22/11/2026.
+#   v2.7.0 — [Toàn tệp] Đi kèm data_schema 2.7.0 (user_settings.ui_theme). Không đổi điểm giao tiếp hay mã lỗi.
 # =============================================================================
 
-api_version: 2.6.0
+api_version: 2.7.0
 contract_state: approved
 
 # =============================================================================

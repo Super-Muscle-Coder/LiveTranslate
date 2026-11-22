@@ -160,9 +160,13 @@
 #            (pack_runtime_info|null): ĐỔI CÓ PHỐI HỢP TRONG ENGINE (bên gửi duy nhất cùng layer, cùng lần phát hành; chủ dự án duyệt).
 #            translate_live nhận cờ sentence_assembly (environment_config, mặc định false). Không đổi khung WebSocket, display_item,
 #            final_segment, partial_segment, session_request, user_settings. ui phải nhận hai giá trị enum mới TRƯỚC khi bộ cài mang gói punct.
+#   v2.7.0 — [Clause B, SỬA] Mở rộng (chủ dự án duyệt 22/11/2026, v5 giao diện): user_settings thêm ui_theme ('light'|'dark'|'system')
+#            cho chế độ sáng/tối của toàn app; subtitle_theme giữ trong kiểu nhưng thôi tác dụng (khung phụ đề theo ui_theme).
+#            ĐỔI CÓ PHỐI HỢP: ui (bên gọi external) và manage_settings đổi cùng lần phát hành 5.0; settings.json cũ thiếu ui_theme được
+#            manage_settings bổ sung giá trị mặc định khi đọc. Không đổi điểm giao tiếp hay mã lỗi.
 # =============================================================================
 
-schema_version: 2.6.0
+schema_version: 2.7.0
 contract_state: approved
 
 # =============================================================================
@@ -186,6 +190,7 @@ clause_a_common:
     - "Nhiều làn trong một phiên (v2.0.0): phiên có 1..shared_values.max_lanes làn. lane_id là số nguyên từ 1, engine gán theo thứ tự lanes của session_request. Hợp lệ: source_lang các làn đôi một khác nhau; target_langs không rỗng, không trùng; mỗi cặp (source_lang, đích) phải có pack_route (trực tiếp hoặc qua tiếng Anh) trừ đích trùng nguồn; sai thì 400 (cấu trúc) hoặc 404 ERR_PACK_MISSING (thiếu gói). Tại một thời điểm chỉ một làn nhận micro (active_lane_id; null = không làn nào). Làn bị tạm dừng ngừng nhận âm thanh mới nhưng PHẢI chốt và dịch nốt câu đang dở rồi mới yên. Mô hình nhận dạng và dịch dùng chung giữa các làn, không nạp bản sao theo làn. Đổi làn không dừng phiên, không mở lại micro. Một làn chưa nạp xong (lane_info.ready = false) không được chọn: set_active_lane trả 409 ERR_CONFLICT. Chế độ một chiều là phiên một làn."
     - "Thứ tự và định danh trong phiên nhiều làn: segment_id là duy nhất trong cả phiên (mọi làn dùng chung một bộ đếm); stream_ms là vị trí trong dòng âm thanh của phiên, chung cho mọi làn. Mọi bản dịch của cùng một câu chốt mang cùng segment_id và lane_id, khác language. Giao diện sắp xếp theo thời điểm câu bắt đầu, không theo thứ tự bản tin đến, vì câu chốt muộn của làn cũ có thể đến sau chữ tạm của làn mới."
     - "Tương thích cài đặt (v2.0.0): tệp cài đặt do bản cũ ghi, thiếu các trường mới của user_settings, vẫn hợp lệ; trường thiếu nhận giá trị mặc định (session_mode 'one_way', conversation_languages rỗng, read_language null). Không báo lỗi, không ghi đè cho tới khi người dùng lưu."
+    - "Tương thích cài đặt (v2.7.0): tệp cài đặt thiếu ui_theme vẫn hợp lệ; ui_theme nhận giá trị mặc định của manage_settings, không suy từ subtitle_theme đã lưu. Không báo lỗi, không ghi đè cho tới khi người dùng lưu."
     - "native_dialogs chỉ tồn tại ở chế độ 'desktop'. Ở chế độ 'web', ui nhập gói bằng điểm giao tiếp tải tệp lên (form http_upload) và lấy tệp chẩn đoán bằng điểm giao tiếp tải tệp về (form http_download)."
     - "Mọi workflow giữ hình dạng ranh giới giống nhau dù dùng cho tình huống nào (học tập, thuyết trình, họp, gọi video, trò chuyện, phát trực tiếp, phụ đề hỗ trợ tiếp cận). Không workflow nào có trường, mã lỗi hay nhánh xử lý dành riêng cho một tình huống ứng dụng cụ thể."
     - "Nhãn 401 (ERR_UNAUTHORIZED) và 500 (ERR_INTERNAL) áp dụng ngầm cho mọi điểm giao tiếp trong API Contract và không khai báo lặp lại ở từng điểm."
@@ -342,7 +347,9 @@ clause_a_common:
     # Do ui đọc và ghi; engine chỉ lưu. measurement_mode bật log_text cho các phiên sau.
     # ui_language: ngôn ngữ giao diện (hiện hỗ trợ 'en', 'vi'; ui quyết định tập hỗ trợ). direction: chiều ưa thích của chế độ một chiều.
     # session_mode, conversation_languages: lựa chọn gần nhất ở trang Mở phiên. read_language: ngôn ngữ người xem muốn đọc bản dịch (null = chưa chọn).
-    user_settings: "object { ui_language: language_code, direction: direction, session_mode: 'one_way' | 'conversation', conversation_languages: list[language_code], read_language: language_code|null, input_device_name: string|null, input_host_api: string|null, subtitle_font_scale: number, subtitle_theme: 'light' | 'dark' | 'system', show_source_line: boolean, measurement_mode: boolean, glossary_enabled: boolean }"
+    # ui_theme (v2.7.0): chế độ sáng/tối của TOÀN app, khung phụ đề đi theo. subtitle_theme còn trong kiểu để không phá vỡ nhưng KHÔNG còn tác dụng
+    # từ 5.0 (ui không hiển thị, engine giữ nguyên giá trị đã lưu). Mặc định ui_theme do manage_settings đặt trong cấu hình nội bộ của workflow (như subtitle_theme; làm rõ 22/11, không phải khóa environment_config).
+    user_settings: "object { ui_language: language_code, direction: direction, session_mode: 'one_way' | 'conversation', conversation_languages: list[language_code], read_language: language_code|null, input_device_name: string|null, input_host_api: string|null, subtitle_font_scale: number, subtitle_theme: 'light' | 'dark' | 'system', ui_theme: 'light' | 'dark' | 'system', show_source_line: boolean, measurement_mode: boolean, glossary_enabled: boolean }"
 
     # ---------------- Phiên dịch ----------------
     # Phiên dịch từ micro hoặc từ tệp do ui khởi động. lanes: 1..max_lanes làn (chế độ một chiều = một làn). log_text: bật ghi chữ vào nhật ký (chế độ đo).

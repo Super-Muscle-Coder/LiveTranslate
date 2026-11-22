@@ -1,0 +1,23 @@
+# Wave 73 (local, one lane): E-028 (manage_settings stores ui_theme; engine contract pins 2.7.0). Contract 2.7.0. Written 22/11/2026.
+# U-019 phase A may still be running: its allow list is kept so check_scope accepts its results.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave73.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-028]
+title = "E-028: manage_settings stores ui_theme (default in configs.toml, old settings.json filled on read); export_diagnostics key; engine contract pins 2.7.0"
+allow = ["engine/**", "results/engine/e028_*", "results/engine/e028_*/**"]
+
+[lanes.U-019]
+title = "U-019 phase A: two-mode (light/dark) tuner with 4 brand colours, references, contrast, language colours; no ui/src change"
+allow = ["results/ui/u019_*", "results/ui/u019_*/**", "results/ui/u019a_*"]
