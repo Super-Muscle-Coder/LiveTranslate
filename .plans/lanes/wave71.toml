@@ -1,0 +1,18 @@
+# Wave 71 (local, one lane): E-026 (engine groundwork for A2: punct packs, onnxruntime/tokenizers, flag, new events). Contract 2.6.0. Written 22/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave71.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-026]
+title = "E-026: engine groundwork - onnxruntime/tokenizers pinned, shared_values 2.6.0, manage_packs punct + route, translate_text pack_load_failed, recognize_speech punct loader (unused), translate_live flag"
+allow = ["engine/**", "results/engine/e026_*", "results/engine/e026_*/**"]

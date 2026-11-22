@@ -57,3 +57,5 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | Thứ tự tiếp | U-018 (ui nhận enum mới) ‖ B-018 (build_pack gói punct `horizon_small`) → E-026 (gói punct trong manage_packs + nạp onnxruntime, thêm `requirements`) → E-027 (sổ từ + ghép câu trong recognize_speech) → E-028 (translate_live, cờ, sự kiện) → B-019/S-025 đo A2 → bộ test → bộ cài 5.0.0 |
 | Hợp đồng 2.6.0 + thư viện onnxruntime/tokenizers | chủ dự án duyệt 22/11 |
 | U-018 ‖ B-018 (wave 70) | plan `.plans/ui/session024_plan.md`, `.plans/bench/session019_plan.md`; prompt `.reviews/prompts/ui/session024_opening_prompt.md`, `.reviews/prompts/bench/session019_opening_prompt.md`; soạn 22/11 |
+| U-018 ‖ B-018 (wave 70) | xong 22/11, audit đạt (`.reviews/audits/ui/audit_wave70.md`); gói `punct-horizon-small-1.0.0` ở `packs_v5`; ui 1623, bench 906 + 11; cần bổ sung khối checkpoint |
+| E-026 (wave 71) | plan `.plans/engine/session036_plan.md`, prompt `.reviews/prompts/engine/session036_opening_prompt.md`, soạn 22/11 |
