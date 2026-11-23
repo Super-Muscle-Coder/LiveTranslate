@@ -1,0 +1,19 @@
+# Wave 77 (local, one lane): E-029 (sentence assembly V2 model-confirm at forced cuts + V4 min 4 words for meaning commits, from S-026). Contract 2.7.0. Written 23/11/2026.
+# Open after S-026 is audited and committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave77.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-029]
+title = "E-029: V2 model-confirmed commit at forced cuts (theta, no Y_max) + V4 min words M=4 for meaning commits; flag-off identical"
+allow = ["engine/**", "results/engine/e029_*", "results/engine/e029_*/**"]
