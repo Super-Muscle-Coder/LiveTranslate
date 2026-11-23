@@ -1,0 +1,19 @@
+# Wave 76 (local, one lane): S-026 (simulate 5 sentence-assembly variants on dev logs before E-029). Contract 2.7.0. Written 23/11/2026.
+# Open after S-025 is audited and committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave76.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-026]
+title = "S-026: simulate V1 partial punctuation, V2 model-confirm at forced cuts, V3 K=1, V4 min words, V5 N=30/40; gate table per config"
+allow = ["scripts/punct_survey/**", "results/survey/s026_*", "results/survey/s026_*/**"]
