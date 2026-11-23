@@ -1,0 +1,19 @@
+# Wave 79 (local, one lane): S-025b (re-score A2 gate from B-019b logs; fix 2 red guard tests). Contract 2.7.0. Written 23/11/2026.
+# Open after B-019b is audited and committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave79.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-025b]
+title = "S-025b: fix guard-string in s025_tables.py; re-score G1-G11 from B-019b vs B-015v3; compare with s026 prediction"
+allow = ["scripts/punct_survey/**", "results/survey/s025b_*", "results/survey/s025b_*/**"]

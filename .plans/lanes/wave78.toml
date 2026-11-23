@@ -1,0 +1,19 @@
+# Wave 78 (local, one lane): B-019b (re-run A2 gate on dev with E-029, flag on). Contract 2.7.0. Written 23/11/2026.
+# Open after E-029 is audited and committed. Quiet machine for about 3 hours: close other apps first.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave78.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-019b]
+title = "B-019b: replay 4 v5dev sets with sentence_assembly on after E-029; V2 check; longform-score; RAM, background CPU"
+allow = ["bench/**", "results/bench/b019b_*", "results/bench/b019b_*/**"]
