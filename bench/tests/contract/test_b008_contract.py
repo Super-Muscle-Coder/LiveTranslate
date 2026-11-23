@@ -11,7 +11,7 @@ from workflows.run_text_eval import entities as te
 from workflows.run_text_eval import routers as te_routers
 
 BENCH_DIR = Path(__file__).resolve().parents[2]
-CONTRACT_VERSION = "2.6.0"
+CONTRACT_VERSION = "2.7.0"
 
 
 def toml() -> dict:

@@ -1,0 +1,128 @@
+{
+ "vi": {
+  "set": "v5dev-vi-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019_vi_on\\b019-vi_on-r0-20261123t012909",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019_vi_on\\b019-vi_on-r0-20261123t012909/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019_runs_vi_on.json",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019_scores_vi_on.json",
+  "flag_off_run_dir": "E:/LiveTranslate_work/out_b015v3_vi\\b015v3-vi-r0-20261121t072001",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_vi\\b015v3-vi-r0-20261121t072001/log_events.jsonl",
+  "flag_off_runs_json": "E:/LiveTranslate/results/bench/b015v3_runs_vi.json",
+  "flag_off_scores": "E:/LiveTranslate/results/bench/b015v3_scores_vi.json",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019_mem_vi_on.csv",
+  "_summary": {
+   "audio_min": 44.6,
+   "punct_applied_n": 3365,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 47.0,
+   "commit_reasons": {
+    "reason=pause": 277,
+    "reason=model": 131,
+    "reason=cap": 1,
+    "reason=flush": 1
+   },
+   "ws_peak_mb": 1041.6,
+   "commit_peak_mb": 2894.2,
+   "rss_peak_mb_bench_sampler": 1046.3,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ },
+ "en": {
+  "set": "v5dev-en-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019_en_on\\b019-en_on-r0-20261123t021904",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019_en_on\\b019-en_on-r0-20261123t021904/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019_runs_en_on.json",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019_scores_en_on.json",
+  "flag_off_run_dir": "E:/LiveTranslate_work/out_b015v3_en\\b015v3-en-r0-20261121t080450",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_en\\b015v3-en-r0-20261121t080450/log_events.jsonl",
+  "flag_off_runs_json": "E:/LiveTranslate/results/bench/b015v3_runs_en.json",
+  "flag_off_scores": "E:/LiveTranslate/results/bench/b015v3_scores_en.json",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019_mem_en_on.csv",
+  "_summary": {
+   "audio_min": 44.6,
+   "punct_applied_n": 2005,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 32.0,
+   "commit_reasons": {
+    "reason=model": 218,
+    "reason=pause": 223
+   },
+   "ws_peak_mb": 1669.6,
+   "commit_peak_mb": 3494.1,
+   "rss_peak_mb_bench_sampler": 1678.0,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ },
+ "ru": {
+  "set": "v5dev-ru-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019_ru_on\\b019-ru_on-r0-20261123t030858",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019_ru_on\\b019-ru_on-r0-20261123t030858/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019_runs_ru_on.json",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019_scores_ru_on.json",
+  "flag_off_run_dir": "E:/LiveTranslate_work/out_b015v3_ru\\b015v3-ru-r0-20261121t084938",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_ru\\b015v3-ru-r0-20261121t084938/log_events.jsonl",
+  "flag_off_runs_json": "E:/LiveTranslate/results/bench/b015v3_runs_ru.json",
+  "flag_off_scores": "E:/LiveTranslate/results/bench/b015v3_scores_ru.json",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019_mem_ru_on.csv",
+  "_summary": {
+   "audio_min": 42.8,
+   "punct_applied_n": 3150,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 46.0,
+   "commit_reasons": {
+    "reason=model": 239,
+    "reason=pause": 181
+   },
+   "ws_peak_mb": 1027.9,
+   "commit_peak_mb": 1864.4,
+   "rss_peak_mb_bench_sampler": 1092.4,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ },
+ "en-l2vi": {
+  "set": "v5dev-en-l2vi-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019_en-l2vi_on\\b019-en-l2vi_on-r0-20261123t035708",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019_en-l2vi_on\\b019-en-l2vi_on-r0-20261123t035708/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019_runs_en-l2vi_on.json",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019_scores_en-l2vi_on.json",
+  "flag_off_run_dir": "E:/LiveTranslate_work/out_b015v3_en-l2vi\\b015v3-en-l2vi-r0-20261121t093239",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_en-l2vi\\b015v3-en-l2vi-r0-20261121t093239/log_events.jsonl",
+  "flag_off_runs_json": "E:/LiveTranslate/results/bench/b015v3_runs_en-l2vi.json",
+  "flag_off_scores": "E:/LiveTranslate/results/bench/b015v3_scores_en-l2vi.json",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019_mem_en-l2vi_on.csv",
+  "_summary": {
+   "audio_min": 43.8,
+   "punct_applied_n": 1890,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 31.0,
+   "commit_reasons": {
+    "reason=pause": 302,
+    "reason=model": 334
+   },
+   "ws_peak_mb": 1669.1,
+   "commit_peak_mb": 3492.9,
+   "rss_peak_mb_bench_sampler": 1675.1,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ }
+}

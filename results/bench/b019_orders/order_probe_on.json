@@ -1,0 +1,28 @@
+{
+ "dataset_dir": "E:/LiveTranslateData/datasets/v5dev-vi-longform-v3",
+ "clip_ids": [
+  "vi-dev-001"
+ ],
+ "direction": {
+  "source_lang": "vi",
+  "target_lang": "en"
+ },
+ "tuning": {
+  "asr_threads": 1,
+  "mt_threads": 2,
+  "partials_enabled": true,
+  "partial_interval_min_ms": 500,
+  "partial_interval_max_ms": 1500
+ },
+ "engine_data_root": "E:/LiveTranslate_work/engine_data_b019_probe_on",
+ "pack_archives": [
+  "E:/LiveTranslate_models/packs_release_v4/vad-silero-1.0.0.zip",
+  "E:/LiveTranslate_models/packs_release_v4/asr-vi-zipformer-1.0.0.zip",
+  "E:/LiveTranslate_models/packs_release_v4/mt-envit5-1.1.0.zip",
+  "E:/LiveTranslate_models/packs_v5/punct-horizon-small-1.0.0.zip"
+ ],
+ "cpu_core_limit": null,
+ "repeat_count": 1,
+ "out_dir": "E:/LiveTranslate_work/out_b019_probe_on",
+ "label": "b019-probe_on"
+}

@@ -1,0 +1,12 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b019_ru_on/b019-ru_on-r0-20261123t030858"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v5dev-ru-longform-v3",
+ "answer_key_path": "E:/LiveTranslateData/datasets/v5dev-ru-longform-v3/answer_key.json",
+ "boundary_tolerance_ms": 500,
+ "long_segment_seconds": 15,
+ "long_segment_words": 30,
+ "short_segment_ms": 1500,
+ "output_dir": "E:/LiveTranslate/results/bench/b019_scores/ru_on"
+}

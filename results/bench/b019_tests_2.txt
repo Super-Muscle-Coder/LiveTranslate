@@ -1,0 +1,227 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+...............................sss...................................... [ 31%]
+............................EEEEFF...........s.......................... [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+...................................................................s.... [ 62%]
+........................................................................ [ 70%]
+........................................................................ [ 78%]
+........................................................................ [ 86%]
+........................................................................ [ 94%]
+.....................................................                    [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_pack_has_every_layout_file_and_every_hash_matches[vad-silero] _
+
+    @pytest.fixture(scope="module")
+    def manifests():
+>       return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+bench\tests\models\test_installed_packs.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bench\tests\models\test_installed_packs.py:41: in <dictcomp>
+    return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/LiveTranslate_models/packs/vad-silero/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\LiveTranslate_models\\packs\\vad-silero\\manifest.json'
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ ERROR at setup of test_pack_has_every_layout_file_and_every_hash_matches[asr-vi-zipformer] _
+
+    @pytest.fixture(scope="module")
+    def manifests():
+>       return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+bench\tests\models\test_installed_packs.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bench\tests\models\test_installed_packs.py:41: in <dictcomp>
+    return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/LiveTranslate_models/packs/vad-silero/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\LiveTranslate_models\\packs\\vad-silero\\manifest.json'
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ ERROR at setup of test_pack_has_every_layout_file_and_every_hash_matches[asr-en-parakeet] _
+
+    @pytest.fixture(scope="module")
+    def manifests():
+>       return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+bench\tests\models\test_installed_packs.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bench\tests\models\test_installed_packs.py:41: in <dictcomp>
+    return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/LiveTranslate_models/packs/vad-silero/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\LiveTranslate_models\\packs\\vad-silero\\manifest.json'
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ ERROR at setup of test_pack_has_every_layout_file_and_every_hash_matches[mt-envit5] _
+
+    @pytest.fixture(scope="module")
+    def manifests():
+>       return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+bench\tests\models\test_installed_packs.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bench\tests\models\test_installed_packs.py:41: in <dictcomp>
+    return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/LiveTranslate_models/packs/vad-silero/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\LiveTranslate_models\\packs\\vad-silero\\manifest.json'
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+================================== FAILURES ===================================
+___________ test_translation_pack_translates_three_sentences[vi-en] ___________
+
+source_lang = 'vi', target_lang = 'en'
+
+    @pytest.mark.parametrize("source_lang,target_lang", list(SAMPLES))
+    def test_translation_pack_translates_three_sentences(source_lang, target_lang):
+        import ctranslate2
+        import sentencepiece
+    
+        root = packs_dir() / "mt-envit5"
+>       options = json.loads((root / "ct2_options.json").read_text(encoding="utf-8"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+bench\tests\models\test_installed_packs.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/LiveTranslate_models/packs/mt-envit5/ct2_options.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\LiveTranslate_models\\packs\\mt-envit5\\ct2_options.json'
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+___________ test_translation_pack_translates_three_sentences[en-vi] ___________
+
+source_lang = 'en', target_lang = 'vi'
+
+    @pytest.mark.parametrize("source_lang,target_lang", list(SAMPLES))
+    def test_translation_pack_translates_three_sentences(source_lang, target_lang):
+        import ctranslate2
+        import sentencepiece
+    
+        root = packs_dir() / "mt-envit5"
+>       options = json.loads((root / "ct2_options.json").read_text(encoding="utf-8"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+bench\tests\models\test_installed_packs.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('E:/LiveTranslate_models/packs/mt-envit5/ct2_options.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'E:\\LiveTranslate_models\\packs\\mt-envit5\\ct2_options.json'
+
+C:\Users\A\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED bench\tests\models\test_installed_packs.py::test_translation_pack_translates_three_sentences[vi-en]
+FAILED bench\tests\models\test_installed_packs.py::test_translation_pack_translates_three_sentences[en-vi]
+ERROR bench\tests\models\test_installed_packs.py::test_pack_has_every_layout_file_and_every_hash_matches[vad-silero]
+ERROR bench\tests\models\test_installed_packs.py::test_pack_has_every_layout_file_and_every_hash_matches[asr-vi-zipformer]
+ERROR bench\tests\models\test_installed_packs.py::test_pack_has_every_layout_file_and_every_hash_matches[asr-en-parakeet]
+ERROR bench\tests\models\test_installed_packs.py::test_pack_has_every_layout_file_and_every_hash_matches[mt-envit5]
+2 failed, 906 passed, 5 skipped, 4 errors in 92.67s (0:01:32)
