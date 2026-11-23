@@ -101,6 +101,8 @@ class RecognizeSpeechConfig:
     assembly_pause_max_ms: int
     assembly_max_ledger_words: int
     assembly_window_words: int
+    assembly_forced_cut_confirm: bool
+    assembly_min_meaning_words: int
     # E-027: giới hạn độ dài detail của pack_load_failed (khớp max_detail_chars của event_log).
     load_detail_max_chars: int
 
@@ -118,6 +120,8 @@ class RecognizeSpeechConfig:
             raise ValueError("chunk_ms must give a whole number of samples")
         if config.assembly_min_lookahead_words < 0 or config.assembly_max_ledger_words < 1 or config.assembly_window_words < 1:
             raise ValueError("assembly parameters must be K >= 0, N >= 1, W >= 1")
+        if config.assembly_min_meaning_words < 0:
+            raise ValueError("assembly_min_meaning_words must be >= 0")
         if not 0.0 < config.assembly_pause_confirm_prob <= 1.0 or config.assembly_pause_max_ms < 0 or config.load_detail_max_chars < 1:
             raise ValueError("assembly_pause_confirm_prob must be in (0, 1]; assembly_pause_max_ms >= 0; load_detail_max_chars >= 1")
         return config
@@ -361,6 +365,8 @@ class AssemblyParams:
     pause_max_ms: int     # Y_max
     max_words: int        # N
     window_words: int     # W
+    forced_cut_confirm: bool = False   # V2: phép kiểm có mô hình xác nhận cũng chạy khi đoạn ASR dứt vì cắt cưỡng bức (không có nhánh Y_max)
+    min_meaning_words: int = 0         # V4: M, câu có ít hơn M từ thì quy tắc nghĩa không chốt (0 = tắt)
 
 
 @dataclass
@@ -466,7 +472,7 @@ class SentenceAssembler:
         return out
 
     def add_final(self, t: float, seg: int, words: list, ref=None, *, closed_by_vad: bool = False,
-                  silence_start_t: float | None = None, check_t: float | None = None) -> list:
+                  silence_start_t: float | None = None, check_t: float | None = None, closed_by_forced_cut: bool = False) -> list:
         """Câu ASR đã chốt: các từ của đoạn còn trong sổ được thay bằng chữ chốt (theo chỉ số), từ thiếu được thêm, từ thừa bị bỏ.
         closed_by_vad: đoạn dứt vì VAD hết tiếng -> hẹn phép kiểm lặng (check_t, mặc định t) và Y_max (silence_start_t + Y_max)."""
         out = self.advance(t)
@@ -493,6 +499,11 @@ class SentenceAssembler:
             start = t if silence_start_t is None else silence_start_t
             self._check_t = max(check_t if check_t is not None else start, t)
             self._ymax_t = max(start + self._p.pause_max_ms, t)
+            out += self.advance(t)
+        elif closed_by_forced_cut and self._p.forced_cut_confirm and self.ledger:
+            # V2: người nói vẫn đang nói -> chỉ phép kiểm có mô hình xác nhận, KHÔNG hẹn Y_max
+            self._check_t = t
+            self._ymax_t = None
             out += self.advance(t)
         return out
 
@@ -579,6 +590,8 @@ class SentenceAssembler:
         previous = -1
         for end in ends:
             n = end - previous
+            if self._p.min_meaning_words and n < self._p.min_meaning_words:
+                continue  # V4: câu quá ngắn cho quy tắc nghĩa; các từ ở lại sổ và nhập vào câu sau (lặng, V2, độ dài, xả vẫn chốt)
             out.append(self._commit(n, t, REASON_MODEL, confirm=False, lookahead=len(self.ledger) - n))
             previous = end
         while len(self.ledger) > self._p.max_words:

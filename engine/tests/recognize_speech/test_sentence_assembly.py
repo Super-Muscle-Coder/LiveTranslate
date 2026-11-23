@@ -43,7 +43,9 @@ def two_utterances(total_ms):
 
 
 def make(make_harness, ends=None, *, model=None, script=((300, 2300), (2800, 4800)), cfg=None, punct_model=None, **begin):
-    h = make_harness(script=list(script), model=model or TaggedModel(), cfg=cfg or {}, punct_model=punct_model or FakePunct(ends or {}))
+    # E-027 test: kiểm bốn quy tắc gốc, nên V2 và V4 của E-029 tắt ở đây (M = 0, V2 tắt); test E-029 bật tường minh bằng cfg.
+    cfg = {"assembly_min_meaning_words": 0, "assembly_forced_cut_confirm": False, **(cfg or {})}
+    h = make_harness(script=list(script), model=model or TaggedModel(), cfg=cfg, punct_model=punct_model or FakePunct(ends or {}))
     begin.setdefault("partials", True)
     assert h.begin(pmin=300, pmax=800, punct={}, **begin) == (200, None)
     return h
@@ -263,3 +265,41 @@ def test_punct_model_failure_fails_the_run_like_a_decode_failure(make_harness):
     h.feed(audio(4000, [(300, 3300)], amp=3000))
     assert wait_for(lambda: h.failures)
     assert h.failures[0]["detail"] == "RuntimeError"
+
+
+# ---- E-029: V2 (xác nhận bằng mô hình ở chỗ cắt cưỡng bức) và V4 (M từ tối thiểu) qua router ----
+
+def _forced_run(make_harness, ends, cfg=None):
+    h = make(make_harness, ends, script=[(0, 20000)], cfg={"assembly_forced_cut_confirm": True, **(cfg or {})}, partials=False,
+             model=TaggedModel({3000: [f"a{i}" for i in range(1, 80)]}))
+    h.feed(audio(22000, [(0, 20000)], amp=3000, quiet_chunks=(270, 540)))
+    h.end()
+    return h
+
+
+def test_v2_forced_cut_confirmed_by_the_model_commits_at_the_cut(make_harness):
+    h = _forced_run(make_harness, {"a16": ("", 0.9)})                       # đoạn ASR đầu (0-8100 ms) có 16 từ
+    first = committed(h)[0]
+    assert first["reason"] == "pause" and first["words"] == "16" and first["mark"] == "." and first["segments"] == "1"
+    assert h.finals[0]["text"].endswith("A16.") or h.finals[0]["text"].endswith("a16.")
+
+
+def test_v2_forced_cut_below_theta_does_not_commit_and_y_max_never_fires(make_harness):
+    h = _forced_run(make_harness, {"a16": ("", 0.69)})
+    assert [c["reason"] for c in committed(h)].count("pause") == 0         # không có nhánh Y_max ở cắt cưỡng bức
+
+
+def test_v2_disabled_by_configuration_gives_e027_behaviour(make_harness):
+    h = _forced_run(make_harness, {"a16": ("", 0.95)}, cfg={"assembly_forced_cut_confirm": False})
+    assert "pause" not in [c["reason"] for c in committed(h)]
+
+
+def test_v4_blocks_a_short_meaning_sentence_in_the_router(make_harness):
+    h = make(make_harness, {"a2": (".", 0.95)}, cfg={"assembly_min_meaning_words": 4})   # "a1 a2." = 2 từ < M = 4
+    h.feed(two_utterances(5400))
+    h.end()
+    assert "model" not in [c["reason"] for c in committed(h)]
+    h = make(make_harness, {"a2": (".", 0.95)}, cfg={"assembly_min_meaning_words": 0})
+    h.feed(two_utterances(5400))
+    h.end()
+    assert "model" in [c["reason"] for c in committed(h)]

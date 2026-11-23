@@ -47,5 +47,10 @@ assembly_pause_max_ms = 3000
 assembly_max_ledger_words = 60
 # W: cửa sổ từ cuối đưa vào mô hình dấu câu.
 assembly_window_words = 64
+# E-029 (v5 A2, S-026 cấu hình V2 + V4). V2: khi đoạn ASR dứt vì cắt cưỡng bức, chạy phép kiểm lặng có mô hình xác nhận
+# (p_end của từ cuối >= theta thì chốt), KHÔNG có nhánh Y_max; reason ghi là "pause". false = hành vi E-027.
+assembly_forced_cut_confirm = true
+# V4: M, câu có ít hơn M từ thì quy tắc nghĩa không chốt (lặng, V2, độ dài, xả vẫn chốt). 0 = tắt.
+assembly_min_meaning_words = 4
 # pack_load_failed: detail cắt ở số ký tự này (khớp max_detail_chars của event_log).
 load_detail_max_chars = 200

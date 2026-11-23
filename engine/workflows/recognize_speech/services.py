@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E027
-# last_updated_at: 2026-11-22T12:40:00+07:00
+# last_updated_by: coding-agent@2026-11-23#E029
+# last_updated_at: 2026-11-23T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -214,6 +214,14 @@
 #       E-027 chưa kiểm: số đo cổng A2 (G1-G10, việc của B-019); phiên nhiều làn với gói punct thật (khóa _GuardedPunct giữa các làn chỉ kiểm bằng mô hình giả); RAM đỉnh ba làn; thời gian chạy mô hình khi engine bị đẩy sang lõi E (D-7);
 #       hai onnxruntime.dll trong bản dựng PyInstaller; ngôn ngữ ru, en, en-l2vi với engine thật (chỉ vi thật; en qua mô phỏng); độ chính xác của mốc thời gian nội suy (chưa so với mốc đáp án).
 #     written_at: 2026-11-22
+#   - content: >
+#       E-029 (S-026 V2 + V4, sau cờ sentence_assembly, configs.toml: assembly_forced_cut_confirm = true, assembly_min_meaning_words = 4). V2: đoạn ASR dứt vì cắt cưỡng bức
+#       (_commit forced=True, không phải VAD) -> add_final(closed_by_forced_cut) hẹn phép kiểm lặng có mô hình xác nhận tại t (p_end từ cuối >= theta thì chốt hết, thêm dấu kết câu),
+#       KHÔNG hẹn Y_max (người nói vẫn đang nói). reason ghi là 'pause' (hợp đồng chỉ có model|pause|cap|flush; S-026 gọi là forcedconf nhưng đếm vào nhóm lặng có mô hình xác nhận).
+#       V4: quy tắc nghĩa bỏ qua dấu kết câu khi câu (từ đầu sổ tới dấu) < M từ; các từ ở lại sổ và nhập câu sau; lặng, V2, độ dài, xả không bị M chặn. Cờ tắt: không đổi (golden xanh).
+#       Đối chiếu s026 (V2 + V4 M=4) trên vi-dev-001 và en clip đầu: 0 ranh giới lệch, 0 ms lệch thời điểm; chỉ en có một lần V2 (forcedconf=1). Test cũ của test_sentence_assembly.py chạy với V2 tắt và M=0 (helper make) để giữ nguyên ý nghĩa E-027.
+#       Chưa kiểm: số đo cổng (B-019b); en/ru/en-l2vi với engine thật; vi-dev-001 không có lần V2 nào (forcedconf=0).
+#     written_at: 2026-11-23
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -672,7 +680,8 @@ class _Run:
         if punct is not None:
             self._asm = SentenceAssembler(
                 AssemblyParams(self._cfg.assembly_min_lookahead_words, self._cfg.assembly_pause_confirm_prob,
-                               self._cfg.assembly_pause_max_ms, self._cfg.assembly_max_ledger_words, self._cfg.assembly_window_words),
+                               self._cfg.assembly_pause_max_ms, self._cfg.assembly_max_ledger_words, self._cfg.assembly_window_words,
+                               self._cfg.assembly_forced_cut_confirm, self._cfg.assembly_min_meaning_words),
                 self._predict_punct)
         self._thread = threading.Thread(target=self._work, name=f"recognize-speech-{self.session_id}-{self.lane_id}", daemon=True)
 
@@ -896,7 +905,7 @@ class _Run:
 
     def _commit(self, segment: _Open, end: int, *, forced: bool, by_vad: bool = False) -> None:
         if self._asm is not None:
-            self._assembled_final(segment, end, by_vad=by_vad)
+            self._assembled_final(segment, end, by_vad=by_vad, by_forced_cut=forced)
             return
         cfg = self._cfg
         raw = ""
@@ -949,7 +958,7 @@ class _Run:
         self._emit_commits(self._asm.add_partial(self._now_ms(), segment.key, ledger_words(text[:stable]), ref=segment))
         self._emit_sentence_partial(segment)
 
-    def _assembled_final(self, segment: _Open, end: int, *, by_vad: bool) -> None:
+    def _assembled_final(self, segment: _Open, end: int, *, by_vad: bool, by_forced_cut: bool = False) -> None:
         """Đoạn ASR chốt: chữ chốt thay các từ của đoạn trong sổ; KHÔNG phát final_segment cho đoạn mà cho từng câu do sổ chốt."""
         cfg = self._cfg
         raw = ""
@@ -963,7 +972,8 @@ class _Run:
         segment.set_words(words, end)
         now = self._now_ms()
         commits = self._asm.add_final(now, segment.key, words, ref=segment, closed_by_vad=by_vad,
-                                      silence_start_t=cfg.samples_to_ms(end), check_t=now)
+                                      silence_start_t=cfg.samples_to_ms(end), check_t=now,
+                                      closed_by_forced_cut=by_forced_cut and not by_vad)
         self._emit_commits(commits)
         self._emit_sentence_partial(None)
 
