@@ -9,7 +9,8 @@ Chạy sau khi B-019b xong và đã audit. Không cần máy yên.
 - `.plans/scripts/session025_plan.md` và `results/survey/s025_report.md`;
 - `.reviews/audits/scripts/audit_scripts_s025.md`, `audit_scripts_s026.md`;
 - `results/survey/s026_report.md` (dự đoán của mô phỏng cho V2 + V4 (M = 4));
-- `results/bench/b019b_report.md` và `b019b_log_index.json`.
+- `results/bench/b019b_report.md` và `b019b_log_index_stream.json` (bản chuẩn; V2 đếm theo `stream_ms`);
+- `.reviews/audits/bench/audit_bench_b019b.md`.
 
 ## Việc
 
@@ -24,7 +25,7 @@ Chạy sau khi B-019b xong và đã audit. Không cần máy yên.
 2. **Cách gộp G4/G5:** áp gộp vi+en+ru như audit S-025 đã quyết. Ghi kèm số từng bộ.
 3. **G8:** định nghĩa bench nguyên văn là số dùng để kết luận. Số bỏ qua hoa thường và dấu câu chỉ ghi để đối chiếu.
 4. **Kiểm khớp dự đoán:** đặt số B-019b cạnh dự đoán V2 + V4 (M = 4) của `s026` và cạnh B-019. Giải thích những chênh lệch lớn hơn 0,01 F1 hoặc 100 ms.
-5. **Đếm số lần chốt theo V2:** `reason=pause` trùng một `forced_cut`, theo đúng cách B-019b đếm.
+5. **Đếm số lần chốt theo V2:** `reason=pause` trong vòng 200 ms **theo `stream_ms`** sau một `forced_cut`, theo đúng cách B-019b đếm.
 
 ### Test
 
