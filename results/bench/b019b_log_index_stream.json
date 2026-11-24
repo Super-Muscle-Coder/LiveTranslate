@@ -1,0 +1,131 @@
+{
+ "vi": {
+  "set": "v5dev-vi-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019b_vi_on\\b019b-vi_on-r0-20261123t115634",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019b_vi_on\\b019b-vi_on-r0-20261123t115634/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019b_run_all.log (stdout of bench run in b019b_runs_vi_on.json)",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019b_scores_vi_on.json",
+  "b019_log": "E:/LiveTranslate_work/out_b019_vi_on\\b019-vi_on-r0-20261123t012909/log_events.jsonl",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_vi\\b015v3-vi-r0-20261121t072001/log_events.jsonl",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019b_mem_vi_on.csv",
+  "_summary": {
+   "audio_min": 44.6,
+   "punct_applied_n": 3364,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 46.0,
+   "commit_reasons": {
+    "reason=pause": 280,
+    "reason=model": 124,
+    "reason=flush": 1
+   },
+   "forced_cut_n": 23,
+   "v2_pause_after_forced_cut_stream_200ms": 5,
+   "v2_in_b019_for_reference": 0,
+   "ws_peak_mb": 1044.7,
+   "commit_peak_mb": 2897.4,
+   "rss_peak_mb_bench_sampler": 1049.7,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ },
+ "en": {
+  "set": "v5dev-en-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019b_en_on\\b019b-en_on-r0-20261123t124642",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019b_en_on\\b019b-en_on-r0-20261123t124642/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019b_run_all.log (stdout of bench run in b019b_runs_en_on.json)",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019b_scores_en_on.json",
+  "b019_log": "E:/LiveTranslate_work/out_b019_en_on\\b019-en_on-r0-20261123t021904/log_events.jsonl",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_en\\b015v3-en-r0-20261121t080450/log_events.jsonl",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019b_mem_en_on.csv",
+  "_summary": {
+   "audio_min": 44.6,
+   "punct_applied_n": 2012,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 32.0,
+   "commit_reasons": {
+    "reason=model": 173,
+    "reason=pause": 270
+   },
+   "forced_cut_n": 137,
+   "v2_pause_after_forced_cut_stream_200ms": 55,
+   "v2_in_b019_for_reference": 0,
+   "ws_peak_mb": 1669.7,
+   "commit_peak_mb": 3493.7,
+   "rss_peak_mb_bench_sampler": 1674.6,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ },
+ "ru": {
+  "set": "v5dev-ru-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019b_ru_on\\b019b-ru_on-r0-20261123t133641",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019b_ru_on\\b019b-ru_on-r0-20261123t133641/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019b_run_all.log (stdout of bench run in b019b_runs_ru_on.json)",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019b_scores_ru_on.json",
+  "b019_log": "E:/LiveTranslate_work/out_b019_ru_on\\b019-ru_on-r0-20261123t030858/log_events.jsonl",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_ru\\b015v3-ru-r0-20261121t084938/log_events.jsonl",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019b_mem_ru_on.csv",
+  "_summary": {
+   "audio_min": 42.8,
+   "punct_applied_n": 3157,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 32.0,
+   "commit_reasons": {
+    "reason=model": 192,
+    "reason=pause": 242
+   },
+   "forced_cut_n": 164,
+   "v2_pause_after_forced_cut_stream_200ms": 70,
+   "v2_in_b019_for_reference": 0,
+   "ws_peak_mb": 1029.7,
+   "commit_peak_mb": 1865.8,
+   "rss_peak_mb_bench_sampler": 1034.6,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ },
+ "en-l2vi": {
+  "set": "v5dev-en-l2vi-longform-v3",
+  "flag_on_run_dir": "E:/LiveTranslate_work/out_b019b_en-l2vi_on\\b019b-en-l2vi_on-r0-20261123t141947",
+  "flag_on_log": "E:/LiveTranslate_work/out_b019b_en-l2vi_on\\b019b-en-l2vi_on-r0-20261123t141947/log_events.jsonl",
+  "flag_on_runs_json": "E:/LiveTranslate/results/bench/b019b_run_all.log (stdout of bench run in b019b_runs_en-l2vi_on.json)",
+  "flag_on_scores": "E:/LiveTranslate/results/bench/b019b_scores_en-l2vi_on.json",
+  "b019_log": "E:/LiveTranslate_work/out_b019_en-l2vi_on\\b019-en-l2vi_on-r0-20261123t035708/log_events.jsonl",
+  "flag_off_log": "E:/LiveTranslate_work/out_b015v3_en-l2vi\\b015v3-en-l2vi-r0-20261121t093239/log_events.jsonl",
+  "mem_csv": "E:/LiveTranslate/results/bench/b019b_mem_en-l2vi_on.csv",
+  "_summary": {
+   "audio_min": 43.8,
+   "punct_applied_n": 1902,
+   "punct_applied_p50_ms": 16.0,
+   "punct_applied_p95_ms": 31.0,
+   "commit_reasons": {
+    "reason=pause": 333,
+    "reason=model": 280
+   },
+   "forced_cut_n": 79,
+   "v2_pause_after_forced_cut_stream_200ms": 33,
+   "v2_in_b019_for_reference": 0,
+   "ws_peak_mb": 1674.1,
+   "commit_peak_mb": 3498.2,
+   "rss_peak_mb_bench_sampler": 1674.1,
+   "priority_seen": [
+    "Normal"
+   ],
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0
+  }
+ }
+}
