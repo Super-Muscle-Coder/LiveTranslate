@@ -7,7 +7,7 @@ Mã: B-020 (v5, A2, bộ test) · Soạn: Orchestrator, 24/11/2026 · Hợp đ�
 - Không chạy lại một lượt vì kết quả xấu.
 - Chỉ được chạy lại khi engine lỗi, crash hoặc rơi khối âm thanh, và phải ghi rõ lý do.
 
-**Cần máy yên khoảng 6 giờ** (8 lượt × khoảng 45 phút), nên chạy qua đêm. Chủ dự án đóng mọi ứng dụng khác trước khi mở phiên.
+**Cần máy yên khoảng 4,5 giờ** (6 lượt × khoảng 45 phút), nên chạy qua đêm. Chủ dự án đóng mọi ứng dụng khác trước khi mở phiên.
 
 ## Đọc trước
 
@@ -17,7 +17,8 @@ Mã: B-020 (v5, A2, bộ test) · Soạn: Orchestrator, 24/11/2026 · Hợp đ�
 
 ## Việc
 
-1. **Order.** Tạo 8 order cho 4 bộ `v5test-{vi,en,ru,en-l2vi}-longform-v3`, mỗi bộ một order cờ tắt và một order cờ bật.
+1. **Order.** Tạo 6 order cho 3 bộ `v5test-{vi,en,ru}-longform-v3`, mỗi bộ một order cờ tắt và một order cờ bật.
+   - **Sửa 24/11:** không có bộ test en-l2vi. Không cổng nào của bộ test cần en-l2vi: G1, G4, G5 gộp vi+en+ru; G2 chỉ vi; G7 không áp dụng cho en-l2vi. Ghi en-l2vi vào mục chưa kiểm, không tạo bộ mới.
    - Lấy y hệt order của bộ dev (`v3_order_*`, `b019b_*`), chỉ đổi đường dẫn bộ dữ liệu và tiền tố `b020`.
    - Order cờ tắt dùng `packs_release_v4`, không có gói `punct`. Order cờ bật thêm gói `punct` và đặt `LT_SENTENCE_ASSEMBLY=1`.
    - Không đổi tham số nào.
@@ -25,7 +26,7 @@ Mã: B-020 (v5, A2, bộ test) · Soạn: Orchestrator, 24/11/2026 · Hợp đ�
    - so từng order với order dev tương ứng; chỉ được khác đường dẫn dữ liệu và tiền tố;
    - ghi `diff` vào `results/bench/b020_order_diff.txt`;
    - kiểm `manifest`/`answer_key` của bộ test tồn tại, **không mở để đọc nội dung**.
-3. **Chạy 8 lượt**, xen kẽ tắt và bật cho từng bộ.
+3. **Chạy 6 lượt**, xen kẽ tắt và bật cho từng bộ.
    - Trước mỗi lượt đo tải nền 5 mẫu × 1 s. `Get-Counter` lỗi thì thử lại một lần. Trên 15 % thì đợi 5 phút rồi đo lại; vẫn cao thì chạy và ghi rõ.
    - Ghi RAM đỉnh, `PriorityClass`, đường dẫn nhật ký vào `results/bench/b020_log_index.json`. Đường dẫn ghi là đường dẫn tệp thật, không phải ghi chú.
 4. **Chấm** bằng `bench longform-score`, cùng tham số B-015v3.
@@ -37,7 +38,7 @@ Mã: B-020 (v5, A2, bộ test) · Soạn: Orchestrator, 24/11/2026 · Hợp đ�
 
 `results/bench/b020_report.md`, gồm:
 - order diff;
-- bảng 8 lượt;
+- bảng 6 lượt;
 - tải nền;
 - RAM;
 - chỉ mục nhật ký;

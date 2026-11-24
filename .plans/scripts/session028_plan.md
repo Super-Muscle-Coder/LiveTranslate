@@ -17,8 +17,17 @@ Chạy sau khi B-020 xong và đã audit. Không cần máy yên.
    - không có cờ thì vẫn chặn như cũ;
    - test bảo vệ hiện có phải vẫn xanh khi không đặt cờ;
    - thêm một test cho hành vi có cờ, dùng **dữ liệu giả**, không dùng bộ test thật.
+0b. **Kiểm sạch của 6 lượt B-020 trước khi chấm.** Chỉ đọc nhật ký, không cần đọc đáp án. Mỗi lượt phải:
+   - có `source_ended`, không mã lỗi;
+   - có `chunks_dropped` = 0;
+   - đủ 40 clip.
+
+   Lượt en cờ bật phải có ít nhất một lần chốt theo V2: `reason=pause` trong vòng 200 ms theo `stream_ms` sau `forced_cut`.
+
+   Thiếu một điều kiện thì **dừng và báo**, không chấm.
 1. **Chấm bằng đúng mã S-025/S-025b:**
    - lượt bật và lượt tắt đều lấy từ B-020;
+   - B-020 chỉ có 3 bộ vi, en, ru; không có bộ test en-l2vi (sửa 24/11). Không cổng nào của bộ test cần en-l2vi.
    - chạy **một lần**. Chỉ được chạy lại khi mã lỗi kỹ thuật (crash, đường dẫn sai), không phải vì kết quả, và ghi rõ.
 2. **Các cổng của bộ test:**
    - G1: F1 gộp vi+en+ru ≥ 0,58;
