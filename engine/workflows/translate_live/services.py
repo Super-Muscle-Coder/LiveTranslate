@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E026
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-24#E031
+# last_updated_at: 2026-11-24T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -239,6 +239,9 @@
 #       session.session_start) KHÔNG khai khóa này và test hợp đồng khóa thứ tự khóa theo chú thích; vì hợp đồng đứng trên plan nên KHÔNG ghi khóa.
 #       Cần mở lại Điều khoản nếu muốn có.
 #     written_at: 2026-11-22
+#   - content: >
+#       E-031 (hợp đồng 2.8.0): KHÔNG đổi mã. Gói punct nạp lỗi thì recognize_speech tự chạy làn như punct_pack null (đường 4.0.x) và vẫn trả 200 cho begin_recognition; translate_live chỉ chuyển punct_pack xuống rồi nhận khung partial/final, nên làn đó được xử lý đúng như làn không có gói punct (test_lane_whose_punct_pack_fell_back_is_handled_exactly_like_a_null_punct_pack). lane.punct_pack và session.pack_ids vẫn gồm gói punct (remove_pack vẫn 409 trong phiên) dù làn đã lùi về 4.0.x. Chưa kiểm: phiên đầy đủ translate_live + recognize_speech thật với gói punct hỏng (chỉ kiểm bằng cổng giả và harness recognize_speech).
+#     written_at: 2026-11-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

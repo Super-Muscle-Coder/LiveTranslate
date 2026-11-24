@@ -83,3 +83,27 @@ def test_pack_route_parsing_keeps_punct_pack_and_ignores_extras():
     del broken["punct_pack"]
     with pytest.raises(RouteInvalid):
         parse_pack_route(broken)
+
+
+# ---- E-031 (hợp đồng 2.8.0): gói punct nạp lỗi -> recognize_speech chạy làn đường 4.0.x; translate_live xử lý làn như punct_pack null ----
+
+def _lane_output(punct: bool):
+    from tl_support import SESSION_ID, final, partial, wait_until
+
+    h = Harness(sentence_assembly=True)
+    h.ports.route = route_dict(punct=punct)
+    start(h)
+    assert h.router.on_partial_segment(partial(SESSION_ID, 1, "xin", prefix=2, start_ms=500)) == (200, None)
+    assert h.router.on_final_segment(final(SESSION_ID, 1, "Xin chào.", 500, 1500)) == (200, None)
+    wait_until(lambda: h.ports.items_of("translation"))
+    label, summary = h.stop()
+    items = [(i["kind"], i.get("segment_id"), i.get("text")) for i in h.ports.items]
+    return label, summary, items, h.log.of("session_start")[0]["detail"]
+
+
+def test_lane_whose_punct_pack_fell_back_is_handled_exactly_like_a_null_punct_pack():
+    # begin_recognition (cổng giả) nhận làn có punct_pack như khi recognize_speech đã lùi về 4.0.x: phiên, khung và bản dịch trùng làn không có gói punct.
+    with_pack, without = _lane_output(True), _lane_output(False)
+    assert with_pack[0] == without[0] == 200
+    assert with_pack[2] == without[2] and with_pack[3] == without[3]
+    assert with_pack[1]["final_segment_count"] == without[1]["final_segment_count"] == 1

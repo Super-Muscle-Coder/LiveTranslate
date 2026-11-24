@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-23#E029
-# last_updated_at: 2026-11-23T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-24#E031
+# last_updated_at: 2026-11-24T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -147,6 +147,13 @@
 #       M1 tin ngay từ cuối không cần K đỏ; M2 bỏ điều kiện theta đỏ; M3a không xả khi đóng làn đỏ; M3b không xả khi end đỏ; M4 quên bỏ dấu ASR đỏ; M5 từ mới không huỷ phép kiểm lặng đỏ; M6 không kẹp end vào _real_end đỏ;
 #       M7 forced_cut luôn false đỏ; M8 kết quả mô hình cũ khi cửa sổ đổi đỏ; M9 không lùi chỉ số cửa sổ sau mỗi lần chốt đỏ; M10 mỗi đoạn ASR một segment_id đỏ; M11 stable_prefix_chars luôn 0 đỏ; M12 không thêm dấu kết câu khi mô hình xác nhận đỏ.
 #     recorded_at: 2026-11-22T12:40:00+07:00
+#   - claim: >
+#       E-031 (hợp đồng 2.8.0): gói punct nạp lỗi (model.onnx hỏng, thiếu tệp, onnxruntime import lỗi, tạo phiên lỗi, lỗi lần chạy đầu) KHÔNG chặn begin: ghi pack_load_failed, làn chạy như punct_pack null (đầu ra trùng golden cờ tắt).
+#     how: >
+#       tests/recognize_speech/test_punct_load_fallback.py (13 test: 5 tiêm lỗi qua OnnxPunctuator.load_checked, 5 golden, 2 phân biệt ASR/VAD 422-500 và gói lành, 1 không nhớ lỗi); 4 phép cắn: B1 raise lại (15 đỏ), B2 bỏ pack_load_failed (15 đỏ), B3 lỗi vẫn ghép câu (10 đỏ), B4 bỏ bắt lỗi lúc chạy (1 đỏ).
+#     result: >
+#       Xem results/engine/e031_report.md (số test toàn bộ và log).
+#     recorded_at: 2026-11-24T12:00:00+07:00
 #
 # NOTES:
 #   - content: >
@@ -222,6 +229,11 @@
 #       Đối chiếu s026 (V2 + V4 M=4) trên vi-dev-001 và en clip đầu: 0 ranh giới lệch, 0 ms lệch thời điểm; chỉ en có một lần V2 (forcedconf=1). Test cũ của test_sentence_assembly.py chạy với V2 tắt và M=0 (helper make) để giữ nguyên ý nghĩa E-027.
 #       Chưa kiểm: số đo cổng (B-019b); en/ru/en-l2vi với engine thật; vi-dev-001 không có lần V2 nào (forcedconf=0).
 #     written_at: 2026-11-23
+#   - content: >
+#       E-031: _try_load_punct nuốt mọi Exception của _load_punct (đã ghi pack_load_failed '<id>@<ver>;attempt=1/1;<Loại>: <thông điệp>'), trả None -> _Run không dựng SentenceAssembler. Thiếu tệp punct kiểm trong _load_punct (không còn 422 ở _check_packs; sai kind/engine_type/ngôn ngữ vẫn 422).
+#       Lỗi KHÔNG được nhớ: phiên sau thử nạp lại. Router mặc định dùng OnnxPunctuator.load_checked (nạp + chạy thử PUNCT_WARMUP_WORDS) để lỗi lần chạy đầu lộ lúc begin. Lỗi lúc ĐANG chạy (sau khi nạp): _predict_punct ghi pack_load_failed một lần, ngừng gọi mô hình, trả kết quả trung tính (p_end 0, không dấu) -> sổ chỉ chốt theo lặng/Y_max/độ dài/xả, làn không sập.
+#       Chưa kiểm: onnxruntime/gói hỏng thật trên máy khác; bản dựng PyInstaller.
+#     written_at: 2026-11-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -248,6 +260,7 @@ from .entities import (
     LaneGate,
     PackInvalid,
     PackRuntimeInfo,
+    PunctResult,
     RecognitionBegin,
     RecognitionConflict,
     RecognitionNotFound,
@@ -367,8 +380,9 @@ class RecognizeSpeechService:
             model_key, model = self._load_model(request, asr_files)
             punct_model = None
             if request.punct_pack is not None:
-                # E-026/E-027: nạp (pack_loaded) rồi dùng để ghép câu theo nghĩa. Lỗi nạp không do gói hỏng -> 500 (không bọc PackInvalid).
-                punct_model = self._load_punct(request)
+                # E-026/E-027: nạp (pack_loaded) rồi dùng để ghép câu theo nghĩa. E-031 (hợp đồng 2.8.0): nạp lỗi (gói hỏng, thiếu tệp, lỗi thư viện)
+                # đã ghi pack_load_failed và trả None -> làn chạy như punct_pack = null (đường 4.0.x). Lỗi VAD/ASR không đổi.
+                punct_model = self._try_load_punct(request)
             vad_files = self._config.pack_file_layouts[ENGINE_SILERO_VAD]["required_files"]
             vad = self._new_vad(request.vad_pack, vad_files)
             run = _Run(self, request, model, model_key, vad,
@@ -478,12 +492,9 @@ class RecognizeSpeechService:
                 raise PackInvalid("punct_pack must be a punct pack of a supported engine_type")
             if request.language not in punct.languages:
                 raise PackInvalid("language is not offered by the punct pack")
-            layout = self._config.pack_file_layouts.get(punct.engine_type)
-            if layout is None:
+            if self._config.pack_file_layouts.get(punct.engine_type) is None:
                 raise PackInvalid("no file layout for engine_type")
-            missing = missing_files(punct.files_dir, layout["required_files"])
-            if missing:
-                raise PackInvalid(f"missing file: {missing[0]}")
+            # E-031: tệp thiếu của gói punct KHÔNG còn là 422; _load_punct ghi pack_load_failed và làn chạy đường 4.0.x.
         for pack, engine_type in ((vad, vad.engine_type), (asr, asr.engine_type)):
             layout = self._config.pack_file_layouts.get(engine_type)
             if layout is None:
@@ -522,6 +533,14 @@ class RecognizeSpeechService:
                  value_ms=(self._clock.now() - started) * MS_PER_SECOND)
         return key, model
 
+    def _try_load_punct(self, request: RecognitionBegin):
+        """E-031: gói punct nạp lỗi không chặn phiên. Phạm vi: lỗi chỉ của lần begin này (không nhớ lỗi), phiên sau thử nạp lại;
+        _load_punct đã ghi pack_load_failed. Trả None = làn chạy như punct_pack null."""
+        try:
+            return self._load_punct(request)
+        except Exception:
+            return None
+
     def _load_punct(self, request: RecognitionBegin):
         """Nạp (có bộ nhớ đệm) mô hình dấu câu: một bản dùng chung mọi làn, khóa theo gói và số luồng (recommended_threads của gói)."""
         pack = request.punct_pack
@@ -534,10 +553,11 @@ class RecognizeSpeechService:
             started = self._clock.now()
             required = self._config.pack_file_layouts[pack.engine_type]["required_files"]
             try:
+                missing = missing_files(pack.files_dir, required)
+                if missing:
+                    raise PackInvalid(f"missing file: {missing[0]}")
                 model = _GuardedPunct(self._punct_factory(pack, required, threads, self._config))
-            except PackInvalid:
-                raise
-            except Exception as exc:
+            except Exception as exc:  # E-031: kể cả PackInvalid (gói hỏng) và lỗi import/tạo phiên/chạy lần đầu
                 detail = f"{pack.pack_id}@{pack.version};attempt=1/1;{type(exc).__name__}: {exc}"
                 self.log(request.session_id, STAGE_PACK, "pack_load_failed", detail=detail[: self._config.load_detail_max_chars])
                 raise
@@ -672,6 +692,8 @@ class _Run:
         self._real_end: int | None = None  # chỉ khác None trong _settle: mẫu cục bộ cuối cùng của âm thanh THẬT (trước im lặng nội bộ)
         # E-027: ghép câu theo nghĩa chỉ khi có mô hình dấu câu (punct_pack khác null). None = đường cũ, y hệt 4.0.x.
         self._punct = punct
+        self._punct_failed = False
+        self._punct_label = f"{request.punct_pack.pack_id}@{request.punct_pack.version}" if request.punct_pack is not None else ""
         self._asm: SentenceAssembler | None = None
         self._sentence: _Sentence | None = None
         self._open_keys = 0
@@ -945,10 +967,26 @@ class _Run:
 
     def _predict_punct(self, words: tuple):
         started = self._clock.now()
-        result = self._punct.predict(words)
+        if self._punct_failed:
+            return self._neutral_punct(words)
+        try:
+            result = self._punct.predict(words)
+        except Exception as exc:
+            # E-031: mô hình dấu câu lỗi lúc đang chạy (sau khi đã nạp) KHÔNG làm sập làn: ghi pack_load_failed một lần, ngừng gọi mô hình;
+            # từ đó sổ không còn xác suất kết câu nên chỉ chốt theo lặng, Y_max, độ dài, xả. Không hoàn tác câu đã chốt.
+            self._punct_failed = True
+            pack = self._punct_label
+            detail = f"{pack};attempt=1/1;{type(exc).__name__}: {exc}"
+            self._svc.log(self.session_id, STAGE_PACK, "pack_load_failed", detail=detail[: self._cfg.load_detail_max_chars])
+            return self._neutral_punct(words)
         self._svc.log(self.session_id, STAGE_COMMIT, "punct_applied", value_ms=(self._clock.now() - started) * MS_PER_SECOND,
                       count=len(words), detail=f"lane={self.lane_id}")
         return result
+
+    @staticmethod
+    def _neutral_punct(words: tuple):
+        n = len(words)
+        return PunctResult(("",) * n, (0.0,) * n, ("lower",) * n, (".",) * n)
 
     def _assembled_partial(self, segment: _Open, text: str, total: int) -> None:
         """Chữ tạm khi ghép câu: từ đã ổn định (tiền tố chung của hai chữ tạm liên tiếp) vào sổ; hiển thị = sổ chưa chốt + đuôi chưa ổn định."""

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U-019 A two-mode tuner</title>
+<!-- Static, offline: no network, no storage, no fonts loaded. Four brand colours (smoke black, ivory, navy, lapis) in two modes. -->
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.45 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; background: #0b0c0e; color: #e8e8ea; }
+.app { display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
+.ctl { padding: 14px 16px 40px; border-right: 1px solid #2a2c31; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; background: #141518; }
+.ctl h1 { font-size: 16px; margin: 0 0 4px; }
+.ctl h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9ba0a8; margin: 18px 0 6px; }
+.ctl p.n { color: #9ba0a8; font-size: 12px; margin: 2px 0 8px; }
+.row { display: grid; grid-template-columns: 1fr 52px; gap: 2px 8px; align-items: center; margin: 5px 0; }
+.row label { grid-column: 1 / -1; font-size: 12px; color: #c9ccd2; }
+.row input[type=range] { width: 100%; }
+.row output { font-variant-numeric: tabular-nums; font-size: 12px; text-align: right; color: #e8e8ea; }
+button { font: inherit; background: #23252b; color: #e8e8ea; border: 1px solid #3a3d45; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button.on { border-color: #d9d2bd; background: #34322c; }
+.modes { display: flex; gap: 6px; margin: 8px 0; }
+.modes button { flex: 1; font-weight: 600; padding: 8px; }
+.right { padding: 14px 18px 40px; min-width: 0; }
+.tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.sw4 { display: flex; gap: 8px; margin: 6px 0 2px; }
+.sw4 span { flex: 1; height: 38px; border-radius: 6px; border: 1px solid #3a3d45; font-size: 10px; display: flex; align-items: flex-end; padding: 2px 4px; font-family: ui-monospace, Consolas, monospace; }
+.below { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+table.ct { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+table.ct td, table.ct th { padding: 2px 5px; border-bottom: 1px solid #25272c; text-align: left; }
+table.ct .bad { background: #6b1111; color: #fff; font-weight: 700; }
+table.ct .good { color: #7fd9a4; } table.ct .inf { color: #9ba0a8; }
+table.ct td.sw { width: 26px; padding: 2px; } table.ct td.sw i { display: block; height: 14px; border-radius: 3px; border: 1px solid #555; }
+textarea { width: 100%; height: 360px; background: #0b0c0e; color: #d9d6c9; border: 1px solid #2a2c31; font: 12px/1.4 ui-monospace, Consolas, monospace; }
+.notes { font-size: 12px; color: #9ba0a8; margin-top: 8px; }
+.sumline { font-size: 12px; margin: 4px 0 6px; }
+body.shot .ctl, body.shot .tabs, body.shot .below, body.shot .notes, body.shot .lprop { display: none; }
+body.shot .app { display: block; } body.shot .right { padding: 0; }
+.lprop { margin-top: 16px; }
+.lprop h2 { font-size: 13px; margin: 0 0 6px; }
+
+/* ---------- preview (the product's roles, driven by the controls) ---------- */
+.pv { position: relative; border: 1px solid #2a2c31; overflow: hidden; background: var(--c-page); color: var(--c-text); font-family: 'Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size: 15px; line-height: 1.5; isolation: isolate; }
+body.shot .pv { border: 0; min-height: 100vh; }
+.pv .shell { display: flex; min-height: 760px; position: relative; background-color: var(--c-page); background-image: radial-gradient(ellipse var(--l-rx) var(--l-ry) at var(--l-x) var(--l-y), var(--l-core) 0%, var(--l-mid) 46%, var(--c-page) 100%); background-attachment: fixed; }
+body.shot .pv .shell { min-height: 100vh; }
+.pv .nav, .pv .main { position: relative; z-index: 1; }
+.pv .nav { width: 220px; flex: none; padding: 24px 16px; background: linear-gradient(180deg, var(--c-nav-top), var(--c-nav)); border-right: 1px solid var(--line-border); box-shadow: inset -1px 0 0 var(--line-top-v); display: flex; flex-direction: column; gap: 4px; }
+.pv .nav h1 { font-size: 18px; font-weight: 600; margin: 0; text-align: center; padding: 4px 0 20px; color: var(--c-strong); }
+.pv .item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--c-muted); font-weight: 500; position: relative; }
+.pv .item i { width: 16px; height: 16px; border-radius: 4px; background: var(--c-dim); }
+.pv .item.active { background: var(--c-accent); color: var(--c-onaccent); box-shadow: inset 0 1px 0 var(--line-top), 0 0 0 1px var(--c-accent-edge); }
+.pv .item.active i { background: var(--c-onaccent); }
+.pv .main { flex: 1; min-width: 0; padding: 52px 40px 40px; display: flex; flex-direction: column; gap: 16px; }
+.pv .row2 { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pv .select { flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; padding: 0 12px 0 16px; border-radius: 10px; background: var(--c-card); color: var(--c-text); border: 1px solid var(--line-control); box-shadow: inset 0 1px 0 var(--line-top-v); }
+.pv .btn { min-height: 44px; padding: 8px 24px; border-radius: 10px; border: 1px solid transparent; font-weight: 600; display: inline-flex; align-items: center; font-size: 15px; }
+.pv .btn.primary { background: var(--c-accent); color: var(--c-onaccent); border-color: var(--c-accent-edge); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2); }
+.pv .btn.ghost { background: var(--c-ctrl); color: var(--c-text); border-color: var(--line-control); font-weight: 500; font-size: 14px; box-shadow: inset 0 1px 0 var(--line-top); }
+.pv .dots { flex: 1 1 80px; height: 6px; background: radial-gradient(circle, var(--c-dim) 2px, transparent 2.5px) 0 0 / 10px 6px repeat-x; opacity: .6; }
+.pv .card { position: relative; flex: 1 1 300px; align-self: flex-start; padding: 20px; border: 1px solid transparent; border-radius: 12px; background: linear-gradient(180deg, var(--c-frame-hi), var(--c-frame)) padding-box, var(--rim-grad) border-box; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .card h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--c-strong); padding-bottom: 8px; border-bottom: 1px solid var(--line-rule); }
+.pv .label { font-weight: 700; }
+.pv .card .select { flex: none; }
+.pv .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border: 1px solid var(--line-control); border-radius: 10px; background: var(--c-card); box-shadow: inset 0 1px 0 var(--line-top-v); }
+.pv .seg span { min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--c-muted); }
+.pv .seg .on { background: var(--c-accent); color: var(--c-onaccent); box-shadow: inset 0 1px 0 var(--line-top), 0 0 0 1px var(--c-accent-edge); }
+.pv .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.pv .panel { position: relative; display: flex; flex-direction: column; border: 1px solid transparent; border-radius: 12px; background: linear-gradient(var(--c-frame), var(--c-frame)) padding-box, var(--rim-grad) border-box; overflow: hidden; flex: 1 1 200px; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .panel .head { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px 8px 20px; background: linear-gradient(180deg, var(--c-frame-hi), var(--c-frame)); border-bottom: 1px solid var(--line-rule); box-shadow: inset 0 1px 0 var(--line-top); }
+.pv .panel .head b { font-size: 15px; font-weight: 600; color: var(--c-strong); }
+.pv .panel .head em { font-style: normal; color: var(--c-dim); letter-spacing: 6px; }
+.pv .subbar { height: 3px; background: var(--c-accent); box-shadow: 0 1px 0 var(--c-accent-edge); }
+.pv .panel .body { flex: 1; padding: 16px 20px; background: linear-gradient(180deg, var(--c-sub-hi), var(--c-sub-lo)); color: var(--c-sub-text); }
+.pv .turn { padding: 12px 0 14px; border-bottom: 1px solid var(--line-rule); display: flex; flex-direction: column; gap: 6px; }
+.pv .turn:last-child { border-bottom: 0; }
+.pv .turn .who { font-size: 14px; font-weight: 500; color: var(--c-sub-muted); }
+.pv .turn .src { font-size: 26px; font-weight: 700; margin: 0; line-height: 1.45; color: var(--c-sub-strong); }
+.pv .turn .tr { font-size: 22px; display: flex; gap: 10px; align-items: baseline; margin: 0; line-height: 1.5; }
+.pv .turn .tr small { font-size: 14px; font-weight: 700; min-width: 20px; }
+.pv .turn .tr span { flex: 1; }
+.pv .bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pv .clock { font-variant-numeric: tabular-nums; color: var(--c-muted); }
+.pv .lc { padding: 4px 14px; border: 1px solid currentColor; border-radius: 10px; font-weight: 700; background: var(--c-card); }
+.pv .screen { display: none; flex-direction: column; gap: 16px; flex: 1; }
+.pv[data-screen=session] .s-session, .pv[data-screen=open] .s-open, .pv[data-screen=settings] .s-settings, .pv[data-screen=packs] .s-packs { display: flex; }
+.pv h2.page { margin: 0; font-size: 20px; font-weight: 600; color: var(--c-strong); }
+.pv .txt { margin: 0; color: var(--c-muted); }
+.pv .txt.body { color: var(--c-text); }
+.pv .cols { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.pv .cols > .card { flex: 1 1 340px; }
+.pv .sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.pv .sw .tr2 { width: 48px; height: 28px; border-radius: 14px; background: var(--c-ctrl); border: 1px solid var(--line-control); position: relative; flex: none; }
+.pv .sw .tr2::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--c-muted); }
+.pv .sw .tr2.on { background: var(--c-accent); border-color: var(--c-accent-edge); }
+.pv .sw .tr2.on::after { left: 22px; background: var(--c-onaccent); }
+.pv .slider { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.pv .slider .rail { flex: 1; height: 6px; border-radius: 3px; background: var(--c-ctrl); border: 1px solid var(--line-control); position: relative; }
+.pv .slider .rail::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 45%; border-radius: 3px; background: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent-edge); }
+.pv .slider .rail::after { content: ""; position: absolute; left: 45%; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--c-strong); box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+.pv .slider b { min-width: 48px; text-align: right; font-weight: 600; }
+.pv .disc { border: 1px solid transparent; border-radius: 10px; background: linear-gradient(var(--c-frame), var(--c-frame)) padding-box, var(--rim-grad) border-box; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .disc > .sum { padding: 12px 16px; color: var(--c-acctext); font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.pv .disc > .sum::before { content: "\25B8"; color: var(--c-dim); }
+.pv .disc.open > .sum::before { content: "\25BE"; }
+.pv .disc.open { padding-bottom: 16px; }
+.pv .disc .in { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.pv table.dt { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid transparent; border-radius: 10px; overflow: hidden; background: linear-gradient(var(--c-frame), var(--c-frame)) padding-box, var(--rim-grad) border-box; font-size: 13.5px; box-shadow: inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv table.dt th { text-align: left; padding: 8px 10px; background: var(--c-card); color: var(--c-muted); font-weight: 600; border-bottom: 1px solid var(--line-rule); }
+.pv table.dt td { padding: 10px; border-bottom: 1px solid var(--line-rule); color: var(--c-text); vertical-align: middle; }
+.pv table.dt tr:last-child td { border-bottom: 0; }
+.pv table.dt td.m { color: var(--c-muted); }
+.pv .btn.sm { min-height: 36px; padding: 4px 14px; font-size: 13px; }
+.pv .prog { display: flex; flex-direction: column; gap: 6px; }
+.pv .prog .rail2 { height: 8px; border-radius: 4px; background: var(--c-card); border: 1px solid var(--line-progress); overflow: hidden; }
+.pv .prog .rail2 i { display: block; height: 100%; width: 62%; background: var(--st-info); }
+.pv .scrolltxt { max-height: 110px; overflow: hidden; padding: 10px 12px; border: 1px solid var(--line-control); border-radius: 10px; background: var(--c-card); color: var(--c-muted); font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
+.pv .sec { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--c-strong); padding-bottom: 6px; border-bottom: 1px solid var(--line-rule); }
+.pv .stage { padding: 16px 20px; border: 1px solid var(--line-border); border-radius: 10px; background: linear-gradient(180deg, var(--c-sub-hi), var(--c-sub-lo)); display: flex; flex-direction: column; gap: 6px; box-shadow: inset 0 3px 0 var(--c-accent); }
+.pv .stage p { margin: 0; color: var(--c-sub-strong); font-size: 24px; font-weight: 700; } .pv .stage small { color: var(--c-sub-muted); font-size: 15px; }
+/* status elements: card + left rule + icon (style b of U-017) */
+.pv .st { --m: none; display: flex; align-items: center; gap: 10px; border-radius: 10px; background: var(--c-card); color: var(--c-text); border: 1px solid var(--line-border); box-shadow: inset 3px 0 0 var(--k), inset 0 1px 0 var(--line-top); }
+.pv .st .ic { width: 18px; height: 18px; flex: none; background: var(--k); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.pv .st[data-k=info] { --k: var(--st-info); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7.1 4.2h1.8V6H7.1zm0 3h1.8v4.6H7.1z'/></svg>"); }
+.pv .st[data-k=ok] { --k: var(--st-ok); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7 10.6 4.4 8l1-1L7 8.6l3.6-3.6 1 1z'/></svg>"); }
+.pv .st[data-k=warn] { --k: var(--st-warn); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1.5 15 14H1zM7.1 6h1.8v4H7.1zm0 5h1.8v1.8H7.1z'/></svg>"); }
+.pv .st[data-k=err] { --k: var(--st-err); --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.3 6.3l1-1L8 7l1.7-1.7 1 1L9 8l1.7 1.7-1 1L8 9l-1.7 1.7-1-1L7 8z'/></svg>"); }
+.pv .st.box { padding: 14px 16px 14px 20px; box-shadow: inset 3px 0 0 var(--k), inset 0 1px 0 var(--line-top), var(--shadow-frame); }
+.pv .st.chipx { display: inline-flex; padding: 1px 10px 1px 12px; font-weight: 700; font-size: 13px; gap: 6px; }
+.pv .st.chipx .ic { width: 14px; height: 14px; }
+.pv .btn.st { min-height: 44px; padding: 8px 20px 8px 20px; font-weight: 600; font-size: 15px; display: inline-flex; }
+/* gold-detail test: only very thin things (selected item rule, large frame corners). Off by default. */
+.pv[data-gold=on] .item.active::after { content: ""; position: absolute; left: -9px; top: 9px; bottom: 9px; width: 2px; border-radius: 1px; background: var(--c-gold); }
+.pv[data-gold=on] .panel::before, .pv[data-gold=on] .card::before, .pv[data-gold=on] .stage::before { content: ""; position: absolute; left: 6px; top: 6px; width: 14px; height: 14px; border-left: 1px solid var(--c-gold); border-top: 1px solid var(--c-gold); pointer-events: none; z-index: 2; }
+.pv[data-gold=on] .panel::after, .pv[data-gold=on] .card::after, .pv[data-gold=on] .stage::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 14px; height: 14px; border-right: 1px solid var(--c-gold); border-bottom: 1px solid var(--c-gold); pointer-events: none; z-index: 2; }
+.pv[data-gold=on] .stage { position: relative; }
+.pv[data-gold=on] .seg .on::after { content: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="ctl">
+    <h1>U-019 A &middot; two-mode tuner</h1>
+    <p class="n">Smoke black, ivory, navy, lapis. Static page, offline, nothing stored. Dark starts from the U-017 final values with a navy accent; light starts from an ivory page, lapis accent, navy ink. Tune each mode on its own, then press <b>Export</b>.</p>
+    <div class="modes" id="modes"><button data-m="dark">Dark</button><button data-m="light">Light</button></div>
+    <div class="sw4" id="sw4"></div>
+    <button id="gold">Gold details: off</button>
+    <p class="n">Gold (not one of the four): a 2px rule on the selected sidebar item and a thin corner bracket on large frames.</p>
+    <div id="groups"></div>
+    <h2>Share</h2><button id="copyLink">Show link with values</button>
+    <p class="n" id="linkOut" style="word-break:break-all"></p>
+  </aside>
+  <main class="right">
+    <div class="tabs"><button data-s="session" class="on">Session &middot; 3 lanes</button><button data-s="open">Open session</button><button data-s="settings">Settings</button><button data-s="packs">Language packs</button></div>
+    <div class="pv" id="pv" data-screen="session" data-gold="off">
+      <div class="shell">
+        <div class="nav"><h1>Live Translate</h1><div class="item active"><i></i>Open session</div><div class="item"><i></i>Settings</div></div>
+        <div class="main">
+          <div class="screen s-session">
+            <div class="bar"><div class="row2"><div class="select" style="flex:none;min-width:230px">System default microphone</div><div class="dots" style="width:90px;flex:none"></div></div>
+              <div class="row2"><span class="lc" style="color:var(--lang-0)">vi</span><span class="lc" style="color:var(--lang-1)">en</span><span class="lc" style="color:var(--lang-2)">ru</span><span class="clock">00:12:48</span><span class="btn st" data-k="warn"><i class="ic"></i>Stop</span></div></div>
+            <div class="panel"><div class="subbar"></div><div class="head"><b>Subtitles</b><em>&#9633; &#9633;</em></div><div class="body">
+              <div class="turn"><span class="who">Speaker 1 &middot; vi</span><p class="src">Chào mọi người, hôm nay mình sẽ trình bày ngắn gọn về cách một hệ thống phụ đề trực tiếp biến lời nói thành chữ, rồi dịch sang ngôn ngữ khác ngay khi người nói vừa kết thúc câu, và vì sao dấu câu giúp người đọc theo kịp.</p>
+                <p class="tr" style="color:var(--lang-1)"><small>en</small><span>Hello everyone, today I will briefly explain how a live subtitle system turns speech into text and then translates it into another language the moment the speaker finishes a sentence, and why punctuation helps readers keep up.</span></p>
+                <p class="tr" style="color:var(--lang-2)"><small>ru</small><span>Всем привет, сегодня я коротко расскажу, как система живых субтитров превращает речь в текст, а затем переводит её на другой язык, как только говорящий заканчивает фразу, и почему знаки препинания помогают читателю не отставать.</span></p></div>
+              <div class="turn"><span class="who">Speaker 2 &middot; en</span><p class="src">That is a fair point, but what happens when two people talk over each other, or when the speaker pauses in the middle of a long sentence?</p>
+                <p class="tr" style="color:var(--lang-0)"><small>vi</small><span>Đúng là như vậy, nhưng điều gì xảy ra khi hai người nói chồng lên nhau, hoặc khi người nói dừng lại giữa một câu rất dài?</span></p>
+                <p class="tr" style="color:var(--lang-2)"><small>ru</small><span>Это справедливое замечание, но что происходит, когда два человека говорят одновременно или когда говорящий делает паузу посреди длинной фразы?</span></p></div>
+            </div></div>
+          </div>
+          <div class="screen s-settings">
+            <h2 class="page">Settings</h2>
+            <div class="cols">
+              <div class="card"><h2>Appearance</h2>
+                <div class="label">Interface mode</div><div class="seg"><span>Follow Windows</span><span id="segLight">Light</span><span id="segDark">Dark</span></div>
+                <p class="txt">The subtitle panel follows the mode of the application.</p></div>
+              <div class="card"><h2>Ngôn ngữ / Language</h2>
+                <div class="seg"><span class="on">Tiếng Việt</span><span>English</span><span>Русский</span></div>
+                <p class="txt">The language of the application interface. It does not change the languages of a session.</p></div>
+            </div>
+            <div class="cols">
+              <div class="card"><h2>Subtitles</h2>
+                <div class="label">Text size</div><div class="slider"><div class="rail"></div><b>125 %</b></div>
+                <div class="sw"><span>Show the original sentence (one-way)</span><span class="tr2 on"></span></div>
+                <div class="sw"><span>Record text for measurement</span><span class="tr2"></span></div></div>
+              <div class="card"><h2>Support</h2>
+                <p class="txt">Saves a file with the state of this computer and the application (versions, packs, last errors) that you can send to the developer. It holds no audio and no text.</p>
+                <div><span class="btn ghost">Save the support file</span></div></div>
+            </div>
+            <div class="card" style="flex:none;align-self:stretch"><h2>Preview</h2>
+              <div class="stage"><small>Xin chào, đây là bản xem trước của phụ đề, với một câu đủ dài để kiểm tra dấu câu.</small><p>Hello, this is a preview of the subtitles, with a sentence long enough to check punctuation.</p></div></div>
+            <div class="disc"><div class="sum">Advanced</div></div>
+          </div>
+          <div class="screen s-packs">
+            <h2 class="page">Language packs</h2>
+            <p class="txt">Each pack is a model that runs on this computer (speech recognition, translation). Add a pack as a .zip file; the languages on the Open session page come from the packs installed.</p>
+            <div class="row2"><span class="btn primary">Add a pack</span><span class="btn ghost">Check the packs</span></div>
+            <div class="prog"><span class="txt body" style="font-size:13px">Adding mt-opus-en-ru-1.0.0.zip &middot; 62 %</span><div class="rail2"><i></i></div></div>
+            <table class="dt"><tr><th>Pack</th><th>Type</th><th>Languages and directions</th><th>Size</th><th>Status</th><th>License</th><th>Actions</th></tr>
+              <tr><td>asr-vi-zipformer 1.0.0</td><td class="m">Recognition</td><td class="m">vi</td><td class="m">77 MB</td><td><span class="st chipx" data-k="ok"><i class="ic"></i>Intact</span></td><td class="m">CC-BY-NC 4.0</td><td><span class="btn ghost sm">Remove</span></td></tr>
+              <tr><td>asr-en-parakeet 1.0.0</td><td class="m">Recognition</td><td class="m">en</td><td class="m">661 MB</td><td><span class="st chipx" data-k="ok"><i class="ic"></i>Intact</span></td><td class="m">CC-BY 4.0</td><td><span class="btn ghost sm">Remove</span></td></tr>
+              <tr><td>mt-envit5 1.1.0</td><td class="m">Translation</td><td class="m">en &harr; vi</td><td class="m">278 MB</td><td><span class="st chipx" data-k="err"><i class="ic"></i>Damaged</span></td><td class="m">MIT</td><td><span class="btn ghost sm">Remove</span></td></tr>
+              <tr><td>asr-ru-vosk 1.0.0</td><td class="m">Recognition</td><td class="m">ru</td><td class="m">72 MB</td><td><span class="st chipx" data-k="ok"><i class="ic"></i>Intact</span></td><td class="m">Apache-2.0</td><td><span class="btn ghost sm">Remove</span></td></tr></table>
+            <div class="st box" data-k="err"><i class="ic"></i><span>1 pack is damaged. Remove it and add it again.</span></div>
+            <h3 class="sec">Licenses</h3>
+            <div class="disc open"><div class="sum">envit5 &middot; MIT &middot; mt-envit5</div><div class="in"><p class="txt">Source: the upstream model repository, see the pack.</p><div class="scrolltxt">MIT License — Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software…</div></div></div>
+            <div class="disc"><div class="sum">Zipformer &middot; CC-BY-NC 4.0 &middot; asr-vi-zipformer</div></div>
+          </div>
+          <div class="screen s-open">
+            <div class="st box" data-k="err"><i class="ic"></i><span>The microphone is blocked. Allow access in the browser settings, then press Test microphone.</span></div>
+            <div class="st box" data-k="warn"><i class="ic"></i><span>Disconnected from the engine. Trying to reconnect…</span></div>
+            <div class="row2"><div class="select">System default microphone</div><span class="btn ghost">Test microphone</span><div class="dots"></div><span class="btn primary">Start</span></div>
+            <div class="row2"><div class="card"><h2>Languages</h2><div class="label">Session</div><div class="seg"><span class="on">One-way</span><span>Conversation</span></div><div class="select">Vietnamese</div><div class="select">English</div></div>
+              <div class="card"><h2>Status</h2><div class="chips"><span class="st chipx" data-k="ok"><i class="ic"></i>Ready</span><span class="st chipx" data-k="info"><i class="ic"></i>Idle</span><span class="st chipx" data-k="err"><i class="ic"></i>Mic blocked</span></div><div class="st box" data-k="warn"><i class="ic"></i><span>Please allow microphone access in the browser settings.</span></div></div></div>
+            <div class="panel"><div class="subbar"></div><div class="head"><b>Subtitles</b><em>&#9633; &#9633;</em></div><div class="body" style="display:flex;align-items:center;justify-content:center;color:var(--c-sub-muted)">No subtitles yet</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lprop" id="lprop"></div>
+    <div class="below">
+      <div><h2 style="font-size:13px;margin:0 0 4px">Contrast, dark mode (WCAG 2.1 AA), live</h2><div class="sumline" id="sum-dark"></div><table class="ct" id="ct-dark"></table></div>
+      <div><h2 style="font-size:13px;margin:0 0 4px">Contrast, light mode (WCAG 2.1 AA), live</h2><div class="sumline" id="sum-light"></div><table class="ct" id="ct-light"></table></div>
+    </div>
+    <div style="margin-top:16px"><button id="exportBtn">Export (both modes, as text)</button><textarea id="out" readonly style="margin-top:8px"></textarea></div>
+    <p class="notes">Layer map: page and gaps = ground &middot; sidebar &middot; frames (panel, cards) = step 2 &middot; inputs, segmented control = step 3 &middot; raised controls = step 4. Dark: ivory lines (alpha), navy ladder, light from the top left. Light: ivory ladder getting lighter, navy lines (alpha), navy-tinted shadows, brighter ivory in the top left corner. "Page" rows are measured at the darkest and the brightest point of the background; the subtitle frame rows at its top and bottom tone. Grain is not modelled.</p>
+  </main>
+</div>
+<script>
+(() => {
+  // ---------- colour maths (OKLCH <-> sRGB) ----------
+  const toLin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const toSrgb = x => x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+  function oklchToRgb(L, C, h) {
+    for (let k = 0; k < 40; k++) {
+      const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+      const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+      const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, bl = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+      if ([r, g, bl].every(v => v >= -0.0005 && v <= 1.0005)) return [r, g, bl].map(v => Math.round(255 * toSrgb(Math.min(1, Math.max(0, v)))));
+      C *= 0.93;
+    }
+    return [Math.round(255 * L), Math.round(255 * L), Math.round(255 * L)];
+  }
+  const oklabL = c => { const [r, g, b] = c.map(v => toLin(v / 255)); return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); };
+  const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const lumOf = c => { const [r, g, b] = c.map(v => toLin(v / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { let x = lumOf(a), y = lumOf(b); if (x < y) [x, y] = [y, x]; return (x + 0.05) / (y + 0.05); };
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t)); // t of b over a
+  const rgba = (c, a) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${+a.toFixed(3)})`;
+  const WHITE = [255, 255, 255];
+
+  // ---------- parameters per mode ----------
+  const DEF = {
+    dark: {
+      sL: 0.15, sC: 0.006, sH: 70,                       // smoke black (page, gaps)
+      ivL: 0.955, ivC: 0.018, ivH: 92,                   // ivory (text, lines)
+      nH: 258, nC: 0.034, n: 4, st: 0.205, gap: 0.034,   // navy ladder
+      nvL: 0.36, nvC: 0.105,                             // navy accent fill (selected item, primary button)
+      aL: 0.78, aC: 0.095, aH: 255,                      // lapis, light version (text and UI accent on dark)
+      mu: 0.84, di: 0.62,                                // muted / dim text: share of text over the card
+      coreL: 0.40, coreC: 0.062, lr: 0.95, lx: 54, ly: -8, // light from above
+      top: 0.30, bor: 0.13, rul: 0.0, ctl: 0.40, prog: 0.66, rim: 0.60, shd: 0.8, edg: 0.80, // lines, shadows, accent edge
+      sbL: 0.19, sbC: 0.040, sbG: 0.020,                 // subtitle frame: navy dark (bottom tone, chroma, extra at the top)
+      stC: 0.05, erC: 0.075, stL: 0.78,
+      lL: 0.91, lC: 0.10, h0: 52, h1: 172, h2: 335, h3: 110
+    },
+    light: {
+      pL: 0.955, pC: 0.014, pH: 92,                      // ivory page
+      cL: 0.992, cr: 0.80, lx: 6, ly: -6, cC: 0.006,      // brighter ivory in the top left corner: lightness, radius, position
+      fst: 0.020, gap: 0.011, n: 4, navD: 0.022,          // ladder: first step above the page, gap, sidebar darker than page
+      inkL: 0.27, inkC: 0.050, inkH: 258,                // navy ink (text, lines, shadows)
+      lapL: 0.50, lapC: 0.115, lapH: 255, edg: 0.0,      // lapis (accent fill)
+      mu: 0.80, di: 0.70,
+      top: 0.90, bor: 0.15, rul: 0.10, ctl: 0.56, prog: 0.55, shd: 0.8,
+      sbL: 0.988, sbC: 0.004, sbG: 0.012,                // subtitle frame: near white
+      stC: 0.10, erC: 0.14, stL: 0.47,
+      lL: 0.385, lC: 0.12, h0: 48, h1: 170, h2: 335, h3: 110
+    }
+  };
+  const GOLD = { dark: [0.80, 0.105, 88], light: [0.74, 0.125, 85] };
+  const SPEC = {
+    dark: [
+      ['Smoke black (page, gaps)', [['sL', 'Lightness L', 0.08, 0.26, 0.005], ['sC', 'Chroma', 0, 0.03, 0.001], ['sH', 'Hue', 0, 360, 1]]],
+      ['Ivory (text, lines)', [['ivL', 'Lightness L', 0.85, 0.99, 0.005], ['ivC', 'Chroma', 0, 0.05, 0.001], ['ivH', 'Hue', 0, 360, 1], ['mu', 'Muted text: share of text', 0.6, 0.95, 0.01], ['di', 'Dim text: share of text', 0.4, 0.85, 0.01]]],
+      ['Navy (ladder)', [['nH', 'Hue', 200, 300, 1], ['nC', 'Chroma', 0, 0.08, 0.001], ['n', 'Surface steps (3 or 4)', 3, 4, 1], ['st', 'First step lightness L', 0.14, 0.34, 0.005], ['gap', 'Lightness gap per step', 0.01, 0.07, 0.001]]],
+      ['Navy accent (selected item, primary button, switch on)', [['nvL', 'Fill lightness L', 0.25, 0.55, 0.005], ['nvC', 'Fill chroma', 0, 0.16, 0.002], ['edg', 'Edge: lapis-light alpha around accent', 0, 1, 0.01]]],
+      ['Lapis, light version (accent text and UI on dark)', [['aL', 'Lightness L', 0.6, 0.9, 0.005], ['aC', 'Chroma', 0, 0.16, 0.002], ['aH', 'Hue', 230, 285, 1]]],
+      ['Light source (dark)', [['coreL', 'Core lightness L', 0.2, 0.55, 0.005], ['coreC', 'Core chroma', 0, 0.12, 0.002], ['lr', 'Radius (x viewport width)', 0.4, 1.4, 0.01], ['lx', 'Position x (%)', 0, 100, 1], ['ly', 'Position y (%, negative = above)', -40, 40, 1]]],
+      ['Lines and shadows', [['top', 'Top-edge highlight alpha', 0, 0.4, 0.005], ['bor', 'Frame border alpha', 0, 0.4, 0.005], ['rul', 'Rule alpha (headers, titles)', 0, 0.3, 0.005], ['ctl', 'Control outline alpha', 0.1, 0.8, 0.01], ['prog', 'Progress track outline alpha', 0.2, 0.9, 0.01], ['rim', 'Rim light of large blocks', 0, 0.8, 0.01], ['shd', 'Shadow strength', 0, 1, 0.01]]],
+      ['Subtitle frame (navy dark, ivory text)', [['sbL', 'Bottom tone L', 0.12, 0.34, 0.005], ['sbC', 'Chroma', 0, 0.08, 0.002], ['sbG', 'Top tone extra L', -0.03, 0.08, 0.002]]],
+      ['Status colours', [['stC', 'Chroma: info, success, warning', 0, 0.16, 0.002], ['erC', 'Chroma: error', 0, 0.2, 0.002], ['stL', 'Lightness L', 0.6, 0.9, 0.005]]],
+      ['Language colours (shared lightness and chroma)', [['lL', 'Lightness L', 0.6, 0.95, 0.005], ['lC', 'Chroma', 0.03, 0.2, 0.002], ['h0', 'Hue vi', 0, 360, 1], ['h1', 'Hue en', 0, 360, 1], ['h2', 'Hue ru', 0, 360, 1], ['h3', 'Hue de', 0, 360, 1]]]
+    ],
+    light: [
+      ['Ivory (page)', [['pL', 'Lightness L', 0.90, 0.99, 0.002], ['pC', 'Chroma', 0, 0.04, 0.001], ['pH', 'Hue', 0, 360, 1], ['cL', 'Brightness of the top-left corner L', 0.95, 1, 0.001], ['cC', 'Corner chroma', 0, 0.03, 0.001], ['cr', 'Corner light radius (x viewport width)', 0.2, 1.4, 0.01], ['lx', 'Corner position x (%)', 0, 100, 1], ['ly', 'Corner position y (%)', -40, 40, 1]]],
+      ['Surface steps (ivory getting lighter)', [['n', 'Steps (3 or 4)', 3, 4, 1], ['fst', 'First step above the page (L)', 0.005, 0.05, 0.001], ['gap', 'Gap per step (L)', 0.002, 0.03, 0.001], ['navD', 'Sidebar darker than page (L)', 0, 0.04, 0.001]]],
+      ['Navy ink (text, lines, shadows)', [['inkL', 'Lightness L', 0.15, 0.4, 0.005], ['inkC', 'Chroma', 0, 0.1, 0.001], ['inkH', 'Hue', 200, 300, 1], ['mu', 'Muted text: share of ink', 0.6, 0.95, 0.01], ['di', 'Dim text: share of ink', 0.4, 0.85, 0.01]]],
+      ['Lapis (accent fill, links, switch on)', [['lapL', 'Lightness L', 0.4, 0.62, 0.005], ['lapC', 'Chroma', 0.04, 0.18, 0.002], ['lapH', 'Hue', 235, 280, 1], ['edg', 'Edge: darker ring around accent (share)', 0, 0.5, 0.01]]],
+      ['Lines and shadows (navy)', [['top', 'Top-edge highlight alpha (white)', 0, 1, 0.01], ['bor', 'Frame border alpha', 0, 0.4, 0.005], ['rul', 'Rule alpha (headers, titles)', 0, 0.3, 0.005], ['ctl', 'Control outline alpha', 0.1, 0.9, 0.01], ['prog', 'Progress track outline alpha', 0.2, 0.9, 0.01], ['shd', 'Shadow strength (navy-tinted)', 0, 1.5, 0.01]]],
+      ['Subtitle frame (near white, ink text, lapis bar)', [['sbL', 'Bottom tone L', 0.94, 1, 0.001], ['sbC', 'Chroma', 0, 0.03, 0.001], ['sbG', 'Top tone extra L', -0.03, 0.03, 0.001]]],
+      ['Status colours', [['stC', 'Chroma: info, success, warning', 0, 0.2, 0.002], ['erC', 'Chroma: error', 0, 0.22, 0.002], ['stL', 'Lightness L', 0.3, 0.65, 0.005]]],
+      ['Language colours (shared lightness and chroma)', [['lL', 'Lightness L', 0.25, 0.65, 0.005], ['lC', 'Chroma', 0.03, 0.2, 0.002], ['h0', 'Hue vi', 0, 360, 1], ['h1', 'Hue en', 0, 360, 1], ['h2', 'Hue ru', 0, 360, 1], ['h3', 'Hue de', 0, 360, 1]]]
+    ]
+  };
+  const LANGS = ['vi', 'en', 'ru', 'de'];
+  let mode = 'dark', gold = false;
+  const V = { dark: { ...DEF.dark }, light: { ...DEF.light } };
+
+  // ---------- derive tokens for a mode ----------
+  function derive(m, v) {
+    const t = { m };
+    const hue = { info: m === 'dark' ? v.nH : v.lapH, ok: 155, warn: 75, err: 25 };
+    if (m === 'dark') {
+      const IV = oklchToRgb(v.ivL, v.ivC, v.ivH); t.IV = IV;
+      t.page = oklchToRgb(v.sL, v.sC, v.sH);
+      const lad = []; const n = Math.round(v.n);
+      for (let i = 0; i < 4; i++) lad.push(oklchToRgb(Math.min(v.st + (i < n ? i : n - 1 + (i - n + 1) * 0.66) * v.gap, 0.6), v.nC, v.nH));
+      [, t.frame, t.card, t.ctrl] = lad; t.nav = oklchToRgb(v.st + 0.017, v.nC, v.nH);
+      t.text = IV; t.strong = mix(IV, WHITE, 0.7);
+      t.muted = mix(t.card, t.text, v.mu); t.dim = mix(t.card, t.text, v.di);
+      t.accent = oklchToRgb(v.nvL, v.nvC, v.nH); t.onacc = t.strong;
+      t.acctext = oklchToRgb(v.aL, v.aC, v.aH);
+      t.focus = mix(t.page, IV, 0.9);
+      t.hi = mix(t.frame, IV, 0.03); t.navTop = mix(t.nav, IV, 0.02);
+      t.pageLo = t.page; t.pageHi = oklchToRgb(v.coreL, v.coreC, v.nH); t.pageMid = mix(t.page, t.pageHi, 0.5);
+      t.LC = IV; t.edgeC = IV; t.edgeA = v.top;      // line colour and top highlight
+      t.accentEdge = mix(t.frame, t.acctext, v.edg); // opaque equivalent of the edge ring over the frame
+      t.subHi = oklchToRgb(v.sbL + v.sbG, v.sbC, v.nH); t.subLo = oklchToRgb(v.sbL, v.sbC, v.nH);
+      t.subText = t.text; t.subStrong = t.strong; t.subMuted = mix(t.subLo, t.text, 0.80);
+      t.ink = t.accent;                               // "navy" reference for language colours
+      t.lapis = t.acctext;
+      t.shadowRGB = [0, 0, 0];
+    } else {
+      t.page = oklchToRgb(v.pL, v.pC, v.pH);
+      const lad = []; const n = Math.round(v.n);
+      for (let i = 0; i < 4; i++) lad.push(oklchToRgb(Math.min(0.999, v.pL + v.fst + (i < n ? i : n - 1 + (i - n + 1) * 0.66) * v.gap), v.pC * Math.max(0.15, 1 - 0.25 * i), v.pH));
+      [t.frame, t.card, t.ctrl] = [lad[0], lad[1], lad[2]];
+      if (n === 4) { t.ctrl = lad[2]; }
+      t.nav = oklchToRgb(v.pL - v.navD, v.pC * 1.1, v.pH);
+      t.ink = oklchToRgb(v.inkL, v.inkC, v.inkH); t.text = t.ink; t.strong = oklchToRgb(Math.max(0.1, v.inkL - 0.07), v.inkC, v.inkH);
+      t.IV = [255, 252, 244];
+      t.muted = mix(t.card, t.text, v.mu); t.dim = mix(t.card, t.text, v.di);
+      t.accent = oklchToRgb(v.lapL, v.lapC, v.lapH); t.onacc = [255, 252, 244]; t.acctext = t.accent; t.lapis = t.accent;
+      t.focus = t.accent;
+      t.hi = t.frame; t.navTop = t.nav;
+      t.pageLo = t.page; t.pageHi = oklchToRgb(v.cL, v.cC, v.pH); t.pageMid = mix(t.page, t.pageHi, 0.5);
+      t.LC = t.ink; t.edgeC = WHITE; t.edgeA = v.top;
+      t.accentEdge = mix(t.accent, [0, 0, 20], v.edg);
+      t.subHi = oklchToRgb(Math.min(1, v.sbL + v.sbG), v.sbC, v.pH); t.subLo = oklchToRgb(v.sbL, v.sbC, v.pH);
+      t.subText = t.text; t.subStrong = t.strong; t.subMuted = mix(t.subLo, t.text, 0.80);
+      t.shadowRGB = t.ink;
+    }
+    t.st = {};
+    for (const k of ['info', 'ok', 'warn', 'err']) t.st[k] = oklchToRgb(v.stL, k === 'err' ? v.erC : v.stC, hue[k]);
+    t.lang = [v.h0, v.h1, v.h2, v.h3].map(h => oklchToRgb(v.lL, v.lC, h));
+    t.gold = oklchToRgb(...GOLD[m]);
+    return t;
+  }
+  const eff = (t, a, under) => mix(under, t.LC, a);
+  const effLine = (t, v, a, under) => m2(t) === 'dark' ? mix(under, t.LC, a) : mix(under, t.LC, a);
+  const m2 = t => t.m;
+
+  // ---------- controls ----------
+  const groups = document.getElementById('groups'), inputs = {};
+  function buildControls() {
+    groups.innerHTML = ''; for (const k in inputs) delete inputs[k];
+    for (const [title, rows] of SPEC[mode]) {
+      const h = document.createElement('h2'); h.textContent = title; groups.appendChild(h);
+      for (const [k, label, min, max, step] of rows) {
+        const d = document.createElement('div'); d.className = 'row';
+        d.innerHTML = `<label for="i-${k}">${label}</label><input type="range" id="i-${k}" min="${min}" max="${max}" step="${step}"><output id="o-${k}"></output>`;
+        groups.appendChild(d); inputs[k] = d.querySelector('input');
+        inputs[k].addEventListener('input', () => { V[mode][k] = parseFloat(inputs[k].value); render(); });
+      }
+    }
+  }
+  const fmt = (k, x) => (k === 'n' || /^h\d|^sH|^nH|^ivH|^aH|^pH|^inkH|^lapH|^lx|^ly/.test(k)) ? String(Math.round(x)) : String(+Number(x).toFixed(3));
+
+  // ---------- render ----------
+  function render() {
+    for (const k in inputs) { inputs[k].value = V[mode][k]; document.getElementById('o-' + k).textContent = fmt(k, V[mode][k]); }
+    document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    document.getElementById('gold').textContent = 'Gold details: ' + (gold ? 'on' : 'off'); document.getElementById('gold').classList.toggle('on', gold);
+    const T = { dark: derive('dark', V.dark), light: derive('light', V.light) }, t = T[mode], v = V[mode];
+    const pv = document.getElementById('pv'), s = pv.style, set = (k, x) => s.setProperty(k, x);
+    pv.dataset.mode = mode; pv.dataset.gold = gold ? 'on' : 'off';
+    pv.style.colorScheme = mode;
+    const LA = (a) => rgba(t.LC, a);
+    set('--c-page', hex(t.page)); set('--c-nav', hex(t.nav)); set('--c-nav-top', hex(t.navTop)); set('--c-frame', hex(t.frame)); set('--c-frame-hi', hex(t.hi));
+    set('--c-card', hex(t.card)); set('--c-ctrl', hex(t.ctrl)); set('--c-text', hex(t.text)); set('--c-strong', hex(t.strong)); set('--c-muted', hex(t.muted)); set('--c-dim', hex(t.dim));
+    set('--c-accent', hex(t.accent)); set('--c-acctext', hex(t.acctext)); set('--c-onaccent', hex(t.onacc));
+    set('--c-accent-edge', mode === 'dark' ? rgba(t.acctext, v.edg) : rgba(mix(t.accent, [0, 0, 20], 1), v.edg));
+    set('--l-core', hex(t.pageHi)); set('--l-mid', hex(t.pageMid)); set('--l-x', (mode === 'dark' ? v.lx : v.lx) + '%'); set('--l-y', v.ly + '%');
+    const lrr = mode === 'dark' ? v.lr : v.cr; set('--l-rx', (lrr * 100) + '%'); set('--l-ry', (lrr * 115) + '%');
+    set('--line-top', rgba(t.edgeC, t.edgeA)); set('--line-top-v', rgba(t.edgeC, t.edgeA * 0.6));
+    set('--line-border', LA(v.bor)); set('--line-rule', LA(v.rul)); set('--line-control', LA(v.ctl)); set('--line-progress', LA(v.prog));
+    set('--c-sub-hi', hex(t.subHi)); set('--c-sub-lo', hex(t.subLo)); set('--c-sub-text', hex(t.subText)); set('--c-sub-strong', hex(t.subStrong)); set('--c-sub-muted', hex(t.subMuted));
+    set('--c-gold', hex(t.gold));
+    for (const k of ['info', 'ok', 'warn', 'err']) set('--st-' + k, hex(t.st[k]));
+    t.lang.forEach((c, i) => set('--lang-' + i, hex(c)));
+    const q = v.shd, SR = t.shadowRGB;
+    if (mode === 'dark') set('--shadow-frame', `0 1px 1px rgb(0 0 0 / ${0.35 * q}), 0 4px 8px -2px rgb(0 0 0 / ${0.3 * q}), 0 14px 28px -8px rgb(0 0 0 / ${0.35 * q})`);
+    else set('--shadow-frame', `0 1px 1px ${rgba(SR, 0.07 * q)}, 0 4px 10px -2px ${rgba(SR, 0.09 * q)}, 0 16px 34px -10px ${rgba(SR, 0.14 * q)}`);
+    set('--rim-grad', `linear-gradient(180deg, ${LA(v.bor)}, ${LA(v.bor)})`);
+    document.getElementById('segLight').classList.toggle('on', mode === 'light'); document.getElementById('segDark').classList.toggle('on', mode === 'dark');
+    // brand swatches
+    const sw = document.getElementById('sw4');
+    const brand = mode === 'dark' ? [['smoke', t.page], ['ivory', t.IV], ['navy', t.accent], ['lapis', t.acctext]] : [['ivory', t.page], ['navy ink', t.ink], ['lapis', t.accent], ['smoke', DEF_SMOKE(v)]];
+    sw.innerHTML = brand.map(([n, c]) => `<span style="background:${hex(c)};color:${lumOf(c) > 0.35 ? '#111' : '#eee'}">${hex(c)}<br>${n}</span>`).join('');
+    applyBlocks(); const rows = {}; for (const mm of ['dark', 'light']) rows[mm] = contrast(mm, T[mm], V[mm]);
+    langTable(T); exportTokens(T);
+  }
+  function DEF_SMOKE(v) { return oklchToRgb(0.15, 0.006, 70); }
+
+  // rim light (dark only): brightness falls with distance to the light core; shadow thrown away from the light
+  function applyBlocks() {
+    const pv = document.getElementById('pv'), W = window.innerWidth, H = window.innerHeight, v = V[mode];
+    const els = pv.querySelectorAll('.card, .panel, .disc, table.dt, .st.box');
+    if (mode !== 'dark') { els.forEach(el => { el.style.removeProperty('--rim-grad'); el.style.removeProperty('--shadow-frame'); }); return; }
+    const lx = v.lx / 100 * W, ly = v.ly / 100 * H, rx = v.lr * W, ry = v.lr * 1.15 * H, q = v.shd, IV = derive('dark', v).IV;
+    els.forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const cx = r.left + r.width / 2, d = Math.hypot((cx - lx) / rx, (r.top - ly) / ry), f = Math.max(0.25, Math.min(1, 1.05 - 0.8 * d));
+      const a = v.rim * f, dx = Math.max(-22, Math.min(22, (cx - lx) / W * 60));
+      el.style.setProperty('--rim-grad', `linear-gradient(180deg, ${rgba(IV, a)} 0%, ${rgba(IV, a * 0.32)} 45%, ${rgba(IV, a * 0.05)} 100%)`);
+      el.style.setProperty('--shadow-frame', `${(dx * 0.25).toFixed(1)}px 4px 8px -2px rgb(0 0 0 / ${(0.30 * q).toFixed(3)}), ${(dx * 0.55).toFixed(1)}px 12px 24px -6px rgb(0 0 0 / ${(0.28 * q).toFixed(3)}), ${dx.toFixed(1)}px 26px 56px -12px rgb(0 0 0 / ${(0.32 * q).toFixed(3)})`);
+    });
+  }
+  window.addEventListener('resize', () => applyBlocks()); window.addEventListener('scroll', () => applyBlocks(), true);
+
+  // ---------- contrast tables ----------
+  function contrast(m, t, v) {
+    const P = 'PAGE', S = 'SUB';
+    const e = (a, under) => eff(t, a, under);
+    const rows = [
+      ['text on page', t.text, P, 4.5], ['muted on page', t.muted, P, 4.5], ['accent text (lapis) on page', t.acctext, P, 4.5],
+      ['text on sidebar', t.text, t.nav, 4.5], ['text on frame', t.text, t.frame, 4.5], ['text on card/input', t.text, t.card, 4.5],
+      ['strong on raised control', t.strong, t.ctrl, 4.5], ['muted on sidebar', t.muted, t.nav, 4.5], ['muted on frame', t.muted, t.frame, 4.5], ['muted on card/input', t.muted, t.card, 4.5],
+      ['dim on sidebar', t.dim, t.nav, 4.5], ['dim on frame', t.dim, t.frame, 4.5], ['dim on card/input', t.dim, t.card, 4.5],
+      ['accent text on sidebar', t.acctext, t.nav, 4.5], ['accent text on frame', t.acctext, t.frame, 4.5],
+      ['on-accent text on accent fill (selected item, primary button)', t.onacc, t.accent, 4.5],
+      ['accent fill vs frame (UI 3:1' + (m === 'dark' ? '; dark: carried by the edge ring below' : '') + ')', t.accent, t.frame, m === 'dark' ? null : 3],
+      ['accent edge ring vs frame (UI 3:1)', t.accentEdge, t.frame, 3],
+      ['sidebar vs page (separation, not WCAG)', t.nav, P, 1.05],
+      ...['info', 'ok', 'warn', 'err'].flatMap(k => [[`${k}: label text on card`, t.text, t.card, 4.5], [`${k}: icon / left rule vs card (UI)`, t.st[k], t.card, 3]]),
+      ['switch off: knob vs track', t.muted, t.ctrl, 3], ['switch off: track outline vs frame', e(v.ctl, t.ctrl), t.frame, 3],
+      ['switch on: accent edge vs frame', t.accentEdge, t.frame, 3], ['switch on: knob vs track', t.onacc, t.accent, 3],
+      ['slider: filled part ring vs rail', t.accentEdge, t.ctrl, 3], ['slider: thumb vs card', t.strong, t.card, 3], ['slider: rail outline vs card', e(v.ctl, t.ctrl), t.card, 3],
+      ['progress: fill vs track', t.st.info, t.card, 3], ['progress: track outline vs page', e(v.prog, t.card), P, 3],
+      ['control outline vs card/input fill (UI)', e(v.ctl, t.card), t.card, 3], ['control outline vs frame behind (UI)', e(v.ctl, t.card), t.frame, 3],
+      ['ghost-button outline vs its fill (UI)', e(v.ctl, t.ctrl), t.ctrl, 3], ['focus ring vs page', t.focus, P, 3], ['focus ring vs card/input', t.focus, t.card, 3],
+      ['subtitle: strong text on subtitle frame', t.subStrong, S, 4.5], ['subtitle: "speaker" label on subtitle frame', t.subMuted, S, 4.5],
+      ['subtitle: accent bar (with edge ring) vs subtitle frame (UI)', m === 'dark' ? t.accentEdge : t.accent, S, 3],
+      ...LANGS.flatMap((n, i) => [[`language ${n} on subtitle frame`, t.lang[i], S, 4.5]]),
+      ...LANGS.map((n, i) => [`language ${n} on page (lane chip)`, t.lang[i], P, 4.5]),
+      ...LANGS.map((n, i) => [`language ${n}: lightness gap to lapis (OKLab dL)`, t.lang[i], t.lapis, 0.10, 'dl']),
+      ...LANGS.map((n, i) => [`language ${n}: lightness gap to navy (OKLab dL)`, t.lang[i], t.ink, 0.10, 'dl']),
+      ['gold detail vs page (decor only, no requirement)', t.gold, P, null], ['gold detail vs frame (decor only)', t.gold, t.frame, null]
+    ];
+    const bgs = { PAGE: [['darkest', t.pageLo], ['brightest', t.pageHi]], SUB: [['top', t.subHi], ['bottom', t.subLo]] };
+    const ex = rows.flatMap(r => typeof r[2] === 'string' ? bgs[r[2]].map(([w, c]) => [`${r[0]} [${r[2] === 'PAGE' ? 'page ' : 'frame '}${w}]`, r[1], c, r[3], r[4]]) : [r]);
+    const tb = document.getElementById('ct-' + m); let fails = 0;
+    tb.innerHTML = '<tr><th></th><th>Pair</th><th>fg / bg</th><th>val</th><th>need</th><th></th></tr>' + ex.map(([n, a, b, need, kind]) => {
+      const val = kind === 'dl' ? Math.abs(oklabL(a) - oklabL(b)) : ratio(a, b), pass = need == null ? null : val >= need;
+      if (pass === false) fails++;
+      return `<tr><td class="sw"><i style="background:${hex(a)}"></i></td><td>${n}</td><td>${hex(a)} / ${hex(b)}</td><td>${val.toFixed(kind === 'dl' ? 3 : 2)}</td><td>${need == null ? 'info' : need}</td><td class="${pass == null ? 'inf' : pass ? 'good' : 'bad'}">${pass == null ? 'info' : pass ? 'PASS' : 'FAIL'}</td></tr>`;
+    }).join('');
+    document.getElementById('sum-' + m).innerHTML = fails ? `<b style="color:#ff8a8a">${fails} failing row(s)</b>` : '<span class="good" style="color:#7fd9a4">all rows pass</span>';
+    const steps = [['page-sidebar', t.page, t.nav], ['sidebar-frame', t.nav, t.frame], ['frame-card', t.frame, t.card], ['card-raised', t.card, t.ctrl]].map(([n, a, b]) => `${n} ${ratio(a, b).toFixed(2)}`).join(' · ');
+    document.getElementById('sum-' + m).innerHTML += ` &nbsp;<span style="color:#9ba0a8">Surface steps: ${steps}</span>`;
+    return ex;
+  }
+  function langTable(T) {
+    const el = document.getElementById('lprop');
+    el.innerHTML = '<h2>Language colour proposals (live; the row of swatches follows your sliders)</h2>' + ['dark', 'light'].map(m => {
+      const t = T[m], bg = hex(t.subLo);
+      return `<div style="display:flex;gap:10px;align-items:stretch;margin:6px 0"><div style="width:60px;font-size:12px;padding-top:12px">${m}</div>` + LANGS.map((n, i) => `<div style="flex:1;padding:10px 12px;border-radius:8px;background:${bg};border:1px solid #3a3d45"><b style="color:${hex(t.lang[i])};font-size:17px">${n} &middot; Aa 123</b><div style="color:${hex(t.lang[i])};font-size:12px;font-family:ui-monospace,Consolas,monospace">${hex(t.lang[i])} &middot; ${ratio(t.lang[i], t.subLo).toFixed(1)}:1 / ${ratio(t.lang[i], t.subHi).toFixed(1)}:1</div></div>`).join('') + '</div>';
+    }).join('') + '<p class="n" style="color:#9ba0a8;font-size:12px">de uses the fourth colour only when four languages are shown (a three-lane session uses the first three). Blue is left to lapis and navy, so the languages sit at orange, green, violet and yellow-green.</p>';
+  }
+
+  // ---------- export ----------
+  function exportTokens(T) {
+    const L = (n, c, note) => `  ${n}: ${hex(c)};${note ? ' /* ' + note + ' */' : ''}`;
+    const A = (n, c, a, note) => `  ${n}: ${rgba(c, a)};${note ? ' /* ' + note + ' */' : ''}`;
+    const block = m => {
+      const t = T[m], v = V[m], q = v.shd;
+      const base = [
+        L('--color-surface', t.page, m === 'dark' ? 'smoke black page, gaps' : 'ivory page (darkest point)'), L('--color-surface-nav', t.nav), L('--color-surface-card', t.frame, 'frame: cards, panel'), L('--color-surface-panel', t.frame), L('--color-surface-raised', t.frame), L('--color-surface-list', t.frame),
+        L('--color-surface-input', t.card), L('--color-surface-selected', t.card), L('--color-surface-control', t.ctrl), L('--color-surface-frame-hi', t.hi, 'NEW: top tone of the frame gradient'),
+        L('--color-text', t.text), L('--color-text-strong', t.strong), L('--color-text-muted', t.muted), L('--color-text-dim', t.dim),
+        L('--color-accent', t.accent, m === 'dark' ? 'navy fill (selected item, primary button, switch on)' : 'lapis fill'), L('--color-accent-text', t.acctext, m === 'dark' ? 'lapis, light version' : 'lapis'), L('--color-on-accent', t.onacc), L('--color-focus', t.focus),
+        A('--color-accent-edge', m === 'dark' ? t.acctext : mix(t.accent, [0, 0, 20], 1), v.edg, 'NEW: ring around accent fills'),
+        A('--color-border', t.LC, v.bor, 'frame border'), A('--color-line-rule', t.LC, v.rul), A('--color-line-control', t.LC, v.ctl, 'control outline'), A('--color-line-progress', t.LC, v.prog),
+        A('--color-edge-highlight', t.edgeC, v.top, 'NEW: top-edge inset highlight'),
+        L('--color-page-light-core', t.pageHi, m === 'dark' ? 'NEW: core of the page light (brightest point)' : 'NEW: brightest ivory, top-left corner'), L('--color-page-light-mid', t.pageMid),
+        m === 'dark' ? `  --light-position: ${v.lx}% ${v.ly}%; --light-radius: ${(v.lr * 100).toFixed(0)}% ${(v.lr * 115).toFixed(0)}%; --rim-alpha: ${v.rim};` : `  --light-position: ${v.lx}% ${v.ly}%; --light-radius: ${(v.cr * 100).toFixed(0)}% ${(v.cr * 115).toFixed(0)}%;`,
+        L('--color-text-info', t.st.info, 'NEW status colours'), L('--color-text-ok', t.st.ok), L('--color-text-warning', t.st.warn), L('--color-text-danger', t.st.err),
+        L('--color-subtitle-top', t.subHi, 'NEW: subtitle frame, top tone'), L('--color-subtitle-bottom', t.subLo, 'subtitle frame, bottom tone'), L('--color-subtitle-text', t.subStrong), L('--color-subtitle-muted', t.subMuted), L('--color-subtitle-bar', t.accent, 'bar at the head of the frame'),
+        ...LANGS.map((n, i) => L('--color-lang-' + i, t.lang[i], n + (i === 3 ? ' (fourth language only)' : ''))),
+        m === 'dark' ? `  --shadow-frame: 0 1px 1px rgb(0 0 0 / ${(0.35 * q).toFixed(3)}), 0 4px 8px -2px rgb(0 0 0 / ${(0.3 * q).toFixed(3)}), 0 14px 28px -8px rgb(0 0 0 / ${(0.35 * q).toFixed(3)}); /* directional per block in the tuner */`
+          : `  --shadow-frame: 0 1px 1px ${rgba(t.shadowRGB, 0.07 * q)}, 0 4px 10px -2px ${rgba(t.shadowRGB, 0.09 * q)}, 0 16px 34px -10px ${rgba(t.shadowRGB, 0.14 * q)};`,
+        L('--color-gold', t.gold, 'NEW, optional (gold details ' + (gold ? 'ON' : 'OFF') + ')')
+      ];
+      return `[data-theme='${m}'] {\n${base.join('\n')}\n}`;
+    };
+    document.getElementById('out').value = `/* U-019 A tuner export. Gold details: ${gold ? 'on' : 'off'}. Active mode in the tuner: ${mode}. */\n${block('dark')}\n\n${block('light')}\n\n/* raw parameters (paste into the tuner link as #v=<json>): */\n/* ${JSON.stringify({ dark: V.dark, light: V.light, gold })} */\n`;
+  }
+
+  // ---------- tabs, link, hash ----------
+  const setScreen = s => { document.getElementById('pv').dataset.screen = s; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.s === s)); applyBlocks(); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setScreen(b.dataset.s));
+  document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { mode = b.dataset.m; buildControls(); render(); });
+  document.getElementById('gold').onclick = () => { gold = !gold; render(); };
+  document.getElementById('exportBtn').onclick = () => { render(); const o = document.getElementById('out'); o.focus(); o.select(); };
+  document.getElementById('copyLink').onclick = () => { document.getElementById('linkOut').textContent = location.href.split('#')[0] + '#mode=' + mode + '&v=' + encodeURIComponent(JSON.stringify({ dark: V.dark, light: V.light, gold })); };
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('v')) { try { const j = JSON.parse(h.get('v')); Object.assign(V.dark, j.dark || {}); Object.assign(V.light, j.light || {}); if (j.gold) gold = true; } catch (e) { } }
+  if (h.get('mode') === 'light' || h.get('mode') === 'dark') mode = h.get('mode');
+  if (h.get('gold') === '1') gold = true;
+  if (h.get('shot')) document.body.classList.add('shot');
+  buildControls(); render();
+  if (h.get('screen')) setScreen(h.get('screen'));
+})();
+</script>
+</body>
+</html>

@@ -61,7 +61,7 @@ class RecognizeSpeechRouter:
         self._service = RecognizeSpeechService(
             config, event_log, partial_sink, final_sink, failure_sink,
             model_factory or SherpaOfflineTransducer.load, vad_factory or SileroVad.create, clock or SystemClock(),
-            punct_factory or OnnxPunctuator.load,
+            punct_factory or OnnxPunctuator.load_checked,
         )
 
     # segment_id (hợp đồng 2.0.0, làm rõ 05/11): duy nhất trong cả phiên, mọi làn chung MỘT bộ đếm do workflow này giữ cho cả phiên.

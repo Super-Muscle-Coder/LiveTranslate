@@ -260,11 +260,16 @@ def test_the_model_is_not_rerun_on_an_identical_window(make_harness):
 
 # ---- lỗi ----
 
-def test_punct_model_failure_fails_the_run_like_a_decode_failure(make_harness):
-    h = make(make_harness, punct_model=FakePunct({}, fail_on_call=2))
+def test_punct_model_failure_while_running_does_not_fail_the_lane(make_harness):
+    # E-031: lỗi mô hình dấu câu SAU khi đã nạp: không sập làn; ghi pack_load_failed một lần, ngừng gọi mô hình, làn vẫn chốt câu.
+    punct = FakePunct({}, fail_on_call=2)
+    h = make(make_harness, punct_model=punct)
     h.feed(audio(4000, [(300, 3300)], amp=3000))
-    assert wait_for(lambda: h.failures)
-    assert h.failures[0]["detail"] == "RuntimeError"
+    h.end()
+    assert h.failures == []
+    (event,) = h.log.of("pack_load_failed")
+    assert event["detail"] == "punct@1;attempt=1/1;RuntimeError: punct exploded"
+    assert len(punct.calls) == 2 and h.finals
 
 
 # ---- E-029: V2 (xác nhận bằng mô hình ở chỗ cắt cưỡng bức) và V4 (M từ tối thiểu) qua router ----

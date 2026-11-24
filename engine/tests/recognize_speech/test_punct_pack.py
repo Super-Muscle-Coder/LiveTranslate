@@ -64,12 +64,15 @@ def test_wrong_shaped_punct_pack_is_422(make_harness, override):
     assert h.punct_loads == []
 
 
-def test_missing_punct_file_is_422_without_loading(make_harness):
+def test_missing_punct_file_falls_back_without_loading(make_harness):
+    # E-031 (hợp đồng 2.8.0): thiếu tệp của gói punct không còn là 422; ghi pack_load_failed, không nạp, làn chạy đường 4.0.x.
     h = make_harness()
     payload = begin_payload(h.tmp_path, punct={})
     (h.tmp_path / "punct_pack" / "tokenizer.json").unlink()
-    code, body = h.router.begin_recognition(payload)
-    assert code == 422 and "tokenizer.json" in body["details"] and h.punct_loads == []
+    assert h.router.begin_recognition(payload) == (200, None)
+    assert h.punct_loads == []
+    (event,) = h.log.of("pack_load_failed")
+    assert event["detail"].startswith("punct@1;attempt=1/1;PackInvalid: missing file: tokenizer.json")
 
 
 def test_punct_pack_with_bad_runtime_info_shape_is_a_value_error(make_harness):
@@ -90,32 +93,34 @@ def test_missing_punct_pack_key_is_a_value_error(make_harness):
 
 # ---- lỗi nạp không do gói hỏng: 500 + pack_load_failed (không bọc thành 422) ----
 
-def test_load_error_is_500_and_logs_pack_load_failed(make_harness):
+def test_load_error_does_not_fail_begin_and_logs_pack_load_failed(make_harness):
     h = make_harness()
     h.punct_error = RuntimeError("onnxruntime ran out of memory")
-    code, body = begin(h)
-    assert code == 500 and body["code"] == "ERR_INTERNAL"
+    assert begin(h) == (200, None)
     (event,) = h.log.of("pack_load_failed")
     assert event["stage"] == "pack" and event["detail"] == "punct@1;attempt=1/1;RuntimeError: onnxruntime ran out of memory" and event["session_id"] == SESSION_ID
     assert [e["detail"] for e in h.log.of("pack_loaded")] == ["pack@1"]
-    # lần chạy không để lại gì: begin lại được sau khi hết lỗi
+    # lỗi không được nhớ: phiên sau (sau khi hết lỗi) nạp lại được
+    h.end()
     h.punct_error = None
     assert begin(h) == (200, None)
+    assert [e["detail"] for e in h.log.of("pack_loaded")].count("punct@1") == 1
 
 
 def test_long_load_error_message_is_cut_to_the_detail_limit(make_harness):
     h = make_harness()
     h.punct_error = RuntimeError("x" * 5000)
-    assert begin(h)[0] == 500
+    assert begin(h) == (200, None)
     (event,) = h.log.of("pack_load_failed")
     assert len(event["detail"]) == 200 and event["detail"].startswith("punct@1;attempt=1/1;RuntimeError: xxx")
 
 
-def test_pack_invalid_from_the_punct_factory_is_422_without_pack_load_failed(make_harness):
+def test_pack_invalid_from_the_punct_factory_falls_back_with_pack_load_failed(make_harness):
     h = make_harness()
     h.punct_error = PackInvalid("cannot read tokenizer")
-    code, body = begin(h)
-    assert code == 422 and body["code"] == "ERR_PACK_INVALID" and h.log.of("pack_load_failed") == []
+    assert begin(h) == (200, None)
+    (event,) = h.log.of("pack_load_failed")
+    assert event["detail"] == "punct@1;attempt=1/1;PackInvalid: cannot read tokenizer"
 
 
 # ---- adapter ----

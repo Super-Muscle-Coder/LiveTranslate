@@ -23,6 +23,8 @@ CONFIGS_TOML = Path(__file__).with_name("configs.toml")
 AUTO_MODEL_TYPE = ""
 # Vai trò tệp của mô hình transducer, nhận biết theo phần tên (stem) trong pack_file_layouts.
 TRANSDUCER_ROLES = ("encoder", "decoder", "joiner", "tokens")
+# E-031: cửa sổ từ chạy thử một lần khi nạp gói punct (lỗi lần chạy đầu lộ ra lúc begin).
+PUNCT_WARMUP_WORDS = ("hello", "world")
 
 
 def read_workflow_configs(path: Path | None = None) -> dict:
@@ -171,6 +173,14 @@ class OnnxPunctuator:
         cls_id = model_config["cls_token_id"]
         return cls(session, tokenizers.Tokenizer.from_file(paths["tokenizer"]), num_threads, id2label, cls_id,
                    model_config.get("sep_token_id", model_config.get("eos_token_id", cls_id)))
+
+    @classmethod
+    def load_checked(cls, pack: PackRuntimeInfo, required_files: list[str], num_threads: int,
+                     config: RecognizeSpeechConfig) -> "OnnxPunctuator":
+        """E-031: nạp rồi chạy thử một lần (mô hình hỏng lộ ra lúc begin, không lúc đang nói)."""
+        model = cls.load(pack, required_files, num_threads, config)
+        model.predict(PUNCT_WARMUP_WORDS)
+        return model
 
     def predict(self, words: tuple) -> PunctResult:
         """Dấu, xác suất kết câu và kiểu chữ sau mỗi từ của `words` (từ không có token cuối: không dấu, chữ thường, p = 0)."""
