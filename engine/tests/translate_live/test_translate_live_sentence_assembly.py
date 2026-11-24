@@ -20,12 +20,13 @@ def start(h, **kwargs):
     h.start_ok(**kwargs)
 
 
-def test_flag_defaults_to_false():
+def test_config_dataclass_default_stays_false_the_shipped_default_is_in_engine_toml():
+    # E-030: mặc định BẬT nằm ở engine.toml (Main đọc); tham số của TranslateLiveConfig.from_values vẫn mặc định false cho test.
     assert make_config().sentence_assembly is False
 
 
 def test_flag_off_sends_null_even_when_the_route_has_a_punct_pack():
-    h = Harness()
+    h = Harness(sentence_assembly=False)  # E-030: tường minh, không dựa vào mặc định
     h.ports.route = route_dict(punct=True)
     start(h)
     assert begin_payloads(h)[0]["punct_pack"] is None
@@ -59,7 +60,7 @@ def test_each_lane_gets_its_own_punct_pack_when_on():
 
 
 def test_flag_off_sends_null_for_every_lane():
-    h = Harness()
+    h = Harness(sentence_assembly=False)  # E-030: tường minh
     h.ports.routes_by_direction[("vi", "en")] = route_dict(punct=True)
     h.ports.routes_by_direction[("en", "vi")] = route_dict(direction={"source_lang": "en", "target_lang": "vi"}, punct=True)
     start(h, lanes=[LANE_VI, LANE_EN])

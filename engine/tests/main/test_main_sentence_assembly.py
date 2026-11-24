@@ -1,4 +1,4 @@
-"""E-026: cờ sentence_assembly của environment_config (mặc định false) và biến môi trường ghi đè do Main đọc."""
+"""E-026: cờ sentence_assembly của environment_config (mặc định true từ E-030) và biến môi trường ghi đè do Main đọc."""
 from __future__ import annotations
 
 import sys
@@ -19,9 +19,14 @@ def _clean_env(monkeypatch):
     monkeypatch.delenv("LT_SENTENCE_ASSEMBLY", raising=False)
 
 
-def test_engine_toml_default_is_off_and_env_var_is_named():
+def test_engine_toml_default_is_on_and_env_var_is_named():
     env = engine_main.read_toml(engine_main.ENGINE_TOML)["environment_config"]
-    assert env["sentence_assembly"] is False and env["sentence_assembly_env_var"] == "LT_SENTENCE_ASSEMBLY"
+    assert env["sentence_assembly"] is True and env["sentence_assembly_env_var"] == "LT_SENTENCE_ASSEMBLY"
+    assert engine_main.resolve_sentence_assembly() is True
+
+
+def test_real_env_var_zero_turns_the_default_off(monkeypatch):
+    monkeypatch.setenv("LT_SENTENCE_ASSEMBLY", "0")
     assert engine_main.resolve_sentence_assembly() is False
 
 
@@ -55,7 +60,7 @@ def test_non_boolean_toml_value_is_an_error():
         engine_main.resolve_sentence_assembly({"environment_config": {"sentence_assembly": "no", "sentence_assembly_env_var": "LT_TEST_SA"}})
 
 
-@pytest.mark.parametrize("env, expected", [(None, False), ("1", True), ("0", False)])
+@pytest.mark.parametrize("env, expected", [(None, True), ("1", True), ("0", False)])
 def test_web_routers_hand_the_flag_to_translate_live(monkeypatch, tmp_path, env, expected):
     if env is not None:
         monkeypatch.setenv("LT_SENTENCE_ASSEMBLY", env)

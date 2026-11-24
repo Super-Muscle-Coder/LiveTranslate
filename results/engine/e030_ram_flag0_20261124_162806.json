@@ -1,0 +1,4245 @@
+{
+ "profile_tier": "recommended",
+ "started": {
+  "session_id": "s20261124T092808-f6b0",
+  "lanes": [
+   {
+    "lane_id": 1,
+    "source_lang": "vi",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": true
+   },
+   {
+    "lane_id": 2,
+    "source_lang": "en",
+    "target_langs": [
+     "vi"
+    ],
+    "pivot_used": false,
+    "ready": false
+   },
+   {
+    "lane_id": 3,
+    "source_lang": "ru",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": false
+   }
+  ],
+  "active_lane_id": 1,
+  "partials_enabled": true,
+  "tier": "recommended",
+  "log_path": "C:\\Users\\A\\AppData\\Local\\Temp\\claude\\003f761bdba078e0\\5a144592-ab4b-45e6-ad5f-a0aa2aa89233\\scratchpad\\e030\\data_root\\logs\\s20261124T092808-f6b0.jsonl",
+  "log_text": false
+ },
+ "summary": {
+  "session_id": "s20261124T092808-f6b0",
+  "ended_reason": "source_ended",
+  "error_code": null,
+  "audio_duration_ms": 711870,
+  "final_segment_count": 137,
+  "translated_segment_count": 137,
+  "chunks_dropped": 0,
+  "log_path": "C:\\Users\\A\\AppData\\Local\\Temp\\claude\\003f761bdba078e0\\5a144592-ab4b-45e6-ad5f-a0aa2aa89233\\scratchpad\\e030\\data_root\\logs\\s20261124T092808-f6b0.jsonl"
+ },
+ "samples": [
+  {
+   "t_s": 2.6,
+   "working_set_mb": 556.7,
+   "commit_mb": 2374.5,
+   "processes": 2
+  },
+  {
+   "t_s": 3.6,
+   "working_set_mb": 906.7,
+   "commit_mb": 3548.0,
+   "processes": 2
+  },
+  {
+   "t_s": 4.6,
+   "working_set_mb": 1024.1,
+   "commit_mb": 3667.7,
+   "processes": 2
+  },
+  {
+   "t_s": 5.6,
+   "working_set_mb": 1587.6,
+   "commit_mb": 4249.3,
+   "processes": 2
+  },
+  {
+   "t_s": 6.7,
+   "working_set_mb": 1601.6,
+   "commit_mb": 4280.1,
+   "processes": 2
+  },
+  {
+   "t_s": 7.7,
+   "working_set_mb": 2236.5,
+   "commit_mb": 4918.5,
+   "processes": 2
+  },
+  {
+   "t_s": 8.7,
+   "working_set_mb": 2237.8,
+   "commit_mb": 4915.8,
+   "processes": 2
+  },
+  {
+   "t_s": 9.7,
+   "working_set_mb": 1639.8,
+   "commit_mb": 4339.8,
+   "processes": 2
+  },
+  {
+   "t_s": 10.7,
+   "working_set_mb": 1648.1,
+   "commit_mb": 4339.8,
+   "processes": 2
+  },
+  {
+   "t_s": 11.8,
+   "working_set_mb": 1662.2,
+   "commit_mb": 4340.5,
+   "processes": 2
+  },
+  {
+   "t_s": 12.8,
+   "working_set_mb": 1666.4,
+   "commit_mb": 4341.2,
+   "processes": 2
+  },
+  {
+   "t_s": 13.8,
+   "working_set_mb": 1682.4,
+   "commit_mb": 4408.3,
+   "processes": 2
+  },
+  {
+   "t_s": 14.8,
+   "working_set_mb": 1685.7,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 15.8,
+   "working_set_mb": 1685.7,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 16.9,
+   "working_set_mb": 1685.7,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 17.9,
+   "working_set_mb": 1685.7,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 18.9,
+   "working_set_mb": 1685.7,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 19.9,
+   "working_set_mb": 1685.7,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 21.0,
+   "working_set_mb": 1710.2,
+   "commit_mb": 4410.3,
+   "processes": 2
+  },
+  {
+   "t_s": 22.0,
+   "working_set_mb": 1713.1,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 23.0,
+   "working_set_mb": 1713.1,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 24.0,
+   "working_set_mb": 1713.1,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 25.0,
+   "working_set_mb": 1713.1,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 26.1,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 27.1,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 28.1,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 29.2,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 30.2,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 31.2,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 32.2,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 33.2,
+   "working_set_mb": 1713.2,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 34.3,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 35.3,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 36.3,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 37.3,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 38.4,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 39.4,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 40.5,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 41.5,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 42.5,
+   "working_set_mb": 1713.4,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 43.5,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 44.6,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 45.6,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 46.6,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 47.7,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 48.7,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 49.7,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 50.7,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 51.8,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 52.8,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 53.8,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 54.8,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 55.8,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 56.9,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 57.9,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.4,
+   "processes": 2
+  },
+  {
+   "t_s": 58.9,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.2,
+   "processes": 2
+  },
+  {
+   "t_s": 60.0,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.2,
+   "processes": 2
+  },
+  {
+   "t_s": 61.0,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.2,
+   "processes": 2
+  },
+  {
+   "t_s": 62.0,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.2,
+   "processes": 2
+  },
+  {
+   "t_s": 63.0,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 64.1,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 65.1,
+   "working_set_mb": 1713.9,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 66.1,
+   "working_set_mb": 1714.1,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 67.1,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 68.2,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 69.2,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 70.2,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 71.2,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 72.3,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 73.3,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 74.3,
+   "working_set_mb": 1714.7,
+   "commit_mb": 4411.3,
+   "processes": 2
+  },
+  {
+   "t_s": 75.4,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 76.4,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 77.4,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 78.4,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 79.5,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 80.5,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 81.5,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 82.6,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 83.6,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 84.6,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 85.6,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 86.7,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 87.7,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 88.7,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 89.8,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 90.8,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 91.8,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 92.8,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 93.9,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 94.9,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 96.0,
+   "working_set_mb": 1718.8,
+   "commit_mb": 4414.6,
+   "processes": 2
+  },
+  {
+   "t_s": 97.0,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4417.3,
+   "processes": 2
+  },
+  {
+   "t_s": 98.0,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 99.0,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 100.1,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 101.1,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 102.1,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 103.1,
+   "working_set_mb": 1722.2,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 104.2,
+   "working_set_mb": 1725.7,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 105.2,
+   "working_set_mb": 1727.5,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 106.2,
+   "working_set_mb": 1727.6,
+   "commit_mb": 4418.3,
+   "processes": 2
+  },
+  {
+   "t_s": 107.3,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 108.3,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 109.3,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 110.3,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 111.3,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 112.4,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 113.4,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 114.4,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 115.4,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 116.5,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 117.5,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 118.5,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 119.5,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 120.5,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 121.6,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 122.6,
+   "working_set_mb": 1729.5,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 123.6,
+   "working_set_mb": 1729.6,
+   "commit_mb": 4419.3,
+   "processes": 2
+  },
+  {
+   "t_s": 124.7,
+   "working_set_mb": 1730.9,
+   "commit_mb": 4420.3,
+   "processes": 2
+  },
+  {
+   "t_s": 125.7,
+   "working_set_mb": 1730.9,
+   "commit_mb": 4420.3,
+   "processes": 2
+  },
+  {
+   "t_s": 126.7,
+   "working_set_mb": 1730.9,
+   "commit_mb": 4420.3,
+   "processes": 2
+  },
+  {
+   "t_s": 127.8,
+   "working_set_mb": 1730.9,
+   "commit_mb": 4420.3,
+   "processes": 2
+  },
+  {
+   "t_s": 128.8,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.3,
+   "processes": 2
+  },
+  {
+   "t_s": 129.8,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.3,
+   "processes": 2
+  },
+  {
+   "t_s": 130.8,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.3,
+   "processes": 2
+  },
+  {
+   "t_s": 131.9,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.3,
+   "processes": 2
+  },
+  {
+   "t_s": 132.9,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 133.9,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 134.9,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 135.9,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 137.0,
+   "working_set_mb": 1731.9,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 138.0,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 139.0,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 140.0,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 141.0,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 142.0,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 143.1,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 144.1,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 145.1,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 146.1,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 147.2,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 148.2,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 149.2,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 150.2,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 151.2,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 152.3,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 153.3,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 154.3,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 155.3,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 156.4,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 157.4,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 158.4,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 159.4,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 160.5,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 161.5,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 162.5,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 163.5,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 164.6,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 165.6,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 166.7,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 167.7,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 168.7,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 169.7,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 170.8,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 171.8,
+   "working_set_mb": 1732.0,
+   "commit_mb": 4421.2,
+   "processes": 2
+  },
+  {
+   "t_s": 172.8,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 173.8,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 174.8,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 175.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 176.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 177.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 178.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 180.0,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 181.0,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 182.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 183.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 184.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 185.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 186.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 187.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 188.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 189.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 190.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 191.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 192.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 193.4,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 194.4,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 195.4,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 196.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 197.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 198.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 199.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 200.6,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 201.6,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 202.6,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 203.6,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 204.7,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 205.7,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 206.7,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 207.7,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 208.8,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 209.8,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 210.8,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 211.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 212.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 213.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 214.9,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 216.0,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 217.0,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 218.0,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 219.0,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 220.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 221.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 222.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 223.1,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 224.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 225.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 226.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 227.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 228.2,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 229.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 230.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 231.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 232.3,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 233.4,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 234.4,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 235.4,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 236.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 237.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 238.5,
+   "working_set_mb": 1732.8,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 239.6,
+   "working_set_mb": 1732.9,
+   "commit_mb": 4422.1,
+   "processes": 2
+  },
+  {
+   "t_s": 240.6,
+   "working_set_mb": 1733.5,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 241.6,
+   "working_set_mb": 1738.1,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 242.7,
+   "working_set_mb": 1740.5,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 243.7,
+   "working_set_mb": 1741.8,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 244.7,
+   "working_set_mb": 1741.8,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 245.8,
+   "working_set_mb": 1741.8,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 246.8,
+   "working_set_mb": 1741.8,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 247.8,
+   "working_set_mb": 1741.8,
+   "commit_mb": 4423.1,
+   "processes": 2
+  },
+  {
+   "t_s": 248.9,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 249.9,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 250.9,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 251.9,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 253.0,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 254.0,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 255.0,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 256.1,
+   "working_set_mb": 1746.3,
+   "commit_mb": 4427.7,
+   "processes": 2
+  },
+  {
+   "t_s": 257.1,
+   "working_set_mb": 1747.1,
+   "commit_mb": 4428.4,
+   "processes": 2
+  },
+  {
+   "t_s": 258.2,
+   "working_set_mb": 1749.2,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 259.2,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 260.2,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 261.2,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 262.3,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 263.3,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 264.3,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 265.3,
+   "working_set_mb": 1749.3,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 266.4,
+   "working_set_mb": 1751.8,
+   "commit_mb": 4431.2,
+   "processes": 2
+  },
+  {
+   "t_s": 267.4,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 268.4,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 269.4,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 270.5,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 271.5,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 272.5,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 273.5,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 274.5,
+   "working_set_mb": 1752.6,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 275.6,
+   "working_set_mb": 1754.8,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 276.6,
+   "working_set_mb": 1754.8,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 277.6,
+   "working_set_mb": 1754.8,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 278.6,
+   "working_set_mb": 1754.8,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 279.7,
+   "working_set_mb": 1754.8,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 280.7,
+   "working_set_mb": 1754.8,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 281.7,
+   "working_set_mb": 1755.0,
+   "commit_mb": 4432.0,
+   "processes": 2
+  },
+  {
+   "t_s": 282.8,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 283.8,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 284.8,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 285.9,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 286.9,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 287.9,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 288.9,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 290.0,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 291.0,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 292.0,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 293.0,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 294.1,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 295.1,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 296.1,
+   "working_set_mb": 1757.5,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 297.1,
+   "working_set_mb": 1757.8,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 298.1,
+   "working_set_mb": 1757.8,
+   "commit_mb": 4434.8,
+   "processes": 2
+  },
+  {
+   "t_s": 299.2,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 300.2,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 301.2,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 302.3,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 303.3,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 304.3,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 305.4,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 306.4,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 307.4,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 308.5,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 309.5,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 310.5,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 311.5,
+   "working_set_mb": 1758.0,
+   "commit_mb": 4434.9,
+   "processes": 2
+  },
+  {
+   "t_s": 312.6,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 313.6,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 314.6,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 315.7,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 316.7,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 317.7,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 318.7,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 319.8,
+   "working_set_mb": 1758.9,
+   "commit_mb": 4435.7,
+   "processes": 2
+  },
+  {
+   "t_s": 320.8,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 321.8,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 322.8,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 323.9,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 324.9,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 325.9,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 326.9,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 328.0,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 329.0,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 330.0,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 331.0,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 332.0,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 333.1,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 334.1,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 335.1,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 336.2,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 337.2,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 338.2,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 339.2,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 340.3,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 341.3,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 342.3,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 343.3,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 344.4,
+   "working_set_mb": 1760.4,
+   "commit_mb": 4437.2,
+   "processes": 2
+  },
+  {
+   "t_s": 345.4,
+   "working_set_mb": 1766.4,
+   "commit_mb": 4443.7,
+   "processes": 2
+  },
+  {
+   "t_s": 346.4,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 347.5,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 348.5,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 349.5,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 350.5,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 351.5,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 352.6,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 353.6,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 354.6,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 355.7,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 356.7,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 357.7,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 358.8,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 359.8,
+   "working_set_mb": 1760.8,
+   "commit_mb": 4437.5,
+   "processes": 2
+  },
+  {
+   "t_s": 360.8,
+   "working_set_mb": 1762.1,
+   "commit_mb": 4438.5,
+   "processes": 2
+  },
+  {
+   "t_s": 361.8,
+   "working_set_mb": 1762.1,
+   "commit_mb": 4438.6,
+   "processes": 2
+  },
+  {
+   "t_s": 362.9,
+   "working_set_mb": 1765.5,
+   "commit_mb": 4442.3,
+   "processes": 2
+  },
+  {
+   "t_s": 363.9,
+   "working_set_mb": 1765.5,
+   "commit_mb": 4443.6,
+   "processes": 2
+  },
+  {
+   "t_s": 364.9,
+   "working_set_mb": 1765.6,
+   "commit_mb": 4442.5,
+   "processes": 2
+  },
+  {
+   "t_s": 366.0,
+   "working_set_mb": 1765.7,
+   "commit_mb": 4442.5,
+   "processes": 2
+  },
+  {
+   "t_s": 367.0,
+   "working_set_mb": 1765.8,
+   "commit_mb": 4442.6,
+   "processes": 2
+  },
+  {
+   "t_s": 368.0,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.7,
+   "processes": 2
+  },
+  {
+   "t_s": 369.1,
+   "working_set_mb": 1767.3,
+   "commit_mb": 4444.2,
+   "processes": 2
+  },
+  {
+   "t_s": 370.1,
+   "working_set_mb": 1766.0,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 371.1,
+   "working_set_mb": 1766.1,
+   "commit_mb": 4442.9,
+   "processes": 2
+  },
+  {
+   "t_s": 372.2,
+   "working_set_mb": 1766.2,
+   "commit_mb": 4442.9,
+   "processes": 2
+  },
+  {
+   "t_s": 373.2,
+   "working_set_mb": 1766.3,
+   "commit_mb": 4443.0,
+   "processes": 2
+  },
+  {
+   "t_s": 374.2,
+   "working_set_mb": 1767.1,
+   "commit_mb": 4444.9,
+   "processes": 2
+  },
+  {
+   "t_s": 375.2,
+   "working_set_mb": 1766.4,
+   "commit_mb": 4443.1,
+   "processes": 2
+  },
+  {
+   "t_s": 376.2,
+   "working_set_mb": 1766.4,
+   "commit_mb": 4443.2,
+   "processes": 2
+  },
+  {
+   "t_s": 377.3,
+   "working_set_mb": 1766.1,
+   "commit_mb": 4443.2,
+   "processes": 2
+  },
+  {
+   "t_s": 378.3,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 379.3,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 380.4,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 381.4,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 382.4,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 383.4,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 384.4,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 385.5,
+   "working_set_mb": 1765.9,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 386.5,
+   "working_set_mb": 1766.0,
+   "commit_mb": 4442.8,
+   "processes": 2
+  },
+  {
+   "t_s": 387.5,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 388.5,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 389.6,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 390.6,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 391.6,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 392.6,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 393.6,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 394.7,
+   "working_set_mb": 1764.9,
+   "commit_mb": 4441.8,
+   "processes": 2
+  },
+  {
+   "t_s": 395.7,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.1,
+   "processes": 2
+  },
+  {
+   "t_s": 396.7,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.1,
+   "processes": 2
+  },
+  {
+   "t_s": 397.7,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.1,
+   "processes": 2
+  },
+  {
+   "t_s": 398.8,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.1,
+   "processes": 2
+  },
+  {
+   "t_s": 399.8,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.1,
+   "processes": 2
+  },
+  {
+   "t_s": 400.8,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.0,
+   "processes": 2
+  },
+  {
+   "t_s": 401.8,
+   "working_set_mb": 1767.2,
+   "commit_mb": 4444.0,
+   "processes": 2
+  },
+  {
+   "t_s": 402.9,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 403.9,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 404.9,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 406.0,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 407.0,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 408.0,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 409.0,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 410.1,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 411.1,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 412.1,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 413.2,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 414.2,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 415.2,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 416.2,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 417.2,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 418.2,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 419.3,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 420.3,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 421.3,
+   "working_set_mb": 1769.4,
+   "commit_mb": 4446.4,
+   "processes": 2
+  },
+  {
+   "t_s": 422.4,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 423.4,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 424.4,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 425.4,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 426.5,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 427.5,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 428.5,
+   "working_set_mb": 1771.8,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 429.5,
+   "working_set_mb": 1772.8,
+   "commit_mb": 4449.8,
+   "processes": 2
+  },
+  {
+   "t_s": 430.6,
+   "working_set_mb": 1773.7,
+   "commit_mb": 4449.8,
+   "processes": 2
+  },
+  {
+   "t_s": 431.6,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 432.6,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 433.7,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 434.7,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 435.7,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 436.7,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 437.8,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 438.8,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 439.8,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 440.8,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 441.8,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 442.9,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 443.9,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 444.9,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 445.9,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 447.0,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 448.0,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 449.0,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 450.1,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 451.1,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 452.1,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 453.2,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 454.2,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 455.2,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 456.2,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 457.3,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 458.3,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 459.4,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 460.4,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 461.4,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 462.4,
+   "working_set_mb": 1772.7,
+   "commit_mb": 4448.8,
+   "processes": 2
+  },
+  {
+   "t_s": 463.4,
+   "working_set_mb": 1775.2,
+   "commit_mb": 4451.3,
+   "processes": 2
+  },
+  {
+   "t_s": 464.5,
+   "working_set_mb": 1775.2,
+   "commit_mb": 4451.3,
+   "processes": 2
+  },
+  {
+   "t_s": 465.5,
+   "working_set_mb": 1775.2,
+   "commit_mb": 4451.3,
+   "processes": 2
+  },
+  {
+   "t_s": 466.5,
+   "working_set_mb": 1775.2,
+   "commit_mb": 4451.3,
+   "processes": 2
+  },
+  {
+   "t_s": 467.6,
+   "working_set_mb": 1775.2,
+   "commit_mb": 4451.3,
+   "processes": 2
+  },
+  {
+   "t_s": 468.6,
+   "working_set_mb": 1775.2,
+   "commit_mb": 4451.3,
+   "processes": 2
+  },
+  {
+   "t_s": 469.6,
+   "working_set_mb": 1776.2,
+   "commit_mb": 4452.3,
+   "processes": 2
+  },
+  {
+   "t_s": 470.7,
+   "working_set_mb": 1776.2,
+   "commit_mb": 4452.4,
+   "processes": 2
+  },
+  {
+   "t_s": 471.7,
+   "working_set_mb": 1776.3,
+   "commit_mb": 4452.4,
+   "processes": 2
+  },
+  {
+   "t_s": 472.7,
+   "working_set_mb": 1776.4,
+   "commit_mb": 4452.5,
+   "processes": 2
+  },
+  {
+   "t_s": 473.8,
+   "working_set_mb": 1776.4,
+   "commit_mb": 4452.6,
+   "processes": 2
+  },
+  {
+   "t_s": 474.8,
+   "working_set_mb": 1776.5,
+   "commit_mb": 4452.6,
+   "processes": 2
+  },
+  {
+   "t_s": 475.8,
+   "working_set_mb": 1776.6,
+   "commit_mb": 4452.7,
+   "processes": 2
+  },
+  {
+   "t_s": 476.8,
+   "working_set_mb": 1776.6,
+   "commit_mb": 4452.7,
+   "processes": 2
+  },
+  {
+   "t_s": 477.8,
+   "working_set_mb": 1776.7,
+   "commit_mb": 4452.8,
+   "processes": 2
+  },
+  {
+   "t_s": 478.9,
+   "working_set_mb": 1776.8,
+   "commit_mb": 4452.9,
+   "processes": 2
+  },
+  {
+   "t_s": 479.9,
+   "working_set_mb": 1776.8,
+   "commit_mb": 4452.9,
+   "processes": 2
+  },
+  {
+   "t_s": 480.9,
+   "working_set_mb": 1776.9,
+   "commit_mb": 4453.0,
+   "processes": 2
+  },
+  {
+   "t_s": 481.9,
+   "working_set_mb": 1776.9,
+   "commit_mb": 4453.1,
+   "processes": 2
+  },
+  {
+   "t_s": 483.0,
+   "working_set_mb": 1777.8,
+   "commit_mb": 4454.1,
+   "processes": 2
+  },
+  {
+   "t_s": 484.0,
+   "working_set_mb": 1777.1,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 485.0,
+   "working_set_mb": 1777.3,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 486.0,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 487.1,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 488.1,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 489.1,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 490.1,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 491.1,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 492.2,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 493.2,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 494.2,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 495.3,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 496.3,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 497.3,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 498.3,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 499.4,
+   "working_set_mb": 1778.5,
+   "commit_mb": 4454.8,
+   "processes": 2
+  },
+  {
+   "t_s": 500.4,
+   "working_set_mb": 1778.6,
+   "commit_mb": 4454.9,
+   "processes": 2
+  },
+  {
+   "t_s": 501.4,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 502.4,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 503.5,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 504.5,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 505.5,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 506.5,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 507.6,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 508.6,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 509.6,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 510.7,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 511.7,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 512.7,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 513.8,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 514.8,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 515.8,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 516.8,
+   "working_set_mb": 1777.5,
+   "commit_mb": 4453.8,
+   "processes": 2
+  },
+  {
+   "t_s": 517.9,
+   "working_set_mb": 1778.6,
+   "commit_mb": 4454.9,
+   "processes": 2
+  },
+  {
+   "t_s": 518.9,
+   "working_set_mb": 1778.6,
+   "commit_mb": 4454.9,
+   "processes": 2
+  },
+  {
+   "t_s": 519.9,
+   "working_set_mb": 1778.7,
+   "commit_mb": 4455.0,
+   "processes": 2
+  },
+  {
+   "t_s": 520.9,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.0,
+   "processes": 2
+  },
+  {
+   "t_s": 522.0,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.1,
+   "processes": 2
+  },
+  {
+   "t_s": 523.0,
+   "working_set_mb": 1780.2,
+   "commit_mb": 4457.2,
+   "processes": 2
+  },
+  {
+   "t_s": 524.0,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 525.0,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 526.1,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 527.1,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 528.1,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 529.1,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 530.2,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 531.2,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 532.2,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 533.2,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 534.3,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 535.3,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 536.3,
+   "working_set_mb": 1778.8,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 537.3,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 538.3,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 539.4,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 540.4,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 541.5,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 542.5,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 543.5,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 544.5,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 545.5,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 546.6,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 547.6,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 548.6,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 549.7,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 550.7,
+   "working_set_mb": 1779.7,
+   "commit_mb": 4455.8,
+   "processes": 2
+  },
+  {
+   "t_s": 551.7,
+   "working_set_mb": 1780.6,
+   "commit_mb": 4456.7,
+   "processes": 2
+  },
+  {
+   "t_s": 552.7,
+   "working_set_mb": 1784.1,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 553.8,
+   "working_set_mb": 1785.1,
+   "commit_mb": 4461.3,
+   "processes": 2
+  },
+  {
+   "t_s": 554.8,
+   "working_set_mb": 1785.5,
+   "commit_mb": 4461.3,
+   "processes": 2
+  },
+  {
+   "t_s": 555.8,
+   "working_set_mb": 1785.6,
+   "commit_mb": 4461.4,
+   "processes": 2
+  },
+  {
+   "t_s": 556.8,
+   "working_set_mb": 1785.6,
+   "commit_mb": 4461.5,
+   "processes": 2
+  },
+  {
+   "t_s": 557.8,
+   "working_set_mb": 1785.7,
+   "commit_mb": 4461.5,
+   "processes": 2
+  },
+  {
+   "t_s": 558.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 559.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 560.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 561.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 563.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 564.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 565.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 566.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 567.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 568.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 569.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 570.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 571.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 572.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 573.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 574.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 575.3,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 576.3,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 577.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 578.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 579.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 580.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 581.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 582.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 583.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 584.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 585.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 586.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 587.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 588.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 589.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 590.8,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 591.8,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 592.8,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 593.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 594.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 595.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 597.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 598.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 599.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 600.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 601.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 602.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 603.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 604.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 605.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 606.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 607.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 608.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 609.2,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 610.3,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 611.3,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 612.3,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 613.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 614.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 615.4,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 616.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 617.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 618.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 619.5,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 620.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 621.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 622.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 623.6,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 624.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 625.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 626.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 627.7,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 628.8,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 629.8,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 630.8,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 631.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 632.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 633.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 634.9,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 636.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 637.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 638.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 639.0,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 640.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 641.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 642.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 643.1,
+   "working_set_mb": 1784.5,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 644.1,
+   "working_set_mb": 1785.5,
+   "commit_mb": 4461.4,
+   "processes": 2
+  },
+  {
+   "t_s": 645.2,
+   "working_set_mb": 1785.6,
+   "commit_mb": 4461.5,
+   "processes": 2
+  },
+  {
+   "t_s": 646.2,
+   "working_set_mb": 1785.7,
+   "commit_mb": 4461.5,
+   "processes": 2
+  },
+  {
+   "t_s": 647.2,
+   "working_set_mb": 1785.7,
+   "commit_mb": 4461.6,
+   "processes": 2
+  },
+  {
+   "t_s": 648.3,
+   "working_set_mb": 1785.8,
+   "commit_mb": 4461.7,
+   "processes": 2
+  },
+  {
+   "t_s": 649.3,
+   "working_set_mb": 1785.9,
+   "commit_mb": 4461.7,
+   "processes": 2
+  },
+  {
+   "t_s": 650.3,
+   "working_set_mb": 1785.9,
+   "commit_mb": 4461.8,
+   "processes": 2
+  },
+  {
+   "t_s": 651.4,
+   "working_set_mb": 1786.0,
+   "commit_mb": 4461.9,
+   "processes": 2
+  },
+  {
+   "t_s": 652.4,
+   "working_set_mb": 1786.0,
+   "commit_mb": 4461.9,
+   "processes": 2
+  },
+  {
+   "t_s": 653.4,
+   "working_set_mb": 1786.1,
+   "commit_mb": 4462.0,
+   "processes": 2
+  },
+  {
+   "t_s": 654.4,
+   "working_set_mb": 1786.2,
+   "commit_mb": 4462.0,
+   "processes": 2
+  },
+  {
+   "t_s": 655.5,
+   "working_set_mb": 1786.2,
+   "commit_mb": 4462.1,
+   "processes": 2
+  },
+  {
+   "t_s": 656.5,
+   "working_set_mb": 1786.3,
+   "commit_mb": 4462.2,
+   "processes": 2
+  },
+  {
+   "t_s": 657.5,
+   "working_set_mb": 1786.4,
+   "commit_mb": 4462.2,
+   "processes": 2
+  },
+  {
+   "t_s": 658.5,
+   "working_set_mb": 1786.4,
+   "commit_mb": 4462.3,
+   "processes": 2
+  },
+  {
+   "t_s": 659.6,
+   "working_set_mb": 1786.5,
+   "commit_mb": 4462.4,
+   "processes": 2
+  },
+  {
+   "t_s": 660.6,
+   "working_set_mb": 1785.7,
+   "commit_mb": 4462.4,
+   "processes": 2
+  },
+  {
+   "t_s": 661.6,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 662.6,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 663.7,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 664.7,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 665.7,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 666.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 667.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.4,
+   "processes": 2
+  },
+  {
+   "t_s": 668.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 669.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 670.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 671.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 672.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 674.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 675.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 676.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 677.0,
+   "working_set_mb": 1784.6,
+   "commit_mb": 4461.3,
+   "processes": 2
+  },
+  {
+   "t_s": 678.0,
+   "working_set_mb": 1784.7,
+   "commit_mb": 4461.4,
+   "processes": 2
+  },
+  {
+   "t_s": 679.1,
+   "working_set_mb": 1784.7,
+   "commit_mb": 4461.5,
+   "processes": 2
+  },
+  {
+   "t_s": 680.1,
+   "working_set_mb": 1784.8,
+   "commit_mb": 4461.5,
+   "processes": 2
+  },
+  {
+   "t_s": 681.2,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 682.2,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 683.2,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 684.2,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 685.2,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 686.3,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 687.3,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 688.3,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 689.4,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 690.4,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 691.4,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 692.5,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 693.5,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 694.5,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 695.5,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 696.6,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 697.6,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 698.6,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 699.6,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 700.7,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 701.7,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 702.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 703.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 704.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 705.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 706.8,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 707.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 708.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 709.9,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 711.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 712.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 713.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  },
+  {
+   "t_s": 714.0,
+   "working_set_mb": 1783.6,
+   "commit_mb": 4460.3,
+   "processes": 2
+  }
+ ],
+ "qos": [],
+ "stats": {
+  "flag": "0",
+  "duration_s": 694,
+  "working_set_peak_mb": 2237.8,
+  "working_set_mean_mb": 1753.4,
+  "commit_peak_mb": 4918.5,
+  "commit_mean_mb": 4434.1,
+  "punct_applied_count": 0,
+  "punct_p50_ms": NaN,
+  "punct_p95_ms": NaN,
+  "punct_max_ms": null,
+  "pack_loaded_details": [
+   "mt-envit5@1.1.0",
+   "asr-vi-zipformer@1.0.0",
+   "mt-opus-ru-en@1.0.0",
+   "asr-ru-vosk@1.0.0",
+   "asr-en-parakeet@1.0.0"
+  ],
+  "punct_pack_loaded_count": 0,
+  "sentence_committed": 0
+ },
+ "machine": {
+  "cpu_count_logical": 12,
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "ram_gb": 32.0,
+  "system_cpu_busy_fraction": 0.089
+ }
+}

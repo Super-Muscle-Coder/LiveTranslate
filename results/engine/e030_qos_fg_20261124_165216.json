@@ -1,0 +1,117 @@
+{
+ "profile_tier": "recommended",
+ "started": {
+  "session_id": "s20261124T095218-084a",
+  "lanes": [
+   {
+    "lane_id": 1,
+    "source_lang": "vi",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": true
+   }
+  ],
+  "active_lane_id": 1,
+  "partials_enabled": true,
+  "tier": "recommended",
+  "log_path": "C:\\Users\\A\\AppData\\Local\\Temp\\claude\\003f761bdba078e0\\5a144592-ab4b-45e6-ad5f-a0aa2aa89233\\scratchpad\\e030\\data_root\\logs\\s20261124T095218-084a.jsonl",
+  "log_text": false
+ },
+ "summary": {
+  "session_id": "s20261124T095218-084a",
+  "ended_reason": "source_ended",
+  "error_code": null,
+  "audio_duration_ms": 311250,
+  "final_segment_count": 44,
+  "translated_segment_count": 44,
+  "chunks_dropped": 0,
+  "log_path": "C:\\Users\\A\\AppData\\Local\\Temp\\claude\\003f761bdba078e0\\5a144592-ab4b-45e6-ad5f-a0aa2aa89233\\scratchpad\\e030\\data_root\\logs\\s20261124T095218-084a.jsonl"
+ },
+ "samples": [],
+ "qos": [
+  [
+   {
+    "pid": 14500,
+    "priority_class": "0x20",
+    "throttle_control_mask": 0,
+    "throttle_state_mask": 0
+   },
+   {
+    "pid": 15216,
+    "priority_class": "0x20",
+    "throttle_control_mask": 0,
+    "throttle_state_mask": 0
+   },
+   {
+    "pid": 33164,
+    "priority_class": "0x20",
+    "throttle_control_mask": 1,
+    "throttle_state_mask": 0
+   }
+  ],
+  [
+   {
+    "pid": 14500,
+    "priority_class": "0x20",
+    "throttle_control_mask": 0,
+    "throttle_state_mask": 0
+   },
+   {
+    "pid": 15216,
+    "priority_class": "0x20",
+    "throttle_control_mask": 0,
+    "throttle_state_mask": 0
+   },
+   {
+    "pid": 33164,
+    "priority_class": "0x20",
+    "throttle_control_mask": 1,
+    "throttle_state_mask": 0
+   }
+  ],
+  [
+   {
+    "pid": 14500,
+    "priority_class": "0x20",
+    "throttle_control_mask": 0,
+    "throttle_state_mask": 0
+   },
+   {
+    "pid": 15216,
+    "priority_class": "0x20",
+    "throttle_control_mask": 0,
+    "throttle_state_mask": 0
+   },
+   {
+    "pid": 33164,
+    "priority_class": "0x20",
+    "throttle_control_mask": 1,
+    "throttle_state_mask": 0
+   }
+  ]
+ ],
+ "stats": {
+  "window": "fg",
+  "qos_off": false,
+  "punct_applied_count": 549,
+  "punct_p50_ms": 16.0,
+  "punct_p95_ms": 32.0,
+  "punct_max_ms": 47.0,
+  "pack_loaded_details": [
+   "mt-envit5@1.1.0",
+   "asr-vi-zipformer@1.0.0",
+   "punct-horizon-small@1.0.0"
+  ],
+  "punct_pack_loaded_count": 1,
+  "sentence_committed": 44
+ },
+ "machine": {
+  "cpu_count_logical": 12,
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "ram_gb": 32.0,
+  "system_cpu_busy_fraction": 0.081
+ }
+}

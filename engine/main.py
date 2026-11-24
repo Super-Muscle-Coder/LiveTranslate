@@ -231,6 +231,11 @@
 #       0/false/no/off/rỗng, giá trị khác ném ValueError (không đoán). Khóa mới nằm trong tệp engine.toml, KHÔNG thêm vào EngineConfig của
 #       prepare_runtime (Main đọc thẳng tệp). shared_values.toml đã đồng bộ nguyên văn 2.6.0.
 #     written_at: 2026-11-22
+#   - content: >
+#       E-030: sentence_assembly mặc định TRUE ở engine.toml (chủ dự án chọn 24/11/2026); LT_SENTENCE_ASSEMBLY=0 tắt. Thiếu gói punct thì route gửi punct_pack = null và engine chạy;
+#       gói punct có mặt nhưng nạp lỗi thì begin_recognition ném (500 + pack_load_failed), phiên không mở. G10 (3 làn, 694 s): đỉnh working set +220 MB, một phiên punct dùng chung.
+#       D-7 không tái hiện (p95 punct_applied 32 ms cả hai trạng thái; process_qos đã tắt giảm tốc từ E-009e). Chi tiết: results/engine/e030_report.md.
+#     written_at: 2026-11-24
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
@@ -402,7 +407,7 @@ SENTENCE_ASSEMBLY_FALSE = ("0", "false", "no", "off", "")
 
 
 def resolve_sentence_assembly(engine_toml: dict | None = None) -> bool:
-    """Cờ ghép câu theo nghĩa (hợp đồng 2.6.0): environment_config.sentence_assembly (mặc định false) do biến môi trường
+    """Cờ ghép câu theo nghĩa (hợp đồng 2.6.0): environment_config.sentence_assembly (mặc định true từ E-030) do biến môi trường
     environment_config.sentence_assembly_env_var ghi đè khi biến có mặt (bench chạy hai nhánh bằng LT_SENTENCE_ASSEMBLY=0/1 mà không đổi tệp)."""
     env = (engine_toml if engine_toml is not None else read_toml(ENGINE_TOML))["environment_config"]
     value = env["sentence_assembly"]
