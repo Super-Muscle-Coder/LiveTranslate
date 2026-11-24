@@ -1,0 +1,23 @@
+# Wave 83 (local, two lanes): E-031 (punct load failure falls back to the 4.0.x path; engine pins 2.8.0) + U-019 phase A (two-mode tuner, results/ui only). Contract 2.8.0. Written 24/11/2026.
+# Open after the contract 2.8.0 commit. No quiet machine needed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave83.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-031]
+title = "E-031: punct pack load failure -> pack_load_failed + lane runs as punct_pack null (4.0.x path); engine contract pins 2.8.0"
+allow = ["engine/**", "results/engine/e031_*", "results/engine/e031_*/**"]
+
+[lanes.U-019]
+title = "U-019 phase A: two-mode (light/dark) tuner with 4 brand colours, references, contrast, language colours; no ui/src change"
+allow = ["results/ui/u019_*", "results/ui/u019_*/**", "results/ui/u019a_*", "results/ui/u019a_*/**"]

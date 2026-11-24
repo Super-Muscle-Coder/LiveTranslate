@@ -164,9 +164,14 @@
 #            cho chế độ sáng/tối của toàn app; subtitle_theme giữ trong kiểu nhưng thôi tác dụng (khung phụ đề theo ui_theme).
 #            ĐỔI CÓ PHỐI HỢP: ui (bên gọi external) và manage_settings đổi cùng lần phát hành 5.0; settings.json cũ thiếu ui_theme được
 #            manage_settings bổ sung giá trị mặc định khi đọc. Không đổi điểm giao tiếp hay mã lỗi.
+#   v2.8.0 — [Clause B, SỬA] Mở rộng (chủ dự án duyệt 24/11/2026, v5 A2 chốt): (1) mặc định của cờ sentence_assembly
+#            (environment_config) đổi thành true (thay 'mặc định false' ở v2.6.0; A2 đạt bộ test, a2_decision.md). (2) Gói punct có
+#            trong route nhưng nạp lỗi (gói hỏng hoặc lỗi thư viện) KHÔNG còn làm begin_recognition trả lỗi: engine ghi
+#            pack.pack_load_failed (detail như làm rõ 22/11) và chạy làn đó như punct_pack = null (đường 4.0.x). 500 ERR_INTERNAL và
+#            422 của begin_recognition giữ nguyên cho VAD/ASR. Không đổi kiểu, khung WebSocket, mã lỗi hay điểm giao tiếp.
 # =============================================================================
 
-schema_version: 2.7.0
+schema_version: 2.8.0
 contract_state: approved
 
 # =============================================================================
@@ -805,7 +810,7 @@ clause_b_engine:
     tag: "[Clause B]"
     workflow_type: nghiệp_vụ
     status: đã_hoàn_thiện
-    description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live. Từ v2.0.0 có thể có nhiều lần chạy cùng lúc, mỗi làn một lần (lane_id), dùng chung mô hình đã nạp; chỉ lần chạy của làn đang nghe (lane_gate) nhận âm thanh mới, lần chạy của làn khác chốt nốt câu dở rồi yên. Mỗi lần chạy trừ gốc stream_ms của riêng nó khi bắt đầu giữa dòng âm thanh, không đệm số 0 cả quãng đã trôi qua. Từ v2.6.0, khi recognition_begin.punct_pack khác null: bỏ dấu và chữ hoa của chữ ASR, dồn từ đã ổn định vào sổ từ của làn, chạy mô hình dấu câu trên cửa sổ trượt và chốt câu theo nghĩa (dấu kết câu đã có đủ số từ phía sau), theo lặng có mô hình xác nhận, theo độ dài hoặc khi xả; một câu chốt có thể gồm nhiều đoạn VAD hoặc một phần đoạn; start/end_stream_ms của câu là mốc ước lượng. Khi punct_pack null thì chạy y như 4.0.x."
+    description: "Lọc tiếng nói (VAD) mở và đóng đoạn nói, nhận dạng, tạo chữ tạm bằng cách chạy lại mô hình trên đoạn đang nói theo nhịp thích ứng, xác định phần ổn định, chốt câu khi dứt câu hoặc bị cắt cưỡng bức, thêm dấu câu và chữ hoa theo quy tắc của gói. Đẩy chữ tạm và câu chốt cho translate_live. Từ v2.0.0 có thể có nhiều lần chạy cùng lúc, mỗi làn một lần (lane_id), dùng chung mô hình đã nạp; chỉ lần chạy của làn đang nghe (lane_gate) nhận âm thanh mới, lần chạy của làn khác chốt nốt câu dở rồi yên. Mỗi lần chạy trừ gốc stream_ms của riêng nó khi bắt đầu giữa dòng âm thanh, không đệm số 0 cả quãng đã trôi qua. Từ v2.6.0, khi recognition_begin.punct_pack khác null: bỏ dấu và chữ hoa của chữ ASR, dồn từ đã ổn định vào sổ từ của làn, chạy mô hình dấu câu trên cửa sổ trượt và chốt câu theo nghĩa (dấu kết câu đã có đủ số từ phía sau), theo lặng có mô hình xác nhận, theo độ dài hoặc khi xả; một câu chốt có thể gồm nhiều đoạn VAD hoặc một phần đoạn; start/end_stream_ms của câu là mốc ước lượng. Khi punct_pack null thì chạy y như 4.0.x. Từ v2.8.0: gói punct nạp lỗi thì ghi pack_load_failed và chạy làn như punct_pack null, không trả lỗi."
     input_expected:
       event_log: { type: resource, from: prepare_runtime }
       recognition_begin: { type: recognition_begin, from: translate_live }

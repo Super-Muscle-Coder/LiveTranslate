@@ -1,6 +1,12 @@
 # Plan phiên 025: ui, TRÊN MÁY (U-019 pha A: bảng chỉnh hai chế độ sáng và tối theo 4 màu thương hiệu)
 
-Mã: U-019, pha A (v5, giao diện) · Soạn: Orchestrator, 22/11/2026 · Hợp đồng 2.6.0 · Làn U-019 (`.plans/lanes/wave72.toml`, chạy song song với E-027).
+Mã: U-019, pha A (v5, giao diện) · Soạn: Orchestrator, 22/11/2026, **cập nhật 24/11/2026** · Hợp đồng **2.8.0** · Làn U-019 (`.plans/lanes/wave83.toml`, chạy song song với E-031).
+
+**Cập nhật 24/11:**
+- Hợp đồng đã lên 2.8.0 (2.7.0 thêm `ui_theme`; 2.8.0 bật ghép câu mặc định). Pha A không sửa `ui/src` nên không bị ảnh hưởng.
+- Ghép câu bật mặc định: câu chốt trong khung phụ đề có dấu câu và chữ hoa, dài hơn trước (vi có câu trên 30 từ).
+- Ảnh mẫu khung phụ đề dùng **câu dài có dấu câu**, để kiểm độ dễ đọc ở cả hai chế độ.
+- Không dùng chữ của bộ dữ liệu thử; tự viết câu mẫu.
 
 ## Đọc trước
 
