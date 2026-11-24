@@ -1,6 +1,7 @@
 """S-025: s025_raw_<stamp>.json -> results/survey/s025_report.md (gate table G1..G11 with the locked thresholds of
 .plans/v5/lock_a2_v5.md; numbers only, no parameter proposal). Run: python s025_tables.py <stamp>"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,13 +18,13 @@ def ok(b):
 
 
 def main(stamp):
-    raw = json.loads((OUT / f"s025_raw_{stamp}.json").read_text(encoding="utf-8"))
+    raw = json.loads((OUT / f"{os.environ.get('LT_S025_PREFIX', 's025')}_raw_{stamp}.json").read_text(encoding="utf-8"))
     S, P, B = raw["sets"], raw["pooled"], raw["bench_copied"]
     f1 = lambda lg, fl: S[f"{lg}|{fl}"]["score"]["tally"]["1"]["f1"]
     L = []
     w = L.append
     w("# S-025: chấm cổng A2 (G1-G11) từ nhật ký B-019 (cờ bật) và B-015v3 (cờ tắt)\n")
-    w("Wave 75, 23/11/2026 · scripts · hợp đồng 2.7.0 · bộ dev `v5dev-*-longform-v3` (`v5test-*` không mở). Ngưỡng lấy nguyên văn từ `.plans/v5/lock_a2_v5.md` (không đổi, không làm tròn có lợi). "
+    w("Wave 75, 23/11/2026 · scripts · hợp đồng 2.7.0 · bộ dev `v5dev-*-longform-v3` (bộ test chưa mở). Ngưỡng lấy nguyên văn từ `.plans/v5/lock_a2_v5.md` (không đổi, không làm tròn có lợi). "
       "Không đề xuất đổi tham số, không chạy bộ test của engine/ui/bench. Số thô: `results/survey/s025_raw_%s.json`. Mã: `scripts/punct_survey/s025_{data,run,tables}.py` (dùng lại S-024: `s024_data` gióng hàng và ranh giới gốc, `s024_metrics` F1 và độ trễ, `punct_core`).\n" % stamp)
 
     # ---------------- gate table
@@ -114,14 +115,14 @@ def main(stamp):
         "Độ trễ chỉ tính trên ranh giới khớp ranh giới gốc ±1 từ (n khác nhau giữa bật và tắt: bật có nhiều ranh giới khớp hơn).",
         "chrF++: câu gán vào clip theo thời điểm kết thúc; câu chốt chéo ranh giới clip (nếu có) gán vào clip chứa chỗ kết thúc. en-l2vi không có tham chiếu FLORES.",
         "Cờ tắt dùng nhật ký B-015v3 (B-019 đã kiểm trùng 42/42 trên 2 clip, không chạy lại).",
-        "Không có bộ test `v5test-*` (chưa chạy, theo khóa; chỉ chạy một lần sau khi khóa tham số).",
+        "Không có bộ test (chưa mở; chưa chạy, theo khóa; chỉ chạy một lần sau khi khóa tham số).",
     ]:
         w("- " + line)
     w("\n## Checkpoint\n")
-    w("- Test: `scripts/punct_survey/tests` **64 passed ×3** (`s025_pytest_1.log`, `_2`, `_3`); `test_s025.py` có phép cắn: lấy `final_emitted` thay `sentence_committed` ở cờ bật, lệch một dòng FLORES, tham chiếu bằng chính bản dịch, bộ bảo vệ chỉ dev (không mở `v5test-*`).")
+    w("- Test: `scripts/punct_survey/tests` **64 passed ×3** (`s025_pytest_1.log`, `_2`, `_3`); `test_s025.py` có phép cắn: lấy `final_emitted` thay `sentence_committed` ở cờ bật, lệch một dòng FLORES, tham chiếu bằng chính bản dịch, bộ bảo vệ chỉ dev (không mở bộ test).")
     w("- Ghi trong: `scripts/punct_survey/s025_{data,run,tables}.py`, `scripts/punct_survey/tests/test_s025.py`, `results/survey/s025_*`. Ba tệp `s025_raw_*.json`: hai tệp đầu là lượt chạy trước khi hoàn thiện (`...T051427Z`: gốc đồng hồ còn lấy cả chữ tạm, sai ở cờ bật; `...T051510Z`: thiếu RAM và flicker gộp), **không dùng**; số trong báo cáo lấy từ `s025_raw_%s.json`. Không ghi đè tệp nào." % stamp)
     w("- Không sửa `engine/`, `bench/`, hợp đồng; không `git add/commit/push`, không `git worktree`, không `pip install` (dùng `scripts\\survey\\.venv`, `sacrebleu` 2.6.0 có sẵn).")
-    (OUT / "s025_report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (OUT / f"{os.environ.get('LT_S025_PREFIX', 's025')}_report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("wrote s025_report.md")
 
 

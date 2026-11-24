@@ -11,6 +11,7 @@ What is written new here (everything else is S-024 code):
 - FLORES references; chrF++; flicker; punct_applied percentiles.
 """
 import json
+import os
 import re
 import statistics
 import unicodedata
@@ -22,6 +23,7 @@ from s024_data import clip_index_of, estimate_origin, ref_cut_info
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "results" / "bench" / "b019_log_index.json"
+INDEX_ON = os.environ.get("LT_S025_INDEX")   # S-025b: B-019b stream index (flag-on side); flag-off fields stay from INDEX (B-015v3)
 FLORES = Path(r"E:\LiveTranslateData\public\flores200\flores200_dataset")
 LANGS = ("vi", "en", "ru", "en-l2vi")
 # source code, target code of FLORES-200 per dev set (direction from the B-019 order: vi->en, en->vi, ru->en); en-l2vi has none
@@ -29,7 +31,17 @@ FLORES_CODES = {"vi": ("vie_Latn", "eng_Latn"), "en": ("eng_Latn", "vie_Latn"), 
 
 
 def read_index() -> dict:
-    return json.loads(INDEX.read_text(encoding="utf-8"))
+    base = json.loads(INDEX.read_text(encoding="utf-8"))
+    if not INDEX_ON:
+        return base
+    on = json.loads(Path(INDEX_ON).read_text(encoding="utf-8"))
+    out = {}
+    for lg, v in base.items():
+        o = on[lg]
+        out[lg] = dict(v) | {k: o[k] for k in ("flag_on_log", "flag_on_scores", "flag_on_run_dir", "mem_csv", "_summary") if k in o}
+        rj = o["flag_on_runs_json"]   # B-019b index holds a note, not a path: use b019b_runs_<lang>_on.json next to the scores
+        out[lg]["flag_on_runs_json"] = rj if Path(rj).exists() else str(Path(o["flag_on_scores"]).with_name(f"b019b_runs_{lg}_on.json"))
+    return out
 
 
 def log_path(lang: str, flag: str) -> str:

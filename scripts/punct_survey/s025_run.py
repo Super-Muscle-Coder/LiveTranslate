@@ -2,6 +2,7 @@
 Run: scripts\\survey\\.venv\\Scripts\\python scripts\\punct_survey\\s025_run.py
 Writes results/survey/s025_raw_<stamp>.json (never overwrites). Thresholds: .plans/v5/lock_a2_v5.md (locked, copied below)."""
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -58,7 +59,8 @@ def pooled(rows: dict, langs, flag) -> dict:
 
 def main():
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    target = OUT / f"s025_raw_{stamp}.json"
+    PFX = os.environ.get("LT_S025_PREFIX", "s025")
+    target = OUT / f"{PFX}_raw_{stamp}.json"
     assert not target.exists()
     rows = {}
     for lg in D.LANGS:
