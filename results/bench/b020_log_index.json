@@ -1,0 +1,130 @@
+{
+ "vi_off": {
+  "set": "v5test-vi-longform-v3",
+  "flag": "off",
+  "paths": {
+   "run_dir": "E:/LiveTranslate_work/out_b020_vi_off/b020-vi_off-r0-20261124t034210",
+   "log_events": "E:/LiveTranslate_work/out_b020_vi_off/b020-vi_off-r0-20261124t034210/log_events.jsonl",
+   "resource_samples": "E:/LiveTranslate_work/out_b020_vi_off/b020-vi_off-r0-20261124t034210/resource_samples.jsonl",
+   "run_manifest": "E:/LiveTranslate_work/out_b020_vi_off/b020-vi_off-r0-20261124t034210/run_manifest.json",
+   "runs_json": "E:/LiveTranslate/results/bench/b020_runs_vi_off.json",
+   "stderr": "E:/LiveTranslate/results/bench/b020_stderr_vi_off.txt",
+   "mem_csv": "E:/LiveTranslate/results/bench/b020_mem_vi_off.csv",
+   "order": "E:/LiveTranslate/results/bench/b020_orders/order_vi_off.json",
+   "blocked_score": "E:/LiveTranslate/results/bench/b020_scores_vi_off.json"
+  },
+  "ws_peak_mb": 711.7,
+  "commit_peak_mb": 2570.8,
+  "priority_seen": [
+   "Normal"
+  ],
+  "mem_samples": 4232
+ },
+ "vi_on": {
+  "set": "v5test-vi-longform-v3",
+  "flag": "on",
+  "paths": {
+   "run_dir": "E:/LiveTranslate_work/out_b020_vi_on/b020-vi_on-r0-20261124t042334",
+   "log_events": "E:/LiveTranslate_work/out_b020_vi_on/b020-vi_on-r0-20261124t042334/log_events.jsonl",
+   "resource_samples": "E:/LiveTranslate_work/out_b020_vi_on/b020-vi_on-r0-20261124t042334/resource_samples.jsonl",
+   "run_manifest": "E:/LiveTranslate_work/out_b020_vi_on/b020-vi_on-r0-20261124t042334/run_manifest.json",
+   "runs_json": "E:/LiveTranslate/results/bench/b020_runs_vi_on.json",
+   "stderr": "E:/LiveTranslate/results/bench/b020_stderr_vi_on.txt",
+   "mem_csv": "E:/LiveTranslate/results/bench/b020_mem_vi_on.csv",
+   "order": "E:/LiveTranslate/results/bench/b020_orders/order_vi_on.json",
+   "blocked_score": "E:/LiveTranslate/results/bench/b020_scores_vi_on.json"
+  },
+  "ws_peak_mb": 1042.3,
+  "commit_peak_mb": 2895.4,
+  "priority_seen": [
+   "Normal"
+  ],
+  "mem_samples": 4250
+ },
+ "en_off": {
+  "set": "v5test-en-longform-v3",
+  "flag": "off",
+  "paths": {
+   "run_dir": "E:/LiveTranslate_work/out_b020_en_off/b020-en_off-r0-20261124t050500",
+   "log_events": "E:/LiveTranslate_work/out_b020_en_off/b020-en_off-r0-20261124t050500/log_events.jsonl",
+   "resource_samples": "E:/LiveTranslate_work/out_b020_en_off/b020-en_off-r0-20261124t050500/resource_samples.jsonl",
+   "run_manifest": "E:/LiveTranslate_work/out_b020_en_off/b020-en_off-r0-20261124t050500/run_manifest.json",
+   "runs_json": "E:/LiveTranslate/results/bench/b020_runs_en_off.json",
+   "stderr": "E:/LiveTranslate/results/bench/b020_stderr_en_off.txt",
+   "mem_csv": "E:/LiveTranslate/results/bench/b020_mem_en_off.csv",
+   "order": "E:/LiveTranslate/results/bench/b020_orders/order_en_off.json",
+   "blocked_score": "E:/LiveTranslate/results/bench/b020_scores_en_off.json"
+  },
+  "ws_peak_mb": 1668.6,
+  "commit_peak_mb": 3492.5,
+  "priority_seen": [
+   "Normal"
+  ],
+  "mem_samples": 4882
+ },
+ "en_on": {
+  "set": "v5test-en-longform-v3",
+  "flag": "on",
+  "paths": {
+   "run_dir": "E:/LiveTranslate_work/out_b020_en_on/b020-en_on-r0-20261124t055220",
+   "log_events": "E:/LiveTranslate_work/out_b020_en_on/b020-en_on-r0-20261124t055220/log_events.jsonl",
+   "resource_samples": "E:/LiveTranslate_work/out_b020_en_on/b020-en_on-r0-20261124t055220/resource_samples.jsonl",
+   "run_manifest": "E:/LiveTranslate_work/out_b020_en_on/b020-en_on-r0-20261124t055220/run_manifest.json",
+   "runs_json": "E:/LiveTranslate/results/bench/b020_runs_en_on.json",
+   "stderr": "E:/LiveTranslate/results/bench/b020_stderr_en_on.txt",
+   "mem_csv": "E:/LiveTranslate/results/bench/b020_mem_en_on.csv",
+   "order": "E:/LiveTranslate/results/bench/b020_orders/order_en_on.json",
+   "blocked_score": "E:/LiveTranslate/results/bench/b020_scores_en_on.json"
+  },
+  "ws_peak_mb": 1668.3,
+  "commit_peak_mb": 3492.3,
+  "priority_seen": [
+   "Normal"
+  ],
+  "mem_samples": 4888
+ },
+ "ru_off": {
+  "set": "v5test-ru-longform-v3",
+  "flag": "off",
+  "paths": {
+   "run_dir": "E:/LiveTranslate_work/out_b020_ru_off/b020-ru_off-r0-20261124t063944",
+   "log_events": "E:/LiveTranslate_work/out_b020_ru_off/b020-ru_off-r0-20261124t063944/log_events.jsonl",
+   "resource_samples": "E:/LiveTranslate_work/out_b020_ru_off/b020-ru_off-r0-20261124t063944/resource_samples.jsonl",
+   "run_manifest": "E:/LiveTranslate_work/out_b020_ru_off/b020-ru_off-r0-20261124t063944/run_manifest.json",
+   "runs_json": "E:/LiveTranslate/results/bench/b020_runs_ru_off.json",
+   "stderr": "E:/LiveTranslate/results/bench/b020_stderr_ru_off.txt",
+   "mem_csv": "E:/LiveTranslate/results/bench/b020_mem_ru_off.csv",
+   "order": "E:/LiveTranslate/results/bench/b020_orders/order_ru_off.json",
+   "blocked_score": "E:/LiveTranslate/results/bench/b020_scores_ru_off.json"
+  },
+  "ws_peak_mb": 690.8,
+  "commit_peak_mb": 1533.1,
+  "priority_seen": [
+   "",
+   "Normal"
+  ],
+  "mem_samples": 4556
+ },
+ "ru_on": {
+  "set": "v5test-ru-longform-v3",
+  "flag": "on",
+  "paths": {
+   "run_dir": "E:/LiveTranslate_work/out_b020_ru_on/b020-ru_on-r0-20261124t072428",
+   "log_events": "E:/LiveTranslate_work/out_b020_ru_on/b020-ru_on-r0-20261124t072428/log_events.jsonl",
+   "resource_samples": "E:/LiveTranslate_work/out_b020_ru_on/b020-ru_on-r0-20261124t072428/resource_samples.jsonl",
+   "run_manifest": "E:/LiveTranslate_work/out_b020_ru_on/b020-ru_on-r0-20261124t072428/run_manifest.json",
+   "runs_json": "E:/LiveTranslate/results/bench/b020_runs_ru_on.json",
+   "stderr": "E:/LiveTranslate/results/bench/b020_stderr_ru_on.txt",
+   "mem_csv": "E:/LiveTranslate/results/bench/b020_mem_ru_on.csv",
+   "order": "E:/LiveTranslate/results/bench/b020_orders/order_ru_on.json",
+   "blocked_score": "E:/LiveTranslate/results/bench/b020_scores_ru_on.json"
+  },
+  "ws_peak_mb": 1029.0,
+  "commit_peak_mb": 1864.7,
+  "priority_seen": [
+   "",
+   "Normal"
+  ],
+  "mem_samples": 4586
+ }
+}

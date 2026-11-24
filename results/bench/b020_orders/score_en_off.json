@@ -1,0 +1,12 @@
+{
+ "run_dirs": [
+  "E:/LiveTranslate_work/out_b020_en_off/b020-en_off-r0-20261124t050500"
+ ],
+ "dataset_dir": "E:/LiveTranslateData/datasets/v5test-en-longform-v3",
+ "answer_key_path": "E:/LiveTranslateData/datasets/v5test-en-longform-v3/answer_key.json",
+ "boundary_tolerance_ms": 500,
+ "long_segment_seconds": 15,
+ "long_segment_words": 30,
+ "short_segment_ms": 1500,
+ "output_dir": "E:/LiveTranslate/results/bench/b020_scores/en_off"
+}
