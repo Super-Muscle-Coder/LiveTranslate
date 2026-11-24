@@ -1,0 +1,19 @@
+# Wave 81 (local, one lane): S-027 (score A2 gate on test sets, once). Contract 2.7.0. Written 24/11/2026.
+# Open after B-020 is audited and committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave81.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-027]
+title = "S-027: opt-in test-set flag for scorer; score G1 G2 G4 G5 G7 on B-020 runs once"
+allow = ["scripts/punct_survey/**", "results/survey/s027_*", "results/survey/s027_*/**"]

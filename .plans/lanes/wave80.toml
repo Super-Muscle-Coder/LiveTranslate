@@ -1,0 +1,19 @@
+# Wave 80 (local, one lane): B-020 (A2 test sets, run once, flag off and on). Contract 2.7.0. Written 24/11/2026.
+# Open after S-025b is committed. Quiet machine for about 6 hours (overnight): close other apps first.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave80.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-020]
+title = "B-020: 8 orders for v5test-*-longform-v3 (off/on), run once each, longform-score; aggregates only"
+allow = ["bench/**", "results/bench/b020_*", "results/bench/b020_*/**"]
