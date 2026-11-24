@@ -1,0 +1,73 @@
+{
+ "runs": [
+  {
+   "run": "vi_off",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0,
+   "n_clips": 40,
+   "source_ended_event": true,
+   "forced_cut_n": 17,
+   "pause_within_200ms_stream": 0,
+   "clean": true
+  },
+  {
+   "run": "vi_on",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0,
+   "n_clips": 40,
+   "source_ended_event": true,
+   "forced_cut_n": 17,
+   "pause_within_200ms_stream": 6,
+   "clean": true
+  },
+  {
+   "run": "en_off",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0,
+   "n_clips": 40,
+   "source_ended_event": true,
+   "forced_cut_n": 146,
+   "pause_within_200ms_stream": 0,
+   "clean": true
+  },
+  {
+   "run": "en_on",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0,
+   "n_clips": 40,
+   "source_ended_event": true,
+   "forced_cut_n": 146,
+   "pause_within_200ms_stream": 59,
+   "clean": true
+  },
+  {
+   "run": "ru_off",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0,
+   "n_clips": 40,
+   "source_ended_event": true,
+   "forced_cut_n": 162,
+   "pause_within_200ms_stream": 0,
+   "clean": true
+  },
+  {
+   "run": "ru_on",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "chunks_dropped": 0,
+   "n_clips": 40,
+   "source_ended_event": true,
+   "forced_cut_n": 162,
+   "pause_within_200ms_stream": 73,
+   "clean": true
+  }
+ ],
+ "all_clean": true,
+ "en_on_has_v2_commit": true,
+ "ok": true
+}
