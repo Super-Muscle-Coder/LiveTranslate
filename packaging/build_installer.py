@@ -2,36 +2,32 @@
 # workflow: packaging
 # clause: clause_b_engine
 # component: cross_cutting
-# last_updated_by: coding-agent@2026-11-20#C003
-# last_updated_at: 2026-11-20T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-25#P009
+# last_updated_at: 2026-11-25T17:00:00+07:00
 #
 # EXPERIENCES: []
 #
 # UNSOLVED_PROBLEMS:
-#   - id: packaging-PROB-001
-#     description: >
-#       build_portable.step_ui (build_installer gọi lại) dùng lại ui/dist khi index.html mới hơn các nguồn theo mtime, nên bản phát hành có
-#       thể mang giao diện cũ (P-007 phát hiện). Bản phát hành phải luôn chạy npm run build trước.
-#     attempts:
-#       - attempt: 1
-#         agent: coding-agent@2026-11-20#C003
-#         tried: Chỉ ghi nhận; chưa sửa (chủ dự án hoãn sang v5 cùng việc làm lại build_installer.py).
-#         result: Chưa giải quyết.
-#     next_suggested: >
-#       v5: bỏ so sánh mtime, với --release luôn npm ci/npm run build, hoặc so băm cây nguồn với băm đã ghi trong BUILD_INFO.
 #   - id: packaging-PROB-002
 #     description: >
-#       Lần chạy đầu của bộ cài exe mới hỏng ở cả bốn bộ cài P-003, P-004, P-006, P-007; chạy lại thì sạch. Chưa rõ nguyên nhân.
+#       Lần chạy đầu của bộ cài exe mới hỏng ở cả bốn bộ cài P-003, P-004, P-006, P-007; chạy lại thì sạch (smoke: nhiều unins*.exe, .dat 0 B).
 #     attempts:
 #       - attempt: 1
 #         agent: coding-agent@2026-11-20#C003
 #         tried: Chỉ ghi nhận từ mục Tồn đọng của CLAUDE.md; chưa điều tra.
 #         result: Chưa giải quyết.
+#       - attempt: 2
+#         agent: coding-agent@2026-11-25#P009
+#         tried: Bộ cài thử 5.0 chạy smoke 5 lần liên tiếp ngay sau khi dựng; đọc lại nhật ký Inno P-006/P-007; thêm chốt chặn smoke.
+#         result: 5/5 sạch, không tái hiện. Bằng chứng cũ cho thấy ba lần Setup chồng nhau cách ~25-30 s vào cùng thư mục (unins000/001 .dat 0 B,
+#                 unins002 thật). Smoke nay từ chối chạy khi còn tiến trình Setup (/SL5=) và kiểm .dat rỗng. Nguyên nhân gốc chưa chứng minh; xem p009_report.md.
 #     next_suggested: >
-#       Giữ nhật ký setup (/LOG) và kết quả smoke của lần chạy đầu hỏng để so với lần chạy lại; nghi ngờ quét của diệt virus lên exe mới
-#       hoặc tranh chấp tệp (chưa có bằng chứng).
+#       Nếu lần đầu hỏng lại xuất hiện, smoke sẽ dừng với thông báo Setup còn chạy hoặc .dat rỗng: giữ nhật ký Inno và p009_smoke_*.json.
 #
-# EVIDENCE: []
+# EVIDENCE:
+#   - id: packaging-EVID-P009-001
+#     content: PROB-001 (ui/dist theo mtime) đã sửa ở P-009: --release luôn npm ci + npm run build, băm cây ui/dist và commit nguồn vào BUILD_INFO; test p009.
+
 #
 # NOTES:
 #   - content: >
@@ -40,7 +36,7 @@
 #       WebView2 bootstrapper (tải từ link chính thức của Microsoft, kiểm chữ ký, ghi SHA-256), generated.inc, ISCC.exe. Gói mô hình lấy từ
 #       --packs-dir (không vào kho), đọc manifest từng zip; thiếu bộ hay SHA-256 lệch lần dựng trước thì dừng. --release: chỉ cây git sạch,
 #       không --from-head. Mọi xóa đi qua build_guard.safe_remove (thư mục stage nằm trong CLEAN_DIRS). Có thêm --reuse-ui-dist (bản thử,
-#       cấm cùng --release). DEFAULT_PACKS là bộ gói phát hành 4.0.x (packs_release_v4, bảy gói).
+#       cấm cùng --release). DEFAULT_PACKS là bộ gói phát hành 5.0.0 (packs_release_v5, mười một gói; ngôn ngữ bắt buộc đọc từ packaging/pack_set.toml).
 #     written_at: 2026-10-31
 # ===WCA-CHECKPOINT-END===
 """Dựng bộ cài Live Translate.
@@ -49,10 +45,10 @@
                                             [--calibration-dir DIR] [--iscc PATH] [--clean] [--from-head] [--release]
 
 --out             Thư mục dựng ngoài kho (cùng luật an toàn với build_portable.py: tệp đánh dấu .lt_build_root).
---packs-dir       Thư mục chứa các gói *.zip đi cùng bộ cài. Bắt buộc đủ: một vad, asr phủ vi+en+ru, mỗi cặp tới được trực tiếp hoặc qua tiếng Anh một lần.
+--packs-dir       Thư mục chứa các gói *.zip đi cùng bộ cài. Bắt buộc đủ: một vad, asr phủ mọi ngôn ngữ bắt buộc (packaging/pack_set.toml), mỗi cặp tới được trực tiếp hoặc qua tiếng Anh một lần.
 --calibration-dir Thư mục nguồn của các đoạn mẫu hiệu chuẩn (mặc định engine\\calibration). Đổi giọng = thay tệp ở đây rồi dựng lại.
 --iscc            Đường dẫn ISCC.exe (mặc định: C:\\Program Files\\Inno Setup 7, rồi Inno Setup 6, rồi PATH).
---release         Bộ cài chính thức: từ chối nếu cây git bẩn hoặc dùng --from-head.
+--release         Bộ cài chính thức: từ chối nếu cây git bẩn hoặc dùng --from-head; luôn npm ci + npm run build (băm ui/dist vào BUILD_INFO).
 --from-head       engine/ lấy từ commit HEAD (chỉ để thử, khi cây làm việc đang sửa dở).
 --clean           Xóa các thư mục con script biết (venv, work, dist, src, run, stage...) rồi dựng lại. Không đụng bộ cài, BUILD_INFO, index.jsonl, cache.
 
@@ -80,7 +76,7 @@ import build_portable as bp  # noqa: E402
 import installer_logic as il  # noqa: E402
 
 DEFAULT_OUT = Path(r"E:\LiveTranslate_build\p002")
-DEFAULT_PACKS = Path(r"E:\LiveTranslate_models\packs_release_v4")  # bộ gói phát hành 4.0.0 (R5-016)
+DEFAULT_PACKS = Path(r"E:\LiveTranslate_models\packs_release_v5")  # bộ gói phát hành 5.0.0 (P-009): 7 gói v4 + 3 gói tiếng Đức + punct
 ISCC_CANDIDATES = (r"C:\Program Files\Inno Setup 7\ISCC.exe", r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe")
 WEBVIEW2_BOOTSTRAPPER_URL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"  # Evergreen Bootstrapper, trang tải chính thức của Microsoft
 WEBVIEW2_BOOTSTRAPPER_NAME = "MicrosoftEdgeWebview2Setup.exe"
@@ -121,12 +117,13 @@ def reuse_ui_dist() -> dict:
     if not (dist / "index.html").is_file():
         bp.die("--reuse-ui-dist but ui/dist/index.html is missing")
     node = bp.run([bp.TOOLS["node"], "--version"], what="node --version").strip()
-    return {"ui_dist": "reused existing ui/dist as is (--reuse-ui-dist, trial build)", "node": node, "npm": None, **bp.dist_fingerprint(dist)}
+    return {"ui_dist": "reused existing ui/dist as is (--reuse-ui-dist, trial build)", "node": node, "npm": None,
+            "ui_source_commit": bp.git("log", "-1", "--format=%H", "--", "ui").strip(), "ui_release_rebuild": False, **bp.dist_fingerprint(dist)}
 
 
 # ── notices ──────────────────────────────────────────────────────────────────
-def collect_pip(py: Path, requirements: Path) -> list[dict]:
-    out = bp.run([str(py), "-I", str(HERE / "pip_license_dump.py"), str(requirements)], what="pip license dump")
+def collect_pip(py: Path, requirements: list[Path]) -> list[dict]:
+    out = bp.run([str(py), "-I", str(HERE / "pip_license_dump.py"), *map(str, requirements)], what="pip license dump")
     return json.loads(out)["packages"]
 
 
@@ -155,7 +152,8 @@ def collect_node(ui: Path) -> list[dict]:
 
 
 def step_notices(out: Path, py: Path, info: dict, packs: list[dict], inno_version: str | None) -> Path:
-    pip_packages = collect_pip(py, out / "src" / "engine" / "requirements.txt")
+    src_engine = out / "src" / "engine"
+    pip_packages = collect_pip(py, [src_engine / "requirements.txt", src_engine / bp.NODEPS_REQUIREMENTS])
     node_packages = collect_node(REPO / "ui")
     unresolved: list[str] = []
     components = il.runtime_components(python_version=platform.python_version(), pyinstaller_version=bp.PYINSTALLER_VERSION,
@@ -164,10 +162,13 @@ def step_notices(out: Path, py: Path, info: dict, packs: list[dict], inno_versio
                              packs=packs, components=components, unresolved=unresolved)
     path = out / "stage" / "app" / "THIRD_PARTY_NOTICES.txt"
     path.write_text(text, encoding="utf-8-sig", newline="\r\n")
-    info["notices"] = {"pip_packages": len(pip_packages), "npm_packages": len(node_packages), "unresolved": unresolved}
+    info["notices"] = {"pip_packages": len(pip_packages), "npm_packages": len(node_packages), "unresolved": unresolved,
+                       "pip_names": sorted(f"{p['name']} {p['version']}" for p in pip_packages)}
     print(f"      THIRD_PARTY_NOTICES: {len(pip_packages)} pip, {len(node_packages)} npm, {len(packs)} packs; unresolved: {len(unresolved)}", flush=True)
     for u in unresolved:
-        print(f"        không tra được: {u}", flush=True)
+        print(f"        not found: {u}", flush=True)
+    if unresolved:
+        bp.die("THIRD_PARTY_NOTICES has unresolved entries (see above); licenses must come from pack manifests or installed metadata, never guessed")
     return path
 
 
@@ -267,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
         bp.die(str(e))
     py = bp.step_venv(out)
     info["libraries"] = bp.freeze_versions(py)
-    info.update(reuse_ui_dist() if args.reuse_ui_dist else bp.step_ui())
+    info.update(reuse_ui_dist() if args.reuse_ui_dist else bp.step_ui(release=args.release))
     info.update(bp.step_pyinstaller(out, py))
     info.update(bp.step_post(out))
     info.update(bp.step_vc_provenance(out, py))

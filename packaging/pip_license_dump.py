@@ -13,7 +13,7 @@
 #
 # NOTES:
 #   - content: >
-#       Chạy bằng python.exe của venv dựng (python -I pip_license_dump.py <requirements.txt>): in JSON gồm các gói trong
+#       Chạy bằng python.exe của venv dựng (python -I pip_license_dump.py <requirements.txt> [requirements-nodeps.txt ...]): in JSON gồm các gói trong
 #       engine/requirements.txt và phụ thuộc kéo theo (Requires-Dist không có extra), mỗi gói: tên, phiên bản, giấy phép, trang chủ, tệp giấy phép
 #       trong dist-info. Chỉ đọc siêu dữ liệu đã cài, không mạng. Không suy đoán giấy phép: thiếu thì để null.
 #     written_at: 2026-10-31
@@ -101,7 +101,7 @@ def title_of_license_file(files: list[tuple[str, str]]) -> str | None:
 
 
 def main() -> int:
-    wanted = requirement_names(Path(sys.argv[1]))
+    wanted = [n for arg in sys.argv[1:] for n in requirement_names(Path(arg))]
     seen: dict[str, md.Distribution] = {}
     queue = list(wanted)
     while queue:

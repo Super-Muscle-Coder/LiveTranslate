@@ -1,0 +1,6 @@
+OK: 11 packs in C:\Users\A\AppData\Local\Temp\tmpwy41v_cw\dest
+OK: 11 packs in C:\Users\A\AppData\Local\Temp\tmpwy41v_cw\dest
+FAIL: test_release_always_runs_ci_then_build (test_p009.PlanUiBuild.test_release_always_runs_ci_then_build)
+FAIL: test_release_rebuilds_even_when_dist_is_newer (test_p009.StepUiRelease.test_release_rebuilds_even_when_dist_is_newer)
+Ran 17 tests in 0.308s
+FAILED (failures=2)

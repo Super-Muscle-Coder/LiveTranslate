@@ -220,11 +220,11 @@ def _noise_counts(specs) -> dict:
     return c
 
 
-def build_fleurs_v2(cfg: dict, lang_cfg: dict, split: str) -> dict:
+def build_fleurs_v2(cfg: dict, lang_cfg: dict, split: str, dataset_id: str | None = None, extra_out=None) -> dict:
     root = Path(cfg["public_root"]) / lang_cfg["dir"] / "data" / lang_cfg["cfg"]
     fsplit = cfg["splits"][split]
     rows = b.read_tsv(root / f"{fsplit}.tsv")
-    did = f"v5{split}-{lang_cfg['lang']}-longform{cfg['v2_suffix']}"
+    did = dataset_id or f"v5{split}-{lang_cfg['lang']}-longform{cfg['v2_suffix']}"
     out = Path(cfg["datasets_root"]) / did
     if (out / cfg["manifest_name"]).exists():
         raise SystemExit("STOP: output already exists")
@@ -242,6 +242,8 @@ def build_fleurs_v2(cfg: dict, lang_cfg: dict, split: str) -> dict:
     b.write_dataset(out, did, cfg, cfg["consent_ref_fleurs"], cfg["label_fleurs"] + "; đã cắt lặng đầu/cuối từng câu bằng VAD, đệm 50 ms", specs,
                     {"seed": cfg["seed"], "source": f"google/fleurs {lang_cfg['cfg']} {fsplit}", "speaker_overlap": "không kiểm được (FLEURS không có mã người nói)"})
     write_gains(out, specs)
+    if extra_out:  # S-028: tep phu (vd. dap an FLORES) ghi cung thu muc bo
+        extra_out(out, specs)
     return {"dataset": did, **tstats, "clips": len(plans), "short_of": cfg["clips_per_set"] - len(plans), "noise_sources": _noise_counts(specs)}
 
 
@@ -276,7 +278,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only", help="fleurs:<lang>:<dev|test> hoặc l2")
     a = ap.parse_args(argv)
     cfg = b.load_config()
-    jobs = [("fleurs", lc, s) for lc in cfg["fleurs_langs"] for s in ("dev", "test")] + [("l2", None, None)]
+    jobs = [("fleurs", lc, s) for lc in cfg["fleurs_langs"] if not lc.get("chk") for s in ("dev", "test")] + [("l2", None, None)]
     for kind, lc, s in jobs:
         tag = "l2" if kind == "l2" else f"fleurs:{lc['lang']}:{s}"
         if a.only and a.only != tag:

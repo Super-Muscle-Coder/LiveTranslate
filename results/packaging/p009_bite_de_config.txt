@@ -1,0 +1,5 @@
+FAIL: test_missing_asr_de_is_refused (test_installer_logic.ScanPacksTests.test_missing_asr_de_is_refused)
+FAIL: test_missing_de_mt_route_is_refused (test_installer_logic.ScanPacksTests.test_missing_de_mt_route_is_refused)
+FAIL: test_required_languages_come_from_the_shipped_config_and_include_de (test_installer_logic.ScanPacksTests.test_required_languages_come_from_the_shipped_config_and_include_de)
+Ran 40 tests in 0.294s
+FAILED (failures=3)

@@ -60,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -78,6 +79,7 @@ KIT_FILES = ("run_web.cmd", "import_packs.cmd", "README_TESTMACHINE.md")
 PORTAUDIO_KEEP = ("libportaudio64bit.dll", "README.md")
 FORBIDDEN = re.compile(r"(^|[^a-z0-9])(torch|faster_whisper|faster-whisper|whisper|nvidia|cuda|onnxruntime[-_]gpu)", re.I)
 VC_DLLS = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+NODEPS_REQUIREMENTS = "requirements-nodeps.txt"  # cài sau requirements.txt, cờ --no-deps (quy ước 16)
 UI_SOURCE_PATHS = ("src", "index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig.json")
 STEPS = 8
 TOOLS: dict[str, str] = {}
@@ -236,6 +238,10 @@ def step_venv(out: Path) -> Path:
         run([TOOLS["py"], "-3.11", "-m", "venv", str(venv)], what="venv create")
     run([TOOLS["py"], "-3.11", "-m", "pip", "--python", str(py), "install", "-r", str(out / "src" / "engine" / "requirements.txt"),
          "-r", str(HERE / "requirements-build.txt")], what="pip install")
+    nodeps = out / "src" / "engine" / NODEPS_REQUIREMENTS
+    if not nodeps.is_file():
+        die(f"{nodeps} missing: the engine needs it (CLAUDE.md convention 16); not in the staged source")
+    run([TOOLS["py"], "-3.11", "-m", "pip", "--python", str(py), "install", "--no-deps", "-r", str(nodeps)], what="pip install --no-deps")
     return py
 
 
@@ -262,30 +268,41 @@ def dist_fingerprint(dist: Path) -> dict:
             "ui_dist_tree_sha256": tree.hexdigest()}
 
 
-def step_ui() -> dict:
-    step(3, "ui: ui/dist (npm ci when node_modules != lock, npm run build when dist is missing or older than the sources)")
+def plan_ui_build(*, release: bool, dist_is_fresh: bool, node_modules_match: bool) -> list[str]:
+    """Các lệnh npm cần chạy. --release: LUÔN `npm ci` rồi `npm run build`, bất kể ui/dist trông mới hay node_modules khớp khóa
+    (P-007: bản phát hành mang giao diện cũ). Không phát hành: giữ cách cũ (dựng khi thiếu/cũ hơn nguồn, ci khi node_modules lệch khóa)."""
+    if release:
+        return ["npm ci", "npm run build"]
+    if dist_is_fresh:
+        return []
+    return ["npm run build"] if node_modules_match else ["npm ci", "npm run build"]
+
+
+def step_ui(release: bool = False) -> dict:
+    step(3, "ui: ui/dist (--release: always npm ci + npm run build; otherwise build only when dist is missing or older than the sources)")
     ui = REPO / "ui"
     dist_index = ui / "dist" / "index.html"
     node = run([TOOLS["node"], "--version"], what="node --version").strip()
     npm = run([TOOLS["npm"], "--version"], cwd=ui, what="npm --version").strip()
     before = git("status", "--porcelain", "--", "ui")
     sources = newest_mtime([ui / s for s in UI_SOURCE_PATHS])
-    how = "reused existing ui/dist (newer than sources)"
-    if not dist_index.is_file() or dist_index.stat().st_mtime < sources:
-        matches, why = build_guard.node_modules_matches_lock(ui)
-        if matches:
-            how = f"npm run build (node_modules already matches package-lock.json: {why})"
-        else:
-            run([TOOLS["npm"], "ci"], cwd=ui, what="npm ci")
-            how = f"npm ci + npm run build ({why})"
-        run([TOOLS["npm"], "run", "build"], cwd=ui, what="npm run build")
+    fresh = dist_index.is_file() and dist_index.stat().st_mtime >= sources
+    matches, why = build_guard.node_modules_matches_lock(ui)
+    commands = plan_ui_build(release=release, dist_is_fresh=fresh, node_modules_match=matches)
+    started = time.time()
+    for c in commands:
+        run([TOOLS["npm"], *c.split()[1:]], cwd=ui, what=c)
+    if "npm run build" in commands and dist_index.is_file() and dist_index.stat().st_mtime < started - 2:
+        die("npm run build finished but ui/dist/index.html was not rewritten")
+    how = (" + ".join(commands) + (f" (release: forced; node_modules {why})" if release else f" ({why})")) if commands else "reused existing ui/dist (newer than sources)"
     after = git("status", "--porcelain", "--", "ui")
     if after != before:
         die(f"the ui build changed git-tracked files in ui/:\n{after}")
     if not dist_index.is_file():
         die("ui/dist/index.html missing after build")
-    info = {"ui_dist": how, "node": node, "npm": npm, **dist_fingerprint(ui / "dist")}
-    print(f"      {how}; node {node}, npm {npm}; ui/dist {info['ui_dist_files']} files", flush=True)
+    info = {"ui_dist": how, "node": node, "npm": npm, "ui_source_commit": git("log", "-1", "--format=%H", "--", "ui").strip(),
+            "ui_release_rebuild": bool(release), **dist_fingerprint(ui / "dist")}
+    print(f"      {how}; node {node}, npm {npm}; ui/dist {info['ui_dist_files']} files, tree sha256 {info['ui_dist_tree_sha256'][:16]}", flush=True)
     return info
 
 
@@ -436,33 +453,58 @@ def unify_vc_dlls(eng: Path, records: list[dict], allowed: list[Path], why: list
 
 
 # ── 7. kiểm sạch ────────────────────────────────────────────────────────────
-def step_clean_check(out: Path) -> dict:
-    step(7, "clean check: no torch/whisper/nvidia/cuda, one onnxruntime.dll, VC++ DLLs present")
-    eng = out / "dist" / "engine"
-    bad = [p.relative_to(eng).as_posix() for p in eng.rglob("*") if FORBIDDEN.search(p.relative_to(eng).as_posix())]
-    pyz_toc = next((out / "work").rglob("PYZ-00.toc"), None)
-    bad_pyz: list[str] = []
-    if pyz_toc is None:
-        die("PYZ-00.toc not found under work/")
-    for m in re.finditer(r"\(\s*'([^']+)'\s*,", pyz_toc.read_text(encoding="utf-8", errors="replace")):
-        if FORBIDDEN.search(m.group(1)):
-            bad_pyz.append(m.group(1))
-    names = [p.name.lower() for p in eng.rglob("*") if p.is_file()]
-    onnx = sum(1 for n in names if n == "onnxruntime.dll")
-    vc_missing = [d for d in VC_DLLS if d not in names]
-    problems = []
+REQUIRED_ENGINE_FILES = (
+    # (nhãn, regex trên đường dẫn posix tương đối dưới dist\engine) — hai onnxruntime.dll cùng sống (bài học P-008)
+    ("sherpa-onnx onnxruntime.dll", r"(^|/)sherpa_onnx/lib/onnxruntime\.dll$"),
+    ("onnxruntime (pip) onnxruntime.dll", r"(^|/)onnxruntime/capi/onnxruntime\.dll$"),
+    ("onnxruntime (pip) providers_shared", r"(^|/)onnxruntime/capi/onnxruntime_providers_shared\.dll$"),
+    ("onnxruntime (pip) pybind11 state", r"(^|/)onnxruntime/capi/onnxruntime_pybind11_state\.pyd$"),
+    ("tokenizers extension", r"(^|/)tokenizers/tokenizers[^/]*\.pyd$"),
+)
+UNWANTED_MODULES = re.compile(r"(^|[/.])huggingface_hub([/.]|$)", re.I)  # tokenizers cài --no-deps: huggingface_hub không được lọt vào
+
+
+def engine_tree_problems(files: list[str], pyz_modules: list[str]) -> list[str]:
+    """Phép kiểm sạch thuần trên danh sách tệp (đường dẫn posix tương đối) và module trong PYZ. Rỗng = sạch."""
+    problems: list[str] = []
+    bad = [f for f in files if FORBIDDEN.search(f)]
     if bad:
         problems.append(f"forbidden file names: {bad[:10]}")
+    bad_pyz = [m for m in pyz_modules if FORBIDDEN.search(m)]
     if bad_pyz:
         problems.append(f"forbidden modules in PYZ: {bad_pyz[:10]}")
-    if onnx != 1:
-        problems.append(f"onnxruntime.dll count = {onnx} (expected 1)")
+    unwanted = [f for f in files + pyz_modules if UNWANTED_MODULES.search(f)]
+    if unwanted:
+        problems.append(f"huggingface_hub present (tokenizers must be installed with --no-deps): {unwanted[:5]}")
+    for label, pattern in REQUIRED_ENGINE_FILES:
+        if not any(re.search(pattern, f) for f in files):
+            problems.append(f"missing {label}")
+    names = [f.rsplit("/", 1)[-1].lower() for f in files]
+    onnx = names.count("onnxruntime.dll")
+    if onnx != 2:
+        problems.append(f"onnxruntime.dll count = {onnx} (expected 2: sherpa-onnx and pip onnxruntime)")
+    vc_missing = [d for d in VC_DLLS if d not in names]
     if vc_missing:
         problems.append(f"missing VC++ DLLs: {vc_missing}")
+    return problems
+
+
+def step_clean_check(out: Path) -> dict:
+    step(7, "clean check: no torch/whisper/nvidia/cuda/huggingface_hub; onnxruntime (pip) + sherpa-onnx DLLs and tokenizers present; VC++ DLLs present")
+    eng = out / "dist" / "engine"
+    files = [p.relative_to(eng).as_posix() for p in eng.rglob("*") if p.is_file()]
+    pyz_toc = next((out / "work").rglob("PYZ-00.toc"), None)
+    if pyz_toc is None:
+        die("PYZ-00.toc not found under work/")
+    pyz = [m.group(1) for m in re.finditer(r"\(\s*'([^']+)'\s*,", pyz_toc.read_text(encoding="utf-8", errors="replace"))]
+    all_dirs = [p.relative_to(eng).as_posix() for p in eng.rglob("*") if p.is_dir()]
+    problems = engine_tree_problems(files + all_dirs, pyz)
     if problems:
         die("clean check failed (no zip made):\n  " + "\n  ".join(problems))
-    print(f"      clean: 0 forbidden, onnxruntime.dll x1, VC++ DLLs x{len(VC_DLLS)}, PYZ modules scanned", flush=True)
-    return {"forbidden_found": 0, "onnxruntime_dll_count": onnx, "vc_dlls": list(VC_DLLS)}
+    onnx = sum(1 for f in files if f.rsplit("/", 1)[-1].lower() == "onnxruntime.dll")
+    print(f"      clean: 0 forbidden, onnxruntime.dll x{onnx} (sherpa + pip), tokenizers present, no huggingface_hub, VC++ DLLs x{len(VC_DLLS)}, PYZ modules scanned", flush=True)
+    return {"forbidden_found": 0, "onnxruntime_dll_count": onnx, "tokenizers_present": True, "vc_dlls": list(VC_DLLS),
+            "pyz_modules_scanned": len(pyz)}
 
 
 # ── 8. zip ──────────────────────────────────────────────────────────────────

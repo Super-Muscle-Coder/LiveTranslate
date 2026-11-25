@@ -240,7 +240,7 @@ function ControlStrip({ page, board, speaking }: { page: Setup; board: SubtitleB
       const waiting = page.waiting
       const fieldErrors = page.startResult !== null && page.startResult.kind === 'rejected' ? page.startResult.fieldErrors : {}
       const noLanguage = setup.view.noLanguageText
-      const packMissing = page.startResult !== null && page.startResult.kind === 'rejected' && page.startResult.code === 'ERR_PACK_MISSING'
+      const packMissing = page.startResult !== null && page.startResult.kind === 'rejected' && (page.startResult.code === 'ERR_PACK_MISSING' || page.startResult.code === 'ERR_PACK_INVALID')
       const chosen = page.mode === 'one_way' ? page.sourceLang !== '' && page.targetLang !== '' : page.conversation.startable
       const canStart = noLanguage === null && chosen
       const needsMore = noLanguage === null && page.mode === 'conversation' && page.conversation.options.filter((o) => o.selected).length < MIN_CONVERSATION_LANGUAGES

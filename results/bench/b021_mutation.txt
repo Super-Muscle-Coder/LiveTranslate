@@ -1,0 +1,26 @@
+.....F..                                                                 [100%]
+================================== FAILURES ===================================
+______ test_pack_has_every_layout_file_and_every_hash_matches[mt-envit5] ______
+
+pack_id = 'mt-envit5'
+
+    @pytest.mark.parametrize("pack_id", list(MANIFESTS))
+    def test_pack_has_every_layout_file_and_every_hash_matches(pack_id):
+        manifest = MANIFESTS[pack_id]
+        root = packs_dir() / pack_id
+        assert manifest["pack_id"] == pack_id
+        listed = {f["path"]: f for f in manifest["files"]}
+>       assert set(LAYOUTS[manifest["engine_type"]]) <= set(listed)
+E       AssertionError: assert {'config.json... 'target.spm'} <= set()
+E         
+E         Extra items in the left set:
+E         'source.spm'
+E         'config.json'
+E         'model.bin'
+E         'ct2_options.json'
+E         'target.spm'
+
+tests\models\test_zz_mut_b021.py:81: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/models/test_zz_mut_b021.py::test_pack_has_every_layout_file_and_every_hash_matches[mt-envit5]
+1 failed, 7 passed in 1.87s

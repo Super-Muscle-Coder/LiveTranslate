@@ -61,6 +61,9 @@ def make_full_set(directory: Path) -> None:
     make_pack(directory, "asr-ru-vosk", "1.0.0", "asr", languages=["ru"])
     make_pack(directory, "mt-opus-en-ru", "1.0.0", "mt", languages=["en", "ru"], directions=[("en", "ru")])
     make_pack(directory, "mt-opus-ru-en", "1.0.0", "mt", languages=["en", "ru"], directions=[("ru", "en")])
+    make_pack(directory, "asr-de-fastconformer", "1.0.0", "asr", languages=["de"])
+    make_pack(directory, "mt-opus-de-en", "1.0.0", "mt", languages=["de", "en"], directions=[("de", "en")])
+    make_pack(directory, "mt-opus-en-de", "1.0.0", "mt", languages=["en", "de"], directions=[("en", "de")])
 
 
 class ScanPacksTests(unittest.TestCase):
@@ -72,7 +75,7 @@ class ScanPacksTests(unittest.TestCase):
     def test_full_set_is_accepted_and_hashed(self) -> None:
         make_full_set(self.dir)
         records = il.scan_packs_dir(self.dir)
-        self.assertEqual([r["pack_id"] for r in records], ["asr-en-parakeet", "asr-ru-vosk", "asr-vi-zipformer", "mt-envit5", "mt-opus-en-ru", "mt-opus-ru-en", "vad-silero"])
+        self.assertEqual([r["pack_id"] for r in records], ["asr-de-fastconformer", "asr-en-parakeet", "asr-ru-vosk", "asr-vi-zipformer", "mt-envit5", "mt-opus-de-en", "mt-opus-en-de", "mt-opus-en-ru", "mt-opus-ru-en", "vad-silero"])
         self.assertTrue(all(len(r["sha256"]) == 64 for r in records))
         self.assertEqual(records[0]["unpacked_bytes"], 1020)
         self.assertEqual(records[0]["license_text"], "LICENSE BODY\nline 2")
@@ -81,6 +84,52 @@ class ScanPacksTests(unittest.TestCase):
         make_full_set(self.dir)
         (self.dir / "asr-en-parakeet-1.0.0.zip").unlink()
         with self.assertRaisesRegex(il.PackSetError, "asr.*'en'"):
+            il.scan_packs_dir(self.dir)
+
+    def test_missing_asr_de_is_refused(self) -> None:
+        """P-009: de is a required language, read from pack_set.toml (bite: remove 'de' from the toml and this goes red)."""
+        make_full_set(self.dir)
+        (self.dir / "asr-de-fastconformer-1.0.0.zip").unlink()
+        with self.assertRaisesRegex(il.PackSetError, "asr.*'de'"):
+            il.scan_packs_dir(self.dir)
+
+    def test_missing_de_mt_route_is_refused(self) -> None:
+        make_full_set(self.dir)
+        (self.dir / "mt-opus-en-de-1.0.0.zip").unlink()
+        with self.assertRaisesRegex(il.PackSetError, r"en->de"):
+            il.scan_packs_dir(self.dir)
+
+    def test_required_languages_come_from_the_shipped_config_and_include_de(self) -> None:
+        cfg = il.load_pack_set_config()
+        self.assertIn("de", cfg["required_languages"])
+        self.assertEqual(cfg["required_languages"][:3], ("vi", "en", "ru"))
+        self.assertFalse(hasattr(il, "REQUIRED_LANGUAGES"), "required languages must not be hard-coded in code")
+
+    def test_config_drives_the_check_and_missing_keys_are_refused(self) -> None:
+        cfg_file = self.dir / "cfg.toml"
+        cfg_file.write_text('required_languages = ["vi", "en"]\npivot_language = "en"\noptional_kinds = []\n', encoding="utf-8")
+        records = [{"kind": "vad", "pack_id": "v", "file": "v", "languages": [], "directions": []},
+                   {"kind": "asr", "pack_id": "a", "file": "a", "languages": ["vi", "en"], "directions": []},
+                   {"kind": "mt", "pack_id": "m", "file": "m", "languages": [], "directions": [("vi", "en"), ("en", "vi")]}]
+        self.assertEqual(il.check_pack_coverage(records, il.load_pack_set_config(cfg_file)), [])
+        self.assertNotEqual(il.check_pack_coverage(records), [])  # shipped config also needs ru and de
+        cfg_file.write_text('required_languages = ["vi"]\n', encoding="utf-8")
+        with self.assertRaises(il.PackSetError):
+            il.load_pack_set_config(cfg_file)
+
+    def test_punct_pack_is_optional_but_validated_when_present(self) -> None:
+        make_full_set(self.dir)
+        self.assertEqual(il.check_pack_coverage(il.scan_packs_dir(self.dir)), [])  # no punct: fine
+        make_pack(self.dir, "punct-horizon-small", "1.0.0", "punct", languages=["vi", "en", "ru", "de"])
+        self.assertEqual([r["pack_id"] for r in il.scan_packs_dir(self.dir) if r["kind"] == "punct"], ["punct-horizon-small"])
+        make_pack(self.dir, "punct-bad", "1.0.0", "punct", languages=["fr"])
+        with self.assertRaisesRegex(il.PackSetError, r"punct.*\['fr'\].*no 'asr'"):
+            il.scan_packs_dir(self.dir)
+
+    def test_punct_pack_without_languages_is_refused(self) -> None:
+        make_full_set(self.dir)
+        make_pack(self.dir, "punct-empty", "1.0.0", "punct", languages=[])
+        with self.assertRaisesRegex(il.PackSetError, "declares no language"):
             il.scan_packs_dir(self.dir)
 
     def test_missing_asr_ru_is_refused(self) -> None:
@@ -98,8 +147,8 @@ class ScanPacksTests(unittest.TestCase):
     def test_vi_ru_is_reachable_through_english_only(self) -> None:
         problems = il.check_pack_coverage([
             {"kind": "vad", "pack_id": "v", "file": "v", "languages": [], "directions": []},
-            {"kind": "asr", "pack_id": "a", "file": "a", "languages": ["vi", "en", "ru"], "directions": []},
-            {"kind": "mt", "pack_id": "m", "file": "m", "languages": [], "directions": [("vi", "en"), ("en", "vi"), ("en", "ru"), ("ru", "en")]}])
+            {"kind": "asr", "pack_id": "a", "file": "a", "languages": ["vi", "en", "ru", "de"], "directions": []},
+            {"kind": "mt", "pack_id": "m", "file": "m", "languages": [], "directions": [("vi", "en"), ("en", "vi"), ("en", "ru"), ("ru", "en"), ("en", "de"), ("de", "en")]}])
         self.assertEqual(problems, [])
 
     def test_missing_vad_is_refused(self) -> None:

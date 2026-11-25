@@ -14,11 +14,11 @@ import pytest
 
 pytestmark = pytest.mark.models
 
-PACK_IDS = ["vad-silero", "asr-vi-zipformer", "asr-en-parakeet", "mt-envit5"]
 LAYOUTS = {
     "silero_vad": ["silero_vad.onnx"],
     "sherpa_offline_transducer": ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"],
     "ct2_seq2seq": ["model.bin", "config.json", "source.spm", "target.spm", "ct2_options.json"],
+    "onnx_token_classifier": ["model.onnx", "tokenizer.json", "config.json"],
 }
 BEAM_SIZE = 1
 MAX_DECODING_LENGTH = 256
@@ -29,6 +29,14 @@ SAMPLES = {
     ("en", "vi"): ["Good morning, everyone, and thank you for joining us today.",
                    "The report will be ready by the end of the week.",
                    "Could you repeat the question a little more slowly?"],
+    ("de", "en"): ["Guten Morgen, vielen Dank, dass Sie heute gekommen sind.",
+                   "Der Bericht wird bis Ende der Woche fertig sein."],
+    ("en", "de"): ["Good morning, everyone, and thank you for joining us today.",
+                   "The report will be ready by the end of the week."],
+    ("ru", "en"): ["Доброе утро, спасибо, что пришли сегодня.",
+                   "Отчёт будет готов к концу недели."],
+    ("en", "ru"): ["Good morning, everyone, and thank you for joining us today.",
+                   "The report will be ready by the end of the week."],
 }
 
 
@@ -36,15 +44,38 @@ def packs_dir() -> Path:
     return Path(os.environ["LT_PACKS_DIR"])
 
 
-@pytest.fixture(scope="module")
-def manifests():
-    return {pid: json.loads((packs_dir() / pid / "manifest.json").read_text(encoding="utf-8")) for pid in PACK_IDS}
+def installed_manifests() -> dict[str, dict]:
+    """Gói mong đợi = mọi thư mục con của LT_PACKS_DIR có manifest.json (dữ liệu, không viết cứng). Không đặt biến thì rỗng."""
+    raw = os.environ.get("LT_PACKS_DIR")
+    if not raw or not Path(raw).is_dir():
+        return {}
+    found = {}
+    for child in sorted(Path(raw).iterdir()):
+        manifest_path = child / "manifest.json"
+        if manifest_path.is_file():
+            found[child.name] = json.loads(manifest_path.read_text(encoding="utf-8"))
+    return found
 
 
-@pytest.mark.parametrize("pack_id", PACK_IDS)
-def test_pack_has_every_layout_file_and_every_hash_matches(manifests, pack_id):
-    manifest = manifests[pack_id]
+MANIFESTS = installed_manifests()
+TRANSLATION_CASES = [
+    (pack_id, d["source_lang"], d["target_lang"])
+    for pack_id, m in MANIFESTS.items()
+    if m["engine_type"] == "ct2_seq2seq"
+    for d in m["directions"]
+    if (d["source_lang"], d["target_lang"]) in SAMPLES
+]
+
+
+def test_packs_dir_has_at_least_one_pack():
+    assert MANIFESTS, "LT_PACKS_DIR không có thư mục gói nào (thiếu manifest.json)"
+
+
+@pytest.mark.parametrize("pack_id", list(MANIFESTS))
+def test_pack_has_every_layout_file_and_every_hash_matches(pack_id):
+    manifest = MANIFESTS[pack_id]
     root = packs_dir() / pack_id
+    assert manifest["pack_id"] == pack_id
     listed = {f["path"]: f for f in manifest["files"]}
     assert set(LAYOUTS[manifest["engine_type"]]) <= set(listed)
     assert manifest["license"]["license_text_file"] in listed
@@ -57,12 +88,12 @@ def fill(template: str, source_lang: str, target_lang: str) -> str:
     return template.replace("{source_lang}", source_lang).replace("{target_lang}", target_lang)
 
 
-@pytest.mark.parametrize("source_lang,target_lang", list(SAMPLES))
-def test_translation_pack_translates_three_sentences(source_lang, target_lang):
+@pytest.mark.parametrize("pack_id,source_lang,target_lang", TRANSLATION_CASES)
+def test_translation_pack_translates_sample_sentences(pack_id, source_lang, target_lang):
     import ctranslate2
     import sentencepiece
 
-    root = packs_dir() / "mt-envit5"
+    root = packs_dir() / pack_id
     options = json.loads((root / "ct2_options.json").read_text(encoding="utf-8"))
     translator = ctranslate2.Translator(str(root), device="cpu", compute_type="int8", intra_threads=2)
     source_model = sentencepiece.SentencePieceProcessor(model_file=str(root / "source.spm"))

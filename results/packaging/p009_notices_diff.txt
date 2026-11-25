@@ -1,0 +1,13 @@
+ADDED (9):
+  [1] asr-de-fastconformer 1.0.0 (kind: asr)  License: CC-BY-4.0
+  [1] mt-opus-de-en 1.0.0 (kind: mt)  License: Apache-2.0
+  [1] mt-opus-en-de 1.0.0 (kind: mt)  License: CC-BY-4.0
+  [1] punct-horizon-small 1.0.0 (kind: punct)  License: Apache-2.0
+  [3] flatbuffers 25.12.19  License: Apache 2.0
+  [3] onnxruntime 1.32.0  License: MIT License
+  [3] packaging 26.3  License: Apache-2.0 OR BSD-2-Clause
+  [3] protobuf 7.36.2  License: 3-Clause BSD License
+  [3] tokenizers 0.23.3  License: Apache Software License, Apache Software License
+REMOVED (0):
+VERSION CHANGED (0):
+LICENSE CHANGED (0):

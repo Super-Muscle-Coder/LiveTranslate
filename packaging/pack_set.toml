@@ -1,0 +1,6 @@
+# Pack-set rules for the installer (P-009). Read by installer_logic.py; edit here, not in code (CLAUDE.md convention 5).
+# required_languages: every language needs an ASR pack and every ordered pair needs an MT route (direct, or through pivot_language once).
+required_languages = ["vi", "en", "ru", "de"]
+pivot_language = "en"
+# Pack kinds that may be present but are never required. A present pack of these kinds is still validated against its own manifest.
+optional_kinds = ["punct"]

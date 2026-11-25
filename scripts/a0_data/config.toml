@@ -31,6 +31,7 @@ fleurs_langs = [
   { lang = "vi", cfg = "vi_vn", dir = "fleurs_vi_vn" },
   { lang = "en", cfg = "en_us", dir = "fleurs_en_us" },
   { lang = "ru", cfg = "ru_ru", dir = "fleurs_ru" },
+  { lang = "de", cfg = "de_de", dir = "fleurs_de", chk = true },   # S-028: chi co phan test tren may; chi dung cho bo kiem an toan v5chk (khong nam trong vong lap dev/test)
 ]
 # phần FLEURS: tên trong dự án -> tên tệp của FLEURS
 splits = { dev = "dev", test = "test" }
@@ -58,3 +59,14 @@ v3_norm_target_dbfs = -23.0         # RMS phan co tieng cua moi cau
 v3_norm_peak_limit_dbfs = -1.0      # dinh mau toi da; cham thi ha ca cau
 v3_noise_below_speech_db = 40.0     # tap am nen thap hon tieng noi it nhat 40 dB
 v3_edge_extend_ms = 300        # mo rong mep tieng noi ra ngoai chung nao khung con >= 5 % dinh (toi da)
+
+# --- S-028: bo kiem an toan ghep cau cho tieng Duc (v5chk-de-longform-v3). Cung tham so S-020d; khong chinh tham so tren bo nay.
+chk_dataset_id = "v5chk-de-longform-v3"
+chk_lang = "de"
+chk_split = "test"                   # phan test cua FLEURS-de (da dung o S-021 de chon ASR; tham so ghep cau chua tung chinh tren de)
+chk_flores_dir = 'E:\LiveTranslateData\public\flores200\flores200_dataset'
+chk_flores_src = "deu_Latn"
+chk_flores_targets = { en = "eng_Latn", vi = "vie_Latn" }
+chk_flores_name = "flores_targets.json"
+chk_min_flores_match = 1.0           # moi cau phai khop FLORES
+chk_licenses = "FLEURS CC-BY-4.0; FLORES-200 CC-BY-SA-4.0"

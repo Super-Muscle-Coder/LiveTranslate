@@ -39,6 +39,18 @@ describe('item 7: the button to the packs', () => {
     expect(screen.getByRole('button', { name: OPEN })).toBeTruthy()
   })
 
+  it('U-022: a Start refused with ERR_PACK_INVALID (a damaged pack): the button appears and goes to Settings, Advanced', async () => {
+    const t = mountPage(<SessionPage />, { settingsEnabled: true, fakes: { start: vi.fn(async () => sys('ERR_PACK_INVALID', 'Gói bị hỏng.')) } })
+    await ready()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: OPEN }))
+    })
+    expect(t.goTo).toHaveBeenCalledWith(PAGE_KEYS.settings, PAGE_SECTIONS.settingsAdvanced)
+  })
+
   it('another refusal, or the settings page being off: no button', async () => {
     mountPage(<SessionPage />, { settingsEnabled: true, fakes: { start: vi.fn(async () => sys('ERR_MIC_BUSY', 'Micro đang bận.')) } })
     await ready()

@@ -16,7 +16,7 @@
 #       Kiểm khói của P-002. Hai chế độ. `app`: LiveTranslate.exe từ thư mục dựng (đường dẫn có dấu cách + tiếng Việt): cửa sổ "Live Translate"
 #       hiện, GET / 200 không token, GET /settings 401, WM_CLOSE thoát mã 0 và không tiến trình nào còn nhắc data_root (cách đo của E-010 Việc 8.3);
 #       engine.exe --mode cli import-pack chạy. `installer`: cài thử tự động với /DIR và /DataRoot trong thư mục tạm có dấu (KHÔNG BAO GIỜ chạy
-#       với tham số mặc định: sẽ ghi vào %LOCALAPPDATA%\LiveTranslate thật), kiểm tệp, bảy gói (EXPECTED_PACKS) đã nạp, lối tắt mở được, cài đè giữ dữ liệu,
+#       với tham số mặc định: sẽ ghi vào %LOCALAPPDATA%\LiveTranslate thật), kiểm tệp, các gói (EXPECTED_PACKS, đọc từ BUILD_INFO cạnh bộ cài) đã nạp, lối tắt mở được, cài đè giữ dữ liệu,
 #       gỡ giữ dữ liệu (/KEEPDATA) và gỡ xóa dữ liệu, liệt kê trước/sau. Từ chối chạy nếu máy đã có bản Live Translate cài thật
 #       (khóa gỡ cài đặt của AppId). Chỉ kết thúc tiến trình do chính script mở; mọi xóa nằm dưới --work có tệp đánh dấu.
 #     written_at: 2026-10-31
@@ -60,7 +60,7 @@ MARKER = ".lt_smoke_root"
 DEFAULT_WORK = Path(r"E:\LiveTranslate_build\p002\run_smoke")
 APP_DIR_NAME = "Thư mục cài thử"
 DATA_DIR_NAME = "dữ liệu thử"
-EXPECTED_PACKS = ("vad-silero", "asr-vi-zipformer", "asr-en-parakeet", "mt-envit5", "asr-ru-vosk", "mt-opus-en-ru", "mt-opus-ru-en")  # bộ gói phát hành 4.0.0 (packs_release_v4)
+EXPECTED_PACKS: tuple[str, ...] = ()  # đặt ở mode_installer từ BUILD_INFO cạnh bộ cài (expected_packs): không viết cứng danh sách gói
 UNINSTALLER_GLOB = "unins*.exe"
 REQUIRED_FILES = ("LiveTranslate.exe", "engine.exe", "THIRD_PARTY_NOTICES.txt", "BUILD_INFO.json", "data_root.txt",
                   "ui/dist/index.html", "_internal/calibration/cal_vi.wav", "_internal/calibration/cal_en.wav")
@@ -321,12 +321,33 @@ def mode_app(args) -> int:
 
 
 # ── chế độ installer ───────────────────────────────────────────────────────────────
+def expected_packs(installer: Path) -> tuple[str, ...]:
+    """pack_id của các gói trong bộ cài, đọc từ <bộ cài>.BUILD_INFO.json cạnh nó (do build_installer.py ghi). Thiếu thì dừng, không đoán."""
+    info_file = installer.with_name(installer.name + ".BUILD_INFO.json")  # build_installer.py ghi <tên>.exe.BUILD_INFO.json
+    if not info_file.is_file():
+        raise SystemExit(f"STOP: {info_file} not found; the expected pack list comes from the installer's BUILD_INFO")
+    packs = json.loads(info_file.read_text(encoding="utf-8")).get("packs")
+    if not packs:
+        raise SystemExit(f"STOP: {info_file} has no 'packs'")
+    return tuple(p["pack_id"] for p in packs)
+
+
+def installer_provenance(setup: Path) -> dict:
+    """Mốc thời gian và băm của tệp bộ cài ngay trước khi chạy (điều tra N4: tệp mới ghi có đang bị quét/khóa không)."""
+    st = setup.stat()
+    now = time.time()
+    return {"setup": str(setup), "bytes": st.st_size, "mtime_age_s": round(now - st.st_mtime, 1), "ctime_age_s": round(now - st.st_ctime, 1)}
+
+
 def run_installer(rep: Report, setup: Path, app_dir: Path, data_root: Path, log_file: Path, label: str) -> float:
     cmd = [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={app_dir}", f"/DataRoot={data_root}", f"/LOG={log_file}"]
+    rep.info[f"provenance[{label}]"] = installer_provenance(setup)
     t = time.perf_counter()
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=INSTALL_TIMEOUT_S)
     secs = time.perf_counter() - t
-    rep.check(f"[{label}] installer exit code 0 ({secs:.0f} s)", r.returncode == 0, [r.returncode, r.stderr[-300:]])
+    ok = rep.check(f"[{label}] installer exit code 0 ({secs:.0f} s)", r.returncode == 0, [r.returncode, r.stderr[-300:]])
+    if not ok:  # giữ đuôi nhật ký Inno của lần hỏng trong kết quả JSON
+        rep.info[f"setup_log_tail[{label}]"] = log_file.read_text(encoding="utf-8", errors="replace")[-4000:] if log_file.is_file() else "(no log file written)"
     return secs
 
 
@@ -414,8 +435,15 @@ def mode_installer(args) -> int:
         raise SystemExit("STOP: Windows only")
     if uninstall_key_exists():
         raise SystemExit("STOP: a real Live Translate install exists for this user (uninstall key present); this smoke would upgrade/remove it")
+    global EXPECTED_PACKS
+    EXPECTED_PACKS = expected_packs(args.installer)
+    stray = processes_mentioning("/SL5=")  # cờ Inno đặt cho tiến trình Setup giai đoạn hai: còn một Setup chạy dở thì hai lần cài giẫm lên nhau (P-009, N4)
+    if stray:
+        raise SystemExit(f"STOP: an Inno Setup process is still running ({stray}); an overlapping install writes into the same folders and leaves "
+                         "extra unins*.exe with empty .dat. Wait for it or end it yourself, then rerun.")
     work = prepare_work(args.work)
     rep = Report()
+    rep.info["expected_packs"] = list(EXPECTED_PACKS)
     app_dir, data_root = work / APP_DIR_NAME / "Live Translate", work / DATA_DIR_NAME / "Live Translate dữ liệu"
     refuse_dirty_dirs([app_dir.parent, data_root.parent, work / "c2", work / "tmp"], work, args.clean_work)
     app_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -449,6 +477,8 @@ def mode_installer(args) -> int:
     rep.check("shortcut passes --data-root (test only)", "--data-root" in info.get("args", ""), info)
     unins, why = find_uninstaller(app_dir)
     rep.check("installed: uninstaller present (unins*.exe, exactly one)", unins is not None, why)
+    rep.check("installed: no empty unins*.dat (an empty one means a Setup was cut off mid-install)", not [p.name for p in app_dir.glob("unins*.dat") if p.stat().st_size == 0],
+              [(p.name, p.stat().st_size) for p in app_dir.glob("unins*.dat")])
     rep.check("setup log written", (work / "setup1.log").is_file())
     rep.info["install_listing_top"] = sorted(p.name for p in app_dir.iterdir())
     rep.info["data_listing_top"] = sorted(p.name for p in data_root.iterdir())

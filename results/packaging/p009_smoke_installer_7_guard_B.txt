@@ -1,0 +1,1 @@
+STOP: an Inno Setup process is still running (['25956 LiveTranslate-Setup-82d0d47-dirty-20261125.tmp']); an overlapping install writes into the same folders and leaves extra unins*.exe with empty .dat. Wait for it or end it yourself, then rerun.

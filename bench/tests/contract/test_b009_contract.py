@@ -13,7 +13,7 @@ from workflows.score_text_eval import entities as ts
 from workflows.score_text_eval import routers as ts_routers
 
 BENCH_DIR = Path(__file__).resolve().parents[2]
-CONTRACT_VERSION = "2.7.0"
+CONTRACT_VERSION = "2.8.0"
 
 
 def toml() -> dict:

@@ -21,7 +21,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only", help="fleurs:<lang>:<dev|test> hoặc l2")
     a = ap.parse_args(argv)
     cfg = v3_config(b.load_config())
-    jobs = [("fleurs", lc, s) for lc in cfg["fleurs_langs"] for s in ("dev", "test")] + [("l2", None, None)]
+    jobs = [("fleurs", lc, s) for lc in cfg["fleurs_langs"] if not lc.get("chk") for s in ("dev", "test")] + [("l2", None, None)]
     for kind, lc, s in jobs:
         tag = "l2" if kind == "l2" else f"fleurs:{lc['lang']}:{s}"
         if a.only and a.only != tag:

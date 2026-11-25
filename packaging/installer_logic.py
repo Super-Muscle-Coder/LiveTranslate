@@ -14,7 +14,7 @@
 # NOTES:
 #   - content: >
 #       Logic thuần của build_installer.py (P-002), tách ra để unittest: (1) quét thư mục gói --packs-dir, đọc manifest.json trong từng
-#       zip, kiểm bộ gói đủ (một vad, asr phủ mọi ngôn ngữ trong REQUIRED_LANGUAGES = vi, en, ru; mt phủ mọi cặp, trực tiếp hoặc qua
+#       zip, kiểm bộ gói đủ (một vad, asr phủ mọi ngôn ngữ trong các ngôn ngữ bắt buộc đọc từ pack_set.toml; mt phủ mọi cặp, trực tiếp hoặc qua
 #       tiếng Anh một lần) và tính SHA-256/cỡ giải nén, KHÔNG đoán tên gói;
 #       (2) sinh generated.inc cho Inno (ISPP) và tính dung lượng cần; (3) sinh THIRD_PARTY_NOTICES từ dữ liệu có cấu trúc (không đoán,
 #       mục không tra được ghi "không tra được"); (4) quy tắc chế độ phát hành. Chỉ thư viện chuẩn, không mạng, không chạy tiến trình.
@@ -27,13 +27,28 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import tomllib
 import zipfile
 from pathlib import Path
 
 NOT_FOUND = "not found"
 # Ranh giới nội dung bộ cài (R5-019): bản 4.0.0 kèm gói cho ba ngôn ngữ này; ru đã chủ dự án chốt kèm sẵn ngày 18/11/2026 (v4 nhóm B).
-REQUIRED_LANGUAGES = ("vi", "en", "ru")
-PIVOT_LANGUAGE = "en"  # luật resolve_route: cặp không có gói trực tiếp thì đi qua tiếng Anh, tối đa một lần
+PACK_SET_CONFIG = Path(__file__).resolve().parent / "pack_set.toml"
+
+
+def load_pack_set_config(path: Path = PACK_SET_CONFIG) -> dict:
+    """Đọc pack_set.toml (ngôn ngữ bắt buộc, ngôn ngữ trung gian, loại gói tùy chọn). Thiếu khóa -> PackSetError, không có giá trị mặc định ngầm."""
+    try:
+        cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise PackSetError(f"cannot read pack set config {path}: {e}") from e
+    for key in ("required_languages", "pivot_language", "optional_kinds"):
+        if key not in cfg:
+            raise PackSetError(f"{path.name}: missing '{key}'")
+    if not cfg["required_languages"] or cfg["pivot_language"] not in cfg["required_languages"]:
+        raise PackSetError(f"{path.name}: required_languages must be non-empty and contain pivot_language")
+    return {"required_languages": tuple(cfg["required_languages"]), "pivot_language": str(cfg["pivot_language"]),
+            "optional_kinds": tuple(cfg["optional_kinds"])}
 MANIFEST_NAME = "manifest.json"
 PACK_FILE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*\.zip$")
 MB = 1024 * 1024
@@ -97,23 +112,33 @@ def read_pack_zip(path: Path) -> dict:
     }
 
 
-def check_pack_coverage(records: list[dict]) -> list[str]:
-    """Danh sách điều thiếu (rỗng = đủ): một vad, asr phủ mọi REQUIRED_LANGUAGES, mọi cặp nguồn/đích tới được trực tiếp hoặc qua tiếng Anh một lần."""
+def check_pack_coverage(records: list[dict], config: dict | None = None) -> list[str]:
+    """Danh sách điều thiếu (rỗng = đủ): một vad, asr phủ mọi ngôn ngữ bắt buộc của pack_set.toml, mọi cặp nguồn/đích tới được trực tiếp hoặc
+    qua ngôn ngữ trung gian một lần. Gói loại tùy chọn (punct) không bắt buộc; nếu có thì phải khai ít nhất một ngôn ngữ và chỉ khai ngôn ngữ có asr."""
+    cfg = config or load_pack_set_config()
+    required, pivot = cfg["required_languages"], cfg["pivot_language"]
     problems: list[str] = []
     if not any(r["kind"] == "vad" for r in records):
         problems.append("no 'vad' pack")
     asr_langs = {lang for r in records if r["kind"] == "asr" for lang in r["languages"]}
-    for lang in REQUIRED_LANGUAGES:
+    for lang in required:
         if lang not in asr_langs:
             problems.append(f"no 'asr' pack for language '{lang}'")
     directions = {d for r in records if r["kind"] == "mt" for d in r["directions"]}
-    for a in REQUIRED_LANGUAGES:
-        for b in REQUIRED_LANGUAGES:
+    for a in required:
+        for b in required:
             if a == b or (a, b) in directions:
                 continue
-            if (a, PIVOT_LANGUAGE) in directions and (PIVOT_LANGUAGE, b) in directions:
+            if (a, pivot) in directions and (pivot, b) in directions:
                 continue  # đi qua tiếng Anh một lần
-            problems.append(f"no 'mt' route for direction {a}->{b} (direct or through '{PIVOT_LANGUAGE}')")
+            problems.append(f"no 'mt' route for direction {a}->{b} (direct or through '{pivot}')")
+    for r in records:
+        if r["kind"] in cfg["optional_kinds"]:
+            if not r["languages"]:
+                problems.append(f"{r['file']}: optional '{r['kind']}' pack declares no language")
+            uncovered = [lang for lang in r["languages"] if lang not in asr_langs]
+            if uncovered:
+                problems.append(f"{r['file']}: optional '{r['kind']}' pack declares {uncovered} but no 'asr' pack covers them")
     seen: dict[str, str] = {}
     for r in records:
         if r["pack_id"] in seen:
@@ -122,7 +147,7 @@ def check_pack_coverage(records: list[dict]) -> list[str]:
     return problems
 
 
-def scan_packs_dir(packs_dir: Path) -> list[dict]:
+def scan_packs_dir(packs_dir: Path, config: dict | None = None) -> list[dict]:
     """Quét *.zip trong packs_dir, đọc manifest từng zip, kiểm bộ đủ, thêm SHA-256. Thiếu hoặc hỏng -> PackSetError."""
     if not packs_dir.is_dir():
         raise PackSetError(f"packs dir not found: {packs_dir}")
@@ -134,7 +159,7 @@ def scan_packs_dir(packs_dir: Path) -> list[dict]:
         if not PACK_FILE_RE.match(p.name):
             raise PackSetError(f"unexpected pack file name: {p.name}")
         records.append(read_pack_zip(p))
-    problems = check_pack_coverage(records)
+    problems = check_pack_coverage(records, config)
     if problems:
         raise PackSetError("pack set incomplete: " + "; ".join(problems))
     for r in records:

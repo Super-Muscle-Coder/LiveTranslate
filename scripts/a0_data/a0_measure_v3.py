@@ -61,7 +61,7 @@ def boundary_silences_ms(x: np.ndarray, sr: int, bounds: list[dict], cfg: dict) 
 
 
 def measure_set(dataset_id: str, cfg: dict) -> dict:
-    if not re.fullmatch(r"v5(dev|test)-[a-z0-9-]+-v3", dataset_id):
+    if not re.fullmatch(r"v5(dev|test|chk)-[a-z0-9-]+-v3", dataset_id):
         raise SystemExit("STOP: only v5*-v3 sets")
     root = Path(cfg["datasets_root"]) / dataset_id
     bds = load_boundaries(root / cfg["answer_name"])
