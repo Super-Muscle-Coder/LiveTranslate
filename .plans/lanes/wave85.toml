@@ -1,0 +1,19 @@
+# Wave 85 (local, one lane): U-020 (lapis selected fill, nav header alignment, themed slider, auto pack verify on connect). Contract 2.8.0. Written 25/11/2026.
+# Open after U-019B is committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave85.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-020]
+title = "U-020: lapis selected fill (#3164a3 light, #2f6db5 dark), nav header row + 30% toggles + separator, token slider, auto pack verify once on connect"
+allow = ["ui/**", "results/ui/u020_*", "results/ui/u020_*/**"]
