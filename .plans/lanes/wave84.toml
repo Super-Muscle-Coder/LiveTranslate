@@ -1,0 +1,19 @@
+# Wave 84 (local, one lane): U-019 phase B (apply two-mode theme to ui; ui contract pins 2.8.0). Contract 2.8.0. Written 25/11/2026.
+# Open after wave83 is committed and results/ui/u019_final_tokens.txt exists.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave84.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-019B]
+title = "U-019B: two-mode tokens, ui_theme setting via manage_settings, subtitle_theme round-trip, 3 unthemed components, contrast/dE tests, ui pins 2.8.0"
+allow = ["ui/**", "results/ui/u019b_*", "results/ui/u019b_*/**"]
