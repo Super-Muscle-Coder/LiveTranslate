@@ -1,0 +1,96 @@
+U-019 final tokens (owner accepted round 3, 25/11/2026). Generated from results/ui/u019_tuner/index.html (Export). Both modes, 4 brand colours only: no gold, no language bar.
+Phase B writes these into tokens.css and the component CSS. Dark = U-017 final with navy accent; light approved. Light-mode language colours = round 3. Dark language colours unchanged.
+Link with the values (open relative to the repo root; the #v= part is the full parameter set):
+results/ui/u019_tuner/index.html#mode=light&v=%7B%22dark%22%3A%7B%22sL%22%3A0.15%2C%22sC%22%3A0.006%2C%22sH%22%3A70%2C%22ivL%22%3A0.955%2C%22ivC%22%3A0.018%2C%22ivH%22%3A92%2C%22nH%22%3A258%2C%22nC%22%3A0.034%2C%22n%22%3A4%2C%22st%22%3A0.205%2C%22gap%22%3A0.034%2C%22nvL%22%3A0.36%2C%22nvC%22%3A0.105%2C%22aL%22%3A0.78%2C%22aC%22%3A0.095%2C%22aH%22%3A255%2C%22mu%22%3A0.84%2C%22di%22%3A0.62%2C%22coreL%22%3A0.4%2C%22coreC%22%3A0.062%2C%22lr%22%3A0.95%2C%22lx%22%3A54%2C%22ly%22%3A-8%2C%22top%22%3A0.3%2C%22bor%22%3A0.13%2C%22rul%22%3A0%2C%22ctl%22%3A0.4%2C%22prog%22%3A0.66%2C%22rim%22%3A0.6%2C%22shd%22%3A0.8%2C%22edg%22%3A0.8%2C%22sbL%22%3A0.19%2C%22sbC%22%3A0.04%2C%22sbG%22%3A0.02%2C%22stC%22%3A0.05%2C%22erC%22%3A0.075%2C%22stL%22%3A0.78%2C%22lL%22%3A0.91%2C%22lC%22%3A0.1%2C%22h0%22%3A52%2C%22h1%22%3A172%2C%22h2%22%3A335%2C%22h3%22%3A110%7D%2C%22light%22%3A%7B%22pL%22%3A0.955%2C%22pC%22%3A0.014%2C%22pH%22%3A92%2C%22cL%22%3A0.992%2C%22cr%22%3A0.8%2C%22lx%22%3A6%2C%22ly%22%3A-6%2C%22cC%22%3A0.006%2C%22fst%22%3A0.02%2C%22gap%22%3A0.011%2C%22n%22%3A4%2C%22navD%22%3A0.022%2C%22inkL%22%3A0.27%2C%22inkC%22%3A0.05%2C%22inkH%22%3A258%2C%22lapL%22%3A0.5%2C%22lapC%22%3A0.115%2C%22lapH%22%3A255%2C%22edg%22%3A0%2C%22mu%22%3A0.8%2C%22di%22%3A0.7%2C%22top%22%3A0.9%2C%22bor%22%3A0.15%2C%22rul%22%3A0.1%2C%22ctl%22%3A0.56%2C%22prog%22%3A0.55%2C%22shd%22%3A0.8%2C%22sbL%22%3A0.988%2C%22sbC%22%3A0.004%2C%22sbG%22%3A0.012%2C%22stC%22%3A0.1%2C%22erC%22%3A0.14%2C%22stL%22%3A0.47%2C%22lL%22%3A0.385%2C%22lC%22%3A0.12%2C%22lL0%22%3A0.546%2C%22lC0%22%3A0.226%2C%22lL1%22%3A0.511%2C%22lC1%22%3A0.158%2C%22lL2%22%3A0.542%2C%22lC2%22%3A0.288%2C%22lL3%22%3A0.416%2C%22lC3%22%3A0.105%2C%22h0%22%3A349.8%2C%22h1%22%3A145.2%2C%22h2%22%3A298.6%2C%22h3%22%3A53.5%7D%7D
+
+/* U-019 A tuner export.  Active mode in the tuner: dark. */
+[data-theme='dark'] {
+  --color-surface: #0d0b09; /* smoke black page, gaps */
+  --color-surface-nav: #111b2b;
+  --color-surface-card: #151f2f; /* frame: cards, panel */
+  --color-surface-panel: #151f2f;
+  --color-surface-raised: #151f2f;
+  --color-surface-list: #151f2f;
+  --color-surface-input: #1d2838;
+  --color-surface-selected: #1d2838;
+  --color-surface-control: #253041;
+  --color-surface-frame-hi: #1c2534; /* NEW: top tone of the frame gradient */
+  --color-text: #f4f0e3;
+  --color-text-strong: #fcfbf7;
+  --color-text-muted: #d2d0c8;
+  --color-text-dim: #a2a4a2;
+  --color-accent: #153b73; /* navy fill (selected item, primary button, switch on) */
+  --color-accent-text: #8ebaf4; /* lapis, light version */
+  --color-on-accent: #fcfbf7;
+  --color-focus: #ddd9cd;
+  --color-accent-edge: rgb(142 186 244 / 0.8); /* NEW: ring around accent fills */
+  --color-border: rgb(244 240 227 / 0.13); /* frame border */
+  --color-line-rule: rgb(244 240 227 / 0);
+  --color-line-control: rgb(244 240 227 / 0.4); /* control outline */
+  --color-line-progress: rgb(244 240 227 / 0.66);
+  --color-edge-highlight: rgb(244 240 227 / 0.3); /* NEW: top-edge inset highlight */
+  --color-page-light-core: #324869; /* NEW: core of the page light (brightest point) */
+  --color-page-light-mid: #202a39;
+  --light-position: 54% -8%; --light-radius: 95% 109%; --rim-alpha: 0.6;
+  --color-text-info: #a4b9d8; /* NEW status colours */
+  --color-text-ok: #9fc1aa;
+  --color-text-warning: #cbb394;
+  --color-text-danger: #e4a59f;
+  --color-subtitle-top: #0c182a; /* NEW: subtitle frame, top tone */
+  --color-subtitle-bottom: #081425; /* subtitle frame, bottom tone */
+  --color-subtitle-text: #fcfbf7;
+  --color-subtitle-muted: #c5c4bd;
+  --color-subtitle-bar: #153b73; /* bar at the head of the frame */
+  --color-lang-0: #ffd8c2; /* vi */
+  --color-lang-1: #99f7da; /* en */
+  --color-lang-2: #fed2f3; /* ru */
+  --color-lang-3: #e5e899; /* de (fourth language only) */
+  --shadow-frame: 0 1px 1px rgb(0 0 0 / 0.280), 0 4px 8px -2px rgb(0 0 0 / 0.240), 0 14px 28px -8px rgb(0 0 0 / 0.280); /* directional per block in the tuner */
+}
+
+[data-theme='light'] {
+  --color-surface: #f3f0e6; /* ivory page (darkest point) */
+  --color-surface-nav: #ece9de;
+  --color-surface-card: #faf7ec; /* frame: cards, panel */
+  --color-surface-panel: #faf7ec;
+  --color-surface-raised: #faf7ec;
+  --color-surface-list: #faf7ec;
+  --color-surface-input: #fdfaf3;
+  --color-surface-selected: #fdfaf3;
+  --color-surface-control: #fffefb;
+  --color-surface-frame-hi: #faf7ec; /* NEW: top tone of the frame gradient */
+  --color-text: #16273f;
+  --color-text-strong: #07162c;
+  --color-text-muted: #445163;
+  --color-text-dim: #5b6675;
+  --color-accent: #3164a3; /* lapis fill */
+  --color-accent-text: #3164a3; /* lapis */
+  --color-on-accent: #fffcf4;
+  --color-focus: #3164a3;
+  --color-accent-edge: rgb(0 0 20 / 0); /* NEW: ring around accent fills */
+  --color-border: rgb(22 39 63 / 0.15); /* frame border */
+  --color-line-rule: rgb(22 39 63 / 0.1);
+  --color-line-control: rgb(22 39 63 / 0.56); /* control outline */
+  --color-line-progress: rgb(22 39 63 / 0.55);
+  --color-edge-highlight: rgb(255 255 255 / 0.9); /* NEW: top-edge inset highlight */
+  --color-page-light-core: #fefcf8; /* NEW: brightest ivory, top-left corner */
+  --color-page-light-mid: #f9f6ef;
+  --light-position: 6% -6%; --light-radius: 80% 92%;
+  --color-text-info: #315c92; /* NEW status colours */
+  --color-text-ok: #1f6b41;
+  --color-text-warning: #79520f;
+  --color-text-danger: #9a3130;
+  --color-subtitle-top: #ffffff; /* NEW: subtitle frame, top tone */
+  --color-subtitle-bottom: #fcfbf8; /* subtitle frame, bottom tone */
+  --color-subtitle-text: #07162c;
+  --color-subtitle-muted: #445164;
+  --color-subtitle-bar: #3164a3; /* bar at the head of the frame */
+  --color-lang-0: #c60583; /* vi */
+  --color-lang-1: #057c22; /* en */
+  --color-lang-2: #8c0afa; /* ru */
+  --color-lang-3: #763800; /* de (fourth language only) */
+  --shadow-frame: 0 1px 1px rgb(22 39 63 / 0.056), 0 4px 10px -2px rgb(22 39 63 / 0.072), 0 16px 34px -10px rgb(22 39 63 / 0.112);
+}
+
+/* raw parameters (paste into the tuner link as #v=<json>): */
+/* {"dark":{"sL":0.15,"sC":0.006,"sH":70,"ivL":0.955,"ivC":0.018,"ivH":92,"nH":258,"nC":0.034,"n":4,"st":0.205,"gap":0.034,"nvL":0.36,"nvC":0.105,"aL":0.78,"aC":0.095,"aH":255,"mu":0.84,"di":0.62,"coreL":0.4,"coreC":0.062,"lr":0.95,"lx":54,"ly":-8,"top":0.3,"bor":0.13,"rul":0,"ctl":0.4,"prog":0.66,"rim":0.6,"shd":0.8,"edg":0.8,"sbL":0.19,"sbC":0.04,"sbG":0.02,"stC":0.05,"erC":0.075,"stL":0.78,"lL":0.91,"lC":0.1,"h0":52,"h1":172,"h2":335,"h3":110},"light":{"pL":0.955,"pC":0.014,"pH":92,"cL":0.992,"cr":0.8,"lx":6,"ly":-6,"cC":0.006,"fst":0.02,"gap":0.011,"n":4,"navD":0.022,"inkL":0.27,"inkC":0.05,"inkH":258,"lapL":0.5,"lapC":0.115,"lapH":255,"edg":0,"mu":0.8,"di":0.7,"top":0.9,"bor":0.15,"rul":0.1,"ctl":0.56,"prog":0.55,"shd":0.8,"sbL":0.988,"sbC":0.004,"sbG":0.012,"stC":0.1,"erC":0.14,"stL":0.47,"lL":0.385,"lC":0.12,"lL0":0.546,"lC0":0.226,"lL1":0.511,"lC1":0.158,"lL2":0.542,"lC2":0.288,"lL3":0.416,"lC3":0.105,"h0":349.8,"h1":145.2,"h2":298.6,"h3":53.5}} */

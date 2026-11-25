@@ -131,12 +131,6 @@ body.shot .pv .shell { min-height: 100vh; }
 .pv .st.chipx { display: inline-flex; padding: 1px 10px 1px 12px; font-weight: 700; font-size: 13px; gap: 6px; }
 .pv .st.chipx .ic { width: 14px; height: 14px; }
 .pv .btn.st { min-height: 44px; padding: 8px 20px 8px 20px; font-weight: 600; font-size: 15px; display: inline-flex; }
-/* gold-detail test: only very thin things (selected item rule, large frame corners). Off by default. */
-.pv[data-gold=on] .item.active::after { content: ""; position: absolute; left: -9px; top: 9px; bottom: 9px; width: 2px; border-radius: 1px; background: var(--c-gold); }
-.pv[data-gold=on] .panel::before, .pv[data-gold=on] .card::before, .pv[data-gold=on] .stage::before { content: ""; position: absolute; left: 6px; top: 6px; width: 14px; height: 14px; border-left: 1px solid var(--c-gold); border-top: 1px solid var(--c-gold); pointer-events: none; z-index: 2; }
-.pv[data-gold=on] .panel::after, .pv[data-gold=on] .card::after, .pv[data-gold=on] .stage::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 14px; height: 14px; border-right: 1px solid var(--c-gold); border-bottom: 1px solid var(--c-gold); pointer-events: none; z-index: 2; }
-.pv[data-gold=on] .stage { position: relative; }
-.pv[data-gold=on] .seg .on::after { content: none; }
 </style>
 </head>
 <body>
@@ -146,15 +140,13 @@ body.shot .pv .shell { min-height: 100vh; }
     <p class="n">Smoke black, ivory, navy, lapis. Static page, offline, nothing stored. Dark starts from the U-017 final values with a navy accent; light starts from an ivory page, lapis accent, navy ink. Tune each mode on its own, then press <b>Export</b>.</p>
     <div class="modes" id="modes"><button data-m="dark">Dark</button><button data-m="light">Light</button></div>
     <div class="sw4" id="sw4"></div>
-    <button id="gold">Gold details: off</button>
-    <p class="n">Gold (not one of the four): a 2px rule on the selected sidebar item and a thin corner bracket on large frames.</p>
     <div id="groups"></div>
     <h2>Share</h2><button id="copyLink">Show link with values</button>
     <p class="n" id="linkOut" style="word-break:break-all"></p>
   </aside>
   <main class="right">
     <div class="tabs"><button data-s="session" class="on">Session &middot; 3 lanes</button><button data-s="open">Open session</button><button data-s="settings">Settings</button><button data-s="packs">Language packs</button></div>
-    <div class="pv" id="pv" data-screen="session" data-gold="off">
+    <div class="pv" id="pv" data-screen="session">
       <div class="shell">
         <div class="nav"><h1>Live Translate</h1><div class="item active"><i></i>Open session</div><div class="item"><i></i>Settings</div></div>
         <div class="main">
@@ -244,6 +236,8 @@ body.shot .pv .shell { min-height: 100vh; }
     return [Math.round(255 * L), Math.round(255 * L), Math.round(255 * L)];
   }
   const oklabL = c => { const [r, g, b] = c.map(v => toLin(v / 255)); return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); };
+  const oklab = c => { const [r, g, b] = c.map(v => toLin(v / 255)); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]; };
+  const dE = (a, b) => { const x = oklab(a), y = oklab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
   const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
   const lumOf = c => { const [r, g, b] = c.map(v => toLin(v / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { let x = lumOf(a), y = lumOf(b); if (x < y) [x, y] = [y, x]; return (x + 0.05) / (y + 0.05); };
@@ -276,11 +270,10 @@ body.shot .pv .shell { min-height: 100vh; }
       top: 0.90, bor: 0.15, rul: 0.10, ctl: 0.56, prog: 0.55, shd: 0.8,
       sbL: 0.988, sbC: 0.004, sbG: 0.012,                // subtitle frame: near white
       stC: 0.10, erC: 0.14, stL: 0.47,
-      lL: 0.385, lC: 0.12, h0: 48, h1: 170, h2: 335, h3: 110
+      lL: 0.385, lC: 0.12, lL0: 0.546, lC0: 0.226, lL1: 0.511, lC1: 0.158, lL2: 0.542, lC2: 0.288, lL3: 0.416, lC3: 0.105, h0: 349.8, h1: 145.2, h2: 298.6, h3: 53.5
     }
   };
-  const GOLD = { dark: [0.80, 0.105, 88], light: [0.74, 0.125, 85] };
-  const SPEC = {
+    const SPEC = {
     dark: [
       ['Smoke black (page, gaps)', [['sL', 'Lightness L', 0.08, 0.26, 0.005], ['sC', 'Chroma', 0, 0.03, 0.001], ['sH', 'Hue', 0, 360, 1]]],
       ['Ivory (text, lines)', [['ivL', 'Lightness L', 0.85, 0.99, 0.005], ['ivC', 'Chroma', 0, 0.05, 0.001], ['ivH', 'Hue', 0, 360, 1], ['mu', 'Muted text: share of text', 0.6, 0.95, 0.01], ['di', 'Dim text: share of text', 0.4, 0.85, 0.01]]],
@@ -301,11 +294,11 @@ body.shot .pv .shell { min-height: 100vh; }
       ['Lines and shadows (navy)', [['top', 'Top-edge highlight alpha (white)', 0, 1, 0.01], ['bor', 'Frame border alpha', 0, 0.4, 0.005], ['rul', 'Rule alpha (headers, titles)', 0, 0.3, 0.005], ['ctl', 'Control outline alpha', 0.1, 0.9, 0.01], ['prog', 'Progress track outline alpha', 0.2, 0.9, 0.01], ['shd', 'Shadow strength (navy-tinted)', 0, 1.5, 0.01]]],
       ['Subtitle frame (near white, ink text, lapis bar)', [['sbL', 'Bottom tone L', 0.94, 1, 0.001], ['sbC', 'Chroma', 0, 0.03, 0.001], ['sbG', 'Top tone extra L', -0.03, 0.03, 0.001]]],
       ['Status colours', [['stC', 'Chroma: info, success, warning', 0, 0.2, 0.002], ['erC', 'Chroma: error', 0, 0.22, 0.002], ['stL', 'Lightness L', 0.3, 0.65, 0.005]]],
-      ['Language colours (shared lightness and chroma)', [['lL', 'Lightness L', 0.25, 0.65, 0.005], ['lC', 'Chroma', 0.03, 0.2, 0.002], ['h0', 'Hue vi', 0, 360, 1], ['h1', 'Hue en', 0, 360, 1], ['h2', 'Hue ru', 0, 360, 1], ['h3', 'Hue de', 0, 360, 1]]]
+      ['Language colours (hue-separated; one hue family each)', [['h0', 'Hue vi (magenta-rose)', 0, 360, 1], ['lL0', 'vi lightness L', 0.25, 0.65, 0.005], ['lC0', 'vi chroma', 0.03, 0.32, 0.002], ['h1', 'Hue en (deep green)', 0, 360, 1], ['lL1', 'en lightness L', 0.25, 0.65, 0.005], ['lC1', 'en chroma', 0.03, 0.32, 0.002], ['h2', 'Hue ru (violet)', 0, 360, 1], ['lL2', 'ru lightness L', 0.25, 0.65, 0.005], ['lC2', 'ru chroma', 0.03, 0.32, 0.002], ['h3', 'Hue de (amber-brown)', 0, 360, 1], ['lL3', 'de lightness L', 0.25, 0.7, 0.005], ['lC3', 'de chroma', 0.03, 0.32, 0.002]]]
     ]
   };
   const LANGS = ['vi', 'en', 'ru', 'de'];
-  let mode = 'dark', gold = false;
+  let mode = 'dark';
   const V = { dark: { ...DEF.dark }, light: { ...DEF.light } };
 
   // ---------- derive tokens for a mode ----------
@@ -354,8 +347,7 @@ body.shot .pv .shell { min-height: 100vh; }
     }
     t.st = {};
     for (const k of ['info', 'ok', 'warn', 'err']) t.st[k] = oklchToRgb(v.stL, k === 'err' ? v.erC : v.stC, hue[k]);
-    t.lang = [v.h0, v.h1, v.h2, v.h3].map(h => oklchToRgb(v.lL, v.lC, h));
-    t.gold = oklchToRgb(...GOLD[m]);
+    t.lang = [v.h0, v.h1, v.h2, v.h3].map((h, i) => oklchToRgb(v['lL' + i] ?? v.lL, v['lC' + i] ?? v.lC, h));
     return t;
   }
   const eff = (t, a, under) => mix(under, t.LC, a);
@@ -382,10 +374,9 @@ body.shot .pv .shell { min-height: 100vh; }
   function render() {
     for (const k in inputs) { inputs[k].value = V[mode][k]; document.getElementById('o-' + k).textContent = fmt(k, V[mode][k]); }
     document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-    document.getElementById('gold').textContent = 'Gold details: ' + (gold ? 'on' : 'off'); document.getElementById('gold').classList.toggle('on', gold);
     const T = { dark: derive('dark', V.dark), light: derive('light', V.light) }, t = T[mode], v = V[mode];
     const pv = document.getElementById('pv'), s = pv.style, set = (k, x) => s.setProperty(k, x);
-    pv.dataset.mode = mode; pv.dataset.gold = gold ? 'on' : 'off';
+    pv.dataset.mode = mode; 
     pv.style.colorScheme = mode;
     const LA = (a) => rgba(t.LC, a);
     set('--c-page', hex(t.page)); set('--c-nav', hex(t.nav)); set('--c-nav-top', hex(t.navTop)); set('--c-frame', hex(t.frame)); set('--c-frame-hi', hex(t.hi));
@@ -397,7 +388,6 @@ body.shot .pv .shell { min-height: 100vh; }
     set('--line-top', rgba(t.edgeC, t.edgeA)); set('--line-top-v', rgba(t.edgeC, t.edgeA * 0.6));
     set('--line-border', LA(v.bor)); set('--line-rule', LA(v.rul)); set('--line-control', LA(v.ctl)); set('--line-progress', LA(v.prog));
     set('--c-sub-hi', hex(t.subHi)); set('--c-sub-lo', hex(t.subLo)); set('--c-sub-text', hex(t.subText)); set('--c-sub-strong', hex(t.subStrong)); set('--c-sub-muted', hex(t.subMuted));
-    set('--c-gold', hex(t.gold));
     for (const k of ['info', 'ok', 'warn', 'err']) set('--st-' + k, hex(t.st[k]));
     t.lang.forEach((c, i) => set('--lang-' + i, hex(c)));
     const q = v.shd, SR = t.shadowRGB;
@@ -455,21 +445,23 @@ body.shot .pv .shell { min-height: 100vh; }
       ['subtitle: accent bar (with edge ring) vs subtitle frame (UI)', m === 'dark' ? t.accentEdge : t.accent, S, 3],
       ...LANGS.flatMap((n, i) => [[`language ${n} on subtitle frame`, t.lang[i], S, 4.5]]),
       ...LANGS.map((n, i) => [`language ${n} on page (lane chip)`, t.lang[i], P, 4.5]),
-      ...LANGS.map((n, i) => [`language ${n}: lightness gap to lapis (OKLab dL)`, t.lang[i], t.lapis, 0.10, 'dl']),
-      ...LANGS.map((n, i) => [`language ${n}: lightness gap to navy (OKLab dL)`, t.lang[i], t.ink, 0.10, 'dl']),
-      ['gold detail vs page (decor only, no requirement)', t.gold, P, null], ['gold detail vs frame (decor only)', t.gold, t.frame, null]
+      ...LANGS.map((n, i) => [`language ${n}: lightness gap to lapis (OKLab dL${m === 'light' ? '; constraint dropped in light' : ''})`, t.lang[i], t.lapis, m === 'light' ? null : 0.10, 'dl']),
+      ...LANGS.map((n, i) => [`language ${n}: lightness gap to navy (OKLab dL${m === 'light' ? '; constraint dropped in light' : ''})`, t.lang[i], t.ink, m === 'light' ? null : 0.10, 'dl']),
+      ...LANGS.flatMap((n, i) => LANGS.slice(i + 1).map((n2, j) => [`language ${n} vs ${n2}: OKLab dE`, t.lang[i], t.lang[i + 1 + j], m === 'light' ? 0.10 : null, 'de']))
     ];
     const bgs = { PAGE: [['darkest', t.pageLo], ['brightest', t.pageHi]], SUB: [['top', t.subHi], ['bottom', t.subLo]] };
     const ex = rows.flatMap(r => typeof r[2] === 'string' ? bgs[r[2]].map(([w, c]) => [`${r[0]} [${r[2] === 'PAGE' ? 'page ' : 'frame '}${w}]`, r[1], c, r[3], r[4]]) : [r]);
     const tb = document.getElementById('ct-' + m); let fails = 0;
     tb.innerHTML = '<tr><th></th><th>Pair</th><th>fg / bg</th><th>val</th><th>need</th><th></th></tr>' + ex.map(([n, a, b, need, kind]) => {
-      const val = kind === 'dl' ? Math.abs(oklabL(a) - oklabL(b)) : ratio(a, b), pass = need == null ? null : val >= need;
+      const val = kind === 'dl' ? Math.abs(oklabL(a) - oklabL(b)) : kind === 'de' ? dE(a, b) : ratio(a, b), pass = need == null ? null : val >= need;
       if (pass === false) fails++;
-      return `<tr><td class="sw"><i style="background:${hex(a)}"></i></td><td>${n}</td><td>${hex(a)} / ${hex(b)}</td><td>${val.toFixed(kind === 'dl' ? 3 : 2)}</td><td>${need == null ? 'info' : need}</td><td class="${pass == null ? 'inf' : pass ? 'good' : 'bad'}">${pass == null ? 'info' : pass ? 'PASS' : 'FAIL'}</td></tr>`;
+      return `<tr><td class="sw"><i style="background:${hex(a)}"></i></td><td>${n}</td><td>${hex(a)} / ${hex(b)}</td><td>${val.toFixed(kind ? 3 : 2)}</td><td>${need == null ? 'info' : need}</td><td class="${pass == null ? 'inf' : pass ? 'good' : 'bad'}">${pass == null ? 'info' : pass ? 'PASS' : 'FAIL'}</td></tr>`;
     }).join('');
     document.getElementById('sum-' + m).innerHTML = fails ? `<b style="color:#ff8a8a">${fails} failing row(s)</b>` : '<span class="good" style="color:#7fd9a4">all rows pass</span>';
     const steps = [['page-sidebar', t.page, t.nav], ['sidebar-frame', t.nav, t.frame], ['frame-card', t.frame, t.card], ['card-raised', t.card, t.ctrl]].map(([n, a, b]) => `${n} ${ratio(a, b).toFixed(2)}`).join(' · ');
     document.getElementById('sum-' + m).innerHTML += ` &nbsp;<span style="color:#9ba0a8">Surface steps: ${steps}</span>`;
+    let mn = 9, pr = ''; LANGS.forEach((n, i) => LANGS.slice(i + 1).forEach((n2, j) => { const d = dE(t.lang[i], t.lang[i + 1 + j]); if (d < mn) { mn = d; pr = n + '/' + n2; } }));
+    document.getElementById('sum-' + m).innerHTML += ` &nbsp;<b>Min language dE ${mn.toFixed(3)} (${pr})</b>`;
     return ex;
   }
   function langTable(T) {
@@ -500,25 +492,22 @@ body.shot .pv .shell { min-height: 100vh; }
         L('--color-subtitle-top', t.subHi, 'NEW: subtitle frame, top tone'), L('--color-subtitle-bottom', t.subLo, 'subtitle frame, bottom tone'), L('--color-subtitle-text', t.subStrong), L('--color-subtitle-muted', t.subMuted), L('--color-subtitle-bar', t.accent, 'bar at the head of the frame'),
         ...LANGS.map((n, i) => L('--color-lang-' + i, t.lang[i], n + (i === 3 ? ' (fourth language only)' : ''))),
         m === 'dark' ? `  --shadow-frame: 0 1px 1px rgb(0 0 0 / ${(0.35 * q).toFixed(3)}), 0 4px 8px -2px rgb(0 0 0 / ${(0.3 * q).toFixed(3)}), 0 14px 28px -8px rgb(0 0 0 / ${(0.35 * q).toFixed(3)}); /* directional per block in the tuner */`
-          : `  --shadow-frame: 0 1px 1px ${rgba(t.shadowRGB, 0.07 * q)}, 0 4px 10px -2px ${rgba(t.shadowRGB, 0.09 * q)}, 0 16px 34px -10px ${rgba(t.shadowRGB, 0.14 * q)};`,
-        L('--color-gold', t.gold, 'NEW, optional (gold details ' + (gold ? 'ON' : 'OFF') + ')')
+          : `  --shadow-frame: 0 1px 1px ${rgba(t.shadowRGB, 0.07 * q)}, 0 4px 10px -2px ${rgba(t.shadowRGB, 0.09 * q)}, 0 16px 34px -10px ${rgba(t.shadowRGB, 0.14 * q)};`
       ];
       return `[data-theme='${m}'] {\n${base.join('\n')}\n}`;
     };
-    document.getElementById('out').value = `/* U-019 A tuner export. Gold details: ${gold ? 'on' : 'off'}. Active mode in the tuner: ${mode}. */\n${block('dark')}\n\n${block('light')}\n\n/* raw parameters (paste into the tuner link as #v=<json>): */\n/* ${JSON.stringify({ dark: V.dark, light: V.light, gold })} */\n`;
+    document.getElementById('out').value = `/* U-019 A tuner export.  Active mode in the tuner: ${mode}. */\n${block('dark')}\n\n${block('light')}\n\n/* raw parameters (paste into the tuner link as #v=<json>): */\n/* ${JSON.stringify({ dark: V.dark, light: V.light })} */\n`;
   }
 
   // ---------- tabs, link, hash ----------
   const setScreen = s => { document.getElementById('pv').dataset.screen = s; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.s === s)); applyBlocks(); };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setScreen(b.dataset.s));
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { mode = b.dataset.m; buildControls(); render(); });
-  document.getElementById('gold').onclick = () => { gold = !gold; render(); };
-  document.getElementById('exportBtn').onclick = () => { render(); const o = document.getElementById('out'); o.focus(); o.select(); };
-  document.getElementById('copyLink').onclick = () => { document.getElementById('linkOut').textContent = location.href.split('#')[0] + '#mode=' + mode + '&v=' + encodeURIComponent(JSON.stringify({ dark: V.dark, light: V.light, gold })); };
+    document.getElementById('exportBtn').onclick = () => { render(); const o = document.getElementById('out'); o.focus(); o.select(); };
+  document.getElementById('copyLink').onclick = () => { document.getElementById('linkOut').textContent = location.href.split('#')[0] + '#mode=' + mode + '&v=' + encodeURIComponent(JSON.stringify({ dark: V.dark, light: V.light })); };
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('v')) { try { const j = JSON.parse(h.get('v')); Object.assign(V.dark, j.dark || {}); Object.assign(V.light, j.light || {}); if (j.gold) gold = true; } catch (e) { } }
+  if (h.get('v')) { try { const j = JSON.parse(h.get('v')); Object.assign(V.dark, j.dark || {}); Object.assign(V.light, j.light || {}); } catch (e) { } }
   if (h.get('mode') === 'light' || h.get('mode') === 'dark') mode = h.get('mode');
-  if (h.get('gold') === '1') gold = true;
   if (h.get('shot')) document.body.classList.add('shot');
   buildControls(); render();
   if (h.get('screen')) setScreen(h.get('screen'));
