@@ -1,0 +1,19 @@
+# Wave 86 (local, one lane): U-021 (fold-row flash on session start; nav separator vs collapse-button hover). Contract 2.8.0. Written 25/11/2026.
+# Open after U-020 is committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave86.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-021]
+title = "U-021: hold fold rows at opacity 0 until the fold collapses (use_block_morph); nav separator below collapse-button hover"
+allow = ["ui/**", "results/ui/u021_*", "results/ui/u021_*/**"]
