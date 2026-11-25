@@ -1,0 +1,31 @@
+# Wave 87 (local, four lanes): B-021 (bench pins 2.8.0, test_installed_packs from data) + U-022 (packs button, Space test x20) + P-009 (packaging prep for 5.0.0) + S-028 (German check set). Contract 2.8.0. Written 25/11/2026.
+# Open after U-021 is committed. No quiet machine needed (U-022 runs its x20 loop when no build is running).
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave87.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-021]
+title = "B-021: bench contract pins 2.8.0; test_installed_packs reads expected packs from data"
+allow = ["bench/**", "results/bench/b021_*", "results/bench/b021_*/**"]
+
+[lanes.U-022]
+title = "U-022: session-page packs button (show + go to Settings > Advanced, or text hint); u007b_listen Space test x20"
+allow = ["ui/**", "results/ui/u022_*", "results/ui/u022_*/**"]
+
+[lanes.P-009]
+title = "P-009: release always rebuilds ui/dist; packs_release_v5; required languages from config (+de); nodeps install; notices; trial installer + smoke x5 for first-install failure"
+allow = ["packaging/**", "results/packaging/p009_*", "results/packaging/p009_*/**"]
+
+[lanes.S-028]
+title = "S-028: build v5chk-de-longform-v3 from local FLEURS de_de test with the S-020d pipeline; FLORES eng/vie in the answer key"
+allow = ["scripts/a0_data/**", "results/survey/s028_*", "results/survey/s028_*/**"]
