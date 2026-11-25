@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { ChangeEvent, KeyboardEvent } from 'react'
+import type { ChangeEvent, CSSProperties, KeyboardEvent } from 'react'
 import styles from './Slider.module.css'
 
 export type SliderProps = {
@@ -73,6 +73,7 @@ export function Slider({ id, label, valueText, value, min, max, step, onPreview,
         max={max}
         step={step}
         value={value}
+        style={{ '--fill': `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` } as CSSProperties}
         disabled={disabled}
         aria-valuetext={valueText}
         onChange={onChange}

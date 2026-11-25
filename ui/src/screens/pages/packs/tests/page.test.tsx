@@ -38,7 +38,7 @@ const MT_ROW = row({ packId: 'mt-envit5', kindText: 'Dịch', scopeText: 'Tiến
 
 const okList = (rows: PackRowView[] = [row(), MT_ROW]): ViewResult<PackListView> => ({
   kind: 'ok',
-  view: { rows, emptyText: rows.length === 0 ? 'Chưa có gói ngôn ngữ nào.' : null },
+  view: { rows, emptyText: rows.length === 0 ? 'Chưa có gói ngôn ngữ nào.' : null, checkFailed: false },
 })
 type Failure<K extends 'rejected' | 'unreachable' | 'contract_violation'> = Extract<ViewResult<never>, { kind: K }>
 const sys = (code: string, message: string): Failure<'rejected'> => ({ kind: 'rejected', origin: 'system', code, message, fieldErrors: {} })
@@ -66,6 +66,7 @@ function mount(over: Over = {}) {
         kind: 'ok',
         view: { rows: [{ packId: 'asr-vi', ok: true, text: 'Toàn vẹn (5 tệp đã kiểm).' }], summaryText: 'Mọi gói đều toàn vẹn.', allOk: true },
       })),
+    subscribeChecks: vi.fn(() => () => undefined),
     subscribeUpload: vi.fn((l: (v: UploadProgressView) => void) => {
       pushProgress = l
       l({ phase: 'idle', percent: null, text: '' })

@@ -87,6 +87,8 @@ export type PackListView = {
   rows: PackRowView[]
   // shown instead of the table when there is no pack; null otherwise
   emptyText: string | null
+  // true when the last check failed (connection or engine): the page says so and offers the check again
+  checkFailed: boolean
 }
 
 export type UploadPhase = 'idle' | 'uploading' | 'installing'

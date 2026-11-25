@@ -42,7 +42,9 @@ function PackTable({ page, view, rim }: { page: PacksPageState; view: PackListVi
   if (view.emptyText !== null) return <Notice tone="info" message={view.emptyText} />
   const working = page.busy !== null
   return (
-    <DataTable
+    <Stack gap="sm">
+      {view.checkFailed ? <Notice tone="warning" message={t('packs.check_failed.notice')} /> : null}
+      <DataTable
       rim={rim}
       caption={t('packs.table.caption')}
       columns={[t('packs.col.pack'), t('packs.col.kind'), t('packs.col.scope'), t('packs.col.size'), t('packs.col.status'), t('packs.col.license'), t('packs.col.origin'), t('packs.col.actions')]}
@@ -66,7 +68,8 @@ function PackTable({ page, view, rim }: { page: PacksPageState; view: PackListVi
           />,
         ],
       }))}
-    />
+      />
+    </Stack>
   )
 }
 

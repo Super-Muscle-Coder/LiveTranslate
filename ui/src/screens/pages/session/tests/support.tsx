@@ -288,7 +288,8 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     exportAndSave: vi.fn(async () => ({ kind: 'ok' as const, view: null })),
     supportText: (recordingText: boolean) => (recordingText ? 'Hỗ trợ: có thể có chữ.' : 'Hỗ trợ: không có chữ.'),
   }
-  const routers = { chooseSession, checkMachine, showSubtitles, manageSettings, connectEngine, exportDiagnostics, nativeDialogs: native.routers, interfaceText: testInterfaceText() } as unknown as LogicRouters
+  const managePacks = { autoVerify: vi.fn(async () => undefined) }
+  const routers = { chooseSession, checkMachine, managePacks, showSubtitles, manageSettings, connectEngine, exportDiagnostics, nativeDialogs: native.routers, interfaceText: testInterfaceText() } as unknown as LogicRouters
   const utils = render(
     <LogicContext.Provider value={routers}>
       <ScreenSettingsContext.Provider value={SCREEN_SETTINGS}>
@@ -299,6 +300,7 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
   return {
     chooseSession: chooseSession as typeof chooseSession & Record<'prepare' | 'refreshDevices' | 'probe' | 'start' | 'stop', ReturnType<typeof vi.fn>>,
     checkMachine,
+    managePacks,
     showSubtitles,
     manageSettings,
     load,

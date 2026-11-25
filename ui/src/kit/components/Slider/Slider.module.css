@@ -22,11 +22,56 @@
 }
 
 .input {
+  --fill: 0%;
+
   inline-size: 100%;
   block-size: var(--size-slider-height);
   margin: 0;
-  accent-color: var(--color-accent);
+  background: transparent;
+  appearance: none;
   cursor: pointer;
+}
+
+/* The track and the thumb are drawn here, from tokens, in both modes: the browser draws none of them. */
+.input::-webkit-slider-runnable-track {
+  block-size: var(--size-slider-track);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(to right, var(--color-slider-fill) var(--fill), var(--color-slider-track) var(--fill));
+}
+
+.input::-moz-range-track {
+  block-size: var(--size-slider-track);
+  border-radius: var(--radius-sm);
+  background: var(--color-slider-track);
+}
+
+.input::-moz-range-progress {
+  block-size: var(--size-slider-track);
+  border-radius: var(--radius-sm);
+  background: var(--color-slider-fill);
+}
+
+.input::-webkit-slider-thumb {
+  inline-size: var(--size-slider-thumb);
+  block-size: var(--size-slider-thumb);
+  margin-block-start: calc((var(--size-slider-track) - var(--size-slider-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-slider-thumb);
+  appearance: none;
+}
+
+.input::-moz-range-thumb {
+  inline-size: var(--size-slider-thumb);
+  block-size: var(--size-slider-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-slider-thumb);
+}
+
+.input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-focus);
+  outline-offset: var(--border-width-focus);
 }
 
 .input:disabled {

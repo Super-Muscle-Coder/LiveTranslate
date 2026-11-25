@@ -47,10 +47,12 @@ function mount(language: 'vi' | 'en' = 'vi') {
           { packId: 'asr-vi', version: '1.0.0', kindText: 'Nhận dạng giọng nói', languagesText: 'Tiếng Việt', directionsText: '', scopeText: 'Tiếng Việt', sizeText: '1 MB', integrityText: 'Toàn vẹn', integrityTone: 'ok' as const, licenseName: 'MIT', originText: 'Có sẵn', removeConfirmText: 'Gỡ?' },
         ],
         emptyText: null,
+        checkFailed: false,
       },
     })),
     licenses: vi.fn(async () => ({ kind: 'ok' as const, view: { entries: [] } })),
     subscribeUpload: vi.fn(() => () => undefined),
+    subscribeChecks: vi.fn(() => () => undefined),
   }
   const interfaceText = testInterfaceText(language)
   const routers = {

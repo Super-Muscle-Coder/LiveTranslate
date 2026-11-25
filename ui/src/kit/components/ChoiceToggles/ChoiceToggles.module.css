@@ -29,9 +29,9 @@
 }
 
 .on {
-  border-color: var(--color-accent-text);
-  background: var(--color-segment-selected);
-  color: var(--color-text-strong);
+  border-color: var(--color-selected-fill);
+  background: var(--color-selected-fill);
+  color: var(--color-on-selected);
 }
 
 .on:disabled,

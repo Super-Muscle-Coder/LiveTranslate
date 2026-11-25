@@ -15,7 +15,8 @@ const DONE: UploadDoneView = { packId: 'asr-vi', version: '1.0.0', text: 'Đã c
 function mount(opts: { available?: boolean; importFromDialog?: () => Promise<ViewResult<UploadDoneView | null>> } = {}) {
   const native = fakeNativeDialogs({ available: opts.available ?? false })
   const managePacks = {
-    list: vi.fn(async () => ({ kind: 'ok', view: { rows: [], emptyText: 'Chưa có gói ngôn ngữ nào.' } })),
+    list: vi.fn(async () => ({ kind: 'ok', view: { rows: [], emptyText: 'Chưa có gói ngôn ngữ nào.', checkFailed: false } })),
+    subscribeChecks: vi.fn(() => () => undefined),
     licenses: vi.fn(async () => ({ kind: 'ok', view: { entries: [] } })),
     upload: vi.fn(async (): Promise<ViewResult<UploadDoneView>> => ({ kind: 'ok', view: DONE })),
     importFromDialog: vi.fn(opts.importFromDialog ?? (async (): Promise<ViewResult<UploadDoneView | null>> => ({ kind: 'ok', view: DONE }))),

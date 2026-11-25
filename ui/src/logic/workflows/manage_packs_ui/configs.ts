@@ -85,6 +85,8 @@ export const MANAGE_PACKS_UI_CONFIGS = {
     ok: { text: 'packs.integrity.ok', tone: 'ok' },
     not_verified: { text: 'packs.integrity.not_verified', tone: 'neutral' },
     failed: { text: 'packs.integrity.failed', tone: 'danger' },
+    checking: { text: 'packs.integrity.checking', tone: 'neutral' },
+    check_failed: { text: 'packs.integrity.check_failed', tone: 'neutral' },
   } as Record<string, { text: TextKey; tone: 'ok' | 'neutral' | 'danger' }>,
   bundledText: 'packs.origin.bundled' as TextKey,
   notBundledText: 'packs.origin.imported' as TextKey,

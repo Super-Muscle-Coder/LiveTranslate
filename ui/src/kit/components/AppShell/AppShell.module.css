@@ -44,19 +44,25 @@
 
 .innerToggle {
   position: absolute;
-  inset-block-start: var(--space-lg);
+  inset-block-start: var(--space-xs);
   inset-inline-end: var(--space-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--size-touch-small);
-  block-size: var(--size-touch-small);
+  inline-size: var(--size-nav-toggle);
+  block-size: var(--size-nav-toggle);
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+}
+
+.innerToggle > *,
+.outerToggle > * {
+  inline-size: var(--size-nav-toggle-icon);
+  block-size: var(--size-nav-toggle-icon);
 }
 
 .innerToggle:hover {
@@ -78,8 +84,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--size-touch-small);
-  block-size: var(--size-touch-small);
+  inline-size: var(--size-nav-toggle);
+  block-size: var(--size-nav-toggle);
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
@@ -95,7 +101,7 @@
   gap: var(--space-md);
   min-width: 0;
   block-size: var(--size-viewport-full);
-  padding: calc(var(--size-touch-small) + var(--space-sm)) var(--space-gutter) var(--space-gutter);
+  padding: calc(var(--size-nav-toggle) + var(--space-xs) + var(--space-sm)) var(--space-gutter) var(--space-gutter);
   overflow-y: auto;
 }
 

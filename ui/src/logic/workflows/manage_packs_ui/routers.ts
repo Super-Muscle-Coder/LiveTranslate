@@ -41,6 +41,15 @@ export function createManagePacksUiRouters(services: ManagePacksUiServices) {
       return services.verify()
     },
 
+    // Background check after the connection: once, never throws, shows its result through the list.
+    autoVerify(): Promise<void> {
+      return services.autoVerify()
+    },
+
+    subscribeChecks(listener: (view: PackListView) => void): () => void {
+      return services.subscribeChecks(listener)
+    },
+
     licenses(): Promise<ViewResult<LicenseListView>> {
       return services.licenses()
     },

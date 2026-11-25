@@ -30,7 +30,7 @@ describe('list', () => {
 
   it('no packs -> an empty list with the guiding sentence', async () => {
     const r = await build(() => ok([])).routers.list()
-    expect(r).toEqual({ kind: 'ok', view: { rows: [], emptyText: MESSAGES.text(CFG.emptyListText) } })
+    expect(r).toEqual({ kind: 'ok', view: { rows: [], emptyText: MESSAGES.text(CFG.emptyListText), checkFailed: false } })
   })
 
   it('a damaged pack and a pack not checked yet are worded differently', async () => {

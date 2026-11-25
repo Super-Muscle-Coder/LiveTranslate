@@ -114,10 +114,15 @@ export function usePacks() {
   useEffect(() => {
     alive.current = true
     const unsubscribe = managePacks.subscribeUpload(setProgress)
+    // the integrity column follows the check kept by the logic (background check, button, import, remove)
+    const unsubscribeChecks = managePacks.subscribeChecks((view) => {
+      if (alive.current) setList({ kind: 'ok', view })
+    })
     void reload()
     return () => {
       alive.current = false
       unsubscribe()
+      unsubscribeChecks()
     }
   }, [managePacks, reload])
 

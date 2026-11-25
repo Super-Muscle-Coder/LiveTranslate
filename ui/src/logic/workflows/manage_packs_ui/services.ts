@@ -137,6 +137,18 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
 
   const idle: UploadProgressView = { phase: 'idle', percent: null, text: '' }
   let uploading = false
+
+  // ---- integrity state of the packs, kept for the whole life of the page (U-020) ----
+  // A pack with an entry here shows that entry. A pack without one follows the last sweep: checking while the sweep runs, "could not
+  // check" when it failed, "not checked" when it finished without naming the pack. Import puts 'not_verified' on the pack it brought;
+  // remove drops the entry. Nothing here checks again by itself after a pack operation.
+  type CheckStatus = 'ok' | 'failed' | 'not_verified'
+  type Sweep = 'never' | 'running' | 'failed' | 'done'
+  const checks = new Map<string, CheckStatus>()
+  let sweep: Sweep = 'never'
+  let lastPacks: InstalledPack[] | null = null
+  let autoVerifyStarted = false
+  const checkListeners = new Set<(view: PackListView) => void>()
   let progress: UploadProgressView = idle
   const progressListeners = new Set<(view: UploadProgressView) => void>()
 
@@ -155,8 +167,25 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
     return `${numbers.format(value)} ${cfg.sizeUnits[unit] ?? ''}`
   }
 
+  function integrityKey(p: InstalledPack): string {
+    const own = checks.get(p.pack_id)
+    if (own !== undefined) return own
+    switch (sweep) {
+      case 'never':
+        return p.integrity
+      case 'running':
+        return 'checking'
+      case 'failed':
+        return 'check_failed'
+      case 'done':
+        return 'not_verified'
+      default:
+        return assertNever(sweep)
+    }
+  }
+
   function rowOf(p: InstalledPack): PackRowView {
-    const known = cfg.integrityTexts[p.integrity]
+    const known = cfg.integrityTexts[integrityKey(p)]
     const integrity = known === undefined ? { text: p.integrity, tone: 'neutral' as const } : { text: messages.text(known.text), tone: known.tone }
     const name = `${p.pack_id} ${p.version}`
     const languagesText = p.languages.length === 0 ? messages.text(cfg.noLanguageText) : p.languages.map(languageName).join(cfg.separator)
@@ -178,6 +207,35 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
       originText: messages.text(p.bundled ? cfg.bundledText : cfg.notBundledText),
       removeConfirmText: messages.text(cfg.removeConfirm, { name }),
     }
+  }
+
+  function listView(packs: InstalledPack[]): PackListView {
+    const rows = sortedRows(packs)
+    return { rows, emptyText: rows.length === 0 ? messages.text(cfg.emptyListText) : null, checkFailed: sweep === 'failed' && rows.length > 0 }
+  }
+
+  function emitChecks(): void {
+    if (lastPacks === null) return
+    const view = listView(lastPacks)
+    for (const listener of [...checkListeners]) listener(view)
+  }
+
+  // Runs the engine check once and records it. Both the background check and the button go through here.
+  async function runSweep() {
+    sweep = 'running'
+    emitChecks()
+    const r = await adapters.verifyPacks()
+    if (r.kind !== 'ok') {
+      sweep = 'failed'
+      for (const [id, status] of [...checks]) if (status !== 'not_verified') checks.delete(id)
+      emitChecks()
+      return r
+    }
+    checks.clear()
+    for (const x of r.data) checks.set(x.pack_id, x.ok ? 'ok' : 'failed')
+    sweep = 'done'
+    emitChecks()
+    return r
   }
 
   function sortedRows(packs: InstalledPack[]): PackRowView[] {
@@ -246,8 +304,8 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
     async list(): Promise<ViewResult<PackListView>> {
       const r = await adapters.listPacks()
       if (r.kind !== 'ok') return failureOf('list', r)
-      const rows = sortedRows(r.data)
-      return { kind: 'ok', view: { rows, emptyText: rows.length === 0 ? messages.text(cfg.emptyListText) : null } }
+      lastPacks = r.data
+      return { kind: 'ok', view: listView(r.data) }
     },
 
     async upload(draft: UploadDraft): Promise<ViewResult<UploadDoneView>> {
@@ -265,6 +323,7 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
           },
         )
         if (r.kind !== 'ok') return failureOf('upload', r)
+        checks.set(r.data.pack_id, 'not_verified')
         adapters.announcePacksChanged()
         const replaced = r.data.replaced_version === null ? '' : messages.text(cfg.uploadTexts.replaced, { version: r.data.replaced_version })
         return {
@@ -297,6 +356,7 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
         setProgress({ phase: 'installing', percent: null, text: messages.text(cfg.uploadTexts.installing) })
         const r = await adapters.importPack({ archive_path: picked.path })
         if (r.kind !== 'ok') return failureOf('import', r)
+        checks.set(r.data.pack_id, 'not_verified')
         adapters.announcePacksChanged()
         const replaced = r.data.replaced_version === null ? '' : messages.text(cfg.uploadTexts.replaced, { version: r.data.replaced_version })
         return {
@@ -315,6 +375,11 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
 
     async remove(draft: RemoveDraft): Promise<ViewResult<RemoveDoneView>> {
       const r = await adapters.removePack({ pack_id: draft.packId })
+      if (r.kind === 'ok' || (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND')) {
+        checks.delete(draft.packId)
+        if (lastPacks !== null) lastPacks = lastPacks.filter((p) => p.pack_id !== draft.packId)
+        emitChecks()
+      }
       if (r.kind === 'declared_error' && r.error.code === 'ERR_NOT_FOUND') adapters.announcePacksChanged() // it is gone already
       if (r.kind !== 'ok') return failureOf('remove', r)
       adapters.announcePacksChanged()
@@ -322,13 +387,29 @@ export function createManagePacksUiServices(adapters: ManagePacksUiAdapters, cfg
     },
 
     async verify(): Promise<ViewResult<VerifyView>> {
-      const r = await adapters.verifyPacks()
+      const r = await runSweep()
       if (r.kind !== 'ok') return failureOf('verify', r)
       adapters.announcePacksChanged() // the integrity of a pack may have changed, and so the directions
       const failed = r.data.filter((x) => !x.ok).length
       const summary =
         messages.text(r.data.length === 0 ? cfg.verifyTexts.none : failed === 0 ? cfg.verifyTexts.allOk : cfg.verifyTexts.someFailed, { count: failed })
       return { kind: 'ok', view: { rows: r.data.map(verifyRow), summaryText: summary, allOk: r.data.length > 0 && failed === 0 } }
+    },
+
+    // Once per page, in the background, after the connection is ok. A second call (a reconnection) does nothing.
+    async autoVerify(): Promise<void> {
+      if (autoVerifyStarted) return
+      autoVerifyStarted = true
+      const r = await runSweep()
+      if (r.kind === 'ok') adapters.announcePacksChanged()
+    },
+
+    // Called with the list rebuilt each time the integrity state changes (only once the list was read). Returns the unsubscribe function.
+    subscribeChecks(listener: (view: PackListView) => void): () => void {
+      checkListeners.add(listener)
+      return () => {
+        checkListeners.delete(listener)
+      }
     },
 
     async licenses(): Promise<ViewResult<LicenseListView>> {
