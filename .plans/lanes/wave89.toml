@@ -1,0 +1,19 @@
+# Wave 89 (local, one lane): S-029 (score lock_de_v5 D1-D5 from B-022 logs). Contract 2.8.0. Written 25/11/2026.
+# Open after B-022 is audited and committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave89.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.S-029]
+title = "S-029: allow v5chk- in dev guard; chrF from flores_targets.json; score D1-D5 once"
+allow = ["scripts/punct_survey/**", "results/survey/s029_*", "results/survey/s029_*/**"]

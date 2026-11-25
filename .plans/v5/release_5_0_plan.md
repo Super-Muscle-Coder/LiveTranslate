@@ -51,13 +51,13 @@ Mỗi đợt chỉ mở khi đợt trước đã audit và commit.
 | P-009 (packaging, chuẩn bị) | N3, N4 (điều tra), N6, cập nhật script dựng cho tiếng Đức (`REQUIRED_LANGUAGES`), gói `punct`, `onnxruntime`, `tokenizers` cài `--no-deps`. **Chưa dựng bộ cài phát hành** | `packaging/**` |
 | S-028 (scripts) | Dựng bộ kiểm `v5chk-de-longform-v3` từ phần test của FLEURS-de có sẵn trên máy, theo đúng công cụ và quy tắc của S-020d | `scripts/a0_data/**` |
 
-**Đợt 88, tiếng Đức với ghép câu, cần máy yên khoảng 1,5 giờ:**
+**Đợt 88–89, tiếng Đức với ghép câu (B-022 ở đợt 88 cần máy yên khoảng 1,5 giờ; S-029 ở đợt 89):**
 - **Khóa de** (Orchestrator, trước khi đo; mục 3).
 - **B-022:** chạy `v5chk-de-longform-v3`, cờ tắt rồi cờ bật.
 - **S-029:** chấm bằng mã S-025b.
 - Trượt: sửa dữ liệu gói `punct` (bỏ `de`) qua B-021b, dựng lại gói, rồi chạy kiểm khói. Không đo lại.
 
-**Đợt 89, G11 tích hợp, chủ dự án chạy theo kịch bản Orchestrator soạn:**
+**Đợt 90–91, G11 tích hợp (cùng các phiên sửa nếu cần), chủ dự án chạy theo kịch bản Orchestrator soạn:**
 1. Dựng cây sạch từ commit (`git archive`), như bài học đợt 8.
 2. Chạy, có gói thật:
    - engine toàn bộ hai lượt: `LT_PACKS_DIR=packs` và `packs_v5`;
@@ -70,7 +70,7 @@ Mỗi đợt chỉ mở khi đợt trước đã audit và commit.
 
 Đỏ ở đâu thì mở phiên sửa của đúng layer đó.
 
-**Đợt 90, P-010, dựng bộ cài 5.0.0** (máy yên lúc kiểm khói):
+**Đợt 92, P-010, dựng bộ cài 5.0.0** (máy yên lúc kiểm khói):
 1. `npm run build` mới; PyInstaller onedir; Inno Setup; ghi kích thước (trần **2,5 GB**) và SHA-256.
 2. **Kiểm khói app:**
    - chế độ desktop (pywebview);
@@ -87,7 +87,7 @@ Mỗi đợt chỉ mở khi đợt trước đã audit và commit.
 5. **Gỡ cài:** sạch, giữ dữ liệu người dùng theo cách 4.0.1 đã làm.
 6. **Notices:** đầy đủ, so với 4.0.1.
 
-**Đợt 91, nghiệm thu và phát hành:**
+**Đợt 93, nghiệm thu và phát hành:**
 - Chủ dự án nghiệm thu bằng mắt trên app cài thật.
 - ITM chạy trên máy yếu (N15).
 - Orchestrator tự chạy lại số đo kiểm khói.
@@ -134,3 +134,14 @@ Bộ: `v5chk-de-longform-v3`. Không có bộ test, nên đây là khóa **an to
 | S-028 | `.plans/scripts/session029_plan.md` | `.reviews/prompts/scripts/session029_opening_prompt.md` |
 
 Làn: `.plans/lanes/wave87.toml`.
+
+## 7. Đã làm
+
+- **Đợt 87** xong ngày 25/11, audit đạt (`.reviews/audits/audit_wave87.md`). Khóa tiếng Đức: `.plans/v5/lock_de_v5.md`.
+- **Việc chuyển cho P-010:**
+  - đổi `app_version` sang 5.0.0;
+  - chạy thật `--release` từ cây sạch;
+  - kiểm ca `ERR_PACK_INVALID` với gói ASR hỏng.
+- **Việc chuyển cho ghi chú phát hành:**
+  - bộ kiểm tiếng Đức chỉ có giọng nam;
+  - câu chữ hướng dẫn khi lần cài đầu báo lỗi (N4 chưa tái hiện).

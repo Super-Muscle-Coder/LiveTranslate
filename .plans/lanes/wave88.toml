@@ -1,0 +1,19 @@
+# Wave 88 (local, one lane): B-022 (German safety check runs, v5chk-de-longform-v3, flag off/on). Contract 2.8.0. Written 25/11/2026.
+# Open after wave88 is committed. Quiet machine for about 1.5 h: close other apps first.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave88.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-022]
+title = "B-022: v5chk-de-longform-v3 replay, de lane -> en,vi, flag off (no punct) then on (punct), packs_release_v5; D5 checks"
+allow = ["bench/**", "results/bench/b022_*", "results/bench/b022_*/**"]
