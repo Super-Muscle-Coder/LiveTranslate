@@ -10,16 +10,28 @@
 }
 
 .head {
+  /* clear of the collapse button: its focus ring (outline + offset) plus a little room */
+  --head-rule-gap: calc(var(--border-width-focus) * 2 + var(--space-xs));
+
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-xs);
 
-  /* the collapse button sits at the end of this row (AppShell draws it over it); the row is as tall as the button */
-  min-block-size: var(--size-nav-toggle);
+  /* the collapse button sits at the end of this row (AppShell draws it over it); the row is exactly as tall as the button, nothing else in it */
+  block-size: var(--size-nav-toggle);
   padding-inline-end: calc(var(--size-nav-toggle) + var(--space-xs));
-  margin-block-end: var(--space-sm);
-  padding-block-end: var(--space-sm);
-  border-block-end: var(--border-width-nav-rule) solid var(--color-nav-rule);
+
+  /* the line is drawn below the row (see ::after), so everything under it moves down by the gap and the line */
+  margin-block-end: calc(var(--head-rule-gap) + var(--border-width-nav-rule) + var(--space-sm));
+}
+
+.head::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--head-rule-gap));
+  content: '';
+  border-block-start: var(--border-width-nav-rule) solid var(--color-nav-rule);
 }
 
 .title {

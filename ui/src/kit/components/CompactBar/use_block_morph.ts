@@ -9,6 +9,10 @@ import type { RefObject } from 'react'
 
 const SLOT_NAMES = ['device', 'meter', 'end'] as const
 
+// Animations that keep their last frame (fill both) after they end, so a part stays faded out until the block that holds it has folded.
+// They are dropped when the motion is over (nothing may stay hung on a part once the block opens again).
+const holds = new WeakSet<Animation>()
+
 type Snapshot = {
   rects: Map<string, DOMRect>
   // how much of the folded rows is shown (0..1) now; null when it cannot be told
@@ -92,6 +96,7 @@ export function useBlockMorph(rootRef: RefObject<HTMLElement | null>, compact: b
     running.current = play(root, compact, before)
     void Promise.all(running.current.map((a) => (a.finished === undefined ? Promise.resolve() : a.finished.catch(() => undefined)))).then(() => {
       if (generation.current === mine) {
+        for (const animation of running.current) if (holds.has(animation)) animation.cancel()
         delete root.dataset.animating
         delete root.dataset.gutter
         delete root.dataset.hold
@@ -108,7 +113,7 @@ export function useBlockMorph(rootRef: RefObject<HTMLElement | null>, compact: b
   )
 }
 
-function play(root: HTMLElement, toCompact: boolean, before: Snapshot): Animation[] {
+export function play(root: HTMLElement, toCompact: boolean, before: Snapshot): Animation[] {
   const style = getComputedStyle(root)
   const ms = (token: string): number => cssTimeMs(style.getPropertyValue(token))
   const easing = style.getPropertyValue('--ease-morph').trim() || 'linear'
@@ -116,8 +121,10 @@ function play(root: HTMLElement, toCompact: boolean, before: Snapshot): Animatio
   // they come in from the left (never from beyond the right edge)
   const shift = 'translateX(calc(var(--distance-morph-enter-shift) * -1))'
   const out: Animation[] = []
-  const go = (el: Element, keyframes: Keyframe[], delay: number, duration: number): void => {
-    out.push(el.animate(keyframes, { delay, duration, easing, fill: 'backwards' }))
+  const go = (el: Element, keyframes: Keyframe[], delay: number, duration: number, hold = false): void => {
+    const animation = el.animate(keyframes, { delay, duration, easing, fill: hold ? 'both' : 'backwards' })
+    if (hold) holds.add(animation)
+    out.push(animation)
   }
   const fromOpacity = (el: Element, fallback: number): number => before.opacity.get(el) ?? fallback
 
@@ -157,9 +164,12 @@ function play(root: HTMLElement, toCompact: boolean, before: Snapshot): Animatio
   const parts = extras(root)
   const fade = ms('--duration-morph-fade')
   if (toCompact) {
-    // the rows and the two buttons fade and rise a little; they stay drawn (visible) for as long as the block is closing
+    // the rows and the two buttons fade and rise a little; they stay drawn (visible) for as long as the block is closing.
+    // The rows have no opacity of their own in the compact CSS and the block is still drawn until it has folded, so the fade must HOLD its
+    // last frame (fill both): with a plain backwards fill they came back to opacity 1 at the end of the fade and flashed while it folded.
+    // (The two buttons are not at risk: the compact CSS gives them opacity 0.)
     for (const el of rows) {
-      go(el, [{ opacity: fromOpacity(el, 1), transform: 'translateY(0)', visibility: 'visible' }, { opacity: 0, transform: lift, visibility: 'visible' }], 0, fade)
+      go(el, [{ opacity: fromOpacity(el, 1), transform: 'translateY(0)', visibility: 'visible' }, { opacity: 0, transform: lift, visibility: 'visible' }], 0, fade, true)
     }
     parts.forEach((el, i) => {
       const first = before.rects.get(`extra:${i}`)

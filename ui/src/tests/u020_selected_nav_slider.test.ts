@@ -56,7 +56,7 @@ describe('the head of the navigation', () => {
     expect(ruleValue(shell, '.outerToggle', 'inline-size')).toBe('var(--size-nav-toggle)')
     expect(ruleValue(shell, '.innerToggle', 'block-size')).toBe(ruleValue(shell, '.outerToggle', 'block-size'))
     expect(ruleValue(sideNav, '.title', 'text-align')).toBe('start')
-    expect(ruleValue(sideNav, '.head', 'min-block-size')).toBe('var(--size-nav-toggle)')
+    expect(ruleValue(sideNav, '.head', 'block-size')).toBe('var(--size-nav-toggle)')
   })
 
   it('the buttons are about 30 % larger than before', () => {
@@ -65,7 +65,7 @@ describe('the head of the navigation', () => {
   })
 
   it.each(MODES)('%s: a thin line under the head, in tokens', (mode) => {
-    expect(ruleValue(sideNav, '.head', 'border-block-end')).toBe('var(--border-width-nav-rule) solid var(--color-nav-rule)')
+    expect(ruleValue(sideNav, '.head::after', 'border-block-start')).toBe('var(--border-width-nav-rule) solid var(--color-nav-rule)')
     expect(tokenValue('--color-nav-rule', mode)).toMatch(/^rgb\(/)
     expect(tokenValue('--border-width-nav-rule', mode)).toBe('1px')
   })
