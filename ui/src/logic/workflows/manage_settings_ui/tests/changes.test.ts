@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-const TWELVE = [
+const THIRTEEN = [
   'ui_language',
   'direction',
   'session_mode',
@@ -24,6 +24,7 @@ const TWELVE = [
   'input_host_api',
   'subtitle_font_scale',
   'subtitle_theme',
+  'ui_theme',
   'show_source_line',
   'measurement_mode',
   'glossary_enabled',
@@ -46,7 +47,7 @@ function engine(start: Record<string, unknown> = {}, refuse: (body: Record<strin
   return { http, routers, showTab: visible.show, stored: () => stored, puts: () => http.calls.filter((c) => c.method === 'PUT') }
 }
 
-describe('PUT /settings always carries the twelve fields (plan P6)', () => {
+describe('PUT /settings always carries the thirteen fields (plan P6)', () => {
   const operations: Array<[string, (e: ReturnType<typeof engine>) => Promise<unknown>]> = [
     ['font scale', (e) => e.routers.setFontScale('larger')],
     ['theme', (e) => e.routers.setTheme('dark')],
@@ -55,10 +56,10 @@ describe('PUT /settings always carries the twelve fields (plan P6)', () => {
     ['session choice', (e) => e.routers.saveSelection({ sourceLang: 'en', targetLang: 'vi', sessionMode: 'one_way' as const, conversationLanguages: [], deviceName: 'M', hostApi: 'MME' })],
   ]
 
-  it.each(operations)('%s: exactly the twelve contract fields, no more, no fewer', async (_n, run) => {
+  it.each(operations)('%s: exactly the thirteen contract fields, no more, no fewer', async (_n, run) => {
     const e = engine()
     await run(e)
-    expect(Object.keys(e.puts()[0]?.body as object).sort()).toEqual([...TWELVE].sort())
+    expect(Object.keys(e.puts()[0]?.body as object).sort()).toEqual([...THIRTEEN].sort())
   })
 
   it.each(operations)('%s: every field the user did not touch is written back as it was read', async (_n, run) => {
@@ -72,6 +73,7 @@ describe('PUT /settings always carries the twelve fields (plan P6)', () => {
       input_host_api: 'WASAPI',
       subtitle_font_scale: 1.5,
       subtitle_theme: 'light',
+      ui_theme: 'light',
       show_source_line: false,
       measurement_mode: true,
       glossary_enabled: false,
@@ -81,12 +83,29 @@ describe('PUT /settings always carries the twelve fields (plan P6)', () => {
     const sent = e.puts()[0]?.body as Record<string, unknown>
     const touched: Record<string, string[]> = {
       'font scale': ['subtitle_font_scale'],
-      theme: ['subtitle_theme'],
+      theme: ['ui_theme'],
       'source line': ['show_source_line'],
       'measurement mode': ['measurement_mode'],
       'session choice': ['direction', 'session_mode', 'conversation_languages', 'input_device_name', 'input_host_api'],
     }
-    for (const key of TWELVE) if (!(touched[_n] ?? []).includes(key)) expect(sent[key], key).toEqual((start as Record<string, unknown>)[key])
+    for (const key of THIRTEEN) if (!(touched[_n] ?? []).includes(key)) expect(sent[key], key).toEqual((start as Record<string, unknown>)[key])
+  })
+
+  // U-019 B: subtitle_theme is gone from the screens but the engine keeps it; PUT must hand back what GET gave, whatever the user changes.
+  it.each(operations)('%s: subtitle_theme is sent back exactly as it was read, even a value the screens never offer any more', async (_n, run) => {
+    for (const stored of ['light', 'dark', 'system']) {
+      const e = engine({ subtitle_theme: stored, ui_theme: 'system' })
+      await run(e)
+      expect((e.puts()[0]?.body as Record<string, unknown>).subtitle_theme, stored).toBe(stored)
+    }
+  })
+
+  it('setTheme writes ui_theme and nothing else', async () => {
+    const e = engine({ subtitle_theme: 'light', ui_theme: 'light' })
+    const r = await e.routers.setTheme('dark')
+    expect(r.kind === 'ok' && r.view.theme).toBe('dark')
+    expect((e.puts()[0]?.body as Record<string, unknown>).ui_theme).toBe('dark')
+    expect((e.stored() as Record<string, unknown>).subtitle_theme).toBe('light')
   })
 
   it('glossary_enabled is never changed by any operation', async () => {
@@ -241,7 +260,7 @@ describe('listeners hear the settings (plan P9)', () => {
   })
 
   it('load also tells the listeners', async () => {
-    const e = engine({ subtitle_theme: 'dark' })
+    const e = engine({ ui_theme: 'dark' })
     const heard: SettingsView[] = []
     e.routers.subscribe((v) => heard.push(v))
     await e.routers.load()
@@ -254,7 +273,7 @@ describe('listeners hear the settings (plan P9)', () => {
     e.routers.subscribe((v) => heard.push(v))
     await e.routers.load()
     // another tab changes the stored settings behind this one's back
-    ;(e.stored() as Record<string, unknown>).subtitle_theme = 'light'
+    ;(e.stored() as Record<string, unknown>).ui_theme = 'light'
     e.showTab()
     await vi.waitFor(() => expect(heard.map((v) => v.theme)).toEqual(['system', 'light']))
   })
@@ -285,14 +304,14 @@ describe('listeners hear the settings (plan P9)', () => {
 
 // U-006b R3: the slider asks for a value in percent and goes through the one clamp.
 describe('setFontPercent (the slider)', () => {
-  it('writes the scale of that percent into subtitle_font_scale, the other eleven fields as they were', async () => {
+  it('writes the scale of that percent into subtitle_font_scale, the other twelve fields as they were', async () => {
     const e = engine({ subtitle_font_scale: 1, subtitle_theme: 'light' })
     const r = await e.routers.setFontPercent(130)
     expect(r.kind === 'ok' && r.view.fontScale).toBe(1.3)
     expect(r.kind === 'ok' && r.view.fontControl.percent).toBe(130)
     expect(e.puts()).toHaveLength(1)
     const sent = e.puts()[0]?.body as Record<string, unknown>
-    expect(Object.keys(sent).sort()).toEqual([...TWELVE].sort())
+    expect(Object.keys(sent).sort()).toEqual([...THIRTEEN].sort())
     expect(sent.subtitle_font_scale).toBe(1.3)
     expect(sent.subtitle_theme).toBe('light')
   })

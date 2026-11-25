@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--size-touch-min);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: var(--font-weight-strong);
   text-decoration: underline;
 }

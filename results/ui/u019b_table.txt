@@ -1,0 +1,50 @@
+
+## light
+| text / surface | #16273f on #f3f0e6 | 13.19 |
+| text / card | #16273f on #faf7ec | 14.03 |
+| text-muted / card | #445163 on #faf7ec | 7.52 |
+| text-dim / card | #5b6675 on #faf7ec | 5.44 |
+| accent-text / card | #3164a3 on #faf7ec | 5.62 |
+| on-accent / accent | #fffcf4 on #3164a3 | 5.88 |
+| on-accent / accent-hover | #fffcf4 on #29568e | 7.27 |
+| info / card | #315c92 on #faf7ec | 6.36 |
+| ok / card | #1f6b41 on #faf7ec | 6.05 |
+| warning / card | #79520f on #faf7ec | 6.47 |
+| danger / card | #9a3130 on #faf7ec | 6.86 |
+| subtitle-text / top | #07162c on #ffffff | 18.10 |
+| subtitle-text / bottom | #07162c on #fcfbf8 | 17.49 |
+| subtitle-muted / bottom | #445164 on #fcfbf8 | 7.78 |
+| lang-0 / frame bottom | #c60583 on #fcfbf8 | 5.41 |
+| lang-1 / frame bottom | #057c22 on #fcfbf8 | 5.19 |
+| lang-2 / frame bottom | #8c0afa on #fcfbf8 | 5.73 |
+| lang-3 / frame bottom | #763800 on #fcfbf8 | 8.69 |
+| lang-0 / card | #c60583 on #faf7ec | 5.22 |
+| lang-1 / card | #057c22 on #faf7ec | 5.00 |
+| lang-2 / card | #8c0afa on #faf7ec | 5.53 |
+| lang-3 / card | #763800 on #faf7ec | 8.38 |
+ΔE OKLab: 0-1=0.377 0-2=0.229 0-3=0.241 1-2=0.435 1-3=0.215 2-3=0.368 | min 0.215
+
+## dark
+| text / surface | #f4f0e3 on #0d0b09 | 17.23 |
+| text / card | #f4f0e3 on #151f2f | 14.52 |
+| text-muted / card | #d2d0c8 on #151f2f | 10.72 |
+| text-dim / card | #a2a4a2 on #151f2f | 6.59 |
+| accent-text / card | #8ebaf4 on #151f2f | 8.26 |
+| on-accent / accent | #fcfbf7 on #153b73 | 10.65 |
+| on-accent / accent-hover | #fcfbf7 on #315283 | 7.61 |
+| info / card | #a4b9d8 on #151f2f | 8.28 |
+| ok / card | #9fc1aa on #151f2f | 8.42 |
+| warning / card | #cbb394 on #151f2f | 8.21 |
+| danger / card | #e4a59f on #151f2f | 8.02 |
+| subtitle-text / top | #fcfbf7 on #0c182a | 17.19 |
+| subtitle-text / bottom | #fcfbf7 on #081425 | 17.84 |
+| subtitle-muted / bottom | #c5c4bd on #081425 | 10.56 |
+| lang-0 / frame bottom | #ffd8c2 on #081425 | 13.94 |
+| lang-1 / frame bottom | #99f7da on #081425 | 14.66 |
+| lang-2 / frame bottom | #fed2f3 on #081425 | 13.83 |
+| lang-3 / frame bottom | #e5e899 on #081425 | 14.36 |
+| lang-0 / card | #ffd8c2 on #151f2f | 12.49 |
+| lang-1 / card | #99f7da on #151f2f | 13.14 |
+| lang-2 / card | #fed2f3 on #151f2f | 12.39 |
+| lang-3 / card | #e5e899 on #151f2f | 12.87 |
+ΔE OKLab: 0-1=0.134 0-2=0.073 0-3=0.086 1-2=0.162 1-3=0.103 2-3=0.153 | min 0.073

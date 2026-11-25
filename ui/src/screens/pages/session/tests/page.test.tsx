@@ -582,21 +582,13 @@ describe('the Phụ đề panel: what is painted', () => {
     expect(drawn('chưa dịch')).toBeTruthy()
   })
 
-  it('font scale and theme come from the settings: a dark scope and --subtitle-scale on the lines', async () => {
+  it('font scale comes from the settings (--subtitle-scale on the lines); the board has no mode of its own (it follows <html data-theme>)', async () => {
     const t = mount({ settings: async () => ({ kind: 'ok', view: settings({ theme: 'dark', fontScale: 2 }) }) })
     await act(async () => undefined)
     t.push(board())
     await frame()
     expect(stage().style.getPropertyValue('--subtitle-scale')).toBe('2')
-    expect(stage().closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
-  })
-
-  it('a theme that follows the system is a scope of its own, so the application itself stays dark', async () => {
-    const t = mount()
-    await act(async () => undefined)
-    t.push(board())
-    await frame()
-    expect(stage().closest('[data-theme]')?.getAttribute('data-theme')).toBe('system')
+    expect(stage().closest('[data-theme]')).toBeNull()
   })
 
   it('an ended phase is not shown as a warning badge (it is information)', async () => {
@@ -730,7 +722,7 @@ describe('settings result kinds', () => {
     expect(region().style.getPropertyValue('--subtitle-scale')).toBe('1')
     t.pushSettings(settings({ theme: 'dark', fontScale: 1.33, showSourceLine: false }))
     expect(region().style.getPropertyValue('--subtitle-scale')).toBe('1.33')
-    expect(region().closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
+    expect(region().closest('[data-theme]')).toBeNull()
     expect(screen.queryByText('Xin chào.')).toBeNull()
     expect(t.load).toHaveBeenCalledTimes(1)
   })

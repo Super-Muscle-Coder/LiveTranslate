@@ -58,20 +58,20 @@ export function ruleValue(css: string, selector: string, property: string): stri
 
 // ---- design tokens: the role tokens as they resolve inside a theme scope ----
 
-type Scope = 'root' | 'light' | 'dark' | 'system-light'
+type Scope = 'root' | 'light' | 'dark'
 
+// The declarations that apply to one selector: every top-level block whose selector list names it, in file order (later wins).
 function tokenBlocks(): Record<Scope, Map<string, string>> {
   const top = blocks(readSrc('kit/tokens/tokens.css'))
-  const toMap = (body: string) => new Map(declared(body).filter((d) => d.name.startsWith('--')).map((d) => [d.name, d.value] as const))
-  const find = (head: string) => top.find((b) => norm(b.head) === head)
-  const media = top.find((b) => b.head.startsWith('@media') && b.head.includes('prefers-color-scheme: light'))
-  const systemInner = media === undefined ? undefined : blocks(media.body).find((b) => norm(b.head) === "[data-theme='system']")
-  return {
-    root: toMap(find(':root')?.body ?? ''),
-    light: toMap(find("[data-theme='light']")?.body ?? ''),
-    dark: toMap(find("[data-theme='dark']")?.body ?? ''),
-    'system-light': toMap(systemInner?.body ?? ''),
+  const forSelector = (selector: string) => {
+    const map = new Map<string, string>()
+    for (const b of top) {
+      if (!b.head.split(',').some((h) => norm(h) === selector)) continue
+      for (const d of declared(b.body)) if (d.name.startsWith('--')) map.set(d.name, d.value)
+    }
+    return map
   }
+  return { root: forSelector(':root'), light: forSelector("[data-theme='light']"), dark: forSelector("[data-theme='dark']") }
 }
 
 // The value of a custom property inside a theme scope: the scope's own declarations win over :root, var() chains are followed.

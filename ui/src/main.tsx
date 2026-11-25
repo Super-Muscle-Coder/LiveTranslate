@@ -302,6 +302,7 @@ import { createShowSubtitlesRouters } from './logic/workflows/show_subtitles/rou
 import { createShowSubtitlesServices } from './logic/workflows/show_subtitles/services'
 import type { FrameSource, TranscriptSource } from './logic/shared/frames'
 import type { MachinePort, NativeDialogsPort, RenderAcknowledger, SettingsPort } from './logic/shared/resources'
+import { applyTheme } from './apply_theme'
 import { AppRoot } from './screens/app_root'
 import { LogicContext } from './screens/logic_context'
 
@@ -447,6 +448,9 @@ export function start(container: HTMLElement, rawHash: string, enabledPages: rea
 
   // The saved interface language replaces the browser's as soon as the settings are read (U-007a Q2).
   void manageSettings.applySavedLanguage()
+
+  // U-019 B: the colour mode (ui_theme) on <html>; before the settings are read it follows the system.
+  applyTheme({ root: document.documentElement, matchMedia: typeof matchMedia === 'function' ? matchMedia.bind(globalThis) : undefined, subscribe: manageSettings.subscribe })
 
   // 5. Hand the Routers to the screens zone and render.
   root.render(

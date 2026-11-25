@@ -99,9 +99,9 @@ describe('opening the page', () => {
     expect(size.value).toBe('100')
     expect(size.getAttribute('aria-valuetext')).toBe('100%')
     expect(screen.getByText('100%')).toBeTruthy()
-    const group = screen.getByRole('radiogroup', { name: 'Màu khung phụ đề' })
-    expect(within(group).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Theo hệ thống', 'Tối', 'Sáng']) // icons only (S7): the name is the aria-label and the tooltip
-    expect(radio('Theo hệ thống').getAttribute('aria-checked')).toBe('true')
+    const group = screen.getByRole('radiogroup', { name: 'Chế độ màu' })
+    expect(within(group).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Sáng', 'Tối', 'Theo Windows']) // icons only (S7): the name is the aria-label and the tooltip
+    expect(radio('Theo Windows').getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('switch', { name: 'Hiện câu gốc (một chiều)' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('Xin chào các bạn.')).toBeTruthy()
     for (const title of ['Phụ đề', 'Xem trước', 'Hỗ trợ']) expect(screen.getByRole('region', { name: title })).toBeTruthy()
@@ -265,7 +265,8 @@ describe('colour of the subtitle window and the source line', () => {
       fireEvent.click(radio('Tối'))
     })
     expect(t.manageSettings.setTheme).toHaveBeenCalledWith('dark')
-    expect(screen.getByText('Xin chào các bạn.').closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
+    // U-019 B: the preview carries no mode of its own; it follows the application's (<html data-theme>, set by Main)
+    expect(screen.getByText('Xin chào các bạn.').closest('[data-theme]')).toBeNull()
     expect(radio('Tối').getAttribute('aria-checked')).toBe('true')
   })
 
@@ -273,7 +274,7 @@ describe('colour of the subtitle window and the source line', () => {
     const t = mount()
     await ready()
     await act(async () => {
-      fireEvent.keyDown(radio('Theo hệ thống'), { key: 'ArrowRight' })
+      fireEvent.keyDown(radio('Theo Windows'), { key: 'ArrowLeft' })
     })
     expect(t.manageSettings.setTheme).toHaveBeenCalledWith('dark')
   })
@@ -428,7 +429,7 @@ describe('visible text of the settings page', () => {
 
 // V1 (U-006d H6): the preview shows both lines at every size without cutting or scrolling: its height follows the content.
 describe('the preview frame', () => {
-  it('the stage keeps its theme frame (class framed, which paints the theme background) and drops only the minimum height (fit)', async () => {
+  it('the stage keeps its frame (class framed, which paints the subtitle frame tokens) and drops only the minimum height (fit)', async () => {
     mount({}, view({ theme: 'light' }))
     await ready()
     const stage = document.querySelector('[aria-label="Xem thử phụ đề"]') as HTMLElement
@@ -436,9 +437,9 @@ describe('the preview frame', () => {
     expect(stage.className).toContain('fit')
     expect(stage.className).not.toContain('bare')
     // the stage sits INSIDE the theme scope, the frame around the scope does not: the background comes from the scope
-    expect(stage.closest('[data-theme]')?.getAttribute('data-theme')).toBe('light')
+    // U-019 B: no mode of its own; the frame colours come from the application's mode through the tokens
+    expect(stage.closest('[data-theme]')).toBeNull()
     const frame = stage.closest('[aria-hidden="true"]') as HTMLElement
-    expect(frame.contains(stage.closest('[data-theme]'))).toBe(true)
     expect(within(frame).getByText('Xin chào các bạn.')).toBeTruthy()
     expect(within(frame).getByText('Hello, everyone.')).toBeTruthy()
   })

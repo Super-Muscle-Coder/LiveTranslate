@@ -29,7 +29,9 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
-  box-shadow: var(--shadow-pill);
+  box-shadow:
+    var(--shadow-pill),
+    0 0 0 var(--border-width-md) var(--color-accent-edge);
   color: var(--color-on-accent);
   font: inherit;
   font-size: var(--font-size-control);

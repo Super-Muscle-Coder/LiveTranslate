@@ -4,10 +4,6 @@
   box-sizing: border-box;
 }
 
-:root {
-  color-scheme: dark;
-}
-
 /* The page: smoke black lit by one fixed light (the grain layer was tried and removed in U-017: it cost frames, see results/ui/u017_report.md). */
 body {
   margin: 0;

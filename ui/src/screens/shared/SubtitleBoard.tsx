@@ -8,14 +8,14 @@ import { useScreenSettings } from '../layer_settings'
 import { OperationNotice } from './OperationNotice'
 
 // How the subtitles look when the settings could not be read (the settings result is shown beside them).
-export const FALLBACK_DISPLAY = { fontScale: 1, theme: 'system', showSourceLine: true } as const
-type Display = { fontScale: number; theme: 'light' | 'dark' | 'system'; showSourceLine: boolean }
+export const FALLBACK_DISPLAY = { fontScale: 1, showSourceLine: true } as const
+type Display = { fontScale: number; showSourceLine: boolean }
 
 export function displayOf(settings: ViewResult<SettingsView> | null): Display {
   if (settings === null) return FALLBACK_DISPLAY
   switch (settings.kind) {
     case 'ok':
-      return { fontScale: settings.view.fontScale, theme: settings.view.theme, showSourceLine: settings.view.showSourceLine }
+      return { fontScale: settings.view.fontScale, showSourceLine: settings.view.showSourceLine }
     case 'rejected':
     case 'unreachable':
     case 'contract_violation':
@@ -114,7 +114,7 @@ export function SubtitleBoard({ board, display }: { board: SubtitleBoardView | n
   const lines = board === null ? [] : board.lines
   const conversation = board !== null && board.conversation
   return (
-    <ThemeScope theme={display.theme} stretch>
+    <ThemeScope stretch>
       <FollowScroll label={t('subtitles.lines')} jumpLabel={t('subtitles.newest')} itemCount={lines.length} changeKey={newestKey(board)} resumeAfterMs={followResumeMs}>
         {lines.length === 0 ? <EmptyState icon="subtitles" /> : null}
         {/* the lines are decoration for screen readers: the log below speaks the settled sentences, once each */}

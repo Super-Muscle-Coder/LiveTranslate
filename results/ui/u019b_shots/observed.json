@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "light",
+    "size": "1366x768",
+    "dataTheme": "light",
+    "tabs": [
+      "Mở phiên",
+      "Cài đặt"
+    ]
+  },
+  {
+    "mode": "light",
+    "size": "480x900",
+    "dataTheme": "light",
+    "tabs": [
+      "Mở phiên",
+      "Cài đặt"
+    ]
+  },
+  {
+    "mode": "dark",
+    "size": "1366x768",
+    "dataTheme": "dark",
+    "tabs": [
+      "Mở phiên",
+      "Cài đặt"
+    ]
+  },
+  {
+    "mode": "dark",
+    "size": "480x900",
+    "dataTheme": "dark",
+    "tabs": [
+      "Mở phiên",
+      "Cài đặt"
+    ]
+  }
+]

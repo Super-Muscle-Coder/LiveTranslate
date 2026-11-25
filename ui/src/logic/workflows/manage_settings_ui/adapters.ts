@@ -48,6 +48,8 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
     if (!scale.ok) return scale
     const theme = readEnum(o.value, 'subtitle_theme', p, THEMES)
     if (!theme.ok) return theme
+    const uiTheme = readEnum(o.value, 'ui_theme', p, THEMES)
+    if (!uiTheme.ok) return uiTheme
     const showSource = readBoolean(o.value, 'show_source_line', p)
     if (!showSource.ok) return showSource
     const measurement = readBoolean(o.value, 'measurement_mode', p)
@@ -66,6 +68,7 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
         input_host_api: hostApi.value,
         subtitle_font_scale: scale.value,
         subtitle_theme: theme.value,
+        ui_theme: uiTheme.value,
         show_source_line: showSource.value,
         measurement_mode: measurement.value,
         glossary_enabled: glossary.value,
@@ -87,7 +90,7 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
 
     async saveSettings(input: UserSettings): Promise<CallResult<UserSettings>> {
       const ep = cfg.endpoints.saveSettings
-      // Exactly the contract's twelve fields, nothing else.
+      // Exactly the contract's thirteen fields, nothing else.
       const body = {
         ui_language: input.ui_language,
         direction: { source_lang: input.direction.source_lang, target_lang: input.direction.target_lang },
@@ -98,6 +101,7 @@ export function createManageSettingsUiAdapters(resources: { http: HttpClient; vi
         input_host_api: input.input_host_api,
         subtitle_font_scale: input.subtitle_font_scale,
         subtitle_theme: input.subtitle_theme,
+        ui_theme: input.ui_theme,
         show_source_line: input.show_source_line,
         measurement_mode: input.measurement_mode,
         glossary_enabled: input.glossary_enabled,

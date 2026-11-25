@@ -1,4 +1,4 @@
-// U-008 2.2: the six colours of the languages of a conversation. For every theme the card can sit in, each colour must read at 4.5 : 1
+// U-008 2.2: the colours of the languages of a conversation. For every theme the card can sit in, each colour must read at 4.5 : 1
 // or more against the card (and against the panel behind it), computed from the token values; the colours must differ; and the card
 // takes its source colour from the theme's text token, never a fixed black.
 import { describe, expect, it } from 'vitest'
@@ -7,13 +7,13 @@ import { contrast, readSrc, ruleValue, tokenValue } from './css_support'
 
 // [UI-ONLY] named configuration of this test: the smallest contrast of text (WCAG 1.4.3, normal text)
 const MIN_TEXT_CONTRAST = 4.5
-const THEMES = ['root', 'light', 'dark', 'system-light'] as const
+const THEMES = ['root', 'light', 'dark'] as const
 const SLOTS = Array.from({ length: LANGUAGE_COLORS }, (_, i) => i)
 const card = readSrc('kit/components/TurnCard/TurnCard.module.css')
 
 describe('the colours of the languages', () => {
-  it('at least six slots', () => {
-    expect(LANGUAGE_COLORS).toBeGreaterThanOrEqual(6)
+  it('four slots: vi, en, ru, de (U-019 B: the tuner has four language colours; max_lanes is 3)', () => {
+    expect(LANGUAGE_COLORS).toBe(4)
   })
 
   it.each(THEMES)('%s: every colour is at least 4,5 : 1 on the card and on the panel behind it', (theme) => {
@@ -26,7 +26,7 @@ describe('the colours of the languages', () => {
     }
   })
 
-  it.each(THEMES)('%s: the source text and the colours are told apart from the card, and the six colours are all different', (theme) => {
+  it.each(THEMES)('%s: the source text and the colours are told apart from the card, and the colours are all different', (theme) => {
     const cardBg = tokenValue('--color-surface-raised', theme)
     expect(contrast(tokenValue('--color-text', theme), cardBg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST)
     const colors = SLOTS.map((i) => tokenValue(`--color-lang-${i}`, theme).toLowerCase())

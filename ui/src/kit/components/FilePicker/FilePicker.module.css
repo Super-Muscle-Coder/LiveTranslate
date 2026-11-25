@@ -4,6 +4,7 @@
   border: var(--border-width-md) solid var(--color-accent);
   border-radius: var(--radius-md);
   background: var(--color-accent);
+  box-shadow: 0 0 0 var(--border-width-md) var(--color-accent-edge);
   color: var(--color-on-accent);
   font: inherit;
   font-weight: var(--font-weight-strong);

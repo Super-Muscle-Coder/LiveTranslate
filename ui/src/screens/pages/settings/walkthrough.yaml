@@ -9,10 +9,10 @@ steps:
     action: >
       Mở "Cài đặt" lần đầu với thư mục dữ liệu rỗng.
     expect: >
-      Ba thẻ xếp HAI HÀNG (màn hẹp: một cột, thứ tự Phụ đề, Hỗ trợ, Xem trước): hàng trên "Phụ đề" và "Hỗ trợ" rộng bằng nhau, hàng dưới "Xem trước" một mình trọn chiều ngang. "Phụ đề" (thanh trượt "Cỡ chữ" ghi 100%, nhóm chọn màu chỉ có ba biểu tượng màn hình / trăng / mặt trời, ô sáng
-      ở biểu tượng màn hình ("Theo hệ thống"), công tắc "Hiện câu gốc (một chiều)" bật và KHÔNG có dòng mô tả bên dưới), "Xem trước" (khung
+      Ba thẻ xếp HAI HÀNG (màn hẹp: một cột, thứ tự Phụ đề, Hỗ trợ, Xem trước): hàng trên "Phụ đề" và "Hỗ trợ" rộng bằng nhau, hàng dưới "Xem trước" một mình trọn chiều ngang. "Phụ đề" (thanh trượt "Cỡ chữ" ghi 100%, nhóm chọn chế độ màu chỉ có ba biểu tượng mặt trời / trăng / màn hình (Sáng, Tối, Theo Windows), ô sáng
+      ở lựa chọn đang lưu (mặc định "Theo Windows"; chế độ này đổi màu cả ứng dụng, khung phụ đề đi theo), công tắc "Hiện câu gốc (một chiều)" bật và KHÔNG có dòng mô tả bên dưới), "Xem trước" (khung
       mẫu có câu gốc và bản dịch; khung cao theo nội dung, không bị cắt hay cuộn ở mọi cỡ chữ, kể cả 300%; ở khung hẹp và cỡ rất lớn từ dài có thể bị bẻ, như ở cửa sổ phụ đề thật) và "Hỗ trợ" (MỘT dòng ngắn, nút "Lưu tệp báo
-      lỗi…" có biểu tượng tải xuống). Không có tiêu đề trang. Rê chuột lên biểu tượng màu thấy tên ("Theo hệ thống", "Tối", "Sáng"). Không có nút
+      lỗi…" có biểu tượng tải xuống). Không có tiêu đề trang. Rê chuột lên biểu tượng màu thấy tên ("Sáng", "Tối", "Theo Windows"). Không có nút
       "Nhỏ hơn"/"Lớn hơn"/"Mặc định", không có công tắc thuật ngữ hay chế độ đo, không có hàng cảnh báo.
     covers: [ok]
   - id: S2

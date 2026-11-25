@@ -44,6 +44,7 @@ const baseSettings = () => ({
   input_host_api: null,
   subtitle_font_scale: 1,
   subtitle_theme: 'system',
+  ui_theme: 'system',
   show_source_line: true,
   measurement_mode: false,
   glossary_enabled: true,
@@ -188,7 +189,7 @@ describe('the interface language (Q2)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'English' }))
     })
-    await screen.findByRole('radiogroup', { name: 'Subtitle panel color' })
+    await screen.findByRole('radiogroup', { name: 'Color mode' })
     const puts = callsTo('PUT', '/settings')
     expect(puts).toHaveLength(1)
     expect(puts[0]?.body).toEqual({ ...baseSettings(), ui_language: 'en' })
@@ -201,7 +202,7 @@ describe('the interface language (Q2)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'Tiếng Việt' }))
     })
-    await screen.findByRole('radiogroup', { name: 'Màu khung phụ đề' })
+    await screen.findByRole('radiogroup', { name: 'Chế độ màu' })
     expect(callsTo('PUT', '/settings')).toHaveLength(2)
     expect(settings.ui_language).toBe('vi')
   })
@@ -216,7 +217,7 @@ describe('the interface language (Q2)', () => {
     await act(async () => {
       fireEvent.click(menuButton('Settings'))
     })
-    await screen.findByRole('radiogroup', { name: 'Subtitle panel color' })
+    await screen.findByRole('radiogroup', { name: 'Color mode' })
     expect(visible().filter((t) => vietnamese.test(t) && t !== 'Tiếng Việt' && t !== 'Ngôn ngữ / Language' && !/^Xin chào/.test(t))).toEqual([])
   })
 })

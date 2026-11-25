@@ -134,6 +134,7 @@ function newEngine(packs: Pack[]): Engine {
       input_host_api: null,
       subtitle_font_scale: 1,
       subtitle_theme: 'system',
+      ui_theme: 'system',
       show_source_line: true,
       measurement_mode: false,
       glossary_enabled: true,
@@ -375,7 +376,7 @@ describe('settings: a change applies to the subtitle page at once (plan P9)', ()
     const put = engine.calls.filter((c) => c.method === 'PUT' && c.path === '/settings')
     expect(put).toHaveLength(1)
     expect(Object.keys(put[0]?.body as object).sort()).toEqual(
-      ['conversation_languages', 'direction', 'glossary_enabled', 'input_device_name', 'input_host_api', 'measurement_mode', 'read_language', 'session_mode', 'show_source_line', 'subtitle_font_scale', 'subtitle_theme', 'ui_language'].sort(),
+      ['conversation_languages', 'direction', 'glossary_enabled', 'input_device_name', 'input_host_api', 'measurement_mode', 'read_language', 'session_mode', 'show_source_line', 'subtitle_font_scale', 'subtitle_theme', 'ui_language', 'ui_theme'].sort(),
     )
     expect((put[0]?.body as { subtitle_font_scale: number }).subtitle_font_scale).toBe(1.1)
 

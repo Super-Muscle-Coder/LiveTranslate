@@ -29,7 +29,7 @@
 }
 
 .on {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-text);
   background: var(--color-segment-selected);
   color: var(--color-text-strong);
 }

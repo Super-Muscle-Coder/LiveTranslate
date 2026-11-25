@@ -125,7 +125,7 @@ export function createManageSettingsUiServices(
       readLanguage: s.read_language,
       fontScale,
       fontScaleText: `${Math.round(fontScale * cfg.fontScale.percentScale)}%`,
-      theme: s.subtitle_theme,
+      theme: s.ui_theme,
       showSourceLine: s.show_source_line,
       measurementMode: s.measurement_mode,
       canSmaller: fontScale > cfg.fontScaleRange.min,
@@ -245,8 +245,9 @@ export function createManageSettingsUiServices(
       return change('fontScale', (current) => ({ ...current, subtitle_font_scale: scale }))
     },
 
-    setTheme(theme: UserSettings['subtitle_theme']): Promise<ViewResult<SettingsView>> {
-      return change('theme', (current) => ({ ...current, subtitle_theme: theme }))
+    // U-019 B: the colour mode of the application (ui_theme). subtitle_theme travels back unchanged (the spread keeps it).
+    setTheme(theme: UserSettings['ui_theme']): Promise<ViewResult<SettingsView>> {
+      return change('theme', (current) => ({ ...current, ui_theme: theme }))
     },
 
     setShowSourceLine(show: boolean): Promise<ViewResult<SettingsView>> {

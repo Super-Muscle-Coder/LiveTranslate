@@ -1,60 +1,10 @@
 /* The only file where raw presentation values (colours, lengths, durations) may appear (R7).
-   Two tiers: --base-* are raw values, referenced only here; components use the role tokens below.
-   U-006a (Q4, Q5, Q6): the application is always dark (the role tokens on :root are the dark ones); lengths are rem so the
-   browser text size scales the whole layout; fonts are the system ones (no download, the app runs offline).
-   A ThemeScope sets data-theme itself: light / dark force the role tokens inside that element, system follows
-   prefers-color-scheme (subtitle_theme "Theo hệ thống" applies to the subtitle panel only). */
+   Two tiers for lengths and durations: --base-* are raw values, referenced only here; components use the role tokens.
+   U-019 B: the colours are role tokens written straight from results/ui/u019_final_tokens.txt (the owner-approved tuner export, round 3),
+   in two sets: :root and [data-theme='dark'] are the dark one, [data-theme='light'] the light one. Four brand colours (smoke black,
+   ivory, navy, lapis), no gold, no bar on the edge of a language row. Main puts data-theme="light"|"dark" on <html> (src/apply_theme.ts);
+   components never name a mode. Lengths are rem so the browser text size scales the layout; fonts are the system ones (offline). */
 :root {
-  /* base tier: colours (U-017). Smoke black page, navy steps (lighter = shallower), ivory at low opacity for lines. */
-  --base-smoke-950: #020202;
-  --base-navy-950: #081325;
-  --base-navy-900: #0f1b2d;
-  --base-navy-875: #162132;
-  --base-navy-850: #1b273a;
-  --base-navy-800: #273347;
-  --base-navy-775: #2f3a4d;
-  --base-light-core: #374f74;
-  --base-light-mid: #1a2536;
-  --base-ivory-0: #fffdf6;
-  --base-ivory-100: #f4efe1;
-  --base-ivory-300: #cccbc6;
-  --base-ivory-500: #999b9b;
-  --base-ivory-focus: #dcd6ca;
-  --base-snow-0: #fff;
-  --base-ink-on-accent: #090b0f;
-  --base-blue-400: #b4d0fe;
-  --base-blue-500: #99bffd;
-  --base-blue-300: #c1d9ff;
-  --base-status-info: #98bffe;
-  --base-status-info-fill: #0a1a34;
-  --base-status-ok: #88d1a2;
-  --base-status-ok-fill: #00220f;
-  --base-status-warning: #e4b572;
-  --base-status-warning-fill: #271700;
-  --base-status-warning-line: rgb(228 181 114 / 50%);
-  --base-status-danger: #f8a49d;
-  --base-status-danger-fill: #300e0d;
-  --base-amber-ink: #1e1408;
-  --base-line-frame: rgb(244 238 224 / 15%);
-  --base-line-rule: rgb(244 238 224 / 0%);
-  --base-line-control: rgb(244 238 224 / 40%);
-  --base-line-progress: rgb(244 238 224 / 66%);
-  --base-line-edge: rgb(244 238 224 / 30%);
-  --base-line-edge-faint: rgb(244 238 224 / 18%);
-
-  /* base tier: the light palette (only inside a light subtitle scope) */
-  --base-paper-50: #f4f6f8;
-  --base-paper-200: #d5dbe1;
-  --base-paper-600: #4a5560;
-  --base-paper-900: #17202a;
-  --base-blue-700: #0b4f9c;
-  --base-green-50: #e7f6ea;
-  --base-green-800: #1b5e20;
-  --base-amber-50: #fff3dc;
-  --base-amber-900: #6b4200;
-  --base-red-50: #fdeaea;
-  --base-red-800: #9b1c1c;
-
   /* base tier: lengths (rem; 1rem = the browser text size) */
   --base-space-1: 0.25rem;
   --base-space-2: 0.5rem;
@@ -155,96 +105,10 @@
   --base-morph-enter-shift: 0.5rem;
   --base-opacity-muted: 0.6;
   --base-opacity-backdrop: 0.5;
-  --base-scrim: rgb(8 10 13 / 78%);
-  --base-shadow-dialog: 0 1.25rem 3rem rgb(0 0 0 / 50%);
-  --base-shadow-list: 0 0.75rem 2rem rgb(0 0 0 / 45%);
-  --base-shadow-pill: 0 0.375rem 1.25rem rgb(0 0 0 / 40%);
-
-  /* U-017: the page is lit by one wide light above the window (25 % across, 5 % down), fixed to the window; smoke black at the bottom and corners */
-  --base-page-light: radial-gradient(ellipse 70% 81% at 25% 5%, var(--base-light-core) 0%, var(--base-light-mid) 46%, var(--base-smoke-950) 100%);
-
-  /* the rim: bright on the top edge of a block, 0.32 x at 45 % of its height, 0.05 x at the bottom; three strengths by distance to the light (strong 0.6, mid 0.36, soft 0.18) */
-  --base-rim-strong: linear-gradient(180deg, rgb(244 238 224 / 60%) 0%, rgb(244 238 224 / 19.2%) 45%, rgb(244 238 224 / 3%) 100%);
-  --base-rim-mid: linear-gradient(180deg, rgb(244 238 224 / 36%) 0%, rgb(244 238 224 / 11.5%) 45%, rgb(244 238 224 / 1.8%) 100%);
-  --base-rim-soft: linear-gradient(180deg, rgb(244 238 224 / 18%) 0%, rgb(244 238 224 / 5.8%) 45%, rgb(244 238 224 / 0.9%) 100%);
-
-  /* three black layers, cast downward and slightly to the right (away from a light at the top left), large blocks only */
-  --base-shadow-frame: 0.22rem 0.25rem 0.5rem -0.125rem rgb(0 0 0 / 30%), 0.48rem 0.75rem 1.5rem -0.375rem rgb(0 0 0 / 28%), 0.875rem 1.625rem 3.5rem -0.75rem rgb(0 0 0 / 32%);
-  --base-glow-nav: drop-shadow(0 0 0.375rem rgb(141 184 255 / 75%));
   --base-font-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
   --base-font-system: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
 
-  /* U-008: the colours of the languages of a conversation (six, in the order of the languages of the session); every one reads at 4.5 : 1 or more on the card of its theme */
-  --base-lang-dark-0: #7bb0ff;
-  --base-lang-dark-1: #5fd39a;
-  --base-lang-dark-2: #ffb074;
-  --base-lang-dark-3: #e0a3ff;
-  --base-lang-dark-4: #ff9fbd;
-  --base-lang-dark-5: #e8d86a;
-  --base-lang-light-0: #0b4f9c;
-  --base-lang-light-1: #1b5e20;
-  --base-lang-light-2: #8a4b00;
-  --base-lang-light-3: #7b2fa0;
-  --base-lang-light-4: #a3174f;
-  --base-lang-light-5: #5c5300;
-
-  /* role tier: dark (the application) */
-  --color-text: var(--base-ivory-100);
-  --color-text-strong: var(--base-ivory-0);
-  --color-text-muted: var(--base-ivory-300);
-  --color-text-dim: var(--base-ivory-500);
-  --color-surface: var(--base-smoke-950);
-  --color-surface-nav: var(--base-navy-950);
-  --color-surface-card: var(--base-navy-900);
-  --color-surface-panel: var(--base-navy-900);
-  --color-surface-raised: var(--base-navy-900);
-  --color-surface-input: var(--base-navy-850);
-  --color-surface-control: var(--base-navy-800);
-  --color-surface-control-hover: var(--base-navy-775);
-  --color-surface-selected: var(--base-navy-850);
-  --color-surface-option-selected: var(--base-navy-800);
-  --color-surface-disabled: var(--base-navy-800);
-  --color-surface-list: var(--base-navy-900);
-  --color-surface-frame-hi: var(--base-navy-875);
-  --color-border: var(--base-line-frame);
-  --color-border-strong: var(--base-line-control);
-  --color-line-frame: var(--base-line-frame);
-  --color-line-rule: var(--base-line-rule);
-  --color-line-control: var(--base-line-control);
-  --color-line-progress: var(--base-line-progress);
-  --color-edge-highlight: var(--base-line-edge);
-  --color-edge-highlight-faint: var(--base-line-edge-faint);
-  --color-light-core: var(--base-light-core);
-  --color-light-mid: var(--base-light-mid);
-  --page-light: var(--base-page-light);
-  --rim-strong: var(--base-rim-strong);
-  --rim-mid: var(--base-rim-mid);
-  --rim-soft: var(--base-rim-soft);
-  --shadow-frame: var(--base-shadow-frame);
-  --color-accent: var(--base-blue-500);
-  --color-accent-hover: var(--base-blue-400);
-  --color-accent-text: var(--base-blue-300);
-  --color-accent-busy: var(--base-navy-800);
-  --color-on-accent: var(--base-ink-on-accent);
-  --color-focus: var(--base-ivory-focus);
-  --color-text-info: var(--base-status-info);
-  --color-surface-info: var(--base-status-info-fill);
-  --color-surface-ok: var(--base-status-ok-fill);
-  --color-text-ok: var(--base-status-ok);
-  --color-surface-warning: var(--base-status-warning-fill);
-  --color-border-warning: var(--base-status-warning-line);
-  --color-text-warning: var(--base-status-warning);
-  --color-text-warning-body: var(--base-ivory-100);
-  --color-on-warning: var(--base-amber-ink);
-  --color-surface-danger: var(--base-status-danger-fill);
-  --color-text-danger: var(--base-status-danger);
-  --color-meter-fill: var(--base-status-ok);
-  --color-lang-0: var(--base-lang-dark-0);
-  --color-lang-1: var(--base-lang-dark-1);
-  --color-lang-2: var(--base-lang-dark-2);
-  --color-lang-3: var(--base-lang-dark-3);
-  --color-lang-4: var(--base-lang-dark-4);
-  --color-lang-5: var(--base-lang-dark-5);
+  /* role tier: lengths, sizes and motion (the colours are below, one set for each mode) */
   --space-xs: var(--base-space-1);
   --space-sm: var(--base-space-2);
   --space-md: var(--base-space-4);
@@ -299,10 +163,6 @@
   --size-switch-height: var(--base-switch-height);
   --size-switch-knob: var(--base-switch-knob);
   --size-slider-height: var(--base-slider-height);
-  --color-scrim: var(--base-scrim);
-  --shadow-dialog: var(--base-shadow-dialog);
-  --color-switch-off: var(--base-navy-800);
-  --color-segment-selected: var(--base-navy-800);
   --size-panel-min: var(--base-height-panel);
   --layer-overlay: var(--base-layer-overlay);
   --layer-list: var(--base-layer-list);
@@ -314,10 +174,6 @@
   --duration-short: var(--base-motion-1);
   --duration-spin: var(--base-motion-spin);
   --duration-pulse: var(--base-motion-pulse);
-  --opacity-tentative: var(--base-opacity-muted);
-  --shadow-list: var(--base-shadow-list);
-  --shadow-pill: var(--base-shadow-pill);
-  --glow-nav: var(--base-glow-nav);
   --duration-base: var(--base-motion-2);
   --duration-slow: var(--base-motion-3);
   --duration-wave: var(--base-motion-wave);
@@ -359,88 +215,170 @@
   --size-record-ring: var(--base-record-ring);
   --size-empty-icon: var(--base-empty-icon);
   --subtitle-min-lines: var(--base-height-subtitle-line);
-  --color-switch-edge: var(--base-line-control);
+}
+
+/* ---- colours, dark set (:root = [data-theme='dark']). Values: results/ui/u019_final_tokens.txt. ----
+   Tokens the export does not carry (hover, busy, fills, scrim, shadows of dialogs) are derived from the exported ones in sRGB
+   (fill = status text 14 % over the card in dark, 12 % in light; hover = control 8 % toward the text) and written out as hex so the
+   contrast tests can read them. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface: #0d0b09; /* smoke black page, gaps */
+  --color-surface-nav: #111b2b;
+  --color-surface-card: #151f2f; /* frame: cards, panel */
+  --color-surface-panel: #151f2f;
+  --color-surface-raised: #151f2f;
+  --color-surface-list: #151f2f;
+  --color-surface-input: #1d2838;
+  --color-surface-selected: #1d2838;
+  --color-surface-control: #253041;
+  --color-surface-control-hover: #363f4e;
+  --color-surface-option-selected: #253041;
+  --color-surface-disabled: #253041;
+  --color-surface-frame-hi: #1c2534; /* top tone of the frame gradient */
+  --color-text: #f4f0e3;
+  --color-text-strong: #fcfbf7;
+  --color-text-muted: #d2d0c8;
+  --color-text-dim: #a2a4a2;
+  --color-accent: #153b73; /* navy fill (selected item, primary button, switch on) */
+  --color-accent-hover: #315283;
+  --color-accent-busy: #253041;
+  --color-accent-text: #8ebaf4; /* lapis, light version */
+  --color-accent-edge: rgb(142 186 244 / 80%); /* ring around accent fills */
+  --color-on-accent: #fcfbf7;
+  --color-focus: #ddd9cd;
+  --color-border: rgb(244 240 227 / 13%); /* frame border */
+  --color-border-strong: rgb(244 240 227 / 40%);
+  --color-line-frame: rgb(244 240 227 / 13%);
+  --color-line-rule: rgb(244 240 227 / 0%);
+  --color-line-control: rgb(244 240 227 / 40%);
+  --color-line-progress: rgb(244 240 227 / 66%);
+  --color-switch-edge: rgb(244 240 227 / 40%);
+  --color-edge-highlight: rgb(244 240 227 / 30%); /* top-edge inset highlight */
+  --color-edge-highlight-faint: rgb(244 240 227 / 18%);
+  --color-light-core: #324869; /* core of the page light (brightest point) */
+  --color-light-mid: #202a39;
+  --light-position: 54% -8%;
+  --light-radius: 95% 109%;
+  --rim-rgb: 244 240 227;
+  --rim-alpha: 0.6;
+  --color-text-info: #a4b9d8;
+  --color-surface-info: #293547;
+  --color-text-ok: #9fc1aa;
+  --color-surface-ok: #283640;
+  --color-text-warning: #cbb394;
+  --color-text-warning-body: #f4f0e3;
+  --color-surface-warning: #2e343d;
+  --color-border-warning: rgb(203 179 148 / 50%);
+  --color-on-warning: #0d0b09;
+  --color-text-danger: #e4a59f;
+  --color-surface-danger: #32323f;
+  --color-meter-fill: #9fc1aa;
+  --color-switch-off: #253041;
+  --color-segment-selected: #253041;
+  --color-scrim: rgb(8 10 13 / 78%);
+  --color-subtitle-top: #0c182a; /* subtitle frame, top tone */
+  --color-subtitle-bottom: #081425; /* subtitle frame, bottom tone */
+  --color-subtitle-text: #fcfbf7;
+  --color-subtitle-muted: #c5c4bd;
+  --color-subtitle-bar: #153b73; /* bar at the head of the frame */
+  --color-lang-0: #ffd8c2; /* vi */
+  --color-lang-1: #99f7da; /* en */
+  --color-lang-2: #fed2f3; /* ru */
+  --color-lang-3: #e5e899; /* de (fourth language only) */
+  --shadow-frame: 0 1px 1px rgb(0 0 0 / 28%), 0 4px 8px -2px rgb(0 0 0 / 24%), 0 14px 28px -8px rgb(0 0 0 / 28%);
+  --shadow-dialog: 0 1.25rem 3rem rgb(0 0 0 / 50%);
+  --shadow-list: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+  --shadow-pill: 0 0.375rem 1.25rem rgb(0 0 0 / 40%);
+  --glow-nav: drop-shadow(0 0 0.375rem rgb(142 186 244 / 60%));
+}
+
+/* ---- colours, light set. Same names, same roles. ---- */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-surface: #f3f0e6; /* ivory page (darkest point) */
+  --color-surface-nav: #ece9de;
+  --color-surface-card: #faf7ec; /* frame: cards, panel */
+  --color-surface-panel: #faf7ec;
+  --color-surface-raised: #faf7ec;
+  --color-surface-list: #faf7ec;
+  --color-surface-input: #fdfaf3;
+  --color-surface-selected: #fdfaf3;
+  --color-surface-control: #fffefb;
+  --color-surface-control-hover: #f1f1f0;
+  --color-surface-option-selected: #dee2e2;
+  --color-surface-disabled: #e8e6de;
+  --color-surface-frame-hi: #faf7ec;
+  --color-text: #16273f;
+  --color-text-strong: #07162c;
+  --color-text-muted: #445163;
+  --color-text-dim: #5b6675;
+  --color-accent: #3164a3; /* lapis fill */
+  --color-accent-hover: #29568e;
+  --color-accent-busy: #e3e2db;
+  --color-accent-text: #3164a3;
+  --color-accent-edge: rgb(0 0 20 / 0%);
+  --color-on-accent: #fffcf4;
+  --color-focus: #3164a3;
+  --color-border: rgb(22 39 63 / 15%);
+  --color-border-strong: rgb(22 39 63 / 56%);
+  --color-line-frame: rgb(22 39 63 / 15%);
+  --color-line-rule: rgb(22 39 63 / 10%);
+  --color-line-control: rgb(22 39 63 / 56%);
+  --color-line-progress: rgb(22 39 63 / 55%);
+  --color-switch-edge: rgb(22 39 63 / 56%);
+  --color-edge-highlight: rgb(255 255 255 / 90%);
+  --color-edge-highlight-faint: rgb(255 255 255 / 60%);
+  --color-light-core: #fefcf8; /* brightest ivory, top-left corner */
+  --color-light-mid: #f9f6ef;
+  --light-position: 6% -6%;
+  --light-radius: 80% 92%;
+  --rim-rgb: 255 255 255;
+  --rim-alpha: 0.9;
+  --color-text-info: #315c92;
+  --color-surface-info: #e2e4e1;
+  --color-text-ok: #1f6b41;
+  --color-surface-ok: #e0e6d7;
+  --color-text-warning: #79520f;
+  --color-text-warning-body: #16273f;
+  --color-surface-warning: #ebe3d1;
+  --color-border-warning: rgb(121 82 15 / 50%);
+  --color-on-warning: #fffcf4;
+  --color-text-danger: #9a3130;
+  --color-surface-danger: #eedfd5;
+  --color-meter-fill: #1f6b41;
+  --color-switch-off: #e3e2db;
+  --color-segment-selected: #dee2e2;
+  --color-scrim: rgb(7 22 44 / 55%);
+  --color-subtitle-top: #fff;
+  --color-subtitle-bottom: #fcfbf8;
+  --color-subtitle-text: #07162c;
+  --color-subtitle-muted: #445164;
+  --color-subtitle-bar: #3164a3;
+  --color-lang-0: #c60583; /* vi */
+  --color-lang-1: #057c22; /* en */
+  --color-lang-2: #8c0afa; /* ru */
+  --color-lang-3: #763800; /* de */
+  --shadow-frame: 0 1px 1px rgb(22 39 63 / 5.6%), 0 4px 10px -2px rgb(22 39 63 / 7.2%), 0 16px 34px -10px rgb(22 39 63 / 11.2%);
+  --shadow-dialog: 0 1.25rem 3rem rgb(22 39 63 / 28%);
+  --shadow-list: 0 0.75rem 2rem rgb(22 39 63 / 22%);
+  --shadow-pill: 0 0.375rem 1.25rem rgb(22 39 63 / 20%);
+  --glow-nav: none;
+}
+
+/* ---- derived from the colours above; declared where a mode is set so they follow it ---- */
+:root,
+[data-theme='dark'],
+[data-theme='light'] {
+  --page-light: radial-gradient(ellipse var(--light-radius) at var(--light-position), var(--color-light-core) 0%, var(--color-light-mid) 46%, var(--color-surface) 100%);
+
+  /* the rim: bright on the top edge of a block, 0.32 x at 45 % of its height, 0.05 x at the bottom; three strengths by distance to the light (1, 0.6, 0.3) */
+  --rim-strong: linear-gradient(180deg, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 1)) 0%, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.32)) 45%, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.05)) 100%);
+  --rim-mid: linear-gradient(180deg, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.6)) 0%, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.192)) 45%, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.03)) 100%);
+  --rim-soft: linear-gradient(180deg, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.3)) 0%, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.096)) 45%, rgb(var(--rim-rgb) / calc(var(--rim-alpha) * 0.015)) 100%);
   --color-record: var(--color-text-danger);
   --color-surface-record: var(--color-surface-danger);
-}
-
-/* A scope that follows the system: the light palette when the system is light, the dark one (from :root) otherwise. */
-@media (prefers-color-scheme: light) {
-  [data-theme='system'] {
-    --color-text: var(--base-paper-900);
-    --color-text-strong: var(--base-paper-900);
-    --color-text-muted: var(--base-paper-600);
-    --color-text-dim: var(--base-paper-600);
-    --color-surface: var(--base-paper-50);
-    --color-surface-panel: var(--base-snow-0);
-    --color-surface-raised: var(--base-snow-0);
-    --color-border: var(--base-paper-200);
-    --color-accent: var(--base-blue-700);
-    --color-on-accent: var(--base-snow-0);
-    --color-focus: var(--base-blue-700);
-    --color-surface-ok: var(--base-green-50);
-    --color-text-ok: var(--base-green-800);
-    --color-surface-warning: var(--base-amber-50);
-    --color-text-warning: var(--base-amber-900);
-    --color-surface-danger: var(--base-red-50);
-    --color-text-danger: var(--base-red-800);
-    --color-lang-0: var(--base-lang-light-0);
-    --color-lang-1: var(--base-lang-light-1);
-    --color-lang-2: var(--base-lang-light-2);
-    --color-lang-3: var(--base-lang-light-3);
-    --color-lang-4: var(--base-lang-light-4);
-    --color-lang-5: var(--base-lang-light-5);
-  }
-}
-
-[data-theme='light'] {
-  --color-text: var(--base-paper-900);
-  --color-text-strong: var(--base-paper-900);
-  --color-text-muted: var(--base-paper-600);
-  --color-text-dim: var(--base-paper-600);
-  --color-surface: var(--base-paper-50);
-  --color-surface-panel: var(--base-snow-0);
-  --color-surface-raised: var(--base-snow-0);
-  --color-border: var(--base-paper-200);
-  --color-accent: var(--base-blue-700);
-  --color-on-accent: var(--base-snow-0);
-  --color-focus: var(--base-blue-700);
-  --color-surface-ok: var(--base-green-50);
-  --color-text-ok: var(--base-green-800);
-  --color-surface-warning: var(--base-amber-50);
-  --color-text-warning: var(--base-amber-900);
-  --color-surface-danger: var(--base-red-50);
-  --color-text-danger: var(--base-red-800);
-  --color-lang-0: var(--base-lang-light-0);
-  --color-lang-1: var(--base-lang-light-1);
-  --color-lang-2: var(--base-lang-light-2);
-  --color-lang-3: var(--base-lang-light-3);
-  --color-lang-4: var(--base-lang-light-4);
-  --color-lang-5: var(--base-lang-light-5);
-}
-
-[data-theme='dark'] {
-  --color-text: var(--base-ivory-100);
-  --color-text-strong: var(--base-ivory-0);
-  --color-text-muted: var(--base-ivory-300);
-  --color-text-dim: var(--base-ivory-500);
-  --color-surface: var(--base-smoke-950);
-  --color-surface-panel: var(--base-navy-900);
-  --color-surface-raised: var(--base-navy-900);
-  --color-border: var(--base-line-frame);
-  --color-accent: var(--base-blue-500);
-  --color-on-accent: var(--base-ink-on-accent);
-  --color-focus: var(--base-ivory-focus);
-  --color-surface-ok: var(--base-status-ok-fill);
-  --color-text-ok: var(--base-status-ok);
-  --color-surface-warning: var(--base-status-warning-fill);
-  --color-text-warning: var(--base-status-warning);
-  --color-surface-danger: var(--base-status-danger-fill);
-  --color-text-danger: var(--base-status-danger);
-  --color-lang-0: var(--base-lang-dark-0);
-  --color-lang-1: var(--base-lang-dark-1);
-  --color-lang-2: var(--base-lang-dark-2);
-  --color-lang-3: var(--base-lang-dark-3);
-  --color-lang-4: var(--base-lang-dark-4);
-  --color-lang-5: var(--base-lang-dark-5);
 }

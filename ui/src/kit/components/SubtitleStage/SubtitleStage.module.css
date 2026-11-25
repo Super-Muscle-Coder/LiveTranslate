@@ -14,10 +14,19 @@
   padding: var(--space-md);
   border: var(--border-width-md) solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  border-block-start: var(--border-width-rule) solid var(--color-subtitle-bar);
+  background: linear-gradient(180deg, var(--color-subtitle-top), var(--color-subtitle-bottom));
+
+  /* inside the frame the lines read in the frame's own text colours */
+  --color-text: var(--color-subtitle-text);
+  --color-text-strong: var(--color-subtitle-text);
+  --color-text-muted: var(--color-subtitle-muted);
+
+  color: var(--color-subtitle-text);
+  box-shadow: var(--shadow-frame);
 }
 
-/* The frame keeps its theme background and border; only the minimum height goes (a preview is as high as its lines). */
+/* The frame keeps its background and border; only the minimum height goes (a preview is as high as its lines). */
 .fit {
   min-height: 0;
 }

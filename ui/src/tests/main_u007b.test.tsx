@@ -38,6 +38,7 @@ const baseSettings = () => ({
   input_host_api: null,
   subtitle_font_scale: 1,
   subtitle_theme: 'system',
+  ui_theme: 'system',
   show_source_line: true,
   measurement_mode: false,
   glossary_enabled: true,

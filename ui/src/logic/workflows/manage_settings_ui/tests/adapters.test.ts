@@ -46,6 +46,8 @@ describe('getSettings', () => {
     ['missing field', (s: Record<string, unknown>) => delete s.show_source_line],
     ['wrong type', (s: Record<string, unknown>) => (s.subtitle_font_scale = '1.5')],
     ['theme outside the list', (s: Record<string, unknown>) => (s.subtitle_theme = 'sepia')],
+    ['ui_theme outside the list', (s: Record<string, unknown>) => (s.ui_theme = 'sepia')],
+    ['ui_theme missing', (s: Record<string, unknown>) => delete s.ui_theme],
     ['language not ISO 639-1', (s: Record<string, unknown>) => (s.ui_language = 'vie')],
     ['null where null is not allowed', (s: Record<string, unknown>) => (s.glossary_enabled = null)],
     ['direction is not an object', (s: Record<string, unknown>) => (s.direction = 'vi->en')],

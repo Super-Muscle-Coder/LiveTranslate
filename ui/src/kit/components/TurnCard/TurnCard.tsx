@@ -1,8 +1,8 @@
 import { Chunked } from '../SubtitleLine/Chunked'
 import styles from './TurnCard.module.css'
 
-// How many colours the palette has (tokens --color-lang-0 .. --color-lang-5): a language takes the colour of its place, modulo this.
-export const LANGUAGE_COLORS = 6
+// How many colours the palette has (tokens --color-lang-0 .. --color-lang-3: vi, en, ru, de): a language takes the colour of its place, modulo this.
+export const LANGUAGE_COLORS = 4
 
 export type TurnTranslation = {
   // the key of the row, the code (for the lang attribute), the short tag drawn beside the text ('EN'), the name for assistive technology

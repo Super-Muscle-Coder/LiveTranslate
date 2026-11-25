@@ -22,7 +22,7 @@ function build(handler: (call: HttpCall) => Transport) {
 
 describe('load', () => {
   it('ok -> view with theme, source line flag and the session choice', async () => {
-    const t = build(() => ok(userSettings({ subtitle_theme: 'dark', show_source_line: false, input_device_name: 'Mic' })))
+    const t = build(() => ok(userSettings({ ui_theme: 'dark', subtitle_theme: 'light', show_source_line: false, input_device_name: 'Mic' })))
     expect(await t.routers.load()).toEqual({
       kind: 'ok',
       view: {

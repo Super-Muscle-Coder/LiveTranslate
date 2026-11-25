@@ -6,7 +6,7 @@ export type Direction = {
   target_lang: string
 }
 
-// Realises data_schema `user_settings`; also the input of PUT /settings (`new_settings`): all twelve fields, no more.
+// Realises data_schema `user_settings`; also the input of PUT /settings (`new_settings`): all thirteen fields, no more.
 export type UserSettings = {
   ui_language: string
   direction: Direction
@@ -16,7 +16,10 @@ export type UserSettings = {
   input_device_name: string | null
   input_host_api: string | null
   subtitle_font_scale: number
+  // U-019 B (contract 2.7.0): no longer shown or used; read and sent back unchanged so the engine keeps what it stored
   subtitle_theme: 'light' | 'dark' | 'system'
+  // the colour mode of the whole application (the subtitle frame follows it)
+  ui_theme: 'light' | 'dark' | 'system'
   show_source_line: boolean
   measurement_mode: boolean
   glossary_enabled: boolean

@@ -33,7 +33,7 @@ describe('setReadLanguage', () => {
     expect(r).toMatchObject({ kind: 'ok', view: { readLanguage: 'vi' } })
     expect(e.puts()).toHaveLength(1)
     expect(e.puts()[0]?.body).toMatchObject({ read_language: 'vi', subtitle_font_scale: 1.5, ui_language: 'en', session_mode: 'conversation', conversation_languages: ['vi', 'en'] })
-    expect(Object.keys(e.puts()[0]?.body as object)).toHaveLength(12)
+    expect(Object.keys(e.puts()[0]?.body as object)).toHaveLength(13)
     expect(heard).toContain('vi')
   })
 

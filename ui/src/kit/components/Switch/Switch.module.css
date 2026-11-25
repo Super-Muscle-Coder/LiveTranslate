@@ -38,6 +38,7 @@
 .on {
   justify-content: flex-end;
   background: var(--color-accent);
+  box-shadow: 0 0 0 var(--border-width-md) var(--color-accent-edge);
 }
 
 .off {

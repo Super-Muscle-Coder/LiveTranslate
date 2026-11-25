@@ -140,6 +140,7 @@ export const userSettings = (over: Record<string, unknown> = {}) => ({
   input_host_api: null,
   subtitle_font_scale: 1.5,
   subtitle_theme: 'system',
+  ui_theme: 'system',
   show_source_line: true,
   measurement_mode: false,
   glossary_enabled: true,

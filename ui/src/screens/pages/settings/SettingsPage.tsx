@@ -62,9 +62,9 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
   const { t, language } = useText()
   const { requestedSection } = useNavigation()
   const themeOptions = [
-    { value: 'system', label: t('settings.theme.system'), icon: 'monitor' },
-    { value: 'dark', label: t('settings.theme.dark'), icon: 'moon' },
     { value: 'light', label: t('settings.theme.light'), icon: 'sun' },
+    { value: 'dark', label: t('settings.theme.dark'), icon: 'moon' },
+    { value: 'system', label: t('settings.theme.system'), icon: 'monitor' },
   ] as const
   const languageOptions = LANGUAGE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))
   // the sample sentence is in the interface language, translated into the other one
@@ -137,7 +137,7 @@ function Form({ page, view }: { page: SettingsPageState; view: SettingsView }) {
       <CardRow>
         <Card id="preview" title={t('settings.preview')} rim="soft">
           <PreviewFrame>
-            <ThemeScope theme={view.theme}>
+            <ThemeScope>
               <SubtitleStage label={t('settings.preview_label')} scale={percent / control.percentScale} fit>
                 <SubtitleLine
                   sourceStable={sampleVi ? t('settings.preview_vi') : t('settings.preview_en')}

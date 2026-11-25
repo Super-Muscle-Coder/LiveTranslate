@@ -11,8 +11,7 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background: var(--color-text);
-  opacity: var(--opacity-backdrop);
+  background: var(--color-scrim);
 }
 
 .dialog {
@@ -26,6 +25,7 @@
   border: var(--border-width-md) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
+  box-shadow: var(--shadow-dialog);
   color: var(--color-text);
 }
 
@@ -58,6 +58,7 @@
 
 .cancel {
   background: var(--color-accent);
+  box-shadow: 0 0 0 var(--border-width-md) var(--color-accent-edge);
   color: var(--color-on-accent);
 }
 
