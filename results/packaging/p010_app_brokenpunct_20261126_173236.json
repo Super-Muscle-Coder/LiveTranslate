@@ -1,0 +1,85 @@
+{
+ "phase": "brokenpunct",
+ "engine_exe": "E:\\LiveTranslate_build\\p010\\app_smoke\\app\\engine.exe",
+ "assess_status": 200,
+ "tier": "recommended",
+ "start_status": 200,
+ "started": {
+  "session_id": "s20261126T103237-777c",
+  "lanes": [
+   {
+    "lane_id": 1,
+    "source_lang": "vi",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": true
+   }
+  ],
+  "active_lane_id": 1,
+  "partials_enabled": true,
+  "tier": "recommended",
+  "log_path": "E:\\LiveTranslate_build\\p010\\app_smoke\\work\\data_c_punct\\logs\\s20261126T103237-777c.jsonl",
+  "log_text": true
+ },
+ "samples": [],
+ "stop_status": 200,
+ "summary": {
+  "session_id": "s20261126T103237-777c",
+  "ended_reason": "source_ended",
+  "error_code": null,
+  "audio_duration_ms": 46020,
+  "final_segment_count": 10,
+  "translated_segment_count": 10,
+  "chunks_dropped": 0,
+  "log_path": "E:\\LiveTranslate_build\\p010\\app_smoke\\work\\data_c_punct\\logs\\s20261126T103237-777c.jsonl"
+ },
+ "digest": {
+  "event_counts": {
+   "session_start": 1,
+   "pack_loaded": 2,
+   "pack_load_failed": 1,
+   "device_opened": 1,
+   "message_sent": 164,
+   "speech_start": 10,
+   "partial_emitted": 142,
+   "partial_revised": 24,
+   "speech_end": 10,
+   "final_emitted": 10,
+   "translate_done": 10,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [
+   "mt-envit5@1.1.0",
+   "asr-vi-zipformer@1.0.0"
+  ],
+  "pack_load_failed": [
+   {
+    "v": 1,
+    "wall_ms": 1795689159847,
+    "mono_ms": 515569343,
+    "session_id": "s20261126T103237-777c",
+    "segment_id": null,
+    "stage": "pack",
+    "event": "pack_load_failed",
+    "stream_ms": null,
+    "value_ms": null,
+    "count": null,
+    "text": null,
+    "detail": "punct-horizon-small@1.0.0;attempt=1/1;InvalidProtobuf: [ONNXRuntimeError] : 7 : INVALID_PROTOBUF : Load model from E:\\LiveTranslate_build\\p010\\app_smoke\\work\\data_c_punct\\packs\\punct-horizon-small\\mod",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "working_set_peak_mb": null,
+  "commit_peak_mb": null,
+  "sentence_committed_samples": [],
+  "final_samples": []
+ },
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:62484/#api=http%3A%2F%2F127.0.0.1%3A62484&token=vGBo-nA5qJsUxk94x9CybIhOm36CAJzY5vj_gfgc2eM"
+ ]
+}

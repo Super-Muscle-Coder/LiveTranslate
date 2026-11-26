@@ -1,0 +1,182 @@
+{
+ "phase": "before",
+ "app_dir": "E:\\LiveTranslate_build\\p010\\upgrade\\app",
+ "settings_get_status": 200,
+ "settings_initial": {
+  "ui_language": "en",
+  "direction": {
+   "source_lang": "vi",
+   "target_lang": "en"
+  },
+  "session_mode": "one_way",
+  "conversation_languages": [],
+  "read_language": null,
+  "input_device_name": null,
+  "input_host_api": null,
+  "subtitle_font_scale": 1.0,
+  "subtitle_theme": "system",
+  "show_source_line": true,
+  "measurement_mode": false,
+  "glossary_enabled": true
+ },
+ "settings_put_status": 200,
+ "settings_after_put": {
+  "ui_language": "en",
+  "direction": {
+   "source_lang": "vi",
+   "target_lang": "en"
+  },
+  "session_mode": "one_way",
+  "conversation_languages": [],
+  "read_language": null,
+  "input_device_name": null,
+  "input_host_api": null,
+  "subtitle_font_scale": 1.5,
+  "subtitle_theme": "dark",
+  "show_source_line": false,
+  "measurement_mode": false,
+  "glossary_enabled": true
+ },
+ "assess_status": 200,
+ "assess_seconds": 85.9,
+ "tier": "recommended",
+ "session": {
+  "start_status": 200,
+  "summary": {
+   "session_id": "s20261126T104629-db07",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "audio_duration_ms": 46020,
+   "final_segment_count": 10,
+   "translated_segment_count": 10,
+   "chunks_dropped": 0,
+   "log_path": "E:\\LiveTranslate_build\\p010\\upgrade\\data\\logs\\s20261126T104629-db07.jsonl"
+  }
+ },
+ "session_digest": {
+  "event_counts": {
+   "session_start": 1,
+   "device_opened": 1,
+   "message_sent": 164,
+   "speech_start": 10,
+   "partial_emitted": 142,
+   "partial_revised": 24,
+   "speech_end": 10,
+   "final_emitted": 10,
+   "translate_done": 10,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [],
+  "pack_load_failed": [],
+  "working_set_peak_mb": null,
+  "commit_peak_mb": null,
+  "sentence_committed_samples": [],
+  "lane_switched": [],
+  "final_texts": [
+   [
+    1,
+    "decode_ms=47.0;lane=1",
+    "Nền ẩm thực của maak cũng giống như những."
+   ],
+   [
+    1,
+    null,
+    "The cuisine of maaks is similar to those."
+   ],
+   [
+    2,
+    "decode_ms=156.0;lane=1",
+    "Khu vực tương tự trong vùng địa trung hải chủ yếu bao gồm bánh mì rau củ và thịt nhất là thịt heo và dầu ô liu được sử dụng rộng rãi."
+   ],
+   [
+    2,
+    null,
+    "Similar areas in the mediterranean region mainly consisted of vegetables bread and meat especially pork and olive oil was widely used."
+   ],
+   [
+    3,
+    "decode_ms=125.0;lane=1",
+    "Cô có được kết luận này là vì nhận được rất nhiều nhận xét tích cực và lời động viên từ cả nam lẫn nữ."
+   ],
+   [
+    3,
+    null,
+    "She got this conclusion because she received a lot of positive comments and encouragement from both men and women."
+   ],
+   [
+    4,
+    "decode_ms=16.0;lane=1",
+    "Họ kêu gọi."
+   ],
+   [
+    4,
+    null,
+    "They called."
+   ],
+   [
+    5,
+    "decode_ms=47.0;lane=1",
+    "Thuốc tránh thai nên được coi là một."
+   ],
+   [
+    5,
+    null,
+    "Birth control pills should be considered one."
+   ],
+   [
+    6,
+    "decode_ms=109.0;lane=1",
+    "Nhu cầu y tế thiết yếu vì xa cách với lục địa nên các loài thú có vú không thể đến được đây."
+   ],
+   [
+    6,
+    null,
+    "The need for medical care is so great that, because of the distance from the continent, mammals can't get there."
+   ],
+   [
+    7,
+    "decode_ms=78.0;lane=1",
+    "Khiến cho rùa biển khổng lồ trở thành loài động vật ăn cỏ chính ở."
+   ],
+   [
+    7,
+    null,
+    "That makes giant sea turtles the main herbivore."
+   ],
+   [
+    8,
+    "decode_ms=31.0;lane=1",
+    "Galab."
+   ],
+   [
+    8,
+    null,
+    "Galab."
+   ],
+   [
+    9,
+    "decode_ms=125.0;lane=1",
+    "Về nguyên tắc phật giáo tây tạng rất đơn giản nó bao gồm kunda."
+   ],
+   [
+    9,
+    null,
+    "In the principle of tibetan buddhism it is very simple it includes kunda."
+   ],
+   [
+    10,
+    "decode_ms=94.0;lane=1",
+    "Pháp và con đường bao trùm tình yêu điện thoại vệ tinh nói chung không phải là sự."
+   ],
+   [
+    10,
+    null,
+    "France and the path that covers love of satellite phones in general is not the affair."
+   ]
+  ]
+ },
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:64667/#api=http%3A%2F%2F127.0.0.1%3A64667&token=TleDKvNRGhSo6QgdtQbDMgAXgg9NSiDekEYLU9TsOmc"
+ ]
+}
