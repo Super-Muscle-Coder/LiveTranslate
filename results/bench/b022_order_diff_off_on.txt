@@ -1,0 +1,15 @@
+56c56
+<  "engine_data_root": "E:/LiveTranslate_work/engine_data_b022_off",
+---
+>  "engine_data_root": "E:/LiveTranslate_work/engine_data_b022_on",
+61c61,62
+<   "E:/LiveTranslate_models/packs_release_v5/mt-envit5-1.1.0.zip"
+---
+>   "E:/LiveTranslate_models/packs_release_v5/mt-envit5-1.1.0.zip",
+>   "E:/LiveTranslate_models/packs_release_v5/punct-horizon-small-1.0.0.zip"
+65,66c66,67
+<  "out_dir": "E:/LiveTranslate_work/out_b022_off",
+<  "label": "b022-de_off"
+---
+>  "out_dir": "E:/LiveTranslate_work/out_b022_on",
+>  "label": "b022-de_on"
