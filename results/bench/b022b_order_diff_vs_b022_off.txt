@@ -1,0 +1,14 @@
+47c47
+<   "target_lang": "vi"
+---
+>   "target_lang": "en"
+56c56
+<  "engine_data_root": "E:/LiveTranslate_work/engine_data_b022_off",
+---
+>  "engine_data_root": "E:/LiveTranslate_work/engine_data_b022b_off",
+65,66c65,66
+<  "out_dir": "E:/LiveTranslate_work/out_b022_off",
+<  "label": "b022-de_off"
+---
+>  "out_dir": "E:/LiveTranslate_work/out_b022b_off",
+>  "label": "b022b-de_off"

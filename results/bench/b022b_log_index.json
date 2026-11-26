@@ -1,0 +1,42 @@
+{
+ "off": {
+  "log": "E:/LiveTranslate_work/out_b022b_off\\b022b-de_off-r0-20261126t025731\\log_events.jsonl",
+  "runs": "E:/LiveTranslate/results/bench/b022b_runs_de_off.json",
+  "mem": "E:/LiveTranslate/results/bench/b022b_mem_de_off.csv",
+  "stderr": "E:/LiveTranslate/results/bench/b022b_stderr_de_off.txt",
+  "ws_commit_max_by_pid": {
+   "11236": [
+    4.8,
+    0.9
+   ],
+   "38104": [
+    515.2,
+    1300.2
+   ]
+  },
+  "priority": [
+   "Normal"
+  ],
+  "v2_pause_after_forced_cut_le200ms_stream_ms": 0
+ },
+ "on": {
+  "log": "E:/LiveTranslate_work/out_b022b_on\\b022b-de_on-r0-20261126t034128\\log_events.jsonl",
+  "runs": "E:/LiveTranslate/results/bench/b022b_runs_de_on.json",
+  "mem": "E:/LiveTranslate/results/bench/b022b_mem_de_on.csv",
+  "stderr": "E:/LiveTranslate/results/bench/b022b_stderr_de_on.txt",
+  "ws_commit_max_by_pid": {
+   "20340": [
+    4.8,
+    0.8
+   ],
+   "5076": [
+    861.0,
+    1637.7
+   ]
+  },
+  "priority": [
+   "Normal"
+  ],
+  "v2_pause_after_forced_cut_le200ms_stream_ms": 62
+ }
+}
