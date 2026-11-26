@@ -1,0 +1,19 @@
+# Wave 92 (local, one lane): P-010 (build 5.0.0 release installer; smoke app/install x5/upgrade from 4.0.1/uninstall). Contract 2.8.0. Written 26/11/2026.
+# Open after I-001 is audited and committed. Quiet machine about 30 min during the app smoke.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave92.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.P-010]
+title = "P-010: app_version 5.0.0, --release build from clean HEAD with packs_release_v5, smoke app (desktop, 3 lanes with de, punct, themes, broken packs), install x5, upgrade from 4.0.1, uninstall"
+allow = ["packaging/**", "results/packaging/p010_*", "results/packaging/p010_*/**"]

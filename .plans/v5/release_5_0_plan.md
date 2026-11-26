@@ -145,3 +145,7 @@ Làn: `.plans/lanes/wave87.toml`.
 - **Việc chuyển cho ghi chú phát hành:**
   - bộ kiểm tiếng Đức chỉ có giọng nam;
   - câu chữ hướng dẫn khi lần cài đầu báo lỗi (N4 chưa tái hiện).
+- **Đợt 88, 88b, 89** xong ngày 26/11. Khóa tiếng Đức **đạt cả 5 cổng** (`.reviews/audits/scripts/audit_scripts_s029.md`): `de` giữ trong gói `punct`, ghép câu bật cho tiếng Đức.
+- **Đợt 90: I-001**, kiểm tích hợp G11 do agent chạy (`.plans/integration/i001_plan.md`).
+- **Đợt 90 (I-001) xong 26/11: G11 đạt** (`.reviews/audits/integration/audit_integration_i001.md`). Test e2e engine chạy trên thư mục gói gộp (v1 + v5). Bench lệch 2 test chỉ do đường mặc định tương đối theo vị trí kho. Đợt 91 không cần.
+- **Đợt 92: P-010** (`.plans/packaging/p010_plan.md`).
