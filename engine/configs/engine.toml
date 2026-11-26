@@ -3,7 +3,7 @@
 [environment_config]
 log_max_total_mb = 100
 engine_version = "0.1.0"
-app_version = "4.0.1"
+app_version = "5.0.0"
 
 # Ghép câu theo nghĩa (hợp đồng 2.6.0, v5 A2). Mặc định BẬT từ E-030 (chủ dự án chọn 24/11/2026). false = translate_live gửi punct_pack = null (chạy như 4.0.x).
 # Thiếu gói punct: engine vẫn chạy (pack_load_failed, không dấu câu). Biến môi trường (nếu có) ghi đè: 1/true/yes/on hoặc 0/false/no/off.
