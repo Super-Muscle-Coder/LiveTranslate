@@ -14,12 +14,13 @@ DEV_ID_RE = re.compile(r"^v5dev-[a-z0-9-]+-longform-v3$")
 
 
 ALLOW_TEST_ENV = "LT_S025_ALLOW_TEST"                          # S-027: explicit opt-in, the only way a one-time set is opened
+CHK_ID_RE = re.compile(r"^v5chk-[a-z0-9-]+-longform-v3$")      # S-029: the German safety-check set; always allowed (it is not a one-time set)
 TEST_ID_RE = re.compile(r"^v5test-[a-z0-9-]+-longform-v3$")    # accepted only when ALLOW_TEST_ENV == "1"
 
 
 def assert_dev_only(dataset_id: str) -> None:
     """Dev sets always pass; a test set passes only with the explicit opt-in (env LT_S025_ALLOW_TEST=1); everything else is rejected."""
-    if DEV_ID_RE.match(dataset_id):
+    if DEV_ID_RE.match(dataset_id) or CHK_ID_RE.match(dataset_id):
         return
     if os.environ.get(ALLOW_TEST_ENV) == "1" and TEST_ID_RE.match(dataset_id):
         return
