@@ -1,0 +1,19 @@
+# Wave 90 (local, one lane): I-001 (G11 integration: all suites on a clean tree from git archive). Contract 2.8.0. Written 26/11/2026.
+# Open after S-029 is committed and git status is clean.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave90.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.I-001]
+title = "I-001: G11 - git archive HEAD to E:\\LiveTranslate_g11, reuse venvs + node_modules junction, run all suites (engine x2 pack sets), compare with reported counts"
+allow = ["results/integration/i001_*", "results/integration/i001_*/**"]
