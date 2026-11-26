@@ -1,0 +1,19 @@
+# Wave 88b (local, one lane): B-022b (German de->en pair for D3, flag off/on). Contract 2.8.0. Written 26/11/2026.
+# Open after B-022 is committed. Quiet machine for about 1.5 h.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave88b.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-022b]
+title = "B-022b: v5chk-de-longform-v3, de -> en, flag off then on; D5; top CPU processes when load > 15 %"
+allow = ["bench/**", "results/bench/b022b_*", "results/bench/b022b_*/**"]

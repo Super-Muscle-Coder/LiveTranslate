@@ -23,3 +23,13 @@
 - **Đạt cả 5:** giữ `de` trong gói `punct`; ghép câu bật cho de như các ngôn ngữ khác.
 - **Trượt bất kỳ cổng nào:** bỏ `de` khỏi danh sách ngôn ngữ của gói `punct` (sửa dữ liệu gói, dựng lại gói). Làn de chạy đường 4.0.x qua `punct_pack = null`. Không viết nhánh riêng cho de trong code. Ghi vào ghi chú phát hành.
 - **Không đo lại để cố cho đạt.**
+
+## Bổ sung ngày 26/11/2026 (sau B-022, **trước** khi chấm D1–D4)
+
+**Vấn đề:** B-022 cho thấy `replay_order` chỉ nhận **một hướng dịch mỗi lượt**. Hai lượt đã chạy là de→vi (qua en). Nhật ký không ghi chữ en trung gian, nên D3 de→en chưa đo được. Lỗi nằm ở khóa: Orchestrator giả định một làn có hai đích song song.
+
+**Quyết định, chốt trước khi xem bất kỳ số mức chữ nào:**
+1. **D1, D2, D4 và D3 de→vi** chấm trên hai lượt B-022 (de→vi), đúng như đã chạy.
+2. **D3 de→en** chấm trên **hai lượt mới** của B-022b (de→en, cờ tắt và cờ bật, cùng gói, cùng bộ, máy yên).
+3. **D5** phải đạt ở **cả bốn** lượt.
+4. Hai lượt de→en **không** dùng để tính lại D1, D2, D4, và không được chọn lượt nào tốt hơn. Số D1, D2, D4 của de→en chỉ ghi để tham khảo, như độ biến thiên giữa các lượt.
