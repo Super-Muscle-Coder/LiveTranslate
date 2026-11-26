@@ -149,3 +149,5 @@ Làn: `.plans/lanes/wave87.toml`.
 - **Đợt 90: I-001**, kiểm tích hợp G11 do agent chạy (`.plans/integration/i001_plan.md`).
 - **Đợt 90 (I-001) xong 26/11: G11 đạt** (`.reviews/audits/integration/audit_integration_i001.md`). Test e2e engine chạy trên thư mục gói gộp (v1 + v5). Bench lệch 2 test chỉ do đường mặc định tương đối theo vị trí kho. Đợt 91 không cần.
 - **Đợt 92: P-010** (`.plans/packaging/p010_plan.md`).
+- **Đợt 92 (P-010) xong 26/11, đạt phần tự động** (`.reviews/audits/packaging/audit_packaging_p010.md`). Bộ cài `LiveTranslate-Setup-d4c3ac1-20261126.exe`, 2,21 GB.
+- **Đợt 93:** nghiệm thu theo `.plans/v5/acceptance_5_0_0.md`.
