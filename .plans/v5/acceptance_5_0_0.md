@@ -36,3 +36,24 @@ Ghi cấu hình trước: CPU, số nhân, RAM, bản Windows. Lệnh `msinfo32`
 | 6 | Lỗi gặp phải: xuất chẩn đoán (Cài đặt › Hỗ trợ) và gửi tệp | |
 
 Gặp lỗi lần cài đầu: đóng mọi cửa sổ bộ cài rồi chạy lại bộ cài, sau đó ghi lại là đã gặp.
+
+---
+
+## Kết quả nghiệm thu phần A (máy chủ dự án, 27/11/2026)
+
+| # | Kết quả |
+|---|---|
+| Bộ cài | tiếng Anh, chạy đúng. **Góp ý:** vẫn dùng biểu tượng mặc định của Inno. Chủ dự án muốn dùng logo tự thiết kế làm biểu tượng bộ cài và ứng dụng → việc mới **N19** |
+| 2, 3 | Mặc định Theo Windows (máy đang tối, nên app tối); đổi sang Sáng, tắt rồi mở lại vẫn giữ. Cỡ chữ đổi 90 % → 180 %, mở lại vẫn giữ. **Đạt** |
+| 4, 5 | Mở Cài đặt › Nâng cao thấy các gói đã ở trạng thái Intact, đã tự kiểm. **Đạt** |
+| 6, 7 | Nạp gói khi mở phiên mất dưới 1 phút. Chất lượng chốt câu, dấu câu và bản dịch tốt hơn rõ mọi bản trước: không còn mất đuôi câu. Chậm hơn v4 thấy rõ, nhưng chủ dự án đánh giá **đáng đổi**. **Đạt** |
+| 9 | Bốn màu thương hiệu dễ nhìn ở cả hai chế độ. **Đạt**, trừ lỗi dưới |
+| **Lỗi** | **Chế độ sáng, Hội thoại:** thẻ làn đang chọn có nền lapis, mã ngôn ngữ đổi sang trắng, nhưng **số phím tắt vẫn màu xám đậm**, chìm vào nền lapis (ảnh chụp: "RU 1") → **N20** |
+| 8, 10 | chưa báo |
+
+**Ghi chú về câu hỏi nạp gói:** cả bản web lẫn app desktop đều nạp mô hình khi mở phiên và nhả khi dừng phiên. Cảm giác bản web nhanh hơn nhiều khả năng do Windows còn giữ tệp mô hình trong bộ nhớ đệm đĩa từ lần chạy trước. Lần mở đầu tiên sau khi cài mới (đọc từ đĩa) luôn chậm hơn các lần sau. Không phải khác biệt giữa web và desktop.
+
+## Việc mới
+- **N20:** sửa màu số phím tắt trong thẻ đang chọn → U-023.
+- **N19:** logo riêng cho bộ cài và ứng dụng. **Cần chủ dự án gửi tệp logo.** Làm cùng đợt dọn dẹp, trước khi đóng gói lại.
+- **Đợt dọn dẹp toàn kho**, theo đề xuất của chủ dự án: mã chết, log rác, nhật ký không còn dùng. Soạn sau U-023. Đóng gói lại sau đợt này (P-011).

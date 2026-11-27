@@ -1,0 +1,19 @@
+# Wave 93 (local, one lane): U-023 (key hint and other children inside a selected lapis fill use the on-selected colour). Contract 2.8.0. Written 27/11/2026.
+# Open after P-010 is committed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave93.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-023]
+title = "U-023: ChoiceToggles .hint/.marker inside .on use --color-on-selected; audit SegmentedControl/SideNav selected children; contrast + CSS-rule tests"
+allow = ["ui/**", "results/ui/u023_*", "results/ui/u023_*/**"]
