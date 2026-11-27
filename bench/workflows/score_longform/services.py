@@ -1,3 +1,73 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: score_longform
+# clause: clause_c_bench
+# component: services
+# last_updated_by: coding-agent@2026-11-27#B-024
+# last_updated_at: 2026-11-27T14:30:00+07:00
+#
+# EXPERIENCES:
+#   - id: score_longform-EXP-001
+#     content: >
+#       Điểm giao tiếp `longform-score` (`bench longform-score`, hợp đồng api 2.8.0, kiểu `longform_score_order` vào và
+#       `list[longform_score]` ra; thêm ở 2.4.0, đủ các kiểu `longform_*` trong data_schema) chấm một lần chạy phát lại bài nói dài
+#       theo answer_key dựng sẵn: phân bố độ dài câu chốt, F1 ranh giới theo mức khoảng lặng (dung sai +-500 ms), F1 dấu câu, độ trễ
+#       chốt p50/p95, tỉ lệ cắt vụn. Số đo B-015 là số nền trước A1/A2, không đại diện lời nói tự nhiên (ranh giới là chỗ nối nhân tạo).
+#   - id: score_longform-EXP-002
+#     content: >
+#       VAD cắt cưỡng bức khoảng mỗi 8 s (sự kiện forced_cut): câu dứt bằng forced_cut bắt đầu tại chỗ cắt hoặc speech_start gần nhất
+#       trước nó, không phải speech_start cũ. Bản đầu tính sai chỗ này (câu dài 25-31 s), đã sửa kèm test và phép cắn M7.
+#   - id: score_longform-EXP-003
+#     content: >
+#       Rào chặn bộ kiểm tra: dataset_id bắt đầu bằng `v5test-` bị từ chối (ERR_VALIDATION) vì bộ kiểm tra chỉ dùng một lần; tiền tố nằm ở
+#       forbidden_dataset_id_prefixes trong configs.toml, mở khi chạy kiểm tra chính thức. Hai phiên B-015 và B-022/B-022b đều không chạm `v5test-*`.
+#   - id: score_longform-EXP-004
+#     content: >
+#       Đáp án L2-ARCTIC không có dấu câu nên F1 dấu câu của en-l2vi bằng 0 là do bộ đáp án, không phải lỗi engine. Các ngưỡng 15 s, 30 từ,
+#       1,5 s là tham số của lệnh chấm lấy từ plan, không phải ngưỡng sản phẩm. B-022 và B-022b dùng lệnh này với tham số như B-015v3 trên
+#       bộ tiếng Đức, cờ ghép câu tắt/bật; `replay_order` chỉ có một direction mỗi lượt nên B-022 là de-vi, B-022b là de-en.
+#
+# UNSOLVED_PROBLEMS:
+#   - id: score_longform-UP-001
+#     content: >
+#       Hợp đồng data_schema 2.4.0 (làm rõ 21/11/2026) nói `punctuation` là null cả khi reference_text của đáp án không có dấu câu; mã
+#       `_punctuation` chỉ trả None khi chữ chốt của ASR không có dấu nào. Bộ en-l2vi (đáp án không dấu) vì vậy vẫn nhận danh sách điểm 0.
+#       Chưa sửa: đổi hành vi, cần Orchestrator quyết (phát hiện khi viết khối này, B-024; chưa có test và phép đo xác nhận).
+#   - id: score_longform-UP-002
+#     content: >
+#       ru: điểm dứt câu của engine lệch 0,7-2,7 s so với ranh giới gốc ở clip đầu (F1 ranh giới 0,11); chưa tìm nguyên nhân (B-015).
+#
+# EVIDENCE:
+#   - claim: >
+#       Tám lần chạy dev (4 bộ v5dev-* x 2) được chấm bằng longform-score; bảng chỉ số và hạn chế ghi trong báo cáo B-015.
+#     how: >
+#       Đọc results/bench/b015_report.md và điểm thô results/bench/b015_scores_en.json (cùng loại tệp cho vi, ru, en-l2vi).
+#     result: >
+#       894 passed + 11 skipped mỗi lần chạy x3 (results/bench/b015_tests_3.txt là lần cuối); contract + build_pack 235 passed.
+#     recorded_at: 2026-11-21
+#   - claim: >
+#       Bảy phép cắn M1-M7 của B-015 (dung sai, câu cuối, rào chặn bộ kiểm tra, ...) đều bị test bắt.
+#     how: >
+#       Sửa tạm một dòng rồi chạy tests/score_longform; kết quả ở results/bench/b015_mutation.txt.
+#     result: >
+#       Mỗi phép cắn có ít nhất một test đỏ (đọc trực tiếp trong tệp).
+#     recorded_at: 2026-11-21
+#   - claim: >
+#       B-022 (de-vi) và B-022b (de-en) dùng longform-score trên bộ v5chk-de-longform-v3, cờ ghép câu tắt/bật, mỗi bên một lượt; tham số
+#       ghép câu không chỉnh. B-022 không chấm đạt/trượt.
+#     how: >
+#       Đọc results/bench/b022_report.md và results/bench/b022b_report.md; điểm B-022 ở results/bench/b022_scores_de_on.json (và _off);
+#       chỉ mục nhật ký results/bench/b022_log_index.json và results/bench/b022b_log_index.json.
+#     result: >
+#       B-022 (tắt/bật): F1 ranh giới 0,387/0,512, chốt p50/p95 641/1547 và 859/3875 ms. Tải nền lượt bật 20-28 %, nên p95 bật có thể bị
+#       phóng đại. Test: 906 passed + 8 skipped x3 (results/bench/b022_tests_clean_3.txt, results/bench/b022b_tests_clean_3.txt).
+#     recorded_at: 2026-11-26
+#
+# NOTES:
+#   - content: >
+#       Khối này viết ở B-024 (dọn nợ D6) chỉ từ các báo cáo B-015, B-022, B-022b, không chạy lại phép đo. B-015v3 (bộ -v3) không dùng
+#       làm nguồn. Mã không đổi ở B-024. F1 ranh giới và F1 dấu câu của B-022 là mức thời gian +-500 ms, không phải F1 mức chữ.
+# ===WCA-CHECKPOINT-END===
+
 from __future__ import annotations
 
 import difflib

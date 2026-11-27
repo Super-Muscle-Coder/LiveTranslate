@@ -1,3 +1,22 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: cross_cutting
+# last_updated_by: coding-agent@2026-11-27#P013
+# last_updated_at: 2026-11-27T16:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: [results/packaging/p009_notices_diff.txt, results/packaging/p010_notices_diff.txt, results/packaging/p012_report.md]
+#
+# NOTES:
+#   - content: >
+#       So sánh THIRD_PARTY_NOTICES giữa hai bản dựng (P-009 việc 4): thêm, bớt, đổi phiên bản, đổi giấy phép. Đã dùng ở P-010 (4.0.1 so với 5.0.0:
+#       thêm 9, bớt 0) và P-012 (giống hệt P-010). Chỉ đọc tệp văn bản, không mạng.
+#     written_at: 2026-11-27
+# ===WCA-CHECKPOINT-END===
 """List what THIRD_PARTY_NOTICES gained and lost between two builds (P-009 item 4).
 
     py -3.11 packaging\notices_diff.py OLD_NOTICES.txt NEW_NOTICES.txt

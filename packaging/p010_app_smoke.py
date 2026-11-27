@@ -1,9 +1,31 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: cross_cutting
+# last_updated_by: coding-agent@2026-11-27#P013
+# last_updated_at: 2026-11-27T16:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: [results/packaging/p010_report.md, results/packaging/p012_report.md, results/packaging/p010_app_oneway_20261127_142802.json]
+#
+# NOTES:
+#   - content: >
+#       Kiểm khói app trên bản ĐÃ CÀI ở mức engine HTTP (P-010, dùng lại ở P-012): chạy engine.exe đã cài trên BẢN SAO data_root, LOCALAPPDATA trỏ thư mục mồi.
+#       Pha: prepare, oneway, lanes3, brokenasr, brokenpunct. Kết quả JSON ghi results/packaging/<prefix>_app_<pha>_<stamp>.json, không ghi đè;
+#       P-013 thêm --prefix (mặc định p010, giữ tên tệp cũ). Chưa chạy lại ở P-013 (phiên này không cài, không mở app).
+#       Chưa kiểm bằng mắt (cửa sổ desktop) - việc của chủ dự án (V1-V6).
+#     written_at: 2026-11-27
+# ===WCA-CHECKPOINT-END===
 r"""P-010 app smoke on the INSTALLED build: drives the installed engine.exe (--mode web --no-browser) over HTTP, on COPIES of an installed data_root.
 
-    py -3.11 packaging\p010_app_smoke.py <phase> --app-dir <installed app dir> --work <work dir> [--lanes ...]
+    py -3.11 packaging\p010_app_smoke.py <phase> --app-dir <installed app dir> --work <work dir> [--prefix p010]
 phases: prepare (copy data, assess)  oneway  lanes3  brokenasr  brokenpunct
 Never touches the real %LOCALAPPDATA%\LiveTranslate (LOCALAPPDATA is pointed at a decoy). Reuses the Kernel helper of engine/tests/spikes/e030_measure.py
-for RAM. Result JSON goes to results/packaging/p010_app_<phase>_<stamp>.json (never overwritten).
+for RAM. Result JSON goes to results/packaging/<prefix>_app_<phase>_<stamp>.json (never overwritten).
+--prefix (default p010, which keeps the old file names) names the session that owns the result files, e.g. --prefix p014 gives p014_app_oneway_<stamp>.json.
 """
 from __future__ import annotations
 
@@ -144,9 +166,23 @@ def digest(result: dict) -> dict:
             "lane_switched": [e for e in events if e["event"] == "lane_switched"], "final_texts": [(e.get("segment_id"), e.get("detail"), (e.get("text") or "")[:140]) for e in events if e["event"] in ("final_emitted", "translate_done")]}
 
 
-def save(name: str, payload: dict) -> Path:
+DEFAULT_PREFIX = "p010"
+PREFIX_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+
+
+def prefix_arg(value: str) -> str:
+    if not PREFIX_RE.match(value):
+        raise argparse.ArgumentTypeError(f"invalid prefix {value!r}: letters, digits, _ and - only")
+    return value
+
+
+def result_path(prefix: str, name: str, stamp: str = STAMP) -> Path:
+    return RESULTS / f"{prefix}_app_{name}_{stamp}.json"
+
+
+def save(name: str, payload: dict, prefix: str = DEFAULT_PREFIX) -> Path:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"p010_app_{name}_{STAMP}.json"
+    path = result_path(prefix, name)
     assert not path.exists()
     path.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     return path
@@ -164,6 +200,7 @@ def main() -> int:
     ap.add_argument("--app-dir", type=Path, required=True)
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--source-data", type=Path)
+    ap.add_argument("--prefix", type=prefix_arg, default=DEFAULT_PREFIX, help="result file prefix (default p010)")
     args = ap.parse_args()
     exe, work = args.app_dir / "engine.exe", args.work
     decoy = work / "decoy_localappdata"
@@ -191,7 +228,7 @@ def main() -> int:
             target.write_bytes(os.urandom(size))
             result.setdefault("broken", []).append({"file": str(target), "bytes": size})
         print(json.dumps(result, ensure_ascii=False)[:2000])
-        print(save("prepare", result))
+        print(save("prepare", result, args.prefix))
         return 0
     if args.phase in ("oneway", "brokenpunct"):
         wav, lanes, root = work / "vi.wav", LANE_VI, work / ("data_a" if args.phase == "oneway" else "data_c_punct")
@@ -212,7 +249,7 @@ def main() -> int:
     result["digest"] = digest(result)
     result["engine_stderr_tail"] = engine.stderr[-15:]
     print(json.dumps({k: v for k, v in result.items() if k not in ("samples",)}, ensure_ascii=False)[:3500])
-    print(save(args.phase, result))
+    print(save(args.phase, result, args.prefix))
     return 0
 
 

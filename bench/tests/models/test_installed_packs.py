@@ -58,6 +58,12 @@ def installed_manifests() -> dict[str, dict]:
 
 
 MANIFESTS = installed_manifests()
+RAW_PACKS_DIR = os.environ.get("LT_PACKS_DIR")
+PACKS_DIR_CONFIGURED = bool(RAW_PACKS_DIR) and Path(RAW_PACKS_DIR).is_dir()
+NOT_CONFIGURED_REASON = "models: đặt LT_PACKS_DIR=<thư mục packs của data-root, phải tồn tại> để chạy"
+# Biến không đặt hoặc thư mục không có: một ca giữ chỗ bị bỏ qua với lý do rõ, thay vì "got empty parameter set".
+# Biến đã trỏ tới thư mục có thật thì danh sách ca giữ nguyên (thư mục rỗng thì test đầu đỏ).
+NOT_CONFIGURED_SKIP = pytest.mark.skip(reason=NOT_CONFIGURED_REASON)
 TRANSLATION_CASES = [
     (pack_id, d["source_lang"], d["target_lang"])
     for pack_id, m in MANIFESTS.items()
@@ -67,11 +73,15 @@ TRANSLATION_CASES = [
 ]
 
 
+@pytest.mark.skipif(not PACKS_DIR_CONFIGURED, reason=NOT_CONFIGURED_REASON)
 def test_packs_dir_has_at_least_one_pack():
     assert MANIFESTS, "LT_PACKS_DIR không có thư mục gói nào (thiếu manifest.json)"
 
 
-@pytest.mark.parametrize("pack_id", list(MANIFESTS))
+PACK_ID_PARAMS = list(MANIFESTS) if PACKS_DIR_CONFIGURED else [pytest.param("none", marks=NOT_CONFIGURED_SKIP)]
+
+
+@pytest.mark.parametrize("pack_id", PACK_ID_PARAMS)
 def test_pack_has_every_layout_file_and_every_hash_matches(pack_id):
     manifest = MANIFESTS[pack_id]
     root = packs_dir() / pack_id
@@ -88,7 +98,10 @@ def fill(template: str, source_lang: str, target_lang: str) -> str:
     return template.replace("{source_lang}", source_lang).replace("{target_lang}", target_lang)
 
 
-@pytest.mark.parametrize("pack_id,source_lang,target_lang", TRANSLATION_CASES)
+TRANSLATION_PARAMS = TRANSLATION_CASES if PACKS_DIR_CONFIGURED else [pytest.param("none", "none", "none", marks=NOT_CONFIGURED_SKIP)]
+
+
+@pytest.mark.parametrize("pack_id,source_lang,target_lang", TRANSLATION_PARAMS)
 def test_translation_pack_translates_sample_sentences(pack_id, source_lang, target_lang):
     import ctranslate2
     import sentencepiece

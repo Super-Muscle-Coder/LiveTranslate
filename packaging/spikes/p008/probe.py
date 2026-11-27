@@ -1,3 +1,22 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: spike
+# last_updated_by: coding-agent@2026-11-27#P013
+# last_updated_at: 2026-11-27T16:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: [results/packaging/p008_report.md, results/packaging/p008_py_sherpa_first_231057.json]
+#
+# NOTES:
+#   - content: >
+#       Probe thử nghiệm (P-008, bỏ đi sau khi xong): onnxruntime pip cùng sherpa-onnx trong bản dựng PyInstaller onedir, hai thứ tự import (sherpa_first, ort_first).
+#       Kết luận P-008: đạt, 6/6 lần chạy dựng trùng chạy Python. Giữ lại vì báo cáo P-008 trỏ tới; không vào bộ cài, không dùng ở bản dựng thật.
+#     written_at: 2026-11-27
+# ===WCA-CHECKPOINT-END===
 """P-008 spike probe (throwaway). Usage: probe.exe|probe.py <order: sherpa_first|ort_first> [--no-ort]
 Env: LT_P8_VAD (silero_vad.onnx), LT_P8_PUNCT (punct_horizon_small dir), LT_P8_WAV (wav, any rate, mono 16-bit)."""
 import ctypes, hashlib, json, os, sys, wave

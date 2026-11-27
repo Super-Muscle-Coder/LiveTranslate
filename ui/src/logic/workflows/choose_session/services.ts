@@ -92,6 +92,12 @@
 //       clock of the session from it (screens/pages/session/session_clock.ts), so no call to the engine is needed and a page loaded in the middle of a session
 //       shows the right time.
 //
+//   - id: choose_session-EXP-U025
+//     content: >
+//       U-025 (N7): the pure rules that lived in screens/pages/session (mic_access.ts, session_clock.ts) are here now (micFactsReducer, micIssueOf,
+//       probeNoticeOf, startNoticeOf, sessionStartMs, formatElapsed), reached by the screens through the Routers. Behaviour and texts unchanged.
+//       record_state.ts stays in screens: it maps to the kit type RecordState, which logic may not import (R1).
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:
@@ -160,6 +166,12 @@ import type {
   LaneInfo,
   LaneRequest,
   ListenOptionView,
+  MicBlocked,
+  MicEvent,
+  MicFacts,
+  MicIssue,
+  ProbeFact,
+  StartFact,
   ListenView,
   OneWayView,
   ProbeView,
@@ -175,6 +187,127 @@ import type {
 // The lanes of a conversation: one for each language, in the order chosen; its targets are the other languages, in that order.
 export function buildConversationLanes(languages: readonly string[]): LaneRequest[] {
   return languages.map((source) => ({ source_lang: source, target_langs: languages.filter((other) => other !== source) }))
+}
+
+// ---- mic facts (from mic_access.ts) ----
+
+export const NO_MIC_FACTS: MicFacts = { probe: null, start: null }
+
+// Why the microphone was not usable, as the facts say. 'cannot_open': the device did not open (the probe said open_failed, or
+// the engine refused the start / the probe with ERR_DEVICE_UNAVAILABLE). 'silent': it opened but gave no sound at all.
+const DEVICE_UNAVAILABLE = 'ERR_DEVICE_UNAVAILABLE'
+
+function isRefusedByDevice(result: StartFact | ProbeFact): boolean {
+  return result !== null && result.kind === 'rejected' && result.origin === 'system' && result.code === DEVICE_UNAVAILABLE
+}
+
+export function startFailedOnMic(start: StartFact): boolean {
+  return isRefusedByDevice(start)
+}
+
+export function probeCannotOpen(probe: ProbeFact): boolean {
+  if (probe === null) return false
+  if (probe.kind === 'ok') return probe.view.status === 'open_failed'
+  return isRefusedByDevice(probe)
+}
+
+function probeSilent(probe: ProbeFact): boolean {
+  return probe !== null && probe.kind === 'ok' && probe.view.status === 'digital_silence'
+}
+
+// A probe that found the device opening (ok or too_quiet): proof that the earlier "cannot open" is no longer true.
+function probeOpened(probe: ProbeFact): boolean {
+  return probe !== null && probe.kind === 'ok' && (probe.view.status === 'ok' || probe.view.status === 'too_quiet')
+}
+
+function startFailed(start: StartFact): boolean {
+  return start !== null && start.kind !== 'ok'
+}
+
+// Table "fact -> what clears it" (plan U-006d, Việc 1). Anything not named here leaves the other fact alone.
+export function micFactsReducer(facts: MicFacts, event: MicEvent): MicFacts {
+  switch (event.type) {
+    case 'probe_done': {
+      // the new probe replaces the old one; a probe that opened the device ends a "start refused by the device"
+      const start = probeOpened(event.result) && startFailedOnMic(facts.start) ? null : facts.start
+      return { probe: event.result, start }
+    }
+    case 'start_done': {
+      // a start that worked ends every failure of the probe (and the level it measured belongs to before the session);
+      // a refused start leaves the probe alone
+      return { probe: event.result.kind === 'ok' ? null : facts.probe, start: event.result }
+    }
+    case 'stop_begun':
+      return { probe: facts.probe, start: null }
+    case 'device_changed':
+      // both facts were about the microphone that was selected before
+      return NO_MIC_FACTS
+    case 'direction_changed':
+      // only a refusal that was not about the device can depend on the direction
+      return startFailed(facts.start) && !startFailedOnMic(facts.start) ? { probe: facts.probe, start: null } : facts
+    case 'devices_refreshed': {
+      const probe = probeCannotOpen(facts.probe) || probeSilent(facts.probe) ? null : facts.probe
+      const start = startFailedOnMic(facts.start) ? null : facts.start
+      return probe === facts.probe && start === facts.start ? facts : { probe, start }
+    }
+    default:
+      return assertNeverEvent(event)
+  }
+}
+
+function assertNeverEvent(event: never): never {
+  throw new Error(`Unhandled mic event: ${JSON.stringify(event)}`)
+}
+
+export function micIssueOf(facts: MicFacts, blocked: MicBlocked | null): MicIssue | null {
+  if ((probeCannotOpen(facts.probe) || startFailedOnMic(facts.start)) && blocked !== null) {
+    return { kind: 'cannot_open', text: blocked.text, guide: blocked.guide }
+  }
+  if (facts.probe !== null && facts.probe.kind === 'ok' && facts.probe.view.status === 'digital_silence') {
+    return { kind: 'silent', text: facts.probe.view.statusText, guide: facts.probe.view.guide }
+  }
+  return null
+}
+
+// What the "Bắt đầu" refusal still shows as an ordinary notice: every refusal except the one the microphone card already tells.
+export function startNoticeOf(facts: MicFacts): StartFact {
+  return startFailedOnMic(facts.start) ? null : facts.start
+}
+
+// What the probe still shows as an ordinary result: not the findings the microphone card tells (cannot open, silence).
+export function probeNoticeOf(facts: MicFacts): ProbeFact {
+  if (facts.probe === null) return null
+  if (probeCannotOpen(facts.probe) || probeSilent(facts.probe)) return null
+  return facts.probe
+}
+
+// ---- session clock (from session_clock.ts) ----
+// The clock of a running session, built from its code (no call to the engine, so a page loaded in the middle of a session is right too).
+// The code is 's' + yyyymmddThhmmss (UTC) + '-' + four hex characters (formats.id of the contract).
+
+const SESSION_CODE = /^s(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})-[0-9a-f]{4}$/
+const MS_PER_SECOND = 1000
+const SECONDS_PER_MINUTE = 60
+const MINUTES_PER_HOUR = 60
+
+// When the session began, in ms since the epoch; null for a code that is not a session code (nothing is drawn then).
+export function sessionStartMs(sessionId: string): number | null {
+  const m = SESSION_CODE.exec(sessionId)
+  if (m === null) return null
+  const [year, month, day, hour, minute, second] = m.slice(1).map(Number) as [number, number, number, number, number, number]
+  const at = Date.UTC(year, month - 1, day, hour, minute, second)
+  const back = new Date(at)
+  // a date that does not exist (month 13, 31 February...) is not a session code
+  return back.getUTCFullYear() === year && back.getUTCMonth() === month - 1 && back.getUTCDate() === day && back.getUTCHours() === hour ? at : null
+}
+
+// "hh:mm:ss" of the time that has gone (hours grow past two digits instead of wrapping); a clock that is behind the start shows zero.
+export function formatElapsed(elapsedMs: number): string {
+  const total = Math.max(0, Math.floor(elapsedMs / MS_PER_SECOND))
+  const seconds = total % SECONDS_PER_MINUTE
+  const minutes = Math.floor(total / SECONDS_PER_MINUTE) % MINUTES_PER_HOUR
+  const hours = Math.floor(total / (SECONDS_PER_MINUTE * MINUTES_PER_HOUR))
+  return [hours, minutes, seconds].map((n) => String(n).padStart(2, '0')).join(':')
 }
 
 export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg: ChooseSessionConfigs, messages: ResultMessages) {
@@ -738,6 +871,15 @@ export function createChooseSessionServices(adapters: ChooseSessionAdapters, cfg
 
     // Fixed function for Routers: Routers detect, Services choose the words.
     rejectInput,
+
+    // Pure rules of the set-up page (U-025: moved from screens): what the page says about the microphone, and the session clock.
+    initialMicFacts: (): MicFacts => NO_MIC_FACTS,
+    micFactsReducer,
+    micIssueOf,
+    probeNoticeOf,
+    startNoticeOf,
+    sessionStartMs,
+    formatElapsed,
   }
 }
 

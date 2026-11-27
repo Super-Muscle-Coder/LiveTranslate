@@ -1,0 +1,15 @@
+Fss                                                                      [100%]
+================================== FAILURES ===================================
+____________________ test_packs_dir_has_at_least_one_pack _____________________
+
+    @pytest.mark.skipif(not PACKS_DIR_CONFIGURED, reason=NOT_CONFIGURED_REASON)
+    def test_packs_dir_has_at_least_one_pack():
+>       assert MANIFESTS, "LT_PACKS_DIR kh\xf4ng c\xf3 th\u01b0 m\u1ee5c g\xf3i n\xe0o (thi\u1ebfu manifest.json)"
+E       AssertionError: LT_PACKS_DIR kh\xf4ng c\xf3 th\u01b0 m\u1ee5c g\xf3i n\xe0o (thi\u1ebfu manifest.json)
+E       assert {}
+
+bench\tests\models\test_installed_packs.py:78: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] bench\tests\models\test_installed_packs.py:84: got empty parameter set for (pack_id)
+SKIPPED [1] bench\tests\models\test_installed_packs.py:104: got empty parameter set for (pack_id, source_lang, target_lang)
+1 failed, 2 skipped in 0.19s

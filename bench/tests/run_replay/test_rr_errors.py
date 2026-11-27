@@ -5,7 +5,7 @@ import json
 import wave
 
 import pytest
-from rr_support import clip_entry, make_dataset, make_stack, read_calls, write_tone_wav
+from rr_support import make_dataset, make_stack, read_calls
 
 
 @pytest.fixture

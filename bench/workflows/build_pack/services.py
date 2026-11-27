@@ -98,8 +98,9 @@
 #     written_at: 2026-10-23
 #   - content: >
 #       Nhập thử và kiểm sâu: tests/engine (cờ engine, chạy mặc định) dựng gói giả rồi gọi engine import-pack bằng
-#       engine\.venv; tests/models (cờ models, bỏ qua mặc định, bật bằng LT_PACKS_DIR) kiểm hash từng tệp của bốn
-#       gói đã nhập và dịch ba câu mỗi chiều bằng gói dịch; không có kiểm VAD/ASR vì bench venv không có
+#       engine\.venv; tests/models (cờ models, bỏ qua mặc định, bật bằng LT_PACKS_DIR) kiểm hash từng tệp của mọi gói
+#       đã nhập trong LT_PACKS_DIR (từ B-021 danh sách lấy từ manifest.json, không còn cứng bốn gói; lúc viết là bốn gói) và dịch
+#       câu mẫu mỗi chiều bằng gói dịch; không có kiểm VAD/ASR vì bench venv không có
 #       sherpa-onnx (thuộc E-004).
 #     written_at: 2026-10-23
 #   - content: >

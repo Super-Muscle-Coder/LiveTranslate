@@ -46,6 +46,14 @@
 //     content: >
 //       U-024 (cleanup, no behaviour change; contract 2.8.0): stale contract-version comments in logic/ now say 2.8.0; the tab icon ./favicon.ico is declared in ui/index.html (file in ui/public/). Earlier entries of this block stop at U-019; later sessions (U-020..U-023) left their own notes in the kit and in the tests.
 //
+//   - id: main-EXP-U019-U023
+//     content: >
+//       U-019B: applyTheme (apply_theme.ts, part of Main) puts data-theme on <html> from ui_theme (13 keys of user_settings, contract 2.8.0); `system` follows prefers-color-scheme with no localStorage.
+//       U-020: use_app_startup calls managePacks.autoVerify() once after the connection is ok. U-021 and U-023 changed only kit CSS/motion; U-022 only SessionPage. Wiring unchanged by them.
+//   - id: main-EXP-U025
+//     content: >
+//       U-025 (N7): Main wiring is unchanged; the Routers of choose_session gained pure methods (micFactsReducer, micIssueOf, sessionStartMs...) that moved from screens/pages/session.
+//
 // UNSOLVED_PROBLEMS: []
 //
 // EVIDENCE:

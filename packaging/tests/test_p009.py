@@ -1,3 +1,22 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: cross_cutting
+# last_updated_by: coding-agent@2026-11-27#P013
+# last_updated_at: 2026-11-27T16:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: [results/packaging/p009_report.md, results/packaging/p009_unittest_1.txt, results/packaging/p012_unittest_final_1.txt]
+#
+# NOTES:
+#   - content: >
+#       Test của P-009: --release luôn npm ci + npm run build, kiểm sạch cây engine (onnxruntime, tokenizers), gom gói, notices diff, danh sách gói của smoke.
+#       Không dựng, không mạng. P-009 có 159 test, P-012 164 (sau test biểu tượng); P-013 thêm test cho --prefix ở test_p013.py.
+#     written_at: 2026-11-27
+# ===WCA-CHECKPOINT-END===
 """P-009: release always rebuilds ui/dist, clean check of the engine tree (onnxruntime + tokenizers), pack assembly, notices diff, smoke pack list."""
 from __future__ import annotations
 

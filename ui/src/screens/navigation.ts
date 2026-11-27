@@ -158,6 +158,9 @@
 //       (micFactsReducer, micIssueOf), session_clock.ts (parses the formats.id session code, formats hh:mm:ss), record_state.ts (recordStateOf),
 //       language_summary.ts, listen_keys.ts, use_board_mode.ts. They belong in choose_session / show_subtitles Services.
 //     written_at: 2026-11-20
+//   - content: >
+//       U-025 (N7): mic_access.ts and session_clock.ts moved to choose_session (services/routers). record_state.ts stays here (it maps to the kit type RecordState; logic may not import kit). language_summary.ts, listen_keys.ts, use_board_mode.ts were not moved.
+//     written_at: 2026-11-27
 // ===WCA-CHECKPOINT-END===
 import type { ComponentType } from 'react'
 import { PAGE_KEYS } from './page_keys'

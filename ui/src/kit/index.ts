@@ -119,7 +119,26 @@
 //
 //   - id: kit-index-EXP-U024
 //     content: >
-//       U-024 (cleanup, no behaviour change): 8 tokens nobody referenced were removed from tokens.css (--border-width-marker, --size-main-basis, --opacity-backdrop, --duration-slow, --color-surface-selected, --color-line-frame, --color-segment-selected, and the --base-* values only they used). This block has no entry for U-019..U-023 (selected colours, key hint); the tests u019b_*, u020_*, u021_*, u023_* are their record.
+//       U-024 (cleanup, no behaviour change): 8 tokens nobody referenced were removed from tokens.css (--border-width-marker, --size-main-basis, --opacity-backdrop, --duration-slow, --color-surface-selected, --color-line-frame, --color-segment-selected, and the --base-* values only they used). Entries for U-019..U-023 were added by U-025.
+//
+//   - id: kit-index-EXP-U019
+//     content: >
+//       U-019A/B (24-25/11/2026, contract 2.8.0): two colour modes (dark and light, tokens.css `:root, [data-theme='dark']` and `[data-theme='light']`), 4 language colours (LANGUAGE_COLORS 6 -> 4),
+//       no gold token and no left-edge bar token. Owner decision: lapis blue accent. Kept by u019b_theme.test.ts (contrast, no gold, no left bar). Colours not in the exported file were derived by the agent (u019b_report section 3).
+//   - id: kit-index-EXP-U020
+//     content: >
+//       U-020 (wave 85): the chosen cell is lapis `#2f6db5` (dark) / `#3164a3` (light) with --color-on-selected text, in SegmentedControl, ChoiceToggles, SideNav; Slider track/fill/thumb tokens; both nav buttons one size.
+//       Kept by u020_selected_nav_slider.test.ts (contrast >= 4.5 on the fill). The same session made packs verify by themselves at start-up (use_app_startup -> managePacks.autoVerify).
+//   - id: kit-index-EXP-U021
+//     content: >
+//       U-021: the fade of the folded rows holds its end state (fill 'both', use_block_morph.ts) so the block no longer flashes when it folds; the line under the nav head is the `.head::after` rule.
+//       Kept by u021_fold_flash_rule.test.ts.
+//   - id: kit-index-EXP-U022
+//     content: >
+//       U-022 (N8): the button "Mở trang Gói ngôn ngữ" also shows when Start is refused with ERR_PACK_INVALID (SessionPage). The Packs page stays hidden. Kept by u014_items.test.tsx.
+//   - id: kit-index-EXP-U023
+//     content: >
+//       U-023: in a chosen cell the key-hint number and the waiting marker follow --color-on-selected (ChoiceToggles `.on .hint, .on .hintHidden, .on .marker`). Kept by u023_selected_children.test.ts.
 //
 // UNSOLVED_PROBLEMS: []
 //

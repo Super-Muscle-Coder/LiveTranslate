@@ -18,7 +18,7 @@ from sr_support import (
     write_dataset,
     write_run,
 )
-from ui_support import OFFSET, OTHER_SESSION, OTHER_UI, UI, ack, ev, probe, sent, sentence, ui_run
+from ui_support import OTHER_SESSION, OTHER_UI, ack, ev, probe, sentence, ui_run
 
 
 @pytest.fixture

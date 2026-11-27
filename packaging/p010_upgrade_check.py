@@ -1,10 +1,31 @@
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: cross_cutting
+# last_updated_by: coding-agent@2026-11-27#P013
+# last_updated_at: 2026-11-27T16:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: [results/packaging/p010_upgrade_before_401.json, results/packaging/p010_upgrade_after_500.json, results/packaging/p012_report.md]
+#
+# NOTES:
+#   - content: >
+#       Kiểm cài đè (P-010, dùng lại ở P-012): pha before (4.0.1) đổi vài cài đặt, pha after (5.0.0) so lại, liệt kê gói, chạy phiên vi->en và làn de.
+#       Không ghi đè --out; LOCALAPPDATA trỏ thư mục mồi. P-013 thêm --prefix: khi bỏ --out thì tệp ra results/packaging/<prefix>_upgrade_<pha>_<stamp>.json
+#       (mặc định p010); --out tường minh vẫn chạy như cũ. Chưa chạy lại ở P-013.
+#     written_at: 2026-11-27
+# ===WCA-CHECKPOINT-END===
 r"""P-010 upgrade check helper (runs an installed engine.exe in web mode on an isolated data_root).
 
-    py -3.11 packaging\p010_upgrade_check.py before --app-dir <4.0.1 app> --data <data_root> --out <json>
+    py -3.11 packaging\p010_upgrade_check.py before --app-dir <4.0.1 app> --data <data_root> [--out <json>] [--prefix p010]
         GET /settings, PUT some changed values, assess, run a short vi->en file session; writes what it saw.
     py -3.11 packaging\p010_upgrade_check.py after  --app-dir <5.0.0 app> --data <data_root> --out <json> [--before <json>]
         GET /settings and compare with the "before" run; list packs; open a vi->en session and (if the de/punct packs are present) a de lane.
-Never overwrites --out. LOCALAPPDATA is pointed at a decoy so the real data folder is not touched.
+Without --out the result goes to results/packaging/<prefix>_upgrade_<phase>_<stamp>.json (--prefix defaults to p010, e.g. --prefix p014);
+an explicit --out is used as given. Never overwrites the output file. LOCALAPPDATA is pointed at a decoy so the real data folder is not touched.
 """
 from __future__ import annotations
 
@@ -18,14 +39,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p010_app_smoke as sm  # noqa: E402
 
 
+def default_out(prefix: str, phase: str, stamp: str = sm.STAMP) -> Path:
+    return sm.RESULTS / f"{prefix}_upgrade_{phase}_{stamp}.json"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("phase", choices=["before", "after"])
     ap.add_argument("--app-dir", type=Path, required=True)
     ap.add_argument("--data", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--prefix", type=sm.prefix_arg, default=sm.DEFAULT_PREFIX, help="result file prefix when --out is omitted (default p010)")
     ap.add_argument("--before", type=Path)
     args = ap.parse_args()
+    if args.out is None:
+        args.out = default_out(args.prefix, args.phase)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
     assert not args.out.exists(), args.out
     decoy = args.out.parent / "decoy_localappdata"
     decoy.mkdir(exist_ok=True)

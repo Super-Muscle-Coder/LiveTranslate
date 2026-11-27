@@ -46,7 +46,7 @@
 //   - id: connect_engine-EXP-008
 //     content: >
 //       U-013 (17/11/2026): its copy of shared_values.max_lanes is 3 (CONNECT_ENGINE_CONFIGS.maxLanes; the lane count of a session_started frame is checked
-//       against it). contract_conformance.test.ts compares it with data_schema.yaml, which is pinned at 2.3.0. choose_session keeps a second copy of the same
+//       against it). contract_conformance.test.ts compares it with data_schema.yaml, which is pinned at 2.8.0 (the value is still 3 there). choose_session keeps a second copy of the same
 //       value; both are compared with the YAML by their own tests. Nothing else in this workflow changed after U-007b.
 //
 // UNSOLVED_PROBLEMS:

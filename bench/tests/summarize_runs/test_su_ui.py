@@ -5,12 +5,10 @@ Thư mục lần chạy là DỤNG CỤ TEST (`synthetic_run_*`), số do test �
 from __future__ import annotations
 
 import json
-from pathlib import Path
-
 import pytest
 from sr_support import STANDARD_OFFSETS, Seg, standard_clips, write_dataset, write_run
 from su_support import bulk_dataset, bulk_run, make_summarize_stack
-from ui_support import UI, ack, sentence, ui_run
+from ui_support import ack, sentence, ui_run
 
 N = 24
 BROWSER = "msedge 0.0.0 headless"

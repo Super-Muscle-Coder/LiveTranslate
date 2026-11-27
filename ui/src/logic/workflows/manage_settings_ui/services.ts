@@ -34,7 +34,7 @@
 //
 //   - id: logic-workflows-manage_settings_ui-services-EXP-U007a
 //     content: >
-//       U-007a: user_settings has twelve fields (session_mode, conversation_languages, read_language); setUiLanguage saves through the engine then applies; applySavedLanguage at start-up. setGlossaryEnabled and the glossaryEnabled view field are gone (no screen used them; glossary_enabled stays in the contract type and is written back untouched).
+//       U-007a: user_settings had twelve fields, since U-019B (contract 2.7.0+) it has thirteen with ui_theme, all sent back by PUT (session_mode, conversation_languages, read_language); setUiLanguage saves through the engine then applies; applySavedLanguage at start-up. setGlossaryEnabled and the glossaryEnabled view field are gone (no screen used them; glossary_enabled stays in the contract type and is written back untouched).
 //   - id: manage_settings_ui-EXP-U007b
 //     content: >
 //       U-007b D5: setReadLanguage(code | null) writes read_language through PUT /settings like every other setting (the other eleven fields as they were).

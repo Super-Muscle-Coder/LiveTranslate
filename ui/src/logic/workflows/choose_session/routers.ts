@@ -5,7 +5,13 @@ import type {
   DeviceListView,
   LanguageListView,
   ListenView,
+  MicBlocked,
+  MicEvent,
+  MicFacts,
+  MicIssue,
+  ProbeFact,
   ProbeView,
+  StartFact,
   SessionView,
   SetupView,
   StartDraft,
@@ -88,6 +94,29 @@ export function createChooseSessionRouters(services: ChooseSessionServices, lang
       return services.stop()
     },
 
+    // Pure rules of the set-up page, no call to the engine.
+    initialMicFacts(): MicFacts {
+      return services.initialMicFacts()
+    },
+    micFactsReducer(facts: MicFacts, event: MicEvent): MicFacts {
+      return services.micFactsReducer(facts, event)
+    },
+    micIssueOf(facts: MicFacts, blocked: MicBlocked | null): MicIssue | null {
+      return services.micIssueOf(facts, blocked)
+    },
+    probeNoticeOf(facts: MicFacts): ProbeFact {
+      return services.probeNoticeOf(facts)
+    },
+    startNoticeOf(facts: MicFacts): StartFact {
+      return services.startNoticeOf(facts)
+    },
+    sessionStartMs(sessionId: string): number | null {
+      return services.sessionStartMs(sessionId)
+    },
+    formatElapsed(elapsedMs: number): string {
+      return services.formatElapsed(elapsedMs)
+    },
+
     // The listener hears the languages again whenever the set of installed packs changed. Returns the unsubscribe function.
     subscribeLanguages(listener: (view: LanguageListView) => void): () => void {
       return services.subscribeLanguages(listener)
@@ -113,13 +142,19 @@ export type {
   LanguageOptionView,
   ListenOptionView,
   ListenView,
+  MicBlocked,
+  MicEvent,
+  MicFacts,
+  MicIssue,
   OneWayView,
+  ProbeFact,
   ProbeSeverity,
   ProbeView,
   SessionMode,
   SessionView,
   SetupView,
   StartDraft,
+  StartFact,
   StopView,
   TargetOptionView,
 } from './entities'

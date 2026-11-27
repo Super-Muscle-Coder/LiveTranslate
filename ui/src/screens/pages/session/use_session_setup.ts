@@ -15,12 +15,11 @@ import type {
 import { useLogic } from '../../logic_context'
 import { useNavigation } from '../../navigation_context'
 import { PAGE_KEYS, PAGE_SECTIONS } from '../../page_keys'
-import { NO_MIC_FACTS, micFactsReducer, micIssueOf, probeNoticeOf, startNoticeOf } from './mic_access'
 
 export type SetupOperation = 'prepare' | 'refresh' | 'probe' | 'start' | 'stop'
 
 // Screen hook: calls Routers, holds the last results and the draft, passes them on. It decides when to call.
-// The results of "Thử micro" and "Bắt đầu" are two facts kept by mic_access.ts; what the page shows about the microphone is
+// The results of "Thử micro" and "Bắt đầu" are two facts kept by choose_session (micFactsReducer); what the page shows about the microphone is
 // derived from them (plan U-006d T1), so no operation clears a notice that belongs to the other.
 // The check of the machine is silent (plan U-006e Q2): this hook only needs to know whether it is done. "Bắt đầu" pressed before it
 // is done waits, then starts by itself with the choices that were made at the press.
@@ -49,11 +48,11 @@ export function useSessionSetup() {
   const startWait = useRef(0)
   const waitingRef = useRef(false)
   const [refreshResult, setRefreshResult] = useState<ViewResult<unknown> | null>(null)
-  const [facts, dispatchFact] = useReducer(micFactsReducer, NO_MIC_FACTS)
+  const [facts, dispatchFact] = useReducer(chooseSession.micFactsReducer, undefined, chooseSession.initialMicFacts)
   const [stopResult, setStopResult] = useState<ViewResult<StopView> | null>(null)
   const [busy, setBusy] = useState<SetupOperation | null>(null)
 
-  // A different microphone or direction ends the facts that were about the old one (the table in mic_access.ts).
+  // A different microphone or direction ends the facts that were about the old one (the table in choose_session/services.ts).
   const cancelStart = useCallback(() => {
     if (!waitingRef.current) return
     startWait.current += 1
@@ -252,9 +251,9 @@ export function useSessionSetup() {
   }, [chooseSession, checkMachine, prepare, choose])
 
   const micBlocked = setup !== null && setup.kind === 'ok' ? setup.view.micBlocked : null
-  const micIssue = useMemo(() => micIssueOf(facts, micBlocked), [facts, micBlocked])
-  const probeResult = probeNoticeOf(facts)
-  const startRefusal = startNoticeOf(facts)
+  const micIssue = useMemo(() => chooseSession.micIssueOf(facts, micBlocked), [chooseSession, facts, micBlocked])
+  const probeResult = chooseSession.probeNoticeOf(facts)
+  const startRefusal = chooseSession.startNoticeOf(facts)
 
   return {
     setup,

@@ -1,6 +1,6 @@
 // U-015 (third note): the clock of a session is built from its code, with no call to the engine.
 import { describe, expect, it } from 'vitest'
-import { formatElapsed, sessionStartMs } from '../session_clock'
+import { formatElapsed, sessionStartMs } from '../services'
 
 describe('sessionStartMs: the start of the session from its code (formats.id: s + yyyymmddThhmmss UTC + - + 4 hex)', () => {
   it('reads the example of the contract', () => {

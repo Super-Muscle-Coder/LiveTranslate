@@ -8,6 +8,7 @@ import type { ConversationView, OneWayView, ProbeView, SessionView, SetupView, S
 import type { SettingsView } from '../../../../logic/workflows/manage_settings_ui/routers'
 import type { CopyView, SubtitleBoardView, SubtitleLineView, ViewResult } from '../../../../logic/workflows/show_subtitles/routers'
 import { testInterfaceText } from '../../../../tests/interface_text_support'
+import { NO_MIC_FACTS, formatElapsed, micFactsReducer, micIssueOf, probeNoticeOf, sessionStartMs, startNoticeOf } from '../../../../tests/mic_rules_support'
 import { ScreenSettingsContext } from '../../../layer_settings'
 import { LogicContext } from '../../../logic_context'
 import type { LogicRouters } from '../../../logic_context'
@@ -229,6 +230,13 @@ export function mountPage(page: ReactElement, opts: MountOptions = {}) {
     pressLane: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
     pressPosition: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
     pressNext: vi.fn(async () => ({ kind: 'ok' as const, view: { activeLaneId: null, listeningText: null } })),
+    initialMicFacts: () => NO_MIC_FACTS,
+    micFactsReducer,
+    micIssueOf,
+    probeNoticeOf,
+    startNoticeOf,
+    sessionStartMs,
+    formatElapsed,
     subscribeLanguages: vi.fn(() => () => undefined),
     evaluateConversation: vi.fn((selected: readonly string[]) => conversationOf(selected)),
     subscribeSession: vi.fn((l: (v: SessionView) => void) => {

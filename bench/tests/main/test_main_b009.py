@@ -11,7 +11,7 @@ MAIN_PY = BENCH_DIR / "main.py"
 sys.path.insert(0, str(BENCH_DIR / "tests" / "run_text_eval"))
 sys.path.insert(0, str(BENCH_DIR / "tests" / "score_text_eval"))
 
-from te_support import DIRECTION, FAKE_ENGINE, write_sentences  # noqa: E402
+from te_support import DIRECTION, FAKE_ENGINE  # noqa: E402
 from ts_support import write_meta  # noqa: E402
 
 

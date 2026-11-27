@@ -45,7 +45,7 @@ Biến môi trường `LT_*` mà test bench đọc (không đổi tên biến n�
 
 | Biến | Nghĩa | Test dùng |
 |---|---|---|
-| `LT_PACKS_DIR` | Thư mục gói **đã cài** (`<data-root>\packs`, mỗi gói một thư mục con đã giải nén). Khác với biến cùng tên của engine (`translate_text`), nơi nó là thư mục chứa các **zip** | cờ `models`: `tests/models/test_installed_packs.py` (`tests/conftest.py` bỏ qua cờ này khi thiếu biến) |
+| `LT_PACKS_DIR` | Thư mục gói **đã cài** (`<data-root>\packs`, mỗi gói một thư mục con đã giải nén). Khác với biến cùng tên của engine (`translate_text`), nơi nó là thư mục chứa các **zip** | cờ `models`: `tests/models/test_installed_packs.py` (`tests/conftest.py` và chính tệp test bỏ qua với lý do "đặt LT_PACKS_DIR" khi thiếu biến hoặc thư mục không tồn tại; thư mục có thật mà rỗng thì `test_packs_dir_has_at_least_one_pack` đỏ) |
 | `LT_PACK_ARCHIVES_DIR` | Thư mục chứa các **zip** gói của B-001 (mặc định `E:\LiveTranslate_models\packs`) | cờ `engine`: `tests/engine/test_engine_run_replay.py`; cờ `e2e`: `tests/e2e/test_e2e_replay.py` |
 | `LT_MODELS_DIR` | Thư mục mô hình của S-001 (`test_wavs` của Zipformer) | cờ `e2e`: `tests/e2e/test_e2e_replay.py` |
 | `LT_E2E` | `1` để bật test `e2e` (cần engine `replay` thật, E-006) | `tests/conftest.py` |
@@ -219,6 +219,37 @@ bench\.venv\Scripts\python bench\main.py summarize --input <summary_order>.json
 ```
 
 `replay_order`: `repeat_count = 4`, `clip_ids` là các đoạn `selection`, `pack_archives` là các zip của cấu hình đó, `tuning` tường minh. Bỏ thư mục `repeat_index = 0` (lần khởi động nguội) khi điền `run_dirs` và `baseline_run_dirs` của `summary_order`.
+
+## Lệnh `longform-score` (B-015, v5 A0: chấm một lần chạy phát lại bài nói dài)
+
+```
+bench\.venv\Scripts\python bench\main.py longform-score --input <longform_score_order>.json
+```
+
+Dùng để đo cách engine chốt câu và đặt dấu câu trên bài nói dài, so với `answer_key.json` dựng sẵn cạnh bộ dữ liệu (hợp đồng 2.8.0; kiểu từ 2.4.0). Chấm các lần chạy do `bench run` tạo (cần `log_text` bật để có chữ chốt). Kết quả là một dòng JSON `list[longform_score]` (mã thoát 0) **và** tệp `<output_dir>/<run_id>/longform_score.json` (chấm lại cùng lần chạy thì ghi đè), hoặc `error_body` (400 → 2, 404 → 3, 422 `ERR_DATASET_INVALID` → 5). Không gọi mạng.
+
+Đầu vào `longform_score_order` (đúng tám khóa; mọi đường dẫn tuyệt đối, mọi số nguyên dương):
+
+```json
+{
+  "run_dirs": ["E:\LiveTranslate_work\out\v5dev-vi-r0-20261120t101500"],
+  "dataset_dir": "E:\LiveTranslate_work\datasets\v5dev-vi-longform-v3",
+  "answer_key_path": "E:\LiveTranslate_work\datasets\v5dev-vi-longform-v3\answer_key.json",
+  "boundary_tolerance_ms": 500,
+  "long_segment_seconds": 15,
+  "long_segment_words": 30,
+  "short_segment_ms": 1500,
+  "output_dir": "E:\LiveTranslate_work\scores"
+}
+```
+
+- Đầu ra mỗi lần chạy: `segments_scored`, phân bố độ dài câu theo giây và số từ (median, p90, p99, max) cùng tỉ lệ câu dài quá `long_segment_seconds` / `long_segment_words`, F1 ranh giới (tổng và theo mức khoảng lặng, ghép một-một trong `boundary_tolerance_ms`), F1 dấu câu `.` `,` `?` `!` (gióng từ bằng `difflib`; `null` khi chữ chốt không có dấu), `finalize_ms` (median, p95 theo thứ hạng gần nhất), `fragmented_ratio` (câu ngắn hơn `short_segment_ms` mà không dứt ở ranh giới gốc hay cuối đoạn).
+- Số đo là số nền, không đại diện lời nói tự nhiên: ranh giới là chỗ nối nhân tạo.
+- Giá trị nội bộ (sự kiện, `gap_assign_ms`, phần trăm, dấu câu) ở `workflows/score_longform/configs.toml`. Lệnh `run_replay.read_run` được Main trao cho workflow này; hai workflow không import nhau.
+- **Biến môi trường:** không có. Chỉ cần đơn, bộ dữ liệu và thư mục lần chạy.
+- **Rào chặn bộ kiểm tra:** `dataset_id` bắt đầu bằng `v5test-` bị từ chối (400, `ERR_VALIDATION`), vì bộ kiểm tra chỉ dùng một lần. Tiền tố ở `forbidden_dataset_id_prefixes` trong `configs.toml`; chỉ mở khi chạy kiểm tra chính thức do Orchestrator ra lệnh.
+- Hạn chế đã biết: đáp án L2-ARCTIC không có dấu câu nên F1 dấu câu bộ đó vô nghĩa (xem `results/bench/b015_report.md`).
+- Test: `tests/score_longform/` (`test_sl_flow.py`), `tests/contract/test_b015_contract.py`, `tests/main/test_main_b003.py` (bảng lệnh).
 
 ## Lệnh `text-eval` (B-008, v3 S1: dịch tệp câu thử, không âm thanh)
 

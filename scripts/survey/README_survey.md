@@ -22,6 +22,15 @@ set REQUESTS_CA_BUNDLE=%SSL_CERT_FILE%
 
 Cách này giữ nguyên việc xác minh chứng chỉ (dùng kho tin cậy của Windows); không tắt diệt virus, không dùng `--trusted-host`.
 
+## Chạy bộ test của `scripts/`
+
+Venv `scripts\survey\.venv` chạy mọi bộ test của `scripts/` **trừ `dataset_tools`**; `dataset_tools` dùng venv riêng `scripts\dataset_tools\.venv`. Vòng lặp (PowerShell, từ `E:\LiveTranslate`; kỳ vọng tổng 403):
+
+```
+foreach ($d in 'punct_survey','a0_data','log_tools','asr_survey','baseline','context_survey','core_survey','de_survey','l2arctic_t7','ru_survey','soak','survey') { "== $d"; scripts\survey\.venv\Scripts\python -m pytest scripts\$d\tests -q -p no:cacheprovider | Select-Object -Last 1 }
+scripts\dataset_tools\.venv\Scripts\python -m pytest scripts\dataset_tools\tests -q -p no:cacheprovider | Select-Object -Last 1
+```
+
 ## Thứ tự chạy
 
 | Bước | Lệnh | Đầu ra |

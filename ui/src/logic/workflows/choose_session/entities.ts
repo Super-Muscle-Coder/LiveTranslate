@@ -1,4 +1,4 @@
-import type { GuideContent } from '../../shared/results'
+import type { GuideContent, ViewResult } from '../../shared/results'
 
 // Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v2.8.0).
 
@@ -271,3 +271,18 @@ export type StartDraft = {
   targetLang: string
   conversationLanguages: string[]
 }
+
+// Mic facts of the set-up page (U-025: moved here from screens/pages/session/mic_access.ts).
+export type ProbeFact = ViewResult<ProbeView> | null
+export type StartFact = ViewResult<SessionView> | null
+export type MicFacts = { probe: ProbeFact; start: StartFact }
+export type MicEvent =
+  | { type: 'probe_done'; result: ViewResult<ProbeView> }
+  | { type: 'start_done'; result: ViewResult<SessionView> }
+  | { type: 'stop_begun' }
+  | { type: 'device_changed' }
+  | { type: 'direction_changed' }
+  | { type: 'devices_refreshed' }
+export type MicBlocked = { text: string; guide: GuideContent }
+// The one microphone card, or nothing. 'cannot_open' (from either operation) outranks 'silent'.
+export type MicIssue = { kind: 'cannot_open' | 'silent'; text: string; guide: GuideContent | null }

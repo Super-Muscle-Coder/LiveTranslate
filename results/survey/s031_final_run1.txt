@@ -1,0 +1,28 @@
+﻿start 2026-11-27T16:07:01.1397255+07:00
+== punct_survey
+133 passed in 180.40s (0:03:00)
+== a0_data
+33 passed in 2.20s
+== log_tools
+20 passed in 0.06s
+== asr_survey
+25 passed in 0.09s
+== baseline
+16 passed in 0.12s
+== context_survey
+18 passed in 0.09s
+== core_survey
+21 passed in 0.37s
+== de_survey
+7 passed in 0.04s
+== l2arctic_t7
+5 passed in 0.15s
+== ru_survey
+6 passed in 0.03s
+== soak
+40 passed in 0.29s
+== survey
+36 passed in 0.36s
+== dataset_tools
+43 passed in 2.97s
+end 2026-11-27T16:10:16.7111923+07:00

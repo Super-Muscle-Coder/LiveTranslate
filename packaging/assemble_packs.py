@@ -1,4 +1,23 @@
-"""Assemble the 5.0.0 release pack folder by COPYING (never moving or deleting) packs, then record SHA-256 (P-009).
+# ===WCA-CHECKPOINT-START===
+# workflow: packaging
+# clause: clause_b_engine
+# component: cross_cutting
+# last_updated_by: coding-agent@2026-11-27#P013
+# last_updated_at: 2026-11-27T16:00:00+07:00
+#
+# EXPERIENCES: []
+#
+# UNSOLVED_PROBLEMS: []
+#
+# EVIDENCE: [results/packaging/p009_report.md, results/packaging/p009_packs_sha256.txt]
+#
+# NOTES:
+#   - content: >
+#       Gom bộ gói phát hành bằng SAO CHÉP (P-009): không ghi đè, mỗi tệp đích đã có phải trùng SHA-256 với nguồn; kiểm bằng installer_logic.scan_packs_dir
+#       rồi ghi SHA256SUMS.txt. Đã dùng để dựng packs_release_v5 (11 gói) cho P-010 và P-012. Thoát chuỗi \L ở docstring (P-013, D11).
+#     written_at: 2026-11-27
+# ===WCA-CHECKPOINT-END===
+r"""Assemble the 5.0.0 release pack folder by COPYING (never moving or deleting) packs, then record SHA-256 (P-009).
 
     py -3.11 packaging\assemble_packs.py [--dest E:\LiveTranslate_models\packs_release_v5] --source DIR [--source DIR ...] [--list-out FILE]
 

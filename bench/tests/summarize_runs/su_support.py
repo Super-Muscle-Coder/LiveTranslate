@@ -1,7 +1,6 @@
 """Dụng cụ chung của test summarize_runs. Mọi thư mục lần chạy là DỤNG CỤ TEST (`synthetic_run_*`), xem sr_support."""
 from __future__ import annotations
 
-import json
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
