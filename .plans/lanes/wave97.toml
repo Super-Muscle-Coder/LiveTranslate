@@ -1,0 +1,19 @@
+# Wave 97 (local, one lane, quiet machine): E-033 engine deep review left by E-032 per .plans/v5/debt_5_0_final.md. Contract 2.8.0. Written 27/11/2026.
+# Open only after wave 96 is audited and committed. Nothing else runs; installed app closed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave97.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-033]
+title = "E-033: engine deep review (stale test docstrings, checkpoints, K5, K8 route table, README walkthrough)"
+allow = ["engine/**", "results/engine/e033_*", "results/engine/e033_*/**"]

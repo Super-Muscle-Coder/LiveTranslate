@@ -1,0 +1,31 @@
+# Wave 96 (local, four lanes): last debt cleanup before 5.0.0 per .plans/v5/debt_5_0_final.md - U-025 ui (N7 + docs), B-024 bench, P-013 packaging (no build), S-031 scripts (+ lane-switch analysis). Contract 2.8.0. Written 27/11/2026.
+# No engine tests and no installed app while this wave runs. No Live Translate install on the machine (P-013 needs it).
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave96.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.U-025]
+title = "U-025: ui N7 to iWCA, checkpoints, README"
+allow = ["ui/**", "results/ui/u025_*", "results/ui/u025_*/**"]
+
+[lanes.B-024]
+title = "B-024: bench score_longform checkpoint, README, installed_packs skip reason"
+allow = ["bench/**", "results/bench/b024_*", "results/bench/b024_*/**"]
+
+[lanes.P-013]
+title = "P-013: packaging checkpoints, \\L, --prefix (no build)"
+allow = ["packaging/**", "results/packaging/p013_*", "results/packaging/p013_*/**"]
+
+[lanes.S-031]
+title = "S-031: scripts README/K5 + read-only lane-switch analysis"
+allow = ["scripts/**", "results/survey/s031_*", "results/survey/s031_*/**"]
