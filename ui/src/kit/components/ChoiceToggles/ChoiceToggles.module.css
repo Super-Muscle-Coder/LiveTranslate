@@ -76,6 +76,12 @@
   animation: spin var(--duration-spin) linear infinite;
 }
 
+.on .hint,
+.on .hintHidden,
+.on .marker {
+  color: var(--color-on-selected);
+}
+
 @keyframes spin {
   to {
     transform: rotate(1turn);
