@@ -1,0 +1,513 @@
+{
+ "phase": "after",
+ "app_dir": "E:\\LiveTranslate_build\\p012\\upgrade_a\\app",
+ "settings_get_status": 200,
+ "settings_initial": {
+  "ui_language": "en",
+  "direction": {
+   "source_lang": "vi",
+   "target_lang": "en"
+  },
+  "session_mode": "one_way",
+  "conversation_languages": [],
+  "read_language": null,
+  "input_device_name": null,
+  "input_host_api": null,
+  "subtitle_font_scale": 1.5,
+  "subtitle_theme": "dark",
+  "ui_theme": "system",
+  "show_source_line": false,
+  "measurement_mode": false,
+  "glossary_enabled": true
+ },
+ "old_settings_kept": {
+  "ui_language": true,
+  "direction": true,
+  "session_mode": true,
+  "conversation_languages": true,
+  "read_language": true,
+  "input_device_name": true,
+  "input_host_api": true,
+  "subtitle_font_scale": true,
+  "subtitle_theme": true,
+  "show_source_line": true,
+  "measurement_mode": true,
+  "glossary_enabled": true
+ },
+ "new_keys_added": {
+  "ui_theme": "system"
+ },
+ "packs_listed": [
+  200,
+  [
+   {
+    "pack_id": "asr-de-fastconformer",
+    "version": "1.0.0",
+    "kind": "asr",
+    "languages": [
+     "de"
+    ],
+    "directions": [],
+    "engine_type": "sherpa_offline_transducer",
+    "min_tier": "below_minimum",
+    "size_bytes": 136500052,
+    "integrity": "not_verified",
+    "license_name": "CC-BY-4.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "asr-en-parakeet",
+    "version": "1.0.0",
+    "kind": "asr",
+    "languages": [
+     "en"
+    ],
+    "directions": [],
+    "engine_type": "sherpa_offline_transducer",
+    "min_tier": "minimum",
+    "size_bytes": 661210817,
+    "integrity": "not_verified",
+    "license_name": "CC-BY-4.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "asr-ru-vosk",
+    "version": "1.0.0",
+    "kind": "asr",
+    "languages": [
+     "ru"
+    ],
+    "directions": [],
+    "engine_type": "sherpa_offline_transducer",
+    "min_tier": "below_minimum",
+    "size_bytes": 72481682,
+    "integrity": "not_verified",
+    "license_name": "Apache-2.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "asr-vi-zipformer",
+    "version": "1.0.0",
+    "kind": "asr",
+    "languages": [
+     "vi"
+    ],
+    "directions": [],
+    "engine_type": "sherpa_offline_transducer",
+    "min_tier": "below_minimum",
+    "size_bytes": 77113412,
+    "integrity": "not_verified",
+    "license_name": "Apache-2.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "mt-envit5",
+    "version": "1.1.0",
+    "kind": "mt",
+    "languages": [
+     "en",
+     "vi"
+    ],
+    "directions": [
+     {
+      "source_lang": "en",
+      "target_lang": "vi"
+     },
+     {
+      "source_lang": "vi",
+      "target_lang": "en"
+     }
+    ],
+    "engine_type": "ct2_seq2seq",
+    "min_tier": "below_minimum",
+    "size_bytes": 279716099,
+    "integrity": "not_verified",
+    "license_name": "OpenRAIL",
+    "bundled": false
+   },
+   {
+    "pack_id": "mt-opus-de-en",
+    "version": "1.0.0",
+    "kind": "mt",
+    "languages": [
+     "de",
+     "en"
+    ],
+    "directions": [
+     {
+      "source_lang": "de",
+      "target_lang": "en"
+     }
+    ],
+    "engine_type": "ct2_seq2seq",
+    "min_tier": "below_minimum",
+    "size_bytes": 78600480,
+    "integrity": "not_verified",
+    "license_name": "Apache-2.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "mt-opus-en-de",
+    "version": "1.0.0",
+    "kind": "mt",
+    "languages": [
+     "en",
+     "de"
+    ],
+    "directions": [
+     {
+      "source_lang": "en",
+      "target_lang": "de"
+     }
+    ],
+    "engine_type": "ct2_seq2seq",
+    "min_tier": "below_minimum",
+    "size_bytes": 78602418,
+    "integrity": "not_verified",
+    "license_name": "CC-BY-4.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "mt-opus-en-ru",
+    "version": "1.0.0",
+    "kind": "mt",
+    "languages": [
+     "en",
+     "ru"
+    ],
+    "directions": [
+     {
+      "source_lang": "en",
+      "target_lang": "ru"
+     }
+    ],
+    "engine_type": "ct2_seq2seq",
+    "min_tier": "below_minimum",
+    "size_bytes": 246623167,
+    "integrity": "not_verified",
+    "license_name": "CC-BY-4.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "mt-opus-ru-en",
+    "version": "1.0.0",
+    "kind": "mt",
+    "languages": [
+     "en",
+     "ru"
+    ],
+    "directions": [
+     {
+      "source_lang": "ru",
+      "target_lang": "en"
+     }
+    ],
+    "engine_type": "ct2_seq2seq",
+    "min_tier": "below_minimum",
+    "size_bytes": 246031173,
+    "integrity": "not_verified",
+    "license_name": "CC-BY-4.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "punct-horizon-small",
+    "version": "1.0.0",
+    "kind": "punct",
+    "languages": [
+     "vi",
+     "en",
+     "ru",
+     "de"
+    ],
+    "directions": [],
+    "engine_type": "onnx_token_classifier",
+    "min_tier": "below_minimum",
+    "size_bytes": 302813379,
+    "integrity": "not_verified",
+    "license_name": "Apache-2.0",
+    "bundled": false
+   },
+   {
+    "pack_id": "vad-silero",
+    "version": "1.0.0",
+    "kind": "vad",
+    "languages": [],
+    "directions": [],
+    "engine_type": "silero_vad",
+    "min_tier": "below_minimum",
+    "size_bytes": 646081,
+    "integrity": "not_verified",
+    "license_name": "MIT",
+    "bundled": false
+   }
+  ]
+ ],
+ "assess_status": 200,
+ "assess_seconds": 88.9,
+ "tier": "recommended",
+ "session": {
+  "start_status": 200,
+  "summary": {
+   "session_id": "s20261127T075729-9fdb",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "audio_duration_ms": 46020,
+   "final_segment_count": 8,
+   "translated_segment_count": 8,
+   "chunks_dropped": 0,
+   "log_path": "E:\\LiveTranslate_build\\p012\\upgrade_a\\data\\logs\\s20261127T075729-9fdb.jsonl"
+  }
+ },
+ "session_digest": {
+  "event_counts": {
+   "session_start": 1,
+   "pack_loaded": 1,
+   "device_opened": 1,
+   "message_sent": 166,
+   "speech_start": 10,
+   "partial_emitted": 148,
+   "partial_revised": 19,
+   "punct_applied": 93,
+   "speech_end": 10,
+   "sentence_committed": 8,
+   "final_emitted": 8,
+   "translate_done": 8,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [
+   "punct-horizon-small@1.0.0"
+  ],
+  "pack_load_failed": [],
+  "working_set_peak_mb": null,
+  "commit_peak_mb": null,
+  "sentence_committed_samples": [
+   {
+    "v": 1,
+    "wall_ms": 1795766262645,
+    "mono_ms": 66276734,
+    "session_id": "s20261127T075729-9fdb",
+    "segment_id": 1,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 11262,
+    "value_ms": 687.9999999946449,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=41;segments=2;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795766269595,
+    "mono_ms": 66283687,
+    "session_id": "s20261127T075729-9fdb",
+    "segment_id": 2,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 18302,
+    "value_ms": 594.0000000118744,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=25;segments=1;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795766277455,
+    "mono_ms": 66291546,
+    "session_id": "s20261127T075729-9fdb",
+    "segment_id": 3,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 24300,
+    "value_ms": 2453.0000000086147,
+    "count": null,
+    "text": null,
+    "detail": "reason=model;words=17;segments=3;lookahead=8;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "lane_switched": [],
+  "final_texts": [
+   [
+    1,
+    "decode_ms=235.0;lane=1",
+    "Nền ẩm thực của Maak cũng giống như những khu vực tương tự trong vùng địa Trung Hải, chủ yếu bao gồm bánh mì, rau củ và thịt, nhất là thịt h"
+   ],
+   [
+    1,
+    null,
+    "The cuisine of Maak is similar to similar areas in the Mediterranean region, mainly consisting of bread, vegetables and meat, especially por"
+   ],
+   [
+    2,
+    "decode_ms=141.0;lane=1",
+    "Cô có được kết luận này là vì nhận được rất nhiều nhận xét tích cực và lời động viên từ cả nam lẫn nữ."
+   ],
+   [
+    2,
+    null,
+    "She got this conclusion because she received a lot of positive comments and encouragement from both men and women."
+   ],
+   [
+    3,
+    "decode_ms=93.0;lane=1",
+    "Họ kêu gọi thuốc tránh thai nên được coi là một nhu cầu y tế thiết yếu."
+   ],
+   [
+    3,
+    null,
+    "They called for contraceptives to be considered an essential medical necessity."
+   ],
+   [
+    4,
+    "decode_ms=125.0;lane=1",
+    "Vì xa cách với lục địa nên các loài thú có vú không thể đến được đây."
+   ],
+   [
+    4,
+    null,
+    "Because of their distance from the continent, mammals can not reach it."
+   ],
+   [
+    5,
+    "decode_ms=109.0;lane=1",
+    "Khiến cho rùa biển khổng lồ trở thành loài động vật ăn cỏ chính ở Galab."
+   ],
+   [
+    5,
+    null,
+    "That makes giant sea turtles the main herbivore in Galab."
+   ],
+   [
+    6,
+    "decode_ms=0.0;lane=1",
+    "Về nguyên tắc, Phật giáo Tây Tạng rất đơn giản."
+   ],
+   [
+    6,
+    null,
+    "In principle, Tibetan Buddhism is very simple."
+   ],
+   [
+    7,
+    "decode_ms=235.0;lane=1",
+    "Nó bao gồm Kunda Pháp và con đường bao trùm tình yêu."
+   ],
+   [
+    7,
+    null,
+    "It includes the French Kunda and the road that covers love."
+   ],
+   [
+    8,
+    "decode_ms=0.0;lane=1",
+    "Điện thoại vệ tinh nói chung không phải là sự"
+   ],
+   [
+    8,
+    null,
+    "Satellite phones are not the only ones that are..."
+   ]
+  ]
+ },
+ "session_de": {
+  "start_status": 200,
+  "started": {
+   "session_id": "s20261127T075817-2f1d",
+   "lanes": [
+    {
+     "lane_id": 1,
+     "source_lang": "de",
+     "target_langs": [
+      "en"
+     ],
+     "pivot_used": false,
+     "ready": true
+    }
+   ],
+   "active_lane_id": 1,
+   "partials_enabled": true,
+   "tier": "recommended",
+   "log_path": "E:\\LiveTranslate_build\\p012\\upgrade_a\\data\\logs\\s20261127T075817-2f1d.jsonl",
+   "log_text": true
+  },
+  "summary": {
+   "session_id": "s20261127T075817-2f1d",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "audio_duration_ms": 7380,
+   "final_segment_count": 1,
+   "translated_segment_count": 1,
+   "chunks_dropped": 0,
+   "log_path": "E:\\LiveTranslate_build\\p012\\upgrade_a\\data\\logs\\s20261127T075817-2f1d.jsonl"
+  }
+ },
+ "session_de_digest": {
+  "event_counts": {
+   "session_start": 1,
+   "pack_loaded": 2,
+   "device_opened": 1,
+   "message_sent": 22,
+   "speech_start": 1,
+   "partial_emitted": 18,
+   "partial_revised": 1,
+   "punct_applied": 9,
+   "speech_end": 1,
+   "sentence_committed": 1,
+   "final_emitted": 1,
+   "translate_done": 1,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [
+   "mt-opus-de-en@1.0.0",
+   "asr-de-fastconformer@1.0.0"
+  ],
+  "pack_load_failed": [],
+  "working_set_peak_mb": null,
+  "commit_peak_mb": null,
+  "sentence_committed_samples": [
+   {
+    "v": 1,
+    "wall_ms": 1795766306266,
+    "mono_ms": 66320359,
+    "session_id": "s20261127T075817-2f1d",
+    "segment_id": 1,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 6174,
+    "value_ms": 702.9999999940628,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=13;segments=1;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "lane_switched": [],
+  "final_texts": [
+   [
+    1,
+    "decode_ms=219.0;lane=1",
+    "Wenn man Glück hat, kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln."
+   ],
+   [
+    1,
+    null,
+    "If you're lucky, a single imagination can completely transform a million realities."
+   ]
+  ]
+ },
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:64222/#api=http%3A%2F%2F127.0.0.1%3A64222&token=WQ1hMJL9e6uksjU4adZGOfJaJQcaRrCw_UIZ6kXwiGE"
+ ]
+}

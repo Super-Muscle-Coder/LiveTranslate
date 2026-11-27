@@ -281,7 +281,7 @@ class IssDataRootRules(unittest.TestCase):
 
 
 class IssSourceRules(unittest.TestCase):
-    """Đường không thể chạy thật một cách an toàn: /DataRoot mặc định (%LOCALAPPDATA%\LiveTranslate) đã có dữ liệu, bộ cài ghi cờ =0.
+    """Đường không thể chạy thật một cách an toàn: /DataRoot mặc định (%LOCALAPPDATA%\\LiveTranslate) đã có dữ liệu, bộ cài ghi cờ =0.
     Chỉ kiểm nguồn .iss: cờ ghi ra là giá trị tính lúc khởi động, không phải hằng số."""
 
     def test_marker_value_comes_from_startup_computation(self) -> None:
@@ -329,7 +329,7 @@ class IssEnglishRules(unittest.TestCase):
     def test_install_delete_removes_exactly_the_old_license_shortcut(self) -> None:
         entries = iss_section_lines(self.text(), "[InstallDelete]")
         self.assertEqual(len(entries), 1, entries)
-        self.assertIn('Name: "{autoprograms}\Live Translate - Giấy phép.lnk"', entries[0])
+        self.assertIn('Name: "{autoprograms}\\Live Translate - Giấy phép.lnk"', entries[0])
         self.assertIn("Type: files;", entries[0])
         self.assertNotIn("*", entries[0])
         self.assertNotIn("filesandordirs", entries[0])

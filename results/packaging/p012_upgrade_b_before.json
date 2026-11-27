@@ -1,0 +1,221 @@
+{
+ "phase": "before",
+ "app_dir": "E:\\LiveTranslate_build\\p012\\upgrade_b\\app",
+ "settings_get_status": 200,
+ "settings_initial": {
+  "ui_language": "en",
+  "direction": {
+   "source_lang": "vi",
+   "target_lang": "en"
+  },
+  "session_mode": "one_way",
+  "conversation_languages": [],
+  "read_language": null,
+  "input_device_name": null,
+  "input_host_api": null,
+  "subtitle_font_scale": 1.0,
+  "subtitle_theme": "system",
+  "ui_theme": "system",
+  "show_source_line": true,
+  "measurement_mode": false,
+  "glossary_enabled": true
+ },
+ "settings_put_status": 200,
+ "settings_after_put": {
+  "ui_language": "en",
+  "direction": {
+   "source_lang": "vi",
+   "target_lang": "en"
+  },
+  "session_mode": "one_way",
+  "conversation_languages": [],
+  "read_language": null,
+  "input_device_name": null,
+  "input_host_api": null,
+  "subtitle_font_scale": 1.5,
+  "subtitle_theme": "dark",
+  "ui_theme": "system",
+  "show_source_line": false,
+  "measurement_mode": false,
+  "glossary_enabled": true
+ },
+ "assess_status": 200,
+ "assess_seconds": 87.8,
+ "tier": "recommended",
+ "session": {
+  "start_status": 200,
+  "summary": {
+   "session_id": "s20261127T080047-ba5b",
+   "ended_reason": "source_ended",
+   "error_code": null,
+   "audio_duration_ms": 46020,
+   "final_segment_count": 8,
+   "translated_segment_count": 8,
+   "chunks_dropped": 0,
+   "log_path": "E:\\LiveTranslate_build\\p012\\upgrade_b\\data\\logs\\s20261127T080047-ba5b.jsonl"
+  }
+ },
+ "session_digest": {
+  "event_counts": {
+   "session_start": 1,
+   "pack_loaded": 1,
+   "device_opened": 1,
+   "message_sent": 166,
+   "speech_start": 10,
+   "partial_emitted": 148,
+   "partial_revised": 20,
+   "punct_applied": 92,
+   "speech_end": 10,
+   "sentence_committed": 8,
+   "final_emitted": 8,
+   "translate_done": 8,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [
+   "punct-horizon-small@1.0.0"
+  ],
+  "pack_load_failed": [],
+  "working_set_peak_mb": null,
+  "commit_peak_mb": null,
+  "sentence_committed_samples": [
+   {
+    "v": 1,
+    "wall_ms": 1795766460892,
+    "mono_ms": 66474984,
+    "session_id": "s20261127T080047-ba5b",
+    "segment_id": 1,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 11262,
+    "value_ms": 641.0000000032596,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=41;segments=2;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795766467932,
+    "mono_ms": 66482015,
+    "session_id": "s20261127T080047-ba5b",
+    "segment_id": 2,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 18302,
+    "value_ms": 608.9999999967404,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=25;segments=1;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795766475765,
+    "mono_ms": 66489859,
+    "session_id": "s20261127T080047-ba5b",
+    "segment_id": 3,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 24300,
+    "value_ms": 2452.999999994063,
+    "count": null,
+    "text": null,
+    "detail": "reason=model;words=17;segments=3;lookahead=8;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "lane_switched": [],
+  "final_texts": [
+   [
+    1,
+    "decode_ms=234.0;lane=1",
+    "Nền ẩm thực của Maak cũng giống như những khu vực tương tự trong vùng địa Trung Hải, chủ yếu bao gồm bánh mì, rau củ và thịt, nhất là thịt h"
+   ],
+   [
+    1,
+    null,
+    "The cuisine of Maak is similar to similar areas in the Mediterranean region, mainly consisting of bread, vegetables and meat, especially por"
+   ],
+   [
+    2,
+    "decode_ms=125.0;lane=1",
+    "Cô có được kết luận này là vì nhận được rất nhiều nhận xét tích cực và lời động viên từ cả nam lẫn nữ."
+   ],
+   [
+    2,
+    null,
+    "She got this conclusion because she received a lot of positive comments and encouragement from both men and women."
+   ],
+   [
+    3,
+    "decode_ms=94.0;lane=1",
+    "Họ kêu gọi thuốc tránh thai nên được coi là một nhu cầu y tế thiết yếu."
+   ],
+   [
+    3,
+    null,
+    "They called for contraceptives to be considered an essential medical necessity."
+   ],
+   [
+    4,
+    "decode_ms=110.0;lane=1",
+    "Vì xa cách với lục địa nên các loài thú có vú không thể đến được đây."
+   ],
+   [
+    4,
+    null,
+    "Because of their distance from the continent, mammals can not reach it."
+   ],
+   [
+    5,
+    "decode_ms=109.0;lane=1",
+    "Khiến cho rùa biển khổng lồ trở thành loài động vật ăn cỏ chính ở Galab."
+   ],
+   [
+    5,
+    null,
+    "That makes giant sea turtles the main herbivore in Galab."
+   ],
+   [
+    6,
+    "decode_ms=0.0;lane=1",
+    "Về nguyên tắc, Phật giáo Tây Tạng rất đơn giản."
+   ],
+   [
+    6,
+    null,
+    "In principle, Tibetan Buddhism is very simple."
+   ],
+   [
+    7,
+    "decode_ms=219.0;lane=1",
+    "Nó bao gồm Kunda Pháp và con đường bao trùm tình yêu."
+   ],
+   [
+    7,
+    null,
+    "It includes the French Kunda and the road that covers love."
+   ],
+   [
+    8,
+    "decode_ms=0.0;lane=1",
+    "Điện thoại vệ tinh nói chung không phải là sự"
+   ],
+   [
+    8,
+    null,
+    "Satellite phones are not the only ones that are..."
+   ]
+  ]
+ },
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:63499/#api=http%3A%2F%2F127.0.0.1%3A63499&token=qVFA4847KSjkoAmCvFvMiUREF-9xdz6DwmD1zwB9PMs"
+ ]
+}

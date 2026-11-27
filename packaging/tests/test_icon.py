@@ -45,7 +45,7 @@ class IconRules(unittest.TestCase):
     def test_iss_declares_setup_and_uninstall_icon(self) -> None:
         iss = (PKG / "installer" / "LiveTranslate.iss").read_text(encoding="utf-8-sig")
         self.assertIn("SetupIconFile=livetranslate.ico", iss)
-        self.assertIn("UninstallDisplayIcon={app}\LiveTranslate.exe", iss)
+        self.assertIn("UninstallDisplayIcon={app}\\LiveTranslate.exe", iss)
 
     def test_spec_sets_icon_on_both_executables(self) -> None:
         spec = (PKG / "engine.spec").read_text(encoding="utf-8")

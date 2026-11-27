@@ -1,0 +1,1142 @@
+{
+ "phase": "lanes3",
+ "engine_exe": "E:\\LiveTranslate_build\\p012\\app_smoke\\app\\engine.exe",
+ "assess_status": 200,
+ "tier": "recommended",
+ "start_status": 200,
+ "started": {
+  "session_id": "s20261127T072947-0363",
+  "lanes": [
+   {
+    "lane_id": 1,
+    "source_lang": "vi",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": true
+   },
+   {
+    "lane_id": 2,
+    "source_lang": "en",
+    "target_langs": [
+     "vi"
+    ],
+    "pivot_used": false,
+    "ready": false
+   },
+   {
+    "lane_id": 3,
+    "source_lang": "de",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": false
+   }
+  ],
+  "active_lane_id": 1,
+  "partials_enabled": true,
+  "tier": "recommended",
+  "log_path": "E:\\LiveTranslate_build\\p012\\app_smoke\\work\\data_a\\logs\\s20261127T072947-0363.jsonl",
+  "log_text": true
+ },
+ "samples": [
+  {
+   "t_s": 0.0,
+   "working_set_mb": 921.4,
+   "commit_mb": 2759.4,
+   "processes": 1
+  },
+  {
+   "t_s": 1.0,
+   "working_set_mb": 1641.8,
+   "commit_mb": 4227.1,
+   "processes": 1
+  },
+  {
+   "t_s": 2.1,
+   "working_set_mb": 1985.0,
+   "commit_mb": 4572.9,
+   "processes": 1
+  },
+  {
+   "t_s": 3.1,
+   "working_set_mb": 2304.0,
+   "commit_mb": 4893.5,
+   "processes": 1
+  },
+  {
+   "t_s": 4.1,
+   "working_set_mb": 1818.6,
+   "commit_mb": 4407.9,
+   "processes": 1
+  },
+  {
+   "t_s": 5.1,
+   "working_set_mb": 1961.4,
+   "commit_mb": 4551.5,
+   "processes": 1
+  },
+  {
+   "t_s": 6.2,
+   "working_set_mb": 1852.0,
+   "commit_mb": 4444.2,
+   "processes": 1
+  },
+  {
+   "t_s": 7.2,
+   "working_set_mb": 1862.3,
+   "commit_mb": 4478.2,
+   "processes": 1
+  },
+  {
+   "t_s": 8.2,
+   "working_set_mb": 1873.8,
+   "commit_mb": 4481.3,
+   "processes": 1
+  },
+  {
+   "t_s": 9.2,
+   "working_set_mb": 1888.3,
+   "commit_mb": 4482.4,
+   "processes": 1
+  },
+  {
+   "t_s": 10.2,
+   "working_set_mb": 1893.5,
+   "commit_mb": 4484.0,
+   "processes": 1
+  },
+  {
+   "t_s": 11.2,
+   "working_set_mb": 1910.3,
+   "commit_mb": 4552.3,
+   "processes": 1
+  },
+  {
+   "t_s": 12.3,
+   "working_set_mb": 1923.1,
+   "commit_mb": 4587.7,
+   "processes": 1
+  },
+  {
+   "t_s": 13.3,
+   "working_set_mb": 1923.1,
+   "commit_mb": 4587.8,
+   "processes": 1
+  },
+  {
+   "t_s": 14.3,
+   "working_set_mb": 1923.1,
+   "commit_mb": 4587.8,
+   "processes": 1
+  },
+  {
+   "t_s": 15.3,
+   "working_set_mb": 1923.1,
+   "commit_mb": 4587.8,
+   "processes": 1
+  },
+  {
+   "t_s": 16.4,
+   "working_set_mb": 1923.1,
+   "commit_mb": 4587.8,
+   "processes": 1
+  },
+  {
+   "t_s": 17.4,
+   "working_set_mb": 1923.1,
+   "commit_mb": 4587.8,
+   "processes": 1
+  },
+  {
+   "t_s": 18.4,
+   "working_set_mb": 1947.5,
+   "commit_mb": 4587.8,
+   "processes": 1
+  },
+  {
+   "t_s": 19.5,
+   "working_set_mb": 1951.5,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 20.5,
+   "working_set_mb": 1951.5,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 21.5,
+   "working_set_mb": 1951.5,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 22.6,
+   "working_set_mb": 1951.5,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 23.6,
+   "working_set_mb": 1951.9,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 24.6,
+   "working_set_mb": 1951.9,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 25.7,
+   "working_set_mb": 1951.9,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 26.7,
+   "working_set_mb": 1951.9,
+   "commit_mb": 4589.8,
+   "processes": 1
+  },
+  {
+   "t_s": 27.7,
+   "working_set_mb": 1952.4,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 28.7,
+   "working_set_mb": 1952.4,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 29.8,
+   "working_set_mb": 1952.9,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 30.8,
+   "working_set_mb": 1952.9,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 31.8,
+   "working_set_mb": 1953.1,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 32.8,
+   "working_set_mb": 1953.1,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 33.9,
+   "working_set_mb": 1953.1,
+   "commit_mb": 4590.3,
+   "processes": 1
+  },
+  {
+   "t_s": 34.9,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 35.9,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 36.9,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 38.0,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 39.0,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 40.0,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 41.0,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 42.1,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 43.1,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 44.1,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 45.1,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 46.2,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 47.2,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 48.2,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 49.2,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 50.2,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 51.3,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 52.3,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 53.3,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 54.3,
+   "working_set_mb": 1953.4,
+   "commit_mb": 4590.6,
+   "processes": 1
+  },
+  {
+   "t_s": 55.4,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 56.4,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 57.4,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 58.4,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 59.5,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 60.5,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 61.5,
+   "working_set_mb": 1953.3,
+   "commit_mb": 4590.5,
+   "processes": 1
+  },
+  {
+   "t_s": 62.6,
+   "working_set_mb": 1958.8,
+   "commit_mb": 4599.6,
+   "processes": 1
+  },
+  {
+   "t_s": 63.6,
+   "working_set_mb": 1971.8,
+   "commit_mb": 4623.6,
+   "processes": 1
+  },
+  {
+   "t_s": 64.6,
+   "working_set_mb": 1975.2,
+   "commit_mb": 4623.6,
+   "processes": 1
+  },
+  {
+   "t_s": 65.7,
+   "working_set_mb": 1992.8,
+   "commit_mb": 4656.7,
+   "processes": 1
+  },
+  {
+   "t_s": 66.7,
+   "working_set_mb": 1997.9,
+   "commit_mb": 4656.7,
+   "processes": 1
+  },
+  {
+   "t_s": 67.7,
+   "working_set_mb": 2019.4,
+   "commit_mb": 4722.9,
+   "processes": 1
+  },
+  {
+   "t_s": 68.7,
+   "working_set_mb": 2024.5,
+   "commit_mb": 4722.9,
+   "processes": 1
+  },
+  {
+   "t_s": 69.7,
+   "working_set_mb": 2029.5,
+   "commit_mb": 4722.9,
+   "processes": 1
+  },
+  {
+   "t_s": 70.8,
+   "working_set_mb": 2034.6,
+   "commit_mb": 4722.9,
+   "processes": 1
+  },
+  {
+   "t_s": 71.8,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 72.8,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 73.8,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 74.8,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 75.8,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 76.9,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 77.9,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 78.9,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 79.9,
+   "working_set_mb": 2035.2,
+   "commit_mb": 4723.9,
+   "processes": 1
+  },
+  {
+   "t_s": 81.0,
+   "working_set_mb": 2036.1,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 82.0,
+   "working_set_mb": 2036.8,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 83.0,
+   "working_set_mb": 2036.8,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 84.0,
+   "working_set_mb": 2036.8,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 85.0,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 86.1,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 87.1,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 88.1,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 89.1,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 90.2,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 91.2,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 92.2,
+   "working_set_mb": 2037.0,
+   "commit_mb": 4724.4,
+   "processes": 1
+  },
+  {
+   "t_s": 93.2,
+   "working_set_mb": 2041.6,
+   "commit_mb": 4725.4,
+   "processes": 1
+  },
+  {
+   "t_s": 94.2,
+   "working_set_mb": 2044.9,
+   "commit_mb": 4725.4,
+   "processes": 1
+  },
+  {
+   "t_s": 95.3,
+   "working_set_mb": 2045.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 96.3,
+   "working_set_mb": 2045.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 97.3,
+   "working_set_mb": 2045.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 98.4,
+   "working_set_mb": 2046.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 99.4,
+   "working_set_mb": 2046.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 100.4,
+   "working_set_mb": 2046.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 101.4,
+   "working_set_mb": 2046.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 102.5,
+   "working_set_mb": 2046.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 103.5,
+   "working_set_mb": 2046.8,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 104.5,
+   "working_set_mb": 2046.9,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 105.5,
+   "working_set_mb": 2047.2,
+   "commit_mb": 4726.4,
+   "processes": 1
+  },
+  {
+   "t_s": 106.5,
+   "working_set_mb": 2051.7,
+   "commit_mb": 4730.4,
+   "processes": 1
+  },
+  {
+   "t_s": 107.5,
+   "working_set_mb": 2057.2,
+   "commit_mb": 4736.0,
+   "processes": 1
+  },
+  {
+   "t_s": 108.6,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 109.6,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 110.6,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 111.6,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 112.7,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 113.7,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 114.7,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 115.7,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 116.8,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 117.8,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 118.8,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 119.8,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 120.9,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 121.9,
+   "working_set_mb": 2059.6,
+   "commit_mb": 4737.9,
+   "processes": 1
+  },
+  {
+   "t_s": 122.9,
+   "working_set_mb": 2067.2,
+   "commit_mb": 4733.9,
+   "processes": 1
+  },
+  {
+   "t_s": 124.0,
+   "working_set_mb": 2074.2,
+   "commit_mb": 4744.0,
+   "processes": 1
+  },
+  {
+   "t_s": 125.0,
+   "working_set_mb": 2081.5,
+   "commit_mb": 4752.0,
+   "processes": 1
+  },
+  {
+   "t_s": 126.0,
+   "working_set_mb": 2095.9,
+   "commit_mb": 4768.1,
+   "processes": 1
+  },
+  {
+   "t_s": 127.1,
+   "working_set_mb": 2095.9,
+   "commit_mb": 4768.1,
+   "processes": 1
+  },
+  {
+   "t_s": 128.1,
+   "working_set_mb": 2125.3,
+   "commit_mb": 4801.1,
+   "processes": 1
+  },
+  {
+   "t_s": 129.1,
+   "working_set_mb": 2129.5,
+   "commit_mb": 4801.1,
+   "processes": 1
+  }
+ ],
+ "switches": [
+  {
+   "at_s": 61.5,
+   "lane_id": 2,
+   "status": 200,
+   "body": {
+    "active_lane_id": 2
+   }
+  },
+  {
+   "at_s": 122.9,
+   "lane_id": 3,
+   "status": 200,
+   "body": {
+    "active_lane_id": 3
+   }
+  }
+ ],
+ "stop_status": 200,
+ "summary": {
+  "session_id": "s20261127T072947-0363",
+  "ended_reason": "source_ended",
+  "error_code": null,
+  "audio_duration_ms": 129930,
+  "final_segment_count": 18,
+  "translated_segment_count": 18,
+  "chunks_dropped": 0,
+  "log_path": "E:\\LiveTranslate_build\\p012\\app_smoke\\work\\data_a\\logs\\s20261127T072947-0363.jsonl"
+ },
+ "digest": {
+  "event_counts": {
+   "session_start": 1,
+   "pack_loaded": 6,
+   "device_opened": 1,
+   "message_sent": 353,
+   "speech_start": 27,
+   "partial_emitted": 311,
+   "partial_revised": 78,
+   "punct_applied": 165,
+   "speech_end": 27,
+   "sentence_committed": 18,
+   "final_emitted": 18,
+   "translate_done": 18,
+   "lane_switched": 2,
+   "forced_cut": 2,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [
+   "mt-envit5@1.1.0",
+   "asr-vi-zipformer@1.0.0",
+   "punct-horizon-small@1.0.0",
+   "mt-opus-de-en@1.0.0",
+   "asr-en-parakeet@1.0.0",
+   "asr-de-fastconformer@1.0.0"
+  ],
+  "pack_load_failed": [],
+  "working_set_peak_mb": 2304.0,
+  "commit_peak_mb": 4893.5,
+  "sentence_committed_samples": [
+   {
+    "v": 1,
+    "wall_ms": 1795764603701,
+    "mono_ms": 64617796,
+    "session_id": "s20261127T072947-0363",
+    "segment_id": 1,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 11262,
+    "value_ms": 656.0000000026776,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=41;segments=2;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795764610677,
+    "mono_ms": 64624765,
+    "session_id": "s20261127T072947-0363",
+    "segment_id": 2,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 18302,
+    "value_ms": 561.9999999980791,
+    "count": null,
+    "text": null,
+    "detail": "reason=pause;words=25;segments=1;lookahead=0;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795764618522,
+    "mono_ms": 64632609,
+    "session_id": "s20261127T072947-0363",
+    "segment_id": 3,
+    "stage": "commit",
+    "event": "sentence_committed",
+    "stream_ms": 24300,
+    "value_ms": 2405.9999999954016,
+    "count": null,
+    "text": null,
+    "detail": "reason=model;words=17;segments=3;lookahead=8;mark=.",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "lane_switched": [
+   {
+    "v": 1,
+    "wall_ms": 1795764653310,
+    "mono_ms": 64667390,
+    "session_id": "s20261127T072947-0363",
+    "segment_id": null,
+    "stage": "session",
+    "event": "lane_switched",
+    "stream_ms": null,
+    "value_ms": 0.0,
+    "count": null,
+    "text": null,
+    "detail": "from=1;to=2",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   },
+   {
+    "v": 1,
+    "wall_ms": 1795764714700,
+    "mono_ms": 64728781,
+    "session_id": "s20261127T072947-0363",
+    "segment_id": null,
+    "stage": "session",
+    "event": "lane_switched",
+    "stream_ms": null,
+    "value_ms": 0.0,
+    "count": null,
+    "text": null,
+    "detail": "from=2;to=3",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "final_texts": [
+   [
+    1,
+    "decode_ms=234.0;lane=1",
+    "Nền ẩm thực của Maak cũng giống như những khu vực tương tự trong vùng địa Trung Hải, chủ yếu bao gồm bánh mì, rau củ và thịt, nhất là thịt h"
+   ],
+   [
+    1,
+    null,
+    "The cuisine of Maak is similar to similar areas in the Mediterranean region, mainly consisting of bread, vegetables and meat, especially por"
+   ],
+   [
+    2,
+    "decode_ms=125.0;lane=1",
+    "Cô có được kết luận này là vì nhận được rất nhiều nhận xét tích cực và lời động viên từ cả nam lẫn nữ."
+   ],
+   [
+    2,
+    null,
+    "She got this conclusion because she received a lot of positive comments and encouragement from both men and women."
+   ],
+   [
+    3,
+    "decode_ms=95.0;lane=1",
+    "Họ kêu gọi thuốc tránh thai nên được coi là một nhu cầu y tế thiết yếu."
+   ],
+   [
+    3,
+    null,
+    "They called for contraceptives to be considered an essential medical necessity."
+   ],
+   [
+    4,
+    "decode_ms=125.0;lane=1",
+    "Vì xa cách với lục địa nên các loài thú có vú không thể đến được đây."
+   ],
+   [
+    4,
+    null,
+    "Because of their distance from the continent, mammals can not reach it."
+   ],
+   [
+    5,
+    "decode_ms=109.0;lane=1",
+    "Khiến cho rùa biển khổng lồ trở thành loài động vật ăn cỏ chính ở Galab."
+   ],
+   [
+    5,
+    null,
+    "That makes giant sea turtles the main herbivore in Galab."
+   ],
+   [
+    6,
+    "decode_ms=0.0;lane=1",
+    "Về nguyên tắc, Phật giáo Tây Tạng rất đơn giản."
+   ],
+   [
+    6,
+    null,
+    "In principle, Tibetan Buddhism is very simple."
+   ],
+   [
+    7,
+    "decode_ms=109.0;lane=1",
+    "Nó bao gồm Kunda hiến pháp và con đường trùm tình yêu."
+   ],
+   [
+    7,
+    null,
+    "It includes the Kunda constitution and the road of love."
+   ],
+   [
+    8,
+    "decode_ms=125.0;lane=1",
+    "Điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động."
+   ],
+   [
+    8,
+    null,
+    "Satellite phones are generally not a replacement for mobile phones."
+   ],
+   [
+    9,
+    "decode_ms=78.0;lane=1",
+    "Vì bạn phải ở ngoài trời và có tầm nhìn thông thoáng đến vệ tinh thì mới sử dụng được."
+   ],
+   [
+    9,
+    null,
+    "You'll need to be outside and have clear views of the satellite to use it."
+   ],
+   [
+    10,
+    "decode_ms=249.0;lane=1",
+    "Sau đó, Sinh giữ vai trò chính khi hát các bài hát Bahan ở Nhật em bớt ên"
+   ],
+   [
+    10,
+    null,
+    "Then, he played the main role in singing Bahan songs in Japan."
+   ],
+   [
+    11,
+    "decode_ms=0.0;lane=2",
+    "Wooden wheels were replaced by iron wheels in 1767."
+   ],
+   [
+    11,
+    null,
+    "Bánh xe bằng gỗ đã được thay thế bằng bánh xe sắt vào năm 1767."
+   ],
+   [
+    12,
+    "decode_ms=1015.0;lane=2",
+    "The first full iron rails were introduced."
+   ],
+   [
+    12,
+    null,
+    "Những thanh sắt đầy đủ đầu tiên được giới thiệu."
+   ],
+   [
+    13,
+    "decode_ms=1125.0;lane=2",
+    "Marion and Fairmont presents the most challenging driving conditions on the Papua Buffalo Pittsburgh Highway, passing frequently through iso"
+   ],
+   [
+    13,
+    null,
+    "Marion và Fairmont có điều kiện lái xe khó khăn nhất trên Xa lộ Papua Buffalo Pittsburgh, thường xuyên đi qua địa hình rừng cây bị cô lập."
+   ],
+   [
+    14,
+    "decode_ms=1516.0;lane=2",
+    "With half an hour to stroll about the intriguing village, Major Can cuisine like that of similar zones in Mediterranean is based on bread, v"
+   ],
+   [
+    14,
+    null,
+    "Với nửa giờ đi dạo quanh ngôi làng hấp dẫn, ẩm thực Major Can giống như các khu vực tương tự ở Địa Trung Hải dựa trên bánh mì, rau và thịt, "
+   ],
+   [
+    15,
+    "decode_ms=1094.0;lane=2",
+    "It warns no one can guarantee that any course of action in Iraq at this point will stop sectarian warfare, growing violence, or a slide towa"
+   ],
+   [
+    15,
+    null,
+    "Nó cảnh báo rằng không ai có thể đảm bảo rằng bất kỳ tiến trình hành động nào ở Iraq vào thời điểm này sẽ ngăn chặn chiến tranh bè phái, bạo"
+   ],
+   [
+    16,
+    "decode_ms=703.0;lane=2",
+    "This became common practice, but the iron caused more wear on the wooden wheels of wagons."
+   ],
+   [
+    16,
+    null,
+    "Điều này đã trở thành thông lệ, nhưng sắt đã gây ra nhiều hao mòn trên bánh xe gỗ của xe."
+   ],
+   [
+    17,
+    "decode_ms=1562.0;lane=2",
+    "Wenman Gluckard can eine einselne Fantasie, eine Million Realiten für Lichwer Wandel Venman Gluckard can eine einselne Fantasie einemilion R"
+   ],
+   [
+    17,
+    null,
+    "Wenman Gluckard có thể eine einselne Fantasie, eine Million Realiten f ⁇ r Lichwer Wandel Venman Gluckard có thể eine einselne Fantasie eine"
+   ],
+   [
+    18,
+    "decode_ms=171.0;lane=3",
+    "Kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln?"
+   ],
+   [
+    18,
+    null,
+    "Can a single imagination completely transform a million realities?"
+   ]
+  ]
+ },
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:50489/#api=http%3A%2F%2F127.0.0.1%3A50489&token=RREah3yUyGyMrQMzzRlX9rBeZ49-NoOTWjwhvI4wT9Q"
+ ]
+}

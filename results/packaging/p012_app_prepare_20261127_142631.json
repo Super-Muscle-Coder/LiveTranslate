@@ -1,0 +1,35 @@
+{
+ "phase": "prepare",
+ "engine_exe": "E:\\LiveTranslate_build\\p012\\app_smoke\\app\\engine.exe",
+ "assess_status": 200,
+ "assess_seconds": 86.7,
+ "profile": {
+  "tier": "recommended",
+  "tier_source": "calibration",
+  "tuning": {
+   "asr_threads": 1,
+   "mt_threads": 2,
+   "partials_enabled": true,
+   "partial_interval_min_ms": 300,
+   "partial_interval_max_ms": 800
+  },
+  "measurements": {
+   "asr_rtf": 0.534034178187404,
+   "finalize_ms": 821,
+   "translate_ms": 93
+  },
+  "advice": [],
+  "calibrated_wall_ms": 1795764479635,
+  "pack_fingerprint": "9b7ca513b39005132cf62a19c4631d5b498e1d0666be7520c0d66be9e8388fcb"
+ },
+ "broken": [
+  {
+   "file": "E:\\LiveTranslate_build\\p012\\app_smoke\\work\\data_b_asr\\packs\\asr-vi-zipformer\\encoder.onnx",
+   "bytes": 70876129
+  },
+  {
+   "file": "E:\\LiveTranslate_build\\p012\\app_smoke\\work\\data_c_punct\\packs\\punct-horizon-small\\model.onnx",
+   "bytes": 268432863
+  }
+ ]
+}

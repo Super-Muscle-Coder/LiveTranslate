@@ -1,0 +1,18 @@
+{
+ "phase": "brokenasr",
+ "engine_exe": "E:\\LiveTranslate_build\\p012\\app_smoke\\app\\engine.exe",
+ "assess_status": 200,
+ "tier": "recommended",
+ "start_status": 422,
+ "started": {
+  "code": "ERR_PACK_INVALID",
+  "message": "pack cannot be used for recognition",
+  "details": "cannot load model: RuntimeError"
+ },
+ "samples": [],
+ "switches": [],
+ "digest": {},
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:55060/#api=http%3A%2F%2F127.0.0.1%3A55060&token=IYJjsNN38nLu33Hea-UWl5NpiaohDo5BQ3J8UEBOkqo"
+ ]
+}

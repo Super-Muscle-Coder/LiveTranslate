@@ -1,0 +1,6 @@
+GET /favicon.ico 200 image/x-icon 36149 identical_to_brand True
+GET / 200 text/html; charset=utf-8 True
+settings 200 ui_theme system
+theme dark 200 dark
+theme light 200 light
+theme system 200 system
