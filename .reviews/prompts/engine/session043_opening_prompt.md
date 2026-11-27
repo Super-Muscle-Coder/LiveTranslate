@@ -1,6 +1,6 @@
 You are the engine coding agent for Live Translate, session E-033 (wave 97, local). You are the only lane in this wave.
 
-The machine must stay quiet for the whole session, about 2.5 hours. Do not run any other test suite or session, and do not open the installed Live Translate app or its web tab.
+The machine must stay quiet for the whole session, about 3.5 hours. Do not run any other test suite or session, and do not open the installed Live Translate app or its web tab.
 
 Read `.plans/engine/session043_plan.md` and every file it lists, then follow it. Do not run a baseline: the baseline is 2772 passed + 3 skipped at commit `db9cd0a`. Confirm that `engine/` has not changed since then.
 
@@ -19,3 +19,5 @@ Rules:
 - Never overwrite a log.
 - Never delete a test.
 - Never kill processes by name.
+
+Part B (D19 measurement) comes after the three final runs, while the machine is still quiet. Add the opt-in test `engine/tests/recognize_speech/test_d19_late_gate_real.py`; it runs only when `LT_D19_MEASURE=1`. It measures how many words are lost when the lane gate opens Δ = 100–1200 ms after speech starts, in vi and en. Then read the code and assess pre-roll option F1, including its contract wording and costs. Do not change product code. Stop at once if Δ = 300 ms loses half a sentence or more in both languages.

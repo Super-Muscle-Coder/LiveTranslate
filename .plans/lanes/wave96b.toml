@@ -1,0 +1,18 @@
+# Wave 96b (local, one lane, ~30 min): B-024b score_longform punctuation null per contract (audit_wave96). Contract 2.8.0. Written 27/11/2026.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave96b.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.B-024b]
+title = "B-024b: longform_score.punctuation null when the reference has no marks"
+allow = ["bench/**", "results/bench/b024b_*", "results/bench/b024b_*/**"]

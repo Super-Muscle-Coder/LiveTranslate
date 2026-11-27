@@ -2,7 +2,7 @@
 
 Mã: E-033 (v5, đợt 97) · Soạn: Orchestrator, 27/11/2026 · Hợp đồng **2.8.0** · Làn E-033 (`.plans/lanes/wave97.toml`, **một làn**).
 
-**Máy yên suốt phiên, khoảng 2,5 giờ.** Không có phiên nào khác chạy song song, không có bộ test khác, không mở app Live Translate đã cài, kể cả tab web. Lý do: wave 94 từng hết RAM và từng ghi vào thư mục dữ liệu thật. Áp dụng toàn bộ `.plans/v5/cleanup_policy_v5.md`. Phiên xử lý D16 và D17 trong `.plans/v5/debt_5_0_final.md`.
+**Máy yên suốt phiên, khoảng 3,5 giờ (phần A khoảng 2,5 giờ, phần B đo D19 khoảng 1 giờ).** Không có phiên nào khác chạy song song, không có bộ test khác, không mở app Live Translate đã cài, kể cả tab web. Lý do: wave 94 từng hết RAM và từng ghi vào thư mục dữ liệu thật. Áp dụng toàn bộ `.plans/v5/cleanup_policy_v5.md`. Phiên xử lý D16 và D17 trong `.plans/v5/debt_5_0_final.md`.
 
 ## Đọc trước
 
@@ -64,3 +64,22 @@ Theo thứ tự. Làm hết phần đọc và rà trước, rồi sửa một l�
 - Phát hiện thuộc K7, hoặc thuộc K8 ở bước 6.
 - Engine đã đổi sau commit `db9cd0a`.
 - Có test đỏ trong ba lần chạy cuối.
+
+## Phần B: đo D19, mất tiếng nói khi chuyển làn giữa câu (chỉ đo, không sửa sản phẩm)
+
+**Căn cứ:** `results/survey/s031_lane_switch.md` và `.reviews/audits/audit_wave96.md` mục 3. Làn đang đóng cổng bỏ âm thanh ngay khi nhận (`recognize_speech/services.py` khoảng dòng 795). Vì vậy khi lệnh `set_lane_gate` đến sau lúc người nói đã bắt đầu, phần đầu câu bị mất. Chưa có phép đo nào cho trường hợp này: G1 chỉ đổi làn trong quãng nghỉ.
+
+Làm **sau** ba lần chạy cuối của phần A, trong cùng lúc máy đang yên.
+
+1. **Test đo mới**, `engine/tests/recognize_speech/test_d19_late_gate_real.py`:
+   - `pytest.mark.models`, bỏ qua khi thiếu `LT_MODELS_DIR`, và chỉ chạy khi đặt `LT_D19_MEASURE=1`. Không đặt biến thì bị bỏ qua, nên bộ test thường không đổi số lượng chạy.
+   - Dùng lại khung của `test_gate_close_real.py`: `RealRun`, `begin_payload_real`, `chunk_payload`, `set_lane_gate`, câu thật lấy từ `test_wavs` (vi: 3 câu zipformer, en: 5 câu parakeet/moonshine).
+   - Mỗi câu chạy hai kiểu. Kiểu tham chiếu: cổng mở trước khi câu bắt đầu 600 ms. Kiểu thử: mở cổng **sau** khi câu bắt đầu Δ ms, với Δ ∈ {100, 200, 300, 500, 800, 1200}. Mốc "câu bắt đầu" là mẫu đầu tiên của tệp wav, sau đoạn im đệm.
+   - Ghi cho mỗi câu và mỗi Δ: số từ của bản chốt, số từ bị mất so với tham chiếu (theo số từ, không in chữ), số câu chốt, và thời điểm tính bằng ms của `segment` đầu so với lúc mở cổng. Đọc từ event log hoặc đối tượng kết quả; không ghi chữ ra đĩa.
+   - Kết quả vào `results/engine/e033_d19_measure.json` và một bảng tóm tắt theo Δ trong báo cáo: trung vị và tối đa số từ mất, theo từng ngôn ngữ.
+2. **Đọc mã, không sửa.** Mô tả đường đi của âm thanh khi cổng đóng rồi mở: buffer nào bị bỏ, VAD có giữ trạng thái không. Đánh giá phương án F1: giữ bộ đệm trước khoảng 300–800 ms cho làn đang đóng, nạp vào khi mở cổng. Phương án này có đụng câu chữ nào của hợp đồng 2.8.0 về `set_lane_gate` và cổng làn không (trích dòng)? Có làm hai làn cùng nhận một đoạn âm thanh không? RAM và CPU tốn thêm ước bao nhiêu?
+3. **Không sửa mã sản phẩm.** Test đo là tệp mới, chỉ chạy khi được bật.
+
+Giao phần B trong `results/engine/e033_report.md`, mục "D19", gồm bảng số đo và đánh giá F1. Thêm khoảng 1 giờ.
+
+**Dừng và báo** nếu ở Δ = 300 ms mất từ một nửa câu trở lên với cả hai ngôn ngữ. Kết quả đó đủ để Orchestrator đề xuất sửa trước khi phát hành, không cần chờ hết phần B.
