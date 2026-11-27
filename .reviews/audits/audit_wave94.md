@@ -107,3 +107,17 @@ U-024, B-023, S-030, P-011, E-032: **đạt** (E-032 ở mục 9). Bốn làn đ
 ## 10. Bài học
 
 Không chạy song song nhiều làn có test nạp mô hình thật, và không mở ứng dụng đã cài khi đang chạy test engine. Từ nay plan ghi rõ thứ tự chạy test.
+
+## 11. Chủ dự án chạy lại (27/11, 13:14–13:57)
+
+| Bộ | Kết quả | Khớp |
+|---|---|---|
+| ui | 1721 passed (106 tệp); lint, lint:style, lint:deps exit 0; build OK | Có |
+| bench | 906 passed + 8 skipped | Có |
+| scripts | 403 passed (13 bộ; dataset_tools 43) | Có |
+| packaging | 164, OK (skipped=12) | Có (xem ghi chú) |
+| engine | 2772 passed + 3 skipped (32:59) | Có |
+
+- **packaging skipped=12:** 12 test này bị bỏ qua có chủ đích. `test_iss_data_root` dừng khi trên máy đã có một bản Live Translate cài thật (cùng AppId), để không nâng cấp hay gỡ nhầm bản đó; lúc chạy, máy chủ dự án vẫn còn bản 5.0.0 `d4c3ac1`. Ba lần chạy của agent (164 OK, không bỏ qua test nào) đã phủ các test này. P-012 gỡ bản cũ trước nên sẽ chạy đủ.
+- **check_scope:** `ok: false`, chỉ vì `.claude/scheduled_tasks.lock`. Đây là tệp khóa do ứng dụng Claude tạo khi có scheduled task, không phải agent sửa. Tệp đã nằm trong `.git/info/exclude`, nên không vào git. **Không phải vi phạm**; ghi nhận. Không có tệp nào ngoài làn. Bốn tệp trong vùng Orchestrator là của chính Orchestrator (P-012, wave95, biên bản này).
+- **Kết luận cuối: wave 94 đạt.**

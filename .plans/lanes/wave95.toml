@@ -1,0 +1,19 @@
+# Wave 95 (local, one lane): P-012 rebuild of the 5.0.0 release installer after wave94 cleanup, with logo icons. Contract 2.8.0. Written 27/11/2026.
+# Quiet machine for the whole session; no other test suites; installed Live Translate closed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave95.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.P-012]
+title = "P-012: rebuild 5.0.0 release installer (logo icons, after cleanup)"
+allow = ["packaging/**", "results/packaging/p012_*", "results/packaging/p012_*/**"]
