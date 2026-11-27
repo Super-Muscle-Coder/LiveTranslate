@@ -57,3 +57,22 @@ Gặp lỗi lần cài đầu: đóng mọi cửa sổ bộ cài rồi chạy l�
 - **N20:** sửa màu số phím tắt trong thẻ đang chọn → U-023.
 - **N19:** logo riêng cho bộ cài và ứng dụng. **Cần chủ dự án gửi tệp logo.** Làm cùng đợt dọn dẹp, trước khi đóng gói lại.
 - **Đợt dọn dẹp toàn kho**, theo đề xuất của chủ dự án: mã chết, log rác, nhật ký không còn dùng. Soạn sau U-023. Đóng gói lại sau đợt này (P-011).
+
+## Kết quả bổ sung trên bản web (27/11/2026, sau U-023)
+
+| # | Kiểm | Kết quả |
+|---|---|---|
+| U-023 | Số phím tắt trong thẻ làn đang chọn, cả hai chế độ | **Đạt** |
+| A8 | Khối gập khi mở và dừng phiên | **Đạt**: êm, không chớp |
+| A10 | Số phiên bản hiển thị trong app | **Không hiển thị ở đâu** (xem N21) |
+| — | Hộp thoại: lớp phủ, bóng đổ | **Đạt** |
+| — | Đổi sáng/tối của Windows khi app đang mở | **Đạt** cả bản cài lẫn bản web |
+| — | Cửa sổ hẹp: thanh điều hướng tự thu, mở ra có lớp phủ tối | **Đạt** |
+| — | Đổi làn bằng phím Space | **Đạt** |
+| — | Micro thật, một chiều | **Đạt**. Chủ dự án nhận xét: người nói chuẩn bị câu trước thì hiệu quả càng rõ |
+
+**Phần A của nghiệm thu đã xong.** Còn phần B (máy ITM, máy Lễ tân), làm với bộ cài đóng lại sau đợt dọn dẹp.
+
+## Việc mới
+- **N19:** logo đã có ở `.plans/v5/brand/` (PNG 1024 và ICO 9 cỡ). Đưa vào bộ cài, tệp chạy, lối tắt, cửa sổ desktop và biểu tượng tab của bản web.
+- **N21:** app không hiển thị số phiên bản. Hợp đồng không có trường nào đưa `app_version` lên giao diện. Phương án không cần đổi hợp đồng: tiêu đề cửa sổ desktop ghi "Live Translate 5.0.0" (packaging); mục Ứng dụng của Windows đã có số phiên bản từ Inno. **Chờ chủ dự án quyết.**

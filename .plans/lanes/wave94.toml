@@ -1,0 +1,36 @@
+# Wave 94 (local, five lanes): cleanup per .plans/v5/cleanup_policy_v5.md - E-032 engine, U-024 ui (+favicon), B-023 bench, S-030 scripts, P-011 packaging (+icon). Contract 2.8.0. Written 27/11/2026.
+# Open after U-023 is committed. No quiet machine. results/ stays untouched except each lane's new report files.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave94.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+
+[lanes.E-032]
+title = "E-032: engine cleanup"
+allow = ["engine/**", "results/engine/e032_*", "results/engine/e032_*/**"]
+
+[lanes.U-024]
+title = "U-024: ui cleanup + web favicon"
+allow = ["ui/**", "results/ui/u024_*", "results/ui/u024_*/**"]
+
+[lanes.B-023]
+title = "B-023: bench cleanup"
+allow = ["bench/**", "results/bench/b023_*", "results/bench/b023_*/**"]
+
+[lanes.S-030]
+title = "S-030: scripts cleanup (conservative)"
+allow = ["scripts/**", "results/survey/s030_*", "results/survey/s030_*/**"]
+
+[lanes.P-011]
+title = "P-011: packaging cleanup + logo icon (Inno, PyInstaller, shortcuts, window)"
+allow = ["packaging/**", "results/packaging/p011_*", "results/packaging/p011_*/**"]
