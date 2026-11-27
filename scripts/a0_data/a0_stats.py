@@ -1,5 +1,5 @@
 """S-020: số đếm, băm của các bộ A0. Không in chữ."""
-import collections, hashlib, json, sys
+import collections, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import a0_build as b

@@ -1,4 +1,4 @@
-"""Đối chiếu B-008 với .contracts 2.4.0 (chỉ đọc): `bench text-eval`, text_eval_*, text_translation_*."""
+"""Đối chiếu B-008 với .contracts (chỉ đọc; hợp đồng hiện hành 2.8.0): `bench text-eval`, text_eval_*, text_translation_*."""
 from __future__ import annotations
 
 import re

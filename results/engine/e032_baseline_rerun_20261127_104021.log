@@ -1,0 +1,16 @@
+.
+  vi->en: 'H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111i d\u1ea1o \u1edf c\xf4ng vi\xean.' => 'It was a nice day and we were walking in the park.'
+  vi->en: 'Xin h\xe3y cho t\xf4i bi\u1ebft cu\u1ed9c h\u1ecdp b\u1eaft \u0111\u1ea7u l\xfac m\u1ea5y gi\u1edd.' => 'Please tell me what time the meeting starts.'
+  vi->en: 'C\u1ea3m \u01a1n c\xe1c b\u1ea1n \u0111\xe3 l\u1eafng nghe b\xe0i tr\xecnh b\xe0y c\u1ee7a t\xf4i.' => 'Thank you for listening to my presentation.'
+  vi->en: 'Ch\xfang ta c\u1ea7n ki\u1ec3m tra l\u1ea1i s\u1ed1 li\u1ec7u tr\u01b0\u1edbc khi g\u1eedi b\xe1o c\xe1o.' => 'We need to check the numbers before we send the report.'
+  vi->en: 'Em c\xf3 th\u1ec3 gi\u1ea3i th\xedch l\u1ea1i ph\u1ea7n cu\u1ed1i c\u1ee7a b\xe0i gi\u1ea3ng \u0111\u01b0\u1ee3c kh\xf4ng?' => 'Can you please explain the last part of the lecture again?'
+.
+  en->vi: 'The weather is nice today and we walked in the park.' => 'H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111\xe3 \u0111i b\u1ed9 trong c\xf4ng vi\xean.'
+  en->vi: 'Please tell me what time the meeting starts.' => 'L\xe0m \u01a1n cho t\xf4i bi\u1ebft m\u1ea5y gi\u1edd cu\u1ed9c h\u1ecdp b\u1eaft \u0111\u1ea7u.'
+  en->vi: 'Thank you all for listening to my presentation.' => 'C\u1ea3m \u01a1n t\u1ea5t c\u1ea3 m\u1ecdi ng\u01b0\u1eddi \u0111\xe3 l\u1eafng nghe b\xe0i thuy\u1ebft tr\xecnh c\u1ee7a t\xf4i.'
+  en->vi: 'We need to check the numbers again before we send the report.' => 'Ch\xfang ta c\u1ea7n ki\u1ec3m tra l\u1ea1i s\u1ed1 li\u1ec7u tr\u01b0\u1edbc khi g\u1eedi b\xe1o c\xe1o.'
+  en->vi: 'Could you explain the last part of the lecture again?' => 'Anh c\xf3 th\u1ec3 gi\u1ea3i th\xedch l\u1ea1i ph\u1ea7n cu\u1ed1i c\u1ee7a b\xe0i gi\u1ea3ng \u0111\u01b0\u1ee3c kh\xf4ng?'
+....
+  median one-sentence translation: 90 ms over 10 sentences
+.                                                                  [100%]
+7 passed in 924.48s (0:15:24)

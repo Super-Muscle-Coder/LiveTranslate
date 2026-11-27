@@ -1,0 +1,41 @@
+run 1 start 2026-11-27T10:03:44+07:00
+== punct_survey
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+133 passed, 2 warnings in 53.59s
+== a0_data
+.................................                                        [100%]
+33 passed in 2.04s
+== log_tools
+....................                                                     [100%]
+20 passed in 0.10s
+== asr_survey
+.........................                                                [100%]
+25 passed in 0.10s
+== baseline
+................                                                         [100%]
+16 passed in 0.28s
+== context_survey
+..................                                                       [100%]
+18 passed in 0.23s
+== core_survey
+.....................                                                    [100%]
+21 passed in 0.69s
+== de_survey
+.......                                                                  [100%]
+7 passed in 0.05s
+== l2arctic_t7
+.....                                                                    [100%]
+5 passed in 0.17s
+== ru_survey
+......                                                                   [100%]
+6 passed in 0.05s
+== soak
+........................................                                 [100%]
+40 passed in 0.87s
+== survey
+....................................                                     [100%]
+36 passed in 0.40s
+== dataset_tools
+...........................................                              [100%]
+43 passed in 3.13s
+run 1 end 2026-11-27T10:04:58+07:00

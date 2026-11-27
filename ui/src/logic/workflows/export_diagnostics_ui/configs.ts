@@ -3,7 +3,7 @@ import type { TextKey } from '../../shared/i18n/translator'
 
 export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.export_diagnostics.endpoints.export_bundle
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.export_diagnostics.endpoints.export_bundle
     exportBundle: {
       method: 'POST',
       path: '/diagnostics/export',
@@ -11,7 +11,7 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
       timeoutMs: 60000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.export_diagnostics.endpoints.download_bundle
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.export_diagnostics.endpoints.download_bundle
     downloadBundle: {
       method: 'GET',
       path: '/diagnostics/download',
@@ -25,7 +25,7 @@ export const EXPORT_DIAGNOSTICS_UI_CONFIGS = {
       } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v2.3.0 export_request: null = keep the bundle in the engine's exports folder (web mode)
+  // [CONTRACT] data_schema.yaml v2.8.0 export_request: null = keep the bundle in the engine's exports folder (web mode)
   exportRequest: { target_path: null },
 
   // [UI-ONLY] presentation

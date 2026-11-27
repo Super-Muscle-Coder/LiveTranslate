@@ -152,10 +152,10 @@
 #     recorded_at: 2026-11-04T18:00:00+07:00
 #
 #   - claim: >
-#       E-026: cờ sentence_assembly (mặc định false): tắt thì begin_recognition.punct_pack luôn null (cả đường hiệu chuẩn); bật thì chuyển punct_pack
+#       E-026: cờ sentence_assembly (mặc định false ở E-026; từ E-030 engine.toml đặt true, mã from_values vẫn mặc định False): tắt thì begin_recognition.punct_pack luôn null (cả đường hiệu chuẩn); bật thì chuyển punct_pack
 #       của pack_route của từng làn.
 #     how: >
-#       tests ranslate_live est_translate_live_sentence_assembly.py (8 test); phép cắn: gửi punct_pack khi cờ tắt làm test đỏ.
+#       tests/translate_live/test_translate_live_sentence_assembly.py (8 test); phép cắn: gửi punct_pack khi cờ tắt làm test đỏ.
 #     result: >
 #       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
 #       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
@@ -245,7 +245,6 @@
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
-import copy
 import math
 import queue
 import statistics
@@ -282,7 +281,6 @@ from .entities import (
     MachineProfile,
     NotReady,
     ClipInvalid,
-    PackRoute,
     SessionConflict,
     SessionNotFound,
     SessionStartRequest,

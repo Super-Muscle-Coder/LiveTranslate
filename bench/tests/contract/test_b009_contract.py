@@ -1,4 +1,4 @@
-"""Đối chiếu B-009 với .contracts 2.4.0 (chỉ đọc): `bench text-score`, `read_text_eval_manifest`, các kiểu text_score_*."""
+"""Đối chiếu B-009 với .contracts (chỉ đọc; hợp đồng hiện hành 2.8.0): `bench text-score`, `read_text_eval_manifest`, các kiểu text_score_*."""
 from __future__ import annotations
 
 import dataclasses

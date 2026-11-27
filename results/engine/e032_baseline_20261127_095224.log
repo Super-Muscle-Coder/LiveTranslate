@@ -1,0 +1,187 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+.............................s.......................................... [  7%]
+........................................................................ [ 10%]
+..............................................................s......... [ 12%]
+..................
+E-027 replay vi-dev-001 (88 s): flag off 24 finals; flag on 14 sentences, reasons {'reason=pause': 10, 'reason=model': 4}, words/sentence median 17.0 (min 10, max 42), punct_applied n=118 p50 16 ms p95 47 ms
+    'N\u1ec1n \u1ea9m th\u1ef1c c\u1ee7a Maak c\u0169ng gi\u1ed1ng nh\u01b0 nh\u1eefng khu v\u1ef1c t\u01b0\u01a1ng t\u1ef1 trong v\xf9ng \u0111\u1ecba Trung H\u1ea3i, ch\u1ee7 y\u1ebfu bao g\u1ed3m b\xe1nh m\xec, rau c\u1ee7 v\xe0 th\u1ecbt, nh\u1ea5t l\xe0 th\u1ecbt heo v\xe0 d\u1ea7u \xf4 liu \u0111\u01b0\u1ee3c s\u1eed d\u1ee5ng r\u1ed9ng r\xe3i.'
+    'C\xf4 c\xf3 \u0111\u01b0\u1ee3c k\u1ebft lu\u1eadn n\xe0y l\xe0 v\xec nh\u1eadn \u0111\u01b0\u1ee3c r\u1ea5t nhi\u1ec1u nh\u1eadn x\xe9t t\xedch c\u1ef1c v\xe0 l\u1eddi \u0111\u1ed9ng vi\xean t\u1eeb c\u1ea3 nam l\u1eabn n\u1eef.'
+    'H\u1ecd k\xeau g\u1ecdi thu\u1ed1c tr\xe1nh thai n\xean \u0111\u01b0\u1ee3c coi l\xe0 m\u1ed9t nhu c\u1ea7u y t\u1ebf thi\u1ebft y\u1ebfu.'
+    'V\xec xa c\xe1ch v\u1edbi l\u1ee5c \u0111\u1ecba n\xean c\xe1c lo\xe0i th\xfa c\xf3 v\xfa kh\xf4ng th\u1ec3 \u0111\u1ebfn \u0111\u01b0\u1ee3c \u0111\xe2y.'
+...................................................... [ 15%]
+........................................................................ [ 18%]
+.s...................................................................... [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+............................
+[measure] 10000 events in 0.358s (dev machine, not an official benchmark)
+............................................ [ 44%]
+........................................................................ [ 46%]
+.....................................................................
+E-027 cross-check vi clip 0: {'sim_commits': 14, 'engine_commits': 14, 'differences': []}
+.
+E-027 cross-check en clip 0: {'sim_commits': 9, 'engine_commits': 9, 'differences': []}
+.. [ 49%]
+
+E-029 cross-check vi clip 0: sim=14 engine=14 forcedconf=0 different=0 max_time_dev_ms=0.0 first_diffs=[]
+.
+E-029 cross-check en clip 0: sim=8 engine=8 forcedconf=1 different=0 max_time_dev_ms=0.0 first_diffs=[]
+.............F......................................................... [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................
+  vi->en: 'H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111i d\u1ea1o \u1edf c\xf4ng vi\xean.' => 'It was a nice day and we were walking in the park.'
+  vi->en: 'Xin h\xe3y cho t\xf4i bi\u1ebft cu\u1ed9c h\u1ecdp b\u1eaft \u0111\u1ea7u l\xfac m\u1ea5y gi\u1edd.' => 'Please tell me what time the meeting starts.'
+  vi->en: 'C\u1ea3m \u01a1n c\xe1c b\u1ea1n \u0111\xe3 l\u1eafng nghe b\xe0i tr\xecnh b\xe0y c\u1ee7a t\xf4i.' => 'Thank you for listening to my presentation.'
+  vi->en: 'Ch\xfang ta c\u1ea7n ki\u1ec3m tra l\u1ea1i s\u1ed1 li\u1ec7u tr\u01b0\u1edbc khi g\u1eedi b\xe1o c\xe1o.' => 'We need to check the numbers before we send the report.'
+  vi->en: 'Em c\xf3 th\u1ec3 gi\u1ea3i th\xedch l\u1ea1i ph\u1ea7n cu\u1ed1i c\u1ee7a b\xe0i gi\u1ea3ng \u0111\u01b0\u1ee3c kh\xf4ng?' => 'Can you please explain the last part of the lecture again?'
+.
+  en->vi: 'The weather is nice today and we walked in the park.' => 'H\xf4m nay tr\u1eddi \u0111\u1eb9p v\xe0 ch\xfang t\xf4i \u0111\xe3 \u0111i b\u1ed9 trong c\xf4ng vi\xean.'
+  en->vi: 'Please tell me what time the meeting starts.' => 'L\xe0m \u01a1n cho t\xf4i bi\u1ebft m\u1ea5y gi\u1edd cu\u1ed9c h\u1ecdp b\u1eaft \u0111\u1ea7u.'
+  en->vi: 'Thank you all for listening to my presentation.' => 'C\u1ea3m \u01a1n t\u1ea5t c\u1ea3 m\u1ecdi ng\u01b0\u1eddi \u0111\xe3 l\u1eafng nghe b\xe0i thuy\u1ebft tr\xecnh c\u1ee7a t\xf4i.'
+  en->vi: 'We need to check the numbers again before we send the report.' => 'Ch\xfang ta c\u1ea7n ki\u1ec3m tra l\u1ea1i s\u1ed1 li\u1ec7u tr\u01b0\u1edbc khi g\u1eedi b\xe1o c\xe1o.'
+  en->vi: 'Could you explain the last part of the lecture again?' => 'Anh c\xf3 th\u1ec3 gi\u1ea3i th\xedch l\u1ea1i ph\u1ea7n cu\u1ed1i c\u1ee7a b\xe0i gi\u1ea3ng \u0111\u01b0\u1ee3c kh\xf4ng?'
+..F.
+  median one-sentence translation: 113 ms over 10 sentences
+........................................... [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.......................................E                                 [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_a_replaced_connection_finishing_does_not_free_the_slot_of_its_replacement _
+
+    @pytest.fixture(scope="session", autouse=True)
+    def real_data_root_untouched():
+        local = os.environ.get("LOCALAPPDATA")
+        root = Path(local) / "LiveTranslate" if local else None
+        before = _tree_snapshot(root) if root else None
+        yield
+        after = _tree_snapshot(root) if root else None
+>       assert after == before, f"tests changed the real data root {root}"
+E       AssertionError: tests changed the real data root C:\Users\A\AppData\Local\LiveTranslate
+E       assert {'.lt_data_ro...03638500, ...} == {'.lt_data_ro...03638500, ...}
+E         
+E         Omitting 265 identical items, use -vv to show
+E         Differing items:
+E         {'logs\\engine-20261127T020724Z-28412.jsonl': 1795748334895865400} != {'logs\\engine-20261127T020724Z-28412.jsonl': 1795747944891397600}
+E         Right contains 309 more items:
+E         {'webview2': 1795745244507846300,
+E          'webview2\\EBWebView': 1795747114811971600,...
+E         
+E         ...Full output truncated (308 lines hidden), use '-vv' to show
+
+engine\tests\conftest.py:28: AssertionError
+================================== FAILURES ===================================
+_________ test_gate_close_settles_the_open_sentence_at_every_silence __________
+
+packs = {'vad': WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-772/real_packs0/vad'), 'zipformer': WindowsPath(...wsPath('E:/LiveTranslate_models/zipformer_vi_int8_2025_04_20/sherpa-onnx-zipformer-vi-int8-2025-04-20/test_wavs'), ...}
+
+    def test_gate_close_settles_the_open_sentence_at_every_silence(packs):
+>       table = sweep(packs)
+                ^^^^^^^^^^^^
+
+engine\tests\recognize_speech\test_gate_close_real.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+engine\tests\recognize_speech\test_gate_close_real.py:98: in sweep
+    finals = run_with_close(packs, which, language, punct, audio_in)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+packs = {'vad': WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-772/real_packs0/vad'), 'zipformer': WindowsPath(...wsPath('E:/LiveTranslate_models/zipformer_vi_int8_2025_04_20/sherpa-onnx-zipformer-vi-int8-2025-04-20/test_wavs'), ...}
+which = 'parakeet', language = 'en', needs_punct = False
+audio = array([0, 0, 0, ..., 0, 0, 0], dtype=int16)
+
+    def run_with_close(packs, which: str, language: str, needs_punct: bool, audio: np.ndarray):
+        """\u0110\u01b0a audio v\xe0o m\u1ed9t l\xe0n, \u0111\xf3ng c\u1ed5ng (kh\xf4ng l\xe0n n\xe0o m\u1edf), k\u1ebft th\xfac; tr\u1ea3 (s\u1ed1 c\xe2u ch\u1ed1t, danh s\xe1ch final)."""
+        run = RealRun()
+        payload = begin_payload_real(packs, which, language=language, needs_punctuation=needs_punct,
+                                     partials=os.environ.get("E016_PARTIALS") == "1")
+>       assert run.router.begin_recognition(payload) == (200, None)
+E       AssertionError: assert (422, {'code'...untimeError'}) == (200, None)
+E         
+E         At index 0 diff: 422 != 200
+E         Use -v to get more diff
+
+engine\tests\recognize_speech\test_gate_close_real.py:53: AssertionError
+_ test_user_term_appears_exactly_in_the_translation[direction1-Today we study machine learning in healthcare.-machine learning-h\u1ecdc m\xe1y] _
+
+pack_info = {'pack_id': 'mt-envit5', 'version': '1.0.0', 'kind': 'mt', 'engine_type': 'ct2_seq2seq', ...}
+direction = {'source_lang': 'en', 'target_lang': 'vi'}
+sentence = 'Today we study machine learning in healthcare.'
+term = 'machine learning', target = 'h\u1ecdc m\xe1y'
+
+    @pytest.mark.parametrize("direction,sentence,term,target", [
+        (VI_EN, "H\xf4m nay ch\xfang ta h\u1ecdc v\u1ec1 h\u1ecdc m\xe1y trong y t\u1ebf.", "h\u1ecdc m\xe1y", "machine learning"),
+        (EN_VI, "Today we study machine learning in healthcare.", "machine learning", "h\u1ecdc m\xe1y"),
+    ])
+    def test_user_term_appears_exactly_in_the_translation(pack_info, direction, sentence, term, target):
+        real = Real(user_glossary={(direction["source_lang"], direction["target_lang"]): [(term, target)]})
+        real.begin([hop(direction, pack_info)])
+        code, body = real.say(sentence)
+>       assert code == 200 and target in body["text"]
+E       assert (409 == 200)
+
+engine\tests\translate_text\test_translate_text_real_models.py:120: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "E:\LiveTranslate\engine\workflows\translate_text\routers.py", line 83, in begin_translation
+    self._service.begin(request)
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 288, in begin
+    targets = tuple(self._prepare_target(request, target, glossary_enabled) for target in request.targets)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 288, in <genexpr>
+    targets = tuple(self._prepare_target(request, target, glossary_enabled) for target in request.targets)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 396, in _prepare_target
+    hops = tuple(self._prepare_hop(request, hop) for hop in target.hops)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 396, in <genexpr>
+    hops = tuple(self._prepare_hop(request, hop) for hop in target.hops)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 414, in _prepare_hop
+    model_key, model = self._load_model(request, pack, required)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 435, in _load_model
+    model = self._create_model(request, pack, required, threads)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\services.py", line 450, in _create_model
+    return self._model_factory(pack, required, threads, self._config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\routers.py", line 59, in _default_model_factory
+    return Ct2Translator.load(pack, required_files, threads, config.beam_size, config.max_decoding_length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\LiveTranslate\engine\workflows\translate_text\adapters.py", line 104, in load
+    translator = _ctranslate2().Translator(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: mkl_malloc: failed to allocate memory
+============================== warnings summary ===============================
+engine\.venv\Lib\site-packages\fastapi\testclient.py:1
+  E:\LiveTranslate\engine\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] engine\tests\capture_audio\test_capture_audio_hardware.py:25: needs a real microphone (LT_HARDWARE_TESTS=1)
+SKIPPED [1] engine\tests\e2e\test_e2e_desktop.py:83: set LT_DESKTOP_E2E=1 to open a real window
+SKIPPED [1] engine\tests\inspect_audio_input\test_inspect_audio_input_hardware.py:14: needs a real microphone (LT_HARDWARE_TESTS=1)
+2 failed, 2770 passed, 3 skipped, 1 warning, 1 error in 1592.45s (0:26:32)

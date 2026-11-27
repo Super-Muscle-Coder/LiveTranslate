@@ -1,4 +1,4 @@
-"""Đối chiếu B-015 (score_longform) với .contracts 2.4.0 (chỉ đọc): `bench longform-score`, các kiểu longform_*."""
+"""Đối chiếu B-015 (score_longform) với .contracts (chỉ đọc; hợp đồng hiện hành 2.8.0): `bench longform-score`, các kiểu longform_*."""
 from __future__ import annotations
 
 import tomllib

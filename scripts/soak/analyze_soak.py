@@ -59,7 +59,7 @@ import os
 import statistics
 import sys
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(HERE, "configs.toml")

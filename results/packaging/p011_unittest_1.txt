@@ -1,0 +1,36 @@
+....................................................................................................................................STOP: C:\Users\A\AppData\Local\Temp\tmpru6b0yqw\l.txt exists; not overwriting a log
+..STOP: pack set incomplete: no 'asr' pack for language 'de'
+......eca5816d89961374566bc504abab7693969636d4587db286ec193277d1c6a051  asr-de-fastconformer-1.0.0.zip  2061 B  kind=asr langs=['de']  license=Example-1.0
+305f7230fc7ca686c0fcba361c61bf27b58579a3277b9bce2350551fbdde86dc  asr-en-parakeet-1.0.0.zip  2026 B  kind=asr langs=['en']  license=Example-1.0
+e3fdcae2b81b4ca6f0d6617cf3867611f74b4a421e4dfe691f1e144343cb93c6  asr-ru-vosk-1.0.0.zip  1998 B  kind=asr langs=['ru']  license=Example-1.0
+132825ce1d1abede6f8635cc52a99b5df2977a96cfbcdc15315dd330654a24ab  asr-vi-zipformer-1.0.0.zip  2036 B  kind=asr langs=['vi']  license=Example-1.0
+51b32f1e0f0e4a7c0e26a8e83b52537b68635d438ed97aa287b0b64a333e6afb  mt-envit5-1.0.0.zip  2075 B  kind=mt langs=['en', 'vi']  license=Example-1.0
+2b345d89d6d935813c2bac654f1fa0e0902b7daf37a7419064d3e3d013979f46  mt-opus-de-en-1.0.0.zip  2059 B  kind=mt langs=['de', 'en']  license=Example-1.0
+2e9bc1099c93bb93747d17bb51cf6c7f0f440f862f4715361636630ed98e1501  mt-opus-en-de-1.0.0.zip  2059 B  kind=mt langs=['en', 'de']  license=Example-1.0
+e00c9faeb19656e6c7dcba1e45ba53a6fe6acd6a34848656440758186157501b  mt-opus-en-ru-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+138a574f424efc78970bfbd7d3588d4e81f83a6efe77d4d4db53cec23e4b8605  mt-opus-ru-en-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+a1b2f7d092cb93cf00c581b67975962c16763df9849d9ce33085057081c8d3ec  punct-horizon-small-1.0.0.zip  2074 B  kind=punct langs=['vi', 'en', 'ru', 'de']  license=Example-1.0
+d8080dcd9902f04479d8a26736ce569c489544ede9e2b663a737afc25a2ad010  vad-silero-1.0.0.zip  1987 B  kind=vad langs=[]  license=Example-1.0
+OK: 11 packs in C:\Users\A\AppData\Local\Temp\tmpru6b0yqw\dest
+eca5816d89961374566bc504abab7693969636d4587db286ec193277d1c6a051  asr-de-fastconformer-1.0.0.zip  2061 B  kind=asr langs=['de']  license=Example-1.0
+305f7230fc7ca686c0fcba361c61bf27b58579a3277b9bce2350551fbdde86dc  asr-en-parakeet-1.0.0.zip  2026 B  kind=asr langs=['en']  license=Example-1.0
+e3fdcae2b81b4ca6f0d6617cf3867611f74b4a421e4dfe691f1e144343cb93c6  asr-ru-vosk-1.0.0.zip  1998 B  kind=asr langs=['ru']  license=Example-1.0
+132825ce1d1abede6f8635cc52a99b5df2977a96cfbcdc15315dd330654a24ab  asr-vi-zipformer-1.0.0.zip  2036 B  kind=asr langs=['vi']  license=Example-1.0
+51b32f1e0f0e4a7c0e26a8e83b52537b68635d438ed97aa287b0b64a333e6afb  mt-envit5-1.0.0.zip  2075 B  kind=mt langs=['en', 'vi']  license=Example-1.0
+2b345d89d6d935813c2bac654f1fa0e0902b7daf37a7419064d3e3d013979f46  mt-opus-de-en-1.0.0.zip  2059 B  kind=mt langs=['de', 'en']  license=Example-1.0
+2e9bc1099c93bb93747d17bb51cf6c7f0f440f862f4715361636630ed98e1501  mt-opus-en-de-1.0.0.zip  2059 B  kind=mt langs=['en', 'de']  license=Example-1.0
+e00c9faeb19656e6c7dcba1e45ba53a6fe6acd6a34848656440758186157501b  mt-opus-en-ru-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+138a574f424efc78970bfbd7d3588d4e81f83a6efe77d4d4db53cec23e4b8605  mt-opus-ru-en-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+a1b2f7d092cb93cf00c581b67975962c16763df9849d9ce33085057081c8d3ec  punct-horizon-small-1.0.0.zip  2074 B  kind=punct langs=['vi', 'en', 'ru', 'de']  license=Example-1.0
+d8080dcd9902f04479d8a26736ce569c489544ede9e2b663a737afc25a2ad010  vad-silero-1.0.0.zip  1987 B  kind=vad langs=[]  license=Example-1.0
+OK: 11 packs in C:\Users\A\AppData\Local\Temp\tmpru6b0yqw\dest
+[2/8] build venv + pip install (system pip -> venv, no --trusted-host)
+.......[3/8] ui: ui/dist (--release: always npm ci + npm run build; otherwise build only when dist is missing or older than the sources)
+      npm ci + npm run build (release: forced; node_modules matches); node 1.0.0, npm 1.0.0; ui/dist 1 files, tree sha256 366d35cbe178103e
+..[3/8] ui: ui/dist (--release: always npm ci + npm run build; otherwise build only when dist is missing or older than the sources)
+      reused existing ui/dist (newer than sources); node 1.0.0, npm 1.0.0; ui/dist 1 files, tree sha256 bca19a2e8b111b12
+...............
+----------------------------------------------------------------------
+Ran 164 tests in 61.883s
+
+OK

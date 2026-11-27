@@ -18,5 +18,3 @@ export const LAYER_CONFIGS = {
   connectionLost: { graceMs: 3000 },
   // [UI-ONLY] startup failure screen (Main, step 1): the sentences are dictionary keys (lost.* and startup.*)
 } as const
-
-export type LayerConfigs = typeof LAYER_CONFIGS

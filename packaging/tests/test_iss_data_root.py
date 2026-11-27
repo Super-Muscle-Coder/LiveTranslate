@@ -83,6 +83,7 @@ class IssDataRootRules(unittest.TestCase):
             (src / name).write_text("dummy", encoding="utf-8")
         (stage / "generated.inc").write_text(GENERATED_INC.format(src=src, out=cls.root), encoding="utf-8")
         shutil.copy2(ISS, stage / "LiveTranslate.iss")
+        shutil.copy2(HERE.parent / "installer" / "livetranslate.ico", stage / "livetranslate.ico")  # SetupIconFile, như build_installer (P-011)
         r = subprocess.run([str(find_iscc()), "/Q", str(stage / "LiveTranslate.iss")], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError(f"ISCC failed:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")

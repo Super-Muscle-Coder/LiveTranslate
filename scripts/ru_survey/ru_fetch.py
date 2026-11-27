@@ -3,7 +3,7 @@ hash them, write results/survey/s018_models.jsonl and license copies under resul
 
   python ru_fetch.py <item> ...     items: giga vosk tcen tczle vi_ru ru_vi fleurs flores
 """
-import datetime, hashlib, json, os, shutil, sys, tarfile, urllib.request
+import datetime, hashlib, json, os, shutil, sys, tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

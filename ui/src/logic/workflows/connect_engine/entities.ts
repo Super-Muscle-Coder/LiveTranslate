@@ -1,5 +1,5 @@
 // Entities of `connect_engine`: types only. Field names are the contract's, verbatim
-// (data_schema.yaml v2.3.0). tests/contract_conformance.test.ts compares them with the YAML.
+// (data_schema.yaml v2.8.0). tests/contract_conformance.test.ts compares them with the YAML.
 import type { CallResult } from '../../shared/results'
 
 // --- Data received from the engine (output: extra fields are dropped by Adapters) ---

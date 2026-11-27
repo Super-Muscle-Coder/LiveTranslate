@@ -54,6 +54,7 @@ ShowLanguageDialog=no
 LanguageDetectionMethod=none
 UninstallDisplayName=Live Translate
 UninstallDisplayIcon={app}\LiveTranslate.exe
+SetupIconFile=livetranslate.ico
 CreateUninstallRegKey=yes
 SetupLogging=yes
 

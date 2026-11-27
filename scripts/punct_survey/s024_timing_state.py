@@ -6,7 +6,6 @@ Writes results/survey/s024_timing_state_<UTC stamp>.json (never overwrites)."""
 import datetime
 import json
 import multiprocessing as mp
-import statistics
 import subprocess
 import sys
 import time

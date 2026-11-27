@@ -2,8 +2,8 @@
 // workflow: kit
 // clause: external
 // component: kit
-// last_updated_by: coding-agent@2026-11-20#C002
-// last_updated_at: 2026-11-20T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-27#U024
+// last_updated_at: 2026-11-27T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: kit-EXP-001
@@ -116,6 +116,10 @@
 //       point; (2) a grain layer over the page cost frames (a blend mode on a fixed layer: 44 frames > 32 ms in one run; a plain-opacity pseudo
 //       element and a grain image inside the body background stack both stayed above 1.5x the no-grain count), and will-change is forbidden by
 //       motion_budget, so the grain was removed; (3) the engine's CSP blocks injected <style>: tests that inject CSS use Page.setBypassCSP.
+//
+//   - id: kit-index-EXP-U024
+//     content: >
+//       U-024 (cleanup, no behaviour change): 8 tokens nobody referenced were removed from tokens.css (--border-width-marker, --size-main-basis, --opacity-backdrop, --duration-slow, --color-surface-selected, --color-line-frame, --color-segment-selected, and the --base-* values only they used). This block has no entry for U-019..U-023 (selected colours, key hint); the tests u019b_*, u020_*, u021_*, u023_* are their record.
 //
 // UNSOLVED_PROBLEMS: []
 //

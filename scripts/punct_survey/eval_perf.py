@@ -84,7 +84,7 @@ def main() -> None:
         ram_child(sys.argv[2])
         return
     name = sys.argv[1]
-    from runners import REGISTRY, make_runner, ship_files
+    from runners import make_runner, ship_files
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     runner = make_runner(name)
     langs = [l for l in ("vi", "en", "ru") if runner.supports(l)]

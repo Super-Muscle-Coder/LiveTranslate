@@ -1,4 +1,4 @@
-// Entities of `export_diagnostics_ui`: types only. Contract field names verbatim (data_schema.yaml v2.3.0).
+// Entities of `export_diagnostics_ui`: types only. Contract field names verbatim (data_schema.yaml v2.8.0).
 
 // Realises data_schema `export_request` (input of POST /diagnostics/export). target_path null: the engine keeps the
 // bundle in its own exports folder (web mode), to be fetched with `bundle_ref`.

@@ -1,5 +1,5 @@
 // Entities of `show_subtitles`: types only. The frames it receives (stream_message, display_item, session_notice)
-// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v2.3.0 by its own conformance test.
+// are typed in logic/shared/frames.ts, which is compared with data_schema.yaml v2.8.0 by its own conformance test.
 
 import type { GuideContent } from '../../shared/results'
 

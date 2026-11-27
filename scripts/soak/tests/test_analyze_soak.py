@@ -1,6 +1,5 @@
 """Test của analyze_soak: nhật ký và mẫu tổng hợp viết tay. Không có chữ thật trong dữ liệu (trừ chuỗi cài bẫy ở test cuối)."""
 import contextlib
-import copy
 import io
 import json
 import os

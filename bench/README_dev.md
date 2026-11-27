@@ -1,6 +1,6 @@
 # bench — hướng dẫn phát triển
 
-Layer bench của Live Translate: công cụ chạy riêng, **không vào bộ cài**. Workflow hiện có: `run_text_eval` (B-008, `text-eval`, dịch tệp câu thử) và `score_text_eval` (B-009, `text-score`, chấm điểm lần chạy đó), `build_pack` (B-001, tạo gói ngôn ngữ dạng zip), `validate_dataset` và `run_replay` (B-002), `score_run` và `summarize_runs` (B-003, chấm điểm và so sánh các lần chạy). B-004 thêm lệnh `run-ui` (độ trễ tới lúc giao diện vẽ).
+Layer bench của Live Translate: công cụ chạy riêng, **không vào bộ cài**. Workflow hiện có: `run_text_eval` (B-008, `text-eval`, dịch tệp câu thử) và `score_text_eval` (B-009, `text-score`, chấm điểm lần chạy đó), `build_pack` (B-001, tạo gói ngôn ngữ dạng zip), `validate_dataset` và `run_replay` (B-002), `score_run` và `summarize_runs` (B-003, chấm điểm và so sánh các lần chạy). B-004 thêm lệnh `run-ui` (độ trễ tới lúc giao diện vẽ). `score_longform` (B-015, lệnh `longform-score`) chấm một lần chạy phát lại bài nói dài (hình dạng đơn và kết quả: kiểu `longform_score_order` và `longform_score` trong hợp đồng; giá trị nội bộ ở `workflows/score_longform/configs.toml`; test `tests/score_longform/`, `tests/contract/test_b015_contract.py`).
 
 ## Dựng venv (Python 3.11)
 
@@ -30,7 +30,7 @@ Lệnh cuối tải một lần `Unbabel/wmt22-comet-da` và các tệp tách t�
 bench\.venv\Scripts\python -m pytest bench\tests -q
 ```
 
-- Mặc định chạy: test đơn vị, `tests/contract/` (đối chiếu hợp đồng 1.2.0), `tests/main/` (Main qua tiến trình con), và `tests/engine/` (cờ `engine`: dựng gói giả rồi cho **engine thật** nhập bằng `engine\.venv\Scripts\python engine\main.py --mode cli import-pack`; cần `engine\.venv`).
+- Mặc định chạy: test đơn vị, `tests/contract/` (đối chiếu hợp đồng 2.8.0), `tests/main/` (Main qua tiến trình con), và `tests/engine/` (cờ `engine`: dựng gói giả rồi cho **engine thật** nhập bằng `engine\.venv\Scripts\python engine\main.py --mode cli import-pack`; cần `engine\.venv`).
 - `tests/engine/test_engine_run_replay.py` (cờ `engine`): nhập gói `vad-silero` thật bằng engine thật vào `data_root` của một lần chạy. Thư mục zip lấy từ `LT_PACK_ARCHIVES_DIR`, mặc định `E:\LiveTranslate_models\packs`; không có thì bỏ qua. (Không dùng `LT_PACKS_DIR`: biến đó là thư mục gói **đã cài** của cờ `models`.)
 - Cờ `e2e` (bỏ qua mặc định, để bật tay sau E-006): `LT_E2E=1`, `LT_PACK_ARCHIVES_DIR`, `LT_MODELS_DIR`; chạy `bench run` thật với ba tệp `test_wavs` của Zipformer.
 - Cờ `comet` (bỏ qua mặc định): chấm ba câu bằng COMET thật. Bật: `set LT_COMET_DIR=E:\LiveTranslate_models\comet` rồi `bench\.venv\Scripts\python -m pytest bench\tests\score_run\test_sr_adapters.py -m comet -q -s`.
@@ -83,7 +83,7 @@ Bảng vai → mẫu tên nằm ở `workflows/build_pack/configs.toml`, không 
 3. `engine_type` mới: thay đổi mở rộng hợp đồng (`shared_values.pack_file_layouts`), do Orchestrator làm; sau đó thêm bảng `[engine_types.<tên>]` vào `configs.toml` và `bench/configs/shared_values.toml`.
 4. Không dùng bộ thuật ngữ của bộ dữ liệu thử D-1 làm thuật ngữ mặc định của gói (rò dữ liệu kiểm tra).
 
-## Bốn gói tạm hiện có (B-001, phiên bản 1.0.0)
+## Bốn gói tạm hiện có (B-001, phiên bản 1.0.0; các tệp lệnh gói v4/v5 khác nằm cùng thư mục `orders/`)
 
 Zip nằm ngoài kho ở `E:\LiveTranslate_models\packs\` (không vào git):
 

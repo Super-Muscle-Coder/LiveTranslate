@@ -90,7 +90,6 @@
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 
-import re
 import unicodedata
 
 from .adapters import ChrfScorer, CometScorer, DatasetFiles, ErrorCounter, Notifier, RunLogFiles, RunSource

@@ -30,14 +30,12 @@
   --base-border-1: 1px;
   --base-border-2: 2px;
   --base-border-3: 3px;
-  --base-border-4: 4px;
   --base-width-content: 45rem;
   --base-width-wide: 80rem;
   --base-width-nav: 13.75rem;
   --base-width-nav-min: 8rem;
   --base-width-nav-share: 22vw;
   --base-width-nav-drawer: 85vw;
-  --base-width-main: 35rem;
   --base-width-card: 21.25rem;
   --base-width-control: 13.75rem;
   --base-width-button: 9.75rem;
@@ -65,7 +63,6 @@
   --base-layer-nav: 8;
   --base-motion-1: 120ms;
   --base-motion-2: 220ms;
-  --base-motion-3: 360ms;
   --base-motion-wave: 1600ms;
   --base-motion-breath: 2600ms;
   --base-motion-bars: 900ms;
@@ -106,8 +103,6 @@
   --base-morph-after: 120ms;
   --base-morph-lift: 0.375rem;
   --base-morph-enter-shift: 0.5rem;
-  --base-opacity-muted: 0.6;
-  --base-opacity-backdrop: 0.5;
   --base-font-mono: ui-monospace, 'Cascadia Mono', consolas, monospace;
   --base-font-system: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
 
@@ -141,14 +136,12 @@
   --border-width-md: var(--base-border-1);
   --border-width-focus: var(--base-border-2);
   --border-width-rule: var(--base-border-3);
-  --border-width-marker: var(--base-border-4);
   --size-content-max: var(--base-width-content);
   --size-content-wide: var(--base-width-wide);
   --size-nav-basis: var(--base-width-nav);
   --size-nav-min: var(--base-width-nav-min);
   --size-nav-share: var(--base-width-nav-share);
   --size-nav-drawer-max: var(--base-width-nav-drawer);
-  --size-main-basis: var(--base-width-main);
   --size-card-basis: var(--base-width-card);
   --size-control-basis: var(--base-width-control);
   --size-button-min: var(--base-width-button);
@@ -175,7 +168,6 @@
   --layer-overlay: var(--base-layer-overlay);
   --layer-list: var(--base-layer-list);
   --layer-nav: var(--base-layer-nav);
-  --opacity-backdrop: var(--base-opacity-backdrop);
   --font-family-mono: var(--base-font-mono);
   --font-family-system: var(--base-font-system);
   --size-subtitle-stage-min: var(--base-height-stage);
@@ -183,7 +175,6 @@
   --duration-spin: var(--base-motion-spin);
   --duration-pulse: var(--base-motion-pulse);
   --duration-base: var(--base-motion-2);
-  --duration-slow: var(--base-motion-3);
   --duration-wave: var(--base-motion-wave);
   --duration-breath: var(--base-motion-breath);
   --duration-bars: var(--base-motion-bars);
@@ -240,7 +231,6 @@
   --color-surface-raised: #151f2f;
   --color-surface-list: #151f2f;
   --color-surface-input: #1d2838;
-  --color-surface-selected: #1d2838;
   --color-surface-control: #253041;
   --color-surface-control-hover: #363f4e;
   --color-surface-option-selected: #253041;
@@ -259,7 +249,6 @@
   --color-focus: #ddd9cd;
   --color-border: rgb(244 240 227 / 13%); /* frame border */
   --color-border-strong: rgb(244 240 227 / 40%);
-  --color-line-frame: rgb(244 240 227 / 13%);
   --color-line-rule: rgb(244 240 227 / 0%);
   --color-line-control: rgb(244 240 227 / 40%);
   --color-line-progress: rgb(244 240 227 / 66%);
@@ -285,7 +274,6 @@
   --color-surface-danger: #32323f;
   --color-meter-fill: #9fc1aa;
   --color-switch-off: #253041;
-  --color-segment-selected: #253041;
   --color-selected-fill: #2f6db5; /* lapis fill of the chosen cell (segments, toggles, navigation) */
   --color-on-selected: #fcfbf7;
   --color-nav-rule: rgb(255 255 255 / 35%); /* thin line under the navigation head */
@@ -320,7 +308,6 @@
   --color-surface-raised: #faf7ec;
   --color-surface-list: #faf7ec;
   --color-surface-input: #fdfaf3;
-  --color-surface-selected: #fdfaf3;
   --color-surface-control: #fffefb;
   --color-surface-control-hover: #f1f1f0;
   --color-surface-option-selected: #dee2e2;
@@ -339,7 +326,6 @@
   --color-focus: #3164a3;
   --color-border: rgb(22 39 63 / 15%);
   --color-border-strong: rgb(22 39 63 / 56%);
-  --color-line-frame: rgb(22 39 63 / 15%);
   --color-line-rule: rgb(22 39 63 / 10%);
   --color-line-control: rgb(22 39 63 / 56%);
   --color-line-progress: rgb(22 39 63 / 55%);
@@ -365,7 +351,6 @@
   --color-surface-danger: #eedfd5;
   --color-meter-fill: #1f6b41;
   --color-switch-off: #e3e2db;
-  --color-segment-selected: #dee2e2;
   --color-selected-fill: #3164a3;
   --color-on-selected: #fffcf4;
   --color-nav-rule: rgb(49 100 163 / 45%);

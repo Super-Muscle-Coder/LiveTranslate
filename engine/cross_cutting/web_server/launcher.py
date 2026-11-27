@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import signal
 import socket
-import sys
 import threading
 import time
 import webbrowser
@@ -17,7 +16,6 @@ from .config import WebConfig
 from .subtitles_ws import WsRegistry
 
 LOOPBACK = "127.0.0.1"
-LISTEN_BACKLOG = 128
 STARTED_POLL_S = 0.02
 PUBLISH_LINE_PREFIX = "listening: "
 EXIT_OK = 0

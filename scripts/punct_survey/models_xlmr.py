@@ -2,7 +2,6 @@
 I/O verified on 2026-11-21: input_ids [1,T] int64 = [bos] + sp ids + [eos]; outputs pre_preds, post_preds [1,T] int64,
 cap_preds [1,T,16] bool, seg_preds [1,T] bool. The mark after a word = post_preds of its LAST sentencepiece token
 (position i+1 because of the leading bos). The sentence-boundary head (seg_preds) is not used: the lock splits at . ? !."""
-from pathlib import Path
 
 import numpy as np
 import sentencepiece as spm

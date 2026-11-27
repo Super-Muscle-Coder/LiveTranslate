@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from s024_data import load_set  # noqa: E402
-from s024_metrics import commits_to_preds, lat_summary, pct, score_set  # noqa: E402
+from s024_metrics import commits_to_preds, pct, score_set  # noqa: E402
 from s024_run import CachedRunner, OUT_DIR  # noqa: E402
 from s024_sim import Cfg, simulate  # noqa: E402
 

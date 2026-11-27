@@ -5,7 +5,7 @@ const IMPLICIT = { '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as const
 
 export const MANAGE_PACKS_UI_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.list_installed_http
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.manage_packs.endpoints.list_installed_http
     listPacks: {
       method: 'GET',
       path: '/packs',
@@ -13,7 +13,7 @@ export const MANAGE_PACKS_UI_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.import_pack_upload
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.manage_packs.endpoints.import_pack_upload
     uploadPack: {
       method: 'POST',
       path: '/packs/upload',
@@ -21,7 +21,7 @@ export const MANAGE_PACKS_UI_CONFIGS = {
       timeoutMs: 600000,
       labels: { '200': 'ok', '400': 'ERR_VALIDATION', '409': 'ERR_CONFLICT', '422': 'ERR_PACK_INVALID', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.import_pack_http: the application window
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.manage_packs.endpoints.import_pack_http: the application window
     // (desktop mode) hands the engine the path the Windows dialog returned, instead of uploading the file
     importPack: {
       method: 'POST',
@@ -37,7 +37,7 @@ export const MANAGE_PACKS_UI_CONFIGS = {
         ...IMPLICIT,
       } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.remove_pack
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.manage_packs.endpoints.remove_pack
     removePack: {
       method: 'POST',
       path: '/packs/remove',
@@ -47,7 +47,7 @@ export const MANAGE_PACKS_UI_CONFIGS = {
         string
       >,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.verify_installed
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.manage_packs.endpoints.verify_installed
     verifyPacks: {
       method: 'POST',
       path: '/packs/verify',
@@ -55,7 +55,7 @@ export const MANAGE_PACKS_UI_CONFIGS = {
       timeoutMs: 300000,
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.manage_packs.endpoints.list_licenses
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.manage_packs.endpoints.list_licenses
     listLicenses: {
       method: 'GET',
       path: '/packs/licenses',
@@ -63,9 +63,9 @@ export const MANAGE_PACKS_UI_CONFIGS = {
       labels: { '200': 'ok', ...IMPLICIT } as Record<string, string>,
     },
   },
-  // [CONTRACT] data_schema.yaml v2.3.0 language_code: ISO 639-1, lowercase
+  // [CONTRACT] data_schema.yaml v2.8.0 language_code: ISO 639-1, lowercase
   languageCodePattern: '^[a-z]{2}$',
-  // [CONTRACT] api_contract.yaml v2.3.0 endpoint_forms.http_upload + data_schema pack_upload: the file is the part
+  // [CONTRACT] api_contract.yaml v2.8.0 endpoint_forms.http_upload + data_schema pack_upload: the file is the part
   // `content`, its original name travels in the part `file_name`
   uploadParts: { file: 'content', fileName: 'file_name' },
 

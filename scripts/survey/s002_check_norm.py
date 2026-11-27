@@ -9,7 +9,6 @@ Differing texts must be 0, otherwise this script exits 1 (stop and report).
 import json
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))

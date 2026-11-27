@@ -70,6 +70,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+ICON_FILE = HERE / "installer" / "livetranslate.ico"  # logo (P-011): SetupIconFile của .iss và icon= của engine.spec
 sys.path.insert(0, str(HERE))
 import build_guard  # noqa: E402
 import build_portable as bp  # noqa: E402
@@ -242,6 +243,8 @@ def main(argv: list[str] | None = None) -> int:
         out = build_guard.check_out_dir(args.out, REPO, Path.home())
     except build_guard.BuildRootError as e:
         bp.die(f"refused --out: {e}")
+    if not ICON_FILE.is_file():
+        bp.die(f"icon file missing: {ICON_FILE}")
     # Mọi kiểm tra rẻ trước khi dựng lâu: công cụ, bộ gói, SHA-256 lệch lần trước.
     bp.resolve_tools()
     iscc = find_iscc(args.iscc)
@@ -310,6 +313,7 @@ def main(argv: list[str] | None = None) -> int:
         webview2_bootstrapper=boot["path"])
     (stage / "generated.inc").write_text(inc, encoding="utf-8")
     shutil.copy2(HERE / "installer" / "LiveTranslate.iss", stage / "LiveTranslate.iss")
+    shutil.copy2(ICON_FILE, stage / ICON_FILE.name)  # SetupIconFile tính từ thư mục chứa .iss
     seconds, _log = run_iscc(iscc, stage / "LiveTranslate.iss")
     installer = out / name
     if not installer.is_file():

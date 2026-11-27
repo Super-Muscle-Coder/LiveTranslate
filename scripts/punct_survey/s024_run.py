@@ -7,7 +7,6 @@ Writes results/survey/s024_sim_<lang>_<UTC stamp>.json (never overwrites). Numbe
 Reads only v5dev-*-v3 data (data_prep.assert_dev_only)."""
 import argparse
 import datetime
-import itertools
 import json
 import multiprocessing as mp
 import pickle

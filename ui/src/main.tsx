@@ -2,8 +2,8 @@
 // workflow: main
 // clause: external
 // component: main
-// last_updated_by: coding-agent@2026-11-20#C002
-// last_updated_at: 2026-11-20T12:00:00+07:00
+// last_updated_by: coding-agent@2026-11-27#U024
+// last_updated_at: 2026-11-27T12:00:00+07:00
 //
 // EXPERIENCES:
 //   - id: main-EXP-001
@@ -41,6 +41,10 @@
 //     content: >
 //       U-007b: createShowSubtitlesRouters takes the language-code pattern from SHOW_SUBTITLES_CONFIGS (setReadLanguage refuses anything else); the rest of the wiring is unchanged
 //       (the new Routers are methods of the existing ones).
+//
+//   - id: main-EXP-U024
+//     content: >
+//       U-024 (cleanup, no behaviour change; contract 2.8.0): stale contract-version comments in logic/ now say 2.8.0; the tab icon ./favicon.ico is declared in ui/index.html (file in ui/public/). Earlier entries of this block stop at U-019; later sessions (U-020..U-023) left their own notes in the kit and in the tests.
 //
 // UNSOLVED_PROBLEMS: []
 //

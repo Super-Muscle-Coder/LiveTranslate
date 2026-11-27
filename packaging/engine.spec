@@ -31,6 +31,10 @@ datas = [(str(SRC / "configs"), "configs"), (str(SRC / "calibration"), "calibrat
 for toml in sorted((SRC / "workflows").glob("*/configs.toml")):
     datas.append((str(toml), "workflows/" + toml.parent.name))
 
+ICON = Path(SPECPATH) / "installer" / "livetranslate.ico"  # biểu tượng logo (P-011); thiếu thì dừng, không dựng exe không biểu tượng
+if not ICON.is_file():
+    raise SystemExit(f"icon missing: {ICON}")
+
 LAUNCHER = Path(SPECPATH) / "launcher_desktop.py"  # SPECPATH: thư mục chứa spec (PyInstaller cấp; __file__ không có trong spec)
 
 a = Analysis(
@@ -69,6 +73,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=str(ICON),
 )
 app_exe = EXE(
     pyz,
@@ -86,6 +91,7 @@ app_exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=str(ICON),
 )
 coll = COLLECT(
     exe,

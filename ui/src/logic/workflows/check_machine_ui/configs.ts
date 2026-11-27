@@ -2,7 +2,7 @@
 import type { TextKey } from '../../shared/i18n/translator'
 export const CHECK_MACHINE_UI_CONFIGS = {
   endpoints: {
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.assess_machine.endpoints.get_profile
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.assess_machine.endpoints.get_profile
     getProfile: {
       method: 'GET',
       path: '/machine/profile',
@@ -10,7 +10,7 @@ export const CHECK_MACHINE_UI_CONFIGS = {
       timeoutMs: 10000,
       labels: { '200': 'ok', '404': 'ERR_NOT_FOUND', '401': 'ERR_UNAUTHORIZED', '500': 'ERR_INTERNAL' } as Record<string, string>,
     },
-    // [CONTRACT] api_contract.yaml v2.3.0 clause_b_engine.assess_machine.endpoints.run_assessment
+    // [CONTRACT] api_contract.yaml v2.8.0 clause_b_engine.assess_machine.endpoints.run_assessment
     runAssessment: {
       method: 'POST',
       path: '/machine/assess',

@@ -160,6 +160,8 @@ $env:LT_PACKS_DIR="E:\LiveTranslate_models\packs"; $env:LT_MODELS_DIR="E:\LiveTr
 engine\.venv\Scripts\python -m pytest engine\tests\e2e -m e2e -s -q
 ```
 
+Toàn bộ `engine\tests` (đợt 94, E-032) chạy với thư mục gói gộp v1 + v5 (có gói punct, tiếng Đức, tiếng Nga): `$env:LT_PACKS_DIR="E:\LiveTranslate_g11\packs_all"; $env:LT_MODELS_DIR="E:\LiveTranslate_models"` rồi `engine\.venv\Scripts\python -m pytest engine\tests -q -rs`; khoảng 33 phút. Không chạy song song suite của làn khác (hết bộ nhớ khi nạp mô hình) và đóng app Live Translate đã cài (nó ghi vào `%LOCALAPPDATA%\LiveTranslate`).
+
 Cần bốn gói `vad-silero`, `asr-vi-zipformer`, `asr-en-parakeet`, `mt-envit5` (`*-1.0.0.zip`) trong `LT_PACKS_DIR`; mất khoảng 1 phút, chủ yếu nhập gói. `-s` in `session_summary` và số tham khảo.
 
 

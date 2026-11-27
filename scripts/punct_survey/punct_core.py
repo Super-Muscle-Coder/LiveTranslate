@@ -15,7 +15,6 @@ EDGE_KEEP_WORDS = 16       # merge rule: a window decides words [16, 48) of its 
 BOUNDARY_TOL_WORDS = 1     # primary tolerance for matching a predicted to a reference boundary (positions, in words)
 ALT_TOLS_WORDS = (0, 2)    # also reported
 SENT_MARKS = ".?!"
-PUNCT_KINDS = (".", ",")
 GAP_BUCKET_MS = (150, 250, 350)   # P2 buckets
 
 _WORD_JOIN = re.compile(r"[‐-―\-/_]")

@@ -2,10 +2,8 @@
 dev sets (ties: lower p50 latency of the >=450 ms group, then of the <450 ms group) and is NOT a recommendation.
 Run:  scripts\\survey\\.venv\\Scripts\\python scripts\\punct_survey\\s024_tables.py <UTC stamp of the sim run>"""
 import csv
-import datetime
 import glob
 import json
-import statistics
 import sys
 from pathlib import Path
 

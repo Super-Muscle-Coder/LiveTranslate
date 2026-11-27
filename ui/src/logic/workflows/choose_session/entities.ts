@@ -1,6 +1,6 @@
 import type { GuideContent } from '../../shared/results'
 
-// Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v2.3.0).
+// Entities of `choose_session`: types only. Contract field names verbatim (data_schema.yaml v2.8.0).
 
 // Realises data_schema `direction`.
 export type Direction = {
