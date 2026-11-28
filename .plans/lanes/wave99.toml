@@ -1,0 +1,18 @@
+# Wave 99 (local, one lane, quiet machine): P-015 final 5.0.0 release build and smoke, no code changes. Contract 2.8.0. Written 28/11/2026.
+# Before opening: git status --short empty, no Live Translate install, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave99.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.P-015]
+title = "P-015: final 5.0.0 release build and smoke (no code changes)"
+allow = ["results/packaging/p015_*", "results/packaging/p015_*/**"]

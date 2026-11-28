@@ -1,0 +1,18 @@
+# Wave 98 (local, one lane): P-014 installer wizard images, welcome text from pack data, shortcut icons (no build). Contract 2.8.0. Written 28/11/2026.
+# Before opening: git status --short empty, no Live Translate install, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave98.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.P-014]
+title = "P-014: installer wizard logo images, welcome text from pack set, shortcut IconFilename (no build)"
+allow = ["packaging/**", "results/packaging/p014_*", "results/packaging/p014_*/**"]
