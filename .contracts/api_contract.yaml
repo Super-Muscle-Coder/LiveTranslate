@@ -74,6 +74,8 @@
 #   v2.7.0 — [Toàn tệp] Đi kèm data_schema 2.7.0 (user_settings.ui_theme). Không đổi điểm giao tiếp hay mã lỗi.
 #   v2.8.0 — [Toàn tệp] Đi kèm data_schema 2.8.0 (sentence_assembly mặc định true; gói punct nạp lỗi không chặn begin_recognition,
 #            làn chạy như punct_pack null). Không đổi điểm giao tiếp hay mã lỗi; 500 của begin_recognition giữ cho VAD/ASR.
+#   v2.8.0 (làm rõ 28/11/2026, KHÔNG đổi số phiên bản) — [Làm rõ, không đổi hình dạng] set_lane_gate: làn được mở cổng nhận trước
+#            bộ đệm trước (pre-roll, tối đa pre_roll_ms) rồi mới tới âm thanh mới; xem mô tả recognize_speech trong data_schema.
 # =============================================================================
 
 api_version: 2.8.0

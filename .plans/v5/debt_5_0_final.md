@@ -86,3 +86,11 @@ Mỗi đợt: commit và audit xong mới mở đợt sau. P-014 dựng từ HEA
 | D20 | Trang chào, trang cài và trang hoàn tất của trình cài vẫn hiện ảnh mặc định của Inno (hộp và đĩa CD). Biểu tượng của exe, cửa sổ, thanh tác vụ, lối tắt, Settings và trình gỡ đều đã đúng logo | Khai `WizardImageFile` và `WizardSmallImageFile` bằng các ảnh trong `.plans/v5/brand/wizard/`, đúng các cỡ ISCC 7 hỗ trợ; đối chiếu với tài liệu của ISCC đang cài. Ảnh lớn có thể đổi nền cho hợp với panel trái của WizardStyle modern; nếu đổi thì ghi lý do | P-014 |
 | D21 | `WelcomeLabel2` ghi "Vietnamese, English and Russian language packs are included", **thiếu tiếng Đức**, trong khi 5.0.0 có gói de. Thêm vào đó, câu "Click Next to install." lặp ý với câu mặc định "Click Next to continue…" của Inno | Sửa chữ cho đúng bộ gói của bản phát hành (vi, en, ru, de), bỏ câu lặp. Nếu sinh được danh sách ngôn ngữ từ `pack_set.toml` vào `generated.inc` thì làm theo cách đó (quy ước 5: ngôn ngữ là dữ liệu). Thêm test để chữ chào khớp với bộ gói | P-014 |
 | — | Lối tắt Desktop hiện biểu tượng mặc định ở lần cài trước | Ở lần cài lại ngày 28/11 đã đúng. Nguyên nhân là bộ đệm biểu tượng của Windows (cùng đường dẫn với bản cũ không có logo). P-014 khai `IconFilename` cho từng lối tắt để chắc chắn | P-014 |
+
+## 5. Bổ sung 28/11: D19 sửa trong 5.0.0
+
+- E-033 đã đo (`results/engine/e033_d19_measure.json`). Khi cổng làn mở muộn Δ = 500 ms, trung vị số từ bị mất ở tiếng Việt là 38 %.
+- Chủ dự án quyết **sửa trong 5.0.0 theo phương án F1**: làn đang đóng cổng giữ một bộ đệm trước (pre-roll).
+- Hợp đồng đã được làm rõ ngày 28/11, không đổi số phiên bản, không thêm kiểu hay điểm giao tiếp.
+- Phiên thực hiện: **E-034** (`.plans/engine/session044_plan.md`, wave 97b). Chạy trước P-014.
+- **L4** trong danh sách giới hạn đổi nội dung. Phần mất tiếng nói đầu câu sẽ do F1 xử lý. Phần còn lại là làn cũ vẫn chốt các từ đầu câu của người nói mới thành chữ sai ngôn ngữ. E-034 đo phần này; nếu còn, ghi là giới hạn đã biết của 5.0.0.

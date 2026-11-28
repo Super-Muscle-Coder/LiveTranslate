@@ -1,0 +1,19 @@
+# Wave 97b (local, one lane, quiet machine, ~4-5 h): E-034 pre-roll buffer for gate-closed lanes (D19), contract clarification 28/11. Contract 2.8.0. Written 28/11/2026.
+# Open after E-033 and the contract clarification are committed. Nothing else runs; installed app and web engine closed.
+# Before opening: git status --short empty, then
+#   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave97b.toml snapshot
+
+[repo]
+ignore = [
+  ".git/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**",
+  "**/node_modules/**", "**/.vs/**", "**/*.pyc", "**/dist/**", "**/build/**",
+]
+always_forbidden = [
+  ".claude/**", ".gitignore", ".gitattributes", "README.md", "LiveTranslate.slnx",
+  "engine/engine.py", "engine/engine.pyproj",
+]
+orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "CLAUDE.md"]
+
+[lanes.E-034]
+title = "E-034: recognize_speech pre-roll for gate-closed lanes (D19)"
+allow = ["engine/**", "results/engine/e034_*", "results/engine/e034_*/**"]
