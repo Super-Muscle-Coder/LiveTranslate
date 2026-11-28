@@ -1,5 +1,5 @@
 """E-009b A9 (backlog 6): khóa ý nghĩa của value_ms / count / detail của các sự kiện nhật ký mà layer khác đọc, đúng chú thích
-`shared_values.log_event_names` của hợp đồng 1.2.0. Mã không đổi ở phiên này: test đỏ nghĩa là mã khác chú thích (báo Orchestrator, đừng
+`shared_values.log_event_names` của hợp đồng hiện hành (test viết từ 1.2.0). Mã không đổi ở phiên này: test đỏ nghĩa là mã khác chú thích (báo Orchestrator, đừng
 sửa mã cho khớp). Mỗi test dựng Router thật với bản giả của nhật ký, không cần mô hình."""
 from __future__ import annotations
 

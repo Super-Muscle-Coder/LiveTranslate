@@ -7,16 +7,20 @@ Gốc dự án `E:\LiveTranslate`. Mọi lệnh dưới đây chạy từ gốc 
 ```
 py -3.11 -m venv engine\.venv
 py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engine\requirements.txt -r engine\requirements-dev.txt
+py -3.11 -m pip --python engine\.venv\Scripts\python.exe install --no-deps -r engine\requirements-nodeps.txt
 ```
+
+Dòng thứ ba bắt buộc (E-033 làm theo README từ đầu trong venv tạm: thiếu nó thì `tokenizers`, thư viện của gói dấu câu, không có trong venv). Cần Python 3.11 cài sẵn cho `py -3.11` (máy dự án còn 3.13 và 3.14 nhưng engine chỉ chạy bản 3.11).
 
 `requirements.txt` là thư viện chạy, ghim chính xác (vào bộ cài; từ E-007a có `fastapi`, `uvicorn`, `python-multipart`). `requirements-dev.txt` chỉ để kiểm thử, không vào bộ cài. Cài vào venv bằng pip của Python hệ thống (quy ước 16): `py -3.11 -m pip --python engine\.venv\Scripts\python.exe install -r engine\requirements.txt -r engine\requirements-dev.txt`. Không bao giờ `pip install` ngoài `engine\.venv`.
 
 ## Chạy kiểm thử
 
 ```
-cd engine
-.venv\Scripts\python -m pytest -q
+engine\.venv\Scripts\python -m pytest engine\tests -q -rs -p no:cacheprovider
 ```
+
+Chạy từ gốc dự án (`pytest.ini` nằm ở `engine\`, nên `pythonpath` và `testpaths` vẫn đúng). Không đặt biến môi trường thì test cần gói hoặc mô hình thật bị bỏ qua (lý do in bởi `-rs`); chạy đủ thì xem đoạn "Toàn bộ `engine\tests`" ở mục "Kiểm thử của làn E-006". Một tệp nhanh để thử môi trường mới: `engine\.venv\Scripts\python -m pytest engine\tests\manage_settings\test_manage_settings.py -q` (vài giây).
 
 Test không ghi vào `%LOCALAPPDATA%\LiveTranslate`: tiến trình con chạy với `--data-root` là thư mục tạm, và `LOCALAPPDATA` trỏ vào một thư mục mồi. Bộ đối chiếu hợp đồng nằm ở `tests/contract/contract_types.py` (`object_keys("tên_kiểu")` trả khóa cấp ngoài của kiểu trong `data_schema.yaml`); dùng lại để so Entities với hợp đồng.
 
@@ -26,7 +30,7 @@ Test không ghi vào `%LOCALAPPDATA%\LiveTranslate`: tiến trình con chạy v�
 engine\.venv\Scripts\python engine\main.py [--mode cli|web|desktop] [--data-root DIR] <lệnh_con> ...
 ```
 
-Chế độ `cli` (E-001, E-002, E-006), `web` (E-007a, mặc định) và `desktop` (E-010; xem mục "Chế độ desktop") chạy được. Lệnh con của `cli`: `import-pack`, `replay`. Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr. Chế độ `web` không có lệnh con (đưa lệnh con vào: `ERR_VALIDATION` ra stderr, mã thoát 2).
+Chế độ `cli` (E-001, E-002, E-006), `web` (E-007a, mặc định) và `desktop` (E-010; xem mục "Chế độ desktop") chạy được. Lệnh con của `cli`: `import-pack`, `replay`, `replay-web`, `translate-text` (hai lệnh sau có mục riêng bên dưới). Không có lệnh con thì stdout là một dòng `error_body` (`ERR_VALIDATION`), mã thoát 2. Ở chế độ `cli`, stdout chỉ có đúng một dòng JSON, mọi thứ khác ra stderr. Chế độ `web` không có lệnh con (đưa lệnh con vào: `ERR_VALIDATION` ra stderr, mã thoát 2).
 
 Main từ chối chạy (mã thoát 1) nếu `torch`, `faster_whisper` hoặc `whisper` import được.
 
@@ -185,7 +189,7 @@ Mọi điểm HTTP kiểm theo thứ tự Host (`127.0.0.1:<cổng>` hoặc `loc
 
 Mã: `cross_cutting/web_server/` (`config.py` cấu hình, `routes.py` bảng tuyến, `guard.py` cổng kiểm, `body.py` đọc yêu cầu, `static.py` trang tĩnh, `app.py` ứng dụng, `launcher.py` ổ cắm/uvicorn/trình duyệt). Main chỉ ráp (`web_command`).
 
-### 15 điểm HTTP của E-007a
+### 15 điểm HTTP của E-007a (lúc đó; nay `ROUTES` trong `routes.py` có 25 dòng HTTP và `WS_ROUTES` có 1 điểm WebSocket, đó là bảng đúng)
 
 | Điểm | Router (phương thức) | Nhãn khai báo |
 |---|---|---|
@@ -358,14 +362,14 @@ engine\.venv\Scripts\python -m pytest engine\tests\inspect_hardware engine\tests
 
 ## Chẩn đoán (E-009)
 
-Hai điểm: `POST /diagnostics/export` (`export_diagnostics.export_bundle`, nhãn 200 400) và `GET /diagnostics/download` (`download_bundle`, form `http_download`, nhãn 200 400 404). Hạ tầng web: bảng `ROUTES` có 22 dòng; ở điểm tải về **token đi trong query `token`** (không có tiêu đề `X-LT-Token`), cổng kiểm bỏ `token` khỏi query trước khi trao phần còn lại cho Router; thân 200 là `application/zip` với `Content-Disposition: attachment; filename="<tên>"`.
+Hai điểm: `POST /diagnostics/export` (`export_diagnostics.export_bundle`, nhãn 200 400) và `GET /diagnostics/download` (`download_bundle`, form `http_download`, nhãn 200 400 404). Hạ tầng web: bảng `ROUTES` có 22 dòng lúc E-009 (nay 25); ở điểm tải về **token đi trong query `token`** (không có tiêu đề `X-LT-Token`), cổng kiểm bỏ `token` khỏi query trước khi trao phần còn lại cho Router; thân 200 là `application/zip` với `Content-Disposition: attachment; filename="<tên>"`.
 
 **Gói là một zip, chỉ hai loại nội dung:**
 
 | Tệp trong zip | Nguồn |
 |---|---|
 | `logs/<tên tệp gốc>.jsonl` | mọi tệp `*.jsonl` trong `log_dir` (nhật ký tiến trình `engine-*.jsonl` và nhật ký phiên `s*.jsonl`) |
-| `settings.json` | `manage_settings.get_settings_local` (đúng chín khóa của `user_settings`) |
+| `settings.json` | `manage_settings.get_settings_local` (đúng các khóa của `user_settings`: 9 lúc E-009, nay 13) |
 
 **Không có trong gói (quy ước 6):** âm thanh; chữ nhận dạng và bản dịch — mọi trường `text` của mọi dòng nhật ký thành `null`, **kể cả phiên đo** (`log_text = true`); token; hồ sơ máy và báo cáo phần cứng; gói mô hình; đường dẫn tới dữ liệu người dùng ngoài những gì nhật ký/cài đặt vốn có. Dòng nhật ký không phải đối tượng JSON hợp lệ (hỏng, dở dang vì phiên đang ghi, có `NaN`) bị **bỏ**, không chép thô; số dòng bỏ in một dòng stderr (không có nội dung).
 
@@ -468,7 +472,7 @@ Chạy: `engine\.venv\Scripts\python engine\main.py --mode desktop [--data-root 
 - **Dữ liệu WebView2:** `storage_path = <data_root>/webview2` (pywebview dùng đúng thư mục này làm UserDataFolder). Sau chạy thật không có gì mới ở `%LOCALAPPDATA%`.
 - **Không có stdout/stderr (đóng băng không cmd):** mọi ghi chữ qua `cross_cutting/safe_io.py`; uvicorn đặt `use_colors=False` (nếu không nó gọi `sys.stdout.isatty()` trên `None`).
 - **CHƯA khóa điều hướng (Việc 4.3, dừng báo Orchestrator):** pywebview 6.2.1 không có móc hủy `NavigationStarting` và nạp `js_api` vào mọi trang trong cửa sổ, không tách theo nguồn. Đã làm phần pywebview cho phép: `debug=False` (tắt công cụ nhà phát triển, menu chuột phải, phím tắt trình duyệt), `OPEN_EXTERNAL_LINKS_IN_BROWSER=True` (cửa sổ mới → trình duyệt mặc định). Điều hướng cùng cửa sổ (liên kết không `target`, `location=`) tới nguồn khác vẫn tải trong cửa sổ và nhận cầu nối.
-- **Kiểm thử:** `tests/native_dialogs`, `tests/desktop` (cửa sổ/máy chủ/mutex giả; mutex thật và Registry thật chỉ trên Windows); chạy thật: `$env:LT_DESKTOP_E2E='1'; engine\.venv\Scripts\python -m pytest engine	ests\e2e	est_e2e_desktop.py -m e2e -s -q` (mở một cửa sổ thật ~15 s).
+- **Kiểm thử:** `tests/native_dialogs`, `tests/desktop` (cửa sổ/máy chủ/mutex giả; mutex thật và Registry thật chỉ trên Windows); chạy thật: `$env:LT_DESKTOP_E2E='1'; engine\.venv\Scripts\python -m pytest engine\tests\e2e\test_e2e_desktop.py -m e2e -s -q` (mở một cửa sổ thật ~15 s).
 
 ### Cho P-002 (đóng gói cửa sổ)
 

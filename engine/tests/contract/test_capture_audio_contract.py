@@ -1,4 +1,4 @@
-"""Đối chiếu capture_audio với hợp đồng 1.0.0 (hình dạng, nhãn, khóa), không cần phần cứng."""
+"""Đối chiếu capture_audio với hợp đồng hiện hành (test viết từ 1.0.0) (hình dạng, nhãn, khóa), không cần phần cứng."""
 from __future__ import annotations
 
 import inspect

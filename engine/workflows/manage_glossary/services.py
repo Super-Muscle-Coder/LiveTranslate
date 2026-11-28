@@ -2,8 +2,8 @@
 # workflow: manage_glossary
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-23#005
-# last_updated_at: 2026-10-23T15:20:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_glossary-EXP-001
@@ -45,11 +45,14 @@
 #       nhận thêm đối số từ khóa store để test thay kho; (d) không khóa tệp giữa các tiến trình (chỉ một engine chạy một lúc).
 #     written_at: 2026-10-23
 #   - content: >
-#       Cần từ làn khác (E-006, Main): ráp ManageGlossaryRouter với ManageGlossaryConfig.from_values(glossary_file, read_workflow_configs()),
+#       Cần từ làn khác (E-006, Main; đã làm): ráp ManageGlossaryRouter với ManageGlossaryConfig.from_values(glossary_file, read_workflow_configs()),
 #       glossary_file lấy từ environment_config (engine.toml paths.glossary_file dưới data_root); trao ManageGlossaryRouter.get_glossary_local
 #       cho TranslateTextRouter làm glossary_lookup; hai điểm giao tiếp http chờ máy chủ cục bộ (E-007) với kiểm token, Host, Origin
 #       ở lớp máy chủ (quy ước 13). Workflow nền tảng không liên quan: workflow này không cần event_log.
 #     written_at: 2026-10-23
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): ghi chú 'cần từ làn khác' đã làm ở E-006 và E-007.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

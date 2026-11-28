@@ -1,4 +1,4 @@
-"""Đối chiếu recognize_speech với hợp đồng 1.1.0 (hình dạng, nhãn, khóa, tên sự kiện), không cần mô hình."""
+"""Đối chiếu recognize_speech với hợp đồng hiện hành (test viết từ 1.1.0) (hình dạng, nhãn, khóa, tên sự kiện), không cần mô hình."""
 from __future__ import annotations
 
 import inspect

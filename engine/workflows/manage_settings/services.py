@@ -2,8 +2,8 @@
 # workflow: manage_settings
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E028
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_settings-EXP-001
@@ -14,12 +14,12 @@
 #       không đụng tệp cũ. Một khóa threading.Lock cho đọc-ghi. Tệp tạm mồ côi bị bỏ qua vì chỉ đọc đúng settings_file.
 #   - id: manage_settings-EXP-002
 #     content: >
-#       Kiểm chặt ở Entities (settings_from_dict): đúng 9 khóa + direction đúng 2 khóa; bool bị loại khỏi số; NaN/Infinity/ngoài
+#       Kiểm chặt ở Entities (settings_from_dict): đúng 9 khóa lúc viết (nay 13, xem E-014b và E-028) + direction đúng 2 khóa; bool bị loại khỏi số; NaN/Infinity/ngoài
 #       khoảng bị loại; tên thiết bị và loại driver cùng null hoặc cùng chuỗi không rỗng. Mã ngôn ngữ chỉ kiểm định dạng, không kiểm
 #       có gói hay không (ngôn ngữ là dữ liệu của gói). Routers chỉ đổi SettingsInvalid thành 400; lỗi ghi đĩa thành 500.
 #   - id: manage_settings-EXP-E014b
 #     content: >
-#       E-014b: user_settings 12 khóa. Tệp cài đặt cũ (thiếu session_mode, conversation_languages, read_language) vẫn hợp lệ: settings_from_dict(from_file=True) điền mặc định, không ghi đè tệp; PUT luôn đòi đủ 12 khóa và từ chối khóa thừa. ui_language mặc định khi CHƯA CÓ tệp (hoặc tệp hỏng) theo ManageSettingsConfig.system_locale do Main đọc (vi* -> vi, khác -> en, không xác định -> default_ui_language); giá trị đã lưu luôn thắng. Ánh xạ nằm ở configs.toml, entities.py không chứa mã ngôn ngữ nào.
+#       E-014b: user_settings 12 khóa lúc đó (nay 13 từ E-028, xem NOTES). Tệp cài đặt cũ (thiếu session_mode, conversation_languages, read_language) vẫn hợp lệ: settings_from_dict(from_file=True) điền mặc định, không ghi đè tệp; PUT luôn đòi đủ số khóa hiện hành (12 lúc đó, nay 13) và từ chối khóa thừa. ui_language mặc định khi CHƯA CÓ tệp (hoặc tệp hỏng) theo ManageSettingsConfig.system_locale do Main đọc (vi* -> vi, khác -> en, không xác định -> default_ui_language); giá trị đã lưu luôn thắng. Ánh xạ nằm ở configs.toml, entities.py không chứa mã ngôn ngữ nào.
 #
 # UNSOLVED_PROBLEMS: []
 #
@@ -52,6 +52,9 @@
 #       Tệp cũ thiếu ui_theme (kể cả tệp 1.x thiếu cả bốn khóa) vẫn hợp lệ: from_file điền mặc định qua SETTINGS_KEYS_ADDED_IN_V2_7, KHÔNG suy từ subtitle_theme, không ghi đè tệp.
 #       PUT đòi đủ 13 khóa (thiếu -> 400 ERR_VALIDATION; router trả 400, không phải 422). subtitle_theme giữ nguyên, độc lập.
 #     written_at: 2026-11-22
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): số khóa của user_settings ghi rõ theo thời điểm (9, 12, nay 13).
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

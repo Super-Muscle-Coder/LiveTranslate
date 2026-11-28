@@ -4,7 +4,7 @@ r"""E-030: công cụ đo, chạy tay (không phải test). Windows, venv của 
   ram      <work_dir> <flag 0|1>            G10: một phiên 3 làn vi/en/ru (nguồn tệp, một luồng chung), lấy mẫu RAM mỗi giây
   qos      <work_dir> <fg|bg> [qos_off]     D-7: 5 phút clip vi, 1 làn vi->en, cờ bật; engine trong cửa sổ console ở trước (fg) hoặc thu nhỏ (bg)
 
-Đường chạy: engine --mode web --no-browser (đường có sẵn, hợp đồng 2.7.0, POST /machine/assess rồi POST /session/start với lanes).
+Đường chạy: engine --mode web --no-browser (đường có sẵn, hợp đồng hiện hành; viết từ 2.7.0, POST /machine/assess rồi POST /session/start với lanes).
 Số thô ghi vào results/engine/e030_<tên>_<dấu thời gian>.* (không bao giờ ghi đè).
 """
 from __future__ import annotations

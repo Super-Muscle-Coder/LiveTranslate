@@ -1,4 +1,4 @@
-"""Đối chiếu translate_live với hợp đồng 2.0.0 (hình dạng, nhãn, khóa, tên sự kiện). Không cần mô hình."""
+"""Đối chiếu translate_live với hợp đồng hiện hành (test viết từ 2.0.0) (hình dạng, nhãn, khóa, tên sự kiện). Không cần mô hình."""
 from __future__ import annotations
 
 import inspect

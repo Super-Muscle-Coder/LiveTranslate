@@ -1,4 +1,4 @@
-"""Đối chiếu inspect_audio_input với hợp đồng 1.0.0 (hình dạng, nhãn, khóa), backend giả."""
+"""Đối chiếu inspect_audio_input với hợp đồng hiện hành (test viết từ 1.0.0) (hình dạng, nhãn, khóa), backend giả."""
 from __future__ import annotations
 
 import inspect

@@ -2,8 +2,8 @@
 # workflow: translate_text
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E026
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_text-EXP-001
@@ -126,7 +126,7 @@
 #   - claim: >
 #       E-023: hai chặng áp bộ mặc định theo chặng, ba làn theo max_lanes 3; mô hình giả, chưa chạy gói thật ba làn.
 #     how: >
-#       engine\.venv\Scripts\python -m pytest engine	ests	ranslate_text engine	ests	ranslate_live engine	ests\contract -q (x3)
+#       engine\.venv\Scripts\python -m pytest engine\tests\translate_text engine\tests\translate_live engine\tests\contract -q (x3)
 #     result: >
 #       639 passed, 8 skipped, ba lần như nhau. Phép cắn: bỏ áp theo chặng 7 đỏ; max_lanes 2 là 6 đỏ; bộ mặc định thắng người dùng (đảo thứ tự) 3 đỏ.
 #     recorded_at: 2026-11-17T12:00:00+07:00
@@ -134,7 +134,7 @@
 #   - claim: >
 #       E-026: lỗi nạp mô hình (không phải PackInvalid) ghi pack.pack_load_failed, không còn pack_rejected.
 #     how: >
-#       tests ranslate_text est_translate_text_load_errors.py (sửa theo tên sự kiện mới); phép cắn: đổi lại tên pack_rejected làm test đỏ.
+#       tests\translate_text\test_translate_text_load_errors.py (sửa theo tên sự kiện mới); phép cắn: đổi lại tên pack_rejected làm test đỏ.
 #     result: >
 #       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
 #       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
@@ -176,10 +176,13 @@
 #       lane_id < 1 đều là ValueError ở Routers. glossary_enabled vẫn đọc đúng một lần mỗi begin_translation (mỗi làn một lần). Log translate_done: mỗi đích một sự kiện.
 #     written_at: 2026-11-04
 #   - content: >
-#       E-026 (hợp đồng 2.6.0): _create_model ghi pack_load_failed với detail "<pack_id>@<version>;<tên lỗi>" (không còn kèm attempt và nội dung lỗi;
+#       E-026 (hợp đồng 2.6.0): _create_model ghi pack_load_failed với detail "<pack_id>@<version>;<tên lỗi>" lúc E-026 (SAU ĐÓ làm rõ 22/11: '<pack_id>@<version>;attempt=<n>/<m>;<Loại lỗi>: <thông điệp>' cắt ở load_detail_max_chars, đúng mã hiện tại ở _create_model; câu trong ngoặc kế tiếp là bản nháp cũ;
 #       hợp đồng không nêu định dạng, lấy theo bản nháp results/engine/e025_design.md). Test cũ kiểm "attempt=1/2" và chuỗi lỗi đã đổi theo thay đổi
 #       tên sự kiện của hợp đồng. PACK_KINDS và ENGINE_TYPES của entities thêm punct và onnx_token_classifier để khớp test hợp đồng enum.
 #     written_at: 2026-11-22
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): hai đường dẫn test trong EVIDENCE sửa (mất ký tự dấu tab); detail của pack_load_failed khớp mã hiện tại.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

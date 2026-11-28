@@ -2,8 +2,8 @@
 # workflow: capture_audio
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-01#E011
-# last_updated_at: 2026-11-01T10:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: capture_audio-EXP-001
@@ -78,7 +78,7 @@
 #       và pycparser do pip kéo theo cho sounddevice, chưa ghim riêng.
 #     written_at: 2026-10-23
 #   - content: >
-#       Việc để lại: ráp Main (đọc audio_pcm_format từ shared_values.toml, dựng CaptureAudioRouter với chunk_sink =
+#       Việc để lại (đã làm ở E-006, xem engine/main.py build_session_router): ráp Main (đọc audio_pcm_format từ shared_values.toml, dựng CaptureAudioRouter với chunk_sink =
 #       recognize_speech.accept_audio_chunk và notice_sink = translate_live.on_capture_notice) ở E-004/E-006;
 #       realtime_factor cho replay tốc độ tối đa (B-001/E-006): hiện chỉ nhận số > 0 (số rất lớn chạy gần hết tốc
 #       độ); khoảng mất tiếng khi mở lại micro không chiếm seq nên stream_ms của luồng micro không còn bằng thời
@@ -90,6 +90,9 @@
 #       dùng dung sai rộng. numpy 1.26.4 + soxr 1.1.0 + sounddevice 0.5.6 chạy cùng nhau; chưa kiểm cùng sherpa-onnx
 #       và ctranslate2 (E-004/E-005 kiểm).
 #     written_at: 2026-10-23
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): ghi chú 'việc để lại' ráp Main đã làm.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

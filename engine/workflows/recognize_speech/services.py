@@ -2,8 +2,8 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-24#E031
-# last_updated_at: 2026-11-24T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: recognize_speech-EXP-001
@@ -120,9 +120,9 @@
 #
 #   - claim: >
 #       E-026: recognition_begin.punct_pack được kiểm hình dạng, nạp bằng OnnxPunctuator (onnxruntime + tokenizers, bộ nhớ đệm punct_model_cache_max,
-#       intra_op_num_threads = recommended_threads), ghi pack_loaded; đầu ra nhận dạng không đổi; lỗi nạp không do gói hỏng -> 500 + pack_load_failed.
+#       intra_op_num_threads = recommended_threads), ghi pack_loaded; đầu ra nhận dạng không đổi; lỗi nạp không do gói hỏng -> 500 + pack_load_failed (lúc E-026; từ E-031 (hợp đồng 2.8.0) lỗi nạp punct không còn 500, làn lùi về punct_pack null, xem EVIDENCE E-031).
 #     how: >
-#       tests ecognize_speech est_punct_pack.py (15 test, mô hình giả) và test_real_punct_pack.py (3 test, gói và onnxruntime thật); phép cắn: bọc lỗi
+#       tests\recognize_speech\test_punct_pack.py (15 test, mô hình giả) và test_real_punct_pack.py (3 test, gói và onnxruntime thật); phép cắn: bọc lỗi
 #       nạp thành PackInvalid làm test đỏ.
 #     result: >
 #       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
@@ -186,7 +186,7 @@
 #       (TranslateLiveRouter.on_partial_segment, on_final_segment, on_recognition_failure), config dựng bằng
 #       RecognizeSpeechConfig.from_values(audio_pcm_format, pack_file_layouts, read_workflow_configs()) từ
 #       shared_values.toml; capture_audio.chunk_sink = RecognizeSpeechRouter.accept_audio (bọc để gỡ nhãn); mã 409 từ
-#       accept_audio là "khối rơi" ở phía capture. Chặn: việc ráp end-to-end (E-006). Giới hạn: một lần nhận dạng một lúc;
+#       accept_audio là "khối rơi" ở phía capture. Chặn: việc ráp end-to-end (E-006). Giới hạn lúc viết (v1): một lần nhận dạng một lúc (từ hợp đồng 2.0.0 mỗi làn một lần chạy);
 #       sherpa_streaming chưa có adapter (422); tệp WAV thật chỉ kiểm bằng test_wavs của nhà phát hành (một giọng).
 #     written_at: 2026-10-23
 #   - content: >
@@ -206,9 +206,9 @@
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
 #     written_at: 2026-11-05
 #   - content: >
-#       E-026: CHƯA ghép câu (E-027). _load_punct nạp dưới _load_lock, khóa bộ nhớ đệm = (pack_id, version, files_dir, threads), tối đa
+#       E-026 (lúc viết chưa có ghép câu; E-027 đã làm). _load_punct nạp dưới _load_lock, khóa bộ nhớ đệm = (pack_id, version, files_dir, threads), tối đa
 #       punct_model_cache_max (configs.toml, 2) bản, một bản dùng chung mọi làn. PackInvalid đi thẳng (422); lỗi khác ghi pack_load_failed detail
-#       "<pack_id>@<version>;<tên lỗi>" rồi ném tiếp (router trả 500). Thiếu tệp bắt buộc của layout onnx_token_classifier -> 422 trước khi nạp.
+#       "<pack_id>@<version>;<tên lỗi>" rồi ném tiếp (router trả 500; từ E-031 _try_load_punct nuốt lỗi, xem NOTE E-031). Thiếu tệp bắt buộc của layout onnx_token_classifier -> 422 trước khi nạp.
 #       Router nhận punct_factory (mặc định OnnxPunctuator.load). Chưa kiểm: RAM và thời gian nạp trong một phiên thật với ba làn; hai onnxruntime.dll
 #       (sherpa-onnx-core và wheel onnxruntime) trong gói PyInstaller (việc của đóng gói).
 #     written_at: 2026-11-22
@@ -234,6 +234,9 @@
 #       Lỗi KHÔNG được nhớ: phiên sau thử nạp lại. Router mặc định dùng OnnxPunctuator.load_checked (nạp + chạy thử PUNCT_WARMUP_WORDS) để lỗi lần chạy đầu lộ lúc begin. Lỗi lúc ĐANG chạy (sau khi nạp): _predict_punct ghi pack_load_failed một lần, ngừng gọi mô hình, trả kết quả trung tính (p_end 0, không dấu) -> sổ chỉ chốt theo lặng/Y_max/độ dài/xả, làn không sập.
 #       Chưa kiểm: onnxruntime/gói hỏng thật trên máy khác; bản dựng PyInstaller.
 #     written_at: 2026-11-24
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): đường dẫn test trong EVIDENCE E-026 sửa; ba câu E-026 (500, chưa ghép câu, ném tiếp) và một giới hạn v1 ghi rõ là lúc viết và đã bị E-027, E-031, hợp đồng 2.0.0 thay thế.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

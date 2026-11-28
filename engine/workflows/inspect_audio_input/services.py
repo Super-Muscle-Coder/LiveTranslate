@@ -2,8 +2,8 @@
 # workflow: inspect_audio_input
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-10-27#011
-# last_updated_at: 2026-10-27T09:34:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: inspect_audio_input-EXP-001
@@ -50,7 +50,7 @@
 #       phân tích bỏ probe_discard_head_ms đầu của đoạn đó (còn >= probe_min_ms - probe_discard_head_ms).
 #     written_at: 2026-10-23
 #   - content: >
-#       Việc để lại: ráp Main khi E-007 có máy chủ HTTP; kiểm token/Host/Origin của GET /audio/devices và
+#       Việc để lại (đã làm ở E-007): ráp Main khi E-007 có máy chủ HTTP; kiểm token/Host/Origin của GET /audio/devices và
 #       POST /audio/probe thuộc E-007. Ngưỡng too_quiet chỉnh sau số đo micro thật (D-1): trên máy phát triển, micro
 #       mặc định đo được -96,7 dBFS khi phòng yên (có thể micro đang tắt tiếng hoặc bị chặn quyền).
 #     written_at: 2026-10-23
@@ -61,6 +61,9 @@
 #       sounddevice) thay 'WASAPI' trong tests/inspect_audio_input và tests/contract/test_inspect_audio_input_contract.py (tiền đề dữ
 #       liệu, hành vi được bảo vệ giữ nguyên).
 #     written_at: 2026-10-27
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): ghi chú 'việc để lại' (Main, máy chủ HTTP) đã làm ở E-007.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

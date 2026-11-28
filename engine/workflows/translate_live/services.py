@@ -2,8 +2,8 @@
 # workflow: translate_live
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-24#E031
-# last_updated_at: 2026-11-24T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: translate_live-EXP-001
@@ -52,7 +52,7 @@
 #
 #   - id: translate_live-EXP-E014a
 #     content: >
-#       E-014a: phiên vẫn một làn: lane_id = SINGLE_LANE_ID = 1 dựng từ direction; sau begin_recognition gọi set_lane_gate(active_lane_id = 1) rồi mới start_capture.
+#       E-014a (lúc viết; E-014b đã thêm N làn và lane_id): phiên vẫn một làn: lane_id = SINGLE_LANE_ID = 1 dựng từ direction; sau begin_recognition gọi set_lane_gate(active_lane_id = 1) rồi mới start_capture.
 #       segment_id toàn phiên do translate_live cấp (allocate_segment_id, một bộ đếm mỗi phiên, dọn khi phiên/đoạn hiệu chuẩn kết thúc); Main trao hàm này cho
 #       recognize_speech làm đối số có tên. translate_sentence trả list[translated_segment] (một phần tử mỗi đích); display_item CHƯA có lane_id (thuộc E-014b).
 #   - id: translate_live-EXP-E014b
@@ -226,7 +226,7 @@
 #     written_at: 2026-10-27
 #   - content: >
 #       E-014a-code. Không thêm set_active_lane, language_support, session_request.lanes, display_item.lane_id, HTTP: thuộc E-014b. allocate_segment_id là phương thức của Router
-#       nhưng KHÔNG phải điểm giao tiếp của hợp đồng (Main nối trực tiếp), cần Orchestrator xem lại khi mở E-014b. Test hợp đồng của translate_live còn đỏ có chủ đích (6).
+#       nhưng KHÔNG phải điểm giao tiếp của hợp đồng (Main nối trực tiếp), cần Orchestrator xem lại khi mở E-014b. Test hợp đồng của translate_live còn đỏ có chủ đích (6) (lúc E-014a; xanh từ E-014b).
 #     written_at: 2026-11-04
 #   - content: >
 #       E-014b (cloud, Linux, Python 3.13.18): mọi thay đổi theo plan session022; test mới nằm cạnh test của workflow. Chưa kiểm trên Windows, chưa kiểm với gói và mô hình thật.
@@ -242,6 +242,9 @@
 #   - content: >
 #       E-031 (hợp đồng 2.8.0): KHÔNG đổi mã. Gói punct nạp lỗi thì recognize_speech tự chạy làn như punct_pack null (đường 4.0.x) và vẫn trả 200 cho begin_recognition; translate_live chỉ chuyển punct_pack xuống rồi nhận khung partial/final, nên làn đó được xử lý đúng như làn không có gói punct (test_lane_whose_punct_pack_fell_back_is_handled_exactly_like_a_null_punct_pack). lane.punct_pack và session.pack_ids vẫn gồm gói punct (remove_pack vẫn 409 trong phiên) dù làn đã lùi về 4.0.x. Chưa kiểm: phiên đầy đủ translate_live + recognize_speech thật với gói punct hỏng (chỉ kiểm bằng cổng giả và harness recognize_speech).
 #     written_at: 2026-11-24
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): hai câu của E-014a (một làn, hợp đồng còn đỏ) ghi rõ là lúc viết.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

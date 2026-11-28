@@ -1,4 +1,4 @@
-"""Đối chiếu assess_machine với hợp đồng 1.1.0: điểm giao tiếp, nhãn, khóa, tập liệt kê."""
+"""Đối chiếu assess_machine với hợp đồng hiện hành (test viết từ 1.1.0): điểm giao tiếp, nhãn, khóa, tập liệt kê."""
 from __future__ import annotations
 
 import inspect

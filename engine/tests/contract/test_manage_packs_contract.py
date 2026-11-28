@@ -1,4 +1,4 @@
-"""Đối chiếu workflow manage_packs với hợp đồng 1.0.0 (chỉ đọc hợp đồng)."""
+"""Đối chiếu workflow manage_packs với hợp đồng hiện hành (test viết từ 1.0.0) (chỉ đọc hợp đồng)."""
 from __future__ import annotations
 
 import sys

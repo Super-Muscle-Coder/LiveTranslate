@@ -2,8 +2,8 @@
 # workflow: manage_packs
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E026
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: manage_packs-EXP-E014b
@@ -27,8 +27,8 @@
 #       E-026: gói kind=punct (languages không rỗng, directions rỗng, commit_mode null, needs_punctuation false, engine_type onnx_token_classifier)
 #       nhập/gỡ được; resolve_route trả punct_pack; get_language_support không thêm ngôn ngữ vì gói punct.
 #     how: >
-#       tests\manage_packs est_manage_packs_punct.py (15 test) và gói thật punct-horizon-small-1.0.0.zip qua tests ecognize_speech
-#       est_real_punct_pack.py; ba phép cắn (bỏ luật loại trừ ngôn ngữ, route bỏ lọc source_lang) làm test đỏ.
+#       tests\manage_packs\test_manage_packs_punct.py (15 test) và gói thật punct-horizon-small-1.0.0.zip qua tests\recognize_speech\
+#       test_real_punct_pack.py; ba phép cắn (bỏ luật loại trừ ngôn ngữ, route bỏ lọc source_lang) làm test đỏ.
 #     result: >
 #       sáu thư mục (manage_packs, translate_text, recognize_speech, translate_live, contract, main) với LT_PACKS_DIR=E:\LiveTranslate_models\packs_v5
 #       và LT_MODELS_DIR=E:\LiveTranslate_models: 1174 passed, 8 skipped, 0 failed, ba lần liên tiếp (47:25, 16:57, 17:45), 22/11/2026; log
@@ -88,6 +88,9 @@
 #       asr nên không đổi. PackRoute có thêm punct_pack (entities), routers.pack_route_dict luôn có khóa punct_pack. Chưa kiểm: gói punct do
 #       build_pack của bench dựng (B-018) ngoài punct-horizon-small-1.0.0.zip.
 #     written_at: 2026-11-22
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): đường dẫn test trong EVIDENCE E-026 bị mất ký tự (dấu tab, ký tự xuống dòng) nay đã đúng.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

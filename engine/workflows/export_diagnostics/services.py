@@ -2,8 +2,8 @@
 # workflow: export_diagnostics
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-22#E028
-# last_updated_at: 2026-11-22T12:00:00+07:00
+# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: export_diagnostics-EXP-001
@@ -42,7 +42,7 @@
 #   - content: >
 #       Trên Windows DirEntry.stat() có thể trả cỡ cũ với tệp đang được ghi; LogFolder dùng os.stat(path) (test khóa: đọc tệp đang mở ghi, dòng dở bị bỏ). Hai lớp chặn tên tải về (parse_bundle_ref ở Entities
 #       và BundleStore.read): bỏ MỘT lớp vẫn an toàn (cắn thử sống sót có chủ đích), bỏ CẢ HAI thì test đỏ. target_path ở chế độ desktop (cờ accept_target_path) đã có logic và test nhưng chưa có đường nào bật cờ
-#       cho tới E-010.
+#       cho tới E-010 (E-010 đã bật cờ ở chế độ desktop, xem main.py build_web_routers).
 #     written_at: 2026-10-25
 #   - content: >
 #       Hợp đồng không có tên sự kiện nhật ký cho việc xuất chẩn đoán (log_event_names) nên KHÔNG ghi sự kiện (điều cấm 3); chỉ một dòng stderr
@@ -57,6 +57,9 @@
 #   - content: >
 #       E-028 (hợp đồng 2.7.0): USER_SETTINGS_KEYS thêm ui_theme (13 khóa, thứ tự theo hợp đồng); settings.json trong gói có 13 khóa, gói vẫn không chứa chữ.
 #     written_at: 2026-11-22
+#   - content: >
+#       E-033 (2026-11-28): sửa câu lỗi thời hoặc sai đường dẫn (không đổi mã): accept_target_path đã có đường bật ở chế độ desktop.
+#     written_at: 2026-11-28
 # ===WCA-CHECKPOINT-END===
 from __future__ import annotations
 

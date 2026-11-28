@@ -1,4 +1,4 @@
-"""Đối chiếu publish_subtitles (mức trong tiến trình) với hợp đồng 1.3.0. Không cần mô hình."""
+"""Đối chiếu publish_subtitles (mức trong tiến trình) với hợp đồng hiện hành (test viết từ 1.3.0). Không cần mô hình."""
 from __future__ import annotations
 
 import inspect

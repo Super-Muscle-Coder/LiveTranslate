@@ -1,4 +1,4 @@
-"""Đối chiếu export_diagnostics với hợp đồng 1.1.0 (hình dạng, nhãn, khóa, địa chỉ). Không cần mô hình."""
+"""Đối chiếu export_diagnostics với hợp đồng hiện hành (test viết từ 1.1.0) (hình dạng, nhãn, khóa, địa chỉ). Không cần mô hình."""
 from __future__ import annotations
 
 import inspect

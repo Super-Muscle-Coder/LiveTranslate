@@ -1,4 +1,4 @@
-"""E-026 (hợp đồng 2.6.0): translate_live nhận cờ sentence_assembly (mặc định false). Tắt -> punct_pack gửi xuống recognize_speech luôn null;
+"""E-026 (hợp đồng 2.6.0): translate_live nhận cờ sentence_assembly (mặc định phát hành là true ở engine.toml từ E-030; mặc định của tham số dataclass trong test vẫn false). Tắt -> punct_pack gửi xuống recognize_speech luôn null;
 bật -> chuyển punct_pack của pack_route xuống. Chưa có ghép câu (E-027). Cổng giả."""
 from __future__ import annotations
 
