@@ -78,3 +78,11 @@ Mỗi đợt: commit và audit xong mới mở đợt sau. P-014 dựng từ HEA
 - Không xóa test. Không đổi tên test có báo cáo cũ trỏ tới.
 - Test ×3 sau lần sửa cuối, log mới trong `results/<layer>/<mã phiên>_*`. Mtime của log cuối phải mới hơn mọi tệp đã sửa.
 - Không `git add/commit/push`, không `git worktree`, không ghi đè log.
+
+## 4. Bổ sung 28/11, sau khi chủ dự án cài thử bộ cài P-012
+
+| Mã | Nợ | Cách xử lý | Ai |
+|---|---|---|---|
+| D20 | Trang chào, trang cài và trang hoàn tất của trình cài vẫn hiện ảnh mặc định của Inno (hộp và đĩa CD). Biểu tượng của exe, cửa sổ, thanh tác vụ, lối tắt, Settings và trình gỡ đều đã đúng logo | Khai `WizardImageFile` và `WizardSmallImageFile` bằng các ảnh trong `.plans/v5/brand/wizard/`, đúng các cỡ ISCC 7 hỗ trợ; đối chiếu với tài liệu của ISCC đang cài. Ảnh lớn có thể đổi nền cho hợp với panel trái của WizardStyle modern; nếu đổi thì ghi lý do | P-014 |
+| D21 | `WelcomeLabel2` ghi "Vietnamese, English and Russian language packs are included", **thiếu tiếng Đức**, trong khi 5.0.0 có gói de. Thêm vào đó, câu "Click Next to install." lặp ý với câu mặc định "Click Next to continue…" của Inno | Sửa chữ cho đúng bộ gói của bản phát hành (vi, en, ru, de), bỏ câu lặp. Nếu sinh được danh sách ngôn ngữ từ `pack_set.toml` vào `generated.inc` thì làm theo cách đó (quy ước 5: ngôn ngữ là dữ liệu). Thêm test để chữ chào khớp với bộ gói | P-014 |
+| — | Lối tắt Desktop hiện biểu tượng mặc định ở lần cài trước | Ở lần cài lại ngày 28/11 đã đúng. Nguyên nhân là bộ đệm biểu tượng của Windows (cùng đường dẫn với bản cũ không có logo). P-014 khai `IconFilename` cho từng lối tắt để chắc chắn | P-014 |

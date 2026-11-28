@@ -1,4 +1,4 @@
-# Wave 96b (local, one lane, ~30 min): B-024b score_longform punctuation null per contract (audit_wave96). Contract 2.8.0. Written 27/11/2026.
+# Wave 96b (local, two lanes): B-024b score_longform punctuation null per contract (audit_wave96); U-026 logo in the side navigation (owner request 28/11). Contract 2.8.0. Written 27/11/2026.
 # Before opening: git status --short empty, then
 #   engine\.venv\Scripts\python .reviews\tools\check_scope.py --lanes-file .plans\lanes\wave96b.toml snapshot
 
@@ -16,3 +16,7 @@ orchestrator_zone = [".contracts/**", ".docs/**", ".plans/**", ".reviews/**", "C
 [lanes.B-024b]
 title = "B-024b: longform_score.punctuation null when the reference has no marks"
 allow = ["bench/**", "results/bench/b024b_*", "results/bench/b024b_*/**"]
+
+[lanes.U-026]
+title = "U-026: logo replaces the app name in the side navigation (blue light, white dark)"
+allow = ["ui/**", "results/ui/u026_*", "results/ui/u026_*/**"]
