@@ -1,0 +1,18 @@
+............F................                                            [100%]
+================================== FAILURES ===================================
+__ test_punctuation_is_null_when_reference_has_no_marks_even_if_asr_has_them __
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-874/test_punctuation_is_null_when_2')
+
+    def test_punctuation_is_null_when_reference_has_no_marks_even_if_asr_has_them(tmp_path):
+        events = []
+        for i, (start, end) in enumerate(UTTERANCES):
+            events += segment_events(i + 1, start, end, TEXTS[i])               # ASR c\xf3 d\u1ea5u
+        bare = [_strip_marks(t) for t in TEXTS]                                 # \u0111\xe1p \xe1n kh\xf4ng d\u1ea5u (nh\u01b0 en-l2vi)
+>       assert Env(tmp_path, answer_key(texts=bare), events).score()["punctuation"] is None
+E       AssertionError: assert [{'mark': '.', 'score': {'precision': 0.0, 'recall': 0.0, 'f1': 0.0, 'true_positive': 0, ...}}, {'mark': ',', 'score':...rue_positive': 0, ...}}, {'mark': '!', 'score': {'precision': 0.0, 'recall': 0.0, 'f1': 0.0, 'true_positive': 0, ...}}] is None
+
+tests\score_longform\test_sl_flow.py:213: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/score_longform/test_sl_flow.py::test_punctuation_is_null_when_reference_has_no_marks_even_if_asr_has_them
+1 failed, 28 passed in 8.81s

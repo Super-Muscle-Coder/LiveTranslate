@@ -34,17 +34,14 @@
   border-block-start: var(--border-width-nav-rule) solid var(--color-nav-rule);
 }
 
-.title {
+.brand {
+  display: flex;
   flex: 1 1 auto;
+  align-items: center;
   min-width: 0;
-  overflow: hidden;
-  padding: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-text);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  text-align: start;
+
+  /* in line with the icons of the buttons below: the same inset */
+  padding-inline-start: var(--space-field);
 }
 
 .label {

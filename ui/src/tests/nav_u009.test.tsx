@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AppShell, SideNav } from '../kit'
+import { AppShell, BrandMark, SideNav } from '../kit'
 import { listenKeyAction } from '../screens/pages/session/listen_keys'
 import { TEXTS_EN } from '../logic/shared/i18n/texts_en'
 import { TEXTS_VI } from '../logic/shared/i18n/texts_vi'
@@ -46,7 +46,7 @@ function Harness({ onSelect = () => undefined }: { onSelect?: (key: string) => v
       nav={(control) => (
         <SideNav
           ariaLabel="Các trang"
-          title="Live Translate"
+          brand={<BrandMark label="Live Translate" />}
           items={ITEMS}
           activeKey="session"
           onSelect={(key) => {

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Alert, AppShell, Button, Card, CardRow, Heading, Icon, Panel, Select, SideNav, ThemeScope } from '../kit'
+import { Alert, AppShell, BrandMark, Button, Card, CardRow, Heading, Icon, Panel, Select, SideNav, ThemeScope } from '../kit'
 
 afterEach(cleanup)
 
@@ -209,7 +209,7 @@ describe('SideNav', () => {
     render(
       <SideNav
         ariaLabel="Các trang"
-        title="Live Translate"
+        brand={<BrandMark label="Live Translate" />}
         items={[
           { key: 'session', label: 'Mở phiên', icon: 'mic' },
           { key: 'settings', label: 'Cài đặt', icon: 'settings' },
@@ -219,7 +219,7 @@ describe('SideNav', () => {
       />,
     )
     const nav = screen.getByRole('navigation', { name: 'Các trang' })
-    expect(within(nav).getByText('Live Translate')).toBeTruthy()
+    expect(within(nav).getByRole('img', { name: 'Live Translate' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Mở phiên' }).getAttribute('aria-current')).toBe('page')
     expect(screen.getByRole('button', { name: 'Cài đặt' }).getAttribute('aria-current')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }))

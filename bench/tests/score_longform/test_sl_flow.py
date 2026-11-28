@@ -25,9 +25,10 @@ def load_config() -> tuple[LongformConfig, dict]:
     return LongformConfig.from_toml(raw), raw
 
 
-def answer_key(dataset_id: str = "v5dev-test-longform") -> dict:
+def answer_key(dataset_id: str = "v5dev-test-longform", texts: list[str] | None = None) -> dict:
+    texts = TEXTS if texts is None else texts
     utterances = [{"index": i, "source_id": str(i), "source_key": f"{i}.wav", "start_ms": s, "end_ms": e,
-                   "gap_before_ms": 0 if i == 0 else BOUNDARIES[i - 1][1], "noise_source": None, "reference_text": TEXTS[i]}
+                   "gap_before_ms": 0 if i == 0 else BOUNDARIES[i - 1][1], "noise_source": None, "reference_text": texts[i]}
                   for i, (s, e) in enumerate(UTTERANCES)]
     boundaries = [{"after_utterance": i, "position_ms": p, "gap_ms": g, "next_start_ms": UTTERANCES[i + 1][0],
                    "from_source_id": str(i), "to_source_id": str(i + 1)} for i, (p, g) in enumerate(BOUNDARIES)]
@@ -182,6 +183,34 @@ def test_punctuation_is_null_when_the_asr_text_has_no_marks(tmp_path):
     for i, (start, end) in enumerate(UTTERANCES):
         events += segment_events(i + 1, start, end, TEXTS[i].replace(",", "").replace("?", "").replace(".", "").replace("!", ""))
     assert Env(tmp_path, answer_key(), events).score()["punctuation"] is None
+
+
+def _strip_marks(text: str) -> str:
+    return text.replace(",", "").replace("?", "").replace(".", "").replace("!", "")
+
+
+def test_punctuation_is_a_list_when_both_reference_and_asr_have_marks(tmp_path):
+    events = []
+    for i, (start, end) in enumerate(UTTERANCES):
+        events += segment_events(i + 1, start, end, TEXTS[i])
+    result = Env(tmp_path, answer_key(), events).score()["punctuation"]
+    assert [m["mark"] for m in result] == [".", ",", "?", "!"]
+    assert [m["score"]["f1"] for m in result] == [1.0, 1.0, 1.0, 1.0]
+
+
+def test_punctuation_is_null_when_reference_has_marks_but_asr_has_none(tmp_path):
+    events = []
+    for i, (start, end) in enumerate(UTTERANCES):
+        events += segment_events(i + 1, start, end, _strip_marks(TEXTS[i]))
+    assert Env(tmp_path, answer_key(), events).score()["punctuation"] is None
+
+
+def test_punctuation_is_null_when_reference_has_no_marks_even_if_asr_has_them(tmp_path):
+    events = []
+    for i, (start, end) in enumerate(UTTERANCES):
+        events += segment_events(i + 1, start, end, TEXTS[i])               # ASR có dấu
+    bare = [_strip_marks(t) for t in TEXTS]                                 # đáp án không dấu (như en-l2vi)
+    assert Env(tmp_path, answer_key(texts=bare), events).score()["punctuation"] is None
 
 
 def test_punctuation_counts_ignore_unaligned_words_case_and_quotes():

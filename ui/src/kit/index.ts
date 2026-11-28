@@ -117,6 +117,10 @@
 //       element and a grain image inside the body background stack both stayed above 1.5x the no-grain count), and will-change is forbidden by
 //       motion_budget, so the grain was removed; (3) the engine's CSP blocks injected <style>: tests that inject CSS use Page.setBypassCSP.
 //
+//   - id: kit-index-EXP-U026
+//     content: >
+//       U-026 (28/11/2026): BrandMark (the logo as a CSS mask of src/kit/assets/livetranslate_mark_blue_128.png, filled with the new token --color-brand-mark: #207cc7 light, #ffffff dark; --size-brand-mark 2rem). SideNav takes `brand` (a node) in place of `title`. (An AppShell `hiddenBrand` added the same day was removed after the owner's review: hidden navigation shows only the menu button, as before U-026.) No existing token changed.
+//
 //   - id: kit-index-EXP-U024
 //     content: >
 //       U-024 (cleanup, no behaviour change): 8 tokens nobody referenced were removed from tokens.css (--border-width-marker, --size-main-basis, --opacity-backdrop, --duration-slow, --color-surface-selected, --color-line-frame, --color-segment-selected, and the --base-* values only they used). Entries for U-019..U-023 were added by U-025.
@@ -215,6 +219,8 @@ export { Text } from './components/Text/Text'
 export type { TextProps } from './components/Text/Text'
 export { LevelMeter } from './components/LevelMeter/LevelMeter'
 export type { LevelMeterProps } from './components/LevelMeter/LevelMeter'
+export { BrandMark } from './components/BrandMark/BrandMark'
+export type { BrandMarkProps } from './components/BrandMark/BrandMark'
 export { SideNav } from './components/SideNav/SideNav'
 export type { SideNavItem, SideNavProps } from './components/SideNav/SideNav'
 export { AppShell } from './components/AppShell/AppShell'

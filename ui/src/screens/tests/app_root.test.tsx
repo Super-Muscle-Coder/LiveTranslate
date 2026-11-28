@@ -52,7 +52,7 @@ describe('the app root and the pages that are on', () => {
     mountPage(<AppRoot enabledPages={['session', 'settings']} settings={settingsOf} />)
     await act(async () => undefined)
     expect(menu()).toEqual(['Mở phiên', 'Cài đặt'])
-    expect(within(screen.getByRole('navigation', { name: 'Các trang' })).getByText('Live Translate')).toBeTruthy()
+    expect(within(screen.getByRole('navigation', { name: 'Các trang' })).getByRole('img', { name: 'Live Translate' })).toBeTruthy()
     expect(screen.getByText('page session')).toBeTruthy()
   })
 

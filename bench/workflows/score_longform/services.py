@@ -2,8 +2,8 @@
 # workflow: score_longform
 # clause: clause_c_bench
 # component: services
-# last_updated_by: coding-agent@2026-11-27#B-024
-# last_updated_at: 2026-11-27T14:30:00+07:00
+# last_updated_by: coding-agent@2026-11-28#B-024b
+# last_updated_at: 2026-11-28T09:00:00+07:00
 #
 # EXPERIENCES:
 #   - id: score_longform-EXP-001
@@ -25,13 +25,14 @@
 #       Đáp án L2-ARCTIC không có dấu câu nên F1 dấu câu của en-l2vi bằng 0 là do bộ đáp án, không phải lỗi engine. Các ngưỡng 15 s, 30 từ,
 #       1,5 s là tham số của lệnh chấm lấy từ plan, không phải ngưỡng sản phẩm. B-022 và B-022b dùng lệnh này với tham số như B-015v3 trên
 #       bộ tiếng Đức, cờ ghép câu tắt/bật; `replay_order` chỉ có một direction mỗi lượt nên B-022 là de-vi, B-022b là de-en.
+#   - id: score_longform-EXP-005
+#     content: >
+#       B-024b (28/11/2026) sửa `_punctuation` theo data_schema 2.4.0 (làm rõ 21/11; trước là UP-001 của B-024): trả None khi chữ chốt của
+#       ASR HOẶC đáp án (ghép reference_text) không có dấu nào thuộc punctuation_marks. Đổi kết quả ở đúng một trường hợp: đáp án không dấu
+#       + ASR có dấu (bộ en-l2vi), từ danh sách F1 0 sang null; ba trường hợp còn lại giữ nguyên. Có ba test và phép cắn (bỏ nhánh mới thì
+#       test đáp án-không-dấu đỏ). Số cũ en-l2vi của B-015, B-015v3, B-019, B-019b không sửa; không khóa v5 nào dùng F1 dấu câu này.
 #
 # UNSOLVED_PROBLEMS:
-#   - id: score_longform-UP-001
-#     content: >
-#       Hợp đồng data_schema 2.4.0 (làm rõ 21/11/2026) nói `punctuation` là null cả khi reference_text của đáp án không có dấu câu; mã
-#       `_punctuation` chỉ trả None khi chữ chốt của ASR không có dấu nào. Bộ en-l2vi (đáp án không dấu) vì vậy vẫn nhận danh sách điểm 0.
-#       Chưa sửa: đổi hành vi, cần Orchestrator quyết (phát hiện khi viết khối này, B-024; chưa có test và phép đo xác nhận).
 #   - id: score_longform-UP-002
 #     content: >
 #       ru: điểm dứt câu của engine lệch 0,7-2,7 s so với ranh giới gốc ở clip đầu (F1 ranh giới 0,11); chưa tìm nguyên nhân (B-015).
@@ -65,7 +66,7 @@
 # NOTES:
 #   - content: >
 #       Khối này viết ở B-024 (dọn nợ D6) chỉ từ các báo cáo B-015, B-022, B-022b, không chạy lại phép đo. B-015v3 (bộ -v3) không dùng
-#       làm nguồn. Mã không đổi ở B-024. F1 ranh giới và F1 dấu câu của B-022 là mức thời gian +-500 ms, không phải F1 mức chữ.
+#       làm nguồn. Mã không đổi ở B-024 (B-024b sửa `_punctuation`, EXP-005). F1 ranh giới và F1 dấu câu của B-022 là mức thời gian +-500 ms, không phải F1 mức chữ.
 # ===WCA-CHECKPOINT-END===
 
 from __future__ import annotations
@@ -324,13 +325,17 @@ class ScoreLongformService:
         marks = self._c.punctuation_marks
         totals = {m: Counts() for m in marks}
         any_mark = False
+        any_reference_mark = False
         for cs in clips:
             hypothesis = " ".join(s.text for s in cs.segments)
             if any(ch in marks for ch in hypothesis):
                 any_mark = True
             reference = " ".join(u.reference_text for u in cs.clip.utterances)
+            if any(ch in marks for ch in reference):
+                any_reference_mark = True
             for m, counts in punctuation_counts(reference, hypothesis, marks).items():
                 totals[m].add(counts)
-        if not any_mark:
+        # Hợp đồng data_schema (làm rõ 21/11): null khi chữ chốt của ASR HOẶC đáp án không có dấu câu.
+        if not any_mark or not any_reference_mark:
             return None
         return [{"mark": m, "score": prf(totals[m])} for m in marks]

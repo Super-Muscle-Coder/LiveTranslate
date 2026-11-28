@@ -50,12 +50,12 @@ describe('the chosen cell is lapis', () => {
 })
 
 describe('the head of the navigation', () => {
-  it('both buttons take the same size and the same top, and the title starts the row', () => {
+  it('both buttons take the same size and the same top, and the mark (U-026: it replaced the title) starts the row', () => {
     expect(ruleValue(shell, '.innerToggle', 'inset-block-start')).toBe(ruleValue(shell, '.outerToggle', 'inset-block-start'))
     expect(ruleValue(shell, '.innerToggle', 'inline-size')).toBe('var(--size-nav-toggle)')
     expect(ruleValue(shell, '.outerToggle', 'inline-size')).toBe('var(--size-nav-toggle)')
     expect(ruleValue(shell, '.innerToggle', 'block-size')).toBe(ruleValue(shell, '.outerToggle', 'block-size'))
-    expect(ruleValue(sideNav, '.title', 'text-align')).toBe('start')
+    expect(ruleValue(sideNav, '.brand', 'padding-inline-start')).toBe('var(--space-field)')
     expect(ruleValue(sideNav, '.head', 'block-size')).toBe('var(--size-nav-toggle)')
   })
 

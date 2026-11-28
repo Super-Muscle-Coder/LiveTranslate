@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/Icon'
 import styles from './SideNav.module.css'
@@ -7,8 +8,8 @@ export type SideNavItem = { key: string; label: string; icon: IconName }
 export type SideNavProps = {
   // accessible name of the navigation (the kit has no fixed text)
   ariaLabel: string
-  // the name of the application, centred at the top
-  title: string
+  // the mark of the application at the top (a BrandMark carrying the name of the application)
+  brand: ReactNode
   items: readonly SideNavItem[]
   activeKey: string
   onSelect: (key: string) => void
@@ -16,14 +17,12 @@ export type SideNavProps = {
 
 // Buttons in a <nav>, aria-current on the chosen one: switching pages is a navigation, not a tab panel.
 // The button that hides the bar is not in here: AppShell puts it over the right end of the head (outside the <nav>).
-// Labels and the name are cut with an ellipsis when the bar is narrow (the width follows the window, see AppShell).
-export function SideNav({ ariaLabel, title, items, activeKey, onSelect }: SideNavProps) {
+// Labels are cut with an ellipsis when the bar is narrow (the width follows the window, see AppShell).
+export function SideNav({ ariaLabel, brand, items, activeKey, onSelect }: SideNavProps) {
   return (
     <nav aria-label={ariaLabel} className={styles.nav}>
       <div className={styles.head}>
-        <div className={styles.title} title={title}>
-          {title}
-        </div>
+        <div className={styles.brand}>{brand}</div>
       </div>
       {items.map((item) => {
         const active = item.key === activeKey

@@ -287,7 +287,7 @@ describe('the menu', () => {
   it('the layer configuration turns on two pages: Mở phiên and Cài đặt (the rest are hidden, not removed)', async () => {
     await boot([VI_ASR], null)
     expect(menu()).toEqual(['Mở phiên', 'Cài đặt'])
-    expect(within(screen.getByRole('navigation', { name: 'Các trang' })).getByText('Live Translate')).toBeTruthy()
+    expect(within(screen.getByRole('navigation', { name: 'Các trang' })).getByRole('img', { name: 'Live Translate' })).toBeTruthy()
   })
 
   it('with every page on, the hidden pages are all still there and all still work as menu pages', async () => {
