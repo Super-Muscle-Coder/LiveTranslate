@@ -110,10 +110,10 @@ def begin_payload_real(packs, which: str, *, language, needs_punctuation, partia
 
 
 class RealRun:
-    def __init__(self, cache_max=2):
+    def __init__(self, cache_max=2, **cfg):
         self.log = FakeEventLog()
         self.partials, self.finals, self.failures = [], [], []
-        config = make_config(accept_block_timeout_ms=120_000, model_cache_max=cache_max)
+        config = make_config(accept_block_timeout_ms=120_000, model_cache_max=cache_max, **cfg)
         self.router = RecognizeSpeechRouter(config, self.log, self.partials.append, self.finals.append, self.failures.append)
 
     def run(self, payload: dict, samples: np.ndarray) -> None:

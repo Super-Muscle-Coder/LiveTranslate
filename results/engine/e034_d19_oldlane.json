@@ -1,0 +1,880 @@
+{
+ "measured_at": "2026-11-28T17:42:13+07:00",
+ "environment": {
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "machine": "AMD64",
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "logical_cpus": 12,
+  "sherpa_onnx": "1.13.8",
+  "numpy": "1.26.4",
+  "onnxruntime": "1.32.0",
+  "note": "CPU only; dev machine, quiet; not a throttled simulation"
+ },
+ "rows": [
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 11,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 3,
+   "lane_b_words": 10,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 9,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 13,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 3,
+   "lane_b_words": 13,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 12,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 13,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 3,
+   "lane_b_words": 13,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 12,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 13,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 3,
+   "lane_b_words": 13,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 0,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 13,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 7,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 5,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 6,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 8,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 8,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 8,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 8,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 8,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 8,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 8,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 8,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 1,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 8,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 3,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 2,
+   "lane_b_words": 1,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 2,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 4,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 2,
+   "lane_b_words": 4,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 3,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 4,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 2,
+   "lane_b_words": 4,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 4,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 4,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 2,
+   "lane_b_words": 4,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "vi",
+   "sentence_index": 2,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 3,
+   "lane_b_words": 4,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 0,
+   "lane_b_words": 21,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 0,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 0,
+   "lane_b_words": 23,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 16,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 18,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 18,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 1,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 18,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 46,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 45,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 47,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 47,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 47,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 49,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 2,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 49,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 16,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 18,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 18,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 18,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 3,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 2,
+   "lane_b_words": 18,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 46,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 0,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 45,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 47,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 600,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 47,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 47,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 800,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 49,
+   "lane_a_finals": 1
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 300,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 500,
+   "lane_a_words": 0,
+   "lane_b_words": 49,
+   "lane_a_finals": 0
+  },
+  {
+   "language": "en",
+   "sentence_index": 4,
+   "pre_roll_ms": 1000,
+   "delta_ms_requested": 800,
+   "lane_a_words": 1,
+   "lane_b_words": 49,
+   "lane_a_finals": 1
+  }
+ ]
+}

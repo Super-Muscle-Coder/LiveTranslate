@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from test_pre_roll import RecordingVad, const_chunk
 from rs_support import (
     CHUNK_MS, CHUNK_SAMPLES, SESSION_ID, SPM, FakeClock, FakeEventLog, FakeModel, FakeVad, audio, chunk_payload,
     make_config, make_pack_dirs, pack_info, wait_for,
@@ -194,7 +195,8 @@ def test_lane_id_is_on_every_partial_and_final_and_closed_lane_gets_no_audio(mak
 def test_pause_closes_the_open_sentence_through_the_vad_not_cut(make_lanes):
     """Phép cắn (c): làn tạm dừng PHẢI chốt nốt câu dở. Lời nói của làn 1 kết thúc ở 1200 ms, lệnh đổi tới lúc 1500 ms (VAD chưa dứt)."""
     # Kịch bản VAD của làn 2 tính theo thời gian CỤC BỘ của nó (gốc = khối đầu sau khi mở cổng, ở 1500 ms): 900-1800 cục bộ = 2400-3300 trong dòng.
-    lanes = make_lanes({1: [[(300, 1200)], []], 2: [[(900, 1800)]]})
+    # pre-roll off: tests the gate mechanism itself (E-034, contract clarification 28/11)
+    lanes = make_lanes({1: [[(300, 1200)], []], 2: [[(900, 1800)]]}, cfg={"pre_roll_ms": 0})
     lanes.begin(1)
     lanes.begin(2)
     next_seq = lanes.feed(audio(1500, [(300, 1200)]))
@@ -240,7 +242,8 @@ def test_paused_lane_gets_no_more_audio_and_opens_no_new_segment(make_lanes):
 
 
 def test_resume_rebases_the_origin_and_does_not_pad_the_paused_span(make_lanes):
-    lanes = make_lanes({1: [[(300, 1200)], [(300, 1200)]], 2: [[]]})
+    # pre-roll off: tests the gate mechanism itself (E-034, contract clarification 28/11)
+    lanes = make_lanes({1: [[(300, 1200)], [(300, 1200)]], 2: [[]]}, cfg={"pre_roll_ms": 0})
     lanes.begin(1)
     lanes.begin(2)
     seq = lanes.feed(audio(1500, [(300, 1200)]))
@@ -259,7 +262,8 @@ def test_resume_rebases_the_origin_and_does_not_pad_the_paused_span(make_lanes):
 
 def test_chunks_queued_before_the_gate_change_are_processed_by_the_old_lane_in_order(make_lanes):
     """Thứ tự: khối vào hàng trước lệnh đổi cổng được làn cũ xử lý hết; khối sau đó làn cũ bỏ. Không rơi chunk."""
-    lanes = make_lanes({1: [[]], 2: [[]]})
+    # pre-roll off: tests the gate mechanism itself (E-034, contract clarification 28/11)
+    lanes = make_lanes({1: [[]], 2: [[]]}, cfg={"pre_roll_ms": 0})
     lanes.begin(1)
     lanes.begin(2)
     hold = threading.Event()
@@ -428,3 +432,101 @@ def test_a_new_session_may_share_the_model_of_a_lingering_thread_because_decodin
     assert lanes.model_loads == ["a"]  # dùng chung bản đã nạp (_GuardedModel khóa giải mã), không nạp bản sao
     assert type(lanes.router._service._models[next(iter(lanes.router._service._models))]).__name__ == "_GuardedModel"
     release.set()
+
+
+# ---- E-034 (hợp đồng 2.8.0, làm rõ 28/11): đối chiếu có bộ đệm trước (pre_roll_ms = 600), kỳ vọng chính xác ----
+# Mỗi kịch bản trả về giá trị quan sát được; test đối chiếu so bằng đúng, test cắn chạy lại với pre_roll_ms = 0 và phải khác.
+
+PRE_ROLL_MS = 600
+
+
+def scenario_pause_close(make_lanes, pre_roll_ms: int):
+    lanes = make_lanes({1: [[(300, 1200)], []], 2: [[(900, 1800)]]}, cfg={"pre_roll_ms": pre_roll_ms})
+    lanes.begin(1)
+    lanes.begin(2)
+    next_seq = lanes.feed(audio(1500, [(300, 1200)]))
+    assert lanes.gate(2) == (200, None)
+    lanes.feed(audio(3000), first_seq=next_seq)
+    assert wait_for(lambda: len(lanes.of_lane(lanes.finals, 1)) == 1 and len(lanes.of_lane(lanes.finals, 2)) == 1)
+    first = lanes.of_lane(lanes.finals, 1)[0]
+    second = lanes.of_lane(lanes.finals, 2)[0]
+    result = ((first["start_stream_ms"], first["end_stream_ms"]), (second["start_stream_ms"], second["end_stream_ms"]))
+    assert lanes.end(1) == (200, None) and lanes.end(2) == (200, None)
+    return result
+
+
+def test_pause_close_with_pre_roll_reopened_sentence_starts_600_ms_earlier(make_lanes):
+    # Làn 2 mở cổng ở 1500 ms, gốc của nó là 1500 - 600 = 900; câu ở 900-1800 cục bộ -> 1800-2700 trong dòng (không pre-roll: 2400-3300).
+    assert scenario_pause_close(make_lanes, PRE_ROLL_MS) == ((300, 1200), (2400 - PRE_ROLL_MS, 3300 - PRE_ROLL_MS))
+
+
+def test_bite_pause_close_counterpart_fails_with_pre_roll_zero(make_lanes):
+    observed = scenario_pause_close(make_lanes, 0)
+    assert observed != ((300, 1200), (2400 - PRE_ROLL_MS, 3300 - PRE_ROLL_MS)) and observed == ((300, 1200), (2400, 3300))
+
+
+def scenario_resume_rebase(make_lanes, pre_roll_ms: int):
+    lanes = make_lanes({1: [[(300, 1200)], [(300, 1200)]], 2: [[]]}, cfg={"pre_roll_ms": pre_roll_ms})
+    lanes.begin(1)
+    lanes.begin(2)
+    seq = lanes.feed(audio(1500, [(300, 1200)]))
+    lanes.gate(2)
+    seq = lanes.feed(audio(6000), first_seq=seq)
+    resume_ms = seq * CHUNK_MS
+    assert lanes.gate(1) == (200, None)
+    lanes.feed(audio(2400, [(300, 1200)]), first_seq=seq)
+    lanes.end(1)
+    lanes.end(2)
+    assert wait_for(lambda: len(lanes.of_lane(lanes.finals, 1)) == 2)
+    second = lanes.of_lane(lanes.finals, 1)[1]
+    fed = lanes.vads["vad1"][1].fed
+    # đệm số 0 cho quãng tạm dừng = số mẫu VAD nhận - (pre-roll + 2400 ms âm thanh sau lệnh); phải bằng 0
+    padded = fed - (len(audio(pre_roll_ms)) + len(audio(2400)))
+    return resume_ms, (second["start_stream_ms"], second["end_stream_ms"]), padded
+
+
+def test_resume_rebase_with_pre_roll_starts_600_ms_earlier_without_padding(make_lanes):
+    resume_ms, span, padded = scenario_resume_rebase(make_lanes, PRE_ROLL_MS)
+    assert resume_ms == 7500
+    assert span == (7800 - PRE_ROLL_MS, 8700 - PRE_ROLL_MS) == (7200, 8100)
+    assert padded == 0
+
+
+def test_bite_resume_rebase_counterpart_fails_with_pre_roll_zero(make_lanes):
+    resume_ms, span, padded = scenario_resume_rebase(make_lanes, 0)
+    assert span != (7200, 8100) and span == (7800, 8700)
+
+
+def scenario_queued_chunks(make_lanes, pre_roll_ms: int):
+    lanes = make_lanes({1: [[]], 2: [[]]}, cfg={"pre_roll_ms": pre_roll_ms})
+    lanes.begin(1)
+    lanes.begin(2)
+    old_vad, new_vad = lanes.vads["vad1"][0], lanes.vads["vad2"][0]
+    for vad in (old_vad, new_vad):
+        vad.__class__ = RecordingVad
+        vad.chunks = []
+    hold = threading.Event()
+    old_vad.gate = hold  # luồng của làn 1 kẹt ở khối đầu: các khối sau xếp hàng
+
+    def run(lo, hi):
+        return np.concatenate([const_chunk(i) for i in range(lo, hi)])
+
+    seq = lanes.feed(run(0, 40))  # 1200 ms trước lệnh
+    lanes.gate(2)
+    lanes.feed(run(40, 60), first_seq=seq)  # 600 ms sau lệnh
+    hold.set()
+    assert wait_for(lambda: len(lanes.vads["vad1"]) == 2)
+    assert wait_for(lambda: len(new_vad.chunks) >= (40 if pre_roll_ms else 20))
+    return old_vad.ids(), new_vad.ids(), lanes.vads["vad1"][1].fed
+
+
+def test_queued_chunks_with_pre_roll_old_lane_in_order_new_lane_gets_exactly_600_ms_first(make_lanes):
+    old_ids, new_ids, old_after = scenario_queued_chunks(make_lanes, PRE_ROLL_MS)
+    assert old_ids == list(range(40))  # làn cũ xử lý đủ khối vào hàng trước lệnh, đúng thứ tự
+    assert new_ids == list(range(20, 40)) + list(range(40, 60))  # đúng 600 ms đệm, rồi khối sau lệnh, đúng thứ tự, không mẫu trùng
+    assert len(set(new_ids)) == len(new_ids) and old_after == 0
+
+
+def test_bite_queued_chunks_counterpart_fails_with_pre_roll_zero(make_lanes):
+    old_ids, new_ids, old_after = scenario_queued_chunks(make_lanes, 0)
+    assert new_ids != list(range(20, 40)) + list(range(40, 60)) and new_ids == list(range(40, 60))

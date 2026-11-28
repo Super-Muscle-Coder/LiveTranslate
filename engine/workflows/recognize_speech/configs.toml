@@ -36,6 +36,8 @@ decoding_method = "greedy_search"
 # Việc 3 (E-014a): làn bị tạm dừng chốt nốt câu dở bằng cách đệm im lặng nội bộ (không phải âm thanh thật) đủ để VAD dứt đoạn;
 # phải lớn hơn vad_min_silence_ms. Nếu VAD vẫn chưa dứt thì xả (flush).
 pause_settle_silence_ms = 700
+# E-034 (D19, hợp đồng 2.8.0 làm rõ 28/11): làn đóng cổng giữ tối đa chừng này ms âm thanh mới nhất trong bộ nhớ, nạp khi cổng mở. 0 = tắt.
+pre_roll_ms = 600
 # E-027 (v5 A2, khóa 22/11/2026, S-024b "Cân bằng"): ghép câu theo nghĩa. Chỉ chạy khi recognition_begin.punct_pack khác null (cờ sentence_assembly bật).
 # K: số từ phải có phía sau một dấu kết câu (. ? !) trước khi tin dấu đó.
 assembly_min_lookahead_words = 2

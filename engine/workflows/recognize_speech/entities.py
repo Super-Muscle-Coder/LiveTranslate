@@ -95,6 +95,8 @@ class RecognizeSpeechConfig:
     end_join_timeout_ms: int
     decoding_method: str
     pause_settle_silence_ms: int
+    # E-034 (D19): bộ đệm trước của làn đóng cổng, ms (0 = tắt).
+    pre_roll_ms: int
     # E-027 (ghép câu theo nghĩa, S-024b): tham số của sổ từ.
     assembly_min_lookahead_words: int
     assembly_pause_confirm_prob: float
@@ -120,6 +122,8 @@ class RecognizeSpeechConfig:
             raise ValueError("chunk_ms must give a whole number of samples")
         if config.assembly_min_lookahead_words < 0 or config.assembly_max_ledger_words < 1 or config.assembly_window_words < 1:
             raise ValueError("assembly parameters must be K >= 0, N >= 1, W >= 1")
+        if config.pre_roll_ms < 0:
+            raise ValueError("pre_roll_ms must be >= 0")
         if config.assembly_min_meaning_words < 0:
             raise ValueError("assembly_min_meaning_words must be >= 0")
         if not 0.0 < config.assembly_pause_confirm_prob <= 1.0 or config.assembly_pause_max_ms < 0 or config.load_detail_max_chars < 1:

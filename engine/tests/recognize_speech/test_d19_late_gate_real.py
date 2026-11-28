@@ -142,3 +142,128 @@ def test_late_gate_open_word_loss(packs):
     for s in summary:
         print("D19", s)
     print("D19 stop rule (delta 300 loses half a sentence or more in both languages):", stop_rule)
+
+
+# ---- E-034: quét pre_roll_ms (F1) và kịch bản làn cũ ----
+
+PRE_ROLLS_MS = (0, 600, 800, 1000)
+SWEEP_DELTAS_MS = (100, 300, 500, 800, 1200)
+SWEEP_PATH = Path(__file__).resolve().parents[3] / "results" / "engine" / "e034_d19_preroll.json"
+OLD_LANE_PATH = Path(__file__).resolve().parents[3] / "results" / "engine" / "e034_d19_oldlane.json"
+MAX_LOSS_FRACTION = 0.05
+
+
+def run_case_pre_roll(packs, which, language, needs_punct, audio, open_chunk, pre_roll_ms) -> dict:
+    run = RealRun(pre_roll_ms=pre_roll_ms)
+    assert run.router.begin_recognition(begin_payload_real(packs, which, language=language, needs_punctuation=needs_punct)) == (200, None)
+    try:
+        if open_chunk > 0:
+            assert run.router.set_lane_gate({"session_id": SESSION_ID, "active_lane_id": None}) == (200, None)
+        for seq in range(len(audio) // CHUNK_SAMPLES):
+            if seq == open_chunk and open_chunk > 0:
+                assert run.router.set_lane_gate({"session_id": SESSION_ID, "active_lane_id": 1}) == (200, None)
+            code, body = run.router.accept_audio(chunk_payload(seq, audio[seq * CHUNK_SAMPLES:(seq + 1) * CHUNK_SAMPLES]))
+            assert code == 200, body
+    finally:
+        assert run.router.end_recognition({"session_id": SESSION_ID, "lane_id": 1}) == (200, None)
+    assert run.failures == []
+    finals = run.finals
+    assert all(f["start_stream_ms"] >= 0 for f in finals)
+    open_ms = open_chunk * CHUNK_MS
+    first = finals[0] if finals else None
+    return {
+        "words": sum(len(f["text"].split()) for f in finals), "finals": len(finals),
+        "first_final_start_rel_open_ms": None if first is None else first["start_stream_ms"] - open_ms,
+        "first_final_end_rel_open_ms": None if first is None else first["end_stream_ms"] - open_ms,
+    }
+
+
+def test_pre_roll_sweep(packs):
+    assert not SWEEP_PATH.exists(), f"{SWEEP_PATH} already exists: never overwrite a measurement"
+    files = sentence_files()
+    rows: list[dict] = []
+    for language, which, punct in PLANS:
+        for index, path in enumerate(files[language]):
+            audio = build_audio(read_wav(path))
+            reference = run_case_pre_roll(packs, which, language, punct, audio, 0, 0)
+            assert reference["finals"] >= 1 and reference["words"] >= 1
+            for pre_roll in PRE_ROLLS_MS:
+                for delta in SWEEP_DELTAS_MS:
+                    open_chunk = round((LEAD_MS + delta) / CHUNK_MS)
+                    test = run_case_pre_roll(packs, which, language, punct, audio, open_chunk, pre_roll)
+                    rows.append({
+                        "language": language, "sentence_index": index, "pre_roll_ms": pre_roll, "delta_ms_requested": delta,
+                        "delta_ms_actual": open_chunk * CHUNK_MS - LEAD_MS, "words_reference": reference["words"], "words": test["words"],
+                        "words_lost": max(0, reference["words"] - test["words"]), "finals_reference": reference["finals"], "finals": test["finals"],
+                        "first_final_start_rel_open_ms": test["first_final_start_rel_open_ms"],
+                        "first_final_end_rel_open_ms": test["first_final_end_rel_open_ms"],
+                    })
+    summary = []
+    for pre_roll in PRE_ROLLS_MS:
+        for language in sorted({r["language"] for r in rows}):
+            for delta in SWEEP_DELTAS_MS:
+                sel = [r for r in rows if r["language"] == language and r["pre_roll_ms"] == pre_roll and r["delta_ms_requested"] == delta]
+                frac = [r["words_lost"] / r["words_reference"] for r in sel]
+                summary.append({"pre_roll_ms": pre_roll, "language": language, "delta_ms_requested": delta, "n": len(sel),
+                                "lost_fraction_median": round(statistics.median(frac), 3), "lost_fraction_max": round(max(frac), 3),
+                                "finals_differs_from_reference": sum(1 for r in sel if r["finals"] != r["finals_reference"])})
+
+    def passes(pre_roll: int) -> bool:
+        cells = [s for s in summary if s["pre_roll_ms"] == pre_roll and s["delta_ms_requested"] <= pre_roll]
+        return bool(cells) and all(s["lost_fraction_median"] <= MAX_LOSS_FRACTION for s in cells)
+
+    chosen = next((p for p in PRE_ROLLS_MS if p > 0 and passes(p)), None)
+    result = {"measured_at": datetime.now().astimezone().isoformat(timespec="seconds"), "lead_ms": LEAD_MS, "tail_ms": TAIL_MS,
+              "pre_rolls_ms": list(PRE_ROLLS_MS), "deltas_ms": list(SWEEP_DELTAS_MS), "environment": environment(),
+              "rule": "smallest pre_roll_ms such that for every delta <= pre_roll_ms the median lost fraction is <= 0.05 in vi and en",
+              "chosen_pre_roll_ms": chosen, "rows": rows, "summary": summary}
+    SWEEP_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(SWEEP_PATH, "x", encoding="utf-8") as handle:
+        json.dump(result, handle, ensure_ascii=False, indent=1)
+    for s in summary:
+        print("E034", s)
+    print("E034 chosen pre_roll_ms:", chosen)
+
+
+# (ngôn ngữ người nói, mô hình làn A cũ, cần dấu A, mô hình làn B mới, cần dấu B)
+OLD_LANE_PLANS = (("vi", "parakeet", False, "zipformer", True), ("en", "zipformer", True, "parakeet", False))
+
+
+def test_old_lane_words_after_switch(packs):
+    """Hai làn: A (mô hình sai ngôn ngữ) đang mở, B đóng. Người nói bắt đầu, lệnh A->B đến Δ ms sau. Đếm số từ mỗi làn chốt, theo pre_roll_ms."""
+    assert not OLD_LANE_PATH.exists(), f"{OLD_LANE_PATH} already exists: never overwrite a measurement"
+    files = sentence_files()
+    rows = []
+    for language, which_a, punct_a, which_b, punct_b in OLD_LANE_PLANS:
+        lang_a = "en" if language == "vi" else "vi"
+        for index, path in enumerate(files[language]):
+            audio = build_audio(read_wav(path))
+            for pre_roll in PRE_ROLLS_MS:
+                for delta in (300, 500, 800):
+                    open_chunk = round((LEAD_MS + delta) / CHUNK_MS)
+                    run = RealRun(pre_roll_ms=pre_roll)
+                    base_a = begin_payload_real(packs, which_a, language=lang_a, needs_punctuation=punct_a)
+                    base_b = {**begin_payload_real(packs, which_b, language=language, needs_punctuation=punct_b), "lane_id": 2}
+                    assert run.router.begin_recognition(base_a) == (200, None)
+                    assert run.router.begin_recognition(base_b) == (200, None)
+                    assert run.router.set_lane_gate({"session_id": SESSION_ID, "active_lane_id": 1}) == (200, None)
+                    try:
+                        for seq in range(len(audio) // CHUNK_SAMPLES):
+                            if seq == open_chunk:
+                                assert run.router.set_lane_gate({"session_id": SESSION_ID, "active_lane_id": 2}) == (200, None)
+                            code, body = run.router.accept_audio(chunk_payload(seq, audio[seq * CHUNK_SAMPLES:(seq + 1) * CHUNK_SAMPLES]))
+                            assert code == 200, body
+                    finally:
+                        for lane in (1, 2):
+                            assert run.router.end_recognition({"session_id": SESSION_ID, "lane_id": lane}) == (200, None)
+                    assert run.failures == []
+                    words = {lane: sum(len(f["text"].split()) for f in run.finals if f["lane_id"] == lane) for lane in (1, 2)}
+                    rows.append({"language": language, "sentence_index": index, "pre_roll_ms": pre_roll, "delta_ms_requested": delta,
+                                 "lane_a_words": words[1], "lane_b_words": words[2],
+                                 "lane_a_finals": sum(1 for f in run.finals if f["lane_id"] == 1)})
+    result = {"measured_at": datetime.now().astimezone().isoformat(timespec="seconds"), "environment": environment(), "rows": rows}
+    OLD_LANE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(OLD_LANE_PATH, "x", encoding="utf-8") as handle:
+        json.dump(result, handle, ensure_ascii=False, indent=1)
+    for r in rows:
+        print("E034-OLD", r)

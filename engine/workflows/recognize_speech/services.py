@@ -2,7 +2,7 @@
 # workflow: recognize_speech
 # clause: clause_b_engine
 # component: services
-# last_updated_by: coding-agent@2026-11-28#E033
+# last_updated_by: coding-agent@2026-11-28#E034
 # last_updated_at: 2026-11-28T12:00:00+07:00
 #
 # EXPERIENCES:
@@ -21,6 +21,16 @@
 #       Với VAD thật, is_speech_detected() thành False cùng bước với lúc front xuất hiện, nên mỗi bước xử lý
 #       lấy các đoạn hoàn tất trước rồi mới xét is_speech. VAD thật báo đang nói khoảng 0,3 s sau điểm bắt đầu
 #       và current_segment.start là điểm bắt đầu thật; max_speech_duration không cắt cứng nên cắt cưỡng bức là của workflow.
+#   - id: recognize_speech-EXP-E034
+#     content: >
+#       F1 (D19): làn đóng cổng giữ bộ đệm vòng khối nguyên tối đa pre_roll_ms (600, chọn bằng quét 0/600/800/1000 x Δ 100-1200,
+#       results/engine/e034_d19_preroll.json), chỉ luồng nền chạm tới; khi cổng mở nạp lại qua _process theo đúng thứ tự, gốc stream_ms
+#       là khối đầu của bộ đệm (không âm, không số 0). Trung vị từ mất vi/en <= 5 % cho Δ <= 600 (trước: vi 38 % ở 500). G1 full/sim4: 0 mất, 0 lẫn làn.
+#   - id: recognize_speech-EXP-E034b
+#     content: >
+#       Quyết định Orchestrator 28/11: ba test cũ của test_lanes.py ghim hành vi "làn đóng bỏ âm thanh" nên được ghim pre_roll_ms = 0
+#       (cơ chế cổng), kèm ba test đối chiếu pre_roll_ms = 600 với kỳ vọng chính xác (1800, 7200, 600 ms đệm rồi khối sau lệnh) và ba phép cắn
+#       (chạy lại với 0 thì phải khác). Test mới đặt tên *_with_pre_roll_* và test_bite_*_counterpart_*.
 #   - id: recognize_speech-EXP-004
 #     content: >
 #       Khoảng chữ tạm tính theo thời gian âm thanh (mẫu đã nhận), không theo đồng hồ tường: next_due = mẫu hiện tại +
@@ -64,7 +74,11 @@
 #       Mốc thời gian câu là ƯỚC LƯỢNG nội suy theo số ký tự trong đoạn ASR; đầu câu giữ đúng giá trị đã báo ở chữ tạm đầu tiên, không lùi trước cuối câu trước; trong _settle mốc không vượt âm thanh thật (E-016).
 #       final_emitted của câu: stream_ms = end_stream_ms, value_ms = từ từ cuối tới lúc chốt, detail 'decode_ms=<tổng giải mã ASR kể từ câu trước>;lane=<n>' (đúng định dạng bench).
 #
-# UNSOLVED_PROBLEMS: []
+# UNSOLVED_PROBLEMS:
+#   - id: recognize_speech-UNS-E034
+#     content: >
+#       Làn cũ (A) khi chuyển A->B giữa câu vẫn nhận phần đầu câu của người nói mới và chốt thành chữ sai ngôn ngữ
+#       (đo E-034: vi 2-3 từ ở Δ 500-800 ms, en 1-2 từ ở Δ 800 ms; bằng nhau ở mọi pre_roll_ms). F1 không đụng làn A. Chưa sửa.
 #
 # EVIDENCE:
 #   - claim: >
@@ -244,7 +258,7 @@ import queue
 import sys
 import threading
 import traceback
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -290,6 +304,8 @@ STAGE_COMMIT = "commit"
 PCM_DTYPE = "<i2"
 PCM_FULL_SCALE = 32768.0
 MS_PER_SECOND = 1000.0
+
+_PCM_BYTES = np.dtype(PCM_DTYPE).itemsize
 
 
 def _warn(message: str) -> None:
@@ -690,6 +706,11 @@ class _Run:
         self._gate_requested = True
         self._buffer = SampleBuffer(self._cfg.ms_to_samples(self._cfg.audio_buffer_ms))
         self._origin: int | None = None
+        # E-034 (D19, hợp đồng 2.8.0 làm rõ 28/11): bộ đệm trước của làn đóng cổng, chỉ trong bộ nhớ, chỉ luồng nền chạm tới
+        # (khối và mục cổng đã tuần tự trong hàng đợi, nên không cần khóa). Mỗi mục là khối nguyên (seq, stream_ms, pcm, arrival).
+        self._pre_roll: deque = deque()
+        self._pre_roll_samples = 0
+        self._pre_roll_cap = self._cfg.ms_to_samples(self._cfg.pre_roll_ms)
         self._open: _Open | None = None
         self._last_end_ms: int | None = None
         self._real_end: int | None = None  # chỉ khác None trong _settle: mẫu cục bộ cuối cùng của âm thanh THẬT (trước im lặng nội bộ)
@@ -766,7 +787,31 @@ class _Run:
             return
         self.gate_open = value
         if not value:
+            self._clear_pre_roll()
             self._settle()
+        else:
+            self._replay_pre_roll()
+
+    def _clear_pre_roll(self) -> None:
+        self._pre_roll.clear()
+        self._pre_roll_samples = 0
+
+    def _stash_pre_roll(self, item: tuple) -> None:
+        """Làn đóng cổng: giữ khối trong bộ đệm vòng tối đa pre_roll_ms (bỏ khối cũ nhất); không đưa vào VAD hay mô hình."""
+        if self._pre_roll_cap <= 0:
+            return
+        self._pre_roll.append(item)
+        self._pre_roll_samples += len(item[2]) // _PCM_BYTES
+        while self._pre_roll and self._pre_roll_samples > self._pre_roll_cap:
+            dropped = self._pre_roll.popleft()
+            self._pre_roll_samples -= len(dropped[2]) // _PCM_BYTES
+
+    def _replay_pre_roll(self) -> None:
+        """Cổng mở: nạp bộ đệm trước theo đúng thứ tự và stream_ms gốc, trước khối mới (gốc của làn là khối đầu của bộ đệm), rồi xóa."""
+        pending = list(self._pre_roll)
+        self._clear_pre_roll()
+        for item in pending:
+            self._process(*item)
 
     def _settle(self) -> None:
         """Làn bị tạm dừng: chốt nốt đoạn đang dở bằng im lặng nội bộ (không rơi khối, không mở đoạn mới), rồi bắt đầu lại từ đầu.
@@ -796,6 +841,7 @@ class _Run:
 
     def _process(self, seq: int, stream_ms: int, pcm: bytes, arrival: float) -> None:
         if not self.gate_open:
+            self._stash_pre_roll((seq, stream_ms, pcm, arrival))
             return
         cfg = self._cfg
         position = stream_ms * cfg.samples_per_ms
