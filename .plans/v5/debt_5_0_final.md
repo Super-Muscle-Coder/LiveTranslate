@@ -94,3 +94,11 @@ Mỗi đợt: commit và audit xong mới mở đợt sau. P-014 dựng từ HEA
 - Hợp đồng đã được làm rõ ngày 28/11, không đổi số phiên bản, không thêm kiểu hay điểm giao tiếp.
 - Phiên thực hiện: **E-034** (`.plans/engine/session044_plan.md`, wave 97b). Chạy trước P-014.
 - **L4** trong danh sách giới hạn đổi nội dung. Phần mất tiếng nói đầu câu sẽ do F1 xử lý. Phần còn lại là làn cũ vẫn chốt các từ đầu câu của người nói mới thành chữ sai ngôn ngữ. E-034 đo phần này; nếu còn, ghi là giới hạn đã biết của 5.0.0.
+
+## 6. Bổ sung 29/11 (sau P-015)
+
+| Mã | Giới hạn | Ghi vào release notes |
+|---|---|---|
+| L10 | Cài với `/DataRoot` tùy chọn rồi mở `LiveTranslate.exe` trực tiếp (không qua lối tắt) thì app dùng `%LOCALAPPDATA%\LiveTranslate` | Mở app bằng lối tắt Start Menu/Desktop |
+| L11 | Bộ đệm trước 600 ms: đổi làn muộn hơn khoảng 0,6 s sau khi người kia bắt đầu nói thì vẫn mất đầu câu | Bấm đổi làn sớm; tăng lên 1000 ms ở bản sau (cần đo lại G1) |
+| — | RAM phiên ba làn cao hơn P-012 khoảng 150 MB, chưa rõ nguyên nhân | Theo dõi ở nghiệm thu phần B |
