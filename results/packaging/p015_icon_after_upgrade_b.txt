@@ -1,0 +1,27 @@
+﻿== size 16 ref=122BA72CC83FA768
+  Setup exe hash=122BA72CC83FA768 match_logo=True
+  LiveTranslate.exe hash=122BA72CC83FA768 match_logo=True
+  engine.exe hash=122BA72CC83FA768 match_logo=True
+  unins000.exe hash=122BA72CC83FA768 match_logo=True
+  (control) old d4c3ac1 setup hash=48057C3BD15E7615 match_logo=False
+== size 32 ref=4F0F73C369FB8C25
+  Setup exe hash=4F0F73C369FB8C25 match_logo=True
+  LiveTranslate.exe hash=4F0F73C369FB8C25 match_logo=True
+  engine.exe hash=4F0F73C369FB8C25 match_logo=True
+  unins000.exe hash=4F0F73C369FB8C25 match_logo=True
+  (control) old d4c3ac1 setup hash=AEDCFA5671EF29E9 match_logo=False
+== size 48 ref=7F6777A61D2004B8
+  Setup exe hash=7F6777A61D2004B8 match_logo=True
+  LiveTranslate.exe hash=7F6777A61D2004B8 match_logo=True
+  engine.exe hash=7F6777A61D2004B8 match_logo=True
+  unins000.exe hash=7F6777A61D2004B8 match_logo=True
+  (control) old d4c3ac1 setup hash=BD2A25CA0D12C855 match_logo=False
+== size 256 ref=F82A696581C6ECE4
+  Setup exe hash=F82A696581C6ECE4 match_logo=True
+  LiveTranslate.exe hash=F82A696581C6ECE4 match_logo=True
+  engine.exe hash=F82A696581C6ECE4 match_logo=True
+  unins000.exe hash=F82A696581C6ECE4 match_logo=True
+  (control) old d4c3ac1 setup hash=24281338FF7E4153 match_logo=False
+shortcut C:\Users\A\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Live Translate - Licenses.lnk target=E:\LiveTranslate_build\p015\upgrade_b\app\THIRD_PARTY_NOTICES.txt icon=',0'
+shortcut C:\Users\A\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Live Translate.lnk target=E:\LiveTranslate_build\p015\upgrade_b\app\LiveTranslate.exe icon='E:\LiveTranslate_build\p015\upgrade_b\app\LiveTranslate.exe,0'
+UninstallDisplayIcon=E:\LiveTranslate_build\p015\upgrade_b\app\LiveTranslate.exe DisplayVersion=5.0.0

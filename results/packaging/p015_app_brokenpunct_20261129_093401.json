@@ -1,0 +1,188 @@
+{
+ "phase": "brokenpunct",
+ "engine_exe": "E:\\LiveTranslate_build\\p015\\app_smoke\\app\\engine.exe",
+ "assess_status": 200,
+ "tier": "recommended",
+ "start_status": 200,
+ "started": {
+  "session_id": "s20261129T023402-18eb",
+  "lanes": [
+   {
+    "lane_id": 1,
+    "source_lang": "vi",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": true
+   }
+  ],
+  "active_lane_id": 1,
+  "partials_enabled": true,
+  "tier": "recommended",
+  "log_path": "E:\\LiveTranslate_build\\p015\\app_smoke\\work\\data_c_punct\\logs\\s20261129T023402-18eb.jsonl",
+  "log_text": true
+ },
+ "samples": [],
+ "switches": [],
+ "stop_status": 200,
+ "summary": {
+  "session_id": "s20261129T023402-18eb",
+  "ended_reason": "source_ended",
+  "error_code": null,
+  "audio_duration_ms": 46020,
+  "final_segment_count": 10,
+  "translated_segment_count": 10,
+  "chunks_dropped": 0,
+  "log_path": "E:\\LiveTranslate_build\\p015\\app_smoke\\work\\data_c_punct\\logs\\s20261129T023402-18eb.jsonl"
+ },
+ "digest": {
+  "event_counts": {
+   "session_start": 1,
+   "pack_loaded": 2,
+   "pack_load_failed": 1,
+   "device_opened": 1,
+   "message_sent": 164,
+   "speech_start": 10,
+   "partial_emitted": 142,
+   "partial_revised": 24,
+   "speech_end": 10,
+   "final_emitted": 10,
+   "translate_done": 10,
+   "source_ended": 1,
+   "session_end": 1
+  },
+  "pack_loaded": [
+   "mt-envit5@1.1.0",
+   "asr-vi-zipformer@1.0.0"
+  ],
+  "pack_load_failed": [
+   {
+    "v": 1,
+    "wall_ms": 1795919645076,
+    "mono_ms": 134246828,
+    "session_id": "s20261129T023402-18eb",
+    "segment_id": null,
+    "stage": "pack",
+    "event": "pack_load_failed",
+    "stream_ms": null,
+    "value_ms": null,
+    "count": null,
+    "text": null,
+    "detail": "punct-horizon-small@1.0.0;attempt=1/1;InvalidProtobuf: [ONNXRuntimeError] : 7 : INVALID_PROTOBUF : Load model from E:\\LiveTranslate_build\\p015\\app_smoke\\work\\data_c_punct\\packs\\punct-horizon-small\\mod",
+    "peer_wall_ms": null,
+    "clock_offset_ms": null,
+    "client_id": null
+   }
+  ],
+  "working_set_peak_mb": null,
+  "commit_peak_mb": null,
+  "sentence_committed_samples": [],
+  "lane_switched": [],
+  "final_texts": [
+   [
+    1,
+    "decode_ms=47.0;lane=1",
+    "Nền ẩm thực của maak cũng giống như những."
+   ],
+   [
+    1,
+    null,
+    "The cuisine of maaks is similar to those."
+   ],
+   [
+    2,
+    "decode_ms=172.0;lane=1",
+    "Khu vực tương tự trong vùng địa trung hải chủ yếu bao gồm bánh mì rau củ và thịt nhất là thịt heo và dầu ô liu được sử dụng rộng rãi."
+   ],
+   [
+    2,
+    null,
+    "Similar areas in the mediterranean region mainly consisted of vegetables bread and meat especially pork and olive oil was widely used."
+   ],
+   [
+    3,
+    "decode_ms=125.0;lane=1",
+    "Cô có được kết luận này là vì nhận được rất nhiều nhận xét tích cực và lời động viên từ cả nam lẫn nữ."
+   ],
+   [
+    3,
+    null,
+    "She got this conclusion because she received a lot of positive comments and encouragement from both men and women."
+   ],
+   [
+    4,
+    "decode_ms=31.0;lane=1",
+    "Họ kêu gọi."
+   ],
+   [
+    4,
+    null,
+    "They called."
+   ],
+   [
+    5,
+    "decode_ms=63.0;lane=1",
+    "Thuốc tránh thai nên được coi là một."
+   ],
+   [
+    5,
+    null,
+    "Birth control pills should be considered one."
+   ],
+   [
+    6,
+    "decode_ms=125.0;lane=1",
+    "Nhu cầu y tế thiết yếu vì xa cách với lục địa nên các loài thú có vú không thể đến được đây."
+   ],
+   [
+    6,
+    null,
+    "The need for medical care is so great that, because of the distance from the continent, mammals can't get there."
+   ],
+   [
+    7,
+    "decode_ms=78.0;lane=1",
+    "Khiến cho rùa biển khổng lồ trở thành loài động vật ăn cỏ chính ở."
+   ],
+   [
+    7,
+    null,
+    "That makes giant sea turtles the main herbivore."
+   ],
+   [
+    8,
+    "decode_ms=31.0;lane=1",
+    "Galab."
+   ],
+   [
+    8,
+    null,
+    "Galab."
+   ],
+   [
+    9,
+    "decode_ms=125.0;lane=1",
+    "Về nguyên tắc phật giáo tây tạng rất đơn giản nó bao gồm kunda."
+   ],
+   [
+    9,
+    null,
+    "In the principle of tibetan buddhism it is very simple it includes kunda."
+   ],
+   [
+    10,
+    "decode_ms=94.0;lane=1",
+    "Pháp và con đường bao trùm tình yêu điện thoại vệ tinh nói chung không phải là sự."
+   ],
+   [
+    10,
+    null,
+    "France and the path that covers love of satellite phones in general is not the affair."
+   ]
+  ]
+ },
+ "engine_stderr_tail": [
+  "listening: http://127.0.0.1:56635/#api=http%3A%2F%2F127.0.0.1%3A56635&token=3onDIGi_gpAOcyP9V2fROQ9o27l4vcZFsdpOjogI6EI"
+ ]
+}

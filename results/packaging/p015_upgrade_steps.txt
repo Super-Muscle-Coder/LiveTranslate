@@ -1,0 +1,12 @@
+﻿09:53:25 uninstall app_smoke (default) exit=0
+09:53:55 install 401 exit=0
+09:56:09 before a exit=0
+09:56:37 install new_over exit=0
+09:59:02 after a exit=0
+09:59:04 uninstall a (default) exit=0
+09:59:39 install 593c16c exit=0
+10:01:54 before b exit=0
+10:02:19 install new_over exit=0
+10:03:21 after b exit=0
+10:03:21 case b left installed for shortcut/icon check and /KEEPDATA uninstall
+10:03:21 DONE

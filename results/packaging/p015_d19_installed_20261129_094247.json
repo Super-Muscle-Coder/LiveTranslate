@@ -1,0 +1,662 @@
+{
+ "clip_lengths_s": [
+  60.0,
+  45.8,
+  6.373875,
+  6.373875,
+  6.373875
+ ],
+ "clip_starts_s": [
+  0.0,
+  61.0,
+  107.8,
+  115.174,
+  122.548
+ ],
+ "plan": [
+  [
+   61.7,
+   2,
+   "en clip"
+  ],
+  [
+   108.5,
+   3,
+   "de clip 1"
+  ]
+ ],
+ "assess_status": 200,
+ "start_status": 200,
+ "started": {
+  "session_id": "s20261129T024032-e957",
+  "lanes": [
+   {
+    "lane_id": 1,
+    "source_lang": "vi",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": true
+   },
+   {
+    "lane_id": 2,
+    "source_lang": "en",
+    "target_langs": [
+     "vi"
+    ],
+    "pivot_used": false,
+    "ready": false
+   },
+   {
+    "lane_id": 3,
+    "source_lang": "de",
+    "target_langs": [
+     "en"
+    ],
+    "pivot_used": false,
+    "ready": false
+   }
+  ],
+  "active_lane_id": 1,
+  "partials_enabled": true,
+  "tier": "recommended",
+  "log_path": "E:\\LiveTranslate_build\\p015\\app_smoke\\work\\data_a\\logs\\s20261129T024032-e957.jsonl",
+  "log_text": true
+ },
+ "switches": [
+  {
+   "why": "en clip",
+   "target_s": 61.7,
+   "sent_s": 61.703,
+   "reply_s": 61.718,
+   "status": 200,
+   "body": {
+    "active_lane_id": 2
+   }
+  },
+  {
+   "why": "de clip 1",
+   "target_s": 108.5,
+   "sent_s": 108.5,
+   "reply_s": 108.515,
+   "status": 200,
+   "body": {
+    "active_lane_id": 3
+   }
+  }
+ ],
+ "stop_status": 200,
+ "summary": {
+  "session_id": "s20261129T024032-e957",
+  "ended_reason": "source_ended",
+  "error_code": null,
+  "audio_duration_ms": 129930,
+  "final_segment_count": 20,
+  "translated_segment_count": 20,
+  "chunks_dropped": 0,
+  "log_path": "E:\\LiveTranslate_build\\p015\\app_smoke\\work\\data_a\\logs\\s20261129T024032-e957.jsonl"
+ },
+ "events": [
+  {
+   "event": "session_start",
+   "wall_ms": 1795920032979,
+   "stream_ms": null,
+   "segment_id": null,
+   "detail": "engine_version=0.1.0;app_version=5.0.0;tier=recommended;vad=vad-silero@1.0.0;asr=asr-vi-zipformer@1.0.0,asr-en-parakeet@1.0.0,asr-de-fastconformer@1.0.0;mt=mt-envit5@1.1.0,mt-opus-de-en@1.0.0",
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920037465,
+   "stream_ms": 70,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920040537,
+   "stream_ms": 3142,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920049064,
+   "stream_ms": 11262,
+   "segment_id": 1,
+   "detail": "decode_ms=234.0;lane=1",
+   "text": "Nền ẩm thực của Maak cũng giống như những khu vực tương tự trong vùng địa Trung Hải, chủ yếu bao gồm bánh mì, rau củ và thịt, nhất là thịt heo và dầu ô liu được sử dụng rộng rãi."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920049287,
+   "stream_ms": null,
+   "segment_id": 1,
+   "detail": null,
+   "text": "The cuisine of Maak is similar to similar areas in the Mediterranean region, mainly consisting of bread, vegetables and meat, especially pork and widely used olive oil."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920049689,
+   "stream_ms": 12294,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920055987,
+   "stream_ms": 18302,
+   "segment_id": 2,
+   "detail": "decode_ms=125.0;lane=1",
+   "text": "Cô có được kết luận này là vì nhận được rất nhiều nhận xét tích cực và lời động viên từ cả nam lẫn nữ."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920056120,
+   "stream_ms": 18726,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920056131,
+   "stream_ms": null,
+   "segment_id": 2,
+   "detail": null,
+   "text": "She got this conclusion because she received a lot of positive comments and encouragement from both men and women."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920057353,
+   "stream_ms": 19942,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920060414,
+   "stream_ms": 23014,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920063838,
+   "stream_ms": 24300,
+   "segment_id": 3,
+   "detail": "decode_ms=94.0;lane=1",
+   "text": "Họ kêu gọi thuốc tránh thai nên được coi là một nhu cầu y tế thiết yếu."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920063944,
+   "stream_ms": null,
+   "segment_id": 3,
+   "detail": null,
+   "text": "They called for contraceptives to be considered an essential medical necessity."
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920066103,
+   "stream_ms": 28414,
+   "segment_id": 4,
+   "detail": "decode_ms=125.0;lane=1",
+   "text": "Vì xa cách với lục địa nên các loài thú có vú không thể đến được đây."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920066209,
+   "stream_ms": null,
+   "segment_id": 4,
+   "detail": null,
+   "text": "Because of their distance from the continent, mammals can not reach it."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920066287,
+   "stream_ms": 28902,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920070310,
+   "stream_ms": 32902,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920071352,
+   "stream_ms": 33790,
+   "segment_id": 5,
+   "detail": "decode_ms=109.0;lane=1",
+   "text": "Khiến cho rùa biển khổng lồ trở thành loài động vật ăn cỏ chính ở Galab."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920071460,
+   "stream_ms": null,
+   "segment_id": 5,
+   "detail": null,
+   "text": "That makes giant sea turtles the main herbivore in Galab."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920071672,
+   "stream_ms": 34278,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920076008,
+   "stream_ms": 37374,
+   "segment_id": 6,
+   "detail": "decode_ms=0.0;lane=1",
+   "text": "Về nguyên tắc, Phật giáo Tây Tạng rất đơn giản."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920076094,
+   "stream_ms": null,
+   "segment_id": 6,
+   "detail": null,
+   "text": "In principle, Tibetan Buddhism is very simple."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920078099,
+   "stream_ms": 40710,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920082734,
+   "stream_ms": 42508,
+   "segment_id": 7,
+   "detail": "decode_ms=125.0;lane=1",
+   "text": "Nó bao gồm Kunda hiến pháp và con đường trùm tình yêu."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920082832,
+   "stream_ms": null,
+   "segment_id": 7,
+   "detail": null,
+   "text": "It includes the Kunda constitution and the road of love."
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920084068,
+   "stream_ms": 46334,
+   "segment_id": 8,
+   "detail": "decode_ms=125.0;lane=1",
+   "text": "Điện thoại vệ tinh nói chung không phải là sự thay thế cho điện thoại di động."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920084156,
+   "stream_ms": null,
+   "segment_id": 8,
+   "detail": null,
+   "text": "Satellite phones are generally not a replacement for mobile phones."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920084231,
+   "stream_ms": 46822,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920088423,
+   "stream_ms": 50814,
+   "segment_id": 9,
+   "detail": "decode_ms=93.0;lane=1",
+   "text": "Vì bạn phải ở ngoài trời và có tầm nhìn thông thoáng đến vệ tinh thì mới sử dụng được."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920088552,
+   "stream_ms": null,
+   "segment_id": 9,
+   "detail": null,
+   "text": "You'll need to be outside and have clear views of the satellite to use it."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920089081,
+   "stream_ms": 51686,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920090499,
+   "stream_ms": 53094,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920091608,
+   "stream_ms": 54214,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920093219,
+   "stream_ms": 55846,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920096161,
+   "stream_ms": 58758,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920097127,
+   "stream_ms": 59718,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920098409,
+   "stream_ms": 61030,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "lane_switched",
+   "wall_ms": 1795920098798,
+   "stream_ms": null,
+   "segment_id": null,
+   "detail": "from=1;to=2",
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920098803,
+   "stream_ms": 61242,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920098857,
+   "stream_ms": 61740,
+   "segment_id": 10,
+   "detail": "decode_ms=221.0;lane=1",
+   "text": "Sau đó, Sinh giữ vai trò chính khi hát các bài hát Bahan ở Nhật em bớt ên li"
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920098988,
+   "stream_ms": null,
+   "segment_id": 10,
+   "detail": null,
+   "text": "Then, he played the main role in singing the Bahan songs in Japan."
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920106027,
+   "stream_ms": 65690,
+   "segment_id": 11,
+   "detail": "decode_ms=0.0;lane=2",
+   "text": "Eventually, wooden wheels were replaced by iron wheels."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920106151,
+   "stream_ms": null,
+   "segment_id": 11,
+   "detail": null,
+   "text": "Cuối cùng, bánh xe bằng gỗ đã được thay thế bằng bánh xe sắt."
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920109322,
+   "stream_ms": 69490,
+   "segment_id": 12,
+   "detail": "decode_ms=1094.0;lane=2",
+   "text": "In 1767, the first full iron rails were introduced."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920109327,
+   "stream_ms": 70458,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920109459,
+   "stream_ms": null,
+   "segment_id": 12,
+   "detail": null,
+   "text": "Năm 1767, đường ray sắt đầy đủ đầu tiên được giới thiệu."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920112368,
+   "stream_ms": 74842,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920119811,
+   "stream_ms": 79545,
+   "segment_id": 13,
+   "detail": "decode_ms=515.0;lane=2",
+   "text": "Marion and Fairmont presents the most challenging driving conditions on the Papua Buffalo Pittsburgh highway, passing frequently through isolated backwoods terrain."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920120071,
+   "stream_ms": null,
+   "segment_id": 13,
+   "detail": null,
+   "text": "Marion và Fairmont thể hiện điều kiện lái xe khó khăn nhất trên đường cao tốc Papua Buffalo Pittsburgh, đi qua thường xuyên qua địa hình rừng cây bị cô lập."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920121998,
+   "stream_ms": 83546,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920132071,
+   "stream_ms": 92400,
+   "segment_id": 14,
+   "detail": "decode_ms=2203.0;lane=2",
+   "text": "With half an hour to stroll about the intriguing village, Major Can cuisine like that of similar zones in Mediterranean is based on bread, vegetables and meat, specifically pork and uses olive oil throughout."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920132163,
+   "stream_ms": 92922,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920132434,
+   "stream_ms": null,
+   "segment_id": 14,
+   "detail": null,
+   "text": "Với nửa giờ đi dạo quanh ngôi làng hấp dẫn, ẩm thực Major Can giống như các khu vực tương tự ở Địa Trung Hải dựa trên bánh mì, rau và thịt, đặc biệt là thịt lợn và sử dụng dầu ô liu xuyên suốt."
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920142373,
+   "stream_ms": 101710,
+   "segment_id": 15,
+   "detail": "decode_ms=1110.0;lane=2",
+   "text": "It warns no one can guarantee that any course of action in Iraq at this point will stop sectarian warfare, growing violence, or a slide toward chaos."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920142679,
+   "stream_ms": null,
+   "segment_id": 15,
+   "detail": null,
+   "text": "Nó cảnh báo rằng không ai có thể đảm bảo rằng bất kỳ tiến trình hành động nào ở Iraq vào thời điểm này sẽ ngăn chặn chiến tranh bè phái, bạo lực gia tăng, hoặc trượt tới hỗn loạn."
+  },
+  {
+   "event": "lane_switched",
+   "wall_ms": 1795920145599,
+   "stream_ms": null,
+   "segment_id": null,
+   "detail": "from=2;to=3",
+   "text": null
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920145603,
+   "stream_ms": 108106,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920145717,
+   "stream_ms": 106866,
+   "segment_id": 16,
+   "detail": "decode_ms=719.0;lane=2",
+   "text": "This became common practice, but the iron caused more wear on the wooden wheels of wagons."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920145720,
+   "stream_ms": 107898,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920145889,
+   "stream_ms": null,
+   "segment_id": 16,
+   "detail": null,
+   "text": "Điều này đã trở thành thông lệ, nhưng sắt đã gây ra nhiều hao mòn trên bánh xe gỗ của xe."
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920146077,
+   "stream_ms": 108540,
+   "segment_id": 17,
+   "detail": "decode_ms=125.0;lane=2",
+   "text": "Ben Mangluka"
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920146188,
+   "stream_ms": null,
+   "segment_id": 17,
+   "detail": null,
+   "text": "Bén ManglukaName"
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920151802,
+   "stream_ms": 113922,
+   "segment_id": 18,
+   "detail": "decode_ms=187.0;lane=3",
+   "text": "Glück hat, kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920151840,
+   "stream_ms": null,
+   "segment_id": 18,
+   "detail": null,
+   "text": "Fortunately, a single imagination can completely transform a million realities."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920152652,
+   "stream_ms": 115274,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920159005,
+   "stream_ms": 121282,
+   "segment_id": 19,
+   "detail": "decode_ms=204.0;lane=3",
+   "text": "Wenn man Glück hat, kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920159055,
+   "stream_ms": null,
+   "segment_id": 19,
+   "detail": null,
+   "text": "If you're lucky, a single imagination can completely transform a million realities."
+  },
+  {
+   "event": "speech_start",
+   "wall_ms": 1795920160031,
+   "stream_ms": 122634,
+   "segment_id": null,
+   "detail": null,
+   "text": null
+  },
+  {
+   "event": "final_emitted",
+   "wall_ms": 1795920166449,
+   "stream_ms": 128674,
+   "segment_id": 20,
+   "detail": "decode_ms=218.0;lane=3",
+   "text": "Wenn man Glück hat, kann eine einzelne Phantasie eine Million Realitäten völlig verwandeln."
+  },
+  {
+   "event": "translate_done",
+   "wall_ms": 1795920166497,
+   "stream_ms": null,
+   "segment_id": 20,
+   "detail": null,
+   "text": "If you're lucky, a single imagination can completely transform a million realities."
+  }
+ ]
+}

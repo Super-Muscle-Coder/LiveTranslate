@@ -1,0 +1,308 @@
+﻿py : test_extra_dlls_in_folder_do_not_matter (test_build_guard.ChooseVcFolder.test_extra_dlls_in_folder_do_not_matter) 
+... ok
+At line:1 char:336
++ ... t=Get-Date; py -3.11 -m unittest discover -s packaging\tests -v *> re ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_extra_dlls..._matter) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_folder_missing_a_dll_is_skipped_even_if_newer 
+(test_build_guard.ChooseVcFolder.test_folder_missing_a_dll_is_skipped_even_if_newer) ... ok
+test_folder_with_mixed_versions_is_skipped 
+(test_build_guard.ChooseVcFolder.test_folder_with_mixed_versions_is_skipped) ... ok
+test_none_when_no_candidates (test_build_guard.ChooseVcFolder.test_none_when_no_candidates) ... ok
+test_picks_newest_complete_uniform_folder (test_build_guard.ChooseVcFolder.test_picks_newest_complete_uniform_folder) 
+... ok
+test_unknown_version_folder_is_skipped (test_build_guard.ChooseVcFolder.test_unknown_version_folder_is_skipped) ... ok
+test_append_only_keeps_old_bytes (test_build_guard.IndexFile.test_append_only_keeps_old_bytes) ... ok
+test_bad_lines_are_reported_not_fatal (test_build_guard.IndexFile.test_bad_lines_are_reported_not_fatal) ... ok
+test_missing_index_is_empty (test_build_guard.IndexFile.test_missing_index_is_empty) ... ok
+test_survives_missing_trailing_newline_without_touching_old_line 
+(test_build_guard.IndexFile.test_survives_missing_trailing_newline_without_touching_old_line) ... ok
+test_matching (test_build_guard.NodeModules.test_matching) ... ok
+test_no_node_modules (test_build_guard.NodeModules.test_no_node_modules) ... ok
+test_package_not_installed (test_build_guard.NodeModules.test_package_not_installed) ... ok
+test_version_differs (test_build_guard.NodeModules.test_version_differs) ... ok
+test_accepts_empty_existing_folder (test_build_guard.OutDirRefusals.test_accepts_empty_existing_folder) ... ok
+test_accepts_new_folder (test_build_guard.OutDirRefusals.test_accepts_new_folder) ... ok
+test_accepts_nonempty_with_marker (test_build_guard.OutDirRefusals.test_accepts_nonempty_with_marker) ... ok
+test_dotdot_is_resolved (test_build_guard.OutDirRefusals.test_dotdot_is_resolved) ... ok
+test_marker_is_written_once (test_build_guard.OutDirRefusals.test_marker_is_written_once) ... ok
+test_refuses_a_file (test_build_guard.OutDirRefusals.test_refuses_a_file) ... ok
+test_refuses_drive_root (test_build_guard.OutDirRefusals.test_refuses_drive_root) ... ok
+test_refuses_folder_containing_git (test_build_guard.OutDirRefusals.test_refuses_folder_containing_git) ... ok
+test_refuses_home (test_build_guard.OutDirRefusals.test_refuses_home) ... ok
+test_refuses_inside_repo (test_build_guard.OutDirRefusals.test_refuses_inside_repo) ... ok
+test_refuses_nonempty_with_forged_marker (test_build_guard.OutDirRefusals.test_refuses_nonempty_with_forged_marker) 
+... ok
+test_refuses_nonempty_without_marker (test_build_guard.OutDirRefusals.test_refuses_nonempty_without_marker) ... ok
+test_refuses_parent_of_home (test_build_guard.OutDirRefusals.test_refuses_parent_of_home) ... ok
+test_refuses_parent_of_repo (test_build_guard.OutDirRefusals.test_refuses_parent_of_repo) ... ok
+test_refuses_repo (test_build_guard.OutDirRefusals.test_refuses_repo) ... ok
+test_clean_removes_only_known_folders (test_build_guard.SafeRemove.test_clean_removes_only_known_folders) ... ok
+test_dry_run_deletes_nothing (test_build_guard.SafeRemove.test_dry_run_deletes_nothing) ... ok
+test_missing_target_is_not_an_error (test_build_guard.SafeRemove.test_missing_target_is_not_an_error) ... ok
+test_refuses_dotdot_escape (test_build_guard.SafeRemove.test_refuses_dotdot_escape) ... ok
+test_refuses_junction_to_another_folder_inside_out 
+(test_build_guard.SafeRemove.test_refuses_junction_to_another_folder_inside_out) ... ok
+test_refuses_junction_to_outside (test_build_guard.SafeRemove.test_refuses_junction_to_outside) ... ok
+test_refuses_outside_path (test_build_guard.SafeRemove.test_refuses_outside_path) ... ok
+test_refuses_sibling_with_same_prefix (test_build_guard.SafeRemove.test_refuses_sibling_with_same_prefix) ... ok
+test_refuses_the_build_folder_itself (test_build_guard.SafeRemove.test_refuses_the_build_folder_itself) ... ok
+test_refuses_unknown_subfolder (test_build_guard.SafeRemove.test_refuses_unknown_subfolder) ... ok
+test_refuses_when_build_folder_has_no_marker 
+(test_build_guard.SafeRemove.test_refuses_when_build_folder_has_no_marker) ... ok
+test_refuses_zip_and_index_and_marker (test_build_guard.SafeRemove.test_refuses_zip_and_index_and_marker) ... ok
+test_removes_known_subfolder (test_build_guard.SafeRemove.test_removes_known_subfolder) ... ok
+test_removes_nested_path_under_known_folder (test_build_guard.SafeRemove.test_removes_nested_path_under_known_folder) 
+... ok
+test_audit_case_both_rules_fire (test_build_guard.VcConsistency.test_audit_case_both_rules_fire) ... ok
+test_empty_is_refused (test_build_guard.VcConsistency.test_empty_is_refused) ... ok
+test_mixed_folders_same_version_is_refused (test_build_guard.VcConsistency.test_mixed_folders_same_version_is_refused) 
+... ok
+test_mixed_versions_same_folder_is_refused (test_build_guard.VcConsistency.test_mixed_versions_same_folder_is_refused) 
+... ok
+test_same_numbers_different_build_tail_is_one_version 
+(test_build_guard.VcConsistency.test_same_numbers_different_build_tail_is_one_version) ... ok
+test_uniform_set_passes (test_build_guard.VcConsistency.test_uniform_set_passes) ... ok
+test_unknown_version_or_source_is_refused_not_guessed 
+(test_build_guard.VcConsistency.test_unknown_version_or_source_is_refused_not_guessed) ... ok
+test_version_ordering_is_numeric_not_text (test_build_guard.VcConsistency.test_version_ordering_is_numeric_not_text) 
+... ok
+test_bad_toc_is_an_error (test_build_guard.VcProvenance.test_bad_toc_is_an_error) ... ok
+test_dotdot_trick_is_refused (test_build_guard.VcProvenance.test_dotdot_trick_is_refused) ... ok
+test_lookalike_folder_is_refused (test_build_guard.VcProvenance.test_lookalike_folder_is_refused) ... ok
+test_matching_is_case_insensitive (test_build_guard.VcProvenance.test_matching_is_case_insensitive) ... ok
+test_other_path_is_refused (test_build_guard.VcProvenance.test_other_path_is_refused) ... ok
+test_parses_real_toc_sample (test_build_guard.VcProvenance.test_parses_real_toc_sample) ... ok
+test_python_dlls_folder_is_allowed (test_build_guard.VcProvenance.test_python_dlls_folder_is_allowed) ... ok
+test_real_sample_passes (test_build_guard.VcProvenance.test_real_sample_passes) ... ok
+test_unknown_source_is_refused_not_guessed (test_build_guard.VcProvenance.test_unknown_source_is_refused_not_guessed) 
+... ok
+test_vc_name_detection (test_build_guard.VcProvenance.test_vc_name_detection) ... ok
+test_visual_studio_insiders_is_refused (test_build_guard.VcProvenance.test_visual_studio_insiders_is_refused) ... ok
+test_is_excluded (test_build_portable.HeadStaging.test_is_excluded) ... ok
+test_stage_from_head_excludes_tests_and_dev_files 
+(test_build_portable.HeadStaging.test_stage_from_head_excludes_tests_and_dev_files) ... ok
+test_dangerous_out_is_refused_before_anything_is_touched 
+(test_build_portable.MainRefusals.test_dangerous_out_is_refused_before_anything_is_touched) ... ok
+test_dry_run_clean_does_not_create_the_folder 
+(test_build_portable.MainRefusals.test_dry_run_clean_does_not_create_the_folder) ... ok
+test_dry_run_clean_lists_and_does_not_delete 
+(test_build_portable.MainRefusals.test_dry_run_clean_lists_and_does_not_delete) ... ok
+test_path_has_only_three_entries (test_build_portable.MinimalPath.test_path_has_only_three_entries) ... ok
+test_never_reuses_an_existing_zip (test_build_portable.ZipName.test_never_reuses_an_existing_zip) ... ok
+test_build_installer_points_at_the_same_file (test_icon.IconRules.test_build_installer_points_at_the_same_file) ... ok
+test_build_installer_stops_when_icon_is_missing (test_icon.IconRules.test_build_installer_stops_when_icon_is_missing) 
+... ok
+test_icon_file_is_a_valid_ico_with_expected_sizes 
+(test_icon.IconRules.test_icon_file_is_a_valid_ico_with_expected_sizes) ... ok
+test_iss_declares_setup_and_uninstall_icon (test_icon.IconRules.test_iss_declares_setup_and_uninstall_icon) ... ok
+test_spec_sets_icon_on_both_executables (test_icon.IconRules.test_spec_sets_icon_on_both_executables) ... ok
+test_contains_pack_list_and_files_without_compression 
+(test_installer_logic.GeneratedIncTests.test_contains_pack_list_and_files_without_compression) ... ok
+test_no_bootstrapper_line_when_none (test_installer_logic.GeneratedIncTests.test_no_bootstrapper_line_when_none) ... ok
+test_quote_in_path_is_refused (test_installer_logic.GeneratedIncTests.test_quote_in_path_is_refused) ... ok
+test_space_need_rounds_up_and_adds_headroom 
+(test_installer_logic.GeneratedIncTests.test_space_need_rounds_up_and_adds_headroom) ... ok
+test_drift_is_listed_only_for_same_file (test_installer_logic.HashDriftTests.test_drift_is_listed_only_for_same_file) 
+... ok
+test_previous_hashes_come_from_last_installer_record 
+(test_installer_logic.HashDriftTests.test_previous_hashes_come_from_last_installer_record) ... ok
+test_real_file_version_wins (test_installer_logic.IsccVersion.test_real_file_version_wins) ... ok
+test_unrecognised_first_line_gives_none_but_keeps_line 
+(test_installer_logic.IsccVersion.test_unrecognised_first_line_gives_none_but_keeps_line) ... ok
+test_version_from_first_line_of_help (test_installer_logic.IsccVersion.test_version_from_first_line_of_help) ... ok
+test_zero_file_version_is_not_reported (test_installer_logic.IsccVersion.test_zero_file_version_is_not_reported) ... ok
+test_adds_desktop_mode_when_missing (test_installer_logic.LauncherTests.test_adds_desktop_mode_when_missing) ... ok
+test_keeps_explicit_mode (test_installer_logic.LauncherTests.test_keeps_explicit_mode) ... ok
+test_guard_detects_vietnamese (test_installer_logic.NoticesEnglishTests.test_guard_detects_vietnamese) ... ok
+test_rendered_notices_have_no_vietnamese 
+(test_installer_logic.NoticesEnglishTests.test_rendered_notices_have_no_vietnamese) ... ok
+test_license_text_is_verbatim_and_unknown_is_marked 
+(test_installer_logic.NoticesTests.test_license_text_is_verbatim_and_unknown_is_marked) ... ok
+test_pack_without_license_text_is_reported 
+(test_installer_logic.NoticesTests.test_pack_without_license_text_is_reported) ... ok
+test_installer_name_flags_dirty_and_never_overwrites 
+(test_installer_logic.ReleaseAndNameTests.test_installer_name_flags_dirty_and_never_overwrites) ... ok
+test_release_accepts_clean_worktree_and_non_release_accepts_all 
+(test_installer_logic.ReleaseAndNameTests.test_release_accepts_clean_worktree_and_non_release_accepts_all) ... ok
+test_release_refuses_dirty_tree (test_installer_logic.ReleaseAndNameTests.test_release_refuses_dirty_tree) ... ok
+test_release_refuses_head_mode (test_installer_logic.ReleaseAndNameTests.test_release_refuses_head_mode) ... ok
+test_config_drives_the_check_and_missing_keys_are_refused 
+(test_installer_logic.ScanPacksTests.test_config_drives_the_check_and_missing_keys_are_refused) ... ok
+test_corrupt_zip_is_refused (test_installer_logic.ScanPacksTests.test_corrupt_zip_is_refused) ... ok
+test_empty_or_missing_folder_is_refused (test_installer_logic.ScanPacksTests.test_empty_or_missing_folder_is_refused) 
+... ok
+test_file_name_must_match_manifest (test_installer_logic.ScanPacksTests.test_file_name_must_match_manifest) ... ok
+test_folder_name_must_match_manifest (test_installer_logic.ScanPacksTests.test_folder_name_must_match_manifest) ... ok
+test_full_set_is_accepted_and_hashed (test_installer_logic.ScanPacksTests.test_full_set_is_accepted_and_hashed) ... ok
+test_missing_asr_de_is_refused (test_installer_logic.ScanPacksTests.test_missing_asr_de_is_refused)
+P-009: de is a required language, read from pack_set.toml (bite: remove 'de' from the toml and this goes red). ... ok
+test_missing_asr_language_is_refused (test_installer_logic.ScanPacksTests.test_missing_asr_language_is_refused) ... ok
+test_missing_asr_ru_is_refused (test_installer_logic.ScanPacksTests.test_missing_asr_ru_is_refused) ... ok
+test_missing_de_mt_route_is_refused (test_installer_logic.ScanPacksTests.test_missing_de_mt_route_is_refused) ... ok
+test_missing_license_file_gives_none_not_a_guess 
+(test_installer_logic.ScanPacksTests.test_missing_license_file_gives_none_not_a_guess) ... ok
+test_missing_ru_to_en_is_refused (test_installer_logic.ScanPacksTests.test_missing_ru_to_en_is_refused) ... ok
+test_missing_translation_direction_is_refused 
+(test_installer_logic.ScanPacksTests.test_missing_translation_direction_is_refused) ... ok
+test_missing_vad_is_refused (test_installer_logic.ScanPacksTests.test_missing_vad_is_refused) ... ok
+test_punct_pack_is_optional_but_validated_when_present 
+(test_installer_logic.ScanPacksTests.test_punct_pack_is_optional_but_validated_when_present) ... ok
+test_punct_pack_without_languages_is_refused 
+(test_installer_logic.ScanPacksTests.test_punct_pack_without_languages_is_refused) ... ok
+test_required_languages_come_from_the_shipped_config_and_include_de 
+(test_installer_logic.ScanPacksTests.test_required_languages_come_from_the_shipped_config_and_include_de) ... ok
+test_same_pack_id_twice_is_refused (test_installer_logic.ScanPacksTests.test_same_pack_id_twice_is_refused) ... ok
+test_two_versions_of_asr_en_are_refused (test_installer_logic.ScanPacksTests.test_two_versions_of_asr_en_are_refused) 
+... ok
+test_vi_ru_is_reachable_through_english_only 
+(test_installer_logic.ScanPacksTests.test_vi_ru_is_reachable_through_english_only) ... ok
+test_a2_nonempty_with_settings_json_and_no_marker_is_refused 
+(test_iss_data_root.IssDataRootRules.test_a2_nonempty_with_settings_json_and_no_marker_is_refused) ... ok
+test_a3_nonempty_stray_file_and_no_marker_is_refused 
+(test_iss_data_root.IssDataRootRules.test_a3_nonempty_stray_file_and_no_marker_is_refused) ... ok
+test_a_nonempty_with_packs_and_no_marker_is_refused_and_untouched 
+(test_iss_data_root.IssDataRootRules.test_a_nonempty_with_packs_and_no_marker_is_refused_and_untouched) ... ok
+test_b2_old_marker_without_flag_line_is_treated_as_preexisting 
+(test_iss_data_root.IssDataRootRules.test_b2_old_marker_without_flag_line_is_treated_as_preexisting) ... ok
+test_b3_unknown_flag_value_is_treated_as_preexisting 
+(test_iss_data_root.IssDataRootRules.test_b3_unknown_flag_value_is_treated_as_preexisting) ... ok
+test_b_preexisting_data_with_flag_0_survives_silent_uninstall_byte_for_byte 
+(test_iss_data_root.IssDataRootRules.test_b_preexisting_data_with_flag_0_survives_silent_uninstall_byte_for_byte) ... 
+ok
+test_c2_empty_existing_folder_counts_as_created_by_installer 
+(test_iss_data_root.IssDataRootRules.test_c2_empty_existing_folder_counts_as_created_by_installer) ... ok
+test_c3_upgrade_over_does_not_change_the_flag 
+(test_iss_data_root.IssDataRootRules.test_c3_upgrade_over_does_not_change_the_flag) ... ok
+test_c_installer_created_folder_is_removed_by_silent_uninstall 
+(test_iss_data_root.IssDataRootRules.test_c_installer_created_folder_is_removed_by_silent_uninstall) ... ok
+test_keepdata_switch_keeps_even_installer_created_data 
+(test_iss_data_root.IssDataRootRules.test_keepdata_switch_keeps_even_installer_created_data) ... ok
+test_no_marker_means_no_delete (test_iss_data_root.IssDataRootRules.test_no_marker_means_no_delete) ... ok
+test_unsafe_roots_are_refused (test_iss_data_root.IssDataRootRules.test_unsafe_roots_are_refused) ... ok
+test_guard_detects_pasted_vietnamese (test_iss_data_root.IssEnglishRules.test_guard_detects_pasted_vietnamese) ... ok
+test_install_delete_removes_exactly_the_old_license_shortcut 
+(test_iss_data_root.IssEnglishRules.test_install_delete_removes_exactly_the_old_license_shortcut) ... ok
+test_license_shortcut_is_english (test_iss_data_root.IssEnglishRules.test_license_shortcut_is_english) ... ok
+test_messages_and_custom_messages_have_no_vietnamese 
+(test_iss_data_root.IssEnglishRules.test_messages_and_custom_messages_have_no_vietnamese) ... ok
+test_marker_value_comes_from_startup_computation 
+(test_iss_data_root.IssSourceRules.test_marker_value_comes_from_startup_computation) ... ok
+test_preexisting_prompt_defaults_to_no (test_iss_data_root.IssSourceRules.test_preexisting_prompt_defaults_to_no) ... 
+ok
+test_copies_never_overwrites_and_records_sums (test_p009.AssemblePacks.test_copies_never_overwrites_and_records_sums) 
+... STOP: C:\Users\A\AppData\Local\Temp\tmp3r3y9nh_\l.txt exists; not overwriting a log
+ok
+test_different_existing_file_stops_the_copy (test_p009.AssemblePacks.test_different_existing_file_stops_the_copy) ... 
+ok
+test_incomplete_set_is_refused (test_p009.AssemblePacks.test_incomplete_set_is_refused) ... STOP: pack set incomplete: 
+no 'asr' pack for language 'de'
+ok
+test_each_required_file_is_required (test_p009.EngineTreeCheck.test_each_required_file_is_required) ... ok
+test_good_tree_is_clean (test_p009.EngineTreeCheck.test_good_tree_is_clean) ... ok
+test_nodeps_requirement_is_named_and_present (test_p009.EngineTreeCheck.test_nodeps_requirement_is_named_and_present) 
+... ok
+test_three_onnxruntime_dlls_are_refused (test_p009.EngineTreeCheck.test_three_onnxruntime_dlls_are_refused) ... ok
+test_torch_and_huggingface_hub_are_refused (test_p009.EngineTreeCheck.test_torch_and_huggingface_hub_are_refused) ... 
+ok
+bb7d0009fe93e945f6ed2392e264e19a03440c07f501cc460063beb4181c5b3d  asr-de-fastconformer-1.0.0.zip  2061 B  kind=asr langs=['de']  license=Example-1.0
+e5da392aaa7c06f724f282780daa2d3a2fdbf193549191b5af6247a0636c3911  asr-en-parakeet-1.0.0.zip  2026 B  kind=asr langs=['en']  license=Example-1.0
+9ecc4f5c0a5051e3908bb5f6a6eb6340fc1a716d00f66f5b29eaa856e8c10dc4  asr-ru-vosk-1.0.0.zip  1998 B  kind=asr langs=['ru']  license=Example-1.0
+12df5f485e046212717c0411dbd3958daabbe67c06e7b6bcebdc9449486696e5  asr-vi-zipformer-1.0.0.zip  2036 B  kind=asr langs=['vi']  license=Example-1.0
+8e10a35a6bece1092168662e12b488625c7785bdddcda0deb258bdbb75745557  mt-envit5-1.0.0.zip  2075 B  kind=mt langs=['en', 'vi']  license=Example-1.0
+f3eb2b84ac900b22c14788de240c74a4f18c917135aea894004a66fc12c7fc7d  mt-opus-de-en-1.0.0.zip  2059 B  kind=mt langs=['de', 'en']  license=Example-1.0
+b7758649c82371ae2d6a7b4347b4734ff4d0d0cd30224a118bcb08f27183524e  mt-opus-en-de-1.0.0.zip  2059 B  kind=mt langs=['en', 'de']  license=Example-1.0
+e979c4c5ea313cc9ffc3eb9d88fd335ff6783fa362370713fcade36b41cb125e  mt-opus-en-ru-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+0185c4878fcab530607afddc00b8b42e7f07d7bb385606d80f007718fff7f647  mt-opus-ru-en-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+da3790fb2d7249a903023df983694b49d7c6c2adf56bfb113e50644f4070e3c1  punct-horizon-small-1.0.0.zip  2074 B  kind=punct langs=['vi', 'en', 'ru', 'de']  license=Example-1.0
+60c393876e85a060df5d75121b1d27f863cb140abbea2bbe3ef12a2e5fc1162d  vad-silero-1.0.0.zip  1987 B  kind=vad langs=[]  license=Example-1.0
+OK: 11 packs in C:\Users\A\AppData\Local\Temp\tmp3r3y9nh_\dest
+bb7d0009fe93e945f6ed2392e264e19a03440c07f501cc460063beb4181c5b3d  asr-de-fastconformer-1.0.0.zip  2061 B  kind=asr langs=['de']  license=Example-1.0
+e5da392aaa7c06f724f282780daa2d3a2fdbf193549191b5af6247a0636c3911  asr-en-parakeet-1.0.0.zip  2026 B  kind=asr langs=['en']  license=Example-1.0
+9ecc4f5c0a5051e3908bb5f6a6eb6340fc1a716d00f66f5b29eaa856e8c10dc4  asr-ru-vosk-1.0.0.zip  1998 B  kind=asr langs=['ru']  license=Example-1.0
+12df5f485e046212717c0411dbd3958daabbe67c06e7b6bcebdc9449486696e5  asr-vi-zipformer-1.0.0.zip  2036 B  kind=asr langs=['vi']  license=Example-1.0
+8e10a35a6bece1092168662e12b488625c7785bdddcda0deb258bdbb75745557  mt-envit5-1.0.0.zip  2075 B  kind=mt langs=['en', 'vi']  license=Example-1.0
+f3eb2b84ac900b22c14788de240c74a4f18c917135aea894004a66fc12c7fc7d  mt-opus-de-en-1.0.0.zip  2059 B  kind=mt langs=['de', 'en']  license=Example-1.0
+b7758649c82371ae2d6a7b4347b4734ff4d0d0cd30224a118bcb08f27183524e  mt-opus-en-de-1.0.0.zip  2059 B  kind=mt langs=['en', 'de']  license=Example-1.0
+e979c4c5ea313cc9ffc3eb9d88fd335ff6783fa362370713fcade36b41cb125e  mt-opus-en-ru-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+0185c4878fcab530607afddc00b8b42e7f07d7bb385606d80f007718fff7f647  mt-opus-ru-en-1.0.0.zip  2059 B  kind=mt langs=['en', 'ru']  license=Example-1.0
+da3790fb2d7249a903023df983694b49d7c6c2adf56bfb113e50644f4070e3c1  punct-horizon-small-1.0.0.zip  2074 B  kind=punct langs=['vi', 'en', 'ru', 'de']  license=Example-1.0
+60c393876e85a060df5d75121b1d27f863cb140abbea2bbe3ef12a2e5fc1162d  vad-silero-1.0.0.zip  1987 B  kind=vad langs=[]  license=Example-1.0
+OK: 11 packs in C:\Users\A\AppData\Local\Temp\tmp3r3y9nh_\dest
+[2/8] build venv + pip install (system pip -> venv, no --trusted-host)
+test_venv_installs_nodeps_after_requirements (test_p009.EngineTreeCheck.test_venv_installs_nodeps_after_requirements) 
+... ok
+test_added_removed_changed (test_p009.NoticesDiff.test_added_removed_changed) ... ok
+test_release_always_runs_ci_then_build (test_p009.PlanUiBuild.test_release_always_runs_ci_then_build) ... ok
+test_trial_keeps_the_old_shortcuts (test_p009.PlanUiBuild.test_trial_keeps_the_old_shortcuts) ... ok
+test_no_hard_coded_pack_names (test_p009.SmokeExpectedPacks.test_no_hard_coded_pack_names) ... ok
+test_pack_list_comes_from_the_installer_build_info 
+(test_p009.SmokeExpectedPacks.test_pack_list_comes_from_the_installer_build_info) ... ok
+test_running_setup_process_stops_the_smoke_before_touching_anything 
+(test_p009.SmokeExpectedPacks.test_running_setup_process_stops_the_smoke_before_touching_anything)
+N4 guard: an Inno second-stage Setup still running (overlapping install) must stop the smoke before it creates any 
+folder. ... ok
+[3/8] ui: ui/dist (--release: always npm ci + npm run build; otherwise build only when dist is missing or older than the sources)
+      npm ci + npm run build (release: forced; node_modules matches); node 1.0.0, npm 1.0.0; ui/dist 1 files, tree sha256 366d35cbe178103e
+test_release_rebuilds_even_when_dist_is_newer (test_p009.StepUiRelease.test_release_rebuilds_even_when_dist_is_newer) 
+... ok
+test_release_with_reuse_ui_dist_is_refused (test_p009.StepUiRelease.test_release_with_reuse_ui_dist_is_refused) ... ok
+[3/8] ui: ui/dist (--release: always npm ci + npm run build; otherwise build only when dist is missing or older than the sources)
+      reused existing ui/dist (newer than sources); node 1.0.0, npm 1.0.0; ui/dist 1 files, tree sha256 bca19a2e8b111b12
+test_trial_reuses_a_fresh_dist (test_p009.StepUiRelease.test_trial_reuses_a_fresh_dist) ... ok
+test_bad_prefix_rejected (test_p013.SmokePrefix.test_bad_prefix_rejected) ... ok
+test_custom_prefix_gives_new_name (test_p013.SmokePrefix.test_custom_prefix_gives_new_name) ... ok
+test_default_keeps_old_file_name (test_p013.SmokePrefix.test_default_keeps_old_file_name) ... ok
+test_save_uses_prefix_and_default (test_p013.SmokePrefix.test_save_uses_prefix_and_default) ... ok
+test_default_and_custom (test_p013.UpgradePrefix.test_default_and_custom) ... ok
+test_both_app_shortcuts_have_explicit_icon_and_license_shortcut_does_not 
+(test_p014.ShortcutIcons.test_both_app_shortcuts_have_explicit_icon_and_license_shortcut_does_not) ... ok
+test_bite_dropping_de_removes_german (test_p014.WelcomeText.test_bite_dropping_de_removes_german) ... ok
+test_current_release_set_names_all_four_languages 
+(test_p014.WelcomeText.test_current_release_set_names_all_four_languages) ... ok
+test_duplicate_click_next_sentence_is_gone (test_p014.WelcomeText.test_duplicate_click_next_sentence_is_gone) ... ok
+test_generated_inc_carries_the_list_and_iss_uses_it 
+(test_p014.WelcomeText.test_generated_inc_carries_the_list_and_iss_uses_it) ... ok
+test_no_asr_language_stops_the_build (test_p014.WelcomeText.test_no_asr_language_stops_the_build) ... ok
+test_punct_languages_do_not_add_names (test_p014.WelcomeText.test_punct_languages_do_not_add_names) ... ok
+test_unknown_language_code_stops_the_build (test_p014.WelcomeText.test_unknown_language_code_stops_the_build) ... ok
+test_build_installer_copies_the_folder_next_to_the_iss 
+(test_p014.WizardImages.test_build_installer_copies_the_folder_next_to_the_iss) ... ok
+test_build_installer_points_at_the_folder (test_p014.WizardImages.test_build_installer_points_at_the_folder) ... ok
+test_build_installer_stops_when_wizard_folder_is_missing 
+(test_p014.WizardImages.test_build_installer_stops_when_wizard_folder_is_missing) ... ok
+test_every_bmp_in_the_folder_is_declared (test_p014.WizardImages.test_every_bmp_in_the_folder_is_declared) ... ok
+test_file_name_size_matches_bitmap_size (test_p014.WizardImages.test_file_name_size_matches_bitmap_size) ... ok
+test_iss_lists_every_declared_file_and_each_exists_as_bmp 
+(test_p014.WizardImages.test_iss_lists_every_declared_file_and_each_exists_as_bmp) ... ok
+test_label_from_license_file_in_licenses_folder 
+(test_pip_license_dump.DescribeLicense.test_label_from_license_file_in_licenses_folder) ... ok
+test_license_expression_means_no_file_label 
+(test_pip_license_dump.DescribeLicense.test_license_expression_means_no_file_label) ... ok
+test_long_first_line_is_not_used_as_a_label 
+(test_pip_license_dump.DescribeLicense.test_long_first_line_is_not_used_as_a_label) ... ok
+test_metadata_label_wins_over_file (test_pip_license_dump.DescribeLicense.test_metadata_label_wins_over_file) ... ok
+test_no_license_file_stays_unresolved (test_pip_license_dump.DescribeLicense.test_no_license_file_stays_unresolved) 
+... ok
+test_notice_file_is_not_a_license_title 
+(test_pip_license_dump.DescribeLicense.test_notice_file_is_not_a_license_title) ... ok
+test_missing_folder_reports_reason (test_smoke_installer.FindUninstallerTests.test_missing_folder_reports_reason) ... 
+ok
+test_none_reports_clear_reason (test_smoke_installer.FindUninstallerTests.test_none_reports_clear_reason) ... ok
+test_several_report_all_names (test_smoke_installer.FindUninstallerTests.test_several_report_all_names) ... ok
+test_single_uninstaller_with_any_index_is_found 
+(test_smoke_installer.FindUninstallerTests.test_single_uninstaller_with_any_index_is_found) ... ok
+test_clean_work_deletes_only_dirty_dirs_under_marked_work 
+(test_smoke_installer.RefuseDirtyDirsTests.test_clean_work_deletes_only_dirty_dirs_under_marked_work) ... ok
+test_clean_work_refuses_a_folder_outside_work 
+(test_smoke_installer.RefuseDirtyDirsTests.test_clean_work_refuses_a_folder_outside_work) ... ok
+test_missing_and_empty_dirs_pass (test_smoke_installer.RefuseDirtyDirsTests.test_missing_and_empty_dirs_pass) ... ok
+test_non_empty_dir_stops_with_path_and_listing_and_deletes_nothing 
+(test_smoke_installer.RefuseDirtyDirsTests.test_non_empty_dir_stops_with_path_and_listing_and_deletes_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 183 tests in 29.853s
+
+OK

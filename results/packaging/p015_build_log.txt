@@ -1,0 +1,8 @@
+﻿py : STOP: refused --out: --out exists, is not empty and has no valid .lt_build_root written by this script: 
+E:\LiveTranslate_build\p015 (use an empty or new folder)
+At line:1 char:336
++ ... t=Get-Date; py -3.11 packaging\build_installer.py --release --out E:\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (STOP: refused -... or new folder):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
