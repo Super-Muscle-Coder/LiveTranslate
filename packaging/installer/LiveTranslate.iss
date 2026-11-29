@@ -23,6 +23,8 @@
 ;       khi người dùng chọn Có (=0, hộp hỏi mặc định Không). Không có tệp đánh dấu: không xóa.
 ;       Từ P-004 đến P-007 (bản 4.0.x): trình cài chỉ có tiếng Anh ([Languages] en, [Messages] WelcomeLabel2 nêu vi/en/ru), [InstallDelete]
 ;       xóa đúng lối tắt giấy phép tên tiếng Việt của bản 1.0.0 (có test khóa), danh sách gói (PackList) lấy từ generated.inc (bảy gói).
+;       P-014: ảnh logo trình cài (WizardImageFile/WizardSmallImageFile, thư mục wizard\ cạnh .iss); danh sách ngôn ngữ của WelcomeLabel2 sinh từ
+;       bộ gói qua generated.inc (WelcomeLanguages), không viết cứng; hai lối tắt app có IconFilename rõ ràng.
 ;     written_at: 2026-10-31
 ; ===WCA-CHECKPOINT-END===
 
@@ -55,6 +57,9 @@ LanguageDetectionMethod=none
 UninstallDisplayName=Live Translate
 UninstallDisplayIcon={app}\LiveTranslate.exe
 SetupIconFile=livetranslate.ico
+; Ảnh logo của trình cài (P-014, D20); nhiều cỡ để Inno chọn theo DPI. Tính từ thư mục chứa .iss; build_installer.py chép wizard\ cạnh .iss.
+WizardImageFile=wizard\wizard_large_164x314.bmp,wizard\wizard_large_192x386.bmp,wizard\wizard_large_246x459.bmp,wizard\wizard_large_273x556.bmp,wizard\wizard_large_328x604.bmp,wizard\wizard_large_355x700.bmp,wizard\wizard_large_410x797.bmp
+WizardSmallImageFile=wizard\wizard_small_55x55.bmp,wizard\wizard_small_64x68.bmp,wizard\wizard_small_69x69.bmp,wizard\wizard_small_83x80.bmp,wizard\wizard_small_92x97.bmp,wizard\wizard_small_110x106.bmp,wizard\wizard_small_119x123.bmp,wizard\wizard_small_138x140.bmp
 CreateUninstallRegKey=yes
 SetupLogging=yes
 
@@ -63,7 +68,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 ; Chỉ ghi đè lời chào; mọi chuỗi còn lại dùng văn bản tiếng Anh chuẩn của Default.isl.
-WelcomeLabel2=[name/ver] shows live subtitles and translates speech entirely on your computer: audio and text are not sent anywhere.%n%nVietnamese, English and Russian language packs are included; no internet connection is needed, except to install Microsoft Edge WebView2 Runtime if this computer does not have it yet (without it, the app opens in your web browser).%n%nClick Next to install.
+WelcomeLabel2=[name/ver] shows live subtitles and translates speech entirely on your computer: audio and text are not sent anywhere.%n%n{#WelcomeLanguages} language packs are included; no internet connection is needed, except to install Microsoft Edge WebView2 Runtime if this computer does not have it yet (without it, the app opens in your web browser).
 
 [CustomMessages]
 RunApp=Open Live Translate
@@ -80,9 +85,9 @@ KeepOrDeletePreexistingData=This data folder existed before Live Translate was i
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Live Translate"; Filename: "{app}\LiveTranslate.exe"; Parameters: "{code:AppParams}"; WorkingDir: "{app}"
+Name: "{autoprograms}\Live Translate"; Filename: "{app}\LiveTranslate.exe"; IconFilename: "{app}\LiveTranslate.exe"; Parameters: "{code:AppParams}"; WorkingDir: "{app}"
 Name: "{autoprograms}\{cm:LicenseShortcut}"; Filename: "{app}\THIRD_PARTY_NOTICES.txt"
-Name: "{autodesktop}\Live Translate"; Filename: "{app}\LiveTranslate.exe"; Parameters: "{code:AppParams}"; WorkingDir: "{app}"
+Name: "{autodesktop}\Live Translate"; Filename: "{app}\LiveTranslate.exe"; IconFilename: "{app}\LiveTranslate.exe"; Parameters: "{code:AppParams}"; WorkingDir: "{app}"
 
 [Run]
 Filename: "{app}\LiveTranslate.exe"; Parameters: "{code:AppParams}"; WorkingDir: "{app}"; Description: "{cm:RunApp}"; Flags: nowait postinstall skipifsilent

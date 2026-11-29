@@ -192,13 +192,32 @@ def space_needed_mb(app_bytes: int, packs: list[dict]) -> dict[str, int]:
     }
 
 
+# Mã ngôn ngữ -> tên tiếng Anh cho câu chào của trình cài (P-014, D21). Mã không có ở đây làm dừng dựng, không đoán tên.
+LANGUAGE_NAMES = {"vi": "Vietnamese", "en": "English", "ru": "Russian", "de": "German"}
+
+
+def welcome_languages(packs: list[dict], config: dict | None = None) -> str:
+    """Danh sách ngôn ngữ nhận dạng của bộ gói, tên tiếng Anh, 'A, B and C'; thứ tự theo required_languages của pack_set.toml, rồi các mã còn lại.
+    Mã lạ -> PackSetError (dừng dựng). Không có gói asr nào -> PackSetError."""
+    cfg = config or load_pack_set_config()
+    present = {lang for p in packs if p.get("kind") == "asr" for lang in p.get("languages", [])}
+    if not present:
+        raise PackSetError("no 'asr' pack declares a language: cannot write the installer welcome text")
+    unknown = sorted(lang for lang in present if lang not in LANGUAGE_NAMES)
+    if unknown:
+        raise PackSetError(f"language code(s) {unknown} have no English name in installer_logic.LANGUAGE_NAMES: add them there")
+    ordered = [lang for lang in cfg["required_languages"] if lang in present] + sorted(present - set(cfg["required_languages"]))
+    names = [LANGUAGE_NAMES[lang] for lang in ordered]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def _q(value: str) -> str:
     """Chuỗi ISPP/Inno trong ngoặc kép: gấp đôi dấu nháy kép."""
     return '"' + value.replace('"', '""') + '"'
 
 
 def render_generated_inc(*, app_version: str, source_dir: str, packs_dir: str, out_dir: str, out_name: str, packs: list[dict],
-                         need: dict[str, int], build_stamp: str, webview2_bootstrapper: str | None) -> str:
+                         need: dict[str, int], build_stamp: str, webview2_bootstrapper: str | None, welcome_languages: str) -> str:
     """Nội dung generated.inc: toàn bộ giá trị biến đổi đưa vào .iss. Đường dẫn đưa vào [Files] không chứa dấu nháy kép."""
     for value in (source_dir, packs_dir, out_dir):
         if '"' in value:
@@ -210,6 +229,7 @@ def render_generated_inc(*, app_version: str, source_dir: str, packs_dir: str, o
         f"#define OutDir {_q(out_dir)}",
         f"#define OutName {_q(out_name)}",
         f"#define BuildStamp {_q(build_stamp)}",
+        f"#define WelcomeLanguages {_q(welcome_languages)}",
         f"#define NeedAppMB {need['app']}",
         f"#define NeedTempMB {need['temp']}",
         f"#define NeedDataMB {need['data']}",

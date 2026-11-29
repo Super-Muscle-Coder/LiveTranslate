@@ -71,6 +71,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 ICON_FILE = HERE / "installer" / "livetranslate.ico"  # logo (P-011): SetupIconFile của .iss và icon= của engine.spec
+WIZARD_DIR = HERE / "installer" / "wizard"  # ảnh logo của trình cài (P-014, D20): WizardImageFile / WizardSmallImageFile, tính từ thư mục chứa .iss
 sys.path.insert(0, str(HERE))
 import build_guard  # noqa: E402
 import build_portable as bp  # noqa: E402
@@ -245,6 +246,8 @@ def main(argv: list[str] | None = None) -> int:
         bp.die(f"refused --out: {e}")
     if not ICON_FILE.is_file():
         bp.die(f"icon file missing: {ICON_FILE}")
+    if not WIZARD_DIR.is_dir() or not any(WIZARD_DIR.glob("*.bmp")):
+        bp.die(f"wizard image folder missing or empty: {WIZARD_DIR}")
     # Mọi kiểm tra rẻ trước khi dựng lâu: công cụ, bộ gói, SHA-256 lệch lần trước.
     bp.resolve_tools()
     iscc = find_iscc(args.iscc)
@@ -252,6 +255,10 @@ def main(argv: list[str] | None = None) -> int:
         packs = il.scan_packs_dir(args.packs_dir)
     except il.PackSetError as e:
         bp.die(f"pack folder not usable: {e}")
+    try:
+        welcome_languages = il.welcome_languages(packs)  # dừng sớm nếu có mã ngôn ngữ chưa có tên (D21)
+    except il.PackSetError as e:
+        bp.die(f"installer welcome text: {e}")
     build_guard.ensure_marker(out, REPO)
     previous = il.previous_pack_hashes(build_guard.read_index(out)[0])
     drift = il.compare_pack_hashes(packs, previous)
@@ -310,10 +317,11 @@ def main(argv: list[str] | None = None) -> int:
     inc = il.render_generated_inc(
         app_version=info["app_version"], source_dir=str(stage / "app"), packs_dir=str(args.packs_dir.resolve()), out_dir=str(out), out_name=stem,
         packs=packs, need=need, build_stamp=f"{info['git_head'][:7]}{'-dirty' if info['dirty_tree'] else ''} {now.isoformat(timespec='seconds')}",
-        webview2_bootstrapper=boot["path"])
+        webview2_bootstrapper=boot["path"], welcome_languages=welcome_languages)
     (stage / "generated.inc").write_text(inc, encoding="utf-8")
     shutil.copy2(HERE / "installer" / "LiveTranslate.iss", stage / "LiveTranslate.iss")
     shutil.copy2(ICON_FILE, stage / ICON_FILE.name)  # SetupIconFile tính từ thư mục chứa .iss
+    shutil.copytree(WIZARD_DIR, stage / WIZARD_DIR.name, dirs_exist_ok=True)  # ảnh trình cài, cạnh .iss
     seconds, _log = run_iscc(iscc, stage / "LiveTranslate.iss")
     installer = out / name
     if not installer.is_file():

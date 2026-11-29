@@ -221,7 +221,8 @@ class GeneratedIncTests(unittest.TestCase):
 
     def render(self, **over) -> str:
         args = dict(app_version="0.1.0", source_dir=r"E:\b\stage\app", packs_dir=r"E:\packs", out_dir=r"E:\b", out_name="LiveTranslate-Setup-x",
-                    packs=self.PACKS, need=il.space_needed_mb(100 * il.MB, self.PACKS), build_stamp="abc", webview2_bootstrapper=r"E:\b\cache\w.exe")
+                    packs=self.PACKS, need=il.space_needed_mb(100 * il.MB, self.PACKS), build_stamp="abc", webview2_bootstrapper=r"E:\b\cache\w.exe",
+                    welcome_languages="Vietnamese and English")
         args.update(over)
         return il.render_generated_inc(**args)
 
