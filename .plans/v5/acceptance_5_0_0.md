@@ -76,3 +76,11 @@ Gặp lỗi lần cài đầu: đóng mọi cửa sổ bộ cài rồi chạy l�
 ## Việc mới
 - **N19:** logo đã có ở `.plans/v5/brand/` (PNG 1024 và ICO 9 cỡ). Đưa vào bộ cài, tệp chạy, lối tắt, cửa sổ desktop và biểu tượng tab của bản web.
 - **N21:** app không hiển thị số phiên bản. Hợp đồng không có trường nào đưa `app_version` lên giao diện. Phương án không cần đổi hợp đồng: tiêu đề cửa sổ desktop ghi "Live Translate 5.0.0" (packaging); mục Ứng dụng của Windows đã có số phiên bản từ Inno. **Chờ chủ dự án quyết.**
+
+
+## Kết quả nghiệm thu cuối (30/11/2026, bộ cài P-015 `a96f555`)
+
+- **Trên web** (engine từ mã nguồn, `ui/dist` build lại): W1–W11 đều **đạt**. Gồm favicon, logo trên thanh điều hướng, giao diện Sáng / Tối / Theo Windows, tự kiểm gói, số phím tắt, thử micro, đồng hồ phiên, đổi làn sớm và muộn (bộ đệm trước), tiếng Đức, thu gọn thanh điều hướng.
+- **Trên app đã cài** (máy chủ dự án): A1–A8 đều **đạt**. Gồm logo trên trình cài, câu chào đủ bốn ngôn ngữ, biểu tượng ở lối tắt, tìm kiếm, Settings, cửa sổ và thanh tác vụ, cùng các mục W.
+- **Phần B (máy ITM, các máy Lễ tân):** chủ dự án đưa bộ cài lên Google Drive để ITM cài. Chủ dự án quyết **không ghi số liệu cấu hình hay RAM** của từng máy. Chỉ đo khi có máy chạy bất ổn hoặc có phản hồi không tốt.
+- Hai việc mở trước đây đã khép: N19 (logo) hoàn tất qua U-024, P-011, U-026, P-014 và P-015; N21 (hiển thị phiên bản) theo quyết định ngày 27/11 là không cần hiển thị.

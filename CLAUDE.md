@@ -145,18 +145,33 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 
 ## 7. Hiện trạng
 
-> Mục duy nhất cập nhật mỗi phiên. Ngắn: chỉ trạng thái hiện hành và số tự chạy lại. Lịch sử v1 ở `.plans/history/v1/`; v2 ở `.plans/history/v2/` và `orchestrator_report_v2.md`; v3 ở `.plans/history/v3/` và `.plans/v3/`; v4 ở `.plans/roadmap_v4.md` và `orchestrator_report_v4.md`.
+> Mục duy nhất cập nhật mỗi phiên. Ngắn: chỉ trạng thái hiện hành và số tự chạy lại. Lịch sử v1 ở `.plans/history/v1/`; v2 ở `.plans/history/v2/` và `orchestrator_report_v2.md`; v3 ở `.plans/history/v3/` và `.plans/v3/`; v4 ở `.plans/roadmap_v4.md` và `orchestrator_report_v4.md`; v5 ở `.plans/roadmap_v5.md`, `.plans/v5/` và `.plans/v5/debt_5_0_final.md`.
 
-- **Ngày:** 20/11/2026.
-- **Bản đã giao:** **4.0.1** (P-007, commit `9f9f53e`): `E:\LiveTranslate_build\p002\LiveTranslate-Setup-9f9f53e-20261119-2.exe`, 1 629 005 342 B, SHA-256 `b9bf99e623c886dbc4478501612d4198a2c82bc2605942fd7083fcf4e365b361`; vi/en/ru, 7 gói, giao diện U-017; smoke app PASSED, smoke cài 3/3 sạch (lần chạy đầu exe mới hỏng — lần thứ 4, chạy lại là sạch), cài đè từ 4.0.0 PASSED; chủ dự án đã cài và xác nhận giao diện. Bản trước: 4.0.0 (`c40092c`).
-- **Hợp đồng:** `data_schema` và `api_contract` **2.3.0** (17/11: `max_lanes` 2 → 3 cho tiếng Nga; bản sao ở engine, bench, ui cập nhật ở E-023, B-014, U-013); làm rõ 16/11: cả 20 workflow `đã_hoàn_thiện`. 20 workflow, 65 điểm giao tiếp (không kể 3 lối vào `native_dialogs`), 124 kiểu.
-- **Số kiểm thử gần nhất (Windows, gói thật):** engine toàn bộ **2659 passed + 6 skipped, 0 failed** (22/11, sau E-026; 3 skip mới là test cần gói punct, chạy riêng với `packs_v5` trong E-026; `LT_MODELS_DIR=E:\LiveTranslate_models`, `LT_PACKS_DIR=...\packs`; 33 phút). ui **1628 passed** (19/11, U-017, chủ dự án chạy); sau wave 59 **1620 passed** (20/11, chủ dự án chạy; xóa EditableTable). bench `contract`+`build_pack` **235**, toàn bộ **894 + 11 skipped** (21/11, B-017). packaging **135** (20/11, C-003). scripts **230** (20/11, C-005). 
-- **v4 đóng 20/11** (báo cáo `.reviews/orchestrator_reports/orchestrator_report_v4.md`, lộ trình `.plans/roadmap_v4.md`): tiếng Nga (Vosk ru, OPUS-MT tc-big en↔ru, vi↔ru qua tiếng Anh), tối đa 3 làn, mức chốt câu tiếng Anh giọng Việt (1,5 s khuyến nghị), giao diện U-014/015/017; nhóm A giữ gói tiếng Anh 1.0.0 (E1 thua trên L2-ARCTIC). Wave 59 dọn mã: không lệch hợp đồng (`.reviews/audits/cleanup_v4/audit_wave59.md`). **v5 đang soạn:** `.plans/v5_scope.md` (nháp: trục chốt câu và dấu câu, làn tiếng Đức giữ 3 làn, cổng LLM).
-- **v3 đóng (15/11), kết luận S5** (`.plans/v3/s5_results.md`): 3.0.0 "không kém v2, sửa lỗi có chọn lọc"; v3 và v2 trùng bản dịch 149/153 câu bộ kiểm tra.
-- **Tồn đọng (sang v5):** `build_installer.py` dùng lại `ui/dist` theo mtime (bản phát hành phải luôn `npm run build`; kèm D-3 của C-003); lần cài đầu của exe mới hỏng (4/4 bộ cài, chạy lại sạch, chưa rõ nguyên nhân); 3 component chưa nhận theme U-017 (`DropdownChecklist`, `ConfirmDialog`, `AlertDialog`); ui có logic nằm ở screens (`mic_access.ts`, `session_clock.ts`, `record_state.ts`); `bench/tests/models/test_installed_packs.py` còn cứng 4 gói v1; `v3_script_tool.py build` dò thuật ngữ sai ngôn ngữ ở lượt tiếng Anh (D-4); ngưỡng Bảng 7.2 trên máy tối thiểu thật chưa kiểm (chờ ITM thử 4.0.1); gói không tự cập nhật. Không làm: ký số (chủ dự án 18/11).
-- **Quy trình:** phiên cloud bỏ qua test cần gói thật, luôn chạy lại trên Windows với `LT_PACKS_DIR`/`LT_MODELS_DIR`; `check_scope.py --lanes-file .plans\lanes\<đợt>.toml snapshot` khi cây sạch trước mọi phiên. Trước khi xóa thư mục mô hình nào: tìm tên nó trong `engine/tests` (bài học S-016). Gói phát hành 4.0.x ở `E:\LiveTranslate_models\packs_release_v4\`; `packs_v4\` (thử nghiệm v4), `packs_v3\` (3.0.0), `packs\` (1.0.0, dùng cho bộ test engine đầy đủ). Ảnh chụp không vào kho (`.gitignore`, 20/11). Không `git worktree`; không ghi đè log.
+- **Ngày:** 30/11/2026.
+- **Bản đã giao:** **5.0.0** (P-015, commit `a96f555`)
+  - Bộ cài: `E:\LiveTranslate_build\p015\LiveTranslate-Setup-a96f555-20261129.exe`, 2 205 968 052 B, SHA-256 `c49794daf17fdec1e92d5ef7b010574b2bbd0f056a87747de854e4410480e7d6`.
+  - Nội dung: vi/en/ru/de, 11 gói, ghép câu A2 bật mặc định, giao diện sáng/tối, logo, bộ đệm trước 600 ms khi đổi làn (D19).
+  - Kiểm: cài ×5 PASSED; cài đè từ 4.0.1 và từ 593c16c PASSED; `/KEEPDATA` giữ nguyên dữ liệu.
+  - Nghiệm thu: chủ dự án đạt toàn bộ trên web (W1–W11) và trên app (A1–A8) ngày 30/11. ITM nhận bộ cài qua Google Drive.
+  - Bản trước: 4.0.1 (`9f9f53e`).
+- **Hợp đồng:** `data_schema` và `api_contract` **2.8.0**, có các lần làm rõ không đổi số phiên bản, gần nhất ngày 28/11: bộ đệm trước của làn đóng cổng. 21 workflow, 66 điểm giao tiếp, 136 kiểu; `check_contract`: 0 lỗi.
+- **Số kiểm thử gần nhất** (Windows, gói thật, ×3 sau lần sửa cuối):
+  - engine **2788 passed + 6 skipped** (E-034, 28/11; `LT_PACKS_DIR=E:\LiveTranslate_g11\packs_all`, `LT_MODELS_DIR=E:\LiveTranslate_models`; khoảng 33 phút mỗi lần). 3 skip là đo D19 tùy chọn, bật bằng `LT_D19_MEASURE=1`.
+  - ui **1729 passed** (U-026).
+  - bench **909 + 8 skipped** (B-024b; chạy với `LT_PACKS_DIR` **không** đặt).
+  - scripts **403** (S-031).
+  - packaging **183** (P-014/P-015).
+- **Giới hạn đã biết của 5.0.0:** L1–L11 trong `.plans/v5/debt_5_0_final.md`, tóm tắt trong release notes `.plans/v5/release_notes_5_0_0.md`.
+- **Nghiệm thu phần B** (máy ITM, máy Lễ tân): chủ dự án quyết ngày 30/11 **không** đo cấu hình hay RAM từng máy. Chỉ đo khi máy nào chạy bất ổn hoặc người dùng phản hồi không tốt. Ngưỡng Bảng 7.2 trên máy tối thiểu thật vì vậy vẫn **chưa kiểm**.
+- **Quy trình:**
+  - Không chạy test nạp mô hình song song với làn khác (bài học wave 94).
+  - Đóng app đã cài khi chạy test engine.
+  - Bench chạy với `LT_PACKS_DIR` không đặt; `packs_all` chỉ chứa zip.
+  - Bản dựng `--release` chỉ chạy trên cây sạch. Phiên dựng không sửa mã; sửa mã đặt ở phiên trước, commit rồi mới dựng.
+  - `check_scope.py --lanes-file .plans\lanes\<đợt>.toml snapshot` khi cây sạch, trước mọi phiên.
+  - Ảnh chụp không vào kho. Không `git worktree`. Không ghi đè log.
 - **Git:** quy ước commit ở mục 5 số 15; mốc sạch kiểm bằng `git status --short` trống.
-- **Orchestrator:** v1 đóng 04/11, v2 đóng 09/11, v3 đóng 15/11, v4 đóng 20/11 (báo cáo v1, v2, v4 ở `.reviews/orchestrator_reports/`; v3 tóm trong báo cáo v4).
+- **Orchestrator:** v1 đóng 04/11, v2 đóng 09/11, v3 đóng 15/11, v4 đóng 20/11, **v5 phát hành 5.0.0 ngày 30/11**. Báo cáo v5 sẽ viết khi chốt tài liệu.
 
 ## 8. Bản đồ tài liệu
 
