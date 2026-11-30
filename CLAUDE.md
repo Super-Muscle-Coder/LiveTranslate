@@ -1,17 +1,17 @@
 # CLAUDE.md — Live Translate
 
-> Tệp này do Orchestrator sở hữu. Coding agent chỉ đọc, không sửa. Gốc dự án: `E:\LiveTranslate`. Phiên bản 2.0 (chính thức), 04/11/2026 (rút gọn mục 7; thêm nhiều làn); 09/11/2026 sửa mục 1, 4, 7, 8 cho v3; 11/11 sửa mục 1, quy ước 8, điều cấm 5 và 8; 13/11 cập nhật mục 7, 8; 16/11 sửa mục 2, 3, 4, quy ước 6, 13, mục 7, 8 theo rà soát nhất quán wave 45.
+> Tệp này do Orchestrator sở hữu. Coding agent chỉ đọc, không sửa. Gốc dự án: `E:\LiveTranslate`. Phiên bản 2.0 (chính thức), 04/11/2026 (rút gọn mục 7; thêm nhiều làn); 09/11/2026 sửa mục 1, 4, 7, 8 cho v3; 11/11 sửa mục 1, quy ước 8, điều cấm 5 và 8; 13/11 cập nhật mục 7, 8; 16/11 sửa mục 2, 3, 4, quy ước 6, 13, mục 7, 8 theo rà soát nhất quán wave 45; 30/11 sửa mục 1, 7, 8, 9 sau khi giao 5.0.0.
 
 ## 1. Dự án là gì
 
-Live Translate là công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy: nghe qua micro, chuyển thành chữ, dịch sang ngôn ngữ người dùng chọn (hoặc giữ nguyên ngôn ngữ ở chế độ chỉ phụ đề), hiện phụ đề ngay khi người nói đang nói. Từ bản 2.0: một phiên có **N làn** (mỗi làn một ngôn ngữ nghe và các đích dịch), chế độ một chiều hoặc hội thoại nhiều ngôn ngữ; bản 2.0 kiểm thật N = 2. Không gửi âm thanh hay chữ ra ngoài.
+Live Translate là công cụ phụ đề và dịch lời nói trực tiếp, chạy hoàn toàn trên máy: nghe qua micro, chuyển thành chữ, dịch sang ngôn ngữ người dùng chọn (hoặc giữ nguyên ngôn ngữ ở chế độ chỉ phụ đề), hiện phụ đề ngay khi người nói đang nói. Từ bản 2.0: một phiên có **N làn** (mỗi làn một ngôn ngữ nghe và các đích dịch), chế độ một chiều hoặc hội thoại nhiều ngôn ngữ; từ bản 4.0 tối đa 3 làn (`max_lanes`). Bản 5.0.0 có 4 ngôn ngữ (vi, en, ru, de) và ghép câu có dấu câu. Không gửi âm thanh hay chữ ra ngoài.
 
 - **Tổng quát, không gắn tình huống:** dùng được cho học tập, thuyết trình, hội thảo, họp, gọi video, trò chuyện, phát trực tiếp, phụ đề hỗ trợ tiếp cận. **Không viết code, trường dữ liệu hay nhánh xử lý dành riêng cho một tình huống nào** (luật chung cuối cùng của hợp đồng).
 - **Mục đích (chủ dự án chốt 11/11/2026):** dự án **tự nghiên cứu, học tập và báo cáo thực tập** (TUI Blue), **không thương mại hóa**, không cloud/server/API trả phí, chạy hoàn toàn cục bộ. ITM dùng thử chỉ để đánh giá thực tập. Giấy phép phi thương mại (vd. CC-BY-NC) **được phép**; mỗi mô hình vẫn ghi giấy phép và nguồn vào tài liệu cho minh bạch.
 - **Máy mục tiêu (từ v3):** máy của chủ dự án (Windows, i5-12450HX 8 nhân vật lý / 12 luồng, 32 GB RAM), chạy CPU, không cần mạng (ngoại lệ: máy thiếu WebView2 Runtime thì bộ cài chạy bootstrapper của Microsoft, cần mạng; không có mạng thì ứng dụng mở bằng trình duyệt). Máy phổ thông 4-6 nhân / 8-16 GB **không còn là ràng buộc**; ngưỡng tốc độ chỉ giữ vì trải nghiệm phụ đề trực tiếp (`.plans/v3/thresholds.md`).
 - **Thứ tự làm:** chuỗi xử lý chạy không giao diện → **ứng dụng web** (engine là dịch vụ cục bộ, giao diện mở trong trình duyệt) → độ bền → **đóng gói thành ứng dụng Windows sau cùng**.
-- **Công nghệ chốt:** Python 3.11; sherpa-onnx (VAD Silero + nhận dạng); CTranslate2 (dịch, envit5 int8); sounddevice + soxr; FastAPI cục bộ + WebSocket; pywebview/WebView2; React + TypeScript (Vite); PyInstaller onedir + Inno Setup cài theo người dùng.
-- **Ngoài phạm vi bản đầu:** điện thoại/macOS/Linux, GPU, thu âm thanh hệ thống, nhiều micro, phân biệt người nói, tự nhận ngôn ngữ, kiểm thật N ≥ 3 làn (chờ gói mới, v4), phát phụ đề qua mạng cho máy khác, tải gói qua mạng.
+- **Công nghệ chốt:** Python 3.11; sherpa-onnx (VAD Silero + nhận dạng); CTranslate2 (dịch: envit5 int8 cho vi↔en, OPUS-MT cho en↔ru và en↔de); onnxruntime + tokenizers (mô hình dấu câu `horizon_small`, từ v5); sounddevice + soxr; FastAPI cục bộ + WebSocket; pywebview/WebView2; React + TypeScript (Vite); PyInstaller onedir + Inno Setup cài theo người dùng.
+- **Ngoài phạm vi bản đầu:** điện thoại/macOS/Linux, GPU, thu âm thanh hệ thống, nhiều micro, phân biệt người nói, tự nhận ngôn ngữ, trên 3 làn, phát phụ đề qua mạng cho máy khác, tải gói qua mạng.
 - **Ngôn ngữ làm việc:** trao đổi và tài liệu bằng tiếng Việt; thuật ngữ kỹ thuật, tên biến, tên hàm, thông điệp commit bằng tiếng Anh.
 
 ## 2. Kiến trúc và layer
@@ -182,7 +182,8 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 | `.docs/LiveTranslate_03_QuyTrinh.md` | Lịch, máy thử, dữ liệu thử, cách đo, quy tắc chọn | Khi làm bench, khảo sát, đo |
 | `.docs/LiveTranslate_04_PhanRaWorkflow.md` | Phân rã workflow, phân loại, ba chế độ chạy, quyết định đã chốt | Trước khi nhận phiên đầu tiên của một layer |
 | `.contracts/*.yaml` | Hợp đồng tối cao | Mỗi phiên, **việc 0** |
-| `.plans/v5_scope.md`, `.plans/v5_inputs.md` | Phạm vi v5 (nháp) và đầu vào | Biết phiên mình nằm đâu |
+| `.plans/roadmap_v5.md`, `.plans/v5_scope.md` (mục 8: kết quả) | Lộ trình và phạm vi v5 (đóng 30/11, đã giao 5.0.0) | Biết dự án đang ở đâu |
+| `.plans/v5/debt_5_0_final.md`, `.plans/v5/release_notes_5_0_0.md` | Nợ cuối, giới hạn đã biết L1–L11, release notes | Trước khi mở bản sau |
 | `.plans/roadmap_v4.md`, `.plans/v4_scope.md`, `.plans/v4/` | Lộ trình, phạm vi, khảo sát, ngưỡng đã khóa của v4 (đã đóng 20/11) | Khi cần quyết định v4 |
 | `.plans/README.md` | Mục lục `.plans/` và bảng dời chỗ tài liệu cũ (`history/v1..v3/`) | Khi tìm tài liệu cũ |
 | `.reviews/orchestrator_reports/` | Báo cáo tổng kết của Orchestrator | Orchestrator mới vào dự án |
@@ -202,6 +203,9 @@ Hai phiên coding có thể chạy cùng lúc, mỗi phiên là một **làn** v
 - **Tính năng mới lộ lỗi ngủ sẵn**: lỗi đệm số 0 của `stream_ms` chỉ lộ khi nhận dạng bắt đầu giữa dòng; mỗi thay đổi cách dùng phải có test ở tình huống "bắt đầu giữa chừng" và "chồng nhau".
 - **Không xóa cây làm việc tạm (`git worktree remove --force`) khi bên trong còn junction** (17/11): trên Windows git đi xuyên junction và xóa nội dung thư mục đích; `engine\.venv` thật đã mất và phải dựng lại. Luôn `rmdir <junction>` (không `/s`) trước, rồi `git worktree remove` không `--force`.
 - **Một giọng ở bộ phát triển có thể chọn sai mô hình** (v4 S5-A, 17/11): Parakeet Unified hơn 2 điểm WER trên giọng chủ dự án nhưng kém hơn trên bộ kiểm tra bốn giọng; WER giữa hai người nói tiếng Việt chênh tới ba lần. Bộ phát triển phải có nhiều giọng trước khi chọn mô hình nhận dạng.
+- **Tài nguyên máy cũng là phạm vi dùng chung** (wave 94, 27/11): các làn có tập đường dẫn riêng vẫn làm hết RAM của nhau khi cùng chạy test nạp mô hình thật. App đã cài và engine web cũng ghi vào thư mục dữ liệu thật. Làn có test nạp mô hình phải chạy một mình; đóng app khi chạy test engine.
+- **Phép đo phải đúng tình huống dùng thật** (D19, 28/11): G1 chỉ đổi làn ở quãng lặng nên 173/173 đúng làn, nhưng người dùng thật bấm đổi làn sau khi người kia đã nói, và mất đầu câu. Một phân tích chỉ đọc (S-031) rồi một phép đo rẻ (E-033) phát hiện ra trước khi sửa (E-034).
+- **Trình điều khiển đo của agent cũng là lời khai** (P-015, 29/11): một lần "trượt" D19 trên bản cài hóa ra là đồng hồ của trình điều khiển lệch khoảng 0,4 s. Đối chiếu với `stream_ms` trong nhật ký engine trước khi coi là lỗi sản phẩm.
 - **Người vừa phát triển vừa đánh giá dễ chấm cao hơn thực tế** → phần chọn lựa (60%) và phần kiểm tra (40%) tách theo người nói; phần kiểm tra chỉ dùng một lần.
 
 ## Cập nhật mỗi phiên

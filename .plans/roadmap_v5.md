@@ -1,6 +1,6 @@
 # Lộ trình v5
 
-Orchestrator soạn ngày 20/11/2026. Nền: 4.0.1 (`9f9f53e`), hợp đồng 2.3.0. Phạm vi: `.plans/v5_scope.md` (đã chốt 20/11).
+Orchestrator soạn ngày 20/11/2026; đóng ngày 30/11/2026 sau khi giao 5.0.0. Nền: 4.0.1 (`9f9f53e`), hợp đồng 2.3.0. Phạm vi: `.plans/v5_scope.md` (đã chốt 20/11).
 
 Mỗi phiên là một làn. Plan để ở `.plans/<layer>/`, prompt ở `.reviews/prompts/<layer>/`, audit ở `.reviews/audits/<layer>/`.
 
@@ -64,3 +64,26 @@ A1 (khôi phục dấu câu), B1 (gói tiếng Đức, nhãn de trên giao diệ
 | Chủ dự án chạy toàn bộ test engine sau E-026 | 22/11: 2659 passed + 6 skipped, 0 failed |
 | Giao diện 5.0 (quyết định 22/11) | hai chế độ sáng/tối cho toàn app; **4 màu thương hiệu**: đen (đen khói), trắng ngà, navy, lapis; không dùng vàng kim (chỉ thử trong tuner); khung phụ đề theo chế độ app (bỏ `subtitle_theme`, thêm `ui_theme` → hợp đồng 2.7.0); làm trong 5.0. Bản phác: https://claude.ai/artifact/NEvqvsDi9CWtKUpE1z8tug. Thiết kế chi tiết do phiên ui làm (tuner + kiểm tương phản) |
 | Giao diện hai chế độ | tài liệu `.plans/v5/ui_theme_v5.md`; hợp đồng 2.7.0 nháp ở `.plans/v5/contract_2_7_draft/` (áp sau E-027); U-019 pha A (plan `.plans/ui/session025_plan.md`, prompt `.reviews/prompts/ui/session025_opening_prompt.md`) chạy song song với E-027, làn thêm vào wave72 |
+| A2 thực hiện và đo (E-027 … E-031, B-019 … B-020, S-025 … S-027) | 22–24/11. Audit ở `.reviews/audits/engine/audit_engine_e027.md` … `e030.md`, `.reviews/audits/audit_wave83.md` (E-031), `.reviews/audits/bench/audit_bench_b019*.md` và `b020.md`, `.reviews/audits/scripts/audit_scripts_s025*.md` … `s027.md`. Quyết định ở `.plans/v5/a2_decision.md` |
+| Hợp đồng 2.7.0 và 2.8.0 | 2.7.0 (`ui_theme`) duyệt 22/11; 2.8.0 (cờ mặc định true, punct nạp lỗi thì quay về đường cũ) duyệt 24/11 |
+| Giao diện hai chế độ (U-019A, U-019B, U-020, U-021) | 23–25/11. Chủ dự án chọn lapis `#2f6db5` ở chế độ tối, bỏ vàng, bỏ thanh trái; gói tự kiểm khi kết nối (`.plans/v5/u020_findings.md`) |
+| Kế hoạch phát hành | `.plans/v5/release_5_0_plan.md` (N1–N18, đợt 87–93) |
+| Đợt 87–89 (B-021, U-022, P-009, S-028, B-022, B-022b, S-029) | 25–26/11. Đạt, tiếng Đức qua cả 5 cổng (`audit_wave87.md`, `audit_scripts_s029.md`) |
+| Đợt 90 I-001 (G11) | 26/11. Đạt (`audit_integration_i001.md`) |
+| Đợt 92 P-010 | 26/11. Bộ cài `d4c3ac1`; chủ dự án nghiệm thu phần A, thấy còn thiếu logo và chưa dọn dẹp, nên không phát hành bản này |
+| Đợt 93 U-023 | 27/11. Số phím tắt theo màu của nút đang chọn |
+| Đợt 94 dọn dẹp (E-032, U-024, B-023, S-030, P-011) | 27/11. Đạt (`audit_wave94.md`). Có thêm favicon và biểu tượng bộ cài. Bài học: không chạy song song các test nạp mô hình |
+| P-012 | 27/11. Bộ cài `593c16c` có logo (`audit_packaging_p012.md`). Bị thay bởi P-015 |
+| Danh sách nợ cuối | `.plans/v5/debt_5_0_final.md` (D1–D21, V1–V6, L1–L11) |
+| Đợt 96, 96b (U-025, B-024, P-013, S-031, B-024b, U-026) | 27–28/11. Đạt (`audit_wave96.md`, `audit_wave96b.md`). Xong N7; `punctuation` theo hợp đồng; logo trên thanh điều hướng; S-031 phát hiện D19 |
+| Đợt 97 E-033 | 28/11. Đạt (`.reviews/audits/engine/audit_engine_e033.md`). Rà sâu engine và đo D19 |
+| Hợp đồng 2.8.0, làm rõ 28/11 | Bộ đệm trước của làn đóng cổng (chủ dự án duyệt hướng 1) |
+| Đợt 97b E-034 | 28/11. Đạt (`.reviews/audits/engine/audit_engine_e034.md`). `pre_roll_ms = 600` |
+| Đợt 98 P-014 | 29/11. Đạt. Ảnh trình cài, câu chào lấy từ dữ liệu gói (có tiếng Đức), biểu tượng lối tắt |
+| Đợt 99 P-015 | 29/11. Đạt. **Bộ cài phát hành 5.0.0 `a96f555`**, 2 205 968 052 B, SHA-256 `c49794da…80e7d6` |
+| **Phát hành 5.0.0** | **30/11/2026.** Nghiệm thu web và app đạt (`acceptance_5_0_0.md`). Release notes ở `.plans/v5/release_notes_5_0_0.md`. Nghiệm thu nhiều người dùng (ITM, các máy Lễ tân) để trống, chỉ đo khi có phản hồi |
+| Rà soát tài liệu Orchestrator | 30/11. `.docs` có thêm phần v4–v5; hợp đồng làm rõ ngày 30/11; báo cáo Orchestrator v5 |
+
+## Đóng v5
+
+v5 đóng ngày 30/11/2026, khi bản 5.0.0 đã được giao. Tổng kết nằm ở `.reviews/orchestrator_reports/orchestrator_report_v5.md`. Các việc mở cho bản sau gồm: giới hạn L1–L11, A3 (ASR streaming tiếng Anh), mức bộ đệm trước 1000 ms, và nghiệm thu nhiều người dùng khi có phản hồi.

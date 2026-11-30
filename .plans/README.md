@@ -1,16 +1,27 @@
-# Mục lục `.plans/` (Orchestrator, cập nhật 20/11/2026)
+# Mục lục `.plans/` (Orchestrator, cập nhật 30/11/2026)
 
 Thư mục này chỉ Orchestrator ghi. Khi hai tệp mâu thuẫn, thứ tự ưu tiên là: hợp đồng > plan của phiên > `CLAUDE.md` > tệp ở đây > `.docs/`. Tệp **đang dùng** phản ánh trạng thái hiện hành. Tệp **lịch sử** được giữ để truy vết, không cập nhật tiếp, và **không bao giờ xóa**.
 
-## Đang dùng (v5, đang soạn)
+## Đang dùng (vận hành chung)
 | Tệp | Vai trò |
 |---|---|
-| `v5_scope.md` | Phạm vi v5 (nháp, chờ duyệt) |
-| `v5_inputs.md` | Ý của chủ dự án và việc còn mở từ v4 |
 | `lanes.md`, `lanes.toml`, `lanes/wave<N>.toml` (từ wave 45), `ownership.md` | Vận hành song song |
-| `plan_skeleton.md`, `plan_skeleton_v2.md` | Khung plan (một làn / song song) |
+| `plan_skeleton.md`, `plan_skeleton_v2.md` | Khung plan cho một làn và cho nhiều làn song song |
 | `cloud_run.md` | Quy tắc khi chạy phiên trên cloud |
-| `<layer>/session<NNN>_plan.md`, `packaging/p<NNN>_plan.md` | Plan từng phiên. Đường dẫn giữ nguyên vì audit trỏ tới. Phiên đã chạy xong thì plan là lịch sử của phiên đó |
+| `<layer>/session<NNN>_plan.md`, `packaging/p<NNN>_plan.md`, `integration/i<NNN>_plan.md` | Plan từng phiên. Giữ nguyên đường dẫn vì audit trỏ tới. Phiên đã chạy xong thì plan là lịch sử của phiên đó |
+
+## v5 (đóng 30/11 sau khi giao 5.0.0; giữ tại chỗ vì audit trỏ tới)
+| Tệp | Nội dung |
+|---|---|
+| `roadmap_v5.md`, `v5_scope.md` (mục 8: kết quả), `v5_inputs.md` | Lộ trình, phạm vi, đầu vào v5 |
+| `v5/release_5_0_plan.md` | Kế hoạch phát hành (N1–N18, đợt 87–93) |
+| `v5/debt_5_0_final.md` | Danh sách nợ cuối: D1–D21, V1–V6, **giới hạn đã biết L1–L11** |
+| `v5/release_notes_5_0_0.md` | Release notes cho người dùng (tiếng Anh) |
+| `v5/acceptance_5_0_0.md` | Danh sách nghiệm thu và kết quả (phần A; web W1–W11; app A1–A8) |
+| `v5/lock_*.md`, `v5/a1_results.md`, `v5/a2_decision.md`, `v5/b0_de_results.md` | Khóa ngưỡng (soạn trước khi đo) và kết quả |
+| `v5/cleanup_policy_v5.md` | Quy tắc dọn dẹp và rà khung K1–K12 |
+| `v5/ui_theme_v5.md`, `v5/u020_findings.md`, `v5/brand/` | Giao diện hai chế độ, logo (PNG, ICO, bản trắng, ảnh trình cài) |
+| `v5/contract_2_7_draft/` | Nháp hợp đồng 2.7.0, đã áp dụng |
 
 ## v4 (đóng 20/11; giữ tại chỗ vì nhiều audit trỏ tới)
 | Tệp | Nội dung |
@@ -44,5 +55,6 @@ Thư mục này chỉ Orchestrator ghi. Khi hai tệp mâu thuẫn, thứ tự �
 | `.plans/lanes/wave24*.toml` … `wave44.toml` | `.plans/lanes/history/` |
 | `.reviews/audits/audit_wave25c.md`, `audit_wave35..39.md` | `.reviews/audits/history/` |
 | `.reviews/audits/review/`, `.reviews/prompts/review/` (R-001 v1) | `.reviews/audits/history/review_v1/`, `.reviews/prompts/history/review_v1/` |
+| `.reviews/audits/audit_engine_e033.md`, `audit_engine_e034.md` (30/11) | `.reviews/audits/engine/` |
 
 `owner/handover_check_answers.md`: chỉ chủ dự án đọc.

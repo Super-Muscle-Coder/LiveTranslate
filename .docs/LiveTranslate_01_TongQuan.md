@@ -1,6 +1,6 @@
 # Tài liệu Tổng quan: Live Translate
 
-Bổ sung 13/11/2026: Phần 6 (v3). · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Bản 2.0 ghi lại sản phẩm sau khi giao 1.0.0 cho người dùng thật: một phiên có nhiều làn ngôn ngữ (hội thoại), giao diện có ngôn ngữ chọn được, và những điều đã gỡ hoặc đổi ở v1 (cửa sổ phụ đề riêng, màn hình kiểm tra máy). Thiết kế dưới đây đi từ kịch bản sử dụng, không đi từ kỹ thuật.
+Bổ sung 13/11/2026: Phần 6 (v3); bổ sung 30/11/2026: Phần 7 (v4 và v5, bản 5.0.0). · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Bản 2.0 ghi lại sản phẩm sau khi giao 1.0.0 cho người dùng thật: một phiên có nhiều làn ngôn ngữ (hội thoại), giao diện có ngôn ngữ chọn được, và những điều đã gỡ hoặc đổi ở v1 (cửa sổ phụ đề riêng, màn hình kiểm tra máy). Thiết kế dưới đây đi từ kịch bản sử dụng, không đi từ kỹ thuật.
 
 Đọc theo thứ tự: Tổng quan, Kỹ thuật, Quy trình, Phân rã workflow. Tài liệu này nói công cụ là gì và vì sao làm; lựa chọn công nghệ nằm trong tài liệu Kỹ thuật; cách kiểm chứng và lịch làm việc nằm trong tài liệu Quy trình.
 
@@ -192,8 +192,33 @@ Chỉ có hai gói ngôn ngữ (Anh, Việt) nên chỉ kiểm thật hai làn; 
 
 ## Phần 6. Bản 3 — chất lượng dịch (bổ sung 13/11/2026)
 
-- **Mục tiêu v3:** một trục duy nhất là chất lượng dịch vi↔en (phạm vi: `.plans/v3_scope.md`). Thêm ngôn ngữ để v4.
+- **Mục tiêu v3:** một trục duy nhất là chất lượng dịch vi↔en (phạm vi: `.plans/history/v3/v3_scope.md`). Thêm ngôn ngữ để v4.
 - **Máy mục tiêu đổi (11/11, chủ dự án):** dự án là nghiên cứu, học tập, phi thương mại; máy đo chuẩn là máy của chủ dự án (Windows, i5-12450HX 8 nhân / 12 luồng, 32 GB, chỉ CPU, không cần mạng). Mục 3.6 (máy phổ thông 4-6 nhân) giữ để truy vết, **không còn là ràng buộc**.
 - **Điều v3 thay đổi trong sản phẩm:** chỉ phía dịch. Lõi vẫn là envit5 (đã so với MADLAD-400-3B, NLLB-200 600M/1.3B và tra cứu tài liệu ngoài; không mô hình nào chạy CPU vừa nhanh vừa tốt hơn). Thêm hậu xử lý câu dịch (ghép dấu tiếng Anh, viết hoa đầu câu, dịch lại câu bị giữ nguyên) và khuyến nghị bộ thuật ngữ nhiều từ.
 - **Điều v3 đo được:** trên chữ đúng, v3 không kém v2 và sửa đúng lỗi thuật ngữ, dấu câu; chưa đạt mức "tốt hơn rõ rệt" theo ngưỡng đã khóa trên bộ phát triển. Trên cả chuỗi lời nói, chất lượng mất chủ yếu ở nhận dạng tiếng Anh (một người Việt đọc): hướng cho v4.
 - **Đã thử và bỏ:** dịch có ngữ cảnh câu trước (làm bản dịch kém đi với envit5).
+
+## Phần 7. Bản 4 và bản 5: thêm ngôn ngữ, câu phụ đề trọn vẹn (bổ sung 30/11/2026)
+
+Nguồn chi tiết: `.plans/roadmap_v4.md`, `.plans/roadmap_v5.md`, `.plans/v5/release_notes_5_0_0.md`, `.plans/v5/debt_5_0_final.md`.
+
+- **Bản 4 (4.0.1, 19/11/2026):**
+  - Thêm **tiếng Nga**: nhận dạng tiếng Nga; dịch en↔ru, vi↔ru qua tiếng Anh.
+  - Một phiên có **tối đa 3 làn**.
+  - Có mức chốt câu khuyến nghị cho tiếng Anh giọng Việt.
+  - Giao diện được làm lại.
+- **Bản 5 (5.0.0, giao ngày 30/11/2026):**
+  - **Tiếng Đức** (nhận dạng; dịch de→en và de→vi qua tiếng Anh), nâng tổng số lên 4 ngôn ngữ: Việt, Anh, Nga, Đức.
+  - **Ghép câu theo nghĩa, có dấu câu**, bật mặc định: phụ đề hiện thành câu trọn, có dấu, thay vì chỉ ngắt ở chỗ lặng.
+  - Giao diện **Sáng / Tối / Theo Windows**, có logo của sản phẩm.
+  - Ở chế độ hội thoại, nếu đổi làn chậm khoảng 0,6 s sau khi người kia đã bắt đầu nói thì vẫn giữ được phần đầu câu.
+- **Kịch bản sử dụng không đổi** so với Phần 5: mở phiên, chọn ngôn ngữ, bấm đổi làn khi đổi người nói. Thay đổi ở v4–v5 nằm trong chất lượng câu phụ đề và số ngôn ngữ; số thao tác giữ nguyên.
+- **Giới hạn đã biết của 5.0.0:**
+  - nói liền tiếng Anh thì chốt câu chậm;
+  - nhận dạng tiếng Anh giọng Việt còn lỗi;
+  - tiếng Đức mới kiểm với giọng nam;
+  - đổi làn giữa câu thì làn cũ có thể hiện vài chữ sai;
+  - bộ cài chưa ký số, nặng khoảng 2,2 GB.
+
+  Danh sách đủ ở release notes.
+- **Máy mục tiêu:** vẫn như Phần 6. Máy đo chuẩn là máy của chủ dự án. Hiệu năng trên máy tối thiểu (4–6 nhân, 8 GB) **chưa đo**. Ngày 30/11, chủ dự án quyết chỉ đo khi người dùng (ITM, các máy Lễ tân) phản hồi máy chạy không ổn.

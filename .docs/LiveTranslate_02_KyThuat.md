@@ -1,6 +1,6 @@
 # Tài liệu Kỹ thuật: Live Translate
 
-Bổ sung 13/11/2026: Phần 10 (v3); sửa 16/11/2026 theo rà soát wave 45: Bảng 7.2 (mức tiếng Anh giọng Việt), WebView2, thư viện native, bản zip, mục 2.2. · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
+Bổ sung 13/11/2026: Phần 10 (v3); bổ sung 30/11/2026: Phần 11 (v4) và Phần 12 (v5); sửa 16/11/2026 theo rà soát wave 45: Bảng 7.2 (mức tiếng Anh giọng Việt), WebView2, thư viện native, bản zip, mục 2.2. · Phiên bản 2.0 · 04/11/2026 · Thay thế bản 1.1. Cập nhật theo bản 1.0.0 đã giao và số đo E-013: gỡ cửa sổ phụ đề riêng và màn hình kiểm tra máy, thêm Phần 9 (nhiều làn trong một phiên), định nghĩa lại cách đo bộ nhớ. Các mục khác giữ như bản 1.1.
 
 Tài liệu này chốt các lựa chọn kỹ thuật cho phạm vi của dự án: một công cụ phụ đề và dịch lời nói trực tiếp, dùng được trong mọi tình huống có người nói (học tập, thuyết trình, hội thảo, họp, gọi video, trò chuyện, phát trực tiếp, hỗ trợ tiếp cận), chạy hoàn toàn bằng CPU trên máy tính Windows phổ thông. Công cụ chạy trước ở chế độ web (lõi xử lý là dịch vụ cục bộ, giao diện mở trong trình duyệt); đóng gói thành ứng dụng có bộ cài là bước sau cùng. Mỗi lựa chọn đi kèm lý do, phương án thay thế và điều kiện để chuyển sang phương án thay thế. Cách đo các điều kiện đó nằm trong tài liệu Quy trình.
 
@@ -595,3 +595,61 @@ Thuật ngữ được che bằng ký hiệu giữ chỗ `TERM{n}` trước khi 
 
 ### 10.5. Kết quả cả chuỗi (bổ sung Phần 7)
 M1-audio (12/11, `.plans/v3/m1_audio_results.md`): WER nhận dạng tiếng Việt 4-6 %, tiếng Anh 18-28 % (một giọng người Việt); thời gian tới bản dịch p95 ≤ 1,7 s (vi) và 1,5-2,5 s (en, chủ yếu do giải mã Parakeet và chờ VAD); RAM đỉnh ~1,7 GB. Khóa B chỉ canh chuỗi không hỏng vì v3 không đổi nhận dạng.
+
+## Phần 11. Bản 4: tiếng Nga và ba làn (bổ sung 30/11/2026)
+
+- **Nhận dạng tiếng Nga.** Dùng Vosk ru qua sherpa-onnx. Đã khảo sát GigaAM v2 RNN-T, Parakeet v3 và Vosk ru trên FLEURS-ru và Golos (S-018).
+- **Dịch.**
+  - en↔ru dùng OPUS-MT tc-big, chuyển sang CTranslate2 int8.
+  - vi↔ru đi qua tiếng Anh. Bộ thuật ngữ áp theo từng chặng (hợp đồng 2.3.0).
+- **Làn.** `max_lanes` tăng từ 2 lên 3 (hợp đồng 2.3.0). Mô hình vẫn dùng chung giữa các làn.
+- **Tiếng Anh giọng Việt.** Mức chốt câu khuyến nghị 1,5 s, chủ dự án chốt ngày 18/11.
+
+## Phần 12. Bản 5: ghép câu, dấu câu, tiếng Đức, bộ đệm trước (bổ sung 30/11/2026)
+
+### 12.1. Ghép câu và dấu câu (A1, A2)
+
+- **Mô hình dấu câu:** `horizon_small`, loại `onnx_token_classifier`, chạy bằng onnxruntime và tokenizers. Engine chỉ thêm hai thư viện này, **không** dùng PyTorch. Gói `punct` mới (hợp đồng 2.6.0) liệt kê các ngôn ngữ đã kiểm, hiện gồm cả de.
+- **Cách chạy khi `punct_pack` có trong route:**
+  - Bỏ dấu và chữ hoa có sẵn trong chữ ASR, dồn các từ đã ổn định vào sổ từ của làn.
+  - Chạy mô hình dấu câu trên một cửa sổ trượt.
+  - Chốt câu theo nghĩa: dấu kết câu đã có đủ số từ phía sau. Ngoài ra còn chốt theo khoảng lặng có mô hình xác nhận, theo độ dài, hoặc khi xả.
+- **Tham số đã khóa** (`.plans/v5/lock_a2_v5.md`, `.plans/v5/a2_decision.md`): K = 2, θ = 0,7, Y_max = 3000 ms, N = 60, W = 64, M = 4, V2 bật. Khi cắt cưỡng bức, mô hình xác nhận rồi mới chốt; nhật ký ghi `reason=pause`.
+- **Cờ `sentence_assembly`:** mặc định **true** từ hợp đồng 2.8.0. Đặt `LT_SENTENCE_ASSEMBLY=0` thì tắt.
+- **Khi gói `punct` nạp lỗi:** engine ghi `pack_load_failed` rồi chạy làn như `punct_pack = null`, tức đúng đường 4.0.x.
+- **Kết quả trên bộ kiểm tra:**
+  - G1, F1 ranh giới mức chữ gộp: 0,630.
+  - G2, F1 vi: 0,522.
+  - G4, độ trễ chốt câu khi nói liền: p50 1,96 s, p95 5,86 s.
+  - G5, độ trễ chốt câu khi có lặng: p50 0,96 s, p95 3,69 s.
+  - Riêng nói liền ở bộ en và en-l2vi: p95 5,6–7,2 s (N12).
+
+### 12.2. Tiếng Đức (B0, B1)
+
+- **Nhận dạng:** fastconformer-de qua sherpa-onnx.
+- **Dịch:** OPUS-MT en↔de, chuyển sang CTranslate2. de→vi đi qua tiếng Anh.
+- **Kiểm:** bộ kiểm `v5chk-de-longform-v3` (FLEURS-de). Đạt cả D1–D5 với ghép câu bật (`.plans/v5/lock_de_v5.md`). Bộ này chỉ có giọng nam.
+- **Bộ cài:** 11 gói. Trước tiếng Đức có 4 gói v1 và 3 gói tiếng Nga; tiếng Đức thêm 3 gói (ASR và hai chiều dịch); cuối cùng là gói `punct`.
+
+### 12.3. Bộ đệm trước của làn đóng cổng (D19, E-034)
+
+- **Vấn đề:** làn đóng cổng bỏ âm thanh ngay khi nhận. Vì vậy nếu bấm đổi làn sau khi người kia đã bắt đầu nói thì mất đầu câu. Đo được với tiếng Việt: Δ = 500 ms mất trung vị 38 %.
+- **Cách sửa:** mỗi làn đóng cổng giữ một bộ đệm vòng trong bộ nhớ, dài tối đa `pre_roll_ms`. Bộ đệm không đưa vào VAD hay mô hình. Khi cổng mở, bộ đệm được nạp trước âm thanh mới (hợp đồng làm rõ 28/11).
+- **Mặc định `pre_roll_ms = 600`.** Đây là giá trị nhỏ nhất mà, với mọi Δ ≤ 600, trung vị từ mất ≤ 5 % ở cả vi và en. Ví dụ: vi ở Δ = 500 từ 37,5 % xuống 0 %.
+- **G1 không đổi:** 0 câu mất, 0 câu lẫn làn, p95 đổi làn ≤ 31 ms. RAM tăng khoảng 3 MB.
+- **Giới hạn còn lại:**
+  - làn cũ vẫn chốt vài từ đầu của người nói mới thành chữ sai ngôn ngữ (L4);
+  - đổi làn muộn hơn khoảng 0,6 s thì vẫn mất đầu câu (L11).
+
+### 12.4. Giao diện và đóng gói
+
+- **Giao diện:**
+  - Hai chế độ sáng và tối dựa trên token màu (`.plans/v5/ui_theme_v5.md`); `ui_theme` thuộc `user_settings` (hợp đồng 2.7.0).
+  - Logo trên thanh điều hướng dùng `mask-image` tô bằng token `--color-brand-mark`.
+  - Gói được tự kiểm khi kết nối.
+- **Bộ cài 5.0.0:** 2 205 968 052 B, dưới trần 2,5 GB.
+  - Có ảnh logo ở các trang của trình cài.
+  - Danh sách ngôn ngữ trong câu chào sinh từ dữ liệu bộ gói.
+  - Biểu tượng logo dùng cho exe, lối tắt và trình gỡ.
+  - Bản dựng `--release` chỉ chạy trên cây sạch.
+- **Thư mục dữ liệu tùy chọn** (`/DataRoot`): chỉ được truyền qua lối tắt. Mở exe trực tiếp thì app dùng `%LOCALAPPDATA%\LiveTranslate` (L10).

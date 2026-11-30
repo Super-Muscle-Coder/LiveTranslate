@@ -1,6 +1,6 @@
 # Tài liệu Quy trình triển khai: Live Translate
 
-Bổ sung 13/11/2026: Phần 10 (quy trình v3); sửa 16/11/2026 bước 1 quy tắc 7.1 (giấy phép) theo rà soát wave 45; Phần 2-3 (lịch 11 tuần, máy phổ thông) là của v1, giữ để truy vết. · Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
+Bổ sung 13/11/2026: Phần 10 (quy trình v3); bổ sung 30/11/2026: Phần 11 (quy trình v4–v5); sửa 16/11/2026 bước 1 quy tắc 7.1 (giấy phép) theo rà soát wave 45; Phần 2-3 (lịch 11 tuần, máy phổ thông) là của v1, giữ để truy vết. · Phiên bản 1.1 · 20/10/2026 · Thay thế bản 1.0 (mở rộng phạm vi ứng dụng; chế độ web trước, đóng gói sau cùng)
 
 Tài liệu này mô tả cách đi từ tài liệu Kỹ thuật tới một công cụ chạy được trên máy tính phổ thông, trước ở chế độ web, sau cùng bằng bộ cài: làm theo thứ tự nào, thử trên máy nào, đo bằng dữ liệu nào, đo ra sao, khi nào được đi tiếp và khi nào được phát hành. Các lựa chọn công nghệ và ngưỡng chốt nằm trong tài liệu Kỹ thuật; tài liệu này chỉ nói cách kiểm chứng chúng.
 
@@ -303,7 +303,7 @@ Các bảng dưới đây để trống, điền sau khi đo. Mỗi ô ghi trung
 
 ## Phần 10. Quy trình đo v3 (bổ sung 13/11/2026)
 
-Tài liệu này viết cho v1; v2 vận hành theo `.plans/roadmap_v2.md` và `.plans/lanes.md` (làn song song, `check_scope.py`). Quy trình v3 tóm tắt dưới đây; chi tiết ở `.plans/v3/`.
+Tài liệu này viết cho v1; v2 vận hành theo `.plans/history/v2/roadmap_v2.md` và `.plans/lanes.md` (làn song song, `check_scope.py`). Quy trình v3 tóm tắt dưới đây; chi tiết ở `.plans/v3/`.
 
 ### 10.1. Dữ liệu
 - **Bộ phát triển** (dùng để chọn): 4 chủ đề, 344 câu (vi 170 / en 174), một giọng (chủ dự án); câu nguồn Orchestrator nháp, chủ dự án viết lại 36 câu nguồn tiếng Việt (`||*`), tham chiếu do AI; băm SHA-256 trước khi thu (`.plans/owner/v3_dev/`).
@@ -319,3 +319,46 @@ Khóa A (văn bản, 11/11) và Khóa B (âm thanh, 13/11) ở `.plans/v3/thresh
 
 ### 10.4. Máy và điều kiện đo
 Máy chủ dự án, chỉ CPU; mọi lần đo thời gian chạy khi máy yên (tắt trình duyệt nặng, phần mềm diệt virus không quét, cắm điện); không chạy hai việc nặng CPU cùng lúc. Số đo khi máy bận chỉ dùng cho kết quả không phụ thuộc thời gian.
+
+## Phần 11. Quy trình v4–v5 (bổ sung 30/11/2026)
+
+Phần này ghi cách làm đã dùng thật để đi tới 5.0.0. Các Phần 2–3 (lịch 11 tuần, máy phổ thông) là của v1, giữ để truy vết.
+
+### 11.1. Dữ liệu đo
+
+- **Bộ phát triển và bộ kiểm tra lời nói dài (A0):**
+  - Dựng từ FLEURS (vi, en, ru, de) và phần chưa dùng của L2-ARCTIC (tiếng Anh giọng Việt).
+  - Câu được nối theo cùng người nói hoặc cùng giới tính. Âm lượng chuẩn hóa từ bản `-v3`.
+  - Đáp án ranh giới và dấu câu dựng sẵn.
+  - Công cụ và quy tắc: S-020d, S-028.
+- **Bộ kiểm tra chỉ dùng một lần.** Không mở chữ của bộ kiểm tra; script chỉ in mã đoạn và số đo.
+
+### 11.2. Khóa trước khi đo
+
+- **Mỗi quyết định có một tệp khóa,** soạn và khóa **trước khi** nhìn số: `lock_a1_v5.md`, `lock_a2_v5.md`, `lock_b0_de.md`, `lock_de_v5.md`.
+- **Mỗi khóa ghi:** ngưỡng, bộ dữ liệu, số lượt chạy, cách chấm, và hướng xử lý khi trượt. Nếu cần sửa khóa thì ghi rõ ngày sửa (ví dụ phụ lục 26/11 của `lock_de_v5.md`).
+- **Đo rẻ trước khi quyết.** Một phiên đo nhỏ, chỉ đọc hoặc bật bằng cờ, đi trước thay đổi lớn. Ví dụ D19: S-031 phân tích, rồi E-033 đo, rồi E-034 sửa.
+
+### 11.3. Vận hành làn và đợt
+
+- **Một đợt gồm một hoặc nhiều làn, không giao nhau.** Chụp `check_scope.py ... snapshot` khi cây sạch; khi các làn xong thì chạy `check`.
+- **Bài học về máy:**
+  - Không chạy song song các làn có test nạp mô hình thật. Wave 94 từng hết RAM.
+  - Đóng app đã cài khi chạy test engine, vì app ghi vào thư mục dữ liệu thật.
+  - Bench chạy với `LT_PACKS_DIR` **không đặt**. `packs_all` chỉ chứa zip, dùng cho test engine.
+  - Test chập chờn chạy lại khi máy yên **trước khi** coi là lỗi.
+- **Audit:** đọc diff, so mtime log với lần sửa cuối, đọc đuôi log, và tự chạy lại số chính. Lời khai của agent không phải bằng chứng.
+
+### 11.4. Phát hành
+
+- **Phiên sửa và phiên dựng tách nhau.** Bản `--release` chỉ dựng trên cây sạch, nên mọi sửa mã phải commit trước. Ví dụ P-014 sửa, rồi P-015 dựng.
+- **Kiểm khói phát hành:**
+  - cài ×5, lần đầu ngay sau khi dựng;
+  - cài đè từ bản trước và từ bản ứng viên trước;
+  - gỡ cài có và không có `/KEEPDATA`;
+  - so biểu tượng bằng băm pixel;
+  - so notices với bản trước;
+  - chụp ảnh trang cài (ảnh để ngoài kho).
+- **Nghiệm thu:**
+  - Chủ dự án nghiệm thu trên bản web trước (W1–W11), rồi trên app đã cài (A1–A8).
+  - Nghiệm thu nhiều người dùng (ITM, các máy Lễ tân) để trống. Chỉ đo cấu hình và tài nguyên khi có phản hồi máy chạy không ổn (quyết định 30/11).

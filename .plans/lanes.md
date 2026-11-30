@@ -56,3 +56,11 @@ Thêm một làn = thêm một mục `[lanes.<mã>]` vào `lanes.toml` với `ti
 - Không phát hiện **ai** ghi một tệp, chỉ phát hiện tệp nào đổi và có thuộc làn nào không. Vì mỗi tệp thuộc đúng một làn, nên "tệp của làn A đổi" gần như chắc chắn do phiên A; nếu phiên B cũng đụng thì đó là vi phạm L1 mà công cụ **không** thấy. Bù lại: audit đọc báo cáo của từng phiên đối chiếu danh sách tệp.
 - Không ngăn hai phiên cùng sửa `engine\.venv`; L3 dựa vào kỷ luật và vào việc audit chạy lại từ venv đã cài đúng `requirements.txt`.
 - Không thay thế audit tích hợp: hai làn đạt riêng vẫn có thể hỏng khi ghép (Main thiếu dây nối, hai workflow giả định khác nhau về cùng một tệp). Đó là lý do bước 5 luôn có phần tích hợp.
+
+## Bổ sung 30/11/2026: bài học v5
+
+- **Tài nguyên máy là phạm vi dùng chung.** Hai làn ghi vào hai tập đường dẫn khác nhau vẫn có thể giẫm lên nhau qua RAM và CPU. Ở wave 94, test engine nạp mô hình thật đã hết RAM (`mkl_malloc`) khi bốn làn khác cùng chạy test. Từ đó: một làn có test nạp mô hình thật thì chạy **một mình**, ghi rõ trong tệp làn và trong plan.
+- **Test nặng về thời gian** (ui với ngưỡng 5 s, bench `test_rr_ui`) có thể đỏ khi máy bận. Chạy lại khi máy yên **trước khi** coi là lỗi. Không nới ngưỡng.
+- **App đã cài và engine web là "làn ẩn"**: chúng ghi vào `%LOCALAPPDATA%\LiveTranslate`. Trong lúc chạy test engine thì đóng cả hai.
+- **Phiên dựng bộ cài `--release` cần cây sạch.** Sửa mã đặt ở một làn của đợt trước, commit xong mới mở làn dựng (P-014 rồi P-015).
+- `check_scope` có thể báo `.claude/scheduled_tasks.lock`. Đây là tệp khóa của ứng dụng Claude, đã được loại trong `.git/info/exclude`, không phải vi phạm.

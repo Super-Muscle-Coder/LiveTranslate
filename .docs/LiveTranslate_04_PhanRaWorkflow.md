@@ -1,6 +1,6 @@
 # Tài liệu 04: Phân rã workflow và hợp đồng — Live Translate
 
-Bổ sung 13/11/2026: Phần 7 (hợp đồng 2.1.0, 2.2.0). · Phiên bản 2.0 · 04/11/2026 · Orchestrator · Đi kèm hợp đồng `data_schema` 2.0.0 và `api_contract` 2.0.0 (đã duyệt, đã khóa). Bản 1.0 giữ trong lịch sử git; Phần 6 (mới) ghi thay đổi 2.0.0.
+Bổ sung 13/11/2026: Phần 7 (hợp đồng 2.1.0, 2.2.0); bổ sung 30/11/2026: Phần 8 (hợp đồng 2.3.0–2.8.0). · Phiên bản 2.0 · 04/11/2026 · Orchestrator · Đi kèm hợp đồng `data_schema` 2.0.0 và `api_contract` 2.0.0 (đã duyệt, đã khóa). Bản 1.0 giữ trong lịch sử git; Phần 6 (mới) ghi thay đổi 2.0.0.
 
 Tài liệu này ghi đầu ra của Giai đoạn 1 (phân rã), lý do của Giai đoạn 2 (hợp đồng) và kết quả Giai đoạn 3 (phân loại) theo skill WCA. Nó không thay thế hợp đồng: khi hai bên khác nhau, hợp đồng thắng.
 
@@ -165,3 +165,20 @@ Cả hai là mở rộng không phá vỡ, chủ dự án duyệt trước khi c
 | 2.2.0 | 10/11 | Workflow bench mới `score_text_eval` (`bench text-score`): chrF++, COMET, thuật ngữ đúng, thời gian dịch có/không câu đầu; `run_text_eval.read_manifest` (in_process) | Chấm điểm lần chạy `text-eval` |
 
 `run_text_translation` đặt ở `translate_live` (như `engine replay`) vì workflow này đã chọn đường gói và điều khiển `translate_text`; `translate_text` không đổi hình dạng. E-020 (12/11) chỉ đổi bên trong `translate_text` (cấu hình và Services), không đổi hợp đồng. Đề xuất 2.3.0 (ngữ cảnh câu trước, beam) không dùng (`.plans/v3/contract_2_3_proposal.md`).
+
+## Phần 8. Thay đổi hợp đồng 2.3.0 đến 2.8.0 (v4, v5; bổ sung 30/11/2026)
+
+Mọi thay đổi dưới đây đều là mở rộng, không phá vỡ hợp đồng, và đều được chủ dự án duyệt trước khi chép vào `.contracts/`. Hợp đồng hiện hành là **2.8.0**: 21 workflow, 66 điểm giao tiếp, 136 kiểu. Workflow thứ 21 là `score_longform` của bench, thêm ở 2.4.0.
+
+| Bản | Ngày | Thay đổi | Lý do |
+|---|---|---|---|
+| 2.3.0 | 17/11 | `shared_values.max_lanes` 2 → 3; bộ thuật ngữ áp theo từng chặng ở đường dịch hai chặng | Hội thoại ba ngôn ngữ vi, en, ru; vi↔ru đi qua tiếng Anh |
+| 2.4.0 | 20/11 | Workflow bench mới `score_longform` (`bench longform-score`). Làm rõ 21/11: `punctuation` null khi đáp án không có dấu câu | Chấm lời nói dài (A0): độ dài câu, F1 ranh giới, F1 dấu câu, độ trễ chốt câu |
+| 2.5.0 | 21/11 | `begin_translation` thêm mã 500 `ERR_INTERNAL` | D-6: lỗi nạp mô hình khi máy tải nặng |
+| 2.6.0 | 22/11 | Gói `punct` (`onnx_token_classifier`); `punct_pack` trong `pack_route` và `recognition_begin`; sự kiện mới; cờ `sentence_assembly`; `begin_recognition` thêm 500 | A2: ghép câu theo nghĩa và khôi phục dấu câu (phương án A) |
+| 2.7.0 | 22/11 | `user_settings.ui_theme` ('light', 'dark', 'system'); có 13 khóa | Giao diện hai chế độ |
+| 2.8.0 | 24/11 | `sentence_assembly` mặc định true; gói `punct` nạp lỗi thì làn chạy như `punct_pack = null` và ghi `pack_load_failed` | A2 đã chốt, bật cho người dùng |
+| 2.8.0, làm rõ | 28/11 | `recognize_speech`: làn đóng cổng giữ bộ đệm trước `pre_roll_ms` trong bộ nhớ và nạp khi cổng mở | D19: không mất đầu câu khi đổi làn muộn |
+| 2.8.0, làm rõ | 30/11 | `score_longform` chuyển sang `đã_hoàn_thiện`; `mandatory_rules` về làn tạm dừng có thêm ghi chú bộ đệm trước | Rà soát sau phát hành 5.0.0 |
+
+**Phân loại không đổi:** `prepare_runtime` vẫn là workflow nền tảng duy nhất, các workflow còn lại là nghiệp vụ. `score_longform` là workflow nghiệp vụ của bench.

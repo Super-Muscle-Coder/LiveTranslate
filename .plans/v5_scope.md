@@ -71,3 +71,18 @@ Chỉ mở khi có bằng chứng mô hình lõi đã **chạm trần**. Sau tr�
 
 - **Câu nói dài và liền.** FLEURS là các câu rời có dấu câu chuẩn. Để có lời nói dài, liền mạch, ta nối nhiều câu của **cùng một người nói** với khoảng nghỉ ngắn có kiểm soát. Cách nối được ghi rõ, và ranh giới câu gốc dùng làm đáp án. Đây là dữ liệu dựng lại từ âm thanh thật, không phải âm thanh mô phỏng (điều cấm 4). Mọi báo cáo phải ghi rõ là dữ liệu dựng.
 - **Tách bộ phát triển và bộ kiểm tra theo người nói.** Bộ kiểm tra chỉ dùng một lần. Bộ t7 của L2-ARCTIC đã dùng ở S5-A, nên không dùng lại làm bộ kiểm tra cho v5.
+
+## 8. Kết quả v5 (bổ sung 30/11/2026, sau khi giao 5.0.0)
+
+| Hạng mục | Kết quả | Nguồn |
+|---|---|---|
+| A0 | Đã có số nền trên bộ `-v3`. Lặng ngắn hơn 450 ms thì không ngắt câu; cắt cưỡng bức khoảng 8 s; tiếng Việt ngắt quá nhiều | `audit_bench_b015v3.md` |
+| A1 | Chọn `horizon_small` (onnxruntime và tokenizers, không PyTorch) | `.plans/v5/a1_results.md`, `audit_scripts_s022.md` |
+| A2 | Ghép câu theo nghĩa, phương án A, bật mặc định từ hợp đồng 2.8.0. G1 0,630; G2 0,522; G4 1,96 / 5,86 s; G5 0,96 / 3,69 s | `.plans/v5/a2_decision.md`, `lock_a2_v5.md` |
+| A3 | **Không làm** trong v5. Nói liền tiếng Anh vẫn chậm (p95 5,6–7,2 s, giới hạn L1). Chuyển sang bản sau | `debt_5_0_final.md` |
+| B0–B2 | Thêm tiếng Đức: fastconformer-de và OPUS-MT en↔de. Đạt D1–D5 khi bật ghép câu. Bộ cài 11 gói, 2,21 GB | `lock_de_v5.md`, `audit_scripts_s029.md`, `audit_packaging_p015.md` |
+| C (LLM) | **Đóng.** Chủ dự án quyết không mở, vì chưa có bằng chứng chạm trần và ngân sách CPU/RAM đã dành cho A2 | `release_5_0_plan.md` N16 |
+| D | D-5 (`npm run build`) xong ở P-009. D-6 đóng (không tái hiện, hợp đồng 2.5.0 khai 500). D-7 đóng (`process_qos` có từ E-009e). D-4 đóng kèm ghi chú. Logic trong `screens` (N7) đã chuyển (U-025). `test_installed_packs` đọc dữ liệu (B-021). Lần cài đầu hỏng (N4): không tái hiện, 15/15 lần đạt ở P-010, P-012 và P-015. Theme riêng cho 3 component của U-017: không theo dõi riêng ở v5, nghiệm thu giao diện 30/11 đạt | `release_5_0_plan.md`, `audit_wave87.md`, `audit_wave96.md` |
+| Phát sinh | Giao diện sáng và tối, logo (N19), D19 bộ đệm trước 600 ms, ảnh trình cài, câu chào lấy từ dữ liệu bộ gói | `debt_5_0_final.md`, `audit_engine_e034.md`, `audit_packaging_p014.md` |
+| Phát hành | **5.0.0** `a96f555`, giao ngày 30/11/2026. Nghiệm thu web W1–W11 và app A1–A8 đều đạt | `acceptance_5_0_0.md`, `release_notes_5_0_0.md` |
+
