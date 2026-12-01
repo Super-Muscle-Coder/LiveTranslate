@@ -153,6 +153,8 @@ Lý do chọn sounddevice: trưởng thành, đã dùng ở bản trước, bả
 
 ### 4.2. Lọc tiếng nói (VAD)
 
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
+
 | Mục | Lựa chọn |
 |---|---|
 | Mô hình | Silero VAD (mô hình nhỏ khoảng 2 MB, chạy dưới 1 ms cho mỗi khối 30 ms trên một nhân CPU) |
@@ -166,6 +168,8 @@ Không dùng bộ lọc VAD có sẵn bên trong faster-whisper. Bộ lọc đó
 Phương án thay thế là VAD theo năng lượng âm thanh, chỉ dùng cho máy dưới mức tối thiểu nếu Silero làm chậm luồng nhận dạng.
 
 ### 4.3. Nhận dạng tiếng nói (ASR)
+
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
 
 **Thư viện chạy mô hình.** Chọn sherpa-onnx 1.13.7 trở lên (giấy phép Apache-2.0). Đây là thư viện chạy mô hình nhận dạng trên ONNX Runtime (bộ chạy mô hình của Microsoft), có bản cài sẵn cho Windows và Python 3.11. Lý do chọn:
 
@@ -214,6 +218,8 @@ Mỗi gói ngôn ngữ khai báo một trong ba chế độ: chạy theo dòng t
 Không dùng whisper_streaming và cách chốt LocalAgreement chạy trên Whisper như bản 0.4, vì ngay trên card đồ họa máy chủ, cách đó đã có độ trễ khoảng 3,3 giây, và chính tác giả ghi rằng dự án đang lỗi thời.
 
 ### 4.5. Dấu câu và chữ hoa
+
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
 
 Mô hình tiếng Việt mặc định có khả năng trả chữ thường, không dấu câu. Văn bản thiếu dấu câu làm khâu dịch kém đi.
 
@@ -317,6 +323,8 @@ Gói ngôn ngữ là cách hiện thực yêu cầu "thêm, gỡ ngôn ngữ nh�
 
 **Phân phối gói.** Bộ cài chứa sẵn gói Anh và Việt đủ cho mức tối thiểu, để ứng dụng chạy ngay khi không có mạng (mạng của tổ chức có thể chặn trang tải mô hình). Ở chế độ web, các gói này được nhập một lần vào thư mục dữ liệu. Gói khác được nhập từ tệp zip: tải tệp lên qua giao diện ở chế độ web, hoặc chọn tệp bằng hộp thoại ở chế độ ứng dụng (ví dụ tệp chép qua USB). Tải gói trực tiếp qua mạng trong ứng dụng để cho phiên bản sau; khi làm: tải tiếp được phần đang dở, kiểm tra mã SHA-256, giải nén vào thư mục tạm rồi mới đổi tên sang thư mục chính thức, để gói hỏng không bao giờ nằm trong thư mục gói. Gói lấy từ Hugging Face được ghim theo mã phiên bản cụ thể, không theo tên nhánh.
 
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
+
 **Bảng 4.7. Gói trong bộ cài**
 
 | Gói | Kích thước ước tính |
@@ -330,6 +338,8 @@ Gói ngôn ngữ là cách hiện thực yêu cầu "thêm, gỡ ngôn ngữ nh�
 Nếu điều kiện chuyển ở Bảng 4.2 xảy ra cho tiếng Anh, gói tiếng Anh nhẹ được đưa vào bộ cài và Parakeet 0.6B trở thành gói tải thêm cho máy khuyến nghị.
 
 ### 4.11. Kiểm tra máy và chọn mức
+
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
 
 Thông số tĩnh (số nhân, dung lượng RAM) không đoán trước được việc nhận dạng và dịch tranh nhau CPU. Vì vậy ứng dụng chọn mức bằng hai bước.
 
@@ -353,6 +363,8 @@ Kết quả hiệu chuẩn quyết định mức máy, số luồng cho từng k
 | Bộ nhớ ứng dụng dùng, ước tính | 1,2 đến 1,6 GB | 1,5 đến 2 GB | 2 đến 3 GB |
 
 ### 4.12. Đóng gói và cài đặt (chặng cuối)
+
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
 
 Đóng gói làm sau cùng, khi chế độ web đã đạt các cổng về độ trễ, chất lượng và độ bền. Mọi lựa chọn dưới đây áp dụng cho chặng đó; riêng bản zip chạy trực tiếp dùng được cho cả chế độ web.
 
@@ -386,6 +398,8 @@ Lý do chọn PyInstaller: được duy trì đều, có ứng dụng nhận d�
 | Python | 3.11 (cài trực tiếp trên máy phát triển; bản phát hành và script đo dùng môi trường ảo riêng, xem mục 5.2) |
 | Node.js (chỉ để biên dịch giao diện) | Bản hỗ trợ dài hạn (LTS) hiện hành |
 | Trình duyệt thử (chế độ web) | Microsoft Edge và Google Chrome bản hiện hành |
+
+> Đã thay (01/12/2026): giá trị đúng với mã 5.0.0 xem §12.5. Phần dưới giữ để truy vết.
 
 **Bảng 5.2. Thư viện của engine (có trong bộ cài)**
 
@@ -627,7 +641,7 @@ M1-audio (12/11, `.plans/v3/m1_audio_results.md`): WER nhận dạng tiếng Vi�
 ### 12.2. Tiếng Đức (B0, B1)
 
 - **Nhận dạng:** fastconformer-de qua sherpa-onnx.
-- **Dịch:** OPUS-MT en↔de, chuyển sang CTranslate2. de→vi đi qua tiếng Anh.
+- **Dịch:** OPUS-MT en↔de, dịch trực tiếp cả hai chiều (gói `mt-opus-en-de`, `mt-opus-de-en`), chuyển sang CTranslate2. de↔vi và de↔ru đi qua tiếng Anh, đúng một chặng.
 - **Kiểm:** bộ kiểm `v5chk-de-longform-v3` (FLEURS-de). Đạt cả D1–D5 với ghép câu bật (`.plans/v5/lock_de_v5.md`). Bộ này chỉ có giọng nam.
 - **Bộ cài:** 11 gói. Trước tiếng Đức có 4 gói v1 và 3 gói tiếng Nga; tiếng Đức thêm 3 gói (ASR và hai chiều dịch); cuối cùng là gói `punct`.
 
@@ -653,3 +667,20 @@ M1-audio (12/11, `.plans/v3/m1_audio_results.md`): WER nhận dạng tiếng Vi�
   - Biểu tượng logo dùng cho exe, lối tắt và trình gỡ.
   - Bản dựng `--release` chỉ chạy trên cây sạch.
 - **Thư mục dữ liệu tùy chọn** (`/DataRoot`): chỉ được truyền qua lối tắt. Mở exe trực tiếp thì app dùng `%LOCALAPPDATA%\LiveTranslate` (L10).
+
+### 12.5. Đối chiếu với mã 5.0.0 (bổ sung 01/12/2026)
+
+Rà soát mã chỉ đọc ngày 01/12/2026 (engine, ui, bench, scripts, packaging; HEAD `23a39a3`) cho thấy một số mục gốc của Phần 4 và 5 không còn đúng. Bảng dưới đây ghi giá trị thật; mục gốc giữ nguyên để truy vết.
+
+| Mục gốc | Giá trị thật trong 5.0.0 | Nguồn |
+|---|---|---|
+| 4.2 VAD | Ngưỡng 0,5; tiếng nói ≥ 250 ms; lặng **450 ms** thì dứt đoạn; cửa sổ 512 mẫu (32 ms), 1 luồng. Cắt cưỡng bức đoạn ở **9 s**, tại khung 30 ms có năng lượng thấp nhất trong 1,5 s cuối. `vad_max_speech_ms` = 30 s là giới hạn riêng của Silero, không kích hoạt trước. Không có VAD theo năng lượng | `engine/workflows/recognize_speech/configs.toml` (R6, R9) |
+| 4.3 ASR | Chỉ một kiểu chạy: `OfflineRecognizer.from_transducer` của sherpa-onnx (`sherpa_offline_transducer`), giải mã greedy, cho cả bốn gói (vi Zipformer, en Parakeet TDT 0.6B v2, ru Vosk zipformer, de NeMo FastConformer). `sherpa_streaming` có trong hợp đồng nhưng chưa có adapter. Không có gói tiếng Anh nhẹ hay PhoWhisper | `recognize_speech/adapters.py`, `services.py` (ghi chú dòng 204) |
+| 4.5 Dấu câu | Dấu câu và chữ hoa do mô hình `horizon_small` (gói `punct`, ngôn ngữ vi, en, ru, de) đặt lại cho mọi ngôn ngữ, kể cả tiếng Anh: dấu có sẵn của ASR bị bỏ rồi chấm lại (12.1). Quy tắc "mỗi đoạn một câu, viết hoa, thêm dấu chấm" chỉ còn là đường lùi khi gói `punct` nạp lỗi | 12.1; `bench/orders/punct-horizon-small-1.0.0.json` |
+| Bảng 4.7 Gói | 11 gói, mô hình khoảng 2,1 GB; bộ cài 2 205 968 052 B. Gói lớn nhất: asr-en-parakeet 661 MB. Gói đi trong bộ cài dạng zip và được nạp bằng `engine import-pack` lúc cài | `results/packaging/p015_BUILD_INFO.json`; `packaging/installer/LiveTranslate.iss` |
+| 4.11 Chọn mức | Mỗi đoạn hiệu chuẩn (`cal_vi.wav`, `cal_en.wav`) xếp mức riêng, máy lấy mức thấp nhất. recommended: chốt ≤ 1000 ms (đoạn en ≤ 1500), dịch ≤ 300 ms, RTF ≤ 1,0. minimum: chốt ≤ 1500 ms (đoạn en ≤ 2500), dịch ≤ 500 ms, RTF ≤ 1,0. Việc này chạy ngầm khi giao diện kết nối, không có màn hình | `engine/workflows/assess_machine/configs.toml`, `entities.py` (`choose_tier_for_clips`); `ui/src/screens/use_app_startup.ts` |
+| Bảng 4.9 Luồng | Luồng nhận dạng **luôn 1** (`asr_threads_with_mt_cap = 1`, kẹp ở mọi mức). Luồng dịch: below_minimum 1, minimum 2, recommended 2, kẹp thêm bởi min(3, số luồng logic − 1). Nhịp chữ tạm khớp bảng gốc. Không có dòng gói tiếng Anh nhẹ hay OPUS-MT thay envit5 | `assess_machine/configs.toml`; `entities.py` (`asr_threads`) |
+| 4.12 Thư viện native | Có thêm onnxruntime 1.32.0 và tokenizers 0.23.3 (cho mô hình dấu câu), cài cạnh sherpa-onnx | `engine/requirements.txt`, `engine/requirements-nodeps.txt` |
+| 4.12 Bộ cài | Inno Setup 7 (script dựng lùi về 6 nếu không có 7); bản 5.0.0 dựng bằng 7 | `packaging/build_installer.py`; `p015_BUILD_INFO.json` (`iscc_file_version` 7) |
+| Bảng 5.2 | sherpa-onnx 1.13.8 (không phải 1.13.7); thêm onnxruntime 1.32.0, tokenizers 0.23.3 | `engine/requirements.txt` |
+| 4.7 Thuật ngữ | Cơ chế giữ chỗ vẫn chạy trong engine (`default_glossary_enabled = true`, bộ thuật ngữ của gói áp ở từng chặng), nhưng giao diện không còn chỗ để người dùng sửa | `engine/workflows/manage_settings/configs.toml`; `ui/src/main.tsx` (U-007a) |

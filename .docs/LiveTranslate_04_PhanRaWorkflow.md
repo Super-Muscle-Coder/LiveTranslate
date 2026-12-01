@@ -182,3 +182,5 @@ Mọi thay đổi dưới đây đều là mở rộng, không phá vỡ hợp �
 | 2.8.0, làm rõ | 30/11 | `score_longform` chuyển sang `đã_hoàn_thiện`; `mandatory_rules` về làn tạm dừng có thêm ghi chú bộ đệm trước | Rà soát sau phát hành 5.0.0 |
 
 **Phân loại không đổi:** `prepare_runtime` vẫn là workflow nền tảng duy nhất, các workflow còn lại là nghiệp vụ. `score_longform` là workflow nghiệp vụ của bench.
+
+**Ghi chú đối chiếu mã 5.0.0 (01/12/2026):** hợp đồng vẫn khai báo ui là bên gọi `manage_glossary` và `assess_machine`, nhưng ui 5.0.0 không còn nối workflow thuật ngữ (`ui/src/main.tsx`, U-007a) và chỉ gọi kiểm tra máy ngầm khi kết nối (`ui/src/screens/use_app_startup.ts`); không có màn hình thuật ngữ hay kiểm tra máy. Điểm giao tiếp vẫn mở ở engine.

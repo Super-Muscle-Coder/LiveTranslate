@@ -21,7 +21,7 @@ Dự án theo WCA (Workflow-Centric Architecture); giao diện theo iWCA. Skill 
 | Layer | Thư mục | Ngôn ngữ | Vai trò | Trong bộ cài |
 |---|---|---|---|---|
 | engine | `engine/` | Python 3.11 | Thu âm, VAD, nhận dạng, dịch, gói ngôn ngữ, kiểm tra máy, nhật ký, phục vụ giao diện | Có |
-| ui | `ui/` | React + TypeScript | Phụ đề và hội thoại, mở phiên (một chiều / hội thoại), cài đặt, ngôn ngữ giao diện (trang Gói ngôn ngữ và giấy phép có mã nhưng đang ẩn khỏi menu); chạy trong trình duyệt (chế độ web), sau cùng trong cửa sổ pywebview | Có (trang đã biên dịch) |
+| ui | `ui/` | React + TypeScript | Phụ đề và hội thoại, mở phiên (một chiều / hội thoại), cài đặt, ngôn ngữ giao diện (menu chỉ có Mở phiên và Cài đặt; trang Gói ngôn ngữ và giấy phép, Chẩn đoán, Kết nối có mã nhưng đang ẩn; kiểm tra máy chạy ngầm, không có màn hình); chạy trong trình duyệt (chế độ web), sau cùng trong cửa sổ pywebview | Có (trang đã biên dịch) |
 | bench | `bench/` | Python 3.11 | Phát lại dữ liệu thử, chấm điểm, dịch và chấm văn bản (`text-eval`, `text-score`), tạo gói mô hình; COMET chạy trong venv riêng `bench\comet\.venv` | **Không** |
 | (ngoài layer) | `scripts/` | Python | Script khảo sát mô hình, chạy riêng, venv riêng | Không |
 
@@ -81,7 +81,7 @@ Không bao giờ tự suy diễn một giá trị, một điểm giao tiếp hay
 | `engine/` | Code layer engine (đã đổi tên từ `Backend/` ngày 20/10) | Coding agent engine | **Ghi**, chỉ khi plan của phiên giao layer engine |
 | `ui/` | Code layer giao diện (Vite, React, TypeScript; `node_modules/` không vào git) | Coding agent ui | **Ghi**, chỉ khi plan giao layer ui |
 | `bench/` | Code layer bench | Coding agent bench | **Ghi**, chỉ khi plan giao layer bench |
-| `scripts/` | Mười một thư mục con: khảo sát mô hình `survey/` (S-001..S-011, venv `survey\.venv` dùng chung cho `baseline/`, `core_survey/`, `context_survey/`, `survey_review/`, `asr_survey/`), khảo sát tiếng Nga `ru_survey/`, bộ kiểm tra L2-ARCTIC `l2arctic_t7/`, công cụ thu dữ liệu `dataset_tools/` (venv riêng), `log_tools/` và `soak/` (chỉ thư viện chuẩn). Tên phiên tạo từng thư mục ở `.plans/scripts/` | Coding agent khảo sát | **Ghi**, chỉ trong thư mục con mà plan của phiên giao. |
+| `scripts/` | Mười lăm thư mục con: khảo sát mô hình `survey/` (S-001..S-011, venv `survey\.venv` dùng chung cho `baseline/`, `core_survey/`, `context_survey/`, `survey_review/`, `asr_survey/`), khảo sát tiếng Nga `ru_survey/`, tiếng Đức `de_survey/` (S-021), dấu câu và ghép câu `punct_survey/` (S-022..S-029), bộ lời nói dài `a0_data/` (S-020, S-028), phân tích đổi làn `lane_switch_review/` (S-031), bộ kiểm tra L2-ARCTIC `l2arctic_t7/`, công cụ thu dữ liệu `dataset_tools/` (venv riêng), `log_tools/` và `soak/` (chỉ thư viện chuẩn). Tên phiên tạo từng thư mục ở `.plans/scripts/` | Coding agent khảo sát | **Ghi**, chỉ trong thư mục con mà plan của phiên giao. |
 | `packaging/` | Script dựng bộ cài: `engine.spec` (PyInstaller onedir), `build_portable.py`, `build_installer.py`, `installer/` (Inno Setup), `installer_logic.py`, `launcher_desktop.py`, kiểm khói, `portable_kit/` (chỉ cho máy thử), `requirements-build.txt`; đầu ra dựng nằm ngoài kho (`E:\LiveTranslate_build\`) | Coding agent đóng gói | **Ghi**, chỉ khi plan giao (P-001a trở đi) |
 | `results/` | Số đo thô (`*.jsonl`, báo cáo) — đầu ra của khảo sát và bench | Agent chạy phép đo; không sửa tay | Ghi thêm tệp mới theo plan; **không sửa hay xóa số đo cũ** |
 | `LiveTranslate.slnx`, `engine/engine.pyproj` | Khung Visual Studio | — | Không động tới |

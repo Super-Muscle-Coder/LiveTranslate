@@ -75,7 +75,7 @@ flowchart LR
 | Phần | Làm gì | Người dùng có thấy không |
 |---|---|---|
 | Lõi xử lý (engine) | Thu âm, nhận dạng, dịch, quản lý gói ngôn ngữ, kiểm tra máy; chạy như một dịch vụ cục bộ chỉ mở cho chính máy | Không trực tiếp |
-| Giao diện (ui) | Trang web hiển thị phụ đề, cài đặt, quản lý gói ngôn ngữ, kiểm tra máy. Mở bằng trình duyệt; ở bước cuối được đặt trong cửa sổ ứng dụng riêng | Có |
+| Giao diện (ui) | Trang web hiển thị phụ đề, cài đặt, quản lý gói ngôn ngữ, kiểm tra máy (5.0.0: menu chỉ còn Mở phiên và Cài đặt, xem Phần 7). Mở bằng trình duyệt; ở bước cuối được đặt trong cửa sổ ứng dụng riêng | Có |
 | Công cụ đo (bench) | Phát lại dữ liệu thử và tính điểm chất lượng, độ trễ; tạo gói ngôn ngữ | Không, chỉ dùng khi phát triển |
 
 ### 3.3. Hai cách chạy, theo thứ tự phát triển
@@ -208,10 +208,12 @@ Nguồn chi tiết: `.plans/roadmap_v4.md`, `.plans/roadmap_v5.md`, `.plans/v5/r
   - Có mức chốt câu khuyến nghị cho tiếng Anh giọng Việt.
   - Giao diện được làm lại.
 - **Bản 5 (5.0.0, giao ngày 30/11/2026):**
-  - **Tiếng Đức** (nhận dạng; dịch de→en và de→vi qua tiếng Anh), nâng tổng số lên 4 ngôn ngữ: Việt, Anh, Nga, Đức.
+  - **Tiếng Đức** (nhận dạng; dịch trực tiếp en↔de cả hai chiều, de↔vi và de↔ru qua tiếng Anh), nâng tổng số lên 4 ngôn ngữ: Việt, Anh, Nga, Đức.
   - **Ghép câu theo nghĩa, có dấu câu**, bật mặc định: phụ đề hiện thành câu trọn, có dấu, thay vì chỉ ngắt ở chỗ lặng.
   - Giao diện **Sáng / Tối / Theo Windows**, có logo của sản phẩm.
   - Ở chế độ hội thoại, nếu đổi làn chậm khoảng 0,6 s sau khi người kia đã bắt đầu nói thì vẫn giữ được phần đầu câu.
+  - Menu giao diện chỉ có hai trang: **Mở phiên** và **Cài đặt**. Kiểm tra máy chạy ngầm khi mở ứng dụng, không có màn hình. Trang Gói ngôn ngữ, Chẩn đoán và Kết nối có mã nhưng ẩn.
+  - Bộ thuật ngữ vẫn chạy bên trong engine (bộ mặc định của gói, áp ở từng chặng dịch), nhưng người dùng không có chỗ để sửa.
 - **Kịch bản sử dụng không đổi** so với Phần 5: mở phiên, chọn ngôn ngữ, bấm đổi làn khi đổi người nói. Thay đổi ở v4–v5 nằm trong chất lượng câu phụ đề và số ngôn ngữ; số thao tác giữ nguyên.
 - **Giới hạn đã biết của 5.0.0:**
   - nói liền tiếng Anh thì chốt câu chậm;
